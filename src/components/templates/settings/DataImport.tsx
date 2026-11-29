@@ -304,6 +304,7 @@ function FormatDescriptionCard() {
               m.recorderColumnHint,
               m.billRefHint,
               m.splitPaymentHint,
+              m.incomeLinkHint,
               m.photoColumnHint,
             ]}
           />

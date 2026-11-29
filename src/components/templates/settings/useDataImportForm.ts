@@ -152,6 +152,7 @@ export function useDataImportForm(
     // 首批可能携带「新建待邀请成员」意图；服务端创建后返回已解析的映射，后续批次
     // 只提交解析结果，不再重复提交新建意图。请求失败时不自动重试。
     let currentHolderMapping = holderMapping;
+    const expenseItemIds: Record<string, string> = {};
     let aggregate = createEmptyExecutionResult();
     let offset = 0;
     let uploadedPhotoCount = 0;
@@ -204,6 +205,21 @@ export function useDataImportForm(
         setPhotoUploadProgress(null);
         const formData = new FormData();
         formData.set("units", JSON.stringify(prepared.units));
+        const previousExpenseItemIds = Object.fromEntries(
+          prepared.units.flatMap((unit) =>
+            unit.kind === "incomeExpense"
+              ? unit.group.items.flatMap((item) => {
+                  const row = String(item.originalExpenseRow);
+                  return expenseItemIds[row] ? [[row, expenseItemIds[row]]] : [];
+                })
+              : [],
+          ),
+        );
+        if (Object.keys(previousExpenseItemIds).length)
+          formData.set(
+            "previousExpenseItemIds",
+            JSON.stringify(previousExpenseItemIds),
+          );
         formData.set("holderMapping", JSON.stringify(currentHolderMapping));
         formData.set("timeZoneOffsetMinutes", String(timeZoneOffsetMinutes));
         state =
@@ -237,6 +253,7 @@ export function useDataImportForm(
           return;
         }
 
+        Object.assign(expenseItemIds, state.batch.createdExpenseItemIds);
         if (state.resolvedHolderMapping) {
           currentHolderMapping = state.resolvedHolderMapping;
         }

@@ -28,7 +28,13 @@ type TransactionExportAccountItem = {
 export type TransactionExportRecord =
   | (TransactionExportRecordCommon & {
       type: "normal";
-      items: { categoryId: string | null; amount: string }[];
+      items: {
+        categoryId: string | null;
+        amount: string;
+        id?: string;
+        pendingReimbursement?: boolean;
+        originalExpenseItemId?: string;
+      }[];
       payments: TransactionExportPayment[];
     })
   | (TransactionExportRecordCommon & {

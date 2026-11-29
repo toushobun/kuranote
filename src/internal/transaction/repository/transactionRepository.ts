@@ -175,7 +175,7 @@ export type TransactionGroupSummaryRow = {
 
 export interface TransactionCommandRepository {
   updateBalanceAdjustment(input: UpdateBalanceAdjustmentInput): Promise<void>;
-  createNormal(input: CreateNormalTransactionInput): Promise<void>;
+  createNormal(input: CreateNormalTransactionInput): Promise<string | void>;
   createTransfer(input: CreateTransferTransactionInput): Promise<void>;
   createBalanceAdjustment(input: CreateBalanceAdjustmentInput): Promise<void>;
   isMultiAccountPaymentEnabled(ledgerId: string): Promise<boolean>;
@@ -664,7 +664,7 @@ export function createSupabaseTransactionRepository(
 
   return {
     async createNormal(input) {
-      const { error } = await supabase.rpc("create_transaction", {
+      const { data, error } = await supabase.rpc("create_transaction", {
         p_attachment_ids: input.attachmentIds ?? [],
         p_items: toTransactionRpcItems(input.items),
         p_ledger_id: input.ledgerId,
@@ -682,6 +682,7 @@ export function createSupabaseTransactionRepository(
           { ledgerId: input.ledgerId },
         );
       }
+      if (typeof data === "string") return data;
     },
 
     async createBalanceAdjustment(input) {

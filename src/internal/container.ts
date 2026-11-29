@@ -349,6 +349,11 @@ export function createRequestContainer(
               ledgerAccessService: getLedgerAccessService(),
             }),
             transactionQueryService: createTransactionExportQueryService({
+              transactionIncomeLinkRepository:
+                createSupabaseTransactionIncomeLinkRepository(
+                  dependencies.supabase,
+                  dependencies.logger,
+                ),
               attachmentStorageRepository:
                 createSupabaseAttachmentStorageRepository(
                   dependencies.supabase,
@@ -385,6 +390,10 @@ export function createRequestContainer(
               ),
               transactionImportService: createTransactionImportService({
                 service: this.transaction.service,
+                transactionRepository: createSupabaseTransactionRepository(
+                  dependencies.supabase,
+                  dependencies.logger,
+                ),
               }),
             });
           },

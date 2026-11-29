@@ -169,3 +169,12 @@ function completionStory(successCount: number, failureCount: number): Story {
 export const Completed: Story = { ...completionStory(2, 0), name: "全部成功" };
 export const Partial: Story = { ...completionStory(1, 1), name: "部分失败" };
 export const AllFailed: Story = { ...completionStory(0, 2), name: "全部失败" };
+
+export const FormatDescription: Story = {
+  name: "文件格式说明（含退款、报销关联）",
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByText("查看文件格式要求"),
+    );
+  },
+};
