@@ -1,14 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { fetchClientJson } from "lib/api/clientQuery";
+import { fetchDailyLinkExchangeRate } from "utils/fetchDailyLinkExchangeRate";
 import type { LinkExchangeRate } from "./crossCurrencyLinkPreview";
 
 export type LinkRateStatus = "available" | "loading" | "missing" | "failed";
-
-type DailyRateResponse = {
-  rate: number | null;
-  rateDate: string | null;
-};
 
 /** 仅查询需要换算的币种对；日期或付款账户变化时中止旧请求。 */
 export function useLinkExchangeRates(
@@ -40,18 +35,14 @@ export function useLinkExchangeRates(
     const [from, date, ...toCurrencies] = key.split("|");
     void Promise.all(
       toCurrencies.map(async (to) => {
-        const query = new URLSearchParams({ from, to, date });
         try {
-          const data = await fetchClientJson<DailyRateResponse>(
-            "/api/exchange-rates/daily?" + query.toString(),
+          const data = await fetchDailyLinkExchangeRate(
+            from,
+            to,
+            date,
             controller.signal,
           );
-          return [
-            to,
-            data?.rate && data.rate > 0 && data.rateDate
-              ? { rate: data.rate, rateDate: data.rateDate }
-              : null,
-          ] as const;
+          return [to, data] as const;
         } catch {
           return [to, "failed"] as const;
         }

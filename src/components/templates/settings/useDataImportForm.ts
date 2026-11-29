@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
+import { validateImportLinkRates } from "utils/dataImportLinkRates";
 import { prepareImportPhotoBatch } from "utils/dataImportPhotoBatch";
 import type { AccountImportHolder } from "internal/account";
 import {
@@ -104,10 +105,18 @@ export function useDataImportForm(
     setExecutionStatus(null);
 
     try {
-      const { result, units, photosByRow } = await analyzeImportFile(file);
+      const { result: parsedResult, units, photosByRow } =
+        await analyzeImportFile(file);
+      if (!mountedRef.current || runTokenRef.current !== checkToken) return;
+      const rateIssues = parsedResult.ok
+        ? await validateImportLinkRates(units, new Date().getTimezoneOffset())
+        : [];
+      const result = rateIssues.length
+        ? { ok: false as const, issues: rateIssues }
+        : parsedResult;
       // 换文件或退出页面后，旧解析结果不能覆盖新文件的单元及照片。
       if (!mountedRef.current || runTokenRef.current !== checkToken) return;
-      unitsRef.current = units;
+      unitsRef.current = result.ok ? units : [];
       photosRef.current = photosByRow ?? new Map();
       setPhotoCount(
         result.ok

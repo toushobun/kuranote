@@ -6,6 +6,7 @@ export {
   dataImportExecutionErrorMessages,
   importStructuralErrorMessages,
   incomeExpenseImportErrorMessages,
+  importIncomeLinkErrorMessages,
 } from "internal/dataImport/errors";
 export type {
   ImportBatchResult,
