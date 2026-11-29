@@ -9,9 +9,9 @@ set local role authenticated;
 
 create temporary table replay_ledgers (side text primary key, ledger_id uuid not null);
 insert into replay_ledgers
-select 'source', (public.create_ledger_with_owner('1162 源账本', 'JPY')).id;
+select 'source', (public.create_ledger_with_owner_settings('1162 源账本', 'JPY', '测试成员', 'amber')).id;
 insert into replay_ledgers
-select 'target', (public.create_ledger_with_owner('1162 导入账本', 'JPY')).id;
+select 'target', (public.create_ledger_with_owner_settings('1162 导入账本', 'JPY', '测试成员', 'amber')).id;
 
 create temporary table replay_accounts (side text, currency text, id uuid, primary key (side, currency));
 insert into replay_accounts
