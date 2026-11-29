@@ -20,6 +20,9 @@ export type IncomeExpenseImportRow = {
   rowNumber: number;
   transactionAt: string;
   transactionType: "expense" | "income";
+  pendingReimbursement?: boolean;
+  originalExpenseRow?: number;
+  isLinkTarget?: boolean;
 };
 
 export type TransferImportRow = {

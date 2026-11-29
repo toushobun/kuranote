@@ -8,6 +8,7 @@ import type { ImportValidationIssue } from "internal/dataImport/entity/importVal
 import {
   importRowErrorMessages,
   incomeExpenseImportErrorMessages,
+  importIncomeLinkErrorMessages,
 } from "internal/dataImport/errors";
 import {
   importCurrencyPattern,
@@ -25,6 +26,7 @@ import {
 } from "internal/dataImport/util/columnIndex";
 import { parseImportAmount } from "internal/dataImport/util/parseImportAmount";
 import { parseImportDate } from "internal/dataImport/util/parseImportDate";
+import { getImportIncomeLinkFieldIssue } from "./importIncomeLinks";
 
 /**
  * 「收支」表一行的解析结果。共享字段（见 `incomeExpenseSharedColumns`）只做
@@ -40,6 +42,8 @@ export type IncomeExpenseSheetRow = {
   rowNumber: number;
   sharedTexts: Record<IncomeExpenseSharedColumn, string>;
   transactionType: "expense" | "income";
+  pendingReimbursement?: boolean;
+  originalExpenseRow?: number;
 };
 
 export type ParseIncomeExpenseSheetResult = {
@@ -155,6 +159,26 @@ export function parseIncomeExpenseSheet(
       );
     }
 
+    const pendingText = get("待报销");
+    const targetText = get("原支出行");
+    const originalExpenseRow = targetText ? Number(targetText) : undefined;
+    const linkFields = {
+      parentCategoryName,
+      childCategoryName: get("二级分类") || null,
+      transactionType:
+        typeText === "支出" ? ("expense" as const) : ("income" as const),
+      ...(pendingText === "是" ? { pendingReimbursement: true } : {}),
+      ...(originalExpenseRow !== undefined ? { originalExpenseRow } : {}),
+    };
+    if (pendingText && pendingText !== "是") {
+      addIssue("待报销", importIncomeLinkErrorMessages.pendingInvalid);
+    }
+    if (targetText && !/^\d+$/.test(targetText)) {
+      addIssue("原支出行", importIncomeLinkErrorMessages.targetInvalid);
+    }
+    const linkIssue = getImportIncomeLinkFieldIssue(linkFields);
+    if (linkIssue) addIssue(linkIssue.column, linkIssue.message);
+
     const amountResult = parseImportAmount(get("金额"), { allowZero: true });
     if (!amountResult.ok) {
       addIssue("金额", incomeExpenseImportErrorMessages.amountInvalid);
@@ -167,11 +191,9 @@ export function parseIncomeExpenseSheet(
     rows.push({
       amount: amountResult.ok ? amountResult.value : 0,
       billRef,
-      childCategoryName: get("二级分类") || null,
-      parentCategoryName,
+      ...linkFields,
       rowNumber,
       sharedTexts,
-      transactionType: typeText === "支出" ? "expense" : "income",
     });
   }
 

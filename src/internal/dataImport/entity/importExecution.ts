@@ -10,6 +10,8 @@ export type ImportExecutionDetail = {
 };
 
 export type ImportBatchResult = {
+  /** 仅返回后续退款或报销引用的支出明细 ID。 */
+  createdExpenseItemIds?: Record<string, string>;
   /** 本批为新建意图实际新建的待邀请成员数（复用同名待邀请成员不计入）。 */
   createdPlaceholderCount: number;
   details: ImportExecutionDetail[];

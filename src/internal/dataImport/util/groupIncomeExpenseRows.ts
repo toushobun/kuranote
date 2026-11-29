@@ -60,6 +60,10 @@ function buildItem(
     parentCategoryName: row.parentCategoryName,
     rowNumber: row.rowNumber,
     transactionType: row.transactionType,
+    ...(row.pendingReimbursement ? { pendingReimbursement: true } : {}),
+    ...(row.originalExpenseRow !== undefined
+      ? { originalExpenseRow: row.originalExpenseRow }
+      : {}),
   };
 }
 

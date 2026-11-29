@@ -34,13 +34,18 @@ function createService(overrides: Partial<CategoryService> = {}) {
 
 describe("CategoryImportService", () => {
   it("listCategories 按 CategoryService 摘要映射为导入专用实体", async () => {
-    const { importService } = createService();
+    const { importService, listActiveSummaries } = createService();
 
     const categories = await importService.listCategories({
       ledgerId: "ledger-1",
       userId: "user-1",
     });
 
+    expect(listActiveSummaries).toHaveBeenCalledWith({
+      ledgerId: "ledger-1",
+      userId: "user-1",
+      includeSystem: true,
+    });
     expect(categories).toEqual([
       { id: "category-1", name: "餐饮", parentId: null, type: "expense" },
       {

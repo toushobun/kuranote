@@ -42,6 +42,9 @@ export async function executeDataImportBatch(
       ledgerId: currentLedger.id,
       timeZoneOffsetMinutes: parsed.value.timeZoneOffsetMinutes,
       units: parsed.value.units,
+      ...(parsed.value.previousExpenseItemIds
+        ? { previousExpenseItemIds: parsed.value.previousExpenseItemIds }
+        : {}),
       userId,
     });
     if (batch.createdPlaceholderCount > 0) {
