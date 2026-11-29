@@ -105,11 +105,8 @@ export function useDataImportForm(
     setExecutionStatus(null);
 
     try {
-      const {
-        result: parsedResult,
-        units,
-        photosByRow,
-      } = await analyzeImportFile(file);
+      const analysis = await analyzeImportFile(file);
+      const { result: parsedResult, units, photosByRow } = analysis;
       if (!mountedRef.current || runTokenRef.current !== checkToken) return;
       const rateIssues = parsedResult.ok
         ? await validateImportLinkRates(units, new Date().getTimezoneOffset())
@@ -222,7 +219,8 @@ export function useDataImportForm(
             unit.kind === "incomeExpense"
               ? unit.group.items.flatMap((item) => {
                   const row = String(item.originalExpenseRow);
-                  return expenseItemIds[row] ? [[row, expenseItemIds[row]]] : [];
+                  const id = expenseItemIds[row];
+                  return id ? [[row, id]] : [];
                 })
               : [],
           ),

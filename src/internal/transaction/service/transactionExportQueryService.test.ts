@@ -329,12 +329,12 @@ it("导出日期区间外的原支出整笔记录且保留关联明细和待报�
   });
   expect(result).toMatchObject([
     {
-      id: "income",
-      items: [{ id: "income-item", originalExpenseItemId: "target" }],
-    },
-    {
       id: "expense",
       items: [{ id: "other" }, { id: "target", pendingReimbursement: true }],
+    },
+    {
+      id: "income",
+      items: [{ id: "income-item", originalExpenseItemId: "target" }],
     },
   ]);
   expect(transactionRepository.listRecords).toHaveBeenLastCalledWith({

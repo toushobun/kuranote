@@ -1,3 +1,4 @@
+import type { TransactionRecordDbRow } from "internal/db-types";
 import type {
   TransactionExportPayment,
   TransactionExportRecord,
@@ -107,15 +108,16 @@ export function createTransactionExportQueryService({
       });
       const result: TransactionExportRecord[] = [];
       const seen = new Set<string>();
+      const createdAtByRecord = new Map<string, string>();
+      let hasIncomeLinks = false;
       const requiredRecordIds = new Set<string>();
-      async function appendRecords(
-        records: Awaited<
-          ReturnType<TransactionContextRepository["listRecords"]>
-        >,
-      ) {
+      async function appendRecords(records: TransactionRecordDbRow[]) {
         records = records.filter((record) => !seen.has(record.id));
         if (records.length === 0) return;
-        for (const record of records) seen.add(record.id);
+        for (const record of records) {
+          seen.add(record.id);
+          createdAtByRecord.set(record.id, record.created_at);
+        }
         const normalRecordIds = records
           .filter((record) => record.type === "normal")
           .map((record) => record.id);
@@ -148,13 +150,13 @@ export function createTransactionExportQueryService({
             ? [item.id]
             : [],
         );
-        if (transactionIncomeLinkRepository) {
+        const linkRepository = transactionIncomeLinkRepository;
+        if (linkRepository) {
           for (const ids of chunkArray(incomeIds, 100)) {
-            const links =
-              await transactionIncomeLinkRepository.listByIncomeItemIds(
-                ledgerId,
-                ids,
-              );
+            const links = await linkRepository.listByIncomeItemIds(
+              ledgerId,
+              ids,
+            );
             for (const link of links) {
               const targets = [
                 ...(link.refundItem ? [link.refundItem] : []),
@@ -168,6 +170,7 @@ export function createTransactionExportQueryService({
               }
               const target = targets[0];
               if (target) {
+                hasIncomeLinks = true;
                 originalByIncomeId.set(link.incomeItemId, target.id);
                 requiredRecordIds.add(target.transactionRecordId);
               }
@@ -278,6 +281,17 @@ export function createTransactionExportQueryService({
             );
           }
         }
+      }
+      // 同一交易时间的核销按创建时间分配。导出的关联文件按原始时间正序，
+      // 保证同时间多笔退款/报销重新写入时仍按原顺序分配倒赚。
+      if (hasIncomeLinks) {
+        result.sort((a, b) => {
+          const byDate = a.transactionAt.localeCompare(b.transactionAt);
+          if (byDate !== 0) return byDate;
+          const aCreated = createdAtByRecord.get(a.id) ?? "";
+          const bCreated = createdAtByRecord.get(b.id) ?? "";
+          return aCreated.localeCompare(bCreated);
+        });
       }
       return result;
     },

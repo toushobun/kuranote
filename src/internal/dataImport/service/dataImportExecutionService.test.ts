@@ -2201,9 +2201,8 @@ describe("退款报销分批导入", () => {
         "00000000-0000-4000-8000-000000000101",
         "00000000-0000-4000-8000-000000000102",
       ];
-      vi.mocked(
-        deps.transactionImportService.createNormal,
-      ).mockResolvedValueOnce(ids);
+      const create = vi.mocked(deps.transactionImportService.createNormal);
+      create.mockResolvedValueOnce(ids);
       const units = unitsOf([
         incomeTable([
           incomeRow({
@@ -2251,7 +2250,6 @@ describe("退款报销分批导入", () => {
         });
         expect(result.successCount).toBe(3);
       }
-      const create = deps.transactionImportService.createNormal;
       expect(create).toHaveBeenNthCalledWith(
         1,
         expect.objectContaining({
@@ -2321,8 +2319,7 @@ describe("退款报销分批导入", () => {
       failureCount: 1,
       details: [{ rowNumbers: [3], status: "failed" }],
     });
-    expect(deps.transactionImportService.createNormal).toHaveBeenCalledTimes(
-      1,
-    );
+    const create = deps.transactionImportService.createNormal;
+    expect(create).toHaveBeenCalledTimes(1);
   });
 });
