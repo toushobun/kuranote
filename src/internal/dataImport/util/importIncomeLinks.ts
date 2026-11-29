@@ -34,18 +34,22 @@ export function getImportIncomeLinkFieldIssue(row: LinkFields) {
   ) {
     return { column: "一级分类", message: messages.invalidCategory };
   }
-  if (row.pendingReimbursement && row.transactionType !== "expense")
+  if (row.pendingReimbursement && row.transactionType !== "expense") {
     return { column: "待报销", message: messages.pendingInvalid };
-  if (role && row.originalExpenseRow === undefined)
+  }
+  if (role && row.originalExpenseRow === undefined) {
     return { column: "原支出行", message: messages.targetRequired };
+  }
   if (row.originalExpenseRow !== undefined) {
-    if (!role)
+    if (!role) {
       return { column: "原支出行", message: messages.targetUnexpected };
+    }
     if (
       !Number.isSafeInteger(row.originalExpenseRow) ||
       row.originalExpenseRow < 2
-    )
+    ) {
       return { column: "原支出行", message: messages.targetInvalid };
+    }
   }
   return null;
 }
@@ -55,9 +59,13 @@ export function orderImportIncomeExpenseGroups(
   groups: ImportTransactionGroup[],
 ) {
   const byRow = new Map<number, ImportTransactionGroup>();
-  for (const group of groups)
+  for (const group of groups) {
     for (const row of group.items) byRow.set(row.rowNumber, group);
-  const dependents = new Map<ImportTransactionGroup, ImportTransactionGroup[]>();
+  }
+  const dependents = new Map<
+    ImportTransactionGroup,
+    ImportTransactionGroup[]
+  >();
   const counts = new Map<ImportTransactionGroup, number>();
   for (const group of groups) {
     const dependencies = new Set(
@@ -95,8 +103,9 @@ export function validateAndOrderImportIncomeLinks(
     number,
     { row: IncomeExpenseImportRow; group: ImportTransactionGroup }
   >();
-  for (const group of groups)
+  for (const group of groups) {
     for (const row of group.items) byRow.set(row.rowNumber, { row, group });
+  }
   function issue(row: IncomeExpenseImportRow, message: string) {
     issues.push({
       kind: "row",
@@ -140,10 +149,13 @@ export function validateAndOrderImportIncomeLinks(
   }
   const ordered = orderImportIncomeExpenseGroups(groups);
   if (issues.length === 0) {
-    for (const group of ordered.cyclic)
-      for (const row of group.items)
-        if (row.originalExpenseRow !== undefined)
+    for (const group of ordered.cyclic) {
+      for (const row of group.items) {
+        if (row.originalExpenseRow !== undefined) {
           issue(row, messages.dependencyCycle);
+        }
+      }
+    }
   }
   return { groups: ordered.groups, issues };
 }

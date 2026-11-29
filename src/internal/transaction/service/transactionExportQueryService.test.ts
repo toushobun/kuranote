@@ -271,8 +271,15 @@ it("导出日期区间外的原支出整笔记录且保留关联明细和待报�
     .mockResolvedValueOnce([
       {
         ...common,
+        id: "income-later",
+        transaction_at: "2026-11-25T00:00:00Z",
+        created_at: "2026-11-25T12:00:00Z",
+      },
+      {
+        ...common,
         id: "income",
         transaction_at: "2026-11-25T00:00:00Z",
+        created_at: "2026-11-25T11:00:00Z",
       },
     ])
     .mockResolvedValueOnce([])
@@ -284,6 +291,13 @@ it("导出日期区间外的原支出整笔记录且保留关联明细和待报�
       },
     ]);
   const items = [
+    {
+      id: "later-item",
+      transaction_record_id: "income-later",
+      category_id: "refund",
+      amount: "50",
+      is_refund_income: true,
+    },
     {
       id: "income-item",
       transaction_record_id: "income",
@@ -317,6 +331,11 @@ it("导出日期区间外的原支出整笔记录且保留关联明细和待报�
   );
   transactionIncomeLinkRepository.listByIncomeItemIds.mockResolvedValueOnce([
     {
+      incomeItemId: "later-item",
+      refundItem: { id: "target", transactionRecordId: "expense" },
+      reimbursementItems: [],
+    },
+    {
       incomeItemId: "income-item",
       refundItem: null,
       reimbursementItems: [{ id: "target", transactionRecordId: "expense" }],
@@ -335,6 +354,10 @@ it("导出日期区间外的原支出整笔记录且保留关联明细和待报�
     {
       id: "income",
       items: [{ id: "income-item", originalExpenseItemId: "target" }],
+    },
+    {
+      id: "income-later",
+      items: [{ id: "later-item", originalExpenseItemId: "target" }],
     },
   ]);
   expect(transactionRepository.listRecords).toHaveBeenLastCalledWith({

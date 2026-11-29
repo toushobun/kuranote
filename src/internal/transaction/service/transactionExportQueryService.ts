@@ -150,13 +150,10 @@ export function createTransactionExportQueryService({
             ? [item.id]
             : [],
         );
-        const linkRepository = transactionIncomeLinkRepository;
-        if (linkRepository) {
+        const linkRepo = transactionIncomeLinkRepository;
+        if (linkRepo) {
           for (const ids of chunkArray(incomeIds, 100)) {
-            const links = await linkRepository.listByIncomeItemIds(
-              ledgerId,
-              ids,
-            );
+            const links = await linkRepo.listByIncomeItemIds(ledgerId, ids);
             for (const link of links) {
               const targets = [
                 ...(link.refundItem ? [link.refundItem] : []),
@@ -223,7 +220,9 @@ export function createTransactionExportQueryService({
                   categoryId: item.category_id,
                   amount: item.amount,
                   ...(item.id ? { id: item.id } : {}),
-                  ...(item.special_status ? { pendingReimbursement: true } : {}),
+                  ...(item.special_status
+                    ? { pendingReimbursement: true }
+                    : {}),
                   ...(item.id && originalByIncomeId.has(item.id)
                     ? { originalExpenseItemId: originalByIncomeId.get(item.id) }
                     : {}),
