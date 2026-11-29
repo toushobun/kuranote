@@ -23,13 +23,16 @@ function setup() {
     listByRecords: vi.fn().mockResolvedValue([]),
     getSignedReadUrls: vi.fn().mockResolvedValue([]),
   };
+  const transactionIncomeLinkRepository = { listByIncomeItemIds: vi.fn().mockResolvedValue([]) };
   const ledgerAccessService = createLedgerAccessMock();
   return {
     transactionRepository,
+    transactionIncomeLinkRepository,
     attachmentStorageRepository,
     ledgerAccessService,
     service: createTransactionExportQueryService({
       transactionRepository,
+      transactionIncomeLinkRepository,
       attachmentStorageRepository,
       ledgerAccessService,
     }),
@@ -250,5 +253,31 @@ describe("transactionExportQueryService", () => {
       new Error("读取失败"),
     );
     await expect(service.listAllForExport(input)).rejects.toThrow("读取失败");
+  });
+});
+
+it("导出日期区间外的原支出整笔记录且保留关联明细和待报销状态", async () => {
+  const { service, transactionRepository, transactionIncomeLinkRepository } = setup();
+  const common = { type: "normal", merchant_id: null, created_by: null, note: null };
+  transactionRepository.listRecords
+    .mockResolvedValueOnce([{ ...common, id: "income", transaction_at: "2026-11-25T00:00:00Z" }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ ...common, id: "expense", transaction_at: "2026-10-25T00:00:00Z" }]);
+  transactionRepository.listItems
+    .mockResolvedValueOnce([{ id: "income-item", transaction_record_id: "income", category_id: "reimbursement", amount: "100", is_reimbursement_income: true }])
+    .mockResolvedValueOnce([
+      { id: "other", transaction_record_id: "expense", category_id: "food", amount: "20" },
+      { id: "target", transaction_record_id: "expense", category_id: "food", amount: "100", special_status: "reimbursed" },
+    ]);
+  transactionIncomeLinkRepository.listByIncomeItemIds.mockResolvedValueOnce([
+    { incomeItemId: "income-item", refundItem: null, reimbursementItems: [{ id: "target", transactionRecordId: "expense" }] },
+  ]);
+  const result = await service.listAllForExport({ ...input, dateStart: "2026-11-01T00:00:00Z", recordTypes: ["normal"] });
+  expect(result).toMatchObject([
+    { id: "income", items: [{ id: "income-item", originalExpenseItemId: "target" }] },
+    { id: "expense", items: [{ id: "other" }, { id: "target", pendingReimbursement: true }] },
+  ]);
+  expect(transactionRepository.listRecords).toHaveBeenLastCalledWith({
+    ledgerId: "ledger", recordType: "normal", recordTypes: ["normal"], recordIds: ["expense"], offset: 0, limit: 100,
   });
 });

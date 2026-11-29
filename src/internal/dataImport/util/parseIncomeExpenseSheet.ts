@@ -161,7 +161,9 @@ export function parseIncomeExpenseSheet(
 
     const pendingText = get("待报销");
     const targetText = get("原支出行");
-    const originalExpenseRow = targetText ? Number(targetText) : undefined;
+    const originalExpenseRow = targetText
+      ? (/^\d+$/.test(targetText) ? Number(targetText) : NaN)
+      : undefined;
     const linkFields = {
       parentCategoryName,
       childCategoryName: get("二级分类") || null,
@@ -172,9 +174,6 @@ export function parseIncomeExpenseSheet(
     };
     if (pendingText && pendingText !== "是") {
       addIssue("待报销", importIncomeLinkErrorMessages.pendingInvalid);
-    }
-    if (targetText && !/^\d+$/.test(targetText)) {
-      addIssue("原支出行", importIncomeLinkErrorMessages.targetInvalid);
     }
     const linkIssue = getImportIncomeLinkFieldIssue(linkFields);
     if (linkIssue) addIssue(linkIssue.column, linkIssue.message);

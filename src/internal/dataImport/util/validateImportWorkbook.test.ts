@@ -253,3 +253,52 @@ describe("analyzeImportWorkbook", () => {
     expect(result).toEqual(validateImportWorkbook(tables));
   });
 });
+
+describe("退款报销导入格式", () => {
+  const refund = { 交易类型: "收入", 一级分类: "特殊收入", 二级分类: "退款" };
+  const reimbursement = { ...refund, 二级分类: "报销" };
+
+  it("原支出可在后面，且多笔收入可关联同一支出明细", () => {
+    const { result, units } = analyzeImportWorkbook([
+      table("收支", incomeExpenseHeader, [
+        incomeExpenseRowCells({ ...refund, 原支出行: "5" }),
+        incomeExpenseRowCells({ ...reimbursement, 原支出行: "5", 账户币种: "JPY" }),
+        incomeExpenseRowCells({ 账单关联: "BILL" }),
+        incomeExpenseRowCells({ 账单关联: "BILL", 待报销: "是" }),
+      ]),
+    ]);
+    expect(result.ok).toBe(true);
+    expect(units).toMatchObject([
+      { group: { rowNumbers: [4, 5], items: [{}, { pendingReimbursement: true, isLinkTarget: true }] } },
+      { group: { items: [{ originalExpenseRow: 5 }] } },
+      { group: { items: [{ originalExpenseRow: 5 }] } },
+    ]);
+  });
+
+  it.each([
+    [{ ...refund }, "原支出行"],
+    [{ ...refund, 原支出行: "abc" }, "原支出行"],
+    [{ ...refund, 原支出行: "9" }, "原支出行"],
+    [{ ...refund, 原支出行: "2" }, "原支出行"],
+    [{ ...reimbursement, 原支出行: "3" }, "原支出行"],
+    [{ ...refund, 原支出行: "3", 账户币种: "ZZZ" }, "原支出行"],
+    [{ 待报销: "否" }, "待报销"],
+    [{ 交易类型: "收入", 待报销: "是" }, "待报销"],
+    [{ ...refund, 二级分类: "" }, "一级分类"],
+    [{ ...refund, 二级分类: "其他" }, "一级分类"],
+    [{ 二级分类: "退款" }, "一级分类"],
+  ] as const)("不合法的关联行在格式检查阶段报错：%j", (row, column) => {
+    const result = validateImportWorkbook([
+      table("收支", incomeExpenseHeader, [
+        incomeExpenseRowCells(row),
+        incomeExpenseRowCells(),
+      ]),
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.issues).toContainEqual(
+        expect.objectContaining({ kind: "row", rowNumber: 2, column }),
+      );
+    }
+  });
+});

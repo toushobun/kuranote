@@ -6,6 +6,7 @@ import type { TransactionIncomeLinkRepository } from "internal/transaction/repos
 import { chunkArray } from "utils/collections";
 import type { AttachmentStorageRepository } from "internal/transaction/repository/attachmentStorageRepository";
 import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { transactionLoadErrorMessages } from "internal/transaction/errors";
 import { ValidationError } from "internal/shared/errors/appError";
 import type { TransactionContextRepository } from "internal/transaction/repository/transactionRepository";
 import {
@@ -152,13 +153,29 @@ export function createTransactionExportQueryService({
               ids,
             );
             for (const link of links) {
-              const target = link.refundItem ?? link.reimbursementItems[0];
+              const targets = [
+                ...(link.refundItem ? [link.refundItem] : []),
+                ...link.reimbursementItems,
+              ];
+              if (targets.length !== 1) {
+                throw new ValidationError(
+                  "transaction_income_links_load_failed",
+                  transactionLoadErrorMessages.incomeLinksLoadFailed,
+                );
+              }
+              const target = targets[0];
               if (target) {
                 originalByIncomeId.set(link.incomeItemId, target.id);
                 requiredRecordIds.add(target.transactionRecordId);
               }
             }
           }
+        }
+        if (incomeIds.some((id) => !originalByIncomeId.has(id))) {
+          throw new ValidationError(
+            "transaction_income_links_load_failed",
+            transactionLoadErrorMessages.incomeLinksLoadFailed,
+          );
         }
         const recorderById = new Map(
           users.map((user) => [user.id, user.display_name]),
