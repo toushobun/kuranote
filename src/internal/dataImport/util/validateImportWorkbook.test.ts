@@ -255,21 +255,34 @@ describe("analyzeImportWorkbook", () => {
 });
 
 describe("退款报销导入格式", () => {
-  const refund = { 交易类型: "收入", 一级分类: "特殊收入", 二级分类: "退款" };
+  const refund = {
+    交易类型: "收入",
+    一级分类: "特殊收入",
+    二级分类: "退款",
+  };
   const reimbursement = { ...refund, 二级分类: "报销" };
 
   it("原支出可在后面，且多笔收入可关联同一支出明细", () => {
     const { result, units } = analyzeImportWorkbook([
       table("收支", incomeExpenseHeader, [
         incomeExpenseRowCells({ ...refund, 原支出行: "5" }),
-        incomeExpenseRowCells({ ...reimbursement, 原支出行: "5", 账户币种: "JPY" }),
+        incomeExpenseRowCells({
+          ...reimbursement,
+          原支出行: "5",
+          账户币种: "JPY",
+        }),
         incomeExpenseRowCells({ 账单关联: "BILL" }),
         incomeExpenseRowCells({ 账单关联: "BILL", 待报销: "是" }),
       ]),
     ]);
     expect(result.ok).toBe(true);
     expect(units).toMatchObject([
-      { group: { rowNumbers: [4, 5], items: [{}, { pendingReimbursement: true, isLinkTarget: true }] } },
+      {
+        group: {
+          rowNumbers: [4, 5],
+          items: [{}, { pendingReimbursement: true, isLinkTarget: true }],
+        },
+      },
       { group: { items: [{ originalExpenseRow: 5 }] } },
       { group: { items: [{ originalExpenseRow: 5 }] } },
     ]);

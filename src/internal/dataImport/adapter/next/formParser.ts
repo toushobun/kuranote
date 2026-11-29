@@ -43,39 +43,41 @@ const transactionAtSchema = z
   .string()
   .refine((value) => parseImportDate(value).ok);
 
-const incomeExpenseRowSchema = z.object({
-  payments: z
-    .array(
-      z.object({
-        accountCurrency: currencySchema,
-        accountHolder: holderSchema,
-        accountName: nameSchema,
-        accountType: accountTypeSchema,
-        amount: z
-          .string()
-          .refine((text) => parseImportAmount(text).ok)
-          .nullable(),
-      }),
-    )
-    .min(1),
-  amount: amountSchema,
-  billRef: z.string().max(200).nullable(),
-  childCategoryName: nameSchema.nullable(),
-  merchantName: nameSchema,
-  merchantTag: nameSchema.nullable(),
-  note: noteSchema,
-  parentCategoryName: nameSchema,
-  rowNumber: rowNumberSchema,
-  transactionAt: transactionAtSchema,
-  transactionType: z.enum(["expense", "income"]),
-  pendingReimbursement: z.boolean().optional(),
-  originalExpenseRow: rowNumberSchema.optional(),
-  isLinkTarget: z.boolean().optional(),
-}).refine(
-  (row) =>
-    getImportIncomeLinkFieldIssue(row) === null &&
-    (!row.isLinkTarget || row.transactionType === "expense"),
-);
+const incomeExpenseRowSchema = z
+  .object({
+    payments: z
+      .array(
+        z.object({
+          accountCurrency: currencySchema,
+          accountHolder: holderSchema,
+          accountName: nameSchema,
+          accountType: accountTypeSchema,
+          amount: z
+            .string()
+            .refine((text) => parseImportAmount(text).ok)
+            .nullable(),
+        }),
+      )
+      .min(1),
+    amount: amountSchema,
+    billRef: z.string().max(200).nullable(),
+    childCategoryName: nameSchema.nullable(),
+    merchantName: nameSchema,
+    merchantTag: nameSchema.nullable(),
+    note: noteSchema,
+    parentCategoryName: nameSchema,
+    rowNumber: rowNumberSchema,
+    transactionAt: transactionAtSchema,
+    transactionType: z.enum(["expense", "income"]),
+    pendingReimbursement: z.boolean().optional(),
+    originalExpenseRow: rowNumberSchema.optional(),
+    isLinkTarget: z.boolean().optional(),
+  })
+  .refine(
+    (row) =>
+      getImportIncomeLinkFieldIssue(row) === null &&
+      (!row.isLinkTarget || row.transactionType === "expense"),
+  );
 
 const transferRowSchema = z.object({
   amount: amountSchema,

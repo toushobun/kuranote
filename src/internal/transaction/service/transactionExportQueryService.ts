@@ -109,7 +109,9 @@ export function createTransactionExportQueryService({
       const seen = new Set<string>();
       const requiredRecordIds = new Set<string>();
       async function appendRecords(
-        records: Awaited<ReturnType<TransactionContextRepository["listRecords"]>>,
+        records: Awaited<
+          ReturnType<TransactionContextRepository["listRecords"]>
+        >,
       ) {
         records = records.filter((record) => !seen.has(record.id));
         if (records.length === 0) return;
@@ -148,10 +150,11 @@ export function createTransactionExportQueryService({
         );
         if (transactionIncomeLinkRepository) {
           for (const ids of chunkArray(incomeIds, 100)) {
-            const links = await transactionIncomeLinkRepository.listByIncomeItemIds(
-              ledgerId,
-              ids,
-            );
+            const links =
+              await transactionIncomeLinkRepository.listByIncomeItemIds(
+                ledgerId,
+                ids,
+              );
             for (const link of links) {
               const targets = [
                 ...(link.refundItem ? [link.refundItem] : []),
@@ -268,7 +271,12 @@ export function createTransactionExportQueryService({
             limit: 100,
           });
           await appendRecords(records);
-          for (const id of ids) requiredRecordIds.delete(id);
+          if (ids.some((id) => !seen.has(id))) {
+            throw new ValidationError(
+              "transaction_income_links_load_failed",
+              transactionLoadErrorMessages.incomeLinksLoadFailed,
+            );
+          }
         }
       }
       return result;

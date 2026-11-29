@@ -2177,44 +2177,152 @@ describe("多账户导入端到端（#921）", () => {
 });
 
 describe("退款报销分批导入", () => {
-  it.each([false, true])("按明细行匹配系统分类和原支出 ID（跨批次：%s）", async (split) => {
+  it.each([false, true])(
+    "按明细行匹配系统分类和原支出 ID（跨批次：%s）",
+    async (split) => {
+      const deps = createDependencies();
+      vi.mocked(deps.categoryImportService.listCategories).mockResolvedValue([
+        {
+          id: "refund",
+          name: "系统退款",
+          parentId: "special",
+          type: "income",
+          systemKey: "refund",
+        },
+        {
+          id: "reimbursement",
+          name: "系统报销",
+          parentId: "special",
+          type: "income",
+          systemKey: "reimbursement",
+        },
+      ]);
+      const ids = [
+        "00000000-0000-4000-8000-000000000101",
+        "00000000-0000-4000-8000-000000000102",
+      ];
+      vi.mocked(
+        deps.transactionImportService.createNormal,
+      ).mockResolvedValueOnce(ids);
+      const units = unitsOf([
+        incomeTable([
+          incomeRow({
+            交易类型: "收入",
+            一级分类: "特殊收入",
+            二级分类: "退款",
+            原支出行: "5",
+            金额: "100",
+          }),
+          incomeRow({
+            交易类型: "收入",
+            一级分类: "特殊收入",
+            二级分类: "报销",
+            原支出行: "5",
+            金额: "2000",
+            账户币种: "CNY",
+          }),
+          incomeRow({ 账单关联: "BILL" }),
+          incomeRow({ 账单关联: "BILL", 待报销: "是" }),
+        ]),
+      ]);
+      const service = createDataImportExecutionService(deps);
+      const input = {
+        ledgerId: "ledger-1",
+        userId: "user-1",
+        timeZoneOffsetMinutes: 0,
+      };
+      if (split) {
+        const first = await service.executeBatch({
+          ...input,
+          units: units.slice(0, 1),
+        });
+        expect(first.successCount).toBe(1);
+        expect(first.createdExpenseItemIds).toEqual({ "5": ids[1] });
+        const second = await service.executeBatch({
+          ...input,
+          units: units.slice(1),
+          previousExpenseItemIds: first.createdExpenseItemIds,
+        });
+        expect(second.successCount).toBe(2);
+      } else {
+        const result = await service.executeBatch({
+          ...input,
+          units: [...units.slice(1), units[0]],
+        });
+        expect(result.successCount).toBe(3);
+      }
+      const create = deps.transactionImportService.createNormal;
+      expect(create).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          items: [
+            expect.objectContaining({ amount: 1200 }),
+            expect.objectContaining({
+              amount: 1200,
+              specialStatus: "pendingReimbursement",
+            }),
+          ],
+        }),
+        true,
+      );
+      expect(create).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          items: [
+            expect.objectContaining({
+              amount: 100,
+              categoryId: "refund",
+              refundedItemId: ids[1],
+            }),
+          ],
+        }),
+      );
+      expect(create).toHaveBeenNthCalledWith(
+        3,
+        expect.objectContaining({
+          items: [
+            expect.objectContaining({
+              amount: 2000,
+              categoryId: "reimbursement",
+              reimbursementItemId: ids[1],
+            }),
+          ],
+        }),
+      );
+    },
+  );
+
+  it("原支出已写入但读取明细失败时，仅将依赖行报告为失败", async () => {
     const deps = createDependencies();
     vi.mocked(deps.categoryImportService.listCategories).mockResolvedValue([
-      { id: "refund", name: "系统退款", parentId: "special", type: "income", systemKey: "refund" },
-      { id: "reimbursement", name: "系统报销", parentId: "special", type: "income", systemKey: "reimbursement" },
+      {
+        id: "refund",
+        name: "退款",
+        parentId: "special",
+        type: "income",
+        systemKey: "refund",
+      },
     ]);
-    const ids = [
-      "00000000-0000-4000-8000-000000000101",
-      "00000000-0000-4000-8000-000000000102",
-    ];
-    vi.mocked(deps.transactionImportService.createNormal).mockResolvedValueOnce(ids);
-    const units = unitsOf([incomeTable([
-      incomeRow({ 交易类型: "收入", 一级分类: "特殊收入", 二级分类: "退款", 原支出行: "5", 金额: "100" }),
-      incomeRow({ 交易类型: "收入", 一级分类: "特殊收入", 二级分类: "报销", 原支出行: "5", 金额: "2000", 账户币种: "CNY" }),
-      incomeRow({ 账单关联: "BILL" }),
-      incomeRow({ 账单关联: "BILL", 待报销: "是" }),
-    ])]);
-    const service = createDataImportExecutionService(deps);
-    const input = { ledgerId: "ledger-1", userId: "user-1", timeZoneOffsetMinutes: 0 };
-    if (split) {
-      const first = await service.executeBatch({ ...input, units: units.slice(0, 1) });
-      expect(first.successCount).toBe(1);
-      expect(first.createdExpenseItemIds).toEqual({ "5": ids[1] });
-      const second = await service.executeBatch({ ...input, units: units.slice(1), previousExpenseItemIds: first.createdExpenseItemIds });
-      expect(second.successCount).toBe(2);
-    } else {
-      const result = await service.executeBatch({ ...input, units: [...units.slice(1), units[0]] });
-      expect(result.successCount).toBe(3);
-    }
-    const create = deps.transactionImportService.createNormal;
-    expect(create).toHaveBeenNthCalledWith(1, expect.objectContaining({
-      items: [expect.objectContaining({ amount: 1200 }), expect.objectContaining({ amount: 1200, specialStatus: "pendingReimbursement" })],
-    }), true);
-    expect(create).toHaveBeenNthCalledWith(2, expect.objectContaining({
-      items: [expect.objectContaining({ amount: 100, categoryId: "refund", refundedItemId: ids[1] })],
-    }));
-    expect(create).toHaveBeenNthCalledWith(3, expect.objectContaining({
-      items: [expect.objectContaining({ amount: 2000, categoryId: "reimbursement", reimbursementItemId: ids[1] })],
-    }));
+    const units = unitsOf([
+      incomeTable([
+        incomeRow(),
+        incomeRow({
+          交易类型: "收入",
+          一级分类: "特殊收入",
+          二级分类: "退款",
+          原支出行: "2",
+          金额: "100",
+        }),
+      ]),
+    ]);
+    const result = await executeUnits(deps, units);
+    expect(result).toMatchObject({
+      successCount: 1,
+      failureCount: 1,
+      details: [{ rowNumbers: [3], status: "failed" }],
+    });
+    expect(deps.transactionImportService.createNormal).toHaveBeenCalledTimes(
+      1,
+    );
   });
 });

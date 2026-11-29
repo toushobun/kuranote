@@ -303,7 +303,9 @@ export function createDataImportExecutionService({
           importIncomeLinkErrorMessages.dependencyCycle,
         );
       }
-      const batchRows = new Set(incomeGroups.flatMap((group) => group.rowNumbers));
+      const batchRows = new Set(
+        incomeGroups.flatMap((group) => group.rowNumbers),
+      );
       const expenseItemIds = new Map(
         Object.entries(previousExpenseItemIds).filter(
           ([row]) => !batchRows.has(Number(row)),
@@ -631,7 +633,9 @@ export function createDataImportExecutionService({
                 importIncomeLinkErrorMessages.systemCategoryMissing,
               );
             category = systemCategory;
-            targetId = expenseItemIds.get(String(sourceItem.originalExpenseRow));
+            targetId = expenseItemIds.get(
+              String(sourceItem.originalExpenseRow),
+            );
             if (!targetId)
               throw new ValidationError(
                 dataImportErrorCodes.referenceInvalid,
@@ -674,17 +678,17 @@ export function createDataImportExecutionService({
         } as const;
         if (group.items.some((item) => item.isLinkTarget)) {
           const ids = await transactionImportService.createNormal(input, true);
-          if (!ids || ids.length !== group.items.length)
-            throw new ValidationError(
-              dataImportErrorCodes.referenceInvalid,
-              importIncomeLinkErrorMessages.targetNotImported,
-            );
-          group.items.forEach((item, index) => {
-            if (!item.isLinkTarget || item.transactionType !== "expense") return;
-            const row = String(item.rowNumber);
-            expenseItemIds.set(row, ids[index]);
-            createdExpenseItemIds[row] = ids[index];
-          });
+          // 记录已经提交；若随后读取明细失败，不能把已写入记录报告成失败。
+          // 依赖它的收入行会因缺少映射而失败，不会错误关联到其他记录。
+          if (ids?.length === group.items.length) {
+            group.items.forEach((item, index) => {
+              if (!item.isLinkTarget || item.transactionType !== "expense")
+                return;
+              const row = String(item.rowNumber);
+              expenseItemIds.set(row, ids[index]);
+              createdExpenseItemIds[row] = ids[index];
+            });
+          }
         } else {
           await transactionImportService.createNormal(input);
         }

@@ -18,7 +18,10 @@ type LinkFields = Pick<
 const reservedNames = ["特殊收入", "退款", "报销"];
 
 export function getImportIncomeLinkRole(row: LinkFields) {
-  if (row.transactionType !== "income" || row.parentCategoryName !== "特殊收入")
+  if (
+    row.transactionType !== "income" ||
+    row.parentCategoryName !== "特殊收入"
+  )
     return null;
   if (row.childCategoryName === "退款") return "refund";
   if (row.childCategoryName === "报销") return "reimbursement";
@@ -51,9 +54,7 @@ export function getImportIncomeLinkFieldIssue(row: LinkFields) {
 }
 
 /** 按账单而非明细排序；跨批次和同批次都先写原支出。 */
-export function orderImportIncomeExpenseGroups(
-  groups: ImportTransactionGroup[],
-) {
+export function orderImportIncomeExpenseGroups(groups: ImportTransactionGroup[]) {
   const byRow = new Map<number, ImportTransactionGroup>();
   for (const group of groups)
     for (const row of group.items) byRow.set(row.rowNumber, group);

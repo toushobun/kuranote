@@ -105,8 +105,11 @@ export function useDataImportForm(
     setExecutionStatus(null);
 
     try {
-      const { result: parsedResult, units, photosByRow } =
-        await analyzeImportFile(file);
+      const {
+        result: parsedResult,
+        units,
+        photosByRow,
+      } = await analyzeImportFile(file);
       if (!mountedRef.current || runTokenRef.current !== checkToken) return;
       const rateIssues = parsedResult.ok
         ? await validateImportLinkRates(units, new Date().getTimezoneOffset())

@@ -1,6 +1,9 @@
 import { defaultCategoryEmoji } from "config/categoryEmojis";
 import type { CategoryType } from "internal/category/entity/categoryType";
-import type { ActiveCategorySummary, CategoryService } from "internal/category/service/categoryService";
+import type {
+  ActiveCategorySummary,
+  CategoryService,
+} from "internal/category/service/categoryService";
 import { getCategoryDisplayName } from "utils/categoryNames";
 
 export type CategoryImportEntry = {

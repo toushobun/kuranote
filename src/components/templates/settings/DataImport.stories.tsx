@@ -173,8 +173,6 @@ export const AllFailed: Story = { ...completionStory(0, 2), name: "全部失败"
 export const FormatDescription: Story = {
   name: "文件格式说明（含退款、报销关联）",
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByText("查看文件格式要求"),
-    );
+    await userEvent.click(within(canvasElement).getByText("查看文件格式要求"));
   },
 };

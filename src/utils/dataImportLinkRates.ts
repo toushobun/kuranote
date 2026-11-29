@@ -17,7 +17,10 @@ export async function validateImportLinkRates(
     unit.kind === "incomeExpense" ? unit.group.items : [],
   );
   const byRow = new Map(rows.map((row) => [row.rowNumber, row]));
-  const queries = new Map<string, { from: string; to: string; date: string; rowNumbers: number[] }>();
+  const queries = new Map<
+    string,
+    { from: string; to: string; date: string; rowNumbers: number[] }
+  >();
   for (const row of rows) {
     if (row.originalExpenseRow === undefined) continue;
     const target = byRow.get(row.originalExpenseRow);

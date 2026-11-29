@@ -100,7 +100,7 @@ export const importIncomeLinkErrorMessages = {
   targetSameGroup: "不能关联同一笔账单中的原支出。",
   dependencyCycle: "账单之间存在循环关联，无法确定导入顺序。",
   multipleSheets: "包含退款或报销关联时只能有一个「收支」表。",
-  targetNotImported: "对应的原支出尚未成功导入。",
+  targetNotImported: "无法取得对应原支出明细，可能未成功导入或读取失败。",
   systemCategoryMissing: "当前账本缺少对应的退款或报销系统分类。",
   currencyInvalid: "退款或报销与原支出之间的币种不支持换算。",
   rateMissing: "退款或报销与原支出之间缺少对应日期的汇率。",

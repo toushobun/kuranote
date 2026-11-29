@@ -162,7 +162,9 @@ export function parseIncomeExpenseSheet(
     const pendingText = get("待报销");
     const targetText = get("原支出行");
     const originalExpenseRow = targetText
-      ? (/^\d+$/.test(targetText) ? Number(targetText) : NaN)
+      ? /^\d+$/.test(targetText)
+        ? Number(targetText)
+        : NaN
       : undefined;
     const linkFields = {
       parentCategoryName,
