@@ -1,7 +1,9 @@
+import { noLedgerMessages } from "config/noLedgerMessages";
+import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
+import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
 import { transactionResultValues } from "config/paths";
-import { getCurrentLedgerOrRedirect } from "internal/ledger/adapter/next/currentLedger";
 import {
   loadStep4TransactionGroupItems,
   loadStep4TransactionGroupPage,
@@ -32,8 +34,18 @@ export default async function TransactionsPage({
 }: {
   searchParams: Promise<{ result?: string }>;
 }) {
+  const noLedger = await loadNoLedgerPageState();
+
+  if (noLedger) {
+    return (
+      <NoLedgerPageTemplate
+        {...noLedgerMessages.pages.transactions}
+        {...noLedger}
+      />
+    );
+  }
+
   const params = await searchParams;
-  await getCurrentLedgerOrRedirect();
 
   let timeGroupView: TransactionTimeGroupViewData = emptyTimeGroupView;
   let filterOptions: TransactionFilterOptions = emptyFilterOptions;

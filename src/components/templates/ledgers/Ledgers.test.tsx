@@ -285,14 +285,14 @@ describe("LedgersTemplate", () => {
 
   it("无账本时显示空状态", () => {
     const { container } = renderTemplate({
-      currentLedgerId: "",
+      currentLedgerId: null,
       ledgers: [],
     });
 
-    expect(within(container).getByText("你还没有任何账本")).toBeInTheDocument();
+    expect(within(container).getByText("还没有账本")).toBeInTheDocument();
 
     fireEvent.click(
-      within(container).getAllByRole("button", { name: /新增账本/ })[1],
+      within(container).getByRole("button", { name: "创建账本" }),
     );
     expect(defaultProps.setupWizardActions.loadWizard).toHaveBeenCalledTimes(1);
   });
@@ -301,10 +301,10 @@ describe("LedgersTemplate", () => {
 describe("LedgersTemplate 放弃创建", () => {
   it("没有已完成账本时仍可恢复进度，并在向导外二次确认放弃创建", async () => {
     const actions = renderWithSetupInProgress({
-      currentLedgerId: "",
+      currentLedgerId: null,
       ledgers: [],
     });
-    expect(screen.getByText("你还没有任何账本")).toBeInTheDocument();
+    expect(screen.getByText("还没有账本")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /继续创建爸妈账本/ }));
     const wizard = await screen.findByRole("dialog", { name: "创建账本" });
     expect(getCurrentStepItem()).toHaveTextContent("账户");

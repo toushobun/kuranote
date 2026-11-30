@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
   requireCurrentUserAndLedger: vi.fn(),
 }));
 
+vi.mock("internal/ledger/adapter/next/loadNoLedgerPageState", () => ({
+  loadNoLedgerPageState: vi.fn(async () => null),
+}));
+
 vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
   requireCurrentUserAndLedger: mocks.requireCurrentUserAndLedger,
 }));

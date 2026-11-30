@@ -1,3 +1,6 @@
+import { noLedgerMessages } from "config/noLedgerMessages";
+import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
+import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import {
   archiveCategory,
   createCategory,
@@ -10,6 +13,17 @@ import { createServerRequestDependencies } from "internal/shared/context/createS
 import { CategoriesActionStateTemplate } from "templates/categories/CategoriesActionState";
 
 export default async function CategoriesRoute() {
+  const noLedger = await loadNoLedgerPageState();
+
+  if (noLedger) {
+    return (
+      <NoLedgerPageTemplate
+        {...noLedgerMessages.pages.categories}
+        {...noLedger}
+      />
+    );
+  }
+
   // redirect() 属于页面边界，保留在这里；Service 不感知 Next.js 导航行为。
   const { currentLedger, userId } = await requireCurrentUserAndLedger();
   const dependencies = await createServerRequestDependencies();

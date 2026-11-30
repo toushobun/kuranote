@@ -16,6 +16,10 @@ const mocks = vi.hoisted(() => ({
   voidTransaction: vi.fn(),
 }));
 
+vi.mock("internal/ledger/adapter/next/loadNoLedgerPageState", () => ({
+  loadNoLedgerPageState: vi.fn(async () => null),
+}));
+
 vi.mock("internal/transaction/adapter/next/actions", () => ({
   saveEditTransaction: mocks.saveEditTransaction,
   updateTransaction: mocks.updateTransaction,

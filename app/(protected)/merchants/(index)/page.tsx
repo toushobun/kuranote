@@ -1,3 +1,6 @@
+import { noLedgerMessages } from "config/noLedgerMessages";
+import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
+import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import { merchantResultValues } from "config/paths";
 import {
   addMerchantPresets,
@@ -22,6 +25,17 @@ export default async function MerchantsPage({
     count?: string;
   }>;
 }) {
+  const noLedger = await loadNoLedgerPageState();
+
+  if (noLedger) {
+    return (
+      <NoLedgerPageTemplate
+        {...noLedgerMessages.pages.merchants}
+        {...noLedger}
+      />
+    );
+  }
+
   const params = await searchParams;
   const view = await loadMerchantsView({
     keyword: params.q,

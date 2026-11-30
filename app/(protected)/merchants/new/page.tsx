@@ -1,3 +1,7 @@
+import { merchantPageMessages } from "config/merchantText";
+import { noLedgerMessages } from "config/noLedgerMessages";
+import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
+import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import {
   createMerchant,
   fetchMerchantIcon,
@@ -11,6 +15,24 @@ export default async function MerchantCreatePage({
 }: {
   searchParams: Promise<{ name?: string; returnTo?: string }>;
 }) {
+  const noLedger = await loadNoLedgerPageState();
+
+  if (noLedger) {
+    const returnTo = getSafeNextPath((await searchParams).returnTo);
+
+    return (
+      <NoLedgerPageTemplate
+        {...noLedgerMessages.pages.merchantNew}
+        {...noLedger}
+        back={
+          returnTo
+            ? { href: returnTo, label: merchantPageMessages.back }
+            : noLedgerMessages.pages.merchantNew.back
+        }
+      />
+    );
+  }
+
   const params = await searchParams;
   const view = await loadMerchantCreateView();
 

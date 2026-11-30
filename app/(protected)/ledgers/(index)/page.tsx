@@ -1,8 +1,5 @@
-import { redirect } from "next/navigation";
-
 import {
   ledgerSwitchResultValues,
-  routePaths,
   type LedgerSwitchResultValue,
 } from "config/paths";
 import { createRequestContainer } from "internal/container";
@@ -28,15 +25,10 @@ export default async function LedgersRoute({
 }: {
   searchParams: Promise<{ result?: string }>;
 }) {
-  // redirect() 属于页面边界，currentLedger 解析保留在这里；Service 不感知 Next.js 导航行为。
   const [{ currentLedger, ledgers }, resolvedSearchParams] = await Promise.all([
     getCurrentLedgerContext(),
     searchParams,
   ]);
-
-  if (!currentLedger) {
-    redirect(routePaths.dashboard);
-  }
 
   const dependencies = await createServerRequestDependencies();
   const container = createRequestContainer(dependencies);
@@ -53,7 +45,7 @@ export default async function LedgersRoute({
 
   return (
     <LedgersActionStateTemplate
-      currentLedgerId={currentLedger.id}
+      currentLedgerId={currentLedger?.id ?? null}
       ledgers={ledgersWithMemberCount}
       setupInProgress={setupInProgress}
       setupWizardActions={ledgerSetupWizardLauncherActions}

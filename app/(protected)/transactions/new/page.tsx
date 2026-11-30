@@ -1,3 +1,7 @@
+import { flowMessages } from "config/transactionStepFlowMessages";
+import { noLedgerMessages } from "config/noLedgerMessages";
+import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
+import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import { loadReceiptCreationView } from "../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { redirect } from "next/navigation";
@@ -27,6 +31,22 @@ export default async function TransactionsNewPage({
 }: {
   searchParams: Promise<NewTransactionEntrySearchParams & { editId?: string }>;
 }) {
+  const noLedger = await loadNoLedgerPageState();
+
+  if (noLedger) {
+    const method = resolveNewTransactionEntry(await searchParams);
+
+    return (
+      <NoLedgerPageTemplate
+        {...noLedgerMessages.pages.transactionNew}
+        {...noLedger}
+        title={
+          method === "transfer" ? flowMessages.transferTitle : flowMessages.title
+        }
+      />
+    );
+  }
+
   const params = await searchParams;
 
   if (params.editId) {

@@ -19,6 +19,10 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 
+vi.mock("internal/ledger/adapter/next/loadNoLedgerPageState", () => ({
+  loadNoLedgerPageState: vi.fn(async () => null),
+}));
+
 vi.mock("next/navigation", () => ({
   redirect: mocks.redirect,
 }));

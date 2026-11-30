@@ -14,6 +14,10 @@ const mocks = vi.hoisted(() => ({
   updateMerchantTag: vi.fn(),
 }));
 
+vi.mock("internal/ledger/adapter/next/loadNoLedgerPageState", () => ({
+  loadNoLedgerPageState: vi.fn(async () => null),
+}));
+
 vi.mock("internal/merchant/adapter/next/actions", () => ({
   addMerchantPresets: mocks.addMerchantPresets,
   loadMerchantPresets: mocks.loadMerchantPresets,
