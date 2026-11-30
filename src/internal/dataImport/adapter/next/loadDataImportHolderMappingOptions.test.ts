@@ -60,6 +60,7 @@ describe("loadDataImportHolderMappingOptions", () => {
       ...options,
       canManageMembers: true,
       ledgerId,
+      transactionItemSpecialStatusEnabled: false,
     });
 
     expect(mocks.createExecutionService).toHaveBeenCalledWith(currentLedger);
@@ -85,6 +86,23 @@ describe("loadDataImportHolderMappingOptions", () => {
 
     await expect(loadDataImportHolderMappingOptions()).resolves.toMatchObject({
       canManageMembers: expected,
+    });
+  });
+
+  it("SSR 返回当前账本的退款报销功能开关", async () => {
+    mocks.requireCurrentUserAndLedger.mockResolvedValue({
+      currentLedger: {
+        ...currentLedger,
+        transactionItemSpecialStatusEnabled: true,
+      },
+      userId,
+    });
+    mocks.loadHolderMappingOptions.mockResolvedValue({
+      members: [],
+      placeholders: [],
+    });
+    await expect(loadDataImportHolderMappingOptions()).resolves.toMatchObject({
+      transactionItemSpecialStatusEnabled: true,
     });
   });
 

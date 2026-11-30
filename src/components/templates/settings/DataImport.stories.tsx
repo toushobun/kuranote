@@ -78,6 +78,7 @@ const meta = {
   args: {
     executeBatchAction: defaultBatchAction,
     holderMembers: [],
+    transactionItemSpecialStatusEnabled: true,
   },
 } satisfies Meta<typeof DataImportTemplate>;
 

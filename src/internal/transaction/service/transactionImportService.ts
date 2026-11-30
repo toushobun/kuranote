@@ -74,7 +74,7 @@ export function createTransactionImportService({
   transactionRepository,
 }: {
   service: TransactionService;
-  transactionRepository?: Pick<TransactionFormRepository, "listItems">;
+  transactionRepository: Pick<TransactionFormRepository, "listItems">;
 }): TransactionImportService {
   return {
     async createNormal(input, collectItemIds) {
@@ -87,7 +87,7 @@ export function createTransactionImportService({
         ),
       });
       if (!collectItemIds) return;
-      if (!recordId || !transactionRepository) return;
+      if (!recordId) return;
       // 正式 RPC 按传入明细顺序写 sort_order；读取使用相同顺序。
       // 写入已提交，读取失败时不抛出写入错误，避免把成功记录误报为失败。
       try {

@@ -10,6 +10,7 @@ import {
   collectHolderMappingCandidates,
   dataImportErrorCodes,
   dataImportErrorMessages,
+  getImportIncomeLinkFeatureIssue,
   importBatchSize,
   type EmbeddedWorksheetPhoto,
   type ImportExecutionResult,
@@ -40,6 +41,7 @@ export function useDataImportForm(
   executeBatchAction: DataImportBatchStateAction,
   holderMembers: AccountImportHolder[] = [],
   ledgerId?: string,
+  transactionItemSpecialStatusEnabled = false,
 ) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [validationState, setValidationState] = useState<DataImportActionState>(
@@ -108,11 +110,17 @@ export function useDataImportForm(
       const analysis = await analyzeImportFile(file);
       const { result: parsedResult, units, photosByRow } = analysis;
       if (!mountedRef.current || runTokenRef.current !== checkToken) return;
-      const rateIssues = parsedResult.ok
-        ? await validateImportLinkRates(units, new Date().getTimezoneOffset())
-        : [];
-      const result = rateIssues.length
-        ? { ok: false as const, issues: rateIssues }
+      const featureIssue = getImportIncomeLinkFeatureIssue(
+        units,
+        transactionItemSpecialStatusEnabled,
+      );
+      const issues = featureIssue
+        ? [{ kind: "structural" as const, message: featureIssue }]
+        : parsedResult.ok
+          ? await validateImportLinkRates(units, new Date().getTimezoneOffset())
+          : [];
+      const result = issues.length
+        ? { ok: false as const, issues }
         : parsedResult;
       // 换文件或退出页面后，旧解析结果不能覆盖新文件的单元及照片。
       if (!mountedRef.current || runTokenRef.current !== checkToken) return;

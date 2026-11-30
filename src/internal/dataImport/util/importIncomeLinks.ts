@@ -1,4 +1,5 @@
 import type {
+  ImportExecutionUnit,
   ImportTransactionGroup,
   IncomeExpenseImportRow,
 } from "internal/dataImport/entity/importRow";
@@ -23,6 +24,23 @@ export function getImportIncomeLinkRole(row: LinkFields) {
   if (row.childCategoryName === "退款") return "refund";
   if (row.childCategoryName === "报销") return "reimbursement";
   return null;
+}
+
+/** 浏览器检查和服务端执行共用；普通收支及转账不受功能开关影响。 */
+export function getImportIncomeLinkFeatureIssue(
+  units: ImportExecutionUnit[],
+  enabled: boolean,
+) {
+  if (enabled) return null;
+  return units.some(
+    (unit) =>
+      unit.kind === "incomeExpense" &&
+      unit.group.items.some(
+        (row) => row.pendingReimbursement || getImportIncomeLinkRole(row),
+      ),
+  )
+    ? messages.featureDisabled
+    : null;
 }
 
 export function getImportIncomeLinkFieldIssue(row: LinkFields) {

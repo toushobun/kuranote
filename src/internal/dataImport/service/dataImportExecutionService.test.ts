@@ -2063,6 +2063,10 @@ function createDependenciesWithTransactionWrites(
         ? ledgerSettings.client.from(table)
         : supabase.client.from(table),
   };
+  const transactionRepository = createSupabaseTransactionRepository(
+    client as never,
+    dependencies.logger,
+  );
   const service = createTransactionService({
     accountQueryService: {
       getTransactionContext: vi.fn(),
@@ -2094,16 +2098,14 @@ function createDependenciesWithTransactionWrites(
       listActiveOptions: vi.fn(),
       listActiveOptionsWithTags: vi.fn(),
     },
-    transactionRepository: createSupabaseTransactionRepository(
-      client as never,
-      dependencies.logger,
-    ),
+    transactionRepository,
   });
   return {
     dependencies: {
       ...dependencies,
       transactionImportService: createTransactionImportService({
         service,
+        transactionRepository,
       }),
     },
     rpc: supabase.rpc,

@@ -216,6 +216,34 @@ describe("transactionExportQueryService", () => {
       expect.objectContaining({ offset: 0 }),
     );
   });
+  it("不含退款报销的记录也按发生时间、创建时间正序导出", async () => {
+    const { service, transactionRepository, transactionIncomeLinkRepository } =
+      setup();
+    const records = [
+      ["late", "2026-09-20", "2026-09-20T12:00:00Z"],
+      ["second", "2026-09-19", "2026-09-19T12:00:00Z"],
+      ["first", "2026-09-19", "2026-09-19T11:00:00Z"],
+    ].map(([id, date, createdAt]) => ({
+      id,
+      type: "normal",
+      transaction_at: date + "T00:00:00Z",
+      created_at: createdAt,
+      merchant_id: null,
+      created_by: null,
+      note: null,
+    }));
+    transactionRepository.listRecords.mockResolvedValueOnce(records);
+    const result = await service.listAllForExport(input);
+    expect(result.map((record) => record.id)).toEqual([
+      "first",
+      "second",
+      "late",
+    ]);
+    expect(
+      transactionIncomeLinkRepository.listByIncomeItemIds,
+    ).not.toHaveBeenCalled();
+  });
+
   it("将日期边界与类型组合传给查询层", async () => {
     const { service, transactionRepository } = setup();
     const scope = {

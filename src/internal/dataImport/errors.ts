@@ -89,6 +89,8 @@ export const incomeExpenseImportErrorMessages = {
 } as const;
 
 export const importIncomeLinkErrorMessages = {
+  featureDisabled:
+    "当前账本未开启退款、报销功能，请先在账本设置中开启后再导入。",
   invalidCategory:
     "「特殊收入」只能用于收入明细，二级分类必须为「退款」或「报销」；其他分类不能使用系统保留名称。",
   pendingInvalid: "「待报销」只能在支出明细填写「是」或留空。",

@@ -48,7 +48,7 @@ export function createTransactionExportQueryService({
     AttachmentStorageRepository,
     "listByRecords" | "getSignedReadUrls"
   >;
-  transactionIncomeLinkRepository?: Pick<
+  transactionIncomeLinkRepository: Pick<
     TransactionIncomeLinkRepository,
     "listByIncomeItemIds"
   >;
@@ -109,7 +109,6 @@ export function createTransactionExportQueryService({
       const result: TransactionExportRecord[] = [];
       const seen = new Set<string>();
       const createdAtByRecord = new Map<string, string>();
-      let hasIncomeLinks = false;
       const requiredRecordIds = new Set<string>();
       async function appendRecords(records: TransactionRecordDbRow[]) {
         records = records.filter((record) => !seen.has(record.id));
@@ -150,27 +149,26 @@ export function createTransactionExportQueryService({
             ? [item.id]
             : [],
         );
-        const linkRepo = transactionIncomeLinkRepository;
-        if (linkRepo) {
-          for (const ids of chunkArray(incomeIds, 100)) {
-            const links = await linkRepo.listByIncomeItemIds(ledgerId, ids);
-            for (const link of links) {
-              const targets = [
-                ...(link.refundItem ? [link.refundItem] : []),
-                ...link.reimbursementItems,
-              ];
-              if (targets.length !== 1) {
-                throw new ValidationError(
-                  "transaction_income_links_load_failed",
-                  transactionLoadErrorMessages.incomeLinksLoadFailed,
-                );
-              }
-              const target = targets[0];
-              if (target) {
-                hasIncomeLinks = true;
-                originalByIncomeId.set(link.incomeItemId, target.id);
-                requiredRecordIds.add(target.transactionRecordId);
-              }
+        for (const ids of chunkArray(incomeIds, 100)) {
+          const links = await transactionIncomeLinkRepository.listByIncomeItemIds(
+            ledgerId,
+            ids,
+          );
+          for (const link of links) {
+            const targets = [
+              ...(link.refundItem ? [link.refundItem] : []),
+              ...link.reimbursementItems,
+            ];
+            if (targets.length !== 1) {
+              throw new ValidationError(
+                "transaction_income_links_load_failed",
+                transactionLoadErrorMessages.incomeLinksLoadFailed,
+              );
+            }
+            const target = targets[0];
+            if (target) {
+              originalByIncomeId.set(link.incomeItemId, target.id);
+              requiredRecordIds.add(target.transactionRecordId);
             }
           }
         }
@@ -281,18 +279,14 @@ export function createTransactionExportQueryService({
           }
         }
       }
-      // 同一交易时间的核销按创建时间分配。导出的关联文件按原始时间正序，
-      // 保证同时间多笔退款/报销重新写入时仍按原顺序分配倒赚。
-      if (hasIncomeLinks) {
-        result.sort((a, b) => {
-          const byDate = a.transactionAt.localeCompare(b.transactionAt);
-          if (byDate !== 0) return byDate;
-          const aCreated = createdAtByRecord.get(a.id) ?? "";
-          const bCreated = createdAtByRecord.get(b.id) ?? "";
-          return aCreated.localeCompare(bCreated);
-        });
-      }
-      return result;
+      // 统一按发生时间、创建时间正序；保留同时间核销的原始分配顺序。
+      return result.sort((a, b) => {
+        const byDate = a.transactionAt.localeCompare(b.transactionAt);
+        if (byDate !== 0) return byDate;
+        const aCreated = createdAtByRecord.get(a.id) ?? "";
+        const bCreated = createdAtByRecord.get(b.id) ?? "";
+        return aCreated.localeCompare(bCreated);
+      });
     },
   };
 }
