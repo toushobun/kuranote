@@ -109,7 +109,8 @@
 - 保持最小差分，不混入无关重构。
 - 同一个 Issue 下，如果多个模块采用完全相同且已经定型的机械模式、模块之间没有耦合，并且拆分后子 PR 因 base 不是 `main` 而无法独立触发 CI，必须合并为一个以 `main` 为 base 的 PR，不得按模块堆叠。
 - 只有当后一个改动确实依赖前一个先合并才能验证或避免冲突，并且每个子 PR 都能以 `main` 为 base 独立运行 CI 时，才允许使用堆叠 PR。
-- 开 PR 或将 draft 转为 ready for review 前，常规 TypeScript 改动必须在本地运行 `npm run check`（依次执行 `tsc --noEmit`、`eslint .`、`prettier . --check`、`vitest run --exclude "tests/rsc/**"`）并全部通过。不得以"本轮暂不以 CI 结果作为处理重点"等说明替代本地验证。
+- 检查以 PR 上的 GitHub Actions CI 结果为准。本地能运行时，提交前建议先跑 `npm run check`（依次执行 `tsc --noEmit`、`eslint .`、`prettier . --check`、`vitest run --exclude "tests/rsc/**"`），至少对改动文件跑 `prettier --write`，减少 CI 往返；本地环境跑不了时不必另找沙盒（如 Vercel Sandbox）运行，在 PR 正文「测试」中写明未在本地运行即可。
+- 将 draft 转为 ready for review 或合并前，PR 上的 CI 必须全部通过；CI 失败时修正后重新推送，不得以「本地已通过」或「本轮暂不以 CI 结果作为处理重点」等说明代替。
 
 ## PR 正文规则
 
