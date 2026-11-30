@@ -36,7 +36,10 @@ import {
   ValidationError,
 } from "internal/shared/errors/appError";
 
-import { makeIncomeExpenseUnit } from "test/mocks/dataImport";
+import {
+  makeIncomeExpenseUnit,
+  specialStatusImportRows,
+} from "test/mocks/dataImport";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
 const userId = "00000000-0000-4000-8000-000000000031";
@@ -110,29 +113,18 @@ beforeEach(() => {
 });
 
 describe("executeDataImportBatch", () => {
-  it.each([
-    { pendingReimbursement: true },
-    {
-      transactionType: "income" as const,
-      parentCategoryName: "特殊收入",
-      childCategoryName: "退款",
-      originalExpenseRow: 3,
+  it.each(specialStatusImportRows)(
+    "服务端重新检查功能开关，禁止整批写入：%j",
+    async (row) => {
+      const state = await executeDataImportBatch(
+        {},
+        createFormData([transferUnit, makeIncomeExpenseUnit(row)], {}),
+      );
+      expect(state.error).toBe(importIncomeLinkErrorMessages.featureDisabled);
+      expect(mocks.createExecutionService).not.toHaveBeenCalled();
+      expect(mocks.executeBatch).not.toHaveBeenCalled();
     },
-    {
-      transactionType: "income" as const,
-      parentCategoryName: "特殊收入",
-      childCategoryName: "报销",
-      originalExpenseRow: 3,
-    },
-  ])("服务端重新检查功能开关，禁止整批写入", async (row) => {
-    const state = await executeDataImportBatch(
-      {},
-      createFormData([transferUnit, makeIncomeExpenseUnit(row)], {}),
-    );
-    expect(state.error).toBe(importIncomeLinkErrorMessages.featureDisabled);
-    expect(mocks.createExecutionService).not.toHaveBeenCalled();
-    expect(mocks.executeBatch).not.toHaveBeenCalled();
-  });
+  );
 
   it("目标账本已开启功能时交给执行 Service", async () => {
     mocks.requireCurrentUserAndLedger.mockResolvedValue({
@@ -143,10 +135,8 @@ describe("executeDataImportBatch", () => {
       userId,
     });
     mocks.executeBatch.mockResolvedValue(createBatchOutput());
-    const state = await executeDataImportBatch(
-      {},
-      createFormData([makeIncomeExpenseUnit({ pendingReimbursement: true })], {}),
-    );
+    const unit = makeIncomeExpenseUnit({ pendingReimbursement: true });
+    const state = await executeDataImportBatch({}, createFormData([unit], {}));
     expect(state.batch?.successCount).toBe(1);
     expect(mocks.executeBatch).toHaveBeenCalledOnce();
   });

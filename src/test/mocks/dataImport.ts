@@ -30,6 +30,23 @@ export function makeTransferUnit(
   };
 }
 
+/** 需要开启退款报销功能的三种导入明细。 */
+export const specialStatusImportRows: Partial<IncomeExpenseImportRow>[] = [
+  { pendingReimbursement: true },
+  {
+    transactionType: "income",
+    parentCategoryName: "特殊收入",
+    childCategoryName: "退款",
+    originalExpenseRow: 3,
+  },
+  {
+    transactionType: "income",
+    parentCategoryName: "特殊收入",
+    childCategoryName: "报销",
+    originalExpenseRow: 3,
+  },
+];
+
 /** 构造一个只有一条明细的收支执行单元。 */
 export function makeIncomeExpenseUnit(
   overrides: Partial<IncomeExpenseImportRow> = {},

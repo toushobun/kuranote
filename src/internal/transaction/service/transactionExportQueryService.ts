@@ -150,10 +150,11 @@ export function createTransactionExportQueryService({
             : [],
         );
         for (const ids of chunkArray(incomeIds, 100)) {
-          const links = await transactionIncomeLinkRepository.listByIncomeItemIds(
-            ledgerId,
-            ids,
-          );
+          const links =
+            await transactionIncomeLinkRepository.listByIncomeItemIds(
+              ledgerId,
+              ids,
+            );
           for (const link of links) {
             const targets = [
               ...(link.refundItem ? [link.refundItem] : []),
