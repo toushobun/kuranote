@@ -1,5 +1,10 @@
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
 import { ValidationError } from "internal/shared/errors/appError";
+import { readAllPages } from "internal/shared/supabase/readAllPages";
+import type {
+  TransactionFormRepository,
+  TransactionItemInput,
+} from "internal/transaction/repository/transactionRepository";
 import {
   transactionErrorCodes,
   transactionValidationErrorMessages,
@@ -7,10 +12,7 @@ import {
 import type { TransactionService } from "internal/transaction/service/transactionService";
 import { toTransactionTimestamp } from "internal/transaction/util/transactionTimestamp";
 
-export type ImportTransactionItemInput = {
-  amount: number;
-  categoryId: string;
-};
+export type ImportTransactionItemInput = Omit<TransactionItemInput, "id">;
 
 export type ImportNormalTransactionInput = {
   attachmentIds?: string[];
@@ -43,7 +45,10 @@ export type ImportBalanceAdjustmentInput = Omit<
 
 export interface TransactionImportService {
   createBalanceAdjustment(input: ImportBalanceAdjustmentInput): Promise<void>;
-  createNormal(input: ImportNormalTransactionInput): Promise<void>;
+  createNormal(
+    input: ImportNormalTransactionInput,
+    collectItemIds?: boolean,
+  ): Promise<string[] | void>;
   createTransfer(input: ImportTransferTransactionInput): Promise<void>;
 }
 
@@ -66,19 +71,37 @@ function toImportTransactionTimestamp(value: string, offsetMinutes: number) {
  */
 export function createTransactionImportService({
   service,
+  transactionRepository,
 }: {
   service: TransactionService;
+  transactionRepository: Pick<TransactionFormRepository, "listItems">;
 }): TransactionImportService {
   return {
-    async createNormal(input) {
+    async createNormal(input, collectItemIds) {
       const { timeZoneOffsetMinutes, ...transaction } = input;
-      await service.createNormal({
+      const recordId = await service.createNormal({
         ...transaction,
         transactionAt: toImportTransactionTimestamp(
           input.transactionAt,
           timeZoneOffsetMinutes,
         ),
       });
+      if (!collectItemIds) return;
+      if (!recordId) return;
+      // 正式 RPC 按传入明细顺序写 sort_order；读取使用相同顺序。
+      // 写入已提交，读取失败时不抛出写入错误，避免把成功记录误报为失败。
+      try {
+        const items = await readAllPages((offset, limit) =>
+          transactionRepository.listItems(input.ledgerId, [recordId], {
+            offset,
+            limit,
+          }),
+        );
+        const ids = items.flatMap((item) => (item.id ? [item.id] : []));
+        return ids.length === input.items.length ? ids : undefined;
+      } catch {
+        return;
+      }
     },
 
     async createBalanceAdjustment(input) {

@@ -411,7 +411,7 @@ describe("parseExecuteDataImportBatchForm", () => {
         "-",
         "收入",
         "其他",
-        "退款",
+        "补贴",
         "-",
         "-",
         "-",

@@ -22,6 +22,7 @@ import type {
 import {
   dataImportErrorCodes,
   dataImportExecutionErrorMessages,
+  importIncomeLinkErrorMessages,
 } from "internal/dataImport/errors";
 import type {
   ImportHolderMapping,
@@ -45,7 +46,15 @@ import {
 } from "internal/transaction";
 import type { BalanceAdjustmentImportRow } from "internal/dataImport/entity/importRow";
 import { summarizeIncomeExpenseImport } from "internal/dataImport/util/summarizeIncomeExpenseImport";
-import type { TransactionImportService } from "internal/transaction";
+import {
+  getImportIncomeLinkFieldIssue,
+  getImportIncomeLinkRole,
+  orderImportIncomeExpenseGroups,
+} from "internal/dataImport/util/importIncomeLinks";
+import type {
+  ImportTransactionItemInput,
+  TransactionImportService,
+} from "internal/transaction";
 
 type DataImportExecutionDependencies = {
   accountImportService: AccountImportService;
@@ -59,6 +68,7 @@ type DataImportExecutionDependencies = {
 export type ExecuteImportBatchInput = {
   /** 用户在持有人映射步骤里选择的「姓名 → 持有人」；优先于按显示名匹配。 */
   holderMapping?: ImportHolderMapping;
+  previousExpenseItemIds?: Record<string, string>;
   ledgerId: string;
   timeZoneOffsetMinutes: number;
   /** 浏览器端已解析好的这一批执行单元，数量不得超过 `importBatchSize`。 */
@@ -277,11 +287,38 @@ export function createDataImportExecutionService({
 
     async executeBatch({
       holderMapping = {},
+      previousExpenseItemIds = {},
       ledgerId,
       timeZoneOffsetMinutes,
       units,
       userId,
     }) {
+      const incomeGroups = units.flatMap((unit) =>
+        unit.kind === "incomeExpense" ? [unit.group] : [],
+      );
+      const ordered = orderImportIncomeExpenseGroups(incomeGroups);
+      if (ordered.cyclic.length) {
+        throw new ValidationError(
+          dataImportErrorCodes.referenceInvalid,
+          importIncomeLinkErrorMessages.dependencyCycle,
+        );
+      }
+      const batchRows = new Set(
+        incomeGroups.flatMap((group) => group.rowNumbers),
+      );
+      const expenseItemIds = new Map(
+        Object.entries(previousExpenseItemIds).filter(
+          ([row]) => !batchRows.has(Number(row)),
+        ),
+      );
+      const createdExpenseItemIds: Record<string, string> = {};
+      const orderedUnits: ImportExecutionUnit[] = [
+        ...ordered.groups.map(
+          (group): ImportExecutionUnit => ({ kind: "incomeExpense", group }),
+        ),
+        ...units.filter((unit) => unit.kind !== "incomeExpense"),
+      ];
+
       const [categoryEntries, merchantContext, accountContext, placeholders] =
         await Promise.all([
           categoryImportService.listCategories({ ledgerId, userId }),
@@ -575,14 +612,55 @@ export function createDataImportExecutionService({
           first.merchantName,
           first.merchantTag,
         );
-        const items = [];
+        const items: ImportTransactionItemInput[] = [];
         for (const sourceItem of group.items) {
-          const category = await resolveCategory({
-            childName: sourceItem.childCategoryName,
-            parentName: sourceItem.parentCategoryName,
-            type: sourceItem.transactionType,
+          const fieldIssue = getImportIncomeLinkFieldIssue(sourceItem);
+          if (fieldIssue)
+            throw new ValidationError(
+              dataImportErrorCodes.referenceInvalid,
+              fieldIssue.message,
+            );
+          const role = getImportIncomeLinkRole(sourceItem);
+          let category: CategoryImportEntry;
+          let targetId: string | undefined;
+          if (role) {
+            const systemCategory = categories.find(
+              (entry) => entry.systemKey === role && entry.type === "income",
+            );
+            if (!systemCategory)
+              throw new ValidationError(
+                dataImportErrorCodes.referenceInvalid,
+                importIncomeLinkErrorMessages.systemCategoryMissing,
+              );
+            category = systemCategory;
+            targetId = expenseItemIds.get(
+              String(sourceItem.originalExpenseRow),
+            );
+            if (!targetId)
+              throw new ValidationError(
+                dataImportErrorCodes.referenceInvalid,
+                importIncomeLinkErrorMessages.targetNotImported,
+              );
+          } else {
+            category = await resolveCategory({
+              childName: sourceItem.childCategoryName,
+              parentName: sourceItem.parentCategoryName,
+              type: sourceItem.transactionType,
+            });
+          }
+          items.push({
+            amount: sourceItem.amount,
+            categoryId: category.id,
+            ...(sourceItem.pendingReimbursement
+              ? { specialStatus: "pendingReimbursement" as const }
+              : {}),
+            ...(role === "refund" && targetId
+              ? { refundedItemId: targetId }
+              : {}),
+            ...(role === "reimbursement" && targetId
+              ? { reimbursementItemId: targetId }
+              : {}),
           });
-          items.push({ amount: sourceItem.amount, categoryId: category.id });
         }
         const { type } = summarizeIncomeExpenseImport(group.items);
         const input = {
@@ -598,7 +676,22 @@ export function createDataImportExecutionService({
           transactionAt: first.transactionAt,
           type,
         } as const;
-        await transactionImportService.createNormal(input);
+        if (group.items.some((item) => item.isLinkTarget)) {
+          const ids = await transactionImportService.createNormal(input, true);
+          // 记录已经提交；若随后读取明细失败，不能把已写入记录报告成失败。
+          // 依赖它的收入行会因缺少映射而失败，不会错误关联到其他记录。
+          if (ids?.length === group.items.length) {
+            group.items.forEach((item, index) => {
+              if (!item.isLinkTarget || item.transactionType !== "expense")
+                return;
+              const row = String(item.rowNumber);
+              expenseItemIds.set(row, ids[index]);
+              createdExpenseItemIds[row] = ids[index];
+            });
+          }
+        } else {
+          await transactionImportService.createNormal(input);
+        }
         return {
           holderMissingNames,
         };
@@ -665,7 +758,7 @@ export function createDataImportExecutionService({
       let failureCount = 0;
       let holderMissingCount = 0;
 
-      for (const unit of units) {
+      for (const unit of orderedUnits) {
         try {
           const { holderMissingNames } =
             unit.kind === "incomeExpense"
@@ -703,6 +796,9 @@ export function createDataImportExecutionService({
 
       return {
         createdPlaceholderCount,
+        ...(Object.keys(createdExpenseItemIds).length
+          ? { createdExpenseItemIds }
+          : {}),
         details,
         failureCount,
         holderMissingCount,

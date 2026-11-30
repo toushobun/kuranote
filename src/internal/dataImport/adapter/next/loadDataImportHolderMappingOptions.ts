@@ -19,6 +19,8 @@ export async function loadDataImportHolderMappingOptions() {
   return {
     ...options,
     ledgerId: currentLedger.id,
+    transactionItemSpecialStatusEnabled:
+      currentLedger.transactionItemSpecialStatusEnabled === true,
     canManageMembers: canManageMembers(currentLedger.currentUserRole),
   };
 }

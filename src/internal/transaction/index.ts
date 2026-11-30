@@ -98,3 +98,5 @@ export type { TransactionLinkCandidatePageInput } from "./schema";
 export type { TransactionOffsetEntry } from "./entity/offsetEntry";
 
 export { loadTransactionRecordLedgerRates } from "./repository/transactionRecordRateRepository";
+
+export { toTransactionTimestamp } from "./util/transactionTimestamp";

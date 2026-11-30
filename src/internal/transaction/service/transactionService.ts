@@ -116,7 +116,7 @@ export interface TransactionService {
     ledgerId: string;
     transactionRecordId: string;
   }): Promise<boolean>;
-  createNormal(input: CreateNormalTransactionInput): Promise<void>;
+  createNormal(input: CreateNormalTransactionInput): Promise<string | void>;
   createTransfer(input: CreateTransferTransactionInput): Promise<void>;
   getEditView(
     currentLedger: CurrentLedger,
@@ -448,7 +448,7 @@ export function createTransactionService({
         payments: input.payments,
       });
       try {
-        await transactionRepository.createNormal(input);
+        return await transactionRepository.createNormal(input);
       } catch (error) {
         operationError(error, transactionErrorCodes.createFailed);
       }

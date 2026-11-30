@@ -6,6 +6,7 @@ export {
   dataImportExecutionErrorMessages,
   importStructuralErrorMessages,
   incomeExpenseImportErrorMessages,
+  importIncomeLinkErrorMessages,
 } from "internal/dataImport/errors";
 export type {
   ImportBatchResult,
@@ -40,6 +41,7 @@ export {
   type ImportHolderMapping,
   type ImportHolderMappingValue,
 } from "internal/dataImport/schema";
+export { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
 export { analyzeImportFile } from "internal/dataImport/util/analyzeImportFile";
 export { summarizeIncomeExpenseImport } from "internal/dataImport/util/summarizeIncomeExpenseImport";
 export type {

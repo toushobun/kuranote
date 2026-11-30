@@ -15,6 +15,7 @@ import {
   importNoteMaxLength,
   type ImportHolderMapping,
 } from "internal/dataImport/schema";
+import { getImportIncomeLinkFieldIssue } from "internal/dataImport/util/importIncomeLinks";
 import { validateImportPayments } from "internal/dataImport/util/validateImportPayments";
 import { parseImportAmount } from "internal/dataImport/util/parseImportAmount";
 import { parseImportDate } from "internal/dataImport/util/parseImportDate";
@@ -28,6 +29,7 @@ export type DataImportBatchFormFields = {
   holderMapping: ImportHolderMapping;
   timeZoneOffsetMinutes: number;
   units: ImportExecutionUnit[];
+  previousExpenseItemIds?: Record<string, string>;
 };
 
 const nameSchema = z.string().min(1).max(importNameMaxLength);
@@ -41,32 +43,41 @@ const transactionAtSchema = z
   .string()
   .refine((value) => parseImportDate(value).ok);
 
-const incomeExpenseRowSchema = z.object({
-  payments: z
-    .array(
-      z.object({
-        accountCurrency: currencySchema,
-        accountHolder: holderSchema,
-        accountName: nameSchema,
-        accountType: accountTypeSchema,
-        amount: z
-          .string()
-          .refine((text) => parseImportAmount(text).ok)
-          .nullable(),
-      }),
-    )
-    .min(1),
-  amount: amountSchema,
-  billRef: z.string().max(200).nullable(),
-  childCategoryName: nameSchema.nullable(),
-  merchantName: nameSchema,
-  merchantTag: nameSchema.nullable(),
-  note: noteSchema,
-  parentCategoryName: nameSchema,
-  rowNumber: rowNumberSchema,
-  transactionAt: transactionAtSchema,
-  transactionType: z.enum(["expense", "income"]),
-});
+const incomeExpenseRowSchema = z
+  .object({
+    payments: z
+      .array(
+        z.object({
+          accountCurrency: currencySchema,
+          accountHolder: holderSchema,
+          accountName: nameSchema,
+          accountType: accountTypeSchema,
+          amount: z
+            .string()
+            .refine((text) => parseImportAmount(text).ok)
+            .nullable(),
+        }),
+      )
+      .min(1),
+    amount: amountSchema,
+    billRef: z.string().max(200).nullable(),
+    childCategoryName: nameSchema.nullable(),
+    merchantName: nameSchema,
+    merchantTag: nameSchema.nullable(),
+    note: noteSchema,
+    parentCategoryName: nameSchema,
+    rowNumber: rowNumberSchema,
+    transactionAt: transactionAtSchema,
+    transactionType: z.enum(["expense", "income"]),
+    pendingReimbursement: z.boolean().optional(),
+    originalExpenseRow: rowNumberSchema.optional(),
+    isLinkTarget: z.boolean().optional(),
+  })
+  .refine(
+    (row) =>
+      getImportIncomeLinkFieldIssue(row) === null &&
+      (!row.isLinkTarget || row.transactionType === "expense"),
+  );
 
 const transferRowSchema = z.object({
   amount: amountSchema,
@@ -216,5 +227,22 @@ export function parseExecuteDataImportBatchForm(
     return invalid(dataImportErrorCodes.executionInvalid);
   }
 
-  return valid({ holderMapping, timeZoneOffsetMinutes, units });
+  const previousExpenseText = formData.get("previousExpenseItemIds");
+  const previousExpenseItemIds =
+    previousExpenseText === null
+      ? undefined
+      : parseJsonField(
+          previousExpenseText,
+          z.record(z.string().regex(/^[1-9]\d*$/), z.string().uuid()),
+        );
+  if (previousExpenseItemIds === null) {
+    return invalid(dataImportErrorCodes.executionInvalid);
+  }
+
+  return valid({
+    holderMapping,
+    timeZoneOffsetMinutes,
+    units,
+    ...(previousExpenseItemIds ? { previousExpenseItemIds } : {}),
+  });
 }

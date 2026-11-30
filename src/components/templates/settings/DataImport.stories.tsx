@@ -45,15 +45,21 @@ function incomeExpenseRow(amount: string) {
 // 「检查格式」在浏览器端真实解析文件，因此 Story 也现场生成真实的 xlsx。
 async function buildXlsxFile(
   amounts: string[],
-  includeBalanceAdjustment = false,
+  options: {
+    includeBalanceAdjustment?: boolean;
+    pendingReimbursement?: boolean;
+  } = {},
 ) {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("收支");
-  worksheet.addRow(incomeExpenseHeader);
+  worksheet.addRow([...incomeExpenseHeader, "待报销"]);
   for (const amount of amounts) {
-    worksheet.addRow(incomeExpenseRow(amount));
+    worksheet.addRow([
+      ...incomeExpenseRow(amount),
+      options.pendingReimbursement ? "是" : "",
+    ]);
   }
-  if (includeBalanceAdjustment) {
+  if (options.includeBalanceAdjustment) {
     const table = makeBalanceAdjustmentTable([
       { 金额: "1000" },
       { 金额: "-25" },
@@ -78,6 +84,7 @@ const meta = {
   args: {
     executeBatchAction: defaultBatchAction,
     holderMembers: [],
+    transactionItemSpecialStatusEnabled: true,
   },
 } satisfies Meta<typeof DataImportTemplate>;
 
@@ -112,10 +119,24 @@ export const CheckFailed: Story = {
   },
 };
 
+export const SpecialStatusDisabled: Story = {
+  name: "账本未开启退款报销，阻止导入",
+  args: { transactionItemSpecialStatusEnabled: false },
+  play: async ({ canvasElement }) => {
+    await selectImportFile(
+      canvasElement,
+      await buildXlsxFile(["1200"], { pendingReimbursement: true }),
+    );
+  },
+};
+
 export const BalanceAdjustmentCheckPassed: Story = {
   name: "包含余额变更的格式检查通过态",
   play: async ({ canvasElement }) => {
-    await selectImportFile(canvasElement, await buildXlsxFile(["1200"], true));
+    await selectImportFile(
+      canvasElement,
+      await buildXlsxFile(["1200"], { includeBalanceAdjustment: true }),
+    );
   },
 };
 
@@ -169,3 +190,10 @@ function completionStory(successCount: number, failureCount: number): Story {
 export const Completed: Story = { ...completionStory(2, 0), name: "全部成功" };
 export const Partial: Story = { ...completionStory(1, 1), name: "部分失败" };
 export const AllFailed: Story = { ...completionStory(0, 2), name: "全部失败" };
+
+export const FormatDescription: Story = {
+  name: "文件格式说明（含退款、报销关联）",
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByText("查看文件格式要求"));
+  },
+};

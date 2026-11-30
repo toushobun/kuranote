@@ -7,8 +7,13 @@ import { DataImportTemplate } from "templates/settings/DataImport";
 export const maxDuration = 60;
 
 export default async function SettingsDataImportRoute() {
-  const { canManageMembers, members, placeholders, ledgerId } =
-    await loadDataImportHolderMappingOptions();
+  const {
+    canManageMembers,
+    members,
+    placeholders,
+    ledgerId,
+    transactionItemSpecialStatusEnabled,
+  } = await loadDataImportHolderMappingOptions();
 
   return (
     <DataImportTemplate
@@ -17,6 +22,7 @@ export default async function SettingsDataImportRoute() {
       holderMembers={members}
       ledgerId={ledgerId}
       holderPlaceholders={placeholders}
+      transactionItemSpecialStatusEnabled={transactionItemSpecialStatusEnabled}
     />
   );
 }

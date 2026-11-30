@@ -29,11 +29,17 @@ import {
   dataImportErrorCodes,
   dataImportErrorMessages,
   dataImportExecutionErrorMessages,
+  importIncomeLinkErrorMessages,
 } from "internal/dataImport/errors";
 import {
   ConflictError,
   ValidationError,
 } from "internal/shared/errors/appError";
+
+import {
+  makeIncomeExpenseUnit,
+  specialStatusImportRows,
+} from "test/mocks/dataImport";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
 const userId = "00000000-0000-4000-8000-000000000031";
@@ -107,6 +113,34 @@ beforeEach(() => {
 });
 
 describe("executeDataImportBatch", () => {
+  it.each(specialStatusImportRows)(
+    "服务端重新检查功能开关，禁止整批写入：%j",
+    async (row) => {
+      const state = await executeDataImportBatch(
+        {},
+        createFormData([transferUnit, makeIncomeExpenseUnit(row)], {}),
+      );
+      expect(state.error).toBe(importIncomeLinkErrorMessages.featureDisabled);
+      expect(mocks.createExecutionService).not.toHaveBeenCalled();
+      expect(mocks.executeBatch).not.toHaveBeenCalled();
+    },
+  );
+
+  it("目标账本已开启功能时交给执行 Service", async () => {
+    mocks.requireCurrentUserAndLedger.mockResolvedValue({
+      currentLedger: {
+        ...currentLedger,
+        transactionItemSpecialStatusEnabled: true,
+      },
+      userId,
+    });
+    mocks.executeBatch.mockResolvedValue(createBatchOutput());
+    const unit = makeIncomeExpenseUnit({ pendingReimbursement: true });
+    const state = await executeDataImportBatch({}, createFormData([unit], {}));
+    expect(state.batch?.successCount).toBe(1);
+    expect(mocks.executeBatch).toHaveBeenCalledOnce();
+  });
+
   it("每批重新确认当前账本，并将当前用户与这一批行数据交给执行 Service", async () => {
     mocks.executeBatch.mockResolvedValue({
       ...createBatchOutput(),

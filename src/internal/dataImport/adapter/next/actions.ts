@@ -9,6 +9,7 @@ import {
   dataImportErrorCodes,
   dataImportErrorMessages,
 } from "internal/dataImport/errors";
+import { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
@@ -29,6 +30,12 @@ export async function executeDataImportBatch(
     return createErrorState(dataImportErrorMessages[parsed.error]);
   }
 
+  const featureIssue = getImportIncomeLinkFeatureIssue(
+    parsed.value.units,
+    currentLedger.transactionItemSpecialStatusEnabled === true,
+  );
+  if (featureIssue) return createErrorState(featureIssue);
+
   let dependencies:
     | Awaited<ReturnType<typeof createServerRequestDependencies>>
     | undefined;
@@ -42,6 +49,9 @@ export async function executeDataImportBatch(
       ledgerId: currentLedger.id,
       timeZoneOffsetMinutes: parsed.value.timeZoneOffsetMinutes,
       units: parsed.value.units,
+      ...(parsed.value.previousExpenseItemIds
+        ? { previousExpenseItemIds: parsed.value.previousExpenseItemIds }
+        : {}),
       userId,
     });
     if (batch.createdPlaceholderCount > 0) {

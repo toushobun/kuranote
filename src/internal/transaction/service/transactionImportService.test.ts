@@ -17,7 +17,10 @@ function createService() {
     createBalanceAdjustment,
     createNormal,
     createTransfer,
-    importService: createTransactionImportService({ service }),
+    importService: createTransactionImportService({
+      service,
+      transactionRepository: { listItems: vi.fn().mockResolvedValue([]) },
+    }),
   };
 }
 

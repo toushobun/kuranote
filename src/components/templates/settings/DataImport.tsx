@@ -46,6 +46,7 @@ type DataImportTemplateProps = {
   canCreatePlaceholders?: boolean;
   executeBatchAction: DataImportBatchStateAction;
   ledgerId?: string;
+  transactionItemSpecialStatusEnabled: boolean;
   /** 当前账本的 active 成员，用于持有人映射步骤的下拉候选。 */
   holderMembers: AccountImportHolder[];
   /** 当前账本未认领的待邀请成员，用于持有人映射步骤的下拉候选。 */
@@ -58,6 +59,7 @@ export function DataImportTemplate({
   holderMembers,
   ledgerId,
   holderPlaceholders = [],
+  transactionItemSpecialStatusEnabled,
 }: DataImportTemplateProps) {
   const {
     executionError,
@@ -74,7 +76,12 @@ export function DataImportTemplate({
     photoCount,
     photoUploadProgress,
     validationState,
-  } = useDataImportForm(executeBatchAction, holderMembers, ledgerId);
+  } = useDataImportForm(
+    executeBatchAction,
+    holderMembers,
+    ledgerId,
+    transactionItemSpecialStatusEnabled,
+  );
 
   const result = validationState.result;
   const mappingRequired = holderMappingCandidates.length > 0;
@@ -304,6 +311,7 @@ function FormatDescriptionCard() {
               m.recorderColumnHint,
               m.billRefHint,
               m.splitPaymentHint,
+              m.incomeLinkHint,
               m.photoColumnHint,
             ]}
           />

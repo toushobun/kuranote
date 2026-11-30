@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 
+import { validateImportLinkRates } from "utils/dataImportLinkRates";
 import { prepareImportPhotoBatch } from "utils/dataImportPhotoBatch";
 import type { AccountImportHolder } from "internal/account";
 import {
@@ -9,6 +10,7 @@ import {
   collectHolderMappingCandidates,
   dataImportErrorCodes,
   dataImportErrorMessages,
+  getImportIncomeLinkFeatureIssue,
   importBatchSize,
   type EmbeddedWorksheetPhoto,
   type ImportExecutionResult,
@@ -39,6 +41,7 @@ export function useDataImportForm(
   executeBatchAction: DataImportBatchStateAction,
   holderMembers: AccountImportHolder[] = [],
   ledgerId?: string,
+  transactionItemSpecialStatusEnabled = false,
 ) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [validationState, setValidationState] = useState<DataImportActionState>(
@@ -104,10 +107,24 @@ export function useDataImportForm(
     setExecutionStatus(null);
 
     try {
-      const { result, units, photosByRow } = await analyzeImportFile(file);
+      const analysis = await analyzeImportFile(file);
+      const { result: parsedResult, units, photosByRow } = analysis;
+      if (!mountedRef.current || runTokenRef.current !== checkToken) return;
+      const featureIssue = getImportIncomeLinkFeatureIssue(
+        units,
+        transactionItemSpecialStatusEnabled,
+      );
+      const issues = featureIssue
+        ? [{ kind: "structural" as const, message: featureIssue }]
+        : parsedResult.ok
+          ? await validateImportLinkRates(units, new Date().getTimezoneOffset())
+          : [];
+      const result = issues.length
+        ? { ok: false as const, issues }
+        : parsedResult;
       // 换文件或退出页面后，旧解析结果不能覆盖新文件的单元及照片。
       if (!mountedRef.current || runTokenRef.current !== checkToken) return;
-      unitsRef.current = units;
+      unitsRef.current = result.ok ? units : [];
       photosRef.current = photosByRow ?? new Map();
       setPhotoCount(
         result.ok
@@ -152,6 +169,7 @@ export function useDataImportForm(
     // 首批可能携带「新建待邀请成员」意图；服务端创建后返回已解析的映射，后续批次
     // 只提交解析结果，不再重复提交新建意图。请求失败时不自动重试。
     let currentHolderMapping = holderMapping;
+    const expenseItemIds: Record<string, string> = {};
     let aggregate = createEmptyExecutionResult();
     let offset = 0;
     let uploadedPhotoCount = 0;
@@ -204,6 +222,22 @@ export function useDataImportForm(
         setPhotoUploadProgress(null);
         const formData = new FormData();
         formData.set("units", JSON.stringify(prepared.units));
+        const previousExpenseItemIds = Object.fromEntries(
+          prepared.units.flatMap((unit) =>
+            unit.kind === "incomeExpense"
+              ? unit.group.items.flatMap((item) => {
+                  const row = String(item.originalExpenseRow);
+                  const id = expenseItemIds[row];
+                  return id ? [[row, id]] : [];
+                })
+              : [],
+          ),
+        );
+        if (Object.keys(previousExpenseItemIds).length)
+          formData.set(
+            "previousExpenseItemIds",
+            JSON.stringify(previousExpenseItemIds),
+          );
         formData.set("holderMapping", JSON.stringify(currentHolderMapping));
         formData.set("timeZoneOffsetMinutes", String(timeZoneOffsetMinutes));
         state =
@@ -237,6 +271,7 @@ export function useDataImportForm(
           return;
         }
 
+        Object.assign(expenseItemIds, state.batch.createdExpenseItemIds);
         if (state.resolvedHolderMapping) {
           currentHolderMapping = state.resolvedHolderMapping;
         }

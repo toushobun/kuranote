@@ -5,10 +5,15 @@ import {
   dataImportErrorCodes,
   dataImportErrorMessages,
   importStructuralErrorMessages,
+  importIncomeLinkErrorMessages,
   incomeExpenseImportErrorMessages,
   type ImportValidationResult,
 } from "internal/dataImport";
-import { makeAnalyzeImportFileResult } from "test/mocks/dataImport";
+import {
+  makeAnalyzeImportFileResult,
+  makeIncomeExpenseUnit,
+  specialStatusImportRows,
+} from "test/mocks/dataImport";
 import type { DataImportBatchActionState } from "types/dataImport";
 import { DataImportTemplate } from "./DataImport";
 
@@ -44,12 +49,56 @@ function renderTemplate({
     <DataImportTemplate
       executeBatchAction={executeBatchAction}
       holderMembers={holderMembers}
+      transactionItemSpecialStatusEnabled={true}
       {...props}
     />,
   );
 }
 
 describe("DataImportTemplate", () => {
+  it.each(specialStatusImportRows)(
+    "功能关闭时阻止待报销或关联收入文件进入导入：%j",
+    async (row) => {
+      const executeBatchAction = vi.fn();
+      analyzeImportFileMock.mockResolvedValue({
+        ...makeAnalyzeImportFileResult(1),
+        units: [makeIncomeExpenseUnit(row)],
+      });
+      renderTemplate({
+        executeBatchAction,
+        transactionItemSpecialStatusEnabled: false,
+      });
+      selectFile();
+      expect(
+        await screen.findByText(importIncomeLinkErrorMessages.featureDisabled),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "开始导入" }),
+      ).not.toBeInTheDocument();
+      expect(executeBatchAction).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([false, true])("普通收支不受功能开关 %s 影响", async (enabled) => {
+    analyzeImportFileMock.mockResolvedValue({
+      ...makeAnalyzeImportFileResult(1),
+      units: [makeIncomeExpenseUnit()],
+    });
+    renderTemplate({ transactionItemSpecialStatusEnabled: enabled });
+    selectFile();
+    expect(await screen.findByText("可以导入")).toBeInTheDocument();
+  });
+
+  it("功能开启时允许导入待报销支出", async () => {
+    analyzeImportFileMock.mockResolvedValue({
+      ...makeAnalyzeImportFileResult(1),
+      units: [makeIncomeExpenseUnit({ pendingReimbursement: true })],
+    });
+    renderTemplate({ transactionItemSpecialStatusEnabled: true });
+    selectFile();
+    expect(await screen.findByText("可以导入")).toBeInTheDocument();
+  });
+
   it("展示标题、返回入口与格式说明", () => {
     renderTemplate();
 

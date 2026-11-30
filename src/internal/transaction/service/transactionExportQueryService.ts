@@ -1,9 +1,13 @@
+import type { TransactionRecordDbRow } from "internal/db-types";
 import type {
   TransactionExportPayment,
   TransactionExportRecord,
 } from "internal/transaction/entity/transactionExportRecord";
+import type { TransactionIncomeLinkRepository } from "internal/transaction/repository/transactionIncomeLinkRepository";
+import { chunkArray } from "utils/collections";
 import type { AttachmentStorageRepository } from "internal/transaction/repository/attachmentStorageRepository";
 import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { transactionLoadErrorMessages } from "internal/transaction/errors";
 import { ValidationError } from "internal/shared/errors/appError";
 import type { TransactionContextRepository } from "internal/transaction/repository/transactionRepository";
 import {
@@ -36,12 +40,17 @@ export interface TransactionExportQueryService {
 
 export function createTransactionExportQueryService({
   attachmentStorageRepository,
+  transactionIncomeLinkRepository,
   transactionRepository,
   ledgerAccessService,
 }: {
   attachmentStorageRepository: Pick<
     AttachmentStorageRepository,
     "listByRecords" | "getSignedReadUrls"
+  >;
+  transactionIncomeLinkRepository: Pick<
+    TransactionIncomeLinkRepository,
+    "listByIncomeItemIds"
   >;
   transactionRepository: TransactionContextRepository;
   ledgerAccessService: LedgerAccessService;
@@ -98,18 +107,16 @@ export function createTransactionExportQueryService({
         userId,
       });
       const result: TransactionExportRecord[] = [];
-      // 分批加载关联明细，公共契约始终返回整个账本，不暴露分页参数。
-      for (let offset = 0; ; ) {
-        const records = await transactionRepository.listRecords({
-          ledgerId,
-          recordType: "all",
-          ...(dateStart ? { dateStart } : {}),
-          ...(dateEnd ? { dateEnd } : {}),
-          ...(recordTypes ? { recordTypes } : {}),
-          offset,
-          limit: 100,
-        });
-        if (records.length === 0) return result;
+      const seen = new Set<string>();
+      const createdAtByRecord = new Map<string, string>();
+      const requiredRecordIds = new Set<string>();
+      async function appendRecords(records: TransactionRecordDbRow[]) {
+        records = records.filter((record) => !seen.has(record.id));
+        if (records.length === 0) return;
+        for (const record of records) {
+          seen.add(record.id);
+          createdAtByRecord.set(record.id, record.created_at);
+        }
         const normalRecordIds = records
           .filter((record) => record.type === "normal")
           .map((record) => record.id);
@@ -136,6 +143,42 @@ export function createTransactionExportQueryService({
             ),
           ),
         ]);
+        const originalByIncomeId = new Map<string, string>();
+        const incomeIds = items.flatMap((item) =>
+          item.id && (item.is_refund_income || item.is_reimbursement_income)
+            ? [item.id]
+            : [],
+        );
+        for (const ids of chunkArray(incomeIds, 100)) {
+          const links =
+            await transactionIncomeLinkRepository.listByIncomeItemIds(
+              ledgerId,
+              ids,
+            );
+          for (const link of links) {
+            const targets = [
+              ...(link.refundItem ? [link.refundItem] : []),
+              ...link.reimbursementItems,
+            ];
+            if (targets.length !== 1) {
+              throw new ValidationError(
+                "transaction_income_links_load_failed",
+                transactionLoadErrorMessages.incomeLinksLoadFailed,
+              );
+            }
+            const target = targets[0];
+            if (target) {
+              originalByIncomeId.set(link.incomeItemId, target.id);
+              requiredRecordIds.add(target.transactionRecordId);
+            }
+          }
+        }
+        if (incomeIds.some((id) => !originalByIncomeId.has(id))) {
+          throw new ValidationError(
+            "transaction_income_links_load_failed",
+            transactionLoadErrorMessages.incomeLinksLoadFailed,
+          );
+        }
         const recorderById = new Map(
           users.map((user) => [user.id, user.display_name]),
         );
@@ -175,6 +218,13 @@ export function createTransactionExportQueryService({
                 items: recordItems.map((item) => ({
                   categoryId: item.category_id,
                   amount: item.amount,
+                  ...(item.id ? { id: item.id } : {}),
+                  ...(item.special_status
+                    ? { pendingReimbursement: true }
+                    : {}),
+                  ...(item.id && originalByIncomeId.has(item.id)
+                    ? { originalExpenseItemId: originalByIncomeId.get(item.id) }
+                    : {}),
                 })),
                 payments: paymentsByRecord.get(record.id) ?? [],
               };
@@ -192,8 +242,52 @@ export function createTransactionExportQueryService({
             };
           }),
         );
+      }
+      // 先读取日期区间，再按关联补齐完整原支出记录；新补入的混合账单
+      // 也可能包含其他关联，直至闭包完整，不重复读取已经导出的记录。
+      for (let offset = 0; ; ) {
+        const records = await transactionRepository.listRecords({
+          ledgerId,
+          recordType: "all",
+          ...(dateStart ? { dateStart } : {}),
+          ...(dateEnd ? { dateEnd } : {}),
+          ...(recordTypes ? { recordTypes } : {}),
+          offset,
+          limit: 100,
+        });
+        if (records.length === 0) break;
+        await appendRecords(records);
         offset += records.length;
       }
+      for (;;) {
+        const missing = [...requiredRecordIds].filter((id) => !seen.has(id));
+        if (missing.length === 0) break;
+        for (const ids of chunkArray(missing, 100)) {
+          const records = await transactionRepository.listRecords({
+            ledgerId,
+            recordType: "normal",
+            recordTypes: ["normal"],
+            recordIds: ids,
+            offset: 0,
+            limit: 100,
+          });
+          await appendRecords(records);
+          if (ids.some((id) => !seen.has(id))) {
+            throw new ValidationError(
+              "transaction_income_links_load_failed",
+              transactionLoadErrorMessages.incomeLinksLoadFailed,
+            );
+          }
+        }
+      }
+      // 统一按发生时间、创建时间正序；保留同时间核销的原始分配顺序。
+      return result.sort((a, b) => {
+        const byDate = a.transactionAt.localeCompare(b.transactionAt);
+        if (byDate !== 0) return byDate;
+        const aCreated = createdAtByRecord.get(a.id) ?? "";
+        const bCreated = createdAtByRecord.get(b.id) ?? "";
+        return aCreated.localeCompare(bCreated);
+      });
     },
   };
 }

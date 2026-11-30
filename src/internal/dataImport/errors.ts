@@ -88,6 +88,26 @@ export const incomeExpenseImportErrorMessages = {
   typeInvalid: "交易类型必须是「支出」或「收入」。",
 } as const;
 
+export const importIncomeLinkErrorMessages = {
+  featureDisabled:
+    "当前账本未开启退款、报销功能，请先在账本设置中开启后再导入。",
+  invalidCategory:
+    "「特殊收入」只能用于收入明细，二级分类必须为「退款」或「报销」；其他分类不能使用系统保留名称。",
+  pendingInvalid: "「待报销」只能在支出明细填写「是」或留空。",
+  targetRequired: "退款或报销必须填写「原支出行」。",
+  targetInvalid: "「原支出行」必须是大于 1 的整数行号。",
+  targetNotExpense: "「原支出行」必须指向同一收支表中的支出明细。",
+  targetUnexpected: "只有退款或报销可以填写「原支出行」。",
+  targetNotPending: "报销关联的原支出必须填写「待报销」为「是」。",
+  targetSameGroup: "不能关联同一笔账单中的原支出。",
+  dependencyCycle: "账单之间存在循环关联，无法确定导入顺序。",
+  multipleSheets: "包含退款或报销关联时只能有一个「收支」表。",
+  targetNotImported: "无法取得对应原支出明细，可能未成功导入或读取失败。",
+  systemCategoryMissing: "当前账本缺少对应的退款或报销系统分类。",
+  currencyInvalid: "退款或报销与原支出之间的币种不支持换算。",
+  rateMissing: "退款或报销与原支出之间缺少对应日期的汇率。",
+} as const;
+
 export const transferImportErrorMessages = {
   amountInvalid: "金额必须是大于 0、符合币种精度的数字。",
   targetAmountRequired: "不同币种转账必须填写到账金额。",

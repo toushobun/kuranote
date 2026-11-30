@@ -1,6 +1,9 @@
 import { defaultCategoryEmoji } from "config/categoryEmojis";
 import type { CategoryType } from "internal/category/entity/categoryType";
-import type { CategoryService } from "internal/category/service/categoryService";
+import type {
+  ActiveCategorySummary,
+  CategoryService,
+} from "internal/category/service/categoryService";
 import { getCategoryDisplayName } from "utils/categoryNames";
 
 export type CategoryImportEntry = {
@@ -8,6 +11,7 @@ export type CategoryImportEntry = {
   name: string;
   parentId: string | null;
   type: CategoryType;
+  systemKey?: ActiveCategorySummary["system_key"];
 };
 
 export interface CategoryImportService {
@@ -32,11 +36,14 @@ export function createCategoryImportService(
     ledgerId: string;
     userId: string;
   }): Promise<CategoryImportEntry[]> {
-    return (await service.listActiveSummaries(input)).map((category) => ({
+    return (
+      await service.listActiveSummaries({ ...input, includeSystem: true })
+    ).map((category) => ({
       id: category.id,
       name: getCategoryDisplayName(category.name, null),
       parentId: category.parent_id,
       type: category.type,
+      ...(category.system_key ? { systemKey: category.system_key } : {}),
     }));
   }
 

@@ -709,3 +709,76 @@ describe.runIf(process.env.KURANOTE_DB_ROUNDTRIP === "1")(
     );
   },
 );
+
+it("退款报销导出行号与待报销状态可由 Excel 原样解析往返", async () => {
+  const data = createDataExportFixture();
+  const normal = data.records[0];
+  if (normal.type !== "normal") throw new Error("测试数据不正确");
+  normal.items = [
+    { id: "other", categoryId: "lunch", amount: "20" },
+    {
+      id: "target",
+      categoryId: "lunch",
+      amount: "100",
+      pendingReimbursement: true,
+    },
+  ];
+  normal.payments = [{ accountId: "cash", amount: "120" }];
+  data.categories.push(
+    { id: "special", name: "特殊收入", parent_id: null, type: "income" },
+    { id: "refund", name: "退款", parent_id: "special", type: "income" },
+    {
+      id: "reimbursement",
+      name: "报销",
+      parent_id: "special",
+      type: "income",
+    },
+  );
+  data.records = [
+    {
+      ...normal,
+      id: "refund-record",
+      items: [
+        {
+          categoryId: "refund",
+          amount: "40",
+          originalExpenseItemId: "target",
+        },
+      ],
+      payments: [{ accountId: "cash", amount: "40" }],
+    },
+    {
+      ...normal,
+      id: "reimbursement-record",
+      items: [
+        {
+          categoryId: "reimbursement",
+          amount: "200",
+          originalExpenseItemId: "target",
+        },
+      ],
+      payments: [{ accountId: "none", amount: "200" }],
+    },
+    normal,
+  ];
+  const sheet = (await loadWorkbook(data)).getWorksheet("收支")!;
+  expect(cell(sheet, 2, "原支出行").value).toBe(5);
+  expect(cell(sheet, 3, "原支出行").value).toBe(5);
+  expect(cell(sheet, 5, "待报销").value).toBe("是");
+  const { result, units } = await analyzeImportFile(
+    new File([await buildDataExportWorkbook(data)], "export.xlsx"),
+  );
+  expect(result.ok).toBe(true);
+  expect(units).toMatchObject([
+    {
+      group: {
+        items: [
+          { amount: 20 },
+          { amount: 100, pendingReimbursement: true, isLinkTarget: true },
+        ],
+      },
+    },
+    { group: { items: [{ amount: 40, originalExpenseRow: 5 }] } },
+    { group: { items: [{ amount: 200, originalExpenseRow: 5 }] } },
+  ]);
+});

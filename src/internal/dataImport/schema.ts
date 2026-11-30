@@ -36,6 +36,8 @@ export const incomeExpenseColumns: ImportColumnDef[] = [
   { name: incomeExpensePaymentColumnNames.accountCurrency, required: true },
   { name: incomeExpensePaymentColumnNames.accountType, required: true },
   { name: "金额", required: true },
+  { name: "待报销", required: false },
+  { name: "原支出行", required: false },
   { name: incomeExpensePaymentColumnNames.paymentAmount, required: false },
   { name: "备注", required: false },
 ];
@@ -115,6 +117,8 @@ export const incomeExpenseRepeatableColumns = [
   "二级分类",
   "交易类型",
   "金额",
+  "待报销",
+  "原支出行",
 ] as const;
 
 export const incomeExpenseTypeValues = ["支出", "收入"] as const;

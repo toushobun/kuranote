@@ -12,9 +12,11 @@ import type {
 } from "internal/dataImport/entity/importValidationIssue";
 import {
   importPhotoValidationMessages,
+  importIncomeLinkErrorMessages,
   importStructuralErrorMessages,
 } from "internal/dataImport/errors";
 import { incomeExpensePhotoColumnNames } from "internal/dataImport/schema";
+import { validateAndOrderImportIncomeLinks } from "./importIncomeLinks";
 import { detectSheetKind } from "internal/dataImport/util/detectSheetKind";
 import { groupIncomeExpenseRows } from "internal/dataImport/util/groupIncomeExpenseRows";
 import {
@@ -119,6 +121,18 @@ export function analyzeImportWorkbook(
 
   const grouped = groupIncomeExpenseRows(incomeExpenseSheetRows);
   issues.push(...grouped.issues);
+  const hasLinks = incomeExpenseSheetRows.some(
+    (row) => row.originalExpenseRow !== undefined,
+  );
+  if (hasLinks && incomeExpenseTables.length > 1) {
+    issues.push({
+      kind: "structural",
+      message: importIncomeLinkErrorMessages.multipleSheets,
+      sheet: "incomeExpense",
+    });
+  }
+  const ordered = validateAndOrderImportIncomeLinks(grouped.groups);
+  issues.push(...ordered.issues);
   const photosByRow = new Map<number, EmbeddedWorksheetPhoto[]>();
   const firstRows = new Set(grouped.groups.map((group) => group.rowNumbers[0]));
   for (const table of incomeExpenseTables) {
@@ -180,7 +194,7 @@ export function analyzeImportWorkbook(
     },
     ...(photosByRow.size ? { photosByRow } : {}),
     units: [
-      ...grouped.groups.map(
+      ...ordered.groups.map(
         (group): ImportExecutionUnit => ({ group, kind: "incomeExpense" }),
       ),
       ...transferRows.map(

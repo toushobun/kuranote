@@ -144,6 +144,16 @@ export async function buildDataExportWorkbook(
     }
   }
 
+  // 先确定全部收支明细的 Excel 行号，允许关联指向后面的记录。
+  const expenseRowById = new Map<string, number>();
+  let nextRow = 2;
+  for (const record of data.records) {
+    if (record.type !== "normal") continue;
+    for (const item of record.items) {
+      if (item.id) expenseRowById.set(item.id, nextRow);
+      nextRow += 1;
+    }
+  }
   let billNumber = 0;
   for (const record of data.records) {
     if (record.items.length === 0) throw new IncompleteDataExportError();
@@ -221,7 +231,16 @@ export async function buildDataExportWorkbook(
             ? getCategoryDisplayName(category.name, undefined)
             : "",
           金额: Number(item.amount),
+          待报销: item.pendingReimbursement ? "是" : "",
+          原支出行: item.originalExpenseItemId
+            ? expenseRowById.get(item.originalExpenseItemId)
+            : "",
         });
+        if (
+          item.originalExpenseItemId &&
+          !expenseRowById.has(item.originalExpenseItemId)
+        )
+          throw new IncompleteDataExportError();
         if (index === 0) {
           const photos = photosByRecord.get(record.id) ?? [];
           if (photos.length > incomeExpensePhotoColumnNames.length)
