@@ -31,7 +31,9 @@ describe("NoLedgerPageTemplate", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: noLedgerMessages.pages.accounts.title }),
+      screen.getByRole("heading", {
+        name: noLedgerMessages.pages.accounts.title,
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", {

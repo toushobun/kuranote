@@ -54,9 +54,12 @@ vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
 vi.mock("internal/ledger/adapter/next/loadLedgerSetupWizard", () => ({
   loadLedgerSetupInProgressSummary: mocks.loadLedgerSetupInProgressSummary,
 }));
-vi.mock("internal/ledger/adapter/next/ledgerSetupWizardLauncherActions", () => ({
-  ledgerSetupWizardLauncherActions: mocks.wizardActions,
-}));
+vi.mock(
+  "internal/ledger/adapter/next/ledgerSetupWizardLauncherActions",
+  () => ({
+    ledgerSetupWizardLauncherActions: mocks.wizardActions,
+  }),
+);
 vi.mock("internal/shared/context/createServerRequestDependencies", () => ({
   createServerRequestDependencies: vi.fn(async () => ({})),
 }));
@@ -109,13 +112,16 @@ const pages = [
   ["transactions", () => TransactionsPage({ searchParams })],
   [
     "transactionSearch",
-    () => TransactionSearchPage({ searchParams: Promise.resolve({ q: "测试" }) }),
+    () =>
+      TransactionSearchPage({ searchParams: Promise.resolve({ q: "测试" }) }),
   ],
   ["transactionNew", () => TransactionsNewPage({ searchParams })],
   [
     "transactionEdit",
     () =>
-      TransactionEditPage({ params: Promise.resolve({ transactionRecordId: id }) }),
+      TransactionEditPage({
+        params: Promise.resolve({ transactionRecordId: id }),
+      }),
   ],
   ["statistics", () => StatisticsRoute({ searchParams })],
   ["accounts", () => AccountsPage({ searchParams })],
@@ -148,19 +154,22 @@ beforeEach(() => {
 });
 
 describe("无账本页面入口", () => {
-  it.each(pages)("%s 保留标题和返回目标，不跳转或读取业务数据", async (key, load) => {
-    const result = await load();
+  it.each(pages)(
+    "%s 保留标题和返回目标，不跳转或读取业务数据",
+    async (key, load) => {
+      const result = await load();
 
-    expect(result.type).toBe(NoLedgerPageTemplate);
-    expect(result.props).toMatchObject({
-      ...noLedgerMessages.pages[key],
-      setupInProgress: draft,
-      setupWizardActions: mocks.wizardActions,
-    });
-    expect(mocks.redirect).not.toHaveBeenCalled();
-    expect(mocks.readLedgerData).not.toHaveBeenCalled();
-    expect(mocks.loadLedgerSetupInProgressSummary).toHaveBeenCalledOnce();
-  });
+      expect(result.type).toBe(NoLedgerPageTemplate);
+      expect(result.props).toMatchObject({
+        ...noLedgerMessages.pages[key],
+        setupInProgress: draft,
+        setupWizardActions: mocks.wizardActions,
+      });
+      expect(mocks.redirect).not.toHaveBeenCalled();
+      expect(mocks.readLedgerData).not.toHaveBeenCalled();
+      expect(mocks.loadLedgerSetupInProgressSummary).toHaveBeenCalledOnce();
+    },
+  );
 
   it("没有创建中账本时传递空摘要", async () => {
     mocks.loadLedgerSetupInProgressSummary.mockResolvedValue(null);

@@ -41,7 +41,9 @@ export default async function TransactionsNewPage({
         {...noLedgerMessages.pages.transactionNew}
         {...noLedger}
         title={
-          method === "transfer" ? flowMessages.transferTitle : flowMessages.title
+          method === "transfer"
+            ? flowMessages.transferTitle
+            : flowMessages.title
         }
       />
     );

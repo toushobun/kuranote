@@ -8,10 +8,7 @@ export default async function SettingsDataRoute() {
 
   if (noLedger) {
     return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.data}
-        {...noLedger}
-      />
+      <NoLedgerPageTemplate {...noLedgerMessages.pages.data} {...noLedger} />
     );
   }
 

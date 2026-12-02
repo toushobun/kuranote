@@ -1,4 +1,7 @@
-import { accountFormMessages, accountPageMessages } from "config/accountMessages";
+import {
+  accountFormMessages,
+  accountPageMessages,
+} from "config/accountMessages";
 import { categoryPageMessages } from "config/categoryMessages";
 import {
   dataExportPageMessages,

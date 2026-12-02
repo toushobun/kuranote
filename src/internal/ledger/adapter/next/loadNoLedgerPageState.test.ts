@@ -12,9 +12,12 @@ vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
 vi.mock("internal/ledger/adapter/next/loadLedgerSetupWizard", () => ({
   loadLedgerSetupInProgressSummary: mocks.loadLedgerSetupInProgressSummary,
 }));
-vi.mock("internal/ledger/adapter/next/ledgerSetupWizardLauncherActions", () => ({
-  ledgerSetupWizardLauncherActions: mocks.wizardActions,
-}));
+vi.mock(
+  "internal/ledger/adapter/next/ledgerSetupWizardLauncherActions",
+  () => ({
+    ledgerSetupWizardLauncherActions: mocks.wizardActions,
+  }),
+);
 
 import { loadNoLedgerPageState } from "./loadNoLedgerPageState";
 
