@@ -1,6 +1,4 @@
-import { noLedgerMessages } from "config/noLedgerMessages";
-import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
-import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { redirect } from "next/navigation";
 
 import { accountResultValues, accountsNewHref } from "config/paths";
@@ -32,16 +30,8 @@ export default async function AccountsPage({
     returnTo?: string;
   }>;
 }) {
-  const noLedger = await loadNoLedgerPageState();
-
-  if (noLedger) {
-    return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.accounts}
-        {...noLedger}
-      />
-    );
-  }
+  const noLedgerPage = await loadNoLedgerPage("accounts");
+  if (noLedgerPage) return noLedgerPage;
 
   const params = await searchParams;
   if (params[legacyCreateDialogParam] === "1") {

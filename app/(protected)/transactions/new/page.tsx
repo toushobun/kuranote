@@ -1,7 +1,5 @@
 import { flowMessages } from "config/transactionStepFlowMessages";
-import { noLedgerMessages } from "config/noLedgerMessages";
-import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
-import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { loadReceiptCreationView } from "../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { redirect } from "next/navigation";
@@ -31,25 +29,13 @@ export default async function TransactionsNewPage({
 }: {
   searchParams: Promise<NewTransactionEntrySearchParams & { editId?: string }>;
 }) {
-  const noLedger = await loadNoLedgerPageState();
-
-  if (noLedger) {
-    const method = resolveNewTransactionEntry(await searchParams);
-
-    return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.transactionNew}
-        {...noLedger}
-        title={
-          method === "transfer"
-            ? flowMessages.transferTitle
-            : flowMessages.title
-        }
-      />
-    );
-  }
-
   const params = await searchParams;
+  const method = resolveNewTransactionEntry(params);
+  const noLedgerPage = await loadNoLedgerPage(
+    "transactionNew",
+    method === "transfer" ? { title: flowMessages.transferTitle } : undefined,
+  );
+  if (noLedgerPage) return noLedgerPage;
 
   if (params.editId) {
     redirect(transactionEditHref(params.editId));
@@ -90,11 +76,7 @@ export default async function TransactionsNewPage({
             addPresetsAction={addMerchantPresets}
             categoryOptions={view.categoryOptions}
             frequentMerchants={frequentMerchants}
-            initialMethod={
-              loadedView.offsetEntry
-                ? "merchant"
-                : resolveNewTransactionEntry(params)
-            }
+            initialMethod={loadedView.offsetEntry ? "merchant" : method}
             offsetEntry={loadedView.offsetEntry}
             ledgerId={ledgerId}
             loadPresetsAction={loadMerchantPresets}

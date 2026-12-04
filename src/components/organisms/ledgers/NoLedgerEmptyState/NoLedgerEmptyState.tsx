@@ -10,7 +10,6 @@ import {
 } from "config/ledgerSetupMessages";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
-import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import type { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import type { LedgerSetupInProgressSummary } from "types/ledgers";
 
@@ -28,31 +27,28 @@ export function NoLedgerEmptyState({
   const intent = setupInProgress ? "resume" : "create";
 
   return (
-    <>
-      <EmptyState
-        action={
-          <CreateButton
-            onClick={() => launcher.openWizard(intent)}
-            pending={
-              launcher.state.status === "loading" &&
-              launcher.state.intent === intent
-            }
-            pendingLabel={
-              setupInProgress
-                ? actionPendingMessages.continue
-                : actionPendingMessages.createLedger
-            }
-          >
-            {setupInProgress
-              ? ledgerSetupEntryMessages.continue
-              : ledgerSetupWizardMessages.title}
-          </CreateButton>
-        }
-        description={description}
-        illustration={<MenuBookRoundedIcon color="primary" fontSize="large" />}
-        title={noLedgerMessages.title}
-      />
-      <LedgerSetupWizardLauncher launcher={launcher} />
-    </>
+    <EmptyState
+      action={
+        <CreateButton
+          onClick={() => launcher.openWizard(intent)}
+          pending={
+            launcher.state.status === "loading" &&
+            launcher.state.intent === intent
+          }
+          pendingLabel={
+            setupInProgress
+              ? actionPendingMessages.continue
+              : actionPendingMessages.createLedger
+          }
+        >
+          {setupInProgress
+            ? ledgerSetupEntryMessages.continue
+            : ledgerSetupWizardMessages.title}
+        </CreateButton>
+      }
+      description={description}
+      illustration={<MenuBookRoundedIcon color="primary" fontSize="large" />}
+      title={noLedgerMessages.title}
+    />
   );
 }

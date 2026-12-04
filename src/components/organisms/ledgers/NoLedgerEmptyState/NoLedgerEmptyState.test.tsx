@@ -7,13 +7,6 @@ import type { LedgerSetupInProgressSummary } from "types/ledgers";
 
 import { NoLedgerEmptyState } from "./NoLedgerEmptyState";
 
-vi.mock(
-  "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher",
-  () => ({
-    LedgerSetupWizardLauncher: () => null,
-  }),
-);
-
 afterEach(cleanup);
 
 describe("NoLedgerEmptyState", () => {

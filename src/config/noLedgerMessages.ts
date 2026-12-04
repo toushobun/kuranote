@@ -11,11 +11,13 @@ import {
 } from "config/dataImportExportMessages";
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
+import { statisticsPageMessages } from "config/statisticsMessages";
+import { transactionPageMessages } from "config/transactionMessages";
 import { flowMessages } from "config/transactionStepFlowMessages";
 
 const transactionBack = {
   href: routePaths.transactions,
-  label: "返回明细页",
+  label: transactionPageMessages.backToTransactions,
 };
 
 export const noLedgerMessages = {
@@ -24,7 +26,7 @@ export const noLedgerMessages = {
   ledgersDescription: "创建账本后，就可以开始整理家庭记录。",
   pages: {
     transactions: {
-      title: "小票明细",
+      title: transactionPageMessages.title,
       description: "创建账本后，就可以查看记录明细。",
     },
     transactionSearch: {
@@ -43,7 +45,7 @@ export const noLedgerMessages = {
       description: "创建账本后，就可以编辑记账记录。",
     },
     statistics: {
-      title: "统计",
+      title: statisticsPageMessages.title,
       description: "创建账本后，就可以查看收支统计。",
     },
     accounts: {

@@ -1,6 +1,4 @@
-import { noLedgerMessages } from "config/noLedgerMessages";
-import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
-import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   archiveMerchant,
   fetchMerchantIcon,
@@ -14,16 +12,8 @@ export default async function MerchantEditPage({
 }: {
   params: Promise<{ merchantId: string }>;
 }) {
-  const noLedger = await loadNoLedgerPageState();
-
-  if (noLedger) {
-    return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.merchantEdit}
-        {...noLedger}
-      />
-    );
-  }
+  const noLedgerPage = await loadNoLedgerPage("merchantEdit");
+  if (noLedgerPage) return noLedgerPage;
 
   const { merchantId } = await params;
   const view = await loadMerchantEditView(merchantId);

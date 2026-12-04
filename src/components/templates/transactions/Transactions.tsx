@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { routePaths } from "config/paths";
+import { transactionPageMessages } from "config/transactionMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -150,7 +151,7 @@ export function TransactionsTemplate({
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
           <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-            小票明细
+            {transactionPageMessages.title}
           </Typography>
 
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>

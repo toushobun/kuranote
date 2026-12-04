@@ -3,6 +3,7 @@
 import type { ComponentProps } from "react";
 
 import { NoLedgerEmptyState } from "organisms/ledgers/NoLedgerEmptyState/NoLedgerEmptyState";
+import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
@@ -35,6 +36,7 @@ export function NoLedgerPageTemplate({
         launcher={launcher}
         setupInProgress={setupInProgress}
       />
+      <LedgerSetupWizardLauncher launcher={launcher} />
     </SettingsPageLayout>
   );
 }

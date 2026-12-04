@@ -2,8 +2,11 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { accountFormMessages } from "config/accountMessages";
+import { merchantPageMessages } from "config/merchantText";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths } from "config/paths";
+import { flowMessages } from "config/transactionStepFlowMessages";
 import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import { LedgersActionStateTemplate } from "templates/ledgers/LedgersActionState";
 import { SettingsTemplate } from "templates/settings/Settings";
@@ -170,6 +173,31 @@ describe("无账本页面入口", () => {
       expect(mocks.loadLedgerSetupInProgressSummary).toHaveBeenCalledOnce();
     },
   );
+
+  it.each([
+    ["accountNew", AccountCreatePage, accountFormMessages.back],
+    ["merchantNew", MerchantCreatePage, merchantPageMessages.back],
+  ] as const)(
+    "%s 保留合法返回目标并拒绝外部地址",
+    async (key, load, label) => {
+      const returnTo = routePaths.dashboard;
+      const page = await load({ searchParams: Promise.resolve({ returnTo }) });
+      expect(page.props.back).toEqual({ href: returnTo, label });
+
+      const invalidPage = await load({
+        searchParams: Promise.resolve({ returnTo: "//example.com" }),
+      });
+      expect(invalidPage.props.back).toEqual(noLedgerMessages.pages[key].back);
+    },
+  );
+
+  it("转账入口保留转账标题", async () => {
+    const page = await TransactionsNewPage({
+      searchParams: Promise.resolve({ method: "transfer" }),
+    });
+
+    expect(page.props.title).toBe(flowMessages.transferTitle);
+  });
 
   it("没有创建中账本时传递空摘要", async () => {
     mocks.loadLedgerSetupInProgressSummary.mockResolvedValue(null);

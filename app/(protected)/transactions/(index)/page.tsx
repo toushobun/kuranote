@@ -1,6 +1,4 @@
-import { noLedgerMessages } from "config/noLedgerMessages";
-import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
-import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
 import { transactionResultValues } from "config/paths";
@@ -34,16 +32,8 @@ export default async function TransactionsPage({
 }: {
   searchParams: Promise<{ result?: string }>;
 }) {
-  const noLedger = await loadNoLedgerPageState();
-
-  if (noLedger) {
-    return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.transactions}
-        {...noLedger}
-      />
-    );
-  }
+  const noLedgerPage = await loadNoLedgerPage("transactions");
+  if (noLedgerPage) return noLedgerPage;
 
   const params = await searchParams;
 

@@ -1,6 +1,4 @@
-import { noLedgerMessages } from "config/noLedgerMessages";
-import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
-import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { executeDataImportBatch } from "internal/dataImport/adapter/next/actions";
 import { loadDataImportHolderMappingOptions } from "internal/dataImport/adapter/next/loadDataImportHolderMappingOptions";
 import { DataImportTemplate } from "templates/settings/DataImport";
@@ -10,16 +8,8 @@ import { DataImportTemplate } from "templates/settings/DataImport";
 export const maxDuration = 60;
 
 export default async function SettingsDataImportRoute() {
-  const noLedger = await loadNoLedgerPageState();
-
-  if (noLedger) {
-    return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.dataImport}
-        {...noLedger}
-      />
-    );
-  }
+  const noLedgerPage = await loadNoLedgerPage("dataImport");
+  if (noLedgerPage) return noLedgerPage;
 
   const {
     canManageMembers,

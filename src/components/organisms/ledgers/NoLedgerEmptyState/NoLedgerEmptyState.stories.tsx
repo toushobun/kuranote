@@ -6,6 +6,7 @@ import {
   createLedgerSetupWizardLauncherStoryActions,
   ledgerSetupWizardStoryDecorators,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStoryUtils";
+import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import { createLedgerSetupProgressFixture } from "test/mocks/ledgerSetup";
 import type { LedgerSetupWizardLauncherActions } from "types/ledgers";
@@ -20,7 +21,12 @@ function EmptyStateStory({
 }) {
   const launcher = useLedgerSetupWizardLauncher(setupWizardActions);
 
-  return <NoLedgerEmptyState {...props} launcher={launcher} />;
+  return (
+    <>
+      <NoLedgerEmptyState {...props} launcher={launcher} />
+      <LedgerSetupWizardLauncher launcher={launcher} />
+    </>
+  );
 }
 
 const progress = createLedgerSetupProgressFixture({

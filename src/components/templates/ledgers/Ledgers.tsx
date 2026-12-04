@@ -239,9 +239,7 @@ export function LedgersTemplate({
         open={isSwitchSuccessOpen}
         title="切换成功"
       />
-      {currentLedger ? (
-        <LedgerSetupWizardLauncher launcher={setupWizard} />
-      ) : null}
+      <LedgerSetupWizardLauncher launcher={setupWizard} />
     </SettingsPageLayout>
   );
 }

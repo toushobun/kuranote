@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { statisticsMonthHref } from "config/paths";
+import { statisticsPageMessages } from "config/statisticsMessages";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { MonthNavButton } from "molecules/navigation/MonthNavButton";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -35,7 +36,7 @@ export function StatisticsTemplate({
   return (
     <Stack spacing={2} sx={pageContentSx}>
       <PageHeader
-        title="统计"
+        title={statisticsPageMessages.title}
         subtitle={
           <Stack spacing={0.5}>
             <span>当前账本：{ledgerName}</span>

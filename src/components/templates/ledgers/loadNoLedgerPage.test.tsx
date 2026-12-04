@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { noLedgerMessages } from "config/noLedgerMessages";
+
+import { NoLedgerPageTemplate } from "./NoLedgerPage";
+
 const mocks = vi.hoisted(() => ({
   getCurrentLedgerContext: vi.fn(),
   loadLedgerSetupInProgressSummary: vi.fn(),
@@ -19,9 +23,9 @@ vi.mock(
   }),
 );
 
-import { loadNoLedgerPageState } from "./loadNoLedgerPageState";
+import { loadNoLedgerPage } from "./loadNoLedgerPage";
 
-describe("loadNoLedgerPageState", () => {
+describe("loadNoLedgerPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -31,7 +35,7 @@ describe("loadNoLedgerPageState", () => {
       currentLedger: { id: "ledger-1" },
     });
 
-    expect(await loadNoLedgerPageState()).toBeNull();
+    expect(await loadNoLedgerPage("statistics")).toBeNull();
     expect(mocks.loadLedgerSetupInProgressSummary).not.toHaveBeenCalled();
   });
 
@@ -41,7 +45,11 @@ describe("loadNoLedgerPageState", () => {
       mocks.getCurrentLedgerContext.mockResolvedValue({ currentLedger: null });
       mocks.loadLedgerSetupInProgressSummary.mockResolvedValue(setupInProgress);
 
-      expect(await loadNoLedgerPageState()).toEqual({
+      const page = await loadNoLedgerPage("statistics");
+
+      expect(page?.type).toBe(NoLedgerPageTemplate);
+      expect(page?.props).toEqual({
+        ...noLedgerMessages.pages.statistics,
         setupInProgress,
         setupWizardActions: mocks.wizardActions,
       });

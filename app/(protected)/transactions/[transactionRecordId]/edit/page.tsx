@@ -1,6 +1,4 @@
-import { noLedgerMessages } from "config/noLedgerMessages";
-import { loadNoLedgerPageState } from "internal/ledger/adapter/next/loadNoLedgerPageState";
-import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { loadReceiptCreationView } from "../../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
@@ -24,16 +22,8 @@ export default async function TransactionEditPage({
 }: {
   params: Promise<{ transactionRecordId: string }>;
 }) {
-  const noLedger = await loadNoLedgerPageState();
-
-  if (noLedger) {
-    return (
-      <NoLedgerPageTemplate
-        {...noLedgerMessages.pages.transactionEdit}
-        {...noLedger}
-      />
-    );
-  }
+  const noLedgerPage = await loadNoLedgerPage("transactionEdit");
+  if (noLedgerPage) return noLedgerPage;
 
   const { transactionRecordId } = await params;
   // 有限制（无权限 / 账户已归档等）时各模板显示只读详情，保存与删除仍由服务端校验（#928）。
