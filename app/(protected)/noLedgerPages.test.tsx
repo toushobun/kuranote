@@ -174,10 +174,12 @@ describe("无账本页面入口", () => {
     },
   );
 
-  it.each([
+  const createPages = [
     ["accountNew", AccountCreatePage, accountFormMessages.back],
     ["merchantNew", MerchantCreatePage, merchantPageMessages.back],
-  ] as const)(
+  ] as const;
+
+  it.each(createPages)(
     "%s 保留合法返回目标并拒绝外部地址",
     async (key, load, label) => {
       const returnTo = routePaths.dashboard;
