@@ -3,6 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { transactionPageMessages } from "config/transactionMessages";
 import { TransactionsSkeleton } from "templates/transactions/TransactionsSkeleton";
 import {
   transactionPageContentSx,
@@ -20,7 +21,7 @@ export default function TransactionsLoadingPage() {
       <Stack spacing={2.2} sx={transactionPageContentSx}>
         <Stack direction="row" sx={headerSx}>
           <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-            小票明细
+            {transactionPageMessages.title}
           </Typography>
 
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>

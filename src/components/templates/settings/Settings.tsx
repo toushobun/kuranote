@@ -18,6 +18,7 @@ import { categoryPageMessages } from "config/categoryMessages";
 import { dataImportExportPageMessages } from "config/dataImportExportMessages";
 import { ledgerPageMessages } from "config/ledgerMessages";
 import { merchantPageMessages } from "config/merchantText";
+import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths, type AppRoutePath } from "config/paths";
 import {
   settingsPageMessages,
@@ -46,7 +47,7 @@ type SettingsEntryGroup = {
 };
 
 function createSettingsEntryGroups(
-  currentLedgerName: string,
+  currentLedgerName: string | null,
 ): readonly SettingsEntryGroup[] {
   return [
     {
@@ -63,7 +64,7 @@ function createSettingsEntryGroups(
           icon: MenuBookOutlinedIcon,
           kind: "link",
           label: ledgerPageMessages.title,
-          trailing: currentLedgerName,
+          trailing: currentLedgerName ?? noLedgerMessages.notCreated,
         },
       ],
     },
@@ -117,7 +118,7 @@ function createSettingsEntryGroups(
 }
 
 type SettingsTemplateProps = {
-  currentLedgerName: string;
+  currentLedgerName: string | null;
 };
 
 export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {

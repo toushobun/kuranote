@@ -32,6 +32,7 @@ import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionB
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { ledgerPageMessages } from "config/ledgerMessages";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { noLedgerMessages } from "config/noLedgerMessages";
 import { ledgerSettingsHref, routePaths } from "config/paths";
 import type { CurrentLedgerRole, LedgerWithMemberCount } from "internal/ledger";
 import {
@@ -42,6 +43,7 @@ import { InlineHint } from "molecules/ui/InlineHint/InlineHint";
 import { getLedgerSetupProgressSummary } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupProgressSummary";
 import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonButton/LedgerSetupAbandonButton";
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
+import { NoLedgerEmptyState } from "organisms/ledgers/NoLedgerEmptyState/NoLedgerEmptyState";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import {
   bottomNavigationLayout,
@@ -69,7 +71,7 @@ type ErrorFeedback = {
 };
 
 type LedgersTemplateProps = {
-  currentLedgerId: string;
+  currentLedgerId: string | null;
   errorKey?: string | null;
   errorMessage: string | null;
   ledgers: LedgerWithMemberCount[];
@@ -176,12 +178,10 @@ export function LedgersTemplate({
         {currentLedger ? (
           <CurrentLedgerCard ledger={currentLedger} />
         ) : (
-          <LedgersEmptyCard
-            onCreate={() => setupWizard.openWizard("create")}
-            pending={
-              setupWizard.state.status === "loading" &&
-              setupWizard.state.intent === "create"
-            }
+          <NoLedgerEmptyState
+            description={noLedgerMessages.ledgersDescription}
+            launcher={setupWizard}
+            setupInProgress={setupInProgress}
           />
         )}
 
@@ -450,40 +450,6 @@ function LedgerSwitchHint() {
   );
 }
 
-function LedgersEmptyCard({
-  onCreate,
-  pending,
-}: {
-  onCreate: () => void;
-  pending: boolean;
-}) {
-  return (
-    <DataItemCard>
-      <Stack spacing={1.25} sx={{ alignItems: "center", textAlign: "center" }}>
-        <Box sx={featuredIconBoxSx}>
-          <MenuBookRoundedIcon fontSize="medium" />
-        </Box>
-        <Stack spacing={0.45}>
-          <Typography component="p" sx={emptyTitleSx}>
-            你还没有任何账本
-          </Typography>
-          <Typography color="textSecondary" variant="body2">
-            创建第一个账本后，就可以开始整理家庭记录。
-          </Typography>
-        </Stack>
-        <CreateButton
-          onClick={onCreate}
-          pending={pending}
-          pendingLabel={actionPendingMessages.createLedger}
-          sx={createButtonSx}
-        >
-          {ledgerPageMessages.create}
-        </CreateButton>
-      </Stack>
-    </DataItemCard>
-  );
-}
-
 function LedgerMetaItem({
   icon,
   label,
@@ -534,23 +500,6 @@ const roleLabelMap: Record<CurrentLedgerRole, string> = {
   member: "用户",
   owner: "所有者",
   viewer: "只读",
-};
-
-const createButtonSx = {
-  ...typographyStyles.button,
-  borderRadius: `${designTokens.radius.full}px`,
-  flexShrink: 0,
-  fontSize: 14,
-  fontWeight: 700,
-  minHeight: 40,
-  px: 2,
-  whiteSpace: "nowrap",
-  "& .MuiButton-startIcon": {
-    mr: 0.75,
-  },
-  "& .MuiSvgIcon-root": {
-    fontSize: 20,
-  },
 };
 
 const featuredIconBoxSx = {
@@ -784,11 +733,5 @@ const metaLabelSx = {
 
 const metaValueSx = {
   color: "text.primary",
-  fontWeight: 700,
-};
-
-const emptyTitleSx = {
-  ...typographyStyles.cardTitle,
-  fontSize: { xs: 16, sm: 17 },
   fontWeight: 700,
 };

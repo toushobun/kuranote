@@ -1,3 +1,4 @@
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { fetchAccountIcon } from "internal/account/adapter/next/actions";
 import {
   archiveAccount,
@@ -11,6 +12,9 @@ export default async function AccountEditPage({
 }: {
   params: Promise<{ accountId: string }>;
 }) {
+  const noLedgerPage = await loadNoLedgerPage("accountEdit");
+  if (noLedgerPage) return noLedgerPage;
+
   const { accountId } = await params;
   const view = await loadAccountEditView(accountId);
 

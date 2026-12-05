@@ -1,3 +1,5 @@
+import { accountFormMessages } from "config/accountMessages";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { fetchAccountIcon } from "internal/account/adapter/next/actions";
 import { createAccount } from "internal/account/adapter/next/actions";
 import { loadAccountCreateView } from "internal/account/adapter/next/loadAccountsView";
@@ -10,6 +12,14 @@ export default async function AccountCreatePage({
   searchParams: Promise<{ returnTo?: string }>;
 }) {
   const params = await searchParams;
+  const returnTo = getSafeNextPath(params.returnTo);
+  const noLedgerPage = await loadNoLedgerPage(
+    "accountNew",
+    returnTo
+      ? { back: { href: returnTo, label: accountFormMessages.back } }
+      : undefined,
+  );
+  if (noLedgerPage) return noLedgerPage;
   const view = await loadAccountCreateView();
 
   return (
@@ -17,7 +27,7 @@ export default async function AccountCreatePage({
       fetchIconAction={fetchAccountIcon}
       {...view}
       createAccountAction={createAccount}
-      returnTo={getSafeNextPath(params.returnTo)}
+      returnTo={returnTo}
     />
   );
 }

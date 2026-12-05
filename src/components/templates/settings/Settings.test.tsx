@@ -13,8 +13,8 @@ afterEach(() => {
   cleanup();
 });
 
-function renderSettingsTemplate() {
-  return render(<SettingsTemplate currentLedgerName="家庭账本" />);
+function renderSettingsTemplate(currentLedgerName: string | null = "家庭账本") {
+  return render(<SettingsTemplate currentLedgerName={currentLedgerName} />);
 }
 
 function getEntryLabels(section: HTMLElement) {
@@ -82,6 +82,14 @@ describe("SettingsTemplate", () => {
     const { container } = renderSettingsTemplate();
 
     expect(within(container).getByText("家庭账本")).toBeInTheDocument();
+  });
+
+  it("没有当前账本时显示未创建，仍可进入账本管理", () => {
+    renderSettingsTemplate(null);
+
+    expect(
+      screen.getByRole("link", { name: /账本管理未创建/ }),
+    ).toHaveAttribute("href", "/ledgers");
   });
 
   it("点击未实现入口时显示准备中提示", () => {

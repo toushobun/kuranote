@@ -1,3 +1,4 @@
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { redirect } from "next/navigation";
 
 import { accountResultValues, accountsNewHref } from "config/paths";
@@ -29,6 +30,9 @@ export default async function AccountsPage({
     returnTo?: string;
   }>;
 }) {
+  const noLedgerPage = await loadNoLedgerPage("accounts");
+  if (noLedgerPage) return noLedgerPage;
+
   const params = await searchParams;
   if (params[legacyCreateDialogParam] === "1") {
     redirect(accountsNewHref(getSafeNextPath(params.returnTo)));
