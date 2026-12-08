@@ -1,3 +1,4 @@
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { merchantResultValues } from "config/paths";
 import {
   addMerchantPresets,
@@ -22,6 +23,9 @@ export default async function MerchantsPage({
     count?: string;
   }>;
 }) {
+  const noLedgerPage = await loadNoLedgerPage("merchants");
+  if (noLedgerPage) return noLedgerPage;
+
   const params = await searchParams;
   const view = await loadMerchantsView({
     keyword: params.q,

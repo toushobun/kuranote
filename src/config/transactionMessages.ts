@@ -1,3 +1,8 @@
+export const transactionPageMessages = {
+  title: "小票明细",
+  backToTransactions: "返回明细页",
+} as const;
+
 export const transactionSetupHintMessages = {
   addAccount: "添加账户",
   transferMissingTwoAccounts: {

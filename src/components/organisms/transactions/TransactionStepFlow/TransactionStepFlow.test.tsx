@@ -1091,6 +1091,8 @@ describe("TransactionStepFlow 自动特殊收入 #1102", () => {
     },
   ];
   function automaticSpecialSetup(kind: (typeof kinds)[number]) {
+    // 候选固定在历史月份，测试时钟跟随夹具，避免跨月后读不到候选。
+    vi.setSystemTime(new Date(selectedCandidate.transactionAt));
     return quickSetup({
       itemsOptions: {
         ...receiptItemsOptions,

@@ -1,3 +1,5 @@
+import { flowMessages } from "config/transactionStepFlowMessages";
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { loadReceiptCreationView } from "../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { redirect } from "next/navigation";
@@ -28,6 +30,12 @@ export default async function TransactionsNewPage({
   searchParams: Promise<NewTransactionEntrySearchParams & { editId?: string }>;
 }) {
   const params = await searchParams;
+  const method = resolveNewTransactionEntry(params);
+  const noLedgerPage = await loadNoLedgerPage(
+    "transactionNew",
+    method === "transfer" ? { title: flowMessages.transferTitle } : undefined,
+  );
+  if (noLedgerPage) return noLedgerPage;
 
   if (params.editId) {
     redirect(transactionEditHref(params.editId));
@@ -68,11 +76,7 @@ export default async function TransactionsNewPage({
             addPresetsAction={addMerchantPresets}
             categoryOptions={view.categoryOptions}
             frequentMerchants={frequentMerchants}
-            initialMethod={
-              loadedView.offsetEntry
-                ? "merchant"
-                : resolveNewTransactionEntry(params)
-            }
+            initialMethod={loadedView.offsetEntry ? "merchant" : method}
             offsetEntry={loadedView.offsetEntry}
             ledgerId={ledgerId}
             loadPresetsAction={loadMerchantPresets}

@@ -14,6 +14,7 @@ import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
 
 import { routePaths } from "config/paths";
+import { transactionPageMessages } from "config/transactionMessages";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { TransactionRefundCandidateList } from "organisms/transactions/TransactionGroupList/TransactionGroupList";
 import {
@@ -83,7 +84,7 @@ export function TransactionSearchTemplate({
       <Stack spacing={2.2} sx={transactionPageContentSx}>
         <Stack direction="row" sx={searchHeaderSx}>
           <IconButton
-            aria-label="返回明细页"
+            aria-label={transactionPageMessages.backToTransactions}
             {...(onClose
               ? { onClick: onClose }
               : { component: Link, href: routePaths.transactions })}

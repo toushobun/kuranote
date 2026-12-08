@@ -1,3 +1,4 @@
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
 import { loadTransactionSearchPage } from "internal/transaction/adapter/next/loadTransactionViews";
@@ -14,6 +15,9 @@ export default async function TransactionSearchPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
+  const noLedgerPage = await loadNoLedgerPage("transactionSearch");
+  if (noLedgerPage) return noLedgerPage;
+
   const params = await searchParams;
   const query = normalizeSearchParam(params.q);
   let initialPage: TransactionSearchPageData = emptyTransactionSearchPage;

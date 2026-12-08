@@ -116,9 +116,19 @@ export const SingleLedger: Story = {
 };
 
 export const EmptyTemplateOnly: Story = {
-  name: "无账本空状态（组件确认用）",
+  name: "未创建账本",
   args: {
-    currentLedgerId: "",
+    currentLedgerId: null,
+    ledgers: [],
+  },
+};
+
+export const EmptyWithSetupInProgress: Story = {
+  ...SetupInProgress,
+  name: "没有已完成账本，有创建中账本",
+  args: {
+    ...SetupInProgress.args,
+    currentLedgerId: null,
     ledgers: [],
   },
 };

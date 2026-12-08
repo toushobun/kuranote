@@ -16,3 +16,8 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: "我的 / 设置入口页",
 };
+
+export const NoLedger: Story = {
+  name: "未创建账本",
+  args: { currentLedgerName: null },
+};

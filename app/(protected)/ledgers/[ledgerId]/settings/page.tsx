@@ -43,7 +43,7 @@ export default async function LedgerSettingsRoute({
   const { currentLedger, ledgers, userId } = await getCurrentLedgerContext();
 
   if (!currentLedger) {
-    redirect(routePaths.dashboard);
+    redirect(routePaths.ledgers);
   }
 
   const ledger = ledgers.find((item) => item.id === ledgerId);

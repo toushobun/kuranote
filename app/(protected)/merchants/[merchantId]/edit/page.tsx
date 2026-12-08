@@ -1,3 +1,4 @@
+import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   archiveMerchant,
   fetchMerchantIcon,
@@ -11,6 +12,9 @@ export default async function MerchantEditPage({
 }: {
   params: Promise<{ merchantId: string }>;
 }) {
+  const noLedgerPage = await loadNoLedgerPage("merchantEdit");
+  if (noLedgerPage) return noLedgerPage;
+
   const { merchantId } = await params;
   const view = await loadMerchantEditView(merchantId);
 

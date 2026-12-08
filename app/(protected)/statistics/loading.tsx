@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
+import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { PageHeader } from "templates/layout/PageHeader";
 import { PageShell } from "templates/layout/PageShell";
@@ -11,7 +12,7 @@ export default function StatisticsLoadingPage() {
   return (
     <Box role="status" aria-label="页面数据加载中" aria-busy="true">
       <PageShell>
-        <PageHeader title="统计" />
+        <PageHeader title={statisticsPageMessages.title} />
 
         {/* 月份导航与汇总卡片骨架 */}
         <SectionCard>
