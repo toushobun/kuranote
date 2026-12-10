@@ -59,9 +59,9 @@ function usePickerColumnState(
   return { columns, changeColumns, pending, failure };
 }
 
-const PickerColumnsContext = createContext<
-  Record<PickerKind, ReturnType<typeof usePickerColumnState>> | null
->(null);
+type ColumnState = ReturnType<typeof usePickerColumnState>;
+type ColumnsByKind = Record<PickerKind, ColumnState>;
+const PickerColumnsContext = createContext<ColumnsByKind | null>(null);
 
 export function PickerColumnsProvider({
   children,

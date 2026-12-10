@@ -3,6 +3,8 @@ setupGuardHistoryMock();
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
+import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
+import type { PickerColumnsActionState } from "types/user";
 import { flowFixture } from "test/mocks/transactionStepFlow";
 import {
   ReceiptCreationTestProviders,
@@ -47,6 +49,35 @@ function setup(onAddPresets?: () => void) {
 }
 
 describe("ReceiptMerchantDrawer", () => {
+  it("菜单切换列数立即生效，Action 失败后恢复", async () => {
+    let finish!: (state: PickerColumnsActionState) => void;
+    const action = vi.fn(
+      (_state: PickerColumnsActionState, _data: FormData) =>
+        new Promise<PickerColumnsActionState>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(
+      <PickerColumnsProvider updateAction={action}>
+        <Harness onSelect={vi.fn()} />
+      </PickerColumnsProvider>,
+      { wrapper: ReceiptCreationTestProviders },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "换商家" }));
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    const three = screen.getByRole("button", { name: "3 个" });
+    const four = screen.getByRole("button", { name: "4 个" });
+    expect(four).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(three);
+    expect(three).toHaveAttribute("aria-pressed", "true");
+    const data = action.mock.calls[0][1];
+    expect(data.get("picker")).toBe("merchant");
+    expect(data.get("columns")).toBe("3");
+    finish({ error: "测试保存失败" });
+    await screen.findByText("测试保存失败");
+    expect(four).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("设置菜单从预设添加使用原入口", () => {
     const onAddPresets = vi.fn();
     setup(onAddPresets);

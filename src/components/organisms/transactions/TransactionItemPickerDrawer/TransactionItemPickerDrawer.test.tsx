@@ -1,9 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { openPickerMenuItem } from "test/receiptCreation";
 import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -324,7 +319,7 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
   });
 
-  it("管理权限下设置菜单携带当前大分类，保存后选中新分类且不关闭", () => {
+  it("设置菜单预填大分类，新增后选中且不关闭", () => {
     const parent = { id: "food", name: "餐饮", type: "expense" as const };
     const onGroupSelect = vi.fn();
     const onClose = vi.fn();
@@ -430,10 +425,8 @@ describe("TransactionItemPickerDrawer", () => {
     );
     expect(screen.getByRole("button", { name: "午餐" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
-    expect(screen.getByRole("menuitem", { name: "新增分类" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    const add = screen.getByRole("menuitem", { name: "新增分类" });
+    expect(add).toHaveAttribute("aria-disabled", "true");
   });
 
   it("收入类型只展示收入分类，不再出现关联入口", () => {
