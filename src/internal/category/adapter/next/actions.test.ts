@@ -121,7 +121,13 @@ describe("Category Server Actions", () => {
   it("创建成功后失效缓存并返回成功状态且不跳转", async () => {
     await expect(createCategory({}, createCreateFormData())).resolves.toEqual({
       success: "新增成功",
-      createdCategory: { id: categoryId, name: "餐饮", type: "expense", parentId: null, iconName: "🍽️" },
+      createdCategory: {
+        id: categoryId,
+        name: "🍽️ 餐饮",
+        type: "expense",
+        parentId: null,
+        iconName: "🍽️",
+      },
     });
 
     expect(mocks.create).toHaveBeenCalledWith({

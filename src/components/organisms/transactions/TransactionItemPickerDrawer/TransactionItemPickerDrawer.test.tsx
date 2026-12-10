@@ -318,6 +318,62 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.queryByRole("button", { name: "新增分类" })).not.toBeInTheDocument();
   });
 
+  it("管理权限下新增格携带当前大分类，保存后选中新分类且不关闭", () => {
+    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+    const onGroupSelect = vi.fn();
+    const onClose = vi.fn();
+    const onAddCategory = vi.fn(
+      (_parent: typeof parent, created: (category: TransactionCategoryOption) => void) => {
+        created({ id: "new", name: "早餐", parentId: "food", parentName: "餐饮", type: "expense" });
+      },
+    );
+    render(
+      <TransactionItemPickerDrawer
+        categoryGroups={categoryGroups}
+        categoryParentOptions={[parent]}
+        filteredCategoryOptions={categoryOptions}
+        onCategoryToggle={vi.fn()}
+        onClose={onClose}
+        onGroupSelect={onGroupSelect}
+        onAddCategory={onAddCategory}
+        onPickerAdd={() => true}
+        onRemoveItem={vi.fn()}
+        open
+        pickerAmount=""
+        pickerCategoryId="food-lunch"
+        pickerErrors={{}}
+      />,
+    );
+    fireEvent.click(within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", { name: "新增分类" }));
+    expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
+    expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("禁用类型的小分类和新增格不可点", () => {
+    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+    render(
+      <TransactionItemPickerDrawer
+        categoryGroups={categoryGroups}
+        categoryParentOptions={[parent]}
+        filteredCategoryOptions={categoryOptions}
+        onCategoryToggle={vi.fn()}
+        onClose={vi.fn()}
+        onGroupSelect={vi.fn()}
+        onAddCategory={vi.fn()}
+        onPickerAdd={() => true}
+        onRemoveItem={vi.fn()}
+        open
+        pickerAmount=""
+        pickerCategoryId=""
+        pickerErrors={{}}
+        disabledCategoryType="expense"
+      />,
+    );
+    expect(screen.getByRole("button", { name: "午餐" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "新增分类" })).toBeDisabled();
+  });
+
   it("收入类型只展示收入分类，不再出现关联入口", () => {
     render(
       <TransactionItemPickerDrawer

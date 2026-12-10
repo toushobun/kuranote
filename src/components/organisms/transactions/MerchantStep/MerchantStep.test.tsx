@@ -30,6 +30,14 @@ describe("MerchantStep", () => {
     fireEvent.click(within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", { name: "新增商家" }));
     expect(props.onAddMerchant).toHaveBeenCalledWith(undefined, ["food"]);
   });
+  it("按照常用、标签顺序、其他分段并忽略空标签", () => {
+    const empty = { ...flowFixture.merchantTags[0], id: "empty", name: "空标签" };
+    setup({ merchantTags: [...flowFixture.merchantTags].reverse().concat(empty) });
+    expect(screen.getAllByRole("group").map((group) => group.getAttribute("aria-label"))).toEqual([
+      "常用", "餐饮", "超市", "其他",
+    ]);
+    expect(screen.queryByRole("button", { name: "空标签" })).not.toBeInTheDocument();
+  });
   it("已有商家但无 handler 时隐藏新增入口", () => {
     setup({ onAddMerchant: undefined });
     expect(screen.queryByRole("button", { name: "新增商家" })).toBeNull();

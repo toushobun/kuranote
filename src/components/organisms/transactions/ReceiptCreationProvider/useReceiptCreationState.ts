@@ -3,6 +3,7 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
+import { getCategoryDisplayName } from "utils/categoryNames";
 import type { CategoryActionState, CategoryParentOption } from "types/categories";
 import type { TransactionAccountOption, TransactionCategoryOption } from "types/transactions";
 import type { ReceiptCreationData } from "./ReceiptCreationProvider";
@@ -94,7 +95,7 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
         category,
         setCategories,
         editor.onCreated,
-        m.categoryCreated(category.name),
+        m.categoryCreated(getCategoryDisplayName(category.name, category.iconName)),
       );
     },
     merchantCreated: (merchant: FlowMerchant) => {

@@ -9,7 +9,10 @@ import {
   selectedCandidate,
   offPageCandidate,
 } from "../TransactionLinkCandidatePanel/transactionLinkCandidateFixtures";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
+import { CategoryCreateDialog } from "organisms/categories/CategoryForm/CategoryForm";
+import { transactionEntryStoryDecorators } from "organisms/transactions/transactionStepFlowStoryUtils";
+import type { CategoryParentOption } from "types/categories";
 
 import type { TransactionCategoryOption } from "types/transactions";
 
@@ -301,5 +304,47 @@ export const ReimbursementFullySettled1078: Story = {
       remainingRefundableAmount: "0",
     },
     pickerAmount: "",
+  },
+};
+
+export const SearchCategories: Story = {
+  name: "搜索分类只保留匹配分段",
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.type(await body.findByRole("textbox", { name: "搜索小分类" }), "游戏");
+  },
+};
+
+export const CreateCategory: Story = {
+  name: "新增小分类弹层（预填上级）",
+  decorators: transactionEntryStoryDecorators,
+  render: function Render(args) {
+    const parents: CategoryParentOption[] = [
+      { id: "expense-social", name: "人情", type: "expense" },
+      { id: "expense-fun", name: "玩耍", type: "expense" },
+    ];
+    const [parent, setParent] = useState<CategoryParentOption | null>(null);
+    return (
+      <>
+        <TransactionItemPickerDrawer
+          {...args}
+          categoryParentOptions={parents}
+          onAddCategory={(next) => setParent(next)}
+        />
+        {parent && (
+          <CategoryCreateDialog
+            open
+            onClose={() => setParent(null)}
+            parentOptions={parents}
+            initialParent={parent}
+            createCategoryAction={async () => {}}
+          />
+        )}
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(await body.findByRole("group", { name: "人情" })).getByRole("button", { name: "新增分类" }));
   },
 };

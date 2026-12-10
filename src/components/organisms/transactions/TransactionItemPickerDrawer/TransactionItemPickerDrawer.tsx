@@ -21,6 +21,7 @@ import TextField from "@mui/material/TextField";
 import type { Theme } from "@mui/material/styles";
 import { categoryCreateMessages } from "config/categoryMessages";
 import type { CategoryParentOption } from "types/categories";
+import { getCategoryDisplayName } from "utils/categoryNames";
 import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
@@ -456,34 +457,46 @@ export function TransactionItemPickerDrawer({
                   <SectionGridPicker
                     key={`${pickerMode}:${searchText}`}
                     sections={displayedGroups.map((group) => {
-                      const parent = categoryParentOptions?.find((option) => option.id === group.id);
+                      const parent = categoryParentOptions?.find(
+                        (option) => option.id === group.id,
+                      );
                       return {
-                      key: group.id,
-                      label: group.name,
-                      title: group.name,
-                      content: <>{group.categories.map((category) => (
-                        <PickerGridCell
-                          key={category.id}
-                          label={category.name}
-                          icon={category.iconName || defaultCategoryEmoji}
-                          selected={pickerCategoryId === category.id}
-                          disabled={isCategoryDisabled(category)}
-                          onClick={() => selectCategory(group.id, category.id)}
-                        />
-                      ))}
-                      {parent && onAddCategory && (
-                        <PickerGridCell
-                          add
-                          label={categoryCreateMessages.title}
-                          disabled={parent.type === disabledCategoryType}
-                          onClick={() => onAddCategory(parent, (category) => {
-                            setSearchText("");
-                            onGroupSelect(parent.id, category.id);
-                          })}
-                        />
-                      )}
-                      </>,
-                    };
+                        key: group.id,
+                        label: getCategoryDisplayName(group.name, undefined),
+                        title: group.name,
+                        content: (
+                          <>
+                            {group.categories.map((category) => (
+                              <PickerGridCell
+                                key={category.id}
+                                label={getCategoryDisplayName(
+                                  category.name,
+                                  category.iconName,
+                                )}
+                                icon={category.iconName || defaultCategoryEmoji}
+                                selected={pickerCategoryId === category.id}
+                                disabled={isCategoryDisabled(category)}
+                                onClick={() =>
+                                  selectCategory(group.id, category.id)
+                                }
+                              />
+                            ))}
+                            {parent && onAddCategory && (
+                              <PickerGridCell
+                                add
+                                label={categoryCreateMessages.title}
+                                disabled={parent.type === disabledCategoryType}
+                                onClick={() =>
+                                  onAddCategory(parent, (category) => {
+                                    setSearchText("");
+                                    onGroupSelect(parent.id, category.id);
+                                  })
+                                }
+                              />
+                            )}
+                          </>
+                        ),
+                      };
                     })}
                   />
                 )}

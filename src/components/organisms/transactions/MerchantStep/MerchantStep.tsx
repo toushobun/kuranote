@@ -1,5 +1,9 @@
 "use client";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
@@ -68,6 +72,11 @@ export function MerchantStep(props: MerchantStepProps) {
         size="small"
         label={m.search}
         value={w.search}
+        sx={{ flexShrink: 0 }}
+        slotProps={{ input: {
+          startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment>,
+          endAdornment: w.search ? <InputAdornment position="end"><IconButton aria-label={m.clearMerchantSearch} onClick={() => w.setSearch("")} size="small"><CloseRoundedIcon fontSize="small" /></IconButton></InputAdornment> : null,
+        } }}
         onChange={(event) => w.setSearch(event.target.value)}
       />
       {w.keyword ? (
