@@ -242,10 +242,9 @@ export function TransactionItemPickerDrawer({
     const existingGroups = categoryGroups.filter(
       (group) => group.categories[0]?.type === pickerMode,
     );
-    const parents = canAddCategory
-      ? (categoryParentOptions?.filter((parent) => parent.type === pickerMode) ??
-        [])
-      : [];
+    const parents = (categoryParentOptions ?? []).filter(
+      (parent) => canAddCategory && parent.type === pickerMode,
+    );
     const typeGroups = [
       ...parents.map(
         (parent) =>

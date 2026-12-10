@@ -390,7 +390,10 @@ describe("TransactionItemPickerDrawer", () => {
       );
       if (canManage) {
         fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
-        expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
+        expect(onAddCategory).toHaveBeenCalledWith(
+          parent,
+          expect.any(Function),
+        );
       } else {
         expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
         expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
