@@ -7,7 +7,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { defaultPickerColumns, userErrorMessages, type PickerColumns } from "internal/user";
+import {
+  defaultPickerColumns,
+  userErrorMessages,
+  type PickerColumns,
+} from "internal/user";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import type { PickerColumnsAction, PickerColumnsActionState } from "types/user";
 
@@ -55,10 +59,9 @@ function usePickerColumnState(
   return { columns, changeColumns, pending, failure };
 }
 
-const PickerColumnsContext = createContext<Record<
-  PickerKind,
-  ReturnType<typeof usePickerColumnState>
-> | null>(null);
+const PickerColumnsContext = createContext<
+  Record<PickerKind, ReturnType<typeof usePickerColumnState>> | null
+>(null);
 
 export function PickerColumnsProvider({
   children,
@@ -71,8 +74,16 @@ export function PickerColumnsProvider({
   initialCategoryColumns?: PickerColumns;
   updateAction?: PickerColumnsAction;
 }) {
-  const merchant = usePickerColumnState("merchant", initialMerchantColumns, updateAction);
-  const category = usePickerColumnState("category", initialCategoryColumns, updateAction);
+  const merchant = usePickerColumnState(
+    "merchant",
+    initialMerchantColumns,
+    updateAction,
+  );
+  const category = usePickerColumnState(
+    "category",
+    initialCategoryColumns,
+    updateAction,
+  );
 
   return (
     <PickerColumnsContext.Provider value={{ merchant, category }}>

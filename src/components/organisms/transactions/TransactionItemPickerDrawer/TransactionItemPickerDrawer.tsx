@@ -26,7 +26,11 @@ import Typography from "@mui/material/Typography";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
-import { pickerDrawerBodySx, pickerDrawerFooterSx, pickerDrawerDoneButtonSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
+import {
+  pickerDrawerBodySx,
+  pickerDrawerFooterSx,
+  pickerDrawerDoneButtonSx,
+} from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { transactionItemPickerMessages } from "config/transactionStepFlowMessages";
 import type { TransactionSpecialStatus } from "internal/transaction";
@@ -282,9 +286,14 @@ export function TransactionItemPickerDrawer({
   const availableParents = (categoryParentOptions ?? []).filter(
     (parent) => parent.type === pickerMode,
   );
-  const activeParent = availableParents.find(
-    (parent) => parent.id === activeSectionKey && displayedGroups.some((group) => group.id === parent.id),
-  ) ?? availableParents.find((parent) => parent.id === selectedCategoryGroup?.id) ?? availableParents[0];
+  const activeParent =
+    availableParents.find(
+      (parent) =>
+        parent.id === activeSectionKey &&
+        displayedGroups.some((group) => group.id === parent.id),
+    ) ??
+    availableParents.find((parent) => parent.id === selectedCategoryGroup?.id) ??
+    availableParents[0];
   function handleAddCategory() {
     if (!activeParent || pickerMode === disabledCategoryType) return;
     onAddCategory?.(activeParent, (category) => {
@@ -338,22 +347,32 @@ export function TransactionItemPickerDrawer({
       }}
     >
       <PickerDrawerHeader
-        title={editingItemId === null || pendingLink
-          ? transactionItemPickerMessages.addTitle
-          : transactionItemPickerMessages.editTitle}
+        title={
+          editingItemId === null || pendingLink
+            ? transactionItemPickerMessages.addTitle
+            : transactionItemPickerMessages.editTitle
+        }
         closeLabel={transactionItemPickerMessages.close}
         onClose={closeDrawer}
-        settings={isLinkedMode ? undefined : {
-          columns,
-          pending,
-          onColumnsChange: changeColumns,
-          actions: onAddCategory ? [{
-            label: categoryCreateMessages.title,
-            icon: <CreateNewFolderOutlinedIcon />,
-            disabled: !activeParent || pickerMode === disabledCategoryType,
-            onClick: handleAddCategory,
-          }] : [],
-        }}
+        settings={
+          isLinkedMode
+            ? undefined
+            : {
+                columns,
+                pending,
+                onColumnsChange: changeColumns,
+                actions: onAddCategory
+                  ? [
+                      {
+                        label: categoryCreateMessages.title,
+                        icon: <CreateNewFolderOutlinedIcon />,
+                        disabled: !activeParent || pickerMode === disabledCategoryType,
+                        onClick: handleAddCategory,
+                      },
+                    ]
+                  : [],
+              }
+        }
       />
 
       <Box

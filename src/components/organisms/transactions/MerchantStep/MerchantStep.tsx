@@ -21,7 +21,8 @@ export function MerchantStep(props: MerchantStepProps) {
   const columns = props.columns ?? defaultPickerColumns;
   const { onActiveTagChange } = props;
   useLayoutEffect(() => {
-    if (w.keyword || props.merchants.length === 0) onActiveTagChange?.(undefined);
+    if (w.keyword || props.merchants.length === 0)
+      onActiveTagChange?.(undefined);
   }, [w.keyword, props.merchants.length, onActiveTagChange]);
   function merchantCells(merchants: FlowMerchant[]) {
     return merchants.map((merchant) => (
@@ -116,7 +117,9 @@ export function MerchantStep(props: MerchantStepProps) {
           key="sections"
           columns={columns}
           onActiveChange={(key) =>
-            onActiveTagChange?.(w.sections.find((section) => section.key === key)?.tagId)
+            onActiveTagChange?.(
+              w.sections.find((section) => section.key === key)?.tagId,
+            )
           }
           sections={w.sections.map((section) => ({
             key: section.key,

@@ -13,7 +13,10 @@ import type { MerchantStepProps } from "organisms/transactions/MerchantStep/Merc
 export function ReceiptMerchantDrawer({
   picker,
   ...selection
-}: Omit<MerchantStepProps, "onSelect" | "onAddMerchant" | "columns" | "onActiveTagChange"> & {
+}: Omit<
+  MerchantStepProps,
+  "onSelect" | "onAddMerchant" | "columns" | "onActiveTagChange"
+> & {
   picker: ReturnType<typeof useReceiptMerchantPicker>;
 }) {
   const [activeTagId, setActiveTagId] = useState<string>();
@@ -30,10 +33,26 @@ export function ReceiptMerchantDrawer({
         onColumnsChange: changeColumns,
         actions: [
           ...(picker.onAddMerchant
-            ? [{ label: m.addMerchant, icon: <StorefrontOutlinedIcon />, onClick: () => picker.onAddMerchant?.(undefined, activeTagId ? [activeTagId] : []) }]
+            ? [
+                {
+                  label: m.addMerchant,
+                  icon: <StorefrontOutlinedIcon />,
+                  onClick: () =>
+                    picker.onAddMerchant?.(
+                      undefined,
+                      activeTagId ? [activeTagId] : [],
+                    ),
+                },
+              ]
             : []),
           ...(selection.onAddPresets
-            ? [{ label: m.presets, icon: <AutoAwesomeOutlinedIcon />, onClick: selection.onAddPresets }]
+            ? [
+                {
+                  label: m.presets,
+                  icon: <AutoAwesomeOutlinedIcon />,
+                  onClick: selection.onAddPresets,
+                },
+              ]
             : []),
         ],
       }}

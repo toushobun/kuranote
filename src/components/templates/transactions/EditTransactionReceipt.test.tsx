@@ -14,6 +14,7 @@ import {
   expectCreatedReceiptPayment,
   submitReceiptCreationForm,
   submitReceiptCreation,
+  openPickerMenuItem,
 } from "test/receiptCreation";
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
@@ -254,7 +255,7 @@ describe("EditTransactionReceiptTemplate", () => {
       if (kind === "merchant") await openMerchantPicker();
       else click("更换支付账户 1");
       if (kind === "merchant")
-        fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
+        openPickerMenuItem("新增商家");
       else click("新增账户");
       const field = await screen.findByLabelText(
         kind === "merchant" ? /商家名称/ : /账户名称/,
@@ -303,8 +304,9 @@ describe("EditTransactionReceiptTemplate", () => {
   it("新增商家替换商家但保留金额、备注和付款", async () => {
     renderReceipt({}, receiptCreationData());
     await openMerchantPicker();
-    fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
+    openPickerMenuItem("新增商家");
     await submitReceiptCreation("merchant", "新商家");
+    fireEvent.click(await screen.findByRole("button", { name: "完成" }));
     await screen.findByRole("button", { name: "修改商家：新商家" });
     const data = new FormData(receiptForm());
     expect(data.get("merchantId")).toBe("new-merchant");
