@@ -8,7 +8,10 @@ export function useMerchantStep({
   merchants,
   merchantTags,
   frequentMerchants,
-}: Pick<MerchantStepProps, "merchants" | "merchantTags" | "frequentMerchants">) {
+}: Pick<
+  MerchantStepProps,
+  "merchants" | "merchantTags" | "frequentMerchants"
+>) {
   const [search, setSearch] = useState("");
   const keyword = search.trim();
   const byId = new Map(merchants.map((merchant) => [merchant.id, merchant]));

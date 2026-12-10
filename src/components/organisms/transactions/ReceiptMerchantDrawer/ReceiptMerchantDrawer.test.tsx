@@ -57,10 +57,9 @@ describe("ReceiptMerchantDrawer", () => {
   it("标签分段新增商家会预填标签，保存后沿用同一个选择路径", async () => {
     const { onSelect } = setup();
     fireEvent.click(
-      within(screen.getByRole("group", { name: "餐饮" })).getByRole(
-        "button",
-        { name: "新增商家" },
-      ),
+      within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", {
+        name: "新增商家",
+      }),
     );
     const name = await screen.findByLabelText(/商家名称/);
     expect(new FormData(name.closest("form")!).getAll("tagIds")).toEqual([

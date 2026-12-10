@@ -32,7 +32,11 @@ describe("MerchantStep", () => {
     expect(props.onAddMerchant).toHaveBeenCalledWith(undefined, ["food"]);
   });
   it("按照常用、标签顺序、其他分段并忽略空标签", () => {
-    const empty = { ...flowFixture.merchantTags[0], id: "empty", name: "空标签" };
+    const empty = {
+      ...flowFixture.merchantTags[0],
+      id: "empty",
+      name: "空标签",
+    };
     const merchantTags = [...flowFixture.merchantTags].reverse().concat(empty);
     setup({ merchantTags });
     const sections = screen.getAllByRole("group");
@@ -155,7 +159,9 @@ describe("MerchantStep", () => {
       frequentMerchants: [],
     });
     expect(screen.getAllByRole("button", { name: "LIFE超市" })).toHaveLength(2);
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "life" } });
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "life" },
+    });
     expect(screen.getAllByRole("button", { name: "LIFE超市" })).toHaveLength(1);
   });
   it("点击商家时把完整商家数据通知外部", () => {

@@ -59,12 +59,11 @@ export async function submitReceiptCreation(
 /** 两个小票入口共用新增分类的预填和保存回填断言。 */
 export async function createReceiptCategory() {
   fireEvent.click(
-    within(screen.getByRole("group", { name: "餐饮" })).getByRole(
-      "button",
-      { name: "新增分类" },
-    ),
+    within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", {
+      name: "新增分类",
+    }),
   );
-  const field = await screen.findByLabelText("分类名称");
+  const field = await screen.findByRole("textbox", { name: "分类名称" });
   const form = field.closest("form")!;
   expect(new FormData(form).get("type")).toBe("expense");
   expect(new FormData(form).get("parentId")).toBe("food");

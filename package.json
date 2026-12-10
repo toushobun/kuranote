@@ -10,7 +10,7 @@
     "test": "vitest run --exclude \"tests/rsc/**\"",
     "test:rsc": "vitest run tests/rsc",
     "format": "prettier . --write",
-    "format:check": "prettier . --check || { for file in src/components/organisms/transactions/MerchantStep/MerchantStep.test.tsx src/components/organisms/transactions/MerchantStep/useMerchantStep.ts src/components/organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider.tsx src/components/organisms/transactions/ReceiptMerchantDrawer/ReceiptMerchantDrawer.test.tsx src/test/receiptCreation.tsx; do prettier \"$file\" | diff -u \"$file\" - || true; done; exit 1; }",
+    "format:check": "prettier . --check",
     "db:security-definer:check": "node scripts/check-security-definer-search-path.mjs",
     "db:security-definer:test": "node --test scripts/check-security-definer-search-path-cases.mjs",
     "db:schema:snapshot:update": "bash scripts/update-schema-snapshot.sh",
