@@ -23,7 +23,6 @@ export const flowMessages = {
   clearMerchantSearch: "清空搜索",
   all: "全部",
   frequent: "常用商家",
-  merchants: "全部商家",
   frequentShort: "常用",
   otherMerchants: "其他",
   searchResultCount: (count: number) => `搜索结果 · ${count} 家`,

@@ -14,6 +14,8 @@ import { expectInBodyPortal } from "test/bodyPortal";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
   receiptCreationData,
+  receiptCategoryCreationData,
+  createReceiptCategory,
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreation,
@@ -1316,9 +1318,10 @@ describe("TransactionStepFlow 自动特殊收入 #1102", () => {
 describe("TransactionStepFlow 页内新增", () => {
   async function setupCreationFlow(
     initialPayments: TransactionFormInitialValues["payments"] = receiptCreationPayments,
+    creation = receiptCreationData(),
   ) {
     const view = renderEntryComponent(
-      <ReceiptCreationProvider data={receiptCreationData()}>
+      <ReceiptCreationProvider data={creation}>
         <TransactionStepFlow
           {...flowFixture}
           suggestionsMerchantId="seven"
@@ -1349,6 +1352,21 @@ describe("TransactionStepFlow 页内新增", () => {
     expect(saveButton().closest("form")).toBe(form);
     expect(new FormData(form).getAll("itemAmount")).toEqual(["800"]);
     expect(new FormData(form).get("accountId")).toBe("paypay");
+  });
+
+  it("记一笔新增小分类后留在明细抽屉，确定后写入小票", async () => {
+    const { form } = await setupCreationFlow(
+      [{ accountId: "paypay", amount: null }],
+      receiptCategoryCreationData(),
+    );
+    click("添加明细");
+    await createReceiptCategory();
+    click("确定");
+    await screen.findByLabelText("金额计算器");
+    expect(new FormData(form).getAll("itemCategoryId")).toEqual([
+      "lunch",
+      "new-category",
+    ]);
   });
 
   it.each([1, 2])(

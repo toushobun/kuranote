@@ -8,6 +8,8 @@ vi.mock("next/navigation", () => import("test/mocks/navigation"));
 import {
   ReceiptCreationTestProviders,
   receiptCreationData,
+  receiptCategoryCreationData,
+  createReceiptCategory,
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreationForm,
@@ -284,6 +286,17 @@ describe("EditTransactionReceiptTemplate", () => {
     expect(
       await screen.findByText("已新增账户「新账户」并选中"),
     ).toBeInTheDocument();
+    expect(new FormData(receiptForm()).getAll("itemAmount")).toEqual(["800"]);
+  });
+
+  it("编辑明细新增分类后自动选中，确定后保留原金额", async () => {
+    renderReceipt({}, receiptCategoryCreationData());
+    click("编辑明细 1");
+    await createReceiptCategory();
+    click("保存修改");
+    expect(new FormData(receiptForm()).getAll("itemCategoryId")).toEqual([
+      "new-category",
+    ]);
     expect(new FormData(receiptForm()).getAll("itemAmount")).toEqual(["800"]);
   });
 
