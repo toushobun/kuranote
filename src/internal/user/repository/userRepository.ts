@@ -7,7 +7,9 @@ import {
 } from "internal/shared/supabase/rpcError";
 import type { UserLedgerDisplayName } from "internal/user/entity/userLedgerDisplayName";
 import {
+  resolvePickerColumns,
   resolveTransactionColorScheme,
+  type PickerColumns,
   resolveUserThemeKey,
   type TransactionColorScheme,
   type UserProfile,
@@ -25,6 +27,8 @@ export type UpdateUserProfileInput = {
   displayName?: string;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
+  merchantPickerColumns?: PickerColumns;
+  categoryPickerColumns?: PickerColumns;
   updatedBy: string;
   userId: string;
 };
@@ -80,6 +84,8 @@ type AppUserRow = {
   status: string;
   theme_key: string;
   transaction_color_scheme: string;
+  merchant_picker_columns: number;
+  category_picker_columns: number;
 };
 
 function toUserStatus(status: string): UserStatus {
@@ -131,6 +137,8 @@ function toUserProfile(row: AppUserRow, logger: Logger): UserProfile {
     id: row.id,
     status: toUserStatus(row.status),
     themeKey: toUserThemeKey(row.theme_key, logger, row.id),
+    merchantPickerColumns: resolvePickerColumns(row.merchant_picker_columns),
+    categoryPickerColumns: resolvePickerColumns(row.category_picker_columns),
     transactionColorScheme: toTransactionColorScheme(
       row.transaction_color_scheme,
       logger,
@@ -184,7 +192,7 @@ function toRows<T>(data: unknown, toRow: (row: unknown) => T | null) {
 }
 
 const userProfileColumns =
-  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme";
+  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, merchant_picker_columns, category_picker_columns";
 
 export function createSupabaseUserRepository(
   supabase: AuthenticatedSupabaseClient,
@@ -293,6 +301,8 @@ export function createSupabaseUserRepository(
         display_name?: string;
         theme_key?: UserThemeKey;
         transaction_color_scheme?: TransactionColorScheme;
+        merchant_picker_columns?: PickerColumns;
+        category_picker_columns?: PickerColumns;
         updated_by: string;
       } = { updated_by: input.updatedBy };
 
@@ -307,6 +317,13 @@ export function createSupabaseUserRepository(
       }
       if (input.transactionColorScheme !== undefined) {
         updates.transaction_color_scheme = input.transactionColorScheme;
+      }
+
+      if (input.merchantPickerColumns !== undefined) {
+        updates.merchant_picker_columns = input.merchantPickerColumns;
+      }
+      if (input.categoryPickerColumns !== undefined) {
+        updates.category_picker_columns = input.categoryPickerColumns;
       }
 
       const { data, error } = await supabase

@@ -1,4 +1,8 @@
 export {
+  defaultPickerColumns,
+  pickerColumnOptions,
+  resolvePickerColumns,
+  type PickerColumns,
   defaultTransactionColorScheme,
   defaultUserThemeKey,
   isTransactionColorScheme,

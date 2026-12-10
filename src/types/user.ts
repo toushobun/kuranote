@@ -1,6 +1,12 @@
 import type { TransactionColorScheme, UserThemeKey } from "internal/user";
 import type { ActionState } from "types/actions";
 
+export type PickerColumnsActionState = ActionState;
+export type PickerColumnsAction = (
+  previousState: PickerColumnsActionState,
+  formData: FormData,
+) => Promise<PickerColumnsActionState>;
+
 export type TransactionColorSchemeActionState = ActionState & {
   transactionColorScheme?: TransactionColorScheme;
 };

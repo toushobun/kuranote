@@ -8,6 +8,7 @@ import {
 } from "internal/shared/errors/appError";
 import type { UserLedgerDisplayName } from "internal/user/entity/userLedgerDisplayName";
 import type {
+  PickerColumns,
   TransactionColorScheme,
   UserProfile,
   UserThemeKey,
@@ -29,6 +30,8 @@ export type UpdateCurrentUserProfileInput = {
   displayName?: string;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
+  merchantPickerColumns?: PickerColumns;
+  categoryPickerColumns?: PickerColumns;
 };
 
 export type UpdateCurrentDisplayNameInput = {
@@ -187,11 +190,19 @@ export function createUserService({
     if (input.transactionColorScheme !== undefined) {
       normalizedInput.transactionColorScheme = input.transactionColorScheme;
     }
+    if (input.merchantPickerColumns !== undefined) {
+      normalizedInput.merchantPickerColumns = input.merchantPickerColumns;
+    }
+    if (input.categoryPickerColumns !== undefined) {
+      normalizedInput.categoryPickerColumns = input.categoryPickerColumns;
+    }
     if (
       normalizedInput.displayName === undefined &&
       normalizedInput.avatarUrl === undefined &&
       normalizedInput.themeKey === undefined &&
-      normalizedInput.transactionColorScheme === undefined
+      normalizedInput.transactionColorScheme === undefined &&
+      normalizedInput.merchantPickerColumns === undefined &&
+      normalizedInput.categoryPickerColumns === undefined
     ) {
       throw new ValidationError(
         "profile_update_required",
