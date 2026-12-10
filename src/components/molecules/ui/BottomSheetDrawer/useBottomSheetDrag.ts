@@ -19,7 +19,6 @@ type Gesture = {
   start: Point;
   samples: Point[];
   height: number;
-  opacity: number;
   dragging: boolean;
 };
 
@@ -28,9 +27,9 @@ function isAtScrollTop(target: Element, paper: HTMLElement) {
     const style = window.getComputedStyle(node);
     if (
       /^(auto|scroll|overlay)$/.test(style.overflowY || style.overflow) &&
-      node.scrollTop > 0
+      (node.scrollHeight > node.clientHeight || node.scrollTop > 0)
     ) {
-      return false;
+      return node.scrollTop <= 0;
     }
     if (node === paper) break;
   }
@@ -49,7 +48,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
   }, [open, onClose]);
 
   useEffect(() => {
-    if (!root) return;
+    if (!root || !open) return;
     const drawerRoot = root;
 
     let gesture: Gesture | null = null;
@@ -60,17 +59,17 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
 
     function rebound(current: Gesture) {
       if (!latest.current.open || !current.paper.isConnected) return;
-      const { paper, backdrop, opacity } = current;
-      const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-        .matches
-        ? 0
-        : sheetReboundDuration;
+      const { paper, backdrop } = current;
+      const reducedMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const duration = reducedMotion ? 0 : sheetReboundDuration;
       const easing = `${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
       paper.style.transition = `transform ${easing}`;
       paper.style.transform = "none";
       if (backdrop) {
         backdrop.style.transition = `opacity ${easing}`;
-        backdrop.style.opacity = String(opacity);
+        backdrop.style.opacity = "1";
       }
       reboundTimer = window.setTimeout(() => {
         reboundTimer = 0;
@@ -107,9 +106,6 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
         start,
         samples: [start],
         height: paper.getBoundingClientRect().height,
-        opacity: backdrop
-          ? Number(window.getComputedStyle(backdrop).opacity || 1)
-          : 1,
         dragging: false,
       };
     }
@@ -118,6 +114,10 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       const current = gesture;
       if (!current || !latest.current.open) return;
       const distance = next.y - current.start.y;
+      current.samples = current.samples.filter(
+        (sample) => next.time - sample.time <= sheetVelocityWindow,
+      );
+      current.samples.push(next);
       if (!current.dragging) {
         if (
           Math.abs(next.x - current.start.x) >= sheetDragThreshold &&
@@ -144,10 +144,6 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
         return;
       }
       event.preventDefault();
-      current.samples = current.samples.filter(
-        (sample) => next.time - sample.time <= sheetVelocityWindow,
-      );
-      current.samples.push(next);
       const offset = getSheetDragOffset(
         current.header ? distance : Math.max(0, distance),
       );
@@ -159,8 +155,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       if (current.backdrop) {
         current.backdrop.style.transition = "none";
         current.backdrop.style.opacity = String(
-          current.opacity *
-            (1 - Math.min(1, Math.max(0, offset) / (current.height || 1))),
+          1 - Math.min(1, Math.max(0, offset) / (current.height || 1)),
         );
       }
     }
@@ -220,8 +215,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     }
 
     function cancelPointer(event: PointerEvent) {
-      if (event.pointerId !== pointerId || event.pointerType === "touch")
-        return;
+      if (event.pointerType === "touch" || event.pointerId !== pointerId) return;
       pointerId = null;
       finish();
     }
@@ -235,10 +229,8 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     function pointerMove(event: PointerEvent) {
       if (event.pointerId !== pointerId) return;
       move(point(event.clientX, event.clientY, event.timeStamp), event);
-      if (
-        gesture?.dragging &&
-        !drawerRoot.hasPointerCapture?.(event.pointerId)
-      ) {
+      const captured = drawerRoot.hasPointerCapture?.(event.pointerId);
+      if (gesture?.dragging && !captured) {
         drawerRoot.setPointerCapture?.(event.pointerId);
       }
     }
@@ -280,7 +272,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       window.cancelAnimationFrame(releaseFrame);
       window.clearTimeout(reboundTimer);
     };
-  }, [root]);
+  }, [root, open]);
 
   return setRoot;
 }

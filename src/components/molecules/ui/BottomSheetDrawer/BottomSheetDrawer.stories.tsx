@@ -21,11 +21,7 @@ export const Draggable: Story = {
     return (
       <>
         <Button onClick={() => setOpen(true)}>打开抽屉</Button>
-        <BottomSheetDrawer
-          {...args}
-          open={open}
-          onClose={() => setOpen(false)}
-        >
+        <BottomSheetDrawer {...args} open={open} onClose={() => setOpen(false)}>
           <Stack sx={{ height: 420, p: 2, minHeight: 0 }}>
             <Box data-bottom-sheet-drag-header sx={{ py: 2 }}>
               <Typography variant="h6">拖动此处</Typography>

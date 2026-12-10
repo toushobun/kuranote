@@ -20,7 +20,10 @@ describe("bottomSheetDrag", () => {
   });
 
   it("仅根据最近的运动计算松手速度", () => {
-    const samples = [{ y: 0, time: 0 }, { y: 30, time: 100 }];
+    const samples = [
+      { y: 0, time: 0 },
+      { y: 30, time: 100 },
+    ];
     expect(getSheetDragVelocity(samples, 60, 150)).toBe(0.6);
     expect(getSheetDragVelocity(samples, 30, 250)).toBe(0);
   });

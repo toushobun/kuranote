@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mockSheetHeight, simulateSheetTouch } from "test/bottomSheetDrag";
 import { BottomSheetDrawer } from "./BottomSheetDrawer";
@@ -23,6 +24,11 @@ function renderSheet(onClose = vi.fn(), onClick = vi.fn()) {
     ".MuiBackdrop-root",
   )!;
   const button = screen.getByRole("button", { name: "操作" });
+  const inner = screen.getByTestId("inner-scroll");
+  Object.defineProperties(inner, {
+    scrollHeight: { value: 800 },
+    clientHeight: { value: 400 },
+  });
   return { header, paper, backdrop, button, onClose, onClick };
 }
 
@@ -61,6 +67,42 @@ describe("BottomSheetDrawer", () => {
     expect(backdrop.style.opacity).toBe("1");
   });
 
+  it("实际关闭后不回弹，重新打开时恢复遮罩和位置", async () => {
+    function ClosingDrawer() {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>重新打开</button>
+          <BottomSheetDrawer open={open} onClose={() => setOpen(false)}>
+            <div data-bottom-sheet-drag-header data-testid="header">
+              标题
+            </div>
+          </BottomSheetDrawer>
+        </>
+      );
+    }
+
+    render(<ClosingDrawer />);
+    const header = screen.getByTestId("header");
+    const paper = mockSheetHeight(header);
+    const backdrop = paper.parentElement!.querySelector<HTMLElement>(
+      ".MuiBackdrop-root",
+    )!;
+    drag(header, 120);
+    release(header, 120);
+    expect(paper.style.transform).not.toBe("none");
+    expect(backdrop.style.opacity).toBe("0");
+    await waitFor(() => expect(header).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "重新打开" }));
+    const reopened = screen.getByTestId("header");
+    const reopenedPaper = mockSheetHeight(reopened);
+    expect(reopenedPaper.style.transform).not.toBe("translateY(120px)");
+    drag(reopened, 40);
+    expect(reopenedPaper.style.transform).toBe("translateY(40px)");
+    release(reopened, 40);
+    expect(reopenedPaper.style.transform).toBe("none");
+  });
+
   it("距离不足但向下快速甩动时请求关闭", () => {
     const { header, onClose } = renderSheet();
     drag(header, 40, 40);
@@ -79,14 +121,16 @@ describe("BottomSheetDrawer", () => {
 
   it("实际内层滚动容器未到顶时不接管，下拉顶部时才接管", () => {
     const { button, paper, onClose } = renderSheet();
+    const initialTransform = paper.style.transform;
     const inner = screen.getByTestId("inner-scroll");
     inner.scrollTop = 50;
     drag(button, 120);
     release(button, 120);
-    expect(paper.style.transform).toBe("none");
+    expect(paper.style.transform).toBe(initialTransform);
     expect(onClose).not.toHaveBeenCalled();
 
     inner.scrollTop = 0;
+    screen.getByTestId("outer-scroll").scrollTop = 50;
     drag(button, 120);
     expect(paper.style.transform).toBe("translateY(120px)");
     release(button, 120);
@@ -95,9 +139,10 @@ describe("BottomSheetDrawer", () => {
 
   it("内容区上滑、按钮点击与输入框聚焦不触发关闭", () => {
     const { button, paper, onClick, onClose } = renderSheet();
+    const initialTransform = paper.style.transform;
     drag(button, -80);
     release(button, -80);
-    expect(paper.style.transform).toBe("none");
+    expect(paper.style.transform).toBe(initialTransform);
 
     drag(button, 3);
     release(button, 3);
@@ -109,7 +154,7 @@ describe("BottomSheetDrawer", () => {
     release(input, 120);
     input.focus();
     expect(input).toHaveFocus();
-    expect(paper.style.transform).toBe("none");
+    expect(paper.style.transform).toBe(initialTransform);
     expect(onClose).not.toHaveBeenCalled();
   });
 });
