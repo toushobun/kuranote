@@ -150,12 +150,7 @@ function CategoryFormContent({
 
   return (
     <>
-      <Dialog
-        fullWidth
-        maxWidth="sm"
-        onClose={guard.requestClose}
-        open={open}
-      >
+      <Dialog fullWidth maxWidth="sm" onClose={guard.requestClose} open={open}>
         <DialogTitle>{categoryCreateMessages.title}</DialogTitle>
         <Stack
           component="form"
