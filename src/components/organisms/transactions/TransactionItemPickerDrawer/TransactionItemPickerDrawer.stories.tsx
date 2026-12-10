@@ -372,7 +372,9 @@ export const CreateCategory: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByRole("button", { name: "设置" }));
-    await userEvent.click(await body.findByRole("menuitem", { name: "新增分类" }));
+    await userEvent.click(
+      await body.findByRole("menuitem", { name: "新增分类" }),
+    );
   },
 };
 

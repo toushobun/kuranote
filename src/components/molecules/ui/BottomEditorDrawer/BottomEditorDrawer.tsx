@@ -124,7 +124,11 @@ export function BottomEditorDrawer({
         >
           {children}
         </Box>
-        {pickerSettings ? <Box sx={pickerDrawerFooterSx}>{footer}</Box> : footer}
+        {pickerSettings ? (
+          <Box sx={pickerDrawerFooterSx}>{footer}</Box>
+        ) : (
+          footer
+        )}
       </Stack>
     </Drawer>
   );
