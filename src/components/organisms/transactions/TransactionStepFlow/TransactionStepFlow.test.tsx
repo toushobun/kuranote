@@ -647,7 +647,7 @@ describe("TransactionStepFlow 换商家", () => {
     await selectEntryMerchant("7-Eleven");
     const form = saveButton().closest("form");
     click("修改商家：7-Eleven");
-    click("LIFE超市");
+    fireEvent.click(screen.getAllByRole("button", { name: "LIFE超市" })[0]);
     await waitMerchantDrawerClosed();
     expect(
       screen.getByRole("button", { name: "修改商家：LIFE超市" }),
@@ -1342,7 +1342,7 @@ describe("TransactionStepFlow 页内新增", () => {
     const flowDialog = screen.getByRole("dialog");
     expectInBodyPortal(flowDialog, ".MuiDialog-root", container);
     click("修改商家：7-Eleven");
-    click("新增商家");
+    fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
     const feedback = await submitReceiptCreation("merchant", "新商家");
     expectInBodyPortal(feedback, ".MuiSnackbar-root", container, flowDialog);
     await screen.findByRole("button", { name: "修改商家：新商家" });
@@ -1376,8 +1376,8 @@ describe("TransactionStepFlow 页内新增", () => {
     const before = [...new FormData(form).entries()];
     click("修改商家：7-Eleven");
     const search = screen.getByRole("textbox", { name: "搜索商家" });
-    fireEvent.change(search, { target: { value: "LIFE" } });
-    click("新增商家");
+    fireEvent.change(search, { target: { value: "LIFE新店" } });
+    click("新增商家“LIFE新店”");
     const name = await screen.findByLabelText(/商家名称/);
     fireEvent.change(name, { target: { value: "子层草稿" } });
     const editor = name.closest(".MuiDialog-root")!;
@@ -1404,7 +1404,7 @@ describe("TransactionStepFlow 页内新增", () => {
     click("放弃修改");
     await waitFor(() => expect(editor).not.toBeInTheDocument());
     expect(screen.getByRole("textbox", { name: "搜索商家" })).toBe(search);
-    expect(search).toHaveValue("LIFE");
+    expect(search).toHaveValue("LIFE新店");
     expect([...new FormData(form).entries()]).toEqual(before);
     await backFromGuard();
     await waitMerchantDrawerClosed();
@@ -1421,7 +1421,7 @@ describe("TransactionStepFlow 页内新增", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "预填名称" },
     });
-    click("新增商家");
+    click("新增商家“预填名称”");
     const name = await screen.findByLabelText(/商家名称/);
     expect(name).toHaveValue("预填名称");
     fireEvent.change(name, { target: { value: "修改" } });
@@ -1433,7 +1433,7 @@ describe("TransactionStepFlow 页内新增", () => {
         { name: "放弃修改" },
       ),
     );
-    await screen.findByRole("button", { name: "新增商家" });
+    await screen.findByRole("button", { name: "新增商家“预填名称”" });
     expect([...new FormData(form).entries()]).toEqual(before);
   });
   it.each(["备注", "支付账户", "金额", "明细"])(
@@ -1745,7 +1745,7 @@ describe("从旧记录发起的草稿", () => {
         },
       );
       await screen.findByRole("textbox", { name: "搜索商家" });
-      fireEvent.click(screen.getByRole("button", { name: "7-Eleven" }));
+      fireEvent.click(screen.getAllByRole("button", { name: "7-Eleven" })[0]);
       await waitFor(() =>
         expect(receiptLine("更换收款账户 1")).toHaveTextContent(accountName),
       );
@@ -1824,7 +1824,7 @@ describe("从旧记录发起的草稿", () => {
     });
     await screen.findByRole("textbox", { name: "搜索商家" });
     expect(screen.queryByRole("button", { name: /旧午餐/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "7-Eleven" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "7-Eleven" })[0]);
     const candidate = await screen.findByRole("button", { name: /旧午餐/ });
     expect(candidate).toHaveAttribute("aria-pressed", "true");
     click("取消");

@@ -116,8 +116,8 @@ export function SectionGridPicker({
                   section.key === active ? "background.paper" : "transparent",
                 color:
                   section.key === active ? "text.primary" : "text.secondary",
-                fontWeight: section.key === active ? 700 : 400,
                 typography: "body2",
+                fontWeight: section.key === active ? 700 : 400,
               }}
             >
               {section.label}

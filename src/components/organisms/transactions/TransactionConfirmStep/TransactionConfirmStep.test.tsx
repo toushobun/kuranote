@@ -508,10 +508,11 @@ describe("TransactionConfirmStep", () => {
     },
   );
 
-  it("小票里手动切换大分类时选中该组第一个小分类", async () => {
+  it("小票里手动定位大分类后点选小分类", async () => {
     await renderConfirmFlow();
     click("添加明细");
     click("日用品");
+    click("收纳");
     expect(
       screen.getByRole("button", { name: "收纳", pressed: true }),
     ).toBeInTheDocument();

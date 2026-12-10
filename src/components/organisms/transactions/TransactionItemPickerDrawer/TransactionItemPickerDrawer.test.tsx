@@ -275,7 +275,7 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.getByLabelText("计算器显示金额")).toHaveTextContent("3280");
   });
 
-  it("左列选大分类、右列选小分类", () => {
+  it("左列只定位大分类、右列点选小分类", () => {
     const onCategoryToggle = vi.fn();
     const onGroupSelect = vi.fn();
 
@@ -300,10 +300,6 @@ describe("TransactionItemPickerDrawer", () => {
 
     const expectedItemRadius = `${designTokens.radius.item}px`;
     expect(
-      getComputedStyle(screen.getByRole("button", { name: "餐饮" }))
-        .borderRadius,
-    ).toBe(expectedItemRadius);
-    expect(
       getComputedStyle(screen.getByRole("button", { name: "午餐" }))
         .borderRadius,
     ).toBe(expectedItemRadius);
@@ -312,7 +308,14 @@ describe("TransactionItemPickerDrawer", () => {
     expect(onCategoryToggle).toHaveBeenCalledWith("food-lunch");
 
     fireEvent.click(screen.getByRole("button", { name: "交通" }));
-    expect(onGroupSelect).toHaveBeenLastCalledWith("traffic");
+    expect(onGroupSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "交通" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "电车" }));
+    expect(onGroupSelect).toHaveBeenLastCalledWith("traffic", "traffic-train");
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), { target: { value: "电车" } });
+    expect(screen.queryByRole("button", { name: "餐饮" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "电车" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "新增分类" })).not.toBeInTheDocument();
   });
 
   it("收入类型只展示收入分类，不再出现关联入口", () => {

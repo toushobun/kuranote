@@ -214,7 +214,6 @@ export const transactionItemPickerMessages = {
     { id: "refund", label: "退款" },
     { id: "reimbursement", label: "报销" },
   ] as const,
-  categorySection: { expense: "支出分类", income: "收入分类" },
   linkedHint: "退款 / 报销先抵消原支出，超出的部分算作收入。",
   searchCategory: "搜索小分类",
   clearSearch: "清空搜索",

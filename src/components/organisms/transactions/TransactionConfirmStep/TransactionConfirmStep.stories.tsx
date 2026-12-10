@@ -52,7 +52,7 @@ async function enterReceipt(canvasElement: HTMLElement, merchant = "7-Eleven") {
   const body = within(canvasElement.ownerDocument.body);
   if (body.queryByRole("button", { name: "修改商家：请选择商家" })) {
     await openMerchantStoryDrawer(canvasElement);
-    await userEvent.click(body.getByRole("button", { name: merchant }));
+    await userEvent.click(body.getAllByRole("button", { name: merchant })[0]);
     await body.findByRole("button", { name: "保存记账" });
   }
 }
@@ -211,11 +211,12 @@ export const MultiAccountIncomeAddItem: Story = {
 };
 export const AddItemGroupSwitch: Story = {
   ...MultiAccountBalanced,
-  name: "新增明细：切换大分类后选中第一个小分类",
+  name: "新增明细：滚动到大分类并点选小分类",
   play: async ({ canvasElement }) => {
     await clickButton(canvasElement, "添加明细");
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await body.findByRole("button", { name: /日用品/ }));
+    await userEvent.click(await body.findByRole("button", { name: /收纳/ }));
     await expect(
       await body.findByRole("button", { name: /收纳/, pressed: true }),
     ).toBeInTheDocument();
