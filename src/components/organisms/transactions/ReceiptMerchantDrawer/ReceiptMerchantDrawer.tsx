@@ -26,7 +26,7 @@ export function ReceiptMerchantDrawer({
       open={picker.open}
       height="84dvh"
       suspended={picker.suspended}
-      title={m.selectMerchant}
+      title={m.merchantPickerTitle}
       pickerSettings={{
         columns,
         pending,

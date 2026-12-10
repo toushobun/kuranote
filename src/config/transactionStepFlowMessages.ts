@@ -100,7 +100,7 @@ export const flowMessages = {
   removePayment: (index: number, income: boolean) =>
     `删除${income ? "收款" : "支付"}账户 ${index}`,
   merchant: "商家",
-  selectMerchant: "选择商家",
+  merchantPickerTitle: "选择商家",
   note: "备注",
   time: "时间",
   addNote: "添加备注",
