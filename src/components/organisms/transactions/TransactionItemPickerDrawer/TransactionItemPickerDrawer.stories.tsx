@@ -311,7 +311,10 @@ export const SearchCategories: Story = {
   name: "搜索分类只保留匹配分段",
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.type(await body.findByRole("textbox", { name: "搜索小分类" }), "游戏");
+    await userEvent.type(
+      await body.findByRole("textbox", { name: "搜索小分类" }),
+      "游戏",
+    );
   },
 };
 
@@ -345,6 +348,11 @@ export const CreateCategory: Story = {
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(within(await body.findByRole("group", { name: "人情" })).getByRole("button", { name: "新增分类" }));
+    await userEvent.click(
+      within(await body.findByRole("group", { name: "人情" })).getByRole(
+        "button",
+        { name: "新增分类" },
+      ),
+    );
   },
 };

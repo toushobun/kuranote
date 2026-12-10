@@ -63,7 +63,10 @@ import type { TransactionIncomeLinksContextValue } from "../TransactionForm/Tran
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
   categoryParentOptions?: CategoryParentOption[];
-  onAddCategory?: (parent: CategoryParentOption, onCreated: (category: TransactionCategoryOption) => void) => void;
+  onAddCategory?: (
+    parent: CategoryParentOption,
+    onCreated: (category: TransactionCategoryOption) => void,
+  ) => void;
   editingItemId?: number | null;
   pendingLink?: boolean;
   filteredCategoryOptions: TransactionCategoryOption[];
@@ -238,14 +241,21 @@ export function TransactionItemPickerDrawer({
     const existingGroups = categoryGroups.filter(
       (group) => group.categories[0]?.type === pickerMode,
     );
-    const parents = categoryParentOptions?.filter((parent) => parent.type === pickerMode) ?? [];
+    const parents =
+      categoryParentOptions?.filter((parent) => parent.type === pickerMode) ??
+      [];
     const typeGroups = [
-      ...parents.map((parent) => existingGroups.find((group) => group.id === parent.id) ?? {
-        id: parent.id,
-        name: parent.name,
-        categories: [],
-      }),
-      ...existingGroups.filter((group) => !parents.some((parent) => parent.id === group.id)),
+      ...parents.map(
+        (parent) =>
+          existingGroups.find((group) => group.id === parent.id) ?? {
+            id: parent.id,
+            name: parent.name,
+            categories: [],
+          },
+      ),
+      ...existingGroups.filter(
+        (group) => !parents.some((parent) => parent.id === group.id),
+      ),
     ];
     if (!searchText.trim()) return typeGroups;
 
@@ -297,7 +307,11 @@ export function TransactionItemPickerDrawer({
         paper: {
           sx: isLinkedMode
             ? itemPickerDrawerPaperSx
-            : { ...itemPickerDrawerPaperSx, height: "88dvh", maxHeight: "88dvh" },
+            : {
+                ...itemPickerDrawerPaperSx,
+                height: "88dvh",
+                maxHeight: "88dvh",
+              },
         },
       }}
     >
@@ -441,7 +455,8 @@ export function TransactionItemPickerDrawer({
               value={searchText}
             />
 
-            {filteredCategoryOptions.length === 0 && displayedGroups.length === 0 ? (
+            {filteredCategoryOptions.length === 0 &&
+            displayedGroups.length === 0 ? (
               <Typography color="textSecondary">
                 {transactionItemPickerMessages.missingCategories}
               </Typography>

@@ -310,13 +310,22 @@ describe("TransactionItemPickerDrawer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "交通" }));
     expect(onGroupSelect).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "交通" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "交通" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     fireEvent.click(screen.getByRole("button", { name: "电车" }));
     expect(onGroupSelect).toHaveBeenLastCalledWith("traffic", "traffic-train");
-    fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), { target: { value: "电车" } });
-    expect(screen.queryByRole("button", { name: "餐饮" })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
+      target: { value: "电车" },
+    });
+    expect(
+      screen.queryByRole("button", { name: "餐饮" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "电车" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "新增分类" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "新增分类" }),
+    ).not.toBeInTheDocument();
   });
 
   it("管理权限下新增格携带当前大分类，保存后选中新分类且不关闭", () => {
@@ -324,8 +333,17 @@ describe("TransactionItemPickerDrawer", () => {
     const onGroupSelect = vi.fn();
     const onClose = vi.fn();
     const onAddCategory = vi.fn(
-      (_parent: CategoryParentOption, created: (category: TransactionCategoryOption) => void) => {
-        created({ id: "new", name: "早餐", parentId: "food", parentName: "餐饮", type: "expense" });
+      (
+        _parent: CategoryParentOption,
+        created: (category: TransactionCategoryOption) => void,
+      ) => {
+        created({
+          id: "new",
+          name: "早餐",
+          parentId: "food",
+          parentName: "餐饮",
+          type: "expense",
+        });
       },
     );
     render(
@@ -345,7 +363,12 @@ describe("TransactionItemPickerDrawer", () => {
         pickerErrors={{}}
       />,
     );
-    fireEvent.click(within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", { name: "新增分类" }));
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "餐饮" })).getByRole(
+        "button",
+        { name: "新增分类" },
+      ),
+    );
     expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
     expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
     expect(onClose).not.toHaveBeenCalled();
