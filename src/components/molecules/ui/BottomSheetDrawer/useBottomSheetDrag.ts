@@ -50,6 +50,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
 
   useEffect(() => {
     if (!root) return;
+    const drawerRoot = root;
 
     let gesture: Gesture | null = null;
     let pointerId: number | null = null;
@@ -61,7 +62,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       if (!latest.current.open || !current.paper.isConnected) return;
       const { paper, backdrop, opacity } = current;
       const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-        ?.matches
+        .matches
         ? 0
         : sheetReboundDuration;
       const easing = `${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
@@ -81,6 +82,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
 
     function begin(target: EventTarget | null, start: Point) {
       suppressClick = false;
+      gesture = null;
       if (
         !latest.current.open ||
         releaseFrame ||
@@ -90,11 +92,11 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
         return;
       }
       const paper = target.closest<HTMLElement>(".MuiDrawer-paper");
-      if (!paper || paper.parentElement !== root) return;
+      if (!paper || paper.parentElement !== drawerRoot) return;
       if (target.closest("input, textarea, select, [contenteditable]")) return;
       const header = Boolean(target.closest("[data-bottom-sheet-drag-header]"));
       if (!header && !isAtScrollTop(target, paper)) return;
-      const backdrop = root.querySelector<HTMLElement>(
+      const backdrop = drawerRoot.querySelector<HTMLElement>(
         ":scope > .MuiBackdrop-root",
       );
       gesture = {
@@ -209,13 +211,17 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       const touch = event.changedTouches[0];
       if (gesture?.dragging && event.cancelable) event.preventDefault();
       finish(
-        touch
-          ? point(touch.clientX, touch.clientY, event.timeStamp)
-          : undefined,
+        touch ? point(touch.clientX, touch.clientY, event.timeStamp) : undefined,
       );
     }
 
-    function cancel() {
+    function cancelTouch() {
+      finish();
+    }
+
+    function cancelPointer(event: PointerEvent) {
+      if (event.pointerId !== pointerId || event.pointerType === "touch")
+        return;
       pointerId = null;
       finish();
     }
@@ -229,8 +235,11 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     function pointerMove(event: PointerEvent) {
       if (event.pointerId !== pointerId) return;
       move(point(event.clientX, event.clientY, event.timeStamp), event);
-      if (gesture?.dragging && !root?.hasPointerCapture?.(event.pointerId)) {
-        root?.setPointerCapture?.(event.pointerId);
+      if (
+        gesture?.dragging &&
+        !drawerRoot.hasPointerCapture?.(event.pointerId)
+      ) {
+        drawerRoot.setPointerCapture?.(event.pointerId);
       }
     }
 
@@ -250,21 +259,23 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     root.addEventListener("touchstart", touchStart, { passive: true });
     root.addEventListener("touchmove", touchMove, { passive: false });
     root.addEventListener("touchend", touchEnd, { passive: false });
-    root.addEventListener("touchcancel", cancel);
+    root.addEventListener("touchcancel", cancelTouch);
     root.addEventListener("pointerdown", pointerDown);
     root.addEventListener("pointermove", pointerMove);
     root.addEventListener("pointerup", pointerUp);
-    root.addEventListener("pointercancel", cancel);
+    root.addEventListener("pointercancel", cancelPointer);
+    root.addEventListener("lostpointercapture", cancelPointer);
     root.addEventListener("click", click, true);
     return () => {
       root.removeEventListener("touchstart", touchStart);
       root.removeEventListener("touchmove", touchMove);
       root.removeEventListener("touchend", touchEnd);
-      root.removeEventListener("touchcancel", cancel);
+      root.removeEventListener("touchcancel", cancelTouch);
       root.removeEventListener("pointerdown", pointerDown);
       root.removeEventListener("pointermove", pointerMove);
       root.removeEventListener("pointerup", pointerUp);
-      root.removeEventListener("pointercancel", cancel);
+      root.removeEventListener("pointercancel", cancelPointer);
+      root.removeEventListener("lostpointercapture", cancelPointer);
       root.removeEventListener("click", click, true);
       window.cancelAnimationFrame(releaseFrame);
       window.clearTimeout(reboundTimer);
