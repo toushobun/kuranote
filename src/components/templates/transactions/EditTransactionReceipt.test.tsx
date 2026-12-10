@@ -411,18 +411,20 @@ describe("EditTransactionReceiptTemplate", () => {
       await screen.findByRole("group", { name: "常用" })
     ).closest<HTMLElement>(".MuiDrawer-paper")!;
 
-    fireEvent.change(within(drawer).getByRole("textbox", { name: "搜索商家" }), {
-      target: { value: "不存在的商家" },
-    });
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "搜索商家" }),
+      { target: { value: "不存在的商家" } },
+    );
     expect(
       within(drawer).getByText("没有找到“不存在的商家”"),
     ).toBeInTheDocument();
     expect(
       within(drawer).queryByRole("button", { name: /新增商家/ }),
     ).toBeNull();
-    fireEvent.change(within(drawer).getByRole("textbox", { name: "搜索商家" }), {
-      target: { value: "星巴克" },
-    });
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "搜索商家" }),
+      { target: { value: "星巴克" } },
+    );
     fireEvent.click(within(drawer).getByRole("button", { name: /^星巴克/ }));
 
     await waitFor(() =>
@@ -474,9 +476,10 @@ describe("EditTransactionReceiptTemplate", () => {
   it("搜索商家后不选择、或重新选同一个商家，返回时不提示尚未保存", async () => {
     renderReceipt();
     const drawer = await openMerchantPicker();
-    fireEvent.change(within(drawer).getByRole("textbox", { name: "搜索商家" }), {
-      target: { value: "星巴" },
-    });
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "搜索商家" }),
+      { target: { value: "星巴" } },
+    );
     fireEvent.keyDown(drawer, { key: "Escape" });
     expect(await findCloseLink()).toBeInTheDocument();
 
