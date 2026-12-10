@@ -292,7 +292,9 @@ export function TransactionItemPickerDrawer({
         parent.id === activeSectionKey &&
         displayedGroups.some((group) => group.id === parent.id),
     ) ??
-    availableParents.find((parent) => parent.id === selectedCategoryGroup?.id) ??
+    availableParents.find(
+      (parent) => parent.id === selectedCategoryGroup?.id,
+    ) ??
     availableParents[0];
   function handleAddCategory() {
     if (!activeParent || pickerMode === disabledCategoryType) return;
@@ -366,7 +368,8 @@ export function TransactionItemPickerDrawer({
                       {
                         label: categoryCreateMessages.title,
                         icon: <CreateNewFolderOutlinedIcon />,
-                        disabled: !activeParent || pickerMode === disabledCategoryType,
+                        disabled:
+                          !activeParent || pickerMode === disabledCategoryType,
                         onClick: handleAddCategory,
                       },
                     ]

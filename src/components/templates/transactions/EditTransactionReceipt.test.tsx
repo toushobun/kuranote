@@ -254,8 +254,7 @@ describe("EditTransactionReceiptTemplate", () => {
       const before = [...new FormData(receiptForm()).entries()];
       if (kind === "merchant") await openMerchantPicker();
       else click("更换支付账户 1");
-      if (kind === "merchant")
-        openPickerMenuItem("新增商家");
+      if (kind === "merchant") openPickerMenuItem("新增商家");
       else click("新增账户");
       const field = await screen.findByLabelText(
         kind === "merchant" ? /商家名称/ : /账户名称/,

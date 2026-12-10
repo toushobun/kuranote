@@ -74,9 +74,9 @@ export function parsePickerColumnsForm(formData: FormData) {
   const result = z
     .object({
       picker: z.enum(["merchant", "category"]),
-      columns: z.enum(["3", "4"]).transform((value): 3 | 4 =>
-        value === "3" ? 3 : 4,
-      ),
+      columns: z
+        .enum(["3", "4"])
+        .transform((value): 3 | 4 => (value === "3" ? 3 : 4)),
     })
     .safeParse({
       picker: formData.get("picker"),

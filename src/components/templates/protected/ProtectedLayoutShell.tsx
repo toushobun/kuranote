@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 
-import type { PickerColumns, TransactionColorScheme, UserThemeKey } from "internal/user";
+import type {
+  PickerColumns,
+  TransactionColorScheme,
+  UserThemeKey,
+} from "internal/user";
 import type { PickerColumnsAction } from "types/user";
 import { AppShell } from "templates/protected/AppShell";
 

@@ -4,7 +4,11 @@ import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import type { CSSProperties, ReactNode } from "react";
 
-import type { PickerColumns, TransactionColorScheme, UserThemeKey } from "internal/user";
+import type {
+  PickerColumns,
+  TransactionColorScheme,
+  UserThemeKey,
+} from "internal/user";
 import type { PickerColumnsAction } from "types/user";
 import { BottomNavigationBar } from "organisms/navigation/BottomNavigationBar/BottomNavigationBar";
 import {

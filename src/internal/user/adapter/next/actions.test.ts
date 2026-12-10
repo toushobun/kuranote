@@ -363,14 +363,17 @@ describe("updateAvatar", () => {
   });
 });
 
-
 describe("updatePickerColumns", () => {
   it("保存指定选择器偏好且不刷新布局", async () => {
     const data = new FormData();
     data.set("picker", "merchant");
     data.set("columns", "3");
-    expect(await updatePickerColumns({}, data)).toMatchObject({ success: expect.any(String) });
-    expect(mocks.updateCurrentProfile).toHaveBeenCalledWith({ merchantPickerColumns: 3 });
+    expect(await updatePickerColumns({}, data)).toMatchObject({
+      success: expect.any(String),
+    });
+    expect(mocks.updateCurrentProfile).toHaveBeenCalledWith({
+      merchantPickerColumns: 3,
+    });
     expect(mocks.revalidate).not.toHaveBeenCalled();
   });
 
@@ -378,7 +381,9 @@ describe("updatePickerColumns", () => {
     const data = new FormData();
     data.set("picker", "category");
     data.set("columns", "5");
-    expect(await updatePickerColumns({}, data)).toMatchObject({ error: userErrorMessages.pickerColumnsInvalid });
+    expect(await updatePickerColumns({}, data)).toMatchObject({
+      error: userErrorMessages.pickerColumnsInvalid,
+    });
     expect(mocks.updateCurrentProfile).not.toHaveBeenCalled();
   });
 });

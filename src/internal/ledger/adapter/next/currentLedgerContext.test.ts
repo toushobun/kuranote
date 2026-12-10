@@ -231,8 +231,8 @@ describe("getCurrentLedgerContext", () => {
         calls: [
           {
             args: [
-        "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns",
-      ],
+              "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns",
+            ],
             method: "select",
           },
           { args: ["id", "user-1"], method: "eq" },
