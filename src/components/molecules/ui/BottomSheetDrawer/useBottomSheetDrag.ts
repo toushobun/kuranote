@@ -60,9 +60,8 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     function rebound(current: Gesture) {
       if (!latest.current.open || !current.paper.isConnected) return;
       const { paper, backdrop } = current;
-      const reducedMotion = window.matchMedia?.(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
+      const motionQuery = "(prefers-reduced-motion: reduce)";
+      const reducedMotion = window.matchMedia?.(motionQuery).matches;
       const duration = reducedMotion ? 0 : sheetReboundDuration;
       const easing = `${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
       paper.style.transition = `transform ${easing}`;
@@ -95,9 +94,8 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       if (target.closest("input, textarea, select, [contenteditable]")) return;
       const header = Boolean(target.closest("[data-bottom-sheet-drag-header]"));
       if (!header && !isAtScrollTop(target, paper)) return;
-      const backdrop = drawerRoot.querySelector<HTMLElement>(
-        ":scope > .MuiBackdrop-root",
-      );
+      const backdropSelector = ":scope > .MuiBackdrop-root";
+      const backdrop = drawerRoot.querySelector<HTMLElement>(backdropSelector);
       gesture = {
         paper,
         backdrop,
@@ -148,15 +146,14 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
         current.header ? distance : Math.max(0, distance),
       );
       current.paper.style.transition = "none";
-      current.paper.style.transform = `translateY(${Math.min(
-        offset,
-        current.height || Infinity,
-      )}px)`;
+      const position = Math.min(offset, current.height || Infinity);
+      // MUI Slide 仅对 translate(x, y) 保留手势位移并继续退出动画。
+      current.paper.style.transform = `translate(0px, ${position}px)`;
       if (current.backdrop) {
         current.backdrop.style.transition = "none";
-        current.backdrop.style.opacity = String(
-          1 - Math.min(1, Math.max(0, offset) / (current.height || 1)),
-        );
+        const height = current.height || 1;
+        const progress = Math.min(1, Math.max(0, offset) / height);
+        current.backdrop.style.opacity = String(1 - progress);
       }
     }
 
@@ -205,9 +202,8 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     function touchEnd(event: TouchEvent) {
       const touch = event.changedTouches[0];
       if (gesture?.dragging && event.cancelable) event.preventDefault();
-      finish(
-        touch ? point(touch.clientX, touch.clientY, event.timeStamp) : undefined,
-      );
+      if (touch) finish(point(touch.clientX, touch.clientY, event.timeStamp));
+      else finish();
     }
 
     function cancelTouch() {
@@ -215,7 +211,8 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     }
 
     function cancelPointer(event: PointerEvent) {
-      if (event.pointerType === "touch" || event.pointerId !== pointerId) return;
+      if (event.pointerType === "touch") return;
+      if (event.pointerId !== pointerId) return;
       pointerId = null;
       finish();
     }

@@ -82,7 +82,7 @@ describe("TransactionBottomEditorDrawer", () => {
     const paper = mockSheetHeight(handle);
     simulateSheetTouch(handle, "touchStart", 100, 0);
     simulateSheetTouch(handle, "touchMove", 220, 300);
-    expect(paper.style.transform).toBe("translateY(120px)");
+    expect(paper.style.transform).toBe("translate(0px, 120px)");
     simulateSheetTouch(handle, "touchEnd", 220, 500);
     expect(onClose).toHaveBeenCalledOnce();
   });

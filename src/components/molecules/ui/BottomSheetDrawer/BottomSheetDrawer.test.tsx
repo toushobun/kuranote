@@ -4,25 +4,42 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSheetHeight, simulateSheetTouch } from "test/bottomSheetDrag";
 import { BottomSheetDrawer } from "./BottomSheetDrawer";
 
-function renderSheet(onClose = vi.fn(), onClick = vi.fn()) {
-  render(
-    <BottomSheetDrawer open onClose={onClose}>
-      <div data-bottom-sheet-drag-header data-testid="header">
-        标题
-      </div>
-      <div style={{ overflowY: "auto" }} data-testid="outer-scroll">
-        <div style={{ overflowY: "auto" }} data-testid="inner-scroll">
-          <button onClick={onClick}>操作</button>
-          <input aria-label="备注" />
-        </div>
-      </div>
-    </BottomSheetDrawer>,
-  );
+function renderSheet(
+  onClose = vi.fn(),
+  onClick = vi.fn(),
+  closeOnRequest = false,
+) {
+  function TestDrawer() {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <button onClick={() => setOpen(true)}>重新打开</button>
+        <BottomSheetDrawer
+          open={open}
+          onClose={() => {
+            onClose();
+            if (closeOnRequest) setOpen(false);
+          }}
+        >
+          <div data-bottom-sheet-drag-header data-testid="header">
+            标题
+          </div>
+          <div style={{ overflowY: "auto" }} data-testid="outer-scroll">
+            <div style={{ overflowY: "auto" }} data-testid="inner-scroll">
+              <button onClick={onClick}>操作</button>
+              <input aria-label="备注" />
+            </div>
+          </div>
+        </BottomSheetDrawer>
+      </>
+    );
+  }
+
+  render(<TestDrawer />);
   const header = screen.getByTestId("header");
   const paper = mockSheetHeight(header);
-  const backdrop = paper.parentElement!.querySelector<HTMLElement>(
-    ".MuiBackdrop-root",
-  )!;
+  const backdrop = paper.parentElement!.querySelector(".MuiBackdrop-root");
+  if (!(backdrop instanceof HTMLElement)) throw new Error("未找到遮罩");
   const button = screen.getByRole("button", { name: "操作" });
   const inner = screen.getByTestId("inner-scroll");
   Object.defineProperties(inner, {
@@ -45,7 +62,7 @@ describe("BottomSheetDrawer", () => {
   it("拖动时抽屉和遮罩跟随，距离不足时回弹", () => {
     const { header, paper, backdrop, onClose } = renderSheet();
     drag(header, 40);
-    expect(paper.style.transform).toBe("translateY(40px)");
+    expect(paper.style.transform).toBe("translate(0px, 40px)");
     expect(paper.style.transition).toBe("none");
     expect(Number(backdrop.style.opacity)).toBeCloseTo(0.9);
     release(header, 40);
@@ -58,7 +75,7 @@ describe("BottomSheetDrawer", () => {
     const onClose = vi.fn();
     const { header, paper, backdrop } = renderSheet(onClose);
     onClose.mockImplementation(() => {
-      expect(paper.style.transform).toBe("translateY(120px)");
+      expect(paper.style.transform).toBe("translate(0px, 120px)");
     });
     drag(header, 120);
     release(header, 120);
@@ -68,37 +85,25 @@ describe("BottomSheetDrawer", () => {
   });
 
   it("实际关闭后不回弹，重新打开时恢复遮罩和位置", async () => {
-    function ClosingDrawer() {
-      const [open, setOpen] = useState(true);
-      return (
-        <>
-          <button onClick={() => setOpen(true)}>重新打开</button>
-          <BottomSheetDrawer open={open} onClose={() => setOpen(false)}>
-            <div data-bottom-sheet-drag-header data-testid="header">
-              标题
-            </div>
-          </BottomSheetDrawer>
-        </>
-      );
-    }
-
-    render(<ClosingDrawer />);
-    const header = screen.getByTestId("header");
-    const paper = mockSheetHeight(header);
-    const backdrop = paper.parentElement!.querySelector<HTMLElement>(
-      ".MuiBackdrop-root",
-    )!;
+    const { header, paper, backdrop } = renderSheet(vi.fn(), vi.fn(), true);
     drag(header, 120);
+    const getBounds = paper.getBoundingClientRect;
+    const measuredTransforms: string[] = [];
+    vi.spyOn(paper, "getBoundingClientRect").mockImplementation(() => {
+      measuredTransforms.push(paper.style.transform);
+      return getBounds();
+    });
     release(header, 120);
+    expect(measuredTransforms).toContain("translate(0px, 120px)");
     expect(paper.style.transform).not.toBe("none");
     expect(backdrop.style.opacity).toBe("0");
     await waitFor(() => expect(header).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "重新打开" }));
     const reopened = screen.getByTestId("header");
     const reopenedPaper = mockSheetHeight(reopened);
-    expect(reopenedPaper.style.transform).not.toBe("translateY(120px)");
+    expect(reopenedPaper.style.transform).not.toBe("translate(0px, 120px)");
     drag(reopened, 40);
-    expect(reopenedPaper.style.transform).toBe("translateY(40px)");
+    expect(reopenedPaper.style.transform).toBe("translate(0px, 40px)");
     release(reopened, 40);
     expect(reopenedPaper.style.transform).toBe("none");
   });
@@ -113,7 +118,7 @@ describe("BottomSheetDrawer", () => {
   it("向上拖动头部有阻力，松手不关闭", () => {
     const { header, paper, onClose } = renderSheet();
     drag(header, -100);
-    expect(paper.style.transform).toMatch(/^translateY\(-2[0-3]\./);
+    expect(paper.style.transform).toMatch(/^translate\(0px, -2[0-3]\./);
     release(header, -100);
     expect(paper.style.transform).toBe("none");
     expect(onClose).not.toHaveBeenCalled();
@@ -132,7 +137,7 @@ describe("BottomSheetDrawer", () => {
     inner.scrollTop = 0;
     screen.getByTestId("outer-scroll").scrollTop = 50;
     drag(button, 120);
-    expect(paper.style.transform).toBe("translateY(120px)");
+    expect(paper.style.transform).toBe("translate(0px, 120px)");
     release(button, 120);
     expect(onClose).toHaveBeenCalledOnce();
   });
