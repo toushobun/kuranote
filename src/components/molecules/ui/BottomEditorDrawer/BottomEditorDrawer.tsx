@@ -1,16 +1,15 @@
 "use client";
 
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
-import IconButton from "@mui/material/IconButton";
 import Slide, { type SlideProps } from "@mui/material/Slide";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { useCallback, useRef, type ReactNode, type TouchEvent } from "react";
 
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { designTokens } from "theme/theme";
+import { PickerDrawerHeader, type PickerDrawerSettings } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import { pickerDrawerBodySx, pickerDrawerFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 
 function DrawerSlide({ in: open, onExited, ...props }: SlideProps) {
   // #1074：恢复抽屉与退出动画结束同次提交时，忽略旧的退出回调。
@@ -27,6 +26,7 @@ export function BottomEditorDrawer({
   title,
   zIndex,
   height,
+  pickerSettings,
 }: {
   children: ReactNode;
   closeLabel: string;
@@ -37,6 +37,7 @@ export function BottomEditorDrawer({
   title: string;
   zIndex?: number;
   height?: string;
+  pickerSettings?: PickerDrawerSettings;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const getSlideContainer = useCallback(() => rootRef.current!, []);
@@ -81,10 +82,10 @@ export function BottomEditorDrawer({
       }}
     >
       <Stack
-        spacing={2}
+        spacing={pickerSettings ? 0 : 2}
         sx={{
-          p: 2,
-          pb: "max(16px, env(safe-area-inset-bottom))",
+          p: pickerSettings ? 0 : 2,
+          pb: pickerSettings ? 0 : "max(16px, env(safe-area-inset-bottom))",
           minHeight: 0,
           maxHeight: "90dvh",
           height,
@@ -92,52 +93,32 @@ export function BottomEditorDrawer({
           overflow: "hidden",
         }}
       >
-        <Box
-          aria-hidden
-          data-testid="bottom-editor-drag-handle"
-          onTouchStart={onHandleTouchStart}
-          onTouchEnd={onHandleTouchEnd}
-          onTouchCancel={() => {
-            touchStartY.current = null;
+        <PickerDrawerHeader
+          title={title}
+          closeLabel={closeLabel}
+          onClose={onClose}
+          settings={pickerSettings}
+          compact={!pickerSettings}
+          handleProps={{
+            "data-testid": "bottom-editor-drag-handle",
+            onTouchStart: onHandleTouchStart,
+            onTouchEnd: onHandleTouchEnd,
+            onTouchCancel: () => {
+              touchStartY.current = null;
+            },
           }}
-          sx={{
-            alignItems: "center",
-            alignSelf: "center",
-            display: "flex",
-            flexShrink: 0,
-            height: 24,
-            justifyContent: "center",
-            touchAction: "pan-y",
-            width: 88,
-          }}
-        >
-          <Box
-            sx={{
-              bgcolor: "divider",
-              borderRadius: `${designTokens.radius.full}px`,
-              height: 4,
-              width: 44,
-            }}
-          />
-        </Box>
-        <Stack
-          direction="row"
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography component="h2" variant="h6">
-            {title}
-          </Typography>
-          <IconButton aria-label={closeLabel} onClick={onClose}>
-            <CloseRoundedIcon />
-          </IconButton>
-        </Stack>
+        />
         <Box
           data-testid="bottom-editor-scroll-content"
-          sx={{ flex: "1 1 auto", overflowY: "auto", minHeight: 0 }}
+          sx={
+            pickerSettings
+              ? { ...pickerDrawerBodySx, overflow: "hidden" }
+              : { flex: "1 1 auto", overflowY: "auto", minHeight: 0 }
+          }
         >
           {children}
         </Box>
-        {footer}
+        {pickerSettings ? <Box sx={pickerDrawerFooterSx}>{footer}</Box> : footer}
       </Stack>
     </Drawer>
   );

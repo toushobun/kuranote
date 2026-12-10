@@ -11,8 +11,11 @@ describe("SectionGridPicker", () => {
   });
 
   it("按原分类初始化高亮", () => {
+    const onActiveChange = vi.fn();
     renderEntryComponent(
       <SectionGridPicker
+        onActiveChange={onActiveChange}
+        columns={4}
         initialSectionKey="b"
         sections={[
           { key: "a", label: "饮食", title: "饮食", content: "外食" },
@@ -24,6 +27,9 @@ describe("SectionGridPicker", () => {
       "aria-pressed",
       "true",
     );
+    expect(onActiveChange).toHaveBeenLastCalledWith("b");
+    fireEvent.click(screen.getByRole("button", { name: "饮食" }));
+    expect(onActiveChange).toHaveBeenLastCalledWith("a");
   });
 
   it("点击左栏定位右栏，手动滚动重新计算高亮", () => {

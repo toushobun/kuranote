@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
+import { defaultPickerColumns, type PickerColumns } from "internal/user";
 import { designTokens } from "theme/theme";
 
 export type PickerSection = {
@@ -29,10 +30,14 @@ export function SectionGridPicker({
   sections,
   hideSidebar = false,
   initialSectionKey,
+  columns = defaultPickerColumns,
+  onActiveChange,
 }: {
   sections: PickerSection[];
   hideSidebar?: boolean;
   initialSectionKey?: string;
+  columns?: PickerColumns;
+  onActiveChange?: (key: string | undefined) => void;
 }) {
   const [startingKey] = useState(() =>
     sections.some((section) => section.key === initialSectionKey)
@@ -43,6 +48,10 @@ export function SectionGridPicker({
   const active = sections.some((section) => section.key === activeKey)
     ? activeKey
     : sections[0]?.key;
+  useLayoutEffect(() => {
+    onActiveChange?.(active);
+  }, [active, onActiveChange]);
+
   const sidebar = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef(new Map<string, HTMLDivElement>());
@@ -181,8 +190,8 @@ export function SectionGridPicker({
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-                gap: 0.75,
+                gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                gap: columns === 4 ? 0.5 : 0.75,
               }}
             >
               {section.content}
