@@ -21,7 +21,6 @@ export const flowMessages = {
   soon: "即将推出",
   search: "搜索商家",
   clearMerchantSearch: "清空搜索",
-  all: "全部",
   frequent: "常用商家",
   frequentShort: "常用",
   otherMerchants: "其他",

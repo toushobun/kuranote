@@ -44,10 +44,24 @@ describe("SectionGridPicker", () => {
     vi.spyOn(second, "getBoundingClientRect").mockImplementation(
       () => new DOMRect(0, 120 - panel.scrollTop, 100, 120),
     );
-    fireEvent.click(screen.getByRole("button", { name: "出行" }));
+    const firstButton = screen.getByRole("button", { name: "饮食" });
+    const secondButton = screen.getByRole("button", { name: "出行" });
+    const sidebar = firstButton.parentElement!;
+    vi.spyOn(sidebar, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 84, 42),
+    );
+    vi.spyOn(firstButton, "getBoundingClientRect").mockImplementation(
+      () => new DOMRect(0, -sidebar.scrollTop, 84, 42),
+    );
+    vi.spyOn(secondButton, "getBoundingClientRect").mockImplementation(
+      () => new DOMRect(0, 42 - sidebar.scrollTop, 84, 42),
+    );
+    fireEvent.click(secondButton);
     expect(panel.scrollTop).toBe(120);
+    expect(sidebar.scrollTop).toBe(42);
     panel.scrollTop = 0;
     fireEvent.scroll(panel);
+    expect(sidebar.scrollTop).toBe(0);
     expect(screen.getByRole("button", { name: "饮食" })).toHaveAttribute(
       "aria-pressed",
       "true",

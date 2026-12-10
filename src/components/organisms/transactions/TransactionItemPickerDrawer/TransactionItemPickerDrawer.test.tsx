@@ -366,6 +366,46 @@ describe("TransactionItemPickerDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    "仅有大分类时按权限显示新增入口，且搜索和校验提示独立（%s）",
+    (canManage) => {
+      const parent = { id: "food", name: "餐饮", type: "expense" as const };
+      const onAddCategory = vi.fn();
+      render(
+        <TransactionItemPickerDrawer
+          categoryGroups={[]}
+          categoryParentOptions={[parent]}
+          filteredCategoryOptions={[]}
+          onCategoryToggle={vi.fn()}
+          onClose={vi.fn()}
+          onGroupSelect={vi.fn()}
+          onAddCategory={canManage ? onAddCategory : undefined}
+          onPickerAdd={() => false}
+          onRemoveItem={vi.fn()}
+          open
+          pickerAmount=""
+          pickerCategoryId=""
+          pickerErrors={{ category: "请选择分类" }}
+        />,
+      );
+      if (canManage) {
+        fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
+        expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
+      } else {
+        expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
+        expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
+        expect(screen.getByText("请先新增分类。")).toBeVisible();
+      }
+      expect(screen.getByText("请选择分类")).toBeVisible();
+      fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
+        target: { value: "早餐" },
+      });
+      expect(screen.getByText("没有匹配的小分类")).toBeVisible();
+      expect(screen.getByText("请选择分类")).toBeVisible();
+      expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
+    },
+  );
+
   it("禁用类型的小分类和新增格不可点", () => {
     const parent = { id: "food", name: "餐饮", type: "expense" as const };
     render(

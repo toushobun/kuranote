@@ -237,13 +237,15 @@ export function TransactionItemPickerDrawer({
       ? 0
       : Math.max(0, Number(pickerAmount || "0") - Math.max(remainingAmount, 0));
   const amountCurrency = adjustedSelectedCandidate?.accountCurrency ?? "";
+  const canAddCategory = !!onAddCategory;
   const displayedGroups = useMemo(() => {
     const existingGroups = categoryGroups.filter(
       (group) => group.categories[0]?.type === pickerMode,
     );
-    const parents =
-      categoryParentOptions?.filter((parent) => parent.type === pickerMode) ??
-      [];
+    const parents = canAddCategory
+      ? (categoryParentOptions?.filter((parent) => parent.type === pickerMode) ??
+        [])
+      : [];
     const typeGroups = [
       ...parents.map(
         (parent) =>
@@ -270,7 +272,13 @@ export function TransactionItemPickerDrawer({
         ),
       }))
       .filter((group) => group.categories.length > 0);
-  }, [categoryGroups, categoryParentOptions, searchText, pickerMode]);
+  }, [
+    categoryGroups,
+    categoryParentOptions,
+    searchText,
+    pickerMode,
+    canAddCategory,
+  ]);
   const isCategoryDisabled = (category: TransactionCategoryOption) =>
     category.type === disabledCategoryType;
 
@@ -455,81 +463,76 @@ export function TransactionItemPickerDrawer({
               value={searchText}
             />
 
-            {filteredCategoryOptions.length === 0 &&
-            displayedGroups.length === 0 ? (
+            {displayedGroups.length > 0 ? (
+              <SectionGridPicker
+                key={`${pickerSessionKey}:${pickerMode}:${searchText}`}
+                initialSectionKey={selectedCategoryGroup?.id}
+                sections={displayedGroups.map((group) => {
+                  const parent = categoryParentOptions?.find(
+                    (option) => option.id === group.id,
+                  );
+                  return {
+                    key: group.id,
+                    label: getCategoryDisplayName(group.name, undefined),
+                    title: group.name,
+                    content: (
+                      <>
+                        {group.categories.map((category) => (
+                          <PickerGridCell
+                            key={category.id}
+                            label={getCategoryDisplayName(
+                              category.name,
+                              category.iconName,
+                            )}
+                            icon={category.iconName || defaultCategoryEmoji}
+                            selected={pickerCategoryId === category.id}
+                            disabled={isCategoryDisabled(category)}
+                            onClick={() =>
+                              selectCategory(group.id, category.id)
+                            }
+                          />
+                        ))}
+                        {parent && onAddCategory && (
+                          <PickerGridCell
+                            add
+                            label={categoryCreateMessages.title}
+                            disabled={parent.type === disabledCategoryType}
+                            onClick={() =>
+                              onAddCategory(parent, (category) => {
+                                setSearchText("");
+                                onGroupSelect(parent.id, category.id);
+                              })
+                            }
+                          />
+                        )}
+                      </>
+                    ),
+                  };
+                })}
+              />
+            ) : searchText.trim() || filteredCategoryOptions.length > 0 ? (
+              <Box sx={emptySearchSx}>
+                <Typography color="textSecondary" variant="body2">
+                  {transactionItemPickerMessages.noMatchingCategory}
+                </Typography>
+              </Box>
+            ) : (
               <Typography color="textSecondary">
                 {transactionItemPickerMessages.missingCategories}
               </Typography>
-            ) : (
-              <>
-                {displayedGroups.length === 0 ? (
-                  <Box sx={emptySearchSx}>
-                    <Typography color="textSecondary" variant="body2">
-                      {transactionItemPickerMessages.noMatchingCategory}
-                    </Typography>
-                  </Box>
-                ) : (
-                  <SectionGridPicker
-                    key={`${pickerSessionKey}:${pickerMode}:${searchText}`}
-                    initialSectionKey={selectedCategoryGroup?.id}
-                    sections={displayedGroups.map((group) => {
-                      const parent = categoryParentOptions?.find(
-                        (option) => option.id === group.id,
-                      );
-                      return {
-                        key: group.id,
-                        label: getCategoryDisplayName(group.name, undefined),
-                        title: group.name,
-                        content: (
-                          <>
-                            {group.categories.map((category) => (
-                              <PickerGridCell
-                                key={category.id}
-                                label={getCategoryDisplayName(
-                                  category.name,
-                                  category.iconName,
-                                )}
-                                icon={category.iconName || defaultCategoryEmoji}
-                                selected={pickerCategoryId === category.id}
-                                disabled={isCategoryDisabled(category)}
-                                onClick={() =>
-                                  selectCategory(group.id, category.id)
-                                }
-                              />
-                            ))}
-                            {parent && onAddCategory && (
-                              <PickerGridCell
-                                add
-                                label={categoryCreateMessages.title}
-                                disabled={parent.type === disabledCategoryType}
-                                onClick={() =>
-                                  onAddCategory(parent, (category) => {
-                                    setSearchText("");
-                                    onGroupSelect(parent.id, category.id);
-                                  })
-                                }
-                              />
-                            )}
-                          </>
-                        ),
-                      };
-                    })}
-                  />
-                )}
-
-                {disabledCategoryType ? (
-                  <Typography color="textSecondary" variant="caption">
-                    {transactionPaymentFieldsMessages.categoryTypeRestricted}
-                  </Typography>
-                ) : null}
-
-                {pickerErrors.category ? (
-                  <Typography color="error" variant="caption">
-                    {pickerErrors.category}
-                  </Typography>
-                ) : null}
-              </>
             )}
+
+            {disabledCategoryType ? (
+              <Typography color="textSecondary" variant="caption">
+                {transactionPaymentFieldsMessages.categoryTypeRestricted}
+              </Typography>
+            ) : null}
+
+            {pickerErrors.category ? (
+              <Typography color="error" variant="caption">
+                {pickerErrors.category}
+              </Typography>
+            ) : null}
 
             {specialStatusEnabled &&
             selectedCategoryType === "expense" &&
