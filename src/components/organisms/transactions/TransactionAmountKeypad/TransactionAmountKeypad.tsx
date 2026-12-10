@@ -182,7 +182,10 @@ export function TransactionAmountKeypad({
     >
       <Stack spacing={1.5}>
         <Stack spacing={0.75}>
-          <Box sx={{ alignItems: "center", display: "flex", gap: 1 }}>
+          <Box
+            data-bottom-sheet-drag-header
+            sx={{ alignItems: "center", display: "flex", gap: 1 }}
+          >
             <Typography
               aria-label="计算器显示金额"
               sx={{ flex: 1, fontSize: "1.75rem", fontWeight: 800 }}

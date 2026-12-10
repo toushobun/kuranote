@@ -12,7 +12,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import { TransactionItemAmountDrawer } from "../TransactionItemAmountDrawer/TransactionItemAmountDrawer";
 import { formatUnsignedCurrencyAmount } from "utils/transactions";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
 import { categoryCreateMessages } from "config/categoryMessages";
@@ -331,8 +331,7 @@ export function TransactionItemPickerDrawer({
   }
 
   return (
-    <Drawer
-      anchor="bottom"
+    <BottomSheetDrawer
       onClose={closeDrawer}
       open={open}
       sx={itemPickerDrawerSx}
@@ -709,7 +708,7 @@ export function TransactionItemPickerDrawer({
           setAmountOpen(false);
         }}
       />
-    </Drawer>
+    </BottomSheetDrawer>
   );
 }
 

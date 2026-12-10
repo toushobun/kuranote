@@ -4,7 +4,7 @@ import { useState } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -83,8 +83,7 @@ export function TransactionItemAmountDrawer({
   const format = (amount: string) =>
     formatUnsignedCurrencyAmount(amount, currency);
   return (
-    <Drawer
-      anchor="bottom"
+    <BottomSheetDrawer
       open={open}
       onClose={onClose}
       sx={amountKeypadDrawerSx}
@@ -99,6 +98,7 @@ export function TransactionItemAmountDrawer({
       }}
     >
       <Stack
+        data-bottom-sheet-drag-header
         direction="row"
         sx={{ alignItems: "center", justifyContent: "space-between", px: 1 }}
       >
@@ -159,6 +159,6 @@ export function TransactionItemAmountDrawer({
           {deleteLabel}
         </Button>
       )}
-    </Drawer>
+    </BottomSheetDrawer>
   );
 }
