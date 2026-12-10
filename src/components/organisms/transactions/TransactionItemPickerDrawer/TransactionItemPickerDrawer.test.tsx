@@ -3,8 +3,8 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
+import { openPickerMenuItem } from "test/receiptCreation";
 import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -324,7 +324,7 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
   });
 
-  it("管理权限下新增格携带当前大分类，保存后选中新分类且不关闭", () => {
+  it("管理权限下设置菜单携带当前大分类，保存后选中新分类且不关闭", () => {
     const parent = { id: "food", name: "餐饮", type: "expense" as const };
     const onGroupSelect = vi.fn();
     const onClose = vi.fn();
@@ -359,8 +359,7 @@ describe("TransactionItemPickerDrawer", () => {
         pickerErrors={{}}
       />,
     );
-    const section = screen.getByRole("group", { name: "餐饮" });
-    fireEvent.click(within(section).getByRole("button", { name: "新增分类" }));
+    openPickerMenuItem("新增分类", "餐饮");
     expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
     expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
     expect(onClose).not.toHaveBeenCalled();
@@ -389,7 +388,7 @@ describe("TransactionItemPickerDrawer", () => {
         />,
       );
       if (canManage) {
-        fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
+        openPickerMenuItem("新增分类");
         expect(onAddCategory).toHaveBeenCalledWith(
           parent,
           expect.any(Function),
@@ -409,7 +408,7 @@ describe("TransactionItemPickerDrawer", () => {
     },
   );
 
-  it("禁用类型的小分类和新增格不可点", () => {
+  it("禁用类型的小分类和新增菜单项不可点", () => {
     const parent = { id: "food", name: "餐饮", type: "expense" as const };
     render(
       <TransactionItemPickerDrawer
@@ -430,7 +429,8 @@ describe("TransactionItemPickerDrawer", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "午餐" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "新增分类" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    expect(screen.getByRole("menuitem", { name: "新增分类" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("收入类型只展示收入分类，不再出现关联入口", () => {

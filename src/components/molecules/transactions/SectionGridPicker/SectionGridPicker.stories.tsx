@@ -25,7 +25,6 @@ const meta = {
           label={`${name}${index + 1}`}
           selected={index === 1}
           disabled={index === 2}
-          add={index === 6}
           onClick={() => undefined}
         />
       )),
@@ -39,3 +38,5 @@ export const Search: Story = {
   name: "无左栏搜索结果",
   args: { hideSidebar: true },
 };
+
+export const ThreeColumns: Story = { name: "每行 3 个", args: { columns: 3 } };

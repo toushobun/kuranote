@@ -25,11 +25,12 @@ function setup(overrides: Partial<MerchantStepProps> = {}) {
   return props;
 }
 describe("MerchantStep", () => {
-  it("标签段新增按钮传出预填标签", () => {
-    const props = setup();
-    const section = screen.getByRole("group", { name: "餐饮" });
-    fireEvent.click(within(section).getByRole("button", { name: "新增商家" }));
-    expect(props.onAddMerchant).toHaveBeenCalledWith(undefined, ["food"]);
+  it("标签段高亮时通知外部且不显示新增格", () => {
+    const activeTags: (string | undefined)[] = [];
+    setup({ onActiveTagChange: (tagId) => activeTags.push(tagId) });
+    click("餐饮");
+    expect(activeTags.at(-1)).toBe("food");
+    expect(screen.queryByRole("button", { name: "新增商家" })).toBeNull();
   });
   it("按照常用、标签顺序、其他分段并忽略空标签", () => {
     const empty = {

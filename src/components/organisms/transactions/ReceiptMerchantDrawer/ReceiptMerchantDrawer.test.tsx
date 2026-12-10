@@ -1,11 +1,12 @@
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 setupGuardHistoryMock();
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { flowFixture } from "test/mocks/transactionStepFlow";
 import {
   ReceiptCreationTestProviders,
+  openPickerMenuItem,
   submitReceiptCreation,
   waitMerchantDrawerClosed,
 } from "test/receiptCreation";
@@ -13,7 +14,7 @@ import { expectInBodyPortal } from "test/bodyPortal";
 import { ReceiptMerchantDrawer } from "./ReceiptMerchantDrawer";
 import { useReceiptMerchantPicker } from "./useReceiptMerchantPicker";
 
-function Harness({ onSelect }: { onSelect: (merchant: FlowMerchant) => void }) {
+function Harness({ onSelect, onAddPresets }: { onSelect: (merchant: FlowMerchant) => void; onAddPresets?: () => void }) {
   const picker = useReceiptMerchantPicker(onSelect);
   return (
     <main style={{ position: "relative", zIndex: 1 }}>
@@ -23,14 +24,15 @@ function Harness({ onSelect }: { onSelect: (merchant: FlowMerchant) => void }) {
         merchantTags={flowFixture.merchantTags}
         frequentMerchants={flowFixture.frequentMerchants}
         picker={picker}
+        onAddPresets={onAddPresets}
       />
     </main>
   );
 }
 
-function setup() {
+function setup(onAddPresets?: () => void) {
   const onSelect = vi.fn();
-  const view = render(<Harness onSelect={onSelect} />, {
+  const view = render(<Harness onSelect={onSelect} onAddPresets={onAddPresets} />, {
     wrapper: ReceiptCreationTestProviders,
   });
   fireEvent.click(screen.getByRole("button", { name: "换商家" }));
@@ -38,14 +40,21 @@ function setup() {
 }
 
 describe("ReceiptMerchantDrawer", () => {
+  it("设置菜单从预设添加使用原入口", () => {
+    const onAddPresets = vi.fn();
+    setup(onAddPresets);
+    openPickerMenuItem("从预设添加");
+    expect(onAddPresets).toHaveBeenCalledOnce();
+  });
+
   it("抽屉通过 body Portal 打开，取消不选择商家，选中后关闭", async () => {
     const { container, onSelect } = setup();
     expectInBodyPortal(
-      screen.getByRole("heading", { name: "商家" }),
+      screen.getByRole("heading", { name: "选择商家" }),
       ".MuiDrawer-root",
       container,
     );
-    fireEvent.click(screen.getByRole("button", { name: "关闭商家编辑" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭选择商家编辑" }));
     await waitMerchantDrawerClosed();
     expect(onSelect).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "换商家" }));
@@ -56,11 +65,7 @@ describe("ReceiptMerchantDrawer", () => {
 
   it("标签分段新增商家会预填标签，保存后沿用同一个选择路径", async () => {
     const { onSelect } = setup();
-    fireEvent.click(
-      within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", {
-        name: "新增商家",
-      }),
-    );
+    openPickerMenuItem("新增商家", "餐饮");
     const name = await screen.findByLabelText(/商家名称/);
     expect(new FormData(name.closest("form")!).getAll("tagIds")).toEqual([
       "food",
@@ -69,6 +74,7 @@ describe("ReceiptMerchantDrawer", () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ tags: [flowFixture.merchantTags[0]] }),
     );
+    fireEvent.click(await screen.findByRole("button", { name: "完成" }));
     await waitMerchantDrawerClosed();
   });
 
@@ -94,6 +100,7 @@ describe("ReceiptMerchantDrawer", () => {
       name: "新商家",
     });
     expectInBodyPortal(feedback, ".MuiSnackbar-root", container);
+    fireEvent.click(await screen.findByRole("button", { name: "完成" }));
     await waitMerchantDrawerClosed();
   });
 });

@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { userEvent, within } from "storybook/test";
+import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { flowFixture } from "test/mocks/transactionStepFlow";
 import { ReceiptMerchantDrawer } from "./ReceiptMerchantDrawer";
 
@@ -41,5 +43,18 @@ export const ManyMerchants: Story = {
           ? flowFixture.merchantTags
           : [flowFixture.merchantTags[0]],
     })),
+  },
+};
+
+export const ThreeColumns: Story = {
+  name: "每行 3 个",
+  decorators: [(Story) => <PickerColumnsProvider initialMerchantColumns={3}><Story /></PickerColumnsProvider>],
+};
+
+export const SettingsMenu: Story = {
+  name: "设置菜单 · 每行 4 个",
+  args: { picker: { ...meta.args.picker, onAddMerchant: () => {} }, onAddPresets: () => {} },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "设置" }));
   },
 };
