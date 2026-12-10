@@ -34,3 +34,8 @@ export const categorySearchMessages = {
   emptyTitle: "没有找到匹配的分类",
   emptyDescription: "试试其他分类名称，或清空搜索查看全部分类。",
 } as const;
+
+export const categoryCreateMessages = {
+  title: "新增分类",
+  failure: "分类新增失败",
+} as const;

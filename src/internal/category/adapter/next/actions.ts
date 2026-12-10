@@ -59,9 +59,10 @@ export async function createCategory(
 
   const { currentLedger, userId } = await requireCurrentUserAndLedger();
 
+  let id: string;
   try {
     const service = await getCategoryService();
-    await service.create({
+    id = await service.create({
       ...validation.value,
       ledgerId: currentLedger.id,
       userId,
@@ -71,7 +72,10 @@ export async function createCategory(
   }
 
   revalidateCategoryMutation();
-  return { success: categorySuccessMessages.create };
+  return {
+    success: categorySuccessMessages.create,
+    createdCategory: { id, ...validation.value },
+  };
 }
 
 export async function updateCategory(
