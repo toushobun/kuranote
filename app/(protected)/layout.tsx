@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { getCurrentLedgerContext } from "internal/ledger/adapter/next/currentLedger";
 import { canWriteTransaction } from "internal/ledger";
 import {
+  defaultPickerColumns,
   defaultTransactionColorScheme,
   defaultUserThemeKey,
 } from "internal/user";
+import { updatePickerColumns } from "internal/user/adapter/next/actions";
 import { ProtectedLayoutShell } from "templates/protected/ProtectedLayoutShell";
 
 export default async function ProtectedLayout({
@@ -13,8 +15,13 @@ export default async function ProtectedLayout({
 }: {
   children: ReactNode;
 }) {
-  const { currentLedger, themeKey, transactionColorScheme } =
-    await getCurrentLedgerContext();
+  const {
+    currentLedger,
+    themeKey,
+    transactionColorScheme,
+    merchantPickerColumns,
+    categoryPickerColumns,
+  } = await getCurrentLedgerContext();
 
   return (
     <ProtectedLayoutShell
@@ -23,6 +30,9 @@ export default async function ProtectedLayout({
           ? canWriteTransaction(currentLedger.currentUserRole)
           : false
       }
+      merchantPickerColumns={merchantPickerColumns ?? defaultPickerColumns}
+      categoryPickerColumns={categoryPickerColumns ?? defaultPickerColumns}
+      updatePickerColumnsAction={updatePickerColumns}
       themeKey={themeKey ?? defaultUserThemeKey}
       transactionColorScheme={
         transactionColorScheme ?? defaultTransactionColorScheme

@@ -108,7 +108,9 @@ describe("createSupabaseCurrentLedgerRepository", () => {
       repository.getContext(userId, "user@example.com"),
     ).resolves.toMatchObject({ themeKey: "deepSeaStarlight" });
     expect(supabase.queries[0].calls).toContainEqual({
-      args: ["current_ledger_id, transaction_color_scheme, theme_key"],
+      args: [
+        "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns",
+      ],
       method: "select",
     });
   });

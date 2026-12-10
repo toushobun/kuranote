@@ -21,5 +21,7 @@ export type CurrentLedgerContext = {
   currentLedger: CurrentLedger | null;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
+  merchantPickerColumns?: PickerColumns;
+  categoryPickerColumns?: PickerColumns;
 };
-import type { TransactionColorScheme, UserThemeKey } from "internal/user";
+import type { PickerColumns, TransactionColorScheme, UserThemeKey } from "internal/user";
