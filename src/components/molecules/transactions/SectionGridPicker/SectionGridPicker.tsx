@@ -107,6 +107,7 @@ export function SectionGridPicker({
             width: 84,
             flexShrink: 0,
             overflowY: "auto",
+            overscrollBehaviorY: "contain",
             bgcolor: "action.hover",
             borderRadius: `${designTokens.radius.md}px`,
           }}
@@ -150,6 +151,7 @@ export function SectionGridPicker({
           flex: 1,
           minWidth: 0,
           overflowY: "auto",
+          overscrollBehaviorY: "contain",
           pl: hideSidebar ? 0 : 1.5,
         }}
       >

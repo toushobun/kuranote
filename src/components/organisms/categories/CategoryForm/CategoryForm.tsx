@@ -16,7 +16,6 @@ import {
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
-import { appZIndex } from "theme/zIndex";
 import { categoryCreateMessages } from "config/categoryMessages";
 import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { actionPendingMessages } from "config/actionPendingMessages";
@@ -156,7 +155,6 @@ function CategoryFormContent({
         maxWidth="sm"
         onClose={guard.requestClose}
         open={open}
-        sx={initialParent ? { zIndex: appZIndex.dropdown } : undefined}
       >
         <DialogTitle>{categoryCreateMessages.title}</DialogTitle>
         <Stack
@@ -207,7 +205,11 @@ function CategoryFormContent({
 
               <TextField
                 fullWidth
-                helperText="留空时创建大分类；选择大分类时创建可用于记账的小分类。"
+                helperText={
+                  initialParent
+                    ? undefined
+                    : "留空时创建大分类；选择大分类时创建可用于记账的小分类。"
+                }
                 label="上级分类"
                 name={initialParent ? undefined : "parentId"}
                 disabled={!!initialParent}

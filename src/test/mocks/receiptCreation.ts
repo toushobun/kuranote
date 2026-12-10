@@ -1,4 +1,5 @@
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
+import type { CategoryParentOption } from "types/categories";
 import { getCategoryStoredName } from "utils/categoryNames";
 import { flowFixture } from "./transactionStepFlow";
 import {
@@ -58,11 +59,13 @@ export const receiptCategoryParent = {
   type: "expense" as const,
 };
 
-export function receiptCategoryCreationData(): NonNullable<ReceiptCreationData> {
+export function receiptCategoryCreationData(
+  parentOptions: CategoryParentOption[] = [receiptCategoryParent],
+): NonNullable<ReceiptCreationData> {
   return {
     ...receiptCreationData(),
     category: {
-      parentOptions: [receiptCategoryParent],
+      parentOptions,
       createCategoryAction: async (_state, data) => {
         const iconName = String(data.get("iconName"));
         return {
