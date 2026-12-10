@@ -78,7 +78,10 @@ export async function createCategory(
     createdCategory: {
       id,
       ...validation.value,
-      name: getCategoryStoredName(validation.value.name, validation.value.iconName),
+      name: getCategoryStoredName(
+        validation.value.name,
+        validation.value.iconName,
+      ),
     },
   };
 }

@@ -49,7 +49,9 @@ type CategoryCreateDialogProps = CategoryFormProps & {
   initialParent?: CategoryParentOption;
   layer?: number;
   pending?: boolean;
-  onCreated?: (category: NonNullable<CategoryActionState["createdCategory"]>) => void;
+  onCreated?: (
+    category: NonNullable<CategoryActionState["createdCategory"]>,
+  ) => void;
 };
 
 export function CategoryForm(props: CategoryFormProps) {
@@ -64,14 +66,20 @@ export function CategoryForm(props: CategoryFormProps) {
       >
         {categoryCreateMessages.title}
       </CreateButton>
-      <CategoryCreateDialog {...props} open={open} onClose={() => setOpen(false)} />
+      <CategoryCreateDialog
+        {...props}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
     </>
   );
 }
 
 export function CategoryCreateDialog(props: CategoryCreateDialogProps) {
   return (
-    <BackLayerScope level={props.layer ?? transactionBackLayerLevels.pageOverlay}>
+    <BackLayerScope
+      level={props.layer ?? transactionBackLayerLevels.pageOverlay}
+    >
       <CategoryFormContent {...props} />
     </BackLayerScope>
   );
@@ -91,8 +99,12 @@ function CategoryFormContent({
 }: CategoryCreateDialogProps) {
   const formId = useId();
   const [categoryName, setCategoryName] = useState("");
-  const [selectedType, setSelectedType] = useState<TransactionType>(initialParent?.type ?? "expense");
-  const [selectedParentId, setSelectedParentId] = useState(initialParent?.id ?? "");
+  const [selectedType, setSelectedType] = useState<TransactionType>(
+    initialParent?.type ?? "expense",
+  );
+  const [selectedParentId, setSelectedParentId] = useState(
+    initialParent?.id ?? "",
+  );
   const [iconName, setIconName] = useState(defaultCategoryEmoji);
   const filteredParentOptions = parentOptions.filter(
     (option) => option.type === selectedType,
@@ -215,7 +227,11 @@ function CategoryFormContent({
               {initialParent && (
                 <>
                   <input type="hidden" name="type" value={selectedType} />
-                  <input type="hidden" name="parentId" value={selectedParentId} />
+                  <input
+                    type="hidden"
+                    name="parentId"
+                    value={selectedParentId}
+                  />
                 </>
               )}
               <CategoryIconField onChange={setIconName} value={iconName} />

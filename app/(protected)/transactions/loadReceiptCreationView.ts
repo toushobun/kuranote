@@ -20,7 +20,10 @@ export async function loadReceiptCreationView() {
   const [merchant, account, category] = await Promise.all([
     loadMerchantCreateView(),
     loadAccountCreateView(),
-    container.category.service.getCategoriesView({ ledgerId: ledger.id, userId }),
+    container.category.service.getCategoriesView({
+      ledgerId: ledger.id,
+      userId,
+    }),
   ]);
   return {
     merchant: {
@@ -29,6 +32,9 @@ export async function loadReceiptCreationView() {
       fetchIconAction: fetchMerchantIcon,
     },
     account: { ...account, createAccountAction: createAccount },
-    category: { parentOptions: category.parentOptions, createCategoryAction: createCategory },
+    category: {
+      parentOptions: category.parentOptions,
+      createCategoryAction: createCategory,
+    },
   };
 }

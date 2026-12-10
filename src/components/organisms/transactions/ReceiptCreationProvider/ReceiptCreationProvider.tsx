@@ -39,7 +39,10 @@ import { useReceiptCreationState } from "./useReceiptCreationState";
 export type ReceiptCreationData = {
   merchant: MerchantCreateTemplateProps;
   account: AccountCreateTemplateProps;
-  category?: { parentOptions: CategoryParentOption[]; createCategoryAction: CategoryStateAction };
+  category?: {
+    parentOptions: CategoryParentOption[];
+    createCategoryAction: CategoryStateAction;
+  };
 } | null;
 const ReceiptCreationContext = createContext<ReturnType<
   typeof useReceiptCreationState
@@ -61,7 +64,11 @@ export function ReceiptCreationProvider({
     <ReceiptCreationContext.Provider value={w}>
       {children}
       {w.editor?.type === "category" && data?.category ? (
-        <ReceiptCategoryEditor w={w} data={data.category} parent={w.editor.parent} />
+        <ReceiptCategoryEditor
+          w={w}
+          data={data.category}
+          parent={w.editor.parent}
+        />
       ) : w.editor ? (
         <ReceiptCreationEditor w={w} data={data} />
       ) : null}
@@ -188,7 +195,10 @@ function ReceiptCategoryEditor({
         pending={pending || w.pending}
         onCreated={w.categoryCreated}
       />
-      <ActionFailureFeedback state={state} title={categoryCreateMessages.failure} />
+      <ActionFailureFeedback
+        state={state}
+        title={categoryCreateMessages.failure}
+      />
     </>
   );
 }

@@ -36,11 +36,15 @@ type Story = StoryObj<typeof meta>;
 type Canvas = Parameters<NonNullable<Story["play"]>>[0];
 async function openMerchant({ canvasElement }: Canvas) {
   const body = await openMerchantStoryDrawer(canvasElement);
-  await userEvent.click((await body.findAllByRole("button", { name: "新增商家" }))[0]);
+  await userEvent.click(
+    (await body.findAllByRole("button", { name: "新增商家" }))[0],
+  );
 }
 async function openAccount({ canvasElement }: Canvas) {
   const body = await openMerchantStoryDrawer(canvasElement);
-  await userEvent.click((await body.findAllByRole("button", { name: "7-Eleven" }))[0]);
+  await userEvent.click(
+    (await body.findAllByRole("button", { name: "7-Eleven" }))[0],
+  );
   await userEvent.click(
     await body.findByRole("button", { name: "添加付款账户" }),
   );

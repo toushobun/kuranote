@@ -44,7 +44,9 @@ export function MerchantForm({
 }: MerchantFormProps) {
   const details = useMerchantDetails({ name: initialName });
 
-  const [tagIds, setTagIds] = useState<string[]>(() => [...(initialTagIds ?? [])].sort());
+  const [tagIds, setTagIds] = useState<string[]>(() =>
+    [...(initialTagIds ?? [])].sort(),
+  );
   useDirtySnapshot(
     JSON.stringify([details.snapshot, tagIds]),
     onDirtyChange ?? null,

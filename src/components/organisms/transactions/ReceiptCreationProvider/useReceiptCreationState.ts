@@ -5,7 +5,10 @@ import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { getCategoryDisplayName } from "utils/categoryNames";
 import type { CategoryActionState, CategoryParentOption } from "types/categories";
-import type { TransactionAccountOption, TransactionCategoryOption } from "types/transactions";
+import type {
+  TransactionAccountOption,
+  TransactionCategoryOption,
+} from "types/transactions";
 import type { ReceiptCreationData } from "./ReceiptCreationProvider";
 
 type Editor =
@@ -74,7 +77,11 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
     trackAction,
     clearMessage: () => setMessage(""),
     addMerchant: data
-      ? (onCreated: (value: FlowMerchant) => void, name?: string, initialTagIds?: string[]) =>
+      ? (
+          onCreated: (value: FlowMerchant) => void,
+          name?: string,
+          initialTagIds?: string[],
+        ) =>
           setEditor({ type: "merchant", onCreated, name, initialTagIds })
       : undefined,
     addAccount: data
@@ -82,10 +89,15 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
           setEditor({ type: "account", onCreated })
       : undefined,
     addCategory: data?.category
-      ? (parent: CategoryParentOption, onCreated: (value: TransactionCategoryOption) => void) =>
+      ? (
+          parent: CategoryParentOption,
+          onCreated: (value: TransactionCategoryOption) => void,
+        ) =>
           setEditor({ type: "category", parent, onCreated })
       : undefined,
-    categoryCreated: (created: NonNullable<CategoryActionState["createdCategory"]>) => {
+    categoryCreated: (
+      created: NonNullable<CategoryActionState["createdCategory"]>,
+    ) => {
       if (editor?.type !== "category") return;
       const category: TransactionCategoryOption = {
         ...created,
@@ -95,7 +107,9 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
         category,
         setCategories,
         editor.onCreated,
-        m.categoryCreated(getCategoryDisplayName(category.name, category.iconName)),
+        m.categoryCreated(
+          getCategoryDisplayName(category.name, category.iconName),
+        ),
       );
     },
     merchantCreated: (merchant: FlowMerchant) => {

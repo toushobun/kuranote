@@ -28,7 +28,8 @@ export function useTransactionReceiptForm({
 }) {
   const addedCategories = useReceiptCreation()?.categories;
   const categoryOptions = useMemo(
-    () => mergeReceiptOptions(baseItemsOptions.categoryOptions, addedCategories),
+    () =>
+      mergeReceiptOptions(baseItemsOptions.categoryOptions, addedCategories),
     [baseItemsOptions.categoryOptions, addedCategories],
   );
   const itemsOptions = {
