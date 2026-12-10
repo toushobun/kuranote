@@ -24,6 +24,8 @@ const profile = {
   status: "active" as const,
   themeKey: "amberWarmth" as const,
   transactionColorScheme: "expense_green_income_red" as const,
+  merchantPickerColumns: 4 as const,
+  categoryPickerColumns: 4 as const,
 };
 const authenticated: RequestDependencies["auth"] = {
   email: "user@example.com",

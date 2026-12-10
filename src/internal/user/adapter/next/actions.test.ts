@@ -11,6 +11,7 @@ import {
 
 import {
   updateAvatar,
+  updatePickerColumns,
   updateDisplayName,
   updateThemeKey,
   updateTransactionColorScheme,
@@ -359,5 +360,25 @@ describe("updateAvatar", () => {
       { errorName: "Error" },
     );
     consoleError.mockRestore();
+  });
+});
+
+
+describe("updatePickerColumns", () => {
+  it("保存指定选择器偏好且不刷新布局", async () => {
+    const data = new FormData();
+    data.set("picker", "merchant");
+    data.set("columns", "3");
+    expect(await updatePickerColumns({}, data)).toMatchObject({ success: expect.any(String) });
+    expect(mocks.updateCurrentProfile).toHaveBeenCalledWith({ merchantPickerColumns: 3 });
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+  });
+
+  it("非法值不执行写库", async () => {
+    const data = new FormData();
+    data.set("picker", "category");
+    data.set("columns", "5");
+    expect(await updatePickerColumns({}, data)).toMatchObject({ error: userErrorMessages.pickerColumnsInvalid });
+    expect(mocks.updateCurrentProfile).not.toHaveBeenCalled();
   });
 });

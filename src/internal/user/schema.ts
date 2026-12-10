@@ -34,7 +34,7 @@ const themeKeySchema = z.enum(userThemeKeys, {
   error: userErrorMessages.themeKeyInvalid,
 });
 
-const pickerColumnsSchema = z.literal(pickerColumnOptions, {
+const pickerColumnsSchema = z.literal([...pickerColumnOptions], {
   error: userErrorMessages.pickerColumnsInvalid,
 });
 

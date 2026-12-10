@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { userErrorMessages } from "internal/user/errors";
 import {
+  parsePickerColumnsForm,
   parseThemeKeyForm,
   parseTransactionColorSchemeForm,
   parseUpdateAvatarForm,
@@ -12,6 +13,20 @@ import {
 } from "internal/user/schema";
 
 describe("user schema", () => {
+  it.each([3, 4])("接受列数 %s", (columns) => {
+    const data = new FormData();
+    data.set("picker", "category");
+    data.set("columns", String(columns));
+    expect(parsePickerColumnsForm(data)).toEqual({ ok: true, value: { categoryPickerColumns: columns } });
+  });
+
+  it.each(["2", "5", "3.5", "", "abc"])("拒绝非法列数 %s", (columns) => {
+    const data = new FormData();
+    data.set("picker", "merchant");
+    data.set("columns", columns);
+    expect(parsePickerColumnsForm(data)).toEqual({ ok: false, error: userErrorMessages.pickerColumnsInvalid });
+  });
+
   it("接受收支配色方案作为单一资料更新字段", () => {
     expect(
       updateUserProfileRequestSchema.safeParse({

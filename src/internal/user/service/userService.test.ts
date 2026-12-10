@@ -30,6 +30,8 @@ const activeProfile: UserProfile = {
   status: "active",
   themeKey: "amberWarmth",
   transactionColorScheme: "expense_green_income_red",
+  merchantPickerColumns: 4,
+  categoryPickerColumns: 4,
 };
 
 function createRepository(
@@ -186,6 +188,32 @@ describe("createUserService", () => {
 
     expect(updateProfile).toHaveBeenCalledWith({
       transactionColorScheme: "expense_red_income_green",
+      updatedBy: userId,
+      userId,
+    });
+  });
+
+  it("只更新选中的商家选择器列数", async () => {
+    const updateProfile = vi.fn().mockResolvedValue({
+      ...activeProfile,
+      merchantPickerColumns: 3,
+    });
+    const repository = createRepository({
+      findById: vi.fn().mockResolvedValue(activeProfile),
+      updateProfile,
+    });
+    const service = createUserService({
+      avatarStorageRepository: createAvatarStorageRepository(),
+      currentUserId: userId,
+      userRepository: repository,
+    });
+
+    await service.updateCurrentProfile({
+      merchantPickerColumns: 3,
+    });
+
+    expect(updateProfile).toHaveBeenCalledWith({
+      merchantPickerColumns: 3,
       updatedBy: userId,
       userId,
     });
