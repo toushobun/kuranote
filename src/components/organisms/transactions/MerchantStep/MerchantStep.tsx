@@ -1,4 +1,6 @@
 "use client";
+import { useLayoutEffect } from "react";
+import { defaultPickerColumns } from "internal/user";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -16,14 +18,21 @@ import type { FlowMerchant, MerchantStepProps } from "./MerchantStep.types";
 
 export function MerchantStep(props: MerchantStepProps) {
   const w = useMerchantStep(props);
+  const columns = props.columns ?? defaultPickerColumns;
+  const { onActiveTagChange } = props;
+  useLayoutEffect(() => {
+    if (w.keyword || props.merchants.length === 0)
+      onActiveTagChange?.(undefined);
+  }, [w.keyword, props.merchants.length, onActiveTagChange]);
   function merchantCells(merchants: FlowMerchant[]) {
     return merchants.map((merchant) => (
       <PickerGridCell
         key={merchant.id}
+        columns={columns}
         label={merchant.name}
         icon={
           <MerchantAvatar
-            size={48}
+            size={columns === 4 ? 40 : 48}
             toneKey={merchant.id}
             src={merchant.icon_url ?? undefined}
           />
@@ -78,6 +87,7 @@ export function MerchantStep(props: MerchantStepProps) {
         w.filtered.length ? (
           <SectionGridPicker
             key="search"
+            columns={columns}
             hideSidebar
             sections={[
               {
@@ -105,27 +115,17 @@ export function MerchantStep(props: MerchantStepProps) {
       ) : (
         <SectionGridPicker
           key="sections"
+          columns={columns}
+          onActiveChange={(key) =>
+            onActiveTagChange?.(
+              w.sections.find((section) => section.key === key)?.tagId,
+            )
+          }
           sections={w.sections.map((section) => ({
             key: section.key,
             label: section.label,
             title: section.title,
-            content: (
-              <>
-                {merchantCells(section.merchants)}
-                {section.key !== "frequent" && props.onAddMerchant && (
-                  <PickerGridCell
-                    add
-                    label={m.addMerchant}
-                    onClick={() =>
-                      props.onAddMerchant?.(
-                        undefined,
-                        section.tagId ? [section.tagId] : [],
-                      )
-                    }
-                  />
-                )}
-              </>
-            ),
+            content: merchantCells(section.merchants),
           }))}
         />
       )}

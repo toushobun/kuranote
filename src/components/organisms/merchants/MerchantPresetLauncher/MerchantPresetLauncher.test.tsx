@@ -210,7 +210,7 @@ describe("MerchantPresetLauncher", () => {
         ).toBeNull(),
       );
       expect(heading).toBeInTheDocument();
-      await screen.findByRole("heading", { name: "商家" });
+      await screen.findByRole("heading", { name: "选择商家" });
       // 模拟 refresh 更新服务端选项：Next 抹掉当前记录的标记，但保留原客户端组件实例。
       guardHistory().nextReplaceState();
       view.rerender(
@@ -277,7 +277,7 @@ describe("MerchantPresetLauncher", () => {
           screen.queryByRole("heading", { name: "从预设添加商家" }),
         ).toBeNull(),
       );
-      await screen.findByRole("heading", { name: "商家" });
+      await screen.findByRole("heading", { name: "选择商家" });
       await backFromGuard();
       await waitMerchantDrawerClosed();
       expect(screen.getByRole("heading", { name: "从商家记账" })).toBeVisible();

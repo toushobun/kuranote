@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
-import type { TransactionColorScheme, UserThemeKey } from "internal/user";
+import type {
+  PickerColumns,
+  TransactionColorScheme,
+  UserThemeKey,
+} from "internal/user";
+import type { PickerColumnsAction } from "types/user";
 import { AppShell } from "templates/protected/AppShell";
 
 type ProtectedLayoutShellProps = {
@@ -8,6 +13,9 @@ type ProtectedLayoutShellProps = {
   children: ReactNode;
   themeKey: UserThemeKey;
   transactionColorScheme: TransactionColorScheme;
+  merchantPickerColumns?: PickerColumns;
+  categoryPickerColumns?: PickerColumns;
+  updatePickerColumnsAction?: PickerColumnsAction;
 };
 
 export function ProtectedLayoutShell({
@@ -15,12 +23,18 @@ export function ProtectedLayoutShell({
   children,
   themeKey,
   transactionColorScheme,
+  merchantPickerColumns,
+  categoryPickerColumns,
+  updatePickerColumnsAction,
 }: ProtectedLayoutShellProps) {
   return (
     <AppShell
       canWriteTransactions={canWriteTransactions}
       themeKey={themeKey}
       transactionColorScheme={transactionColorScheme}
+      merchantPickerColumns={merchantPickerColumns}
+      categoryPickerColumns={categoryPickerColumns}
+      updatePickerColumnsAction={updatePickerColumnsAction}
     >
       {children}
     </AppShell>

@@ -16,6 +16,7 @@ import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 import {
+  resolvePickerColumns,
   resolveTransactionColorScheme,
   resolveUserThemeKey,
   type TransactionColorScheme,
@@ -55,7 +56,9 @@ export function createSupabaseCurrentLedgerRepository(
     async getContext(userId, email) {
       const appUserQuery = supabase
         .from("app_user")
-        .select("current_ledger_id, transaction_color_scheme, theme_key")
+        .select(
+          "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns",
+        )
         .eq("id", userId);
       type AppUserRows = QueryData<typeof appUserQuery>;
 
@@ -69,6 +72,23 @@ export function createSupabaseCurrentLedgerRepository(
       }
 
       const appUserRows: AppUserRows = appUserData ?? [];
+      const preferenceRow = appUserRows[0];
+      const pickerPreferences = {
+        ...(preferenceRow?.merchant_picker_columns !== undefined
+          ? {
+              merchantPickerColumns: resolvePickerColumns(
+                preferenceRow.merchant_picker_columns,
+              ),
+            }
+          : {}),
+        ...(preferenceRow?.category_picker_columns !== undefined
+          ? {
+              categoryPickerColumns: resolvePickerColumns(
+                preferenceRow.category_picker_columns,
+              ),
+            }
+          : {}),
+      };
       const storedCurrentLedgerId = appUserRows.find(
         (row) => typeof row.current_ledger_id === "string",
       )?.current_ledger_id;
@@ -144,6 +164,7 @@ export function createSupabaseCurrentLedgerRepository(
           currentLedger: null,
           ...(transactionColorScheme ? { transactionColorScheme } : {}),
           ...(themeKey ? { themeKey } : {}),
+          ...pickerPreferences,
         };
       }
 
@@ -213,6 +234,7 @@ export function createSupabaseCurrentLedgerRepository(
         currentLedger: currentLedger ?? ledgers[0] ?? null,
         ...(transactionColorScheme ? { transactionColorScheme } : {}),
         ...(themeKey ? { themeKey } : {}),
+        ...pickerPreferences,
       };
     },
 

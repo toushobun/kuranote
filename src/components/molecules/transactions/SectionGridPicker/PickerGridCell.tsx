@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import { defaultPickerColumns, type PickerColumns } from "internal/user";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
@@ -11,19 +11,19 @@ export function PickerGridCell({
   icon,
   selected = false,
   disabled = false,
-  add = false,
+  columns = defaultPickerColumns,
   onClick,
 }: {
   label: string;
   icon?: ReactNode;
   selected?: boolean;
   disabled?: boolean;
-  add?: boolean;
+  columns?: PickerColumns;
   onClick: () => void;
 }) {
   return (
     <ButtonBase
-      aria-pressed={add ? undefined : selected}
+      aria-pressed={selected}
       disabled={disabled}
       onClick={onClick}
       sx={(theme) => ({
@@ -32,8 +32,8 @@ export function PickerGridCell({
         justifyContent: "flex-start",
         gap: 0.5,
         minWidth: 0,
-        minHeight: 92,
-        p: 0.75,
+        minHeight: columns === 4 ? 84 : 92,
+        p: columns === 4 ? 0.25 : 0.75,
         border: 1,
         borderColor: selected
           ? `var(--user-theme-field-card-selected-border, ${theme.palette.primary.main})`
@@ -42,44 +42,29 @@ export function PickerGridCell({
         bgcolor: selected
           ? `var(--user-theme-field-card-selected-bg, ${alpha(theme.palette.primary.main, 0.12)})`
           : "transparent",
-        color:
-          selected || add
-            ? `var(--user-theme-action-text, ${theme.palette.primary.main})`
-            : "text.primary",
+        color: selected
+          ? `var(--user-theme-action-text, ${theme.palette.primary.main})`
+          : "text.primary",
         "&.Mui-disabled": { opacity: 0.45 },
       })}
     >
-      {add ? (
-        <Box
-          sx={{
-            width: 48,
-            height: 48,
-            border: "1px dashed",
-            borderColor: "currentColor",
-            borderRadius: `${designTokens.radius.full}px`,
-            display: "grid",
-            placeItems: "center",
-          }}
-        >
-          <AddRoundedIcon />
-        </Box>
-      ) : (
-        <Box
-          aria-hidden
-          sx={{
-            height: 48,
-            display: "grid",
-            placeItems: "center",
-            fontSize: "2rem",
-          }}
-        >
-          {icon}
-        </Box>
-      )}
+      <Box
+        aria-hidden
+        sx={{
+          height: columns === 4 ? 40 : 48,
+          display: "grid",
+          placeItems: "center",
+          fontSize: columns === 4 ? "1.75rem" : "2rem",
+        }}
+      >
+        {icon}
+      </Box>
       <Typography
         variant="body2"
         sx={{
           fontWeight: selected ? 700 : 400,
+          fontSize: columns === 4 ? "0.75rem" : undefined,
+          width: "100%",
           display: "-webkit-box",
           WebkitBoxOrient: "vertical",
           WebkitLineClamp: 2,

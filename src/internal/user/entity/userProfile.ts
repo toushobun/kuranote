@@ -1,3 +1,11 @@
+export const pickerColumnOptions = [3, 4] as const;
+export type PickerColumns = (typeof pickerColumnOptions)[number];
+export const defaultPickerColumns = 4 satisfies PickerColumns;
+
+export function resolvePickerColumns(value: unknown): PickerColumns {
+  return value === 3 ? 3 : defaultPickerColumns;
+}
+
 export const userStatuses = ["active", "disabled"] as const;
 
 export const transactionColorSchemes = [
@@ -60,4 +68,6 @@ export type UserProfile = {
   status: UserStatus;
   themeKey: UserThemeKey;
   transactionColorScheme: TransactionColorScheme;
+  merchantPickerColumns: PickerColumns;
+  categoryPickerColumns: PickerColumns;
 };

@@ -9,7 +9,7 @@ export {
   receiptCreationData,
   receiptCategoryCreationData,
 } from "test/mocks/receiptCreation";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
   ReceiptCreationProvider,
@@ -58,11 +58,7 @@ export async function submitReceiptCreation(
 
 /** 两个小票入口共用新增分类的预填和保存回填断言。 */
 export async function createReceiptCategory() {
-  fireEvent.click(
-    within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", {
-      name: "新增分类",
-    }),
-  );
+  openPickerMenuItem("新增分类", "餐饮");
   const field = await screen.findByRole("textbox", { name: "分类名称" });
   const form = field.closest("form")!;
   expect(new FormData(form).get("type")).toBe("expense");
@@ -92,6 +88,12 @@ export function expectCreatedReceiptPayment(
 
 export function waitMerchantDrawerClosed() {
   return waitFor(() =>
-    expect(screen.queryByRole("heading", { name: "商家" })).toBeNull(),
+    expect(screen.queryByRole("heading", { name: "选择商家" })).toBeNull(),
   );
+}
+
+export function openPickerMenuItem(label: string, section?: string) {
+  if (section) fireEvent.click(screen.getByRole("button", { name: section }));
+  fireEvent.click(screen.getByRole("button", { name: "设置" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: label }));
 }

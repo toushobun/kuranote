@@ -1,4 +1,8 @@
 "use client";
+import { useState } from "react";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
 import { MerchantStep } from "organisms/transactions/MerchantStep/MerchantStep";
@@ -9,19 +13,55 @@ import type { MerchantStepProps } from "organisms/transactions/MerchantStep/Merc
 export function ReceiptMerchantDrawer({
   picker,
   ...selection
-}: Omit<MerchantStepProps, "onSelect" | "onAddMerchant"> & {
+}: Omit<
+  MerchantStepProps,
+  "onSelect" | "onAddMerchant" | "columns" | "onActiveTagChange"
+> & {
   picker: ReturnType<typeof useReceiptMerchantPicker>;
 }) {
+  const [activeTagId, setActiveTagId] = useState<string>();
+  const { columns, pending, changeColumns } = usePickerColumns("merchant");
   return (
     <TransactionBottomEditorDrawer
       open={picker.open}
       height="84dvh"
       suspended={picker.suspended}
-      title={m.merchant}
+      title={m.merchantPickerTitle}
+      pickerSettings={{
+        columns,
+        pending,
+        onColumnsChange: changeColumns,
+        actions: [
+          ...(picker.onAddMerchant
+            ? [
+                {
+                  label: m.addMerchant,
+                  icon: <StorefrontOutlinedIcon />,
+                  onClick: () =>
+                    picker.onAddMerchant?.(
+                      undefined,
+                      activeTagId ? [activeTagId] : [],
+                    ),
+                },
+              ]
+            : []),
+          ...(selection.onAddPresets
+            ? [
+                {
+                  label: m.presets,
+                  icon: <AutoAwesomeOutlinedIcon />,
+                  onClick: selection.onAddPresets,
+                },
+              ]
+            : []),
+        ],
+      }}
       onClose={picker.closePicker}
     >
       <MerchantStep
         {...selection}
+        columns={columns}
+        onActiveTagChange={setActiveTagId}
         onSelect={picker.selectMerchant}
         onAddMerchant={picker.onAddMerchant}
       />

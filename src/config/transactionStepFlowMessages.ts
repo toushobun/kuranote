@@ -100,6 +100,7 @@ export const flowMessages = {
   removePayment: (index: number, income: boolean) =>
     `删除${income ? "收款" : "支付"}账户 ${index}`,
   merchant: "商家",
+  merchantPickerTitle: "选择商家",
   note: "备注",
   time: "时间",
   addNote: "添加备注",
@@ -314,3 +315,9 @@ export const offsetEntryMessages = {
   refund: "记录退款",
   reimbursement: "记录报销到账",
 };
+
+export const pickerDrawerMessages = {
+  settings: "设置",
+  columns: "每行显示",
+  columnLabel: (columns: number) => `${columns} 个`,
+} as const;

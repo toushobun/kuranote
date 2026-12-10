@@ -19,6 +19,7 @@ import {
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreation,
+  openPickerMenuItem,
   waitMerchantDrawerClosed,
 } from "test/receiptCreation";
 import {
@@ -305,7 +306,7 @@ describe("TransactionStepFlow", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "关键词" },
     });
-    click("关闭商家编辑");
+    click("关闭选择商家编辑");
     await waitMerchantDrawerClosed();
     click("关闭记账");
     await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce());
@@ -1345,9 +1346,10 @@ describe("TransactionStepFlow 页内新增", () => {
     const flowDialog = screen.getByRole("dialog");
     expectInBodyPortal(flowDialog, ".MuiDialog-root", container);
     click("修改商家：7-Eleven");
-    fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
+    openPickerMenuItem("新增商家");
     const feedback = await submitReceiptCreation("merchant", "新商家");
     expectInBodyPortal(feedback, ".MuiSnackbar-root", container, flowDialog);
+    fireEvent.click(await screen.findByRole("button", { name: "完成" }));
     await screen.findByRole("button", { name: "修改商家：新商家" });
     expect(saveButton().closest("form")).toBe(form);
     expect(new FormData(form).getAll("itemAmount")).toEqual(["800"]);
@@ -1361,8 +1363,7 @@ describe("TransactionStepFlow 页内新增", () => {
     );
     const before = [...new FormData(form).entries()];
     click("添加明细");
-    const section = screen.getByRole("group", { name: "餐饮" });
-    fireEvent.click(within(section).getByRole("button", { name: "新增分类" }));
+    openPickerMenuItem("新增分类", "餐饮");
     const name = await screen.findByRole("textbox", { name: "分类名称" });
     const editor = name.closest(".MuiDialog-root")!;
     fireEvent.change(name, { target: { value: "分类草稿" } });
@@ -1894,7 +1895,7 @@ describe("从旧记录发起的草稿", () => {
       merchantId: null,
     });
     await screen.findByRole("textbox", { name: "搜索商家" });
-    fireEvent.click(screen.getByRole("button", { name: "关闭商家编辑" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭选择商家编辑" }));
     await waitFor(() =>
       expect(screen.queryByRole("textbox", { name: "搜索商家" })).toBeNull(),
     );

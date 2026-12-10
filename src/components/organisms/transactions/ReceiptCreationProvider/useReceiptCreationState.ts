@@ -102,7 +102,10 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
       if (editor?.type !== "category") return;
       const category: TransactionCategoryOption = {
         ...created,
-        parentName: editor.parent.name,
+        parentName:
+          data?.category?.parentOptions.find(
+            (parent) => parent.id === created.parentId,
+          )?.name ?? null,
       };
       return completeCreation(
         category,

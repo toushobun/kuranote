@@ -206,14 +206,14 @@ function CategoryFormContent({
                     : "留空时创建大分类；选择大分类时创建可用于记账的小分类。"
                 }
                 label="上级分类"
-                name={initialParent ? undefined : "parentId"}
-                disabled={!!initialParent}
+                name="parentId"
+                required={!!initialParent}
                 onChange={(event) => setSelectedParentId(event.target.value)}
                 select
                 slotProps={{ select: parentMenu }}
                 value={selectedParentId}
               >
-                <MenuItem value="">无上级分类</MenuItem>
+                {!initialParent && <MenuItem value="">无上级分类</MenuItem>}
                 {filteredParentOptions.map((option) => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.name}
@@ -222,14 +222,7 @@ function CategoryFormContent({
               </TextField>
 
               {initialParent && (
-                <>
-                  <input type="hidden" name="type" value={selectedType} />
-                  <input
-                    type="hidden"
-                    name="parentId"
-                    value={selectedParentId}
-                  />
-                </>
+                <input type="hidden" name="type" value={selectedType} />
               )}
               <CategoryIconField onChange={setIconName} value={iconName} />
             </Stack>

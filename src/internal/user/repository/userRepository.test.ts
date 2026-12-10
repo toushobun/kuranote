@@ -21,6 +21,8 @@ const profileRow = {
   status: "active",
   theme_key: "amberWarmth",
   transaction_color_scheme: "expense_green_income_red",
+  merchant_picker_columns: 4,
+  category_picker_columns: 4,
 };
 
 function createLogger(): Logger {
@@ -45,6 +47,8 @@ describe("createSupabaseUserRepository.findById", () => {
       status: "active",
       themeKey: "amberWarmth",
       transactionColorScheme: "expense_green_income_red",
+      merchantPickerColumns: 4,
+      categoryPickerColumns: 4,
     });
     expect(supabase.queries[0].table).toBe("app_user");
     expect(supabase.queries[0].calls).toContainEqual({
@@ -112,6 +116,8 @@ describe("createSupabaseUserRepository.findById", () => {
 
     await expect(repository.findById(userId)).resolves.toMatchObject({
       transactionColorScheme: "expense_green_income_red",
+      merchantPickerColumns: 4,
+      categoryPickerColumns: 4,
     });
     expect(logger.warn).toHaveBeenCalledWith(
       "[user] invalid transaction color scheme in user profile",
@@ -164,6 +170,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       status: "active",
       themeKey: "amberWarmth",
       transactionColorScheme: "expense_green_income_red",
+      merchantPickerColumns: 4,
+      categoryPickerColumns: 4,
     });
     expect(supabase.queries[0].calls).toContainEqual({
       args: [{ display_name: "新昵称", updated_by: userId }],
@@ -268,6 +276,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       }),
     ).resolves.toMatchObject({
       transactionColorScheme: "expense_green_income_red",
+      merchantPickerColumns: 4,
+      categoryPickerColumns: 4,
     });
     expect(logger.warn).toHaveBeenCalledWith(
       "[user] invalid transaction color scheme in user profile",

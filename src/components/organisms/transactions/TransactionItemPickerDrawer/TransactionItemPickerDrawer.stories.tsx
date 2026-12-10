@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { getLinkCandidateDefaultAmount } from "internal/transaction";
 import { useState, type ComponentProps } from "react";
 import {
@@ -370,11 +371,37 @@ export const CreateCategory: Story = {
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("button", { name: "设置" }));
     await userEvent.click(
-      within(await body.findByRole("group", { name: "人情" })).getByRole(
-        "button",
-        { name: "新增分类" },
-      ),
+      await body.findByRole("menuitem", { name: "新增分类" }),
+    );
+  },
+};
+
+export const ThreeColumns: Story = {
+  name: "每行 3 个",
+  decorators: [
+    (Story) => (
+      <PickerColumnsProvider initialCategoryColumns={3}>
+        <Story />
+      </PickerColumnsProvider>
+    ),
+  ],
+};
+
+export const SettingsMenu: Story = {
+  name: "设置菜单 · 每行 4 个",
+  args: {
+    categoryParentOptions: [
+      { id: "expense-social", name: "人情", type: "expense" },
+    ],
+    onAddCategory: () => {},
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("button", {
+        name: "设置",
+      }),
     );
   },
 };

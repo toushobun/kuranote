@@ -13,6 +13,7 @@ import {
 } from "internal/user/adapter/next/revalidate";
 import { userErrorMessages } from "internal/user/errors";
 import {
+  parsePickerColumnsForm,
   parseThemeKeyForm,
   parseTransactionColorSchemeForm,
   parseUpdateAvatarForm,
@@ -21,6 +22,7 @@ import {
 import type {
   AvatarActionState,
   DisplayNameActionState,
+  PickerColumnsActionState,
   ThemeKeyActionState,
   TransactionColorSchemeActionState,
 } from "types/user";
@@ -55,6 +57,29 @@ export async function updateThemeKey(
       errorName: error instanceof Error ? error.name : "unknown",
     });
     return createErrorState(userErrorMessages.themeKeyUpdateFailed);
+  }
+}
+
+/** 选择器列数由客户端立即更新，避免刷新布局回灌旧值。 */
+export async function updatePickerColumns(
+  _previousState: PickerColumnsActionState,
+  formData: FormData,
+): Promise<PickerColumnsActionState> {
+  const parsed = parsePickerColumnsForm(formData);
+  if (!parsed.ok) return createErrorState(parsed.error);
+
+  try {
+    const dependencies = await createServerRequestDependencies();
+    await createRequestContainer(
+      dependencies,
+    ).user.service.updateCurrentProfile(parsed.value);
+    return createSuccessState("每行显示数量已保存。");
+  } catch (error) {
+    if (error instanceof AppError) return createErrorState(error.message);
+    console.error("[user] picker columns action failed unexpectedly", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    return createErrorState(userErrorMessages.pickerColumnsUpdateFailed);
   }
 }
 

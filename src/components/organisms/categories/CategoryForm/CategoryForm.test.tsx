@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import { backFromGuard, setupGuardHistoryMock } from "test/mockGuardHistory";
 
-import { CategoryForm } from "./CategoryForm";
+import { CategoryCreateDialog, CategoryForm } from "./CategoryForm";
 
 const parentOptions = [
   { id: "expense-root", name: "🍽️ 餐饮", type: "expense" as const },
@@ -40,6 +40,31 @@ afterEach(() => {
 });
 
 describe("CategoryForm", () => {
+  it("记账新增时类型锁定且必须选择一个同类型上级", () => {
+    const other = { id: "traffic", name: "交通", type: "expense" as const };
+    render(
+      <CategoryCreateDialog
+        open
+        onClose={vi.fn()}
+        initialParent={parentOptions[0]}
+        parentOptions={[...parentOptions, other]}
+        createCategoryAction={vi.fn(async () => {})}
+      />,
+      { wrapper: ConfirmDialogTestProviders },
+    );
+    const name = screen.getByRole("textbox", { name: "分类名称" });
+    const form = name.closest("form")!;
+    expect(new FormData(form).get("type")).toBe("expense");
+    expect(new FormData(form).get("parentId")).toBe("expense-root");
+    const parent = screen.getByRole("combobox", { name: "上级分类" });
+    expect(parent).toHaveAttribute("aria-required", "true");
+    fireEvent.mouseDown(parent);
+    expect(screen.queryByRole("option", { name: "无上级分类" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "💰 工资" })).toBeNull();
+    fireEvent.click(screen.getByRole("option", { name: "交通" }));
+    expect(new FormData(form).get("parentId")).toBe("traffic");
+  });
+
   it("后退先关闭选择器，再保护分类草稿，放弃只关闭新增对话框", async () => {
     renderForm();
     fireEvent.click(screen.getByRole("button", { name: "新增分类" }));

@@ -1,6 +1,7 @@
 import { z } from "@hono/zod-openapi";
 
 import {
+  pickerColumnOptions,
   transactionColorSchemes,
   userStatuses,
   userThemeKeys,
@@ -33,19 +34,27 @@ const themeKeySchema = z.enum(userThemeKeys, {
   error: userErrorMessages.themeKeyInvalid,
 });
 
+const pickerColumnsSchema = z.literal([...pickerColumnOptions], {
+  error: userErrorMessages.pickerColumnsInvalid,
+});
+
 export const updateUserProfileRequestSchema = z
   .object({
     avatarUrl: httpsUrlSchema.nullable().optional(),
     displayName: z.string().trim().min(1).max(100).optional(),
     themeKey: themeKeySchema.optional(),
     transactionColorScheme: transactionColorSchemeSchema.optional(),
+    merchantPickerColumns: pickerColumnsSchema.optional(),
+    categoryPickerColumns: pickerColumnsSchema.optional(),
   })
   .refine(
     (input) =>
       input.avatarUrl !== undefined ||
       input.displayName !== undefined ||
       input.themeKey !== undefined ||
-      input.transactionColorScheme !== undefined,
+      input.transactionColorScheme !== undefined ||
+      input.merchantPickerColumns !== undefined ||
+      input.categoryPickerColumns !== undefined,
     { message: userErrorMessages.profileUpdateRequired },
   );
 
@@ -57,7 +66,38 @@ export const userProfileResponseSchema = z.object({
   status: z.enum(userStatuses),
   themeKey: themeKeySchema,
   transactionColorScheme: transactionColorSchemeSchema,
+  merchantPickerColumns: pickerColumnsSchema,
+  categoryPickerColumns: pickerColumnsSchema,
 });
+
+export function parsePickerColumnsForm(formData: FormData) {
+  const result = z
+    .object({
+      picker: z.enum(["merchant", "category"]),
+      columns: z
+        .enum(["3", "4"])
+        .transform((value): 3 | 4 => (value === "3" ? 3 : 4)),
+    })
+    .safeParse({
+      picker: formData.get("picker"),
+      columns: formData.get("columns"),
+    });
+
+  if (!result.success) {
+    return {
+      error: userErrorMessages.pickerColumnsInvalid,
+      ok: false as const,
+    };
+  }
+
+  return {
+    ok: true as const,
+    value:
+      result.data.picker === "merchant"
+        ? { merchantPickerColumns: result.data.columns }
+        : { categoryPickerColumns: result.data.columns },
+  };
+}
 
 export function parseTransactionColorSchemeForm(formData: FormData) {
   const result = z

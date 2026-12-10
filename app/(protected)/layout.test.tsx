@@ -15,6 +15,10 @@ vi.mock("templates/protected/ProtectedLayoutShell", () => ({
   ProtectedLayoutShell: mocks.ProtectedLayoutShell,
 }));
 
+vi.mock("internal/user/adapter/next/actions", () => ({
+  updatePickerColumns: vi.fn(),
+}));
+
 import ProtectedLayout from "./layout";
 
 describe("ProtectedLayout", () => {
@@ -25,6 +29,8 @@ describe("ProtectedLayout", () => {
       email: "user@example.com",
       themeKey: "emeraldMorning",
       transactionColorScheme: "expense_red_income_green",
+      merchantPickerColumns: 3,
+      categoryPickerColumns: 4,
     });
   });
 
@@ -39,6 +45,8 @@ describe("ProtectedLayout", () => {
       canWriteTransactions: true,
       themeKey: "emeraldMorning",
       transactionColorScheme: "expense_red_income_green",
+      merchantPickerColumns: 3,
+      categoryPickerColumns: 4,
     });
   });
 

@@ -4,12 +4,18 @@ import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import type { CSSProperties, ReactNode } from "react";
 
-import type { TransactionColorScheme, UserThemeKey } from "internal/user";
+import type {
+  PickerColumns,
+  TransactionColorScheme,
+  UserThemeKey,
+} from "internal/user";
+import type { PickerColumnsAction } from "types/user";
 import { BottomNavigationBar } from "organisms/navigation/BottomNavigationBar/BottomNavigationBar";
 import {
   bottomNavigationLayout,
   coverBottomNavigationAttribute,
 } from "organisms/navigation/bottomNavigationLayout";
+import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { DynamicMuiThemeProvider } from "providers/DynamicMuiThemeProvider";
 import { UserThemeProvider, useUserTheme } from "theme/UserThemeProvider";
@@ -23,6 +29,9 @@ type AppShellProps = {
   children: ReactNode;
   themeKey: UserThemeKey;
   transactionColorScheme: TransactionColorScheme;
+  merchantPickerColumns?: PickerColumns;
+  categoryPickerColumns?: PickerColumns;
+  updatePickerColumnsAction?: PickerColumnsAction;
 };
 
 export function AppShell({
@@ -30,6 +39,9 @@ export function AppShell({
   children,
   themeKey,
   transactionColorScheme,
+  merchantPickerColumns,
+  categoryPickerColumns,
+  updatePickerColumnsAction,
 }: AppShellProps) {
   return (
     <UserThemeProvider
@@ -38,9 +50,15 @@ export function AppShell({
     >
       <DynamicMuiThemeProvider>
         <ConfirmDialogProvider>
-          <AppShellContent canWriteTransactions={canWriteTransactions}>
-            {children}
-          </AppShellContent>
+          <PickerColumnsProvider
+            initialMerchantColumns={merchantPickerColumns}
+            initialCategoryColumns={categoryPickerColumns}
+            updateAction={updatePickerColumnsAction}
+          >
+            <AppShellContent canWriteTransactions={canWriteTransactions}>
+              {children}
+            </AppShellContent>
+          </PickerColumnsProvider>
         </ConfirmDialogProvider>
       </DynamicMuiThemeProvider>
     </UserThemeProvider>
