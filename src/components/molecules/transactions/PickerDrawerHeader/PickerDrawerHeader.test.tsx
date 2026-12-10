@@ -5,7 +5,13 @@ import { PickerDrawerHeader } from "./PickerDrawerHeader";
 describe("PickerDrawerHeader", () => {
   it("没有设置时仅显示标题和关闭", () => {
     const onClose = vi.fn();
-    render(<PickerDrawerHeader title="选择商家" closeLabel="关闭" onClose={onClose} />);
+    render(
+      <PickerDrawerHeader
+        title="选择商家"
+        closeLabel="关闭"
+        onClose={onClose}
+      />,
+    );
     expect(screen.queryByRole("button", { name: "设置" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
     expect(onClose).toHaveBeenCalledOnce();
@@ -14,11 +20,18 @@ describe("PickerDrawerHeader", () => {
   it("显示提供的菜单项和 3/4 列选项", () => {
     const change = vi.fn();
     const add = vi.fn();
-    render(<PickerDrawerHeader title="选择商家" closeLabel="关闭" onClose={vi.fn()} settings={{
-      columns: 4,
-      onColumnsChange: change,
-      actions: [{ label: "新增商家", icon: null, onClick: add }],
-    }} />);
+    render(
+      <PickerDrawerHeader
+        title="选择商家"
+        closeLabel="关闭"
+        onClose={vi.fn()}
+        settings={{
+          columns: 4,
+          onColumnsChange: change,
+          actions: [{ label: "新增商家", icon: null, onClick: add }],
+        }}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(screen.queryByRole("menuitem", { name: "从预设添加" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "3 个" }));

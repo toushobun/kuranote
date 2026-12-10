@@ -14,7 +14,13 @@ import { expectInBodyPortal } from "test/bodyPortal";
 import { ReceiptMerchantDrawer } from "./ReceiptMerchantDrawer";
 import { useReceiptMerchantPicker } from "./useReceiptMerchantPicker";
 
-function Harness({ onSelect, onAddPresets }: { onSelect: (merchant: FlowMerchant) => void; onAddPresets?: () => void }) {
+function Harness({
+  onSelect,
+  onAddPresets,
+}: {
+  onSelect: (merchant: FlowMerchant) => void;
+  onAddPresets?: () => void;
+}) {
   const picker = useReceiptMerchantPicker(onSelect);
   return (
     <main style={{ position: "relative", zIndex: 1 }}>
@@ -32,9 +38,10 @@ function Harness({ onSelect, onAddPresets }: { onSelect: (merchant: FlowMerchant
 
 function setup(onAddPresets?: () => void) {
   const onSelect = vi.fn();
-  const view = render(<Harness onSelect={onSelect} onAddPresets={onAddPresets} />, {
-    wrapper: ReceiptCreationTestProviders,
-  });
+  const view = render(
+    <Harness onSelect={onSelect} onAddPresets={onAddPresets} />,
+    { wrapper: ReceiptCreationTestProviders },
+  );
   fireEvent.click(screen.getByRole("button", { name: "换商家" }));
   return { ...view, onSelect };
 }

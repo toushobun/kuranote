@@ -42,10 +42,9 @@ export function PickerGridCell({
         bgcolor: selected
           ? `var(--user-theme-field-card-selected-bg, ${alpha(theme.palette.primary.main, 0.12)})`
           : "transparent",
-        color:
-          selected
-            ? `var(--user-theme-action-text, ${theme.palette.primary.main})`
-            : "text.primary",
+        color: selected
+          ? `var(--user-theme-action-text, ${theme.palette.primary.main})`
+          : "text.primary",
         "&.Mui-disabled": { opacity: 0.45 },
       })}
     >

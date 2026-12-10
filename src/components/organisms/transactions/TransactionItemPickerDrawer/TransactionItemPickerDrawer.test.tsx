@@ -430,7 +430,9 @@ describe("TransactionItemPickerDrawer", () => {
     );
     expect(screen.getByRole("button", { name: "午餐" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
-    expect(screen.getByRole("menuitem", { name: "新增分类" })).toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.getByRole("menuitem", { name: "新增分类" }),
+    ).toHaveAttribute("aria-disabled", "true");
   });
 
   it("收入类型只展示收入分类，不再出现关联入口", () => {

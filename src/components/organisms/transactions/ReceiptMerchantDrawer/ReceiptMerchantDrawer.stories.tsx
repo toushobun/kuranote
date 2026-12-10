@@ -48,13 +48,26 @@ export const ManyMerchants: Story = {
 
 export const ThreeColumns: Story = {
   name: "每行 3 个",
-  decorators: [(Story) => <PickerColumnsProvider initialMerchantColumns={3}><Story /></PickerColumnsProvider>],
+  decorators: [
+    (Story) => (
+      <PickerColumnsProvider initialMerchantColumns={3}>
+        <Story />
+      </PickerColumnsProvider>
+    ),
+  ],
 };
 
 export const SettingsMenu: Story = {
   name: "设置菜单 · 每行 4 个",
-  args: { picker: { ...meta.args.picker, onAddMerchant: () => {} }, onAddPresets: () => {} },
+  args: {
+    picker: { ...meta.args.picker, onAddMerchant: () => {} },
+    onAddPresets: () => {},
+  },
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "设置" }));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("button", {
+        name: "设置",
+      }),
+    );
   },
 };

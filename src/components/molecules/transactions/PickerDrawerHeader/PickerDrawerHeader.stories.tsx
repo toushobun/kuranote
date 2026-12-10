@@ -17,10 +17,18 @@ export const SettingsMenu: Story = {
     settings: {
       columns: 4,
       onColumnsChange: () => {},
-      actions: [{ label: "新增商家", icon: <StorefrontOutlinedIcon />, onClick: () => {} }],
+      actions: [
+        {
+          label: "新增商家",
+          icon: <StorefrontOutlinedIcon />,
+          onClick: () => {},
+        },
+      ],
     },
   },
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement).findByRole("button", { name: "设置" }));
+    await userEvent.click(
+      await within(canvasElement).findByRole("button", { name: "设置" }),
+    );
   },
 };

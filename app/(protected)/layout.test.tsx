@@ -15,7 +15,9 @@ vi.mock("templates/protected/ProtectedLayoutShell", () => ({
   ProtectedLayoutShell: mocks.ProtectedLayoutShell,
 }));
 
-vi.mock("internal/user/adapter/next/actions", () => ({ updatePickerColumns: vi.fn() }));
+vi.mock("internal/user/adapter/next/actions", () => ({
+  updatePickerColumns: vi.fn(),
+}));
 
 import ProtectedLayout from "./layout";
 

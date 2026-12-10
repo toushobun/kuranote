@@ -42,7 +42,16 @@ afterEach(() => {
 describe("CategoryForm", () => {
   it("记账新增时类型锁定且必须选择一个同类型上级", () => {
     const other = { id: "traffic", name: "交通", type: "expense" as const };
-    render(<CategoryCreateDialog open onClose={vi.fn()} initialParent={parentOptions[0]} parentOptions={[...parentOptions, other]} createCategoryAction={vi.fn(async () => {})} />, { wrapper: ConfirmDialogTestProviders });
+    render(
+      <CategoryCreateDialog
+        open
+        onClose={vi.fn()}
+        initialParent={parentOptions[0]}
+        parentOptions={[...parentOptions, other]}
+        createCategoryAction={vi.fn(async () => {})}
+      />,
+      { wrapper: ConfirmDialogTestProviders },
+    );
     const name = screen.getByRole("textbox", { name: "分类名称" });
     const form = name.closest("form")!;
     expect(new FormData(form).get("type")).toBe("expense");

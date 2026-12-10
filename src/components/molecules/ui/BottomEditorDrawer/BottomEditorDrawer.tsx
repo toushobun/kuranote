@@ -8,8 +8,14 @@ import { useCallback, useRef, type ReactNode, type TouchEvent } from "react";
 
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { designTokens } from "theme/theme";
-import { PickerDrawerHeader, type PickerDrawerSettings } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
-import { pickerDrawerBodySx, pickerDrawerFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
+import {
+  PickerDrawerHeader,
+  type PickerDrawerSettings,
+} from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import {
+  pickerDrawerBodySx,
+  pickerDrawerFooterSx,
+} from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 
 function DrawerSlide({ in: open, onExited, ...props }: SlideProps) {
   // #1074：恢复抽屉与退出动画结束同次提交时，忽略旧的退出回调。

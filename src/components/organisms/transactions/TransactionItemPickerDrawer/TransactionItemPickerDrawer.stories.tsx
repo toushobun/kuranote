@@ -378,13 +378,28 @@ export const CreateCategory: Story = {
 
 export const ThreeColumns: Story = {
   name: "每行 3 个",
-  decorators: [(Story) => <PickerColumnsProvider initialCategoryColumns={3}><Story /></PickerColumnsProvider>],
+  decorators: [
+    (Story) => (
+      <PickerColumnsProvider initialCategoryColumns={3}>
+        <Story />
+      </PickerColumnsProvider>
+    ),
+  ],
 };
 
 export const SettingsMenu: Story = {
   name: "设置菜单 · 每行 4 个",
-  args: { categoryParentOptions: [{ id: "expense-social", name: "人情", type: "expense" }], onAddCategory: () => {} },
+  args: {
+    categoryParentOptions: [
+      { id: "expense-social", name: "人情", type: "expense" },
+    ],
+    onAddCategory: () => {},
+  },
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("button", { name: "设置" }));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("button", {
+        name: "设置",
+      }),
+    );
   },
 };
