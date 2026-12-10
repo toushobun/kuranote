@@ -31,7 +31,7 @@ async function selectMerchant(
   currentMerchant?: string,
 ) {
   const body = await openMerchantStoryDrawer(canvasElement, currentMerchant);
-  await userEvent.click(await body.findByRole("button", { name }));
+  await userEvent.click((await body.findAllByRole("button", { name }))[0]);
   await body.findByRole("button", { name: `修改商家：${name}` });
   return body;
 }

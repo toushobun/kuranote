@@ -27,3 +27,19 @@ export const WithCreation: Story = {
   name: "有新增商家权限",
   args: { picker: { ...meta.args.picker, onAddMerchant: () => {} } },
 };
+
+export const ManyMerchants: Story = {
+  name: "多标签和长列表",
+  args: {
+    selectedMerchantId: "merchant-0",
+    merchants: Array.from({ length: 32 }, (_, index) => ({
+      ...flowFixture.merchants[index % flowFixture.merchants.length],
+      id: `merchant-${index}`,
+      name: `商家${index + 1}`,
+      tags:
+        index % 2 === 0
+          ? flowFixture.merchantTags
+          : [flowFixture.merchantTags[0]],
+    })),
+  },
+};

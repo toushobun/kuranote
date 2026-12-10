@@ -26,6 +26,7 @@ export function BottomEditorDrawer({
   suspended = false,
   title,
   zIndex,
+  height,
 }: {
   children: ReactNode;
   closeLabel: string;
@@ -35,6 +36,7 @@ export function BottomEditorDrawer({
   suspended?: boolean;
   title: string;
   zIndex?: number;
+  height?: string;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const getSlideContainer = useCallback(() => rootRef.current!, []);
@@ -85,6 +87,7 @@ export function BottomEditorDrawer({
           pb: "max(16px, env(safe-area-inset-bottom))",
           minHeight: 0,
           maxHeight: "90dvh",
+          height,
           boxSizing: "border-box",
           overflow: "hidden",
         }}

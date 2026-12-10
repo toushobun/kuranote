@@ -1,12 +1,10 @@
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import CloseIcon from "@mui/icons-material/Close";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -16,10 +14,15 @@ import { formatUnsignedCurrencyAmount } from "utils/transactions";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
-import { alpha, type Theme } from "@mui/material/styles";
+import type { Theme } from "@mui/material/styles";
+import { categoryCreateMessages } from "config/categoryMessages";
+import type { CategoryParentOption } from "types/categories";
+import { getCategoryDisplayName } from "utils/categoryNames";
+import { defaultCategoryEmoji } from "config/categoryEmojis";
+import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
+import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
+import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import Typography from "@mui/material/Typography";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
@@ -57,6 +60,11 @@ import type { TransactionIncomeLinksContextValue } from "../TransactionForm/Tran
 
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
+  categoryParentOptions?: CategoryParentOption[];
+  onAddCategory?: (
+    parent: CategoryParentOption,
+    onCreated: (category: TransactionCategoryOption) => void,
+  ) => void;
   editingItemId?: number | null;
   pendingLink?: boolean;
   filteredCategoryOptions: TransactionCategoryOption[];
@@ -107,6 +115,8 @@ type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
 
 export function TransactionItemPickerDrawer({
   categoryGroups,
+  categoryParentOptions,
+  onAddCategory,
   editingItemId = null,
   pendingLink = false,
   filteredCategoryOptions,
@@ -225,10 +235,27 @@ export function TransactionItemPickerDrawer({
       ? 0
       : Math.max(0, Number(pickerAmount || "0") - Math.max(remainingAmount, 0));
   const amountCurrency = adjustedSelectedCandidate?.accountCurrency ?? "";
+  const canAddCategory = !!onAddCategory;
   const displayedGroups = useMemo(() => {
-    const typeGroups = categoryGroups.filter(
+    const existingGroups = categoryGroups.filter(
       (group) => group.categories[0]?.type === pickerMode,
     );
+    const parents = (categoryParentOptions ?? []).filter(
+      (parent) => canAddCategory && parent.type === pickerMode,
+    );
+    const typeGroups = [
+      ...parents.map(
+        (parent) =>
+          existingGroups.find((group) => group.id === parent.id) ?? {
+            id: parent.id,
+            name: parent.name,
+            categories: [],
+          },
+      ),
+      ...existingGroups.filter(
+        (group) => !parents.some((parent) => parent.id === group.id),
+      ),
+    ];
     if (!searchText.trim()) return typeGroups;
 
     return typeGroups
@@ -242,24 +269,13 @@ export function TransactionItemPickerDrawer({
         ),
       }))
       .filter((group) => group.categories.length > 0);
-  }, [categoryGroups, searchText, pickerMode]);
-  const activeCategoryGroup =
-    displayedGroups.find((group) => group.id === selectedCategoryGroup?.id) ??
-    displayedGroups[0];
-  const displayedGroupSections = [
-    {
-      groups: displayedGroups.filter(
-        (group) => group.categories[0]?.type === "expense",
-      ),
-      label: transactionItemPickerMessages.categorySection.expense,
-    },
-    {
-      groups: displayedGroups.filter(
-        (group) => group.categories[0]?.type === "income",
-      ),
-      label: transactionItemPickerMessages.categorySection.income,
-    },
-  ].filter((section) => section.groups.length > 0);
+  }, [
+    categoryGroups,
+    categoryParentOptions,
+    searchText,
+    pickerMode,
+    canAddCategory,
+  ]);
   const isCategoryDisabled = (category: TransactionCategoryOption) =>
     category.type === disabledCategoryType;
 
@@ -292,7 +308,17 @@ export function TransactionItemPickerDrawer({
       onClose={closeDrawer}
       open={open}
       sx={itemPickerDrawerSx}
-      slotProps={{ paper: { sx: itemPickerDrawerPaperSx } }}
+      slotProps={{
+        paper: {
+          sx: isLinkedMode
+            ? itemPickerDrawerPaperSx
+            : {
+                ...itemPickerDrawerPaperSx,
+                height: "88dvh",
+                maxHeight: "88dvh",
+              },
+        },
+      }}
     >
       <Box sx={drawerHandleSx}>
         <Box sx={drawerHandleBarSx} />
@@ -313,7 +339,18 @@ export function TransactionItemPickerDrawer({
         </IconButton>
       </Stack>
 
-      <Box sx={drawerBodySx}>
+      <Box
+        sx={
+          isLinkedMode
+            ? drawerBodySx
+            : {
+                ...drawerBodySx,
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+              }
+        }
+      >
         <ToggleButtonGroup
           aria-label={transactionItemPickerMessages.typeTitle}
           exclusive
@@ -390,135 +427,84 @@ export function TransactionItemPickerDrawer({
           />
         ) : (
           <>
-            <TextField
-              fullWidth
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder={transactionItemPickerMessages.searchCategory}
-              size="small"
-              slotProps={{
-                htmlInput: {
-                  "aria-label": transactionItemPickerMessages.searchCategory,
-                },
-                input: {
-                  endAdornment: searchText ? (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label={transactionItemPickerMessages.clearSearch}
-                        edge="end"
-                        onClick={() => setSearchText("")}
-                        size="small"
-                      >
-                        <CloseIcon fontSize="small" />
-                      </IconButton>
-                    </InputAdornment>
-                  ) : null,
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon color="action" fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-              sx={searchFieldSx}
-              value={searchText}
-            />
+            <Box sx={{ flexShrink: 0, mb: 1, mt: 1.5 }}>
+              <PickerSearchField
+                placeholder={transactionItemPickerMessages.searchCategory}
+                value={searchText}
+                onChange={setSearchText}
+              />
+            </Box>
 
-            {filteredCategoryOptions.length === 0 ? (
+            {displayedGroups.length > 0 ? (
+              <SectionGridPicker
+                key={`${pickerSessionKey}:${pickerMode}:${searchText}`}
+                initialSectionKey={selectedCategoryGroup?.id}
+                sections={displayedGroups.map((group) => {
+                  const parent = categoryParentOptions?.find(
+                    (option) => option.id === group.id,
+                  );
+                  return {
+                    key: group.id,
+                    label: getCategoryDisplayName(group.name, undefined),
+                    title: group.name,
+                    content: (
+                      <>
+                        {group.categories.map((category) => (
+                          <PickerGridCell
+                            key={category.id}
+                            label={getCategoryDisplayName(
+                              category.name,
+                              category.iconName,
+                            )}
+                            icon={category.iconName || defaultCategoryEmoji}
+                            selected={pickerCategoryId === category.id}
+                            disabled={isCategoryDisabled(category)}
+                            onClick={() =>
+                              selectCategory(group.id, category.id)
+                            }
+                          />
+                        ))}
+                        {parent && onAddCategory && (
+                          <PickerGridCell
+                            add
+                            label={categoryCreateMessages.title}
+                            disabled={parent.type === disabledCategoryType}
+                            onClick={() =>
+                              onAddCategory(parent, (category) => {
+                                setSearchText("");
+                                onGroupSelect(parent.id, category.id);
+                              })
+                            }
+                          />
+                        )}
+                      </>
+                    ),
+                  };
+                })}
+              />
+            ) : searchText.trim() || filteredCategoryOptions.length > 0 ? (
+              <Box sx={emptySearchSx}>
+                <Typography color="textSecondary" variant="body2">
+                  {transactionItemPickerMessages.noMatchingCategory}
+                </Typography>
+              </Box>
+            ) : (
               <Typography color="textSecondary">
                 {transactionItemPickerMessages.missingCategories}
               </Typography>
-            ) : (
-              <>
-                {displayedGroups.length === 0 ? (
-                  <Box sx={emptySearchSx}>
-                    <Typography color="textSecondary" variant="body2">
-                      {transactionItemPickerMessages.noMatchingCategory}
-                    </Typography>
-                  </Box>
-                ) : (
-                  <Stack direction="row" spacing={1} sx={categoryColumnsSx}>
-                    <Stack sx={categoryColumnSx}>
-                      <Box sx={categoryOptionsSx}>
-                        {displayedGroupSections.map((section) => (
-                          <Box key={section.label}>
-                            <Typography
-                              sx={categoryTypeLabelSx}
-                              variant="caption"
-                            >
-                              {section.label}
-                            </Typography>
-                            {section.groups.map((group) => {
-                              const isSelected =
-                                activeCategoryGroup?.id === group.id;
-
-                              return (
-                                <Button
-                                  aria-pressed={isSelected}
-                                  disabled={group.categories.every(
-                                    isCategoryDisabled,
-                                  )}
-                                  key={group.id}
-                                  onClick={() => onGroupSelect(group.id)}
-                                  type="button"
-                                  sx={categoryGroupOptionSx(isSelected)}
-                                >
-                                  {group.name}
-                                </Button>
-                              );
-                            })}
-                          </Box>
-                        ))}
-                      </Box>
-                    </Stack>
-
-                    <Stack sx={categoryColumnSx}>
-                      <Box sx={categoryOptionsSx}>
-                        {activeCategoryGroup?.categories.map((category) => {
-                          const isSelected = pickerCategoryId === category.id;
-
-                          return (
-                            <Button
-                              aria-pressed={isSelected}
-                              disabled={isCategoryDisabled(category)}
-                              endIcon={
-                                isSelected ? (
-                                  <CheckRoundedIcon fontSize="small" />
-                                ) : null
-                              }
-                              key={category.id}
-                              onClick={() =>
-                                activeCategoryGroup
-                                  ? selectCategory(
-                                      activeCategoryGroup.id,
-                                      category.id,
-                                    )
-                                  : onCategoryToggle(category.id)
-                              }
-                              type="button"
-                              sx={categoryOptionSx(isSelected)}
-                            >
-                              {category.name}
-                            </Button>
-                          );
-                        })}
-                      </Box>
-                    </Stack>
-                  </Stack>
-                )}
-
-                {disabledCategoryType ? (
-                  <Typography color="textSecondary" variant="caption">
-                    {transactionPaymentFieldsMessages.categoryTypeRestricted}
-                  </Typography>
-                ) : null}
-
-                {pickerErrors.category ? (
-                  <Typography color="error" variant="caption">
-                    {pickerErrors.category}
-                  </Typography>
-                ) : null}
-              </>
             )}
+
+            {disabledCategoryType ? (
+              <Typography color="textSecondary" variant="caption">
+                {transactionPaymentFieldsMessages.categoryTypeRestricted}
+              </Typography>
+            ) : null}
+
+            {pickerErrors.category ? (
+              <Typography color="error" variant="caption">
+                {pickerErrors.category}
+              </Typography>
+            ) : null}
 
             {specialStatusEnabled &&
             selectedCategoryType === "expense" &&
@@ -749,75 +735,6 @@ const drawerBodySx = {
   pb: 1.5,
 };
 
-const searchFieldSx = {
-  mb: 1,
-  mt: 1.5,
-  "& .MuiOutlinedInput-root": { borderRadius: `${designTokens.radius.md}px` },
-};
-
-const categoryColumnsSx = { mt: 1, minHeight: 184 };
-
-const categoryColumnSx = {
-  border: 1,
-  borderColor: "divider",
-  borderRadius: `${designTokens.radius.item}px`,
-  flex: 1,
-  minWidth: 0,
-  overflow: "hidden",
-};
-
-const categoryOptionsSx = { flex: 1, overflowY: "auto", py: 0.25 };
-
-const categoryTypeLabelSx = {
-  color: "text.secondary",
-  display: "block",
-  fontWeight: 700,
-  px: 1.5,
-  pb: 0.25,
-  pt: 0.75,
-};
-
-const categoryGroupOptionSx = (selected: boolean) => (theme: Theme) => ({
-  bgcolor: selected
-    ? `var(--user-theme-field-card-selected-bg, ${alpha(theme.palette.primary.main, 0.12)})`
-    : "transparent",
-  borderRadius: `${designTokens.radius.item}px`,
-  color: selected
-    ? `var(--user-theme-action-text, ${theme.palette.primary.main})`
-    : theme.palette.text.primary,
-  fontWeight: selected ? 800 : 500,
-  justifyContent: "flex-start",
-  minHeight: 30,
-  mx: 0.25,
-  px: 1.5,
-  py: 0.25,
-  textTransform: "none",
-  width: "calc(100% - 4px)",
-});
-
-const categoryOptionSx = (selected: boolean) => (theme: Theme) => ({
-  bgcolor: selected
-    ? `var(--user-theme-field-card-selected-bg, ${alpha(theme.palette.primary.main, 0.12)})`
-    : "transparent",
-  border: selected ? 1 : 0,
-  borderColor: selected
-    ? `var(--user-theme-field-card-selected-border, ${theme.palette.primary.main})`
-    : "transparent",
-  borderRadius: `${designTokens.radius.item}px`,
-  color: selected
-    ? `var(--user-theme-action-text, ${theme.palette.primary.main})`
-    : theme.palette.text.primary,
-  fontWeight: selected ? 800 : 500,
-  justifyContent: "flex-start",
-  minHeight: 30,
-  mx: 0.25,
-  px: 1.5,
-  py: 0.25,
-  textTransform: "none",
-  width: "calc(100% - 4px)",
-  "& .MuiButton-endIcon": { ml: "auto" },
-});
-
 const emptySearchSx = {
   alignItems: "center",
   border: 1,
@@ -859,6 +776,7 @@ const drawerDoneButtonSx = {
 };
 
 const typeToggleGroupSx = {
+  flexShrink: 0,
   border: 1,
   borderColor: "divider",
   borderRadius: `${designTokens.radius.md}px`,

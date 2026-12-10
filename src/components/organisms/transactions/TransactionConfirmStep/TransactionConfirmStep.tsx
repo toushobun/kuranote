@@ -198,7 +198,10 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                 form={f}
                 showAutomaticNotice={props.showAutomaticNotice}
                 invalidItems={w.markedItems}
-                canAddItem={props.categoryOptions.length > 0}
+                canAddItem={
+                  props.categoryOptions.length > 0 ||
+                  !!creation?.categoryParentOptions?.length
+                }
                 itemsLoading={props.itemsLoading}
                 readOnly={readOnly}
                 onAmount={props.onAmountItemChange}

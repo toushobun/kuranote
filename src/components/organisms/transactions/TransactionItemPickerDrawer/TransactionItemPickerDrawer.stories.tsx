@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { getLinkCandidateDefaultAmount } from "internal/transaction";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import {
   candidateItems,
   loadCandidatePage,
@@ -9,7 +9,16 @@ import {
   selectedCandidate,
   offPageCandidate,
 } from "../TransactionLinkCandidatePanel/transactionLinkCandidateFixtures";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
+import {
+  ReceiptCreationProvider,
+  useReceiptCreation,
+} from "../ReceiptCreationProvider/ReceiptCreationProvider";
+import { mergeReceiptOptions } from "../ReceiptCreationProvider/useReceiptCreationState";
+import { buildCategoryPickerGroups } from "../TransactionForm/TransactionForm.utils";
+import { receiptCategoryCreationData } from "test/mocks/receiptCreation";
+import { transactionEntryStoryDecorators } from "organisms/transactions/transactionStepFlowStoryUtils";
+import type { CategoryParentOption } from "types/categories";
 
 import type { TransactionCategoryOption } from "types/transactions";
 
@@ -301,5 +310,71 @@ export const ReimbursementFullySettled1078: Story = {
       remainingRefundableAmount: "0",
     },
     pickerAmount: "",
+  },
+};
+
+export const SearchCategories: Story = {
+  name: "搜索分类只保留匹配分段",
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.type(
+      await body.findByRole("textbox", { name: "搜索小分类" }),
+      "游戏",
+    );
+  },
+};
+
+function CreateCategoryStoryBody(
+  args: ComponentProps<typeof TransactionItemPickerDrawer>,
+) {
+  const creation = useReceiptCreation();
+  const [selectedId, setSelectedId] = useState(args.pickerCategoryId);
+  const options = mergeReceiptOptions(
+    args.filteredCategoryOptions,
+    creation?.categories,
+  );
+  const groups = buildCategoryPickerGroups(options);
+  return (
+    <TransactionItemPickerDrawer
+      {...args}
+      filteredCategoryOptions={options}
+      categoryGroups={groups}
+      categoryParentOptions={creation?.categoryParentOptions}
+      onAddCategory={creation?.addCategory}
+      pickerCategoryId={selectedId}
+      selectedCategoryGroup={groups.find((group) =>
+        group.categories.some((category) => category.id === selectedId),
+      )}
+      onGroupSelect={(_, id) => setSelectedId(id ?? "")}
+      onCategoryToggle={(id) =>
+        setSelectedId((current) => (current === id ? "" : id))
+      }
+    />
+  );
+}
+
+export const CreateCategory: Story = {
+  name: "新增小分类弹层（预填上级）",
+  decorators: transactionEntryStoryDecorators,
+  render: function Render(args) {
+    const parents: CategoryParentOption[] = [
+      { id: "expense-social", name: "人情", type: "expense" },
+      { id: "expense-fun", name: "玩耍", type: "expense" },
+      { id: "income-fixed", name: "固定收入", type: "income" },
+    ];
+    return (
+      <ReceiptCreationProvider data={receiptCategoryCreationData(parents)}>
+        <CreateCategoryStoryBody {...args} />
+      </ReceiptCreationProvider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      within(await body.findByRole("group", { name: "人情" })).getByRole(
+        "button",
+        { name: "新增分类" },
+      ),
+    );
   },
 };

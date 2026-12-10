@@ -28,6 +28,7 @@ export type MerchantCreateTemplateProps = {
   fetchIconAction: MerchantIconStateAction;
   /** 从记一笔搜索不到时带来的关键词，预填到商家名称。 */
   initialName?: string;
+  initialTagIds?: string[];
   ledgerId: string;
   returnTo?: string | null;
   tags: MerchantTag[];
@@ -62,6 +63,7 @@ export function MerchantCreateBody({
   createMerchantAction,
   fetchIconAction,
   initialName,
+  initialTagIds,
   ledgerId,
   returnTo = null,
   onCancel,
@@ -87,6 +89,7 @@ export function MerchantCreateBody({
           action={formAction}
           fetchIconAction={fetchIconAction}
           initialName={initialName}
+          initialTagIds={initialTagIds}
           ledgerId={ledgerId}
           pending={pending}
           onCancel={onCancel}

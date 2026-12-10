@@ -5,8 +5,11 @@ import {
 } from "test/mocks/receiptCreation";
 export { receiptCreationPayments } from "test/mocks/receiptCreation";
 import { receiptCreationData } from "test/mocks/receiptCreation";
-export { receiptCreationData } from "test/mocks/receiptCreation";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+export {
+  receiptCreationData,
+  receiptCategoryCreationData,
+} from "test/mocks/receiptCreation";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
   ReceiptCreationProvider,
@@ -51,6 +54,24 @@ export async function submitReceiptCreation(
       ? `已新增商家「${name}」并选中`
       : `已新增账户「${name}」并选中`,
   );
+}
+
+/** 两个小票入口共用新增分类的预填和保存回填断言。 */
+export async function createReceiptCategory() {
+  fireEvent.click(
+    within(screen.getByRole("group", { name: "餐饮" })).getByRole("button", {
+      name: "新增分类",
+    }),
+  );
+  const field = await screen.findByRole("textbox", { name: "分类名称" });
+  const form = field.closest("form")!;
+  expect(new FormData(form).get("type")).toBe("expense");
+  expect(new FormData(form).get("parentId")).toBe("food");
+  fireEvent.change(field, { target: { value: "早餐" } });
+  fireEvent.submit(form);
+  expect(
+    await screen.findByRole("button", { name: "早餐", pressed: true }),
+  ).toBeVisible();
 }
 
 export function expectCreatedReceiptPayment(

@@ -15,6 +15,7 @@ describe("useReceiptCreationState", () => {
     const { result } = renderHook(() => useReceiptCreationState(null));
     expect(result.current.addMerchant).toBeUndefined();
     expect(result.current.addAccount).toBeUndefined();
+    expect(result.current.addCategory).toBeUndefined();
   });
   it("关键词预填与取消只改变弹层", () => {
     const selected = vi.fn();
@@ -73,6 +74,37 @@ describe("useReceiptCreationState", () => {
       await request;
     });
     act(() => result.current.close());
+    expect(result.current.editor).toBeNull();
+  });
+  it("新增分类后追加选项并自动选中", async () => {
+    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+    const selected = vi.fn();
+    const { result } = renderHook(() =>
+      useReceiptCreationState({
+        ...receiptCreationData(),
+        category: {
+          parentOptions: [parent],
+          createCategoryAction: async () => ({}),
+        },
+      }),
+    );
+    act(() => result.current.addCategory?.(parent, selected));
+    expect(result.current.editor).toMatchObject({ type: "category", parent });
+    const created = {
+      id: "new-category",
+      name: "早餐",
+      parentId: parent.id,
+      type: parent.type,
+      iconName: "🍞",
+    };
+    await act(() => result.current.categoryCreated(created));
+    expect(result.current.categories).toEqual([
+      { ...created, parentName: parent.name },
+    ]);
+    expect(selected).toHaveBeenCalledExactlyOnceWith({
+      ...created,
+      parentName: parent.name,
+    });
     expect(result.current.editor).toBeNull();
   });
   it("服务端数据更新后合并同 ID 选项不重复", () => {

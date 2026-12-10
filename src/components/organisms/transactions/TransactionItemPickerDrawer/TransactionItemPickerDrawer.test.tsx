@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { selectedCandidate } from "../TransactionLinkCandidatePanel/transactionLinkCandidateFixtures";
 import { pressItemAmountKey as press } from "test/transactionConfirmStep";
 import { designTokens, theme } from "theme/theme";
+import type { CategoryParentOption } from "types/categories";
 import type { TransactionCategoryOption } from "types/transactions";
 
 import type { CategoryPickerGroup } from "../TransactionForm/TransactionForm.types";
@@ -275,7 +276,7 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.getByLabelText("计算器显示金额")).toHaveTextContent("3280");
   });
 
-  it("左列选大分类、右列选小分类", () => {
+  it("左列只定位大分类、右列点选小分类", () => {
     const onCategoryToggle = vi.fn();
     const onGroupSelect = vi.fn();
 
@@ -300,10 +301,6 @@ describe("TransactionItemPickerDrawer", () => {
 
     const expectedItemRadius = `${designTokens.radius.item}px`;
     expect(
-      getComputedStyle(screen.getByRole("button", { name: "餐饮" }))
-        .borderRadius,
-    ).toBe(expectedItemRadius);
-    expect(
       getComputedStyle(screen.getByRole("button", { name: "午餐" }))
         .borderRadius,
     ).toBe(expectedItemRadius);
@@ -312,7 +309,128 @@ describe("TransactionItemPickerDrawer", () => {
     expect(onCategoryToggle).toHaveBeenCalledWith("food-lunch");
 
     fireEvent.click(screen.getByRole("button", { name: "交通" }));
-    expect(onGroupSelect).toHaveBeenLastCalledWith("traffic");
+    expect(onGroupSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "交通" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "电车" }));
+    expect(onGroupSelect).toHaveBeenLastCalledWith("traffic", "traffic-train");
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
+      target: { value: "电车" },
+    });
+    expect(screen.queryByRole("button", { name: "餐饮" })).toBeNull();
+    expect(screen.getByRole("button", { name: "电车" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
+  });
+
+  it("管理权限下新增格携带当前大分类，保存后选中新分类且不关闭", () => {
+    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+    const onGroupSelect = vi.fn();
+    const onClose = vi.fn();
+    const onAddCategory = vi.fn(
+      (
+        _parent: CategoryParentOption,
+        created: (category: TransactionCategoryOption) => void,
+      ) => {
+        created({
+          id: "new",
+          name: "早餐",
+          parentId: "food",
+          parentName: "餐饮",
+          type: "expense",
+        });
+      },
+    );
+    render(
+      <TransactionItemPickerDrawer
+        categoryGroups={categoryGroups}
+        categoryParentOptions={[parent]}
+        filteredCategoryOptions={categoryOptions}
+        onCategoryToggle={vi.fn()}
+        onClose={onClose}
+        onGroupSelect={onGroupSelect}
+        onAddCategory={onAddCategory}
+        onPickerAdd={() => true}
+        onRemoveItem={vi.fn()}
+        open
+        pickerAmount=""
+        pickerCategoryId="food-lunch"
+        pickerErrors={{}}
+      />,
+    );
+    const section = screen.getByRole("group", { name: "餐饮" });
+    fireEvent.click(within(section).getByRole("button", { name: "新增分类" }));
+    expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
+    expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it.each([true, false])(
+    "仅有大分类时按权限显示新增入口，且搜索和校验提示独立（%s）",
+    (canManage) => {
+      const parent = { id: "food", name: "餐饮", type: "expense" as const };
+      const onAddCategory = vi.fn();
+      render(
+        <TransactionItemPickerDrawer
+          categoryGroups={[]}
+          categoryParentOptions={[parent]}
+          filteredCategoryOptions={[]}
+          onCategoryToggle={vi.fn()}
+          onClose={vi.fn()}
+          onGroupSelect={vi.fn()}
+          onAddCategory={canManage ? onAddCategory : undefined}
+          onPickerAdd={() => false}
+          onRemoveItem={vi.fn()}
+          open
+          pickerAmount=""
+          pickerCategoryId=""
+          pickerErrors={{ category: "请选择分类" }}
+        />,
+      );
+      if (canManage) {
+        fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
+        expect(onAddCategory).toHaveBeenCalledWith(
+          parent,
+          expect.any(Function),
+        );
+      } else {
+        expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
+        expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
+        expect(screen.getByText("请先新增分类。")).toBeVisible();
+      }
+      expect(screen.getByText("请选择分类")).toBeVisible();
+      fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
+        target: { value: "早餐" },
+      });
+      expect(screen.getByText("没有匹配的小分类")).toBeVisible();
+      expect(screen.getByText("请选择分类")).toBeVisible();
+      expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
+    },
+  );
+
+  it("禁用类型的小分类和新增格不可点", () => {
+    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+    render(
+      <TransactionItemPickerDrawer
+        categoryGroups={categoryGroups}
+        categoryParentOptions={[parent]}
+        filteredCategoryOptions={categoryOptions}
+        onCategoryToggle={vi.fn()}
+        onClose={vi.fn()}
+        onGroupSelect={vi.fn()}
+        onAddCategory={vi.fn()}
+        onPickerAdd={() => true}
+        onRemoveItem={vi.fn()}
+        open
+        pickerAmount=""
+        pickerCategoryId=""
+        pickerErrors={{}}
+        disabledCategoryType="expense"
+      />,
+    );
+    expect(screen.getByRole("button", { name: "午餐" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "新增分类" })).toBeDisabled();
   });
 
   it("收入类型只展示收入分类，不再出现关联入口", () => {
@@ -425,7 +543,9 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.getByRole("button", { name: "确定" })).toBeDisabled();
     expect(screen.getByText("—")).toBeVisible();
     expect(screen.queryByDisplayValue("1280")).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("搜索小分类")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "搜索小分类" }),
+    ).not.toBeInTheDocument();
   });
 
   it("既有待报销母项保持勾选且不可修改", () => {

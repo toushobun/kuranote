@@ -4,6 +4,7 @@ export const flowMessages = {
   creationClose: "关闭",
   merchantCreated: (name: string) => `已新增商家「${name}」并选中`,
   accountCreated: (name: string) => `已新增账户「${name}」并选中`,
+  categoryCreated: (name: string) => `已新增分类「${name}」并选中`,
   title: "从商家记账",
   transferTitle: "账户周转",
   switchMethod: "切换方式",
@@ -19,10 +20,10 @@ export const flowMessages = {
   ],
   soon: "即将推出",
   search: "搜索商家",
-  all: "全部",
   frequent: "常用商家",
-  merchants: "全部商家",
-  results: "搜索结果",
+  frequentShort: "常用",
+  otherMerchants: "其他",
+  searchResultCount: (count: number) => `搜索结果 · ${count} 家`,
   notFound: (keyword: string) => `没有找到“${keyword}”`,
   addSearch: (keyword: string) => `新增商家“${keyword}”`,
   noMerchants: "还没有商家",
@@ -199,6 +200,10 @@ export const transferReceiptMessages = {
 } as const;
 
 /** 明细抽屉（含独立的退款 / 报销类型）。 */
+export const pickerSearchMessages = {
+  clearSearch: "清空搜索",
+} as const;
+
 export const transactionItemPickerMessages = {
   addTitle: "添加明细",
   editTitle: "编辑明细",
@@ -211,10 +216,8 @@ export const transactionItemPickerMessages = {
     { id: "refund", label: "退款" },
     { id: "reimbursement", label: "报销" },
   ] as const,
-  categorySection: { expense: "支出分类", income: "收入分类" },
   linkedHint: "退款 / 报销先抵消原支出，超出的部分算作收入。",
   searchCategory: "搜索小分类",
-  clearSearch: "清空搜索",
   missingCategories: "请先新增分类。",
   noMatchingCategory: "没有匹配的小分类",
   cancel: "取消",

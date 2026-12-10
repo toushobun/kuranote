@@ -14,6 +14,8 @@ import { expectInBodyPortal } from "test/bodyPortal";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
   receiptCreationData,
+  receiptCategoryCreationData,
+  createReceiptCategory,
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreation,
@@ -647,7 +649,7 @@ describe("TransactionStepFlow 换商家", () => {
     await selectEntryMerchant("7-Eleven");
     const form = saveButton().closest("form");
     click("修改商家：7-Eleven");
-    click("LIFE超市");
+    fireEvent.click(screen.getAllByRole("button", { name: "LIFE超市" })[0]);
     await waitMerchantDrawerClosed();
     expect(
       screen.getByRole("button", { name: "修改商家：LIFE超市" }),
@@ -1316,9 +1318,10 @@ describe("TransactionStepFlow 自动特殊收入 #1102", () => {
 describe("TransactionStepFlow 页内新增", () => {
   async function setupCreationFlow(
     initialPayments: TransactionFormInitialValues["payments"] = receiptCreationPayments,
+    creation = receiptCreationData(),
   ) {
     const view = renderEntryComponent(
-      <ReceiptCreationProvider data={receiptCreationData()}>
+      <ReceiptCreationProvider data={creation}>
         <TransactionStepFlow
           {...flowFixture}
           suggestionsMerchantId="seven"
@@ -1342,13 +1345,66 @@ describe("TransactionStepFlow 页内新增", () => {
     const flowDialog = screen.getByRole("dialog");
     expectInBodyPortal(flowDialog, ".MuiDialog-root", container);
     click("修改商家：7-Eleven");
-    click("新增商家");
+    fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
     const feedback = await submitReceiptCreation("merchant", "新商家");
     expectInBodyPortal(feedback, ".MuiSnackbar-root", container, flowDialog);
     await screen.findByRole("button", { name: "修改商家：新商家" });
     expect(saveButton().closest("form")).toBe(form);
     expect(new FormData(form).getAll("itemAmount")).toEqual(["800"]);
     expect(new FormData(form).get("accountId")).toBe("paypay");
+  });
+
+  it("新增小分类内选择图标及后退只影响当前弹层", async () => {
+    const { form } = await setupCreationFlow(
+      [{ accountId: "paypay", amount: null }],
+      receiptCategoryCreationData(),
+    );
+    const before = [...new FormData(form).entries()];
+    click("添加明细");
+    const section = screen.getByRole("group", { name: "餐饮" });
+    fireEvent.click(within(section).getByRole("button", { name: "新增分类" }));
+    const name = await screen.findByRole("textbox", { name: "分类名称" });
+    const editor = name.closest(".MuiDialog-root")!;
+    fireEvent.change(name, { target: { value: "分类草稿" } });
+    click("选择图标");
+    const picker = await screen.findByRole("dialog", { name: "选择图标" });
+    expect(
+      Number(getComputedStyle(picker.closest(".MuiDialog-root")!).zIndex),
+    ).toBeGreaterThanOrEqual(Number(getComputedStyle(editor).zIndex));
+    expect(
+      editor.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await backFromGuard();
+    await waitFor(() => expect(picker).not.toBeInTheDocument());
+    expect(name).toHaveValue("分类草稿");
+    await backFromGuard();
+    await screen.findByRole("dialog", { name: "尚未保存" });
+    click("放弃修改");
+    await waitFor(() => expect(editor).not.toBeInTheDocument());
+    expect(
+      await screen.findByRole("heading", { name: "添加明细" }),
+    ).toBeVisible();
+    expect([...new FormData(form).entries()]).toEqual(before);
+    await backFromGuard();
+    await waitFor(() =>
+      expect(screen.queryByRole("heading", { name: "添加明细" })).toBeNull(),
+    );
+    expect(saveButton().closest("form")).toBe(form);
+  });
+
+  it("记一笔新增小分类后留在明细抽屉，确定后写入小票", async () => {
+    const { form } = await setupCreationFlow(
+      [{ accountId: "paypay", amount: null }],
+      receiptCategoryCreationData(),
+    );
+    click("添加明细");
+    await createReceiptCategory();
+    click("确定");
+    await screen.findByLabelText("金额计算器");
+    expect(new FormData(form).getAll("itemCategoryId")).toEqual([
+      "lunch",
+      "new-category",
+    ]);
   });
 
   it.each([1, 2])(
@@ -1376,8 +1432,8 @@ describe("TransactionStepFlow 页内新增", () => {
     const before = [...new FormData(form).entries()];
     click("修改商家：7-Eleven");
     const search = screen.getByRole("textbox", { name: "搜索商家" });
-    fireEvent.change(search, { target: { value: "LIFE" } });
-    click("新增商家");
+    fireEvent.change(search, { target: { value: "LIFE新店" } });
+    click("新增商家“LIFE新店”");
     const name = await screen.findByLabelText(/商家名称/);
     fireEvent.change(name, { target: { value: "子层草稿" } });
     const editor = name.closest(".MuiDialog-root")!;
@@ -1404,7 +1460,7 @@ describe("TransactionStepFlow 页内新增", () => {
     click("放弃修改");
     await waitFor(() => expect(editor).not.toBeInTheDocument());
     expect(screen.getByRole("textbox", { name: "搜索商家" })).toBe(search);
-    expect(search).toHaveValue("LIFE");
+    expect(search).toHaveValue("LIFE新店");
     expect([...new FormData(form).entries()]).toEqual(before);
     await backFromGuard();
     await waitMerchantDrawerClosed();
@@ -1421,7 +1477,7 @@ describe("TransactionStepFlow 页内新增", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "预填名称" },
     });
-    click("新增商家");
+    click("新增商家“预填名称”");
     const name = await screen.findByLabelText(/商家名称/);
     expect(name).toHaveValue("预填名称");
     fireEvent.change(name, { target: { value: "修改" } });
@@ -1433,7 +1489,7 @@ describe("TransactionStepFlow 页内新增", () => {
         { name: "放弃修改" },
       ),
     );
-    await screen.findByRole("button", { name: "新增商家" });
+    await screen.findByRole("button", { name: "新增商家“预填名称”" });
     expect([...new FormData(form).entries()]).toEqual(before);
   });
   it.each(["备注", "支付账户", "金额", "明细"])(
@@ -1745,7 +1801,7 @@ describe("从旧记录发起的草稿", () => {
         },
       );
       await screen.findByRole("textbox", { name: "搜索商家" });
-      fireEvent.click(screen.getByRole("button", { name: "7-Eleven" }));
+      fireEvent.click(screen.getAllByRole("button", { name: "7-Eleven" })[0]);
       await waitFor(() =>
         expect(receiptLine("更换收款账户 1")).toHaveTextContent(accountName),
       );
@@ -1824,7 +1880,7 @@ describe("从旧记录发起的草稿", () => {
     });
     await screen.findByRole("textbox", { name: "搜索商家" });
     expect(screen.queryByRole("button", { name: /旧午餐/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "7-Eleven" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "7-Eleven" })[0]);
     const candidate = await screen.findByRole("button", { name: /旧午餐/ });
     expect(candidate).toHaveAttribute("aria-pressed", "true");
     click("取消");

@@ -24,9 +24,9 @@ describe("MerchantPresetSelector", () => {
       screen.queryByRole("checkbox", { name: /苹果/ }),
     ).not.toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "选择「购物·订阅」的全部商家" }),
+      screen.getByRole("checkbox", { name: "选择「购物订阅」的全部商家" }),
     );
-    expect(screen.getByRole("button", { name: "购物·订阅" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "购物订阅" })).toHaveAttribute(
       "aria-expanded",
       "false",
     );
@@ -34,17 +34,17 @@ describe("MerchantPresetSelector", () => {
   it("商家显示头像、中文名与单行别名，不显示网址；跨分类联动并提示也在", () => {
     const changed = vi.fn();
     render(<MerchantPresetSelectorExample onChange={changed} />);
-    const shopping = expand("购物·订阅");
+    const shopping = expand("购物订阅");
     const living = expand("生活缴费");
     expect(shopping.getByText("乐天")).toBeInTheDocument();
     expect(shopping.getByText(/楽天 ·/)).toBeInTheDocument();
     expect(shopping.getByText("也在：生活缴费")).toBeInTheDocument();
-    expect(living.getByText("也在：购物·订阅")).toBeInTheDocument();
+    expect(living.getByText("也在：购物订阅")).toBeInTheDocument();
     expect(screen.queryByText(/rakuten.co.jp/)).not.toBeInTheDocument();
     fireEvent.click(shopping.getByRole("checkbox", { name: /乐天/ }));
     expect(living.getByRole("checkbox", { name: /乐天/ })).not.toBeChecked();
     expect(
-      shopping.getByRole("checkbox", { name: "选择「购物·订阅」的全部商家" }),
+      shopping.getByRole("checkbox", { name: "选择「购物订阅」的全部商家" }),
     ).toHaveAttribute("data-indeterminate", "true");
     expect(changed.mock.lastCall?.[0]).not.toContain("rakuten");
   });
@@ -57,7 +57,7 @@ describe("MerchantPresetSelector", () => {
       />,
     );
     const box = screen.getByRole("checkbox", {
-      name: "选择「购物·订阅」的全部商家",
+      name: "选择「购物订阅」的全部商家",
     });
     expect(box).toHaveAttribute("data-indeterminate", "true");
     fireEvent.click(box);

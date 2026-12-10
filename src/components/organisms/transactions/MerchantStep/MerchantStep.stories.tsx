@@ -6,6 +6,13 @@ const meta = {
   title: "Organisms/Transactions/MerchantStep",
   component: MerchantStep,
   args: merchantStepFixture,
+  decorators: [
+    (Story) => (
+      <div style={{ height: 520 }}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof MerchantStep>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -17,11 +24,11 @@ export const EmptyMerchants: Story = {
 };
 
 export const FilteredMerchants: Story = {
-  name: "商家分类筛选",
+  name: "商家分类联动",
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement.ownerDocument.body).getByRole("button", {
-        name: "🍴 餐饮",
+        name: "餐饮",
       }),
     );
   },

@@ -57,6 +57,6 @@ export async function selectEntryMerchant(
   if (!screen.queryByRole("textbox", { name: "搜索商家" })) {
     clickEntryButton(`修改商家：${current}`);
   }
-  fireEvent.click(screen.getByRole("button", { name }));
+  fireEvent.click(screen.getAllByRole("button", { name })[0]);
   await waitMerchantDrawerClosed();
 }

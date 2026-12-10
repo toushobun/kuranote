@@ -205,6 +205,7 @@ function EditTransactionReceipt({
         }
       />
       <ReceiptMerchantDrawer
+        selectedMerchantId={w.form.selectedMerchantId}
         picker={w.merchantPicker}
         merchants={props.merchantOptions}
         merchantTags={props.merchantTags}

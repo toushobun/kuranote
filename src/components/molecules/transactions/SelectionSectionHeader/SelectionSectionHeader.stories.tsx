@@ -5,11 +5,11 @@ import { SelectionSectionHeader } from "./SelectionSectionHeader";
 const meta = {
   title: "Molecules/Transactions/SelectionSectionHeader",
   component: SelectionSectionHeader,
-  args: { title: m.merchants, addLabel: m.addMerchant, onAdd: () => {} },
+  args: { title: m.allAccounts, addLabel: m.addAccount, onAdd: () => {} },
 } satisfies Meta<typeof SelectionSectionHeader>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Merchant: Story = {};
+export const AllAccounts: Story = {};
 export const RecommendedAccounts: Story = {
   args: {
     title: m.recommended,

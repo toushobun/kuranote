@@ -8,6 +8,8 @@ vi.mock("next/navigation", () => import("test/mocks/navigation"));
 import {
   ReceiptCreationTestProviders,
   receiptCreationData,
+  receiptCategoryCreationData,
+  createReceiptCategory,
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreationForm,
@@ -122,7 +124,7 @@ function receiptForm() {
 async function openMerchantPicker() {
   fireEvent.click(await screen.findByRole("button", { name: /^修改商家：/ }));
   return (
-    await screen.findByRole("group", { name: "常用商家" })
+    await screen.findByRole("group", { name: "常用" })
   ).closest<HTMLElement>(".MuiDrawer-paper")!;
 }
 
@@ -251,7 +253,9 @@ describe("EditTransactionReceiptTemplate", () => {
       const before = [...new FormData(receiptForm()).entries()];
       if (kind === "merchant") await openMerchantPicker();
       else click("更换支付账户 1");
-      click(kind === "merchant" ? "新增商家" : "新增账户");
+      if (kind === "merchant")
+        fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
+      else click("新增账户");
       const field = await screen.findByLabelText(
         kind === "merchant" ? /商家名称/ : /账户名称/,
       );
@@ -285,10 +289,21 @@ describe("EditTransactionReceiptTemplate", () => {
     expect(new FormData(receiptForm()).getAll("itemAmount")).toEqual(["800"]);
   });
 
+  it("编辑明细新增分类后自动选中，确定后保留原金额", async () => {
+    renderReceipt({}, receiptCategoryCreationData());
+    click("编辑明细 1");
+    await createReceiptCategory();
+    click("保存修改");
+    expect(new FormData(receiptForm()).getAll("itemCategoryId")).toEqual([
+      "new-category",
+    ]);
+    expect(new FormData(receiptForm()).getAll("itemAmount")).toEqual(["800"]);
+  });
+
   it("新增商家替换商家但保留金额、备注和付款", async () => {
     renderReceipt({}, receiptCreationData());
     await openMerchantPicker();
-    click("新增商家");
+    fireEvent.click(screen.getAllByRole("button", { name: "新增商家" })[0]);
     await submitReceiptCreation("merchant", "新商家");
     await screen.findByRole("button", { name: "修改商家：新商家" });
     const data = new FormData(receiptForm());
@@ -393,21 +408,23 @@ describe("EditTransactionReceiptTemplate", () => {
     renderReceipt();
     click("修改商家：7-Eleven");
     const drawer = (
-      await screen.findByRole("group", { name: "常用商家" })
+      await screen.findByRole("group", { name: "常用" })
     ).closest<HTMLElement>(".MuiDrawer-paper")!;
 
-    fireEvent.change(within(drawer).getByLabelText("搜索商家"), {
-      target: { value: "不存在的商家" },
-    });
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "搜索商家" }),
+      { target: { value: "不存在的商家" } },
+    );
     expect(
       within(drawer).getByText("没有找到“不存在的商家”"),
     ).toBeInTheDocument();
     expect(
       within(drawer).queryByRole("button", { name: /新增商家/ }),
     ).toBeNull();
-    fireEvent.change(within(drawer).getByLabelText("搜索商家"), {
-      target: { value: "星巴克" },
-    });
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "搜索商家" }),
+      { target: { value: "星巴克" } },
+    );
     fireEvent.click(within(drawer).getByRole("button", { name: /^星巴克/ }));
 
     await waitFor(() =>
@@ -447,7 +464,7 @@ describe("EditTransactionReceiptTemplate", () => {
 
     const reopenedDrawer = await openMerchantPicker();
     fireEvent.click(
-      within(reopenedDrawer).getByRole("button", { name: "7-Eleven" }),
+      within(reopenedDrawer).getAllByRole("button", { name: "7-Eleven" })[0],
     );
     expect(fetchClientJson).toHaveBeenCalledTimes(2);
     expect(fetchClientJson).toHaveBeenLastCalledWith(
@@ -459,9 +476,10 @@ describe("EditTransactionReceiptTemplate", () => {
   it("搜索商家后不选择、或重新选同一个商家，返回时不提示尚未保存", async () => {
     renderReceipt();
     const drawer = await openMerchantPicker();
-    fireEvent.change(within(drawer).getByLabelText("搜索商家"), {
-      target: { value: "星巴" },
-    });
+    fireEvent.change(
+      within(drawer).getByRole("textbox", { name: "搜索商家" }),
+      { target: { value: "星巴" } },
+    );
     fireEvent.keyDown(drawer, { key: "Escape" });
     expect(await findCloseLink()).toBeInTheDocument();
 

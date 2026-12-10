@@ -11,7 +11,15 @@ export const categoryTypeOptions = [
 
 export type CategoryAction = ServerAction;
 
-export type CategoryActionState = ActionState;
+export type CategoryActionState = ActionState & {
+  createdCategory?: {
+    id: string;
+    name: string;
+    type: CategoryType;
+    parentId: string | null;
+    iconName: string;
+  };
+};
 
 export type CategoryStateAction = (
   previousState: CategoryActionState,

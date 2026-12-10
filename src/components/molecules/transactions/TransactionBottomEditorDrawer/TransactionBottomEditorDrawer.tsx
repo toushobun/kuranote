@@ -13,6 +13,7 @@ export function TransactionBottomEditorDrawer({
   title,
   onClose,
   children,
+  height,
 }: {
   open: boolean;
   /** 上层新增弹层打开时隐藏抽屉但保留选择组件，关闭后恢复。 */
@@ -20,10 +21,12 @@ export function TransactionBottomEditorDrawer({
   title: string;
   onClose: () => void;
   children: ReactNode;
+  height?: string;
 }) {
   return (
     <BottomEditorDrawer
       closeLabel={m.close(title)}
+      height={height}
       footer={
         <Button variant="contained" fullWidth onClick={onClose}>
           {m.done}

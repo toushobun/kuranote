@@ -16,6 +16,7 @@ import {
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
+import { categoryCreateMessages } from "config/categoryMessages";
 import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
@@ -41,11 +42,43 @@ function isTransactionType(value: string): value is TransactionType {
   return value === "expense" || value === "income";
 }
 
-const layer = transactionBackLayerLevels.pageOverlay;
+type CategoryCreateDialogProps = CategoryFormProps & {
+  open: boolean;
+  onClose: () => void;
+  initialParent?: CategoryParentOption;
+  layer?: number;
+  pending?: boolean;
+  onCreated?: (
+    category: NonNullable<CategoryActionState["createdCategory"]>,
+  ) => void;
+};
 
 export function CategoryForm(props: CategoryFormProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <BackLayerScope level={layer}>
+    <>
+      <CreateButton
+        onClick={() => setOpen(true)}
+        size="small"
+        sx={settingsPageActionButtonSx}
+        type="button"
+      >
+        {categoryCreateMessages.title}
+      </CreateButton>
+      <CategoryCreateDialog
+        {...props}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+}
+
+export function CategoryCreateDialog(props: CategoryCreateDialogProps) {
+  return (
+    <BackLayerScope
+      level={props.layer ?? transactionBackLayerLevels.pageOverlay}
+    >
       <CategoryFormContent {...props} />
     </BackLayerScope>
   );
@@ -56,22 +89,31 @@ function CategoryFormContent({
   createState,
   onCreateFeedback,
   parentOptions,
-}: CategoryFormProps) {
+  open,
+  onClose,
+  initialParent,
+  layer = transactionBackLayerLevels.pageOverlay,
+  pending,
+  onCreated,
+}: CategoryCreateDialogProps) {
   const formId = useId();
-  const [open, setOpen] = useState(false);
   const [categoryName, setCategoryName] = useState("");
-  const [selectedType, setSelectedType] = useState<TransactionType>("expense");
-  const [selectedParentId, setSelectedParentId] = useState("");
+  const [selectedType, setSelectedType] = useState<TransactionType>(
+    initialParent?.type ?? "expense",
+  );
+  const [selectedParentId, setSelectedParentId] = useState(
+    initialParent?.id ?? "",
+  );
   const [iconName, setIconName] = useState(defaultCategoryEmoji);
   const filteredParentOptions = parentOptions.filter(
     (option) => option.type === selectedType,
   );
 
   function closeDialog() {
-    setOpen(false);
+    onClose();
     setCategoryName("");
-    setSelectedType("expense");
-    setSelectedParentId("");
+    setSelectedType(initialParent?.type ?? "expense");
+    setSelectedParentId(initialParent?.id ?? "");
     setIconName(defaultCategoryEmoji);
   }
 
@@ -79,10 +121,11 @@ function CategoryFormContent({
   const parentMenu = useSelectBackLayer(1);
   const guard = useUnsavedChangesGuard({
     active: open,
+    disabled: pending,
     isDirty:
       categoryName !== "" ||
-      selectedType !== "expense" ||
-      selectedParentId !== "" ||
+      selectedType !== (initialParent?.type ?? "expense") ||
+      selectedParentId !== (initialParent?.id ?? "") ||
       iconName !== defaultCategoryEmoji,
     layer,
     onClose: closeDialog,
@@ -92,7 +135,10 @@ function CategoryFormContent({
   const finishSave = useEffectEvent((state: CategoryActionState) => {
     const success = Boolean(state.success && !state.error);
     void guard.completeSave(success, formId).then((handled) => {
-      if (success) closeDialog();
+      if (success) {
+        if (state.createdCategory) onCreated?.(state.createdCategory);
+        closeDialog();
+      }
       onCreateFeedback?.(handled ? {} : state);
     });
   });
@@ -104,17 +150,8 @@ function CategoryFormContent({
 
   return (
     <>
-      <CreateButton
-        onClick={() => setOpen(true)}
-        size="small"
-        sx={settingsPageActionButtonSx}
-        type="button"
-      >
-        新增分类
-      </CreateButton>
-
       <Dialog fullWidth maxWidth="sm" onClose={guard.requestClose} open={open}>
-        <DialogTitle>新增分类</DialogTitle>
+        <DialogTitle>{categoryCreateMessages.title}</DialogTitle>
         <Stack
           component="form"
           action={(data) =>
@@ -139,7 +176,8 @@ function CategoryFormContent({
               <TextField
                 fullWidth
                 label="分类类型"
-                name="type"
+                name={initialParent ? undefined : "type"}
+                disabled={!!initialParent}
                 onChange={(event) => {
                   const value = event.target.value;
 
@@ -162,9 +200,14 @@ function CategoryFormContent({
 
               <TextField
                 fullWidth
-                helperText="留空时创建大分类；选择大分类时创建可用于记账的小分类。"
+                helperText={
+                  initialParent
+                    ? undefined
+                    : "留空时创建大分类；选择大分类时创建可用于记账的小分类。"
+                }
                 label="上级分类"
-                name="parentId"
+                name={initialParent ? undefined : "parentId"}
+                disabled={!!initialParent}
                 onChange={(event) => setSelectedParentId(event.target.value)}
                 select
                 slotProps={{ select: parentMenu }}
@@ -178,13 +221,24 @@ function CategoryFormContent({
                 ))}
               </TextField>
 
+              {initialParent && (
+                <>
+                  <input type="hidden" name="type" value={selectedType} />
+                  <input
+                    type="hidden"
+                    name="parentId"
+                    value={selectedParentId}
+                  />
+                </>
+              )}
               <CategoryIconField onChange={setIconName} value={iconName} />
             </Stack>
           </DialogContent>
           <CategoryDialogActions
             onCancel={guard.requestClose}
             pendingLabel={actionPendingMessages.create}
-            submitLabel="新增分类"
+            pending={pending}
+            submitLabel={categoryCreateMessages.title}
           />
         </Stack>
       </Dialog>
