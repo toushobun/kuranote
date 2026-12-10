@@ -24,7 +24,7 @@ export const ledgerSetupMerchantTags = [
   },
   {
     key: "shopping",
-    name: "购物·订阅",
+    name: "购物订阅",
     icon: "🛍️",
     sortOrder: 3,
     defaultSelected: true,
