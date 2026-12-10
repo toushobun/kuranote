@@ -4,7 +4,10 @@ import { flushSync } from "react-dom";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { getCategoryDisplayName } from "utils/categoryNames";
-import type { CategoryActionState, CategoryParentOption } from "types/categories";
+import type {
+  CategoryActionState,
+  CategoryParentOption,
+} from "types/categories";
 import type {
   TransactionAccountOption,
   TransactionCategoryOption,
@@ -81,8 +84,7 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
           onCreated: (value: FlowMerchant) => void,
           name?: string,
           initialTagIds?: string[],
-        ) =>
-          setEditor({ type: "merchant", onCreated, name, initialTagIds })
+        ) => setEditor({ type: "merchant", onCreated, name, initialTagIds })
       : undefined,
     addAccount: data
       ? (onCreated: Extract<Editor, { type: "account" }>["onCreated"]) =>
@@ -92,8 +94,7 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
       ? (
           parent: CategoryParentOption,
           onCreated: (value: TransactionCategoryOption) => void,
-        ) =>
-          setEditor({ type: "category", parent, onCreated })
+        ) => setEditor({ type: "category", parent, onCreated })
       : undefined,
     categoryCreated: (
       created: NonNullable<CategoryActionState["createdCategory"]>,

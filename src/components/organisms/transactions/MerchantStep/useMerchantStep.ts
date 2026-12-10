@@ -22,13 +22,13 @@ export function useMerchantStep({
     return merchant ? [merchant] : [];
   });
   // 预设添加后的刷新可能先收到商家数据，再收到标签列表。
-  const tags = [
-    ...new Map(
-      [...unique.flatMap((merchant) => merchant.tags), ...merchantTags].map(
-        (tag) => [tag.id, tag],
-      ),
-    ).values(),
-  ].sort((a, b) => a.sort_order - b.sort_order);
+  const allTags = [
+    ...unique.flatMap((merchant) => merchant.tags),
+    ...merchantTags,
+  ];
+  const tags = [...new Map(allTags.map((tag) => [tag.id, tag])).values()].sort(
+    (a, b) => a.sort_order - b.sort_order,
+  );
   const sections = [
     {
       key: "frequent",

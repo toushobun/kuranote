@@ -22,7 +22,10 @@ import { BottomSlideTransition } from "molecules/ui/BottomSlideTransition";
 import { CategoryCreateDialog } from "organisms/categories/CategoryForm/CategoryForm";
 import type { CategoryParentOption, CategoryStateAction } from "types/categories";
 import { categoryCreateMessages } from "config/categoryMessages";
-import { ActionFailureFeedback, SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import {
+  ActionFailureFeedback,
+  SuccessFeedbackDialog,
+} from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {
@@ -178,10 +181,8 @@ function ReceiptCategoryEditor({
   data: NonNullable<NonNullable<ReceiptCreationData>["category"]>;
   parent: CategoryParentOption;
 }) {
-  const [state, action, pending] = useActionState(
-    w.trackAction(data.createCategoryAction),
-    {},
-  );
+  const create = w.trackAction(data.createCategoryAction);
+  const [state, action, pending] = useActionState(create, {});
   return (
     <>
       <CategoryCreateDialog
@@ -195,10 +196,7 @@ function ReceiptCategoryEditor({
         pending={pending || w.pending}
         onCreated={w.categoryCreated}
       />
-      <ActionFailureFeedback
-        state={state}
-        title={categoryCreateMessages.failure}
-      />
+      <ActionFailureFeedback state={state} title={categoryCreateMessages.failure} />
     </>
   );
 }

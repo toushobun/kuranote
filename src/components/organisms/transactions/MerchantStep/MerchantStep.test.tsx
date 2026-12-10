@@ -27,23 +27,22 @@ function setup(overrides: Partial<MerchantStepProps> = {}) {
 describe("MerchantStep", () => {
   it("标签段新增按钮传出预填标签", () => {
     const props = setup();
-    fireEvent.click(
-      within(screen.getByRole("group", { name: "餐饮" })).getByRole(
-        "button",
-        { name: "新增商家" },
-      ),
-    );
+    const section = screen.getByRole("group", { name: "餐饮" });
+    fireEvent.click(within(section).getByRole("button", { name: "新增商家" }));
     expect(props.onAddMerchant).toHaveBeenCalledWith(undefined, ["food"]);
   });
   it("按照常用、标签顺序、其他分段并忽略空标签", () => {
     const empty = { ...flowFixture.merchantTags[0], id: "empty", name: "空标签" };
-    setup({ merchantTags: [...flowFixture.merchantTags].reverse().concat(empty) });
-    expect(
-      screen.getAllByRole("group").map((group) => group.getAttribute("aria-label")),
-    ).toEqual(["常用", "餐饮", "超市", "其他"]);
-    expect(
-      screen.queryByRole("button", { name: "空标签" }),
-    ).not.toBeInTheDocument();
+    const merchantTags = [...flowFixture.merchantTags].reverse().concat(empty);
+    setup({ merchantTags });
+    const sections = screen.getAllByRole("group");
+    expect(sections.map((group) => group.getAttribute("aria-label"))).toEqual([
+      "常用",
+      "餐饮",
+      "超市",
+      "其他",
+    ]);
+    expect(screen.queryByRole("button", { name: "空标签" })).toBeNull();
   });
   it("标签列表刷新落后时仍可选择已有商家", () => {
     setup({ merchantTags: [], frequentMerchants: [] });
@@ -161,12 +160,8 @@ describe("MerchantStep", () => {
   });
   it("点击商家时把完整商家数据通知外部", () => {
     const props = setup();
-    fireEvent.click(
-      within(screen.getByRole("group", { name: "常用" })).getByRole(
-        "button",
-        { name: "7-Eleven" },
-      ),
-    );
+    const section = screen.getByRole("group", { name: "常用" });
+    fireEvent.click(within(section).getByRole("button", { name: "7-Eleven" }));
     expect(props.onSelect).toHaveBeenCalledWith(flowFixture.merchants[1]);
   });
 });

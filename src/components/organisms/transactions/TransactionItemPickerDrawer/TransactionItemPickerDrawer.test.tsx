@@ -319,13 +319,9 @@ describe("TransactionItemPickerDrawer", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
       target: { value: "电车" },
     });
-    expect(
-      screen.queryByRole("button", { name: "餐饮" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "餐饮" })).toBeNull();
     expect(screen.getByRole("button", { name: "电车" })).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: "新增分类" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
   });
 
   it("管理权限下新增格携带当前大分类，保存后选中新分类且不关闭", () => {
@@ -363,12 +359,8 @@ describe("TransactionItemPickerDrawer", () => {
         pickerErrors={{}}
       />,
     );
-    fireEvent.click(
-      within(screen.getByRole("group", { name: "餐饮" })).getByRole(
-        "button",
-        { name: "新增分类" },
-      ),
-    );
+    const section = screen.getByRole("group", { name: "餐饮" });
+    fireEvent.click(within(section).getByRole("button", { name: "新增分类" }));
     expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
     expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
     expect(onClose).not.toHaveBeenCalled();
