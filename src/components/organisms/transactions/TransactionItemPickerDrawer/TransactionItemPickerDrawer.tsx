@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import CloseIcon from "@mui/icons-material/Close";
+import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -13,7 +13,6 @@ import { TransactionItemAmountDrawer } from "../TransactionItemAmountDrawer/Tran
 import { formatUnsignedCurrencyAmount } from "utils/transactions";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
 import Drawer from "@mui/material/Drawer";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
 import { categoryCreateMessages } from "config/categoryMessages";
@@ -26,10 +25,11 @@ import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerG
 import Typography from "@mui/material/Typography";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
-import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
+import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import { pickerDrawerBodySx, pickerDrawerFooterSx, pickerDrawerDoneButtonSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
+import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { transactionItemPickerMessages } from "config/transactionStepFlowMessages";
 import type { TransactionSpecialStatus } from "internal/transaction";
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { designTokens } from "theme/theme";
 import { transactionPaymentFieldsMessages } from "utils/transactionMessages";
 import {
@@ -168,6 +168,9 @@ export function TransactionItemPickerDrawer({
   )?.type;
   const [amountOpen, setAmountOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [activeSectionKey, setActiveSectionKey] = useState<string>();
+  const [gridRevision, setGridRevision] = useState(0);
+  const { columns, pending, changeColumns } = usePickerColumns("category");
   const isLinkedMode =
     pickerMode === "refund" || pickerMode === "reimbursement";
   const selectedCandidate =
@@ -276,6 +279,20 @@ export function TransactionItemPickerDrawer({
     pickerMode,
     canAddCategory,
   ]);
+  const availableParents = (categoryParentOptions ?? []).filter(
+    (parent) => parent.type === pickerMode,
+  );
+  const activeParent = availableParents.find(
+    (parent) => parent.id === activeSectionKey && displayedGroups.some((group) => group.id === parent.id),
+  ) ?? availableParents.find((parent) => parent.id === selectedCategoryGroup?.id) ?? availableParents[0];
+  function handleAddCategory() {
+    if (!activeParent || pickerMode === disabledCategoryType) return;
+    onAddCategory?.(activeParent, (category) => {
+      setSearchText("");
+      onGroupSelect(category.parentId ?? activeParent.id, category.id);
+      setGridRevision((revision) => revision + 1);
+    });
+  }
   const isCategoryDisabled = (category: TransactionCategoryOption) =>
     category.type === disabledCategoryType;
 
@@ -320,31 +337,31 @@ export function TransactionItemPickerDrawer({
         },
       }}
     >
-      <Box sx={drawerHandleSx}>
-        <Box sx={drawerHandleBarSx} />
-      </Box>
-
-      <Stack direction="row" sx={drawerHeaderSx}>
-        <Typography component="h2" variant="h6" sx={drawerTitleSx}>
-          {editingItemId === null || pendingLink
-            ? transactionItemPickerMessages.addTitle
-            : transactionItemPickerMessages.editTitle}
-        </Typography>
-        <IconButton
-          aria-label={transactionItemPickerMessages.close}
-          onClick={closeDrawer}
-          sx={closeButtonSx}
-        >
-          <CloseIcon />
-        </IconButton>
-      </Stack>
+      <PickerDrawerHeader
+        title={editingItemId === null || pendingLink
+          ? transactionItemPickerMessages.addTitle
+          : transactionItemPickerMessages.editTitle}
+        closeLabel={transactionItemPickerMessages.close}
+        onClose={closeDrawer}
+        settings={isLinkedMode ? undefined : {
+          columns,
+          pending,
+          onColumnsChange: changeColumns,
+          actions: onAddCategory ? [{
+            label: categoryCreateMessages.title,
+            icon: <CreateNewFolderOutlinedIcon />,
+            disabled: !activeParent || pickerMode === disabledCategoryType,
+            onClick: handleAddCategory,
+          }] : [],
+        }}
+      />
 
       <Box
         sx={
           isLinkedMode
-            ? drawerBodySx
+            ? pickerDrawerBodySx
             : {
-                ...drawerBodySx,
+                ...pickerDrawerBodySx,
                 display: "flex",
                 flexDirection: "column",
                 overflow: "hidden",
@@ -437,12 +454,11 @@ export function TransactionItemPickerDrawer({
 
             {displayedGroups.length > 0 ? (
               <SectionGridPicker
-                key={`${pickerSessionKey}:${pickerMode}:${searchText}`}
+                key={`${pickerSessionKey}:${pickerMode}:${searchText}:${gridRevision}`}
+                columns={columns}
+                onActiveChange={setActiveSectionKey}
                 initialSectionKey={selectedCategoryGroup?.id}
                 sections={displayedGroups.map((group) => {
-                  const parent = categoryParentOptions?.find(
-                    (option) => option.id === group.id,
-                  );
                   return {
                     key: group.id,
                     label: getCategoryDisplayName(group.name, undefined),
@@ -452,6 +468,7 @@ export function TransactionItemPickerDrawer({
                         {group.categories.map((category) => (
                           <PickerGridCell
                             key={category.id}
+                            columns={columns}
                             label={getCategoryDisplayName(
                               category.name,
                               category.iconName,
@@ -464,19 +481,6 @@ export function TransactionItemPickerDrawer({
                             }
                           />
                         ))}
-                        {parent && onAddCategory && (
-                          <PickerGridCell
-                            add
-                            label={categoryCreateMessages.title}
-                            disabled={parent.type === disabledCategoryType}
-                            onClick={() =>
-                              onAddCategory(parent, (category) => {
-                                setSearchText("");
-                                onGroupSelect(parent.id, category.id);
-                              })
-                            }
-                          />
-                        )}
                       </>
                     ),
                   };
@@ -543,7 +547,7 @@ export function TransactionItemPickerDrawer({
         ) : null}
       </Box>
 
-      <Box sx={drawerFooterSx}>
+      <Box sx={pickerDrawerFooterSx}>
         {isLinkedMode ? (
           <ButtonBase
             disabled={!selectedCandidate}
@@ -662,7 +666,7 @@ export function TransactionItemPickerDrawer({
             fullWidth
             onClick={handleConfirm}
             type="button"
-            sx={drawerDoneButtonSx}
+            sx={pickerDrawerDoneButtonSx}
           >
             {editingItemId === null || pendingLink
               ? transactionItemPickerMessages.confirm
@@ -701,40 +705,6 @@ const itemPickerDrawerPaperSx = {
   overflow: "hidden",
 };
 
-const drawerHandleSx = {
-  display: "flex",
-  flexShrink: 0,
-  justifyContent: "center",
-  pt: 1.25,
-};
-
-const drawerHandleBarSx = {
-  bgcolor: "divider",
-  borderRadius: `${designTokens.radius.full}px`,
-  height: 4,
-  width: 48,
-};
-
-const drawerHeaderSx = {
-  alignItems: "center",
-  flexShrink: 0,
-  justifyContent: "space-between",
-  px: 2.5,
-  py: 0.75,
-};
-
-const drawerTitleSx = { fontWeight: 800 };
-const closeButtonSx = { color: "text.secondary", mr: -1 };
-
-const drawerBodySx = {
-  flex: 1,
-  minHeight: 0,
-  overflowY: "auto",
-  overscrollBehaviorY: "none",
-  px: 2.5,
-  pb: 1.5,
-};
-
 const emptySearchSx = {
   alignItems: "center",
   border: 1,
@@ -743,17 +713,6 @@ const emptySearchSx = {
   display: "flex",
   justifyContent: "center",
   minHeight: 184,
-};
-
-const drawerFooterSx = {
-  bgcolor: "background.paper",
-  borderTop: "1px dashed",
-  borderColor: "divider",
-  flexShrink: 0,
-  px: 2.5,
-  pt: 1.25,
-  pb: (theme: Theme) =>
-    `calc(${theme.spacing(2)} + ${bottomNavigationLayout.safeAreaPaddingBottom})`,
 };
 
 const drawerCancelButtonSx = {
@@ -766,13 +725,6 @@ const deleteButtonSx = {
   borderColor: "error.light",
   color: "error.main",
   minHeight: 48,
-};
-
-const drawerDoneButtonSx = {
-  borderRadius: `${designTokens.radius.md}px`,
-  fontWeight: 700,
-  minHeight: 48,
-  ...primaryActionButtonNoHoverBrightenSx,
 };
 
 const typeToggleGroupSx = {

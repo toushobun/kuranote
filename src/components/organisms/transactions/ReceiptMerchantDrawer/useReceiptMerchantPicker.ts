@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 
-/** 从抽屉选择已有商家和新增商家成功后走同一条选择路径。 */
+/** 已有商家选中后关闭；新增成功则回填并保留选择器。 */
 export function useReceiptMerchantPicker(
   onSelect: (merchant: FlowMerchant) => void,
 ) {
@@ -20,7 +20,7 @@ export function useReceiptMerchantPicker(
     selectMerchant,
     onAddMerchant: creation?.addMerchant
       ? (name?: string, initialTagIds?: string[]) =>
-          creation.addMerchant?.(selectMerchant, name, initialTagIds)
+          creation.addMerchant?.(onSelect, name, initialTagIds)
       : undefined,
     suspended: !!creation?.editor,
   };
