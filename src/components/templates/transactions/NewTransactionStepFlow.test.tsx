@@ -141,13 +141,14 @@ describe("NewTransactionStepFlow", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("常用商家随页面数据传入，与全部商家同时显示且不在浏览器端另行请求", () => {
+  it("常用商家随页面数据传入，与标签分段同时显示且不在浏览器端另行请求", () => {
     setup({
       frequentMerchants: [{ merchantId: "seven", recordCount: 3 }],
     });
     click("修改商家：请选择商家");
-    expect(screen.getByRole("group", { name: "常用商家" })).toBeInTheDocument();
-    expect(screen.getByText("全部商家")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "常用" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "超市" })).toBeInTheDocument();
+    expect(screen.queryByText("全部商家")).not.toBeInTheDocument();
     expect(requests).toHaveLength(0);
   });
 

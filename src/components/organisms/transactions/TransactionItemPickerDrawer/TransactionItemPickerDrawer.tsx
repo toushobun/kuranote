@@ -455,7 +455,8 @@ export function TransactionItemPickerDrawer({
                   </Box>
                 ) : (
                   <SectionGridPicker
-                    key={`${pickerMode}:${searchText}`}
+                    key={`${pickerSessionKey}:${pickerMode}:${searchText}`}
+                    initialSectionKey={selectedCategoryGroup?.id}
                     sections={displayedGroups.map((group) => {
                       const parent = categoryParentOptions?.find(
                         (option) => option.id === group.id,

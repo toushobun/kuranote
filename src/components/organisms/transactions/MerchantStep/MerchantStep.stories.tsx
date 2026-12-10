@@ -6,7 +6,13 @@ const meta = {
   title: "Organisms/Transactions/MerchantStep",
   component: MerchantStep,
   args: merchantStepFixture,
-  decorators: [(Story) => <div style={{ height: 520 }}><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div style={{ height: 520 }}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof MerchantStep>;
 export default meta;
 type Story = StoryObj<typeof meta>;

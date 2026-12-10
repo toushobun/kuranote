@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
@@ -28,11 +28,18 @@ export function getActiveSectionIndex(
 export function SectionGridPicker({
   sections,
   hideSidebar = false,
+  initialSectionKey,
 }: {
   sections: PickerSection[];
   hideSidebar?: boolean;
+  initialSectionKey?: string;
 }) {
-  const [activeKey, setActiveKey] = useState(sections[0]?.key);
+  const [startingKey] = useState(() =>
+    sections.some((section) => section.key === initialSectionKey)
+      ? initialSectionKey
+      : sections[0]?.key,
+  );
+  const [activeKey, setActiveKey] = useState(startingKey);
   const active = sections.some((section) => section.key === activeKey)
     ? activeKey
     : sections[0]?.key;
@@ -40,6 +47,16 @@ export function SectionGridPicker({
   const panel = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef(new Map<string, HTMLDivElement>());
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
+
+  useLayoutEffect(() => {
+    if (!startingKey) return;
+    const scroll = panel.current;
+    const node = sectionRefs.current.get(startingKey);
+    if (scroll && node) scroll.scrollTop = offset(node, scroll);
+    const nav = sidebar.current;
+    const button = buttonRefs.current.get(startingKey);
+    if (nav && button) nav.scrollTop = button.offsetTop;
+  }, [startingKey]);
 
   function activate(key: string) {
     setActiveKey(key);
@@ -86,6 +103,7 @@ export function SectionGridPicker({
         <Box
           ref={sidebar}
           sx={{
+            position: "relative",
             width: 84,
             flexShrink: 0,
             overflowY: "auto",

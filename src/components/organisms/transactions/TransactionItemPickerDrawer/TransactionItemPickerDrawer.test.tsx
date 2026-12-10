@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { selectedCandidate } from "../TransactionLinkCandidatePanel/transactionLinkCandidateFixtures";
 import { pressItemAmountKey as press } from "test/transactionConfirmStep";
 import { designTokens, theme } from "theme/theme";
+import type { CategoryParentOption } from "types/categories";
 import type { TransactionCategoryOption } from "types/transactions";
 
 import type { CategoryPickerGroup } from "../TransactionForm/TransactionForm.types";
@@ -323,7 +324,7 @@ describe("TransactionItemPickerDrawer", () => {
     const onGroupSelect = vi.fn();
     const onClose = vi.fn();
     const onAddCategory = vi.fn(
-      (_parent: typeof parent, created: (category: TransactionCategoryOption) => void) => {
+      (_parent: CategoryParentOption, created: (category: TransactionCategoryOption) => void) => {
         created({ id: "new", name: "早餐", parentId: "food", parentName: "餐饮", type: "expense" });
       },
     );

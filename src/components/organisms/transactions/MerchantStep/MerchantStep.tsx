@@ -25,7 +25,13 @@ export function MerchantStep(props: MerchantStepProps) {
       <PickerGridCell
         key={merchant.id}
         label={merchant.name}
-        icon={<MerchantAvatar size={48} toneKey={merchant.id} src={merchant.icon_url ?? undefined} />}
+        icon={
+          <MerchantAvatar
+            size={48}
+            toneKey={merchant.id}
+            src={merchant.icon_url ?? undefined}
+          />
+        }
         selected={merchant.id === props.selectedMerchantId}
         onClick={() => props.onSelect(merchant)}
       />
@@ -73,10 +79,26 @@ export function MerchantStep(props: MerchantStepProps) {
         label={m.search}
         value={w.search}
         sx={{ flexShrink: 0 }}
-        slotProps={{ input: {
-          startAdornment: <InputAdornment position="start"><SearchRoundedIcon fontSize="small" /></InputAdornment>,
-          endAdornment: w.search ? <InputAdornment position="end"><IconButton aria-label={m.clearMerchantSearch} onClick={() => w.setSearch("")} size="small"><CloseRoundedIcon fontSize="small" /></IconButton></InputAdornment> : null,
-        } }}
+        slotProps={{
+          input: {
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchRoundedIcon fontSize="small" />
+              </InputAdornment>
+            ),
+            endAdornment: w.search ? (
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label={m.clearMerchantSearch}
+                  onClick={() => w.setSearch("")}
+                  size="small"
+                >
+                  <CloseRoundedIcon fontSize="small" />
+                </IconButton>
+              </InputAdornment>
+            ) : null,
+          },
+        }}
         onChange={(event) => w.setSearch(event.target.value)}
       />
       {w.keyword ? (
@@ -84,12 +106,14 @@ export function MerchantStep(props: MerchantStepProps) {
           <SectionGridPicker
             key="search"
             hideSidebar
-            sections={[{
-              key: "search",
-              label: m.searchResultCount(w.filtered.length),
-              title: m.searchResultCount(w.filtered.length),
-              content: merchantCells(w.filtered),
-            }]}
+            sections={[
+              {
+                key: "search",
+                label: m.searchResultCount(w.filtered.length),
+                title: m.searchResultCount(w.filtered.length),
+                content: merchantCells(w.filtered),
+              },
+            ]}
           />
         ) : (
           <Stack spacing={2} sx={{ textAlign: "center", py: 6 }}>
@@ -112,16 +136,23 @@ export function MerchantStep(props: MerchantStepProps) {
             key: section.key,
             label: section.label,
             title: section.title,
-            content: <>
-              {merchantCells(section.merchants)}
-              {section.key !== "frequent" && props.onAddMerchant && (
-                <PickerGridCell
-                  add
-                  label={m.addMerchant}
-                  onClick={() => props.onAddMerchant?.(undefined, section.tagId ? [section.tagId] : [])}
-                />
-              )}
-            </>,
+            content: (
+              <>
+                {merchantCells(section.merchants)}
+                {section.key !== "frequent" && props.onAddMerchant && (
+                  <PickerGridCell
+                    add
+                    label={m.addMerchant}
+                    onClick={() =>
+                      props.onAddMerchant?.(
+                        undefined,
+                        section.tagId ? [section.tagId] : [],
+                      )
+                    }
+                  />
+                )}
+              </>
+            ),
           }))}
         />
       )}
