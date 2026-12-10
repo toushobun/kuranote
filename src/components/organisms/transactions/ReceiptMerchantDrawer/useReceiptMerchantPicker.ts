@@ -19,7 +19,8 @@ export function useReceiptMerchantPicker(
     closePicker: () => setOpen(false),
     selectMerchant,
     onAddMerchant: creation?.addMerchant
-      ? (name?: string) => creation.addMerchant?.(selectMerchant, name)
+      ? (name?: string, initialTagIds?: string[]) =>
+          creation.addMerchant?.(selectMerchant, name, initialTagIds)
       : undefined,
     suspended: !!creation?.editor,
   };

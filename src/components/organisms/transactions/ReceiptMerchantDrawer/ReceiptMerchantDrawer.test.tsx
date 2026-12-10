@@ -49,7 +49,7 @@ describe("ReceiptMerchantDrawer", () => {
     await waitMerchantDrawerClosed();
     expect(onSelect).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "换商家" }));
-    fireEvent.click(screen.getByRole("button", { name: "LIFE超市" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "LIFE超市" })[0]);
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(flowFixture.merchants[0]);
     await waitMerchantDrawerClosed();
   });
@@ -59,7 +59,7 @@ describe("ReceiptMerchantDrawer", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "新商家" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "新增商家" }));
+    fireEvent.click(screen.getByRole("button", { name: "新增商家“新商家”" }));
     const dialog = await screen.findByRole("dialog", { name: /新增商家/ });
     expectInBodyPortal(dialog, ".MuiDialog-root", container);
     expect(await screen.findByLabelText(/商家名称/)).toHaveValue("新商家");
@@ -68,7 +68,7 @@ describe("ReceiptMerchantDrawer", () => {
       await screen.findByRole("textbox", { name: "搜索商家" }),
     ).toHaveValue("新商家");
     expect(onSelect).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "新增商家" }));
+    fireEvent.click(screen.getByRole("button", { name: "新增商家“新商家”" }));
     const feedback = await submitReceiptCreation("merchant", "新商家");
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect.mock.calls[0][0]).toMatchObject({

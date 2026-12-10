@@ -17,11 +17,11 @@ export const EmptyMerchants: Story = {
 };
 
 export const FilteredMerchants: Story = {
-  name: "商家分类筛选",
+  name: "商家分类联动",
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement.ownerDocument.body).getByRole("button", {
-        name: "🍴 餐饮",
+        name: "餐饮",
       }),
     );
   },

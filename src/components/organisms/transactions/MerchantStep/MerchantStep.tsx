@@ -1,28 +1,32 @@
 "use client";
-import { SelectionSectionHeader } from "molecules/transactions/SelectionSectionHeader/SelectionSectionHeader";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import ButtonBase from "@mui/material/ButtonBase";
-import Chip from "@mui/material/Chip";
-import List from "@mui/material/List";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { EmptyState } from "molecules/ui/EmptyState";
+import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
+import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import { MerchantAvatar } from "organisms/merchants/MerchantAvatar/MerchantAvatar";
 import { publicAssetUrl } from "utils/publicAssetUrl";
-import { designTokens } from "theme/theme";
-import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { useMerchantStep } from "./useMerchantStep";
-import type { MerchantStepProps } from "./MerchantStep.types";
+import type { FlowMerchant, MerchantStepProps } from "./MerchantStep.types";
 
 export function MerchantStep(props: MerchantStepProps) {
   const w = useMerchantStep(props);
+  function merchantCells(merchants: FlowMerchant[]) {
+    return merchants.map((merchant) => (
+      <PickerGridCell
+        key={merchant.id}
+        label={merchant.name}
+        icon={<MerchantAvatar size={48} toneKey={merchant.id} src={merchant.icon_url ?? undefined} />}
+        selected={merchant.id === props.selectedMerchantId}
+        onClick={() => props.onSelect(merchant)}
+      />
+    ));
+  }
   return props.merchants.length === 0 ? (
     <EmptyState
       title={m.noMerchants}
@@ -58,7 +62,7 @@ export function MerchantStep(props: MerchantStepProps) {
       }
     />
   ) : (
-    <Stack spacing={2}>
+    <Stack spacing={1.5} sx={{ height: "100%", minHeight: 0 }}>
       <TextField
         fullWidth
         size="small"
@@ -66,108 +70,52 @@ export function MerchantStep(props: MerchantStepProps) {
         value={w.search}
         onChange={(event) => w.setSearch(event.target.value)}
       />
-      <Stack direction="row" spacing={1} sx={{ overflowX: "auto", pb: 1 }}>
-        <Chip
-          label={m.all}
-          color={w.tagId === null ? "primary" : "default"}
-          onClick={() => w.setTagId(null)}
-          sx={chipSx}
-        />
-        {props.merchantTags.map((tag) => (
-          <Chip
-            key={tag.id}
-            label={`${tag.icon} ${tag.name}`}
-            color={w.tagId === tag.id ? "primary" : "default"}
-            onClick={() => w.setTagId(tag.id)}
-            sx={chipSx}
+      {w.keyword ? (
+        w.filtered.length ? (
+          <SectionGridPicker
+            key="search"
+            hideSidebar
+            sections={[{
+              key: "search",
+              label: m.searchResultCount(w.filtered.length),
+              title: m.searchResultCount(w.filtered.length),
+              content: merchantCells(w.filtered),
+            }]}
           />
-        ))}
-      </Stack>
-      {!w.keyword && !w.tagId && w.frequent.length > 0 && (
-        <>
-          <Typography sx={{ fontWeight: "bold" }}>{m.frequent}</Typography>
-          <Box
-            role="group"
-            aria-label={m.frequent}
-            sx={{
-              display: "grid",
-              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-              gap: 2,
-            }}
-          >
-            {w.frequent.map((merchant) => (
-              <ButtonBase
-                key={merchant.id}
-                onClick={() => props.onSelect(merchant)}
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 1,
-                  minWidth: 0,
-                }}
+        ) : (
+          <Stack spacing={2} sx={{ textAlign: "center", py: 6 }}>
+            <Typography>{m.notFound(w.keyword)}</Typography>
+            {props.onAddMerchant && (
+              <Button
+                startIcon={<AddRoundedIcon />}
+                variant="outlined"
+                onClick={() => props.onAddMerchant?.(w.keyword)}
               >
-                <MerchantAvatar
-                  size={56}
-                  toneKey={merchant.id}
-                  src={merchant.icon_url ?? undefined}
-                />
-                <Typography variant="body2" noWrap sx={{ maxWidth: "100%" }}>
-                  {merchant.name}
-                </Typography>
-              </ButtonBase>
-            ))}
-          </Box>
-        </>
-      )}
-      <SelectionSectionHeader
-        title={w.keyword || w.tagId ? m.results : m.merchants}
-        addLabel={m.addMerchant}
-        onAdd={
-          props.onAddMerchant
-            ? () => props.onAddMerchant?.(w.keyword || undefined)
-            : undefined
-        }
-      />
-      {w.filtered.length > 0 ? (
-        <>
-          <List disablePadding>
-            {w.filtered.map((merchant) => (
-              <ListItemButton
-                key={merchant.id}
-                onClick={() => props.onSelect(merchant)}
-                sx={rowSx}
-              >
-                <MerchantAvatar
-                  size={36}
-                  toneKey={merchant.id}
-                  src={merchant.icon_url ?? undefined}
-                />
-                <ListItemText primary={merchant.name} />
-                {merchant.tags.map((tag) => (
-                  <Chip key={tag.id} label={tag.name} size="small" />
-                ))}
-                <ChevronRightRoundedIcon />
-              </ListItemButton>
-            ))}
-          </List>
-        </>
+                {m.addSearch(w.keyword)}
+              </Button>
+            )}
+          </Stack>
+        )
       ) : (
-        <Stack spacing={2} sx={emptySx}>
-          <Typography>{m.notFound(w.keyword)}</Typography>
-          {props.onAddMerchant && (
-            <Button
-              startIcon={<AddRoundedIcon />}
-              variant="outlined"
-              onClick={() => props.onAddMerchant?.(w.keyword)}
-            >
-              {m.addSearch(w.keyword)}
-            </Button>
-          )}
-        </Stack>
+        <SectionGridPicker
+          key="sections"
+          sections={w.sections.map((section) => ({
+            key: section.key,
+            label: section.label,
+            title: section.title,
+            content: <>
+              {merchantCells(section.merchants)}
+              {section.key !== "frequent" && props.onAddMerchant && (
+                <PickerGridCell
+                  add
+                  label={m.addMerchant}
+                  onClick={() => props.onAddMerchant?.(undefined, section.tagId ? [section.tagId] : [])}
+                />
+              )}
+            </>,
+          }))}
+        />
       )}
     </Stack>
   );
 }
-
-const chipSx = { borderRadius: `${designTokens.radius.full}px`, flexShrink: 0 };
-const emptySx = { textAlign: "center", py: 6 } as const;

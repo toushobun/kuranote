@@ -97,6 +97,7 @@ function TransactionStepFlowContent(
         </DialogContent>
       </WizardDialog>
       <ReceiptMerchantDrawer
+        selectedMerchantId={w.form.selectedMerchantId}
         picker={{
           ...w.merchantPicker,
           open: props.active && w.merchantPicker.open,

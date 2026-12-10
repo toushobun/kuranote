@@ -10,6 +10,7 @@ type Editor =
   | {
       type: "merchant";
       name?: string;
+      initialTagIds?: string[];
       onCreated: (value: FlowMerchant) => void;
     }
   | {
@@ -63,8 +64,8 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
     trackAction,
     clearMessage: () => setMessage(""),
     addMerchant: data
-      ? (onCreated: (value: FlowMerchant) => void, name?: string) =>
-          setEditor({ type: "merchant", onCreated, name })
+      ? (onCreated: (value: FlowMerchant) => void, name?: string, initialTagIds?: string[]) =>
+          setEditor({ type: "merchant", onCreated, name, initialTagIds })
       : undefined,
     addAccount: data
       ? (onCreated: Extract<Editor, { type: "account" }>["onCreated"]) =>

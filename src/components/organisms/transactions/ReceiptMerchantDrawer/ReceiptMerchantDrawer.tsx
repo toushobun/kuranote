@@ -15,6 +15,7 @@ export function ReceiptMerchantDrawer({
   return (
     <TransactionBottomEditorDrawer
       open={picker.open}
+      height="84dvh"
       suspended={picker.suspended}
       title={m.merchant}
       onClose={picker.closePicker}

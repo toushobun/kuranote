@@ -18,6 +18,7 @@ type MerchantFormProps = {
   action: ServerAction;
   fetchIconAction: MerchantIconStateAction;
   initialName?: string;
+  initialTagIds?: string[];
   ledgerId: string;
   onCancel?: () => void;
   id?: string;
@@ -32,6 +33,7 @@ export function MerchantForm({
   action,
   fetchIconAction,
   initialName,
+  initialTagIds,
   ledgerId,
   onCancel,
   id,
@@ -42,7 +44,7 @@ export function MerchantForm({
 }: MerchantFormProps) {
   const details = useMerchantDetails({ name: initialName });
 
-  const [tagIds, setTagIds] = useState<string[]>([]);
+  const [tagIds, setTagIds] = useState<string[]>(() => [...(initialTagIds ?? [])].sort());
   useDirtySnapshot(
     JSON.stringify([details.snapshot, tagIds]),
     onDirtyChange ?? null,
@@ -65,7 +67,11 @@ export function MerchantForm({
         onWebsiteUrlChange={details.setWebsiteUrl}
         websiteUrl={details.websiteUrl}
       />
-      <MerchantTagsField tags={tags} onSelectionChange={setTagIds} />
+      <MerchantTagsField
+        tags={tags}
+        initialTagIds={initialTagIds}
+        onSelectionChange={setTagIds}
+      />
       <PageFormActions
         {...(onCancel
           ? { onCancel }

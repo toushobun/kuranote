@@ -126,6 +126,7 @@ function ReceiptCreationEditor({
                   ),
                 )}
                 initialName={w.editor.name}
+                initialTagIds={w.editor.initialTagIds}
                 onCancel={close}
                 onCreated={w.merchantCreated}
               />
