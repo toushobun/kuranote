@@ -4,6 +4,7 @@ export const flowMessages = {
   creationClose: "关闭",
   merchantCreated: (name: string) => `已新增商家「${name}」并选中`,
   accountCreated: (name: string) => `已新增账户「${name}」并选中`,
+  categoryCreated: (name: string) => `已新增分类「${name}」并选中`,
   title: "从商家记账",
   transferTitle: "账户周转",
   switchMethod: "切换方式",

@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
+import { useReceiptCreation } from "../ReceiptCreationProvider/ReceiptCreationProvider";
+import { mergeReceiptOptions } from "../ReceiptCreationProvider/useReceiptCreationState";
 import { useResolvedTransactionIncomeLinks } from "organisms/transactions/TransactionForm/TransactionIncomeLinksContext";
 import { useTransactionForm } from "organisms/transactions/TransactionForm/useTransactionForm";
 import type { TransactionFormInitialValues } from "organisms/transactions/TransactionForm/TransactionForm.types";
@@ -24,8 +26,14 @@ export function useTransactionReceiptForm({
   itemsOptions: ItemsStepOptions;
   initialValues: TransactionFormInitialValues;
 }) {
+  const addedCategories = useReceiptCreation()?.categories;
+  const categoryOptions = useMemo(
+    () => mergeReceiptOptions(baseItemsOptions.categoryOptions, addedCategories),
+    [baseItemsOptions.categoryOptions, addedCategories],
+  );
   const itemsOptions = {
     ...baseItemsOptions,
+    categoryOptions,
     ...useResolvedTransactionIncomeLinks(baseItemsOptions),
   };
   // 正在输入金额的明细。

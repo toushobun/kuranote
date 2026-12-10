@@ -1,15 +1,19 @@
 "use client";
 import { TransactionItemPickerDrawer } from "organisms/transactions/TransactionItemPickerDrawer/TransactionItemPickerDrawer";
+import { useReceiptCreation } from "../ReceiptCreationProvider/ReceiptCreationProvider";
 import type { TransactionReceiptProps } from "../TransactionConfirmStep/TransactionConfirmStep.types";
 import { getMissingIncomeLinkKind } from "../TransactionForm/TransactionForm.utils";
 
 /** 从商家记账的选择分类抽屉：小票内添加 / 编辑明细。 */
 export function TransactionStepItemPicker(props: TransactionReceiptProps) {
   const f = props.form;
+  const creation = useReceiptCreation();
   return (
     <TransactionItemPickerDrawer
       {...props}
       categoryGroups={f.categoryGroups}
+      categoryParentOptions={creation?.categoryParentOptions}
+      onAddCategory={creation?.addCategory}
       filteredCategoryOptions={f.allNormalCategoryOptions}
       editingItemId={f.editingItemId}
       pendingLink={

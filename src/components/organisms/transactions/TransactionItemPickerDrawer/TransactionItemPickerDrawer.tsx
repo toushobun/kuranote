@@ -19,6 +19,8 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import type { Theme } from "@mui/material/styles";
+import { categoryCreateMessages } from "config/categoryMessages";
+import type { CategoryParentOption } from "types/categories";
 import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
@@ -59,6 +61,8 @@ import type { TransactionIncomeLinksContextValue } from "../TransactionForm/Tran
 
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
+  categoryParentOptions?: CategoryParentOption[];
+  onAddCategory?: (parent: CategoryParentOption, onCreated: (category: TransactionCategoryOption) => void) => void;
   editingItemId?: number | null;
   pendingLink?: boolean;
   filteredCategoryOptions: TransactionCategoryOption[];
@@ -109,6 +113,8 @@ type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
 
 export function TransactionItemPickerDrawer({
   categoryGroups,
+  categoryParentOptions,
+  onAddCategory,
   editingItemId = null,
   pendingLink = false,
   filteredCategoryOptions,
@@ -228,9 +234,18 @@ export function TransactionItemPickerDrawer({
       : Math.max(0, Number(pickerAmount || "0") - Math.max(remainingAmount, 0));
   const amountCurrency = adjustedSelectedCandidate?.accountCurrency ?? "";
   const displayedGroups = useMemo(() => {
-    const typeGroups = categoryGroups.filter(
+    const existingGroups = categoryGroups.filter(
       (group) => group.categories[0]?.type === pickerMode,
     );
+    const parents = categoryParentOptions?.filter((parent) => parent.type === pickerMode) ?? [];
+    const typeGroups = [
+      ...parents.map((parent) => existingGroups.find((group) => group.id === parent.id) ?? {
+        id: parent.id,
+        name: parent.name,
+        categories: [],
+      }),
+      ...existingGroups.filter((group) => !parents.some((parent) => parent.id === group.id)),
+    ];
     if (!searchText.trim()) return typeGroups;
 
     return typeGroups
@@ -244,7 +259,7 @@ export function TransactionItemPickerDrawer({
         ),
       }))
       .filter((group) => group.categories.length > 0);
-  }, [categoryGroups, searchText, pickerMode]);
+  }, [categoryGroups, categoryParentOptions, searchText, pickerMode]);
   const isCategoryDisabled = (category: TransactionCategoryOption) =>
     category.type === disabledCategoryType;
 
@@ -425,7 +440,7 @@ export function TransactionItemPickerDrawer({
               value={searchText}
             />
 
-            {filteredCategoryOptions.length === 0 ? (
+            {filteredCategoryOptions.length === 0 && displayedGroups.length === 0 ? (
               <Typography color="textSecondary">
                 {transactionItemPickerMessages.missingCategories}
               </Typography>
@@ -440,11 +455,13 @@ export function TransactionItemPickerDrawer({
                 ) : (
                   <SectionGridPicker
                     key={`${pickerMode}:${searchText}`}
-                    sections={displayedGroups.map((group) => ({
+                    sections={displayedGroups.map((group) => {
+                      const parent = categoryParentOptions?.find((option) => option.id === group.id);
+                      return {
                       key: group.id,
                       label: group.name,
                       title: group.name,
-                      content: group.categories.map((category) => (
+                      content: <>{group.categories.map((category) => (
                         <PickerGridCell
                           key={category.id}
                           label={category.name}
@@ -453,8 +470,21 @@ export function TransactionItemPickerDrawer({
                           disabled={isCategoryDisabled(category)}
                           onClick={() => selectCategory(group.id, category.id)}
                         />
-                      )),
-                    }))}
+                      ))}
+                      {parent && onAddCategory && (
+                        <PickerGridCell
+                          add
+                          label={categoryCreateMessages.title}
+                          disabled={parent.type === disabledCategoryType}
+                          onClick={() => onAddCategory(parent, (category) => {
+                            setSearchText("");
+                            onGroupSelect(parent.id, category.id);
+                          })}
+                        />
+                      )}
+                      </>,
+                    };
+                    })}
                   />
                 )}
 

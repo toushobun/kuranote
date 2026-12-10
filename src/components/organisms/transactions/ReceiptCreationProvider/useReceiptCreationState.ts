@@ -3,7 +3,8 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
-import type { TransactionAccountOption } from "types/transactions";
+import type { CategoryActionState, CategoryParentOption } from "types/categories";
+import type { TransactionAccountOption, TransactionCategoryOption } from "types/transactions";
 import type { ReceiptCreationData } from "./ReceiptCreationProvider";
 
 type Editor =
@@ -18,10 +19,16 @@ type Editor =
       onCreated: (
         value: TransactionAccountOption,
       ) => Promise<boolean | void> | void;
+    }
+  | {
+      type: "category";
+      parent: CategoryParentOption;
+      onCreated: (value: TransactionCategoryOption) => void;
     };
 export function useReceiptCreationState(data: ReceiptCreationData) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [merchants, setMerchants] = useState<FlowMerchant[]>([]);
+  const [categories, setCategories] = useState<TransactionCategoryOption[]>([]);
   const [accounts, setAccounts] = useState<TransactionAccountOption[]>([]);
   const [message, setMessage] = useState("");
   const pendingRef = useRef(false);
@@ -58,6 +65,8 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
     editor,
     merchants,
     accounts,
+    categories,
+    categoryParentOptions: data?.category?.parentOptions,
     message,
     close,
     pending,
@@ -71,6 +80,23 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
       ? (onCreated: Extract<Editor, { type: "account" }>["onCreated"]) =>
           setEditor({ type: "account", onCreated })
       : undefined,
+    addCategory: data?.category
+      ? (parent: CategoryParentOption, onCreated: (value: TransactionCategoryOption) => void) =>
+          setEditor({ type: "category", parent, onCreated })
+      : undefined,
+    categoryCreated: (created: NonNullable<CategoryActionState["createdCategory"]>) => {
+      if (editor?.type !== "category") return;
+      const category: TransactionCategoryOption = {
+        ...created,
+        parentName: editor.parent.name,
+      };
+      return completeCreation(
+        category,
+        setCategories,
+        editor.onCreated,
+        m.categoryCreated(category.name),
+      );
+    },
     merchantCreated: (merchant: FlowMerchant) => {
       if (editor?.type !== "merchant") return;
       return completeCreation(
