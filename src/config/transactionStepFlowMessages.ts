@@ -20,7 +20,6 @@ export const flowMessages = {
   ],
   soon: "即将推出",
   search: "搜索商家",
-  clearMerchantSearch: "清空搜索",
   frequent: "常用商家",
   frequentShort: "常用",
   otherMerchants: "其他",
@@ -201,6 +200,10 @@ export const transferReceiptMessages = {
 } as const;
 
 /** 明细抽屉（含独立的退款 / 报销类型）。 */
+export const pickerSearchMessages = {
+  clearSearch: "清空搜索",
+} as const;
+
 export const transactionItemPickerMessages = {
   addTitle: "添加明细",
   editTitle: "编辑明细",
@@ -215,7 +218,6 @@ export const transactionItemPickerMessages = {
   ] as const,
   linkedHint: "退款 / 报销先抵消原支出，超出的部分算作收入。",
   searchCategory: "搜索小分类",
-  clearSearch: "清空搜索",
   missingCategories: "请先新增分类。",
   noMatchingCategory: "没有匹配的小分类",
   cancel: "取消",

@@ -5,7 +5,6 @@ import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import CloseIcon from "@mui/icons-material/Close";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -15,14 +14,13 @@ import { formatUnsignedCurrencyAmount } from "utils/transactions";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import type { Theme } from "@mui/material/styles";
 import { categoryCreateMessages } from "config/categoryMessages";
 import type { CategoryParentOption } from "types/categories";
 import { getCategoryDisplayName } from "utils/categoryNames";
 import { defaultCategoryEmoji } from "config/categoryEmojis";
+import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import Typography from "@mui/material/Typography";
@@ -429,38 +427,13 @@ export function TransactionItemPickerDrawer({
           />
         ) : (
           <>
-            <TextField
-              fullWidth
-              onChange={(event) => setSearchText(event.target.value)}
-              placeholder={transactionItemPickerMessages.searchCategory}
-              size="small"
-              slotProps={{
-                htmlInput: {
-                  "aria-label": transactionItemPickerMessages.searchCategory,
-                },
-                input: {
-                  endAdornment: searchText ? (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label={transactionItemPickerMessages.clearSearch}
-                        edge="end"
-                        onClick={() => setSearchText("")}
-                        size="small"
-                      >
-                        <CloseIcon fontSize="small" />
-                      </IconButton>
-                    </InputAdornment>
-                  ) : null,
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon color="action" fontSize="small" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-              sx={searchFieldSx}
-              value={searchText}
-            />
+            <Box sx={{ flexShrink: 0, mb: 1, mt: 1.5 }}>
+              <PickerSearchField
+                placeholder={transactionItemPickerMessages.searchCategory}
+                value={searchText}
+                onChange={setSearchText}
+              />
+            </Box>
 
             {displayedGroups.length > 0 ? (
               <SectionGridPicker
@@ -760,13 +733,6 @@ const drawerBodySx = {
   overscrollBehaviorY: "none",
   px: 2.5,
   pb: 1.5,
-};
-
-const searchFieldSx = {
-  flexShrink: 0,
-  mb: 1,
-  mt: 1.5,
-  "& .MuiOutlinedInput-root": { borderRadius: `${designTokens.radius.md}px` },
 };
 
 const emptySearchSx = {

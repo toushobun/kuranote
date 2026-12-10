@@ -543,7 +543,9 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.getByRole("button", { name: "确定" })).toBeDisabled();
     expect(screen.getByText("—")).toBeVisible();
     expect(screen.queryByDisplayValue("1280")).not.toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("搜索小分类")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "搜索小分类" }),
+    ).not.toBeInTheDocument();
   });
 
   it("既有待报销母项保持勾选且不可修改", () => {

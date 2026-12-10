@@ -257,7 +257,7 @@ describe("NewTransactionStepFlow", () => {
   it("搜索不到时在当前页新增并预填商家名称，保存后选中", async () => {
     setup();
     click("修改商家：请选择商家");
-    fireEvent.change(screen.getByLabelText("搜索商家"), {
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "全家" },
     });
     click("新增商家“全家”");

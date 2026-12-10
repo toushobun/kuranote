@@ -1,0 +1,57 @@
+"use client";
+
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
+import TextField from "@mui/material/TextField";
+import { pickerSearchMessages } from "config/transactionStepFlowMessages";
+import { designTokens } from "theme/theme";
+
+export function PickerSearchField({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <TextField
+      fullWidth
+      size="small"
+      placeholder={placeholder}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      slotProps={{
+        htmlInput: { "aria-label": placeholder },
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <SearchRoundedIcon color="action" fontSize="small" />
+            </InputAdornment>
+          ),
+          endAdornment: value ? (
+            <InputAdornment position="end">
+              <IconButton
+                aria-label={pickerSearchMessages.clearSearch}
+                edge="end"
+                onClick={() => onChange("")}
+                size="small"
+              >
+                <CloseRoundedIcon fontSize="small" />
+              </IconButton>
+            </InputAdornment>
+          ) : null,
+        },
+      }}
+      sx={{
+        flexShrink: 0,
+        "& .MuiOutlinedInput-root": {
+          borderRadius: `${designTokens.radius.md}px`,
+        },
+      }}
+    />
+  );
+}

@@ -87,7 +87,7 @@ describe("MerchantStep", () => {
 
   it("搜索不到时可通知外部新增指定商家", () => {
     const props = setup();
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "星野咖啡" },
     });
     expect(screen.getByText("没有找到“星野咖啡”")).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe("MerchantStep", () => {
         onAddPresets={undefined}
       />,
     );
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "星野咖啡" },
     });
     expect(screen.getByText("没有找到“星野咖啡”")).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe("MerchantStep", () => {
       frequentMerchants: [],
     });
     expect(screen.getAllByRole("button", { name: "LIFE超市" })).toHaveLength(2);
-    fireEvent.change(screen.getByRole("textbox"), {
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "life" },
     });
     expect(screen.getAllByRole("button", { name: "LIFE超市" })).toHaveLength(1);
