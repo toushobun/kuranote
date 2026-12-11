@@ -19,6 +19,7 @@ import { pickerColumnOptions, type PickerColumns } from "internal/user";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { designTokens } from "theme/theme";
 import { amountKeypadZIndex } from "theme/zIndex";
+import { suppressPressClick } from "./suppressPressClick";
 
 export type PickerDrawerSettings = {
   actions?: {
@@ -125,10 +126,13 @@ export function PickerDrawerHeader({
           onClose={closeMenu}
           sx={{ zIndex: amountKeypadZIndex + 1 }}
           slotProps={{
-            // 手指点外部时稍有移动，浏览器不会产生 click，菜单就关不掉；
-            // 改为抬起手指即关闭，并禁止遮罩上的触摸平移，保证一定会触发 pointerup。
+            // 手指碰到菜单外就立即关闭（点按、滑动都一样），不依赖 click / pointerup；
+            // 遮罩禁止触摸平移，这次滑动不会滚动下面的页面；这次按压的 click 也会被吞掉，不会误选。
             backdrop: {
-              onPointerUp: closeMenu,
+              onPointerDown: () => {
+                suppressPressClick();
+                closeMenu();
+              },
               sx: { touchAction: "none" },
             },
             paper: {

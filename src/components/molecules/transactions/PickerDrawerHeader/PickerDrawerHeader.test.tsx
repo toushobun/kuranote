@@ -40,7 +40,7 @@ describe("PickerDrawerHeader", () => {
     expect(add).toHaveBeenCalledOnce();
   });
 
-  it("手指在菜单外抬起即关闭菜单，不依赖 click", async () => {
+  it("手指一碰到菜单外就关闭菜单，不依赖 click / pointerup", async () => {
     render(
       <PickerDrawerHeader
         title="选择商家"
@@ -53,7 +53,7 @@ describe("PickerDrawerHeader", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
     const backdrop = document.querySelector(".MuiMenu-root .MuiBackdrop-root");
     expect(backdrop).not.toBeNull();
-    fireEvent.pointerUp(backdrop!);
+    fireEvent.pointerDown(backdrop!);
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 });
