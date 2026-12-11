@@ -117,11 +117,12 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
       );
       current.samples.push(next);
       if (!current.dragging) {
+        const horizontalDistance = Math.abs(next.x - current.start.x);
         if (
-          Math.abs(next.x - current.start.x) >= sheetDragThreshold &&
-          Math.abs(next.x - current.start.x) >= Math.abs(distance)
+          horizontalDistance > 0 &&
+          horizontalDistance >= Math.abs(distance)
         ) {
-          gesture = null;
+          if (horizontalDistance >= sheetDragThreshold) gesture = null;
           return;
         }
         if (!current.header) {

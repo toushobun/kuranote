@@ -154,12 +154,16 @@ describe("BottomSheetDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("内容区首次向上移动或未滚到顶时不阻止原生滚动", () => {
+  it("内容区向上、横向移动或未滚到顶时不阻止原生滚动", () => {
     const { button, paper, onClose } = renderSheet();
     const initialTransform = paper.style.transform;
     simulateSheetTouch(button, "touchStart", 100, 0);
     expect(simulateSheetTouch(button, "touchMove", 97, 10)).toBe(true);
     release(button, -3);
+    simulateSheetTouch(button, "touchStart", 100, 0);
+    expect(simulateSheetTouch(button, "touchMove", 101, 10, 24)).toBe(true);
+    expect(simulateSheetTouch(button, "touchMove", 104, 30, 60)).toBe(true);
+    release(button, 4);
     screen.getByTestId("inner-scroll").scrollTop = 50;
     simulateSheetTouch(button, "touchStart", 100, 0);
     expect(simulateSheetTouch(button, "touchMove", 103, 10)).toBe(true);
