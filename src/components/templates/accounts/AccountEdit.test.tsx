@@ -261,9 +261,9 @@ describe("AccountEditTemplate", () => {
     const name = screen.getByLabelText(/账户名称/);
     const form = name.closest("form");
     fireEvent.change(name, { target: { value: "修改账户" } });
+    window.scrollTo(0, 2000);
     fireEvent.focus(screen.getByLabelText("当前余额"));
     const keypad = await screen.findByLabelText("金额计算器");
-    window.scrollTo(0, 2000);
     await backFromGuard();
     await waitFor(() =>
       expect(screen.queryByLabelText("金额计算器")).toBeNull(),
