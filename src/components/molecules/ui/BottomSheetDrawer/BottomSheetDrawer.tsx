@@ -2,7 +2,7 @@
 
 import Drawer, { type DrawerProps } from "@mui/material/Drawer";
 import { styled } from "@mui/material/styles";
-import { useCallback, type CSSProperties, type Ref } from "react";
+import { useCallback, useState, type CSSProperties, type Ref } from "react";
 import { useVisualViewportInset } from "./useVisualViewportInset";
 import { useBottomSheetDrag } from "./useBottomSheetDrag";
 
@@ -26,7 +26,13 @@ export function BottomSheetDrawer({
   onClose: () => void;
 }) {
   const dragRef = useBottomSheetDrag(open, onClose);
-  const { inset, height } = useVisualViewportInset(open);
+  const viewport = useVisualViewportInset(open);
+  const [lastOpenViewport, setLastOpenViewport] = useState(viewport);
+  if (open && viewport !== lastOpenViewport) {
+    setLastOpenViewport(viewport);
+  }
+  // 退出动画期间保留关闭前的布局，避免先掉回屏幕底部再退出。
+  const { inset, height } = open ? viewport : lastOpenViewport;
   const keyboardStyle: CSSProperties | undefined =
     inset > 0 && height !== null
       ? ({

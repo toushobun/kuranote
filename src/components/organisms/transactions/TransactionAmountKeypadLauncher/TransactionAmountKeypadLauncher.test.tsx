@@ -9,6 +9,7 @@ import { createTheme } from "@mui/material/styles";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { bottomSheetSafeAreaPaddingBottom } from "molecules/ui/BottomSheetDrawer/bottomSheetStyles";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { amountKeypadZIndex, appZIndex } from "theme/zIndex";
 
 import {

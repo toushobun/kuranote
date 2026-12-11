@@ -5,6 +5,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
+import type { KeyboardEvent } from "react";
 import { pickerSearchMessages } from "config/transactionStepFlowMessages";
 import { designTokens } from "theme/theme";
 
@@ -28,7 +29,7 @@ export function PickerSearchField({
         htmlInput: {
           "aria-label": placeholder,
           enterKeyHint: "search",
-          onKeyDown: (event) => {
+          onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
             event.preventDefault();
             event.currentTarget.blur();
