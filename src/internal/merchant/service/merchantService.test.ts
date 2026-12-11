@@ -514,7 +514,7 @@ describe("createMerchantService", () => {
     expect(repository.listActive).toHaveBeenCalledWith(ledgerId);
   });
 
-  it("商家列表读取会附加权限并按名称或别名筛选", async () => {
+  it("商家列表读取会附加权限并按名称、别名或备注筛选", async () => {
     const repository = createRepository({
       listActive: vi.fn().mockResolvedValue({
         merchants: [
@@ -525,14 +525,16 @@ describe("createMerchantService", () => {
                 created_at: "2026-01-01T00:00:00.000Z",
                 id: aliasId,
                 merchant_id: merchantId,
+                is_preferred: false,
                 sort_order: 0,
               },
             ],
             created_at: "2026-01-01T00:00:00.000Z",
+            display_name: "LIFE",
             icon_url: null,
             id: merchantId,
             name: "LIFE",
-            note: null,
+            note: "家附近",
             sort_order: 0,
             tags: [],
             website_url: null,
@@ -542,15 +544,14 @@ describe("createMerchantService", () => {
       }),
     });
 
-    await expect(
-      createService(repository).list({
-        keyword: "来福",
-        ledgerId,
-      }),
-    ).resolves.toMatchObject({
-      canManageMerchants: true,
-      merchants: [{ id: merchantId }],
-    });
+    for (const keyword of ["LIFE", "来福", "附近"]) {
+      await expect(
+        createService(repository).list({ keyword, ledgerId }),
+      ).resolves.toMatchObject({
+        canManageMerchants: true,
+        merchants: [{ id: merchantId }],
+      });
+    }
   });
 
   it("标签筛选与关键词按 AND 生效且徽标计数不受筛选影响", async () => {
