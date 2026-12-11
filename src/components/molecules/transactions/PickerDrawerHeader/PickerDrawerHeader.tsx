@@ -124,7 +124,11 @@ export function PickerDrawerHeader({
           anchorEl={anchor}
           open={Boolean(anchor)}
           onClose={closeMenu}
-          sx={{ zIndex: amountKeypadZIndex + 1 }}
+          sx={{
+            zIndex: amountKeypadZIndex + 1,
+            // 关闭后退出动画期间遮罩还在，会挡住紧接着的滑动；关闭即让触摸穿透到下面的列表。
+            pointerEvents: anchor ? undefined : "none",
+          }}
           slotProps={{
             // 手指碰到菜单外就立即关闭（点按、滑动都一样），不依赖 click / pointerup；
             // 遮罩禁止触摸平移，这次滑动不会滚动下面的页面；这次按压的 click 也会被吞掉，不会误选。

@@ -54,6 +54,9 @@ describe("PickerDrawerHeader", () => {
     const backdrop = document.querySelector(".MuiMenu-root .MuiBackdrop-root");
     expect(backdrop).not.toBeNull();
     fireEvent.pointerDown(backdrop!);
+    // 退出动画期间也不再挡住触摸，紧接着的滑动能滚动下面的列表
+    const root = document.querySelector<HTMLElement>(".MuiMenu-root");
+    expect(getComputedStyle(root!).pointerEvents).toBe("none");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 });
