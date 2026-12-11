@@ -2,6 +2,7 @@
 
 import type { ActionState } from "../../../../src/types/actions";
 import { merchantPresetMessages } from "../../../../src/config/merchantPresetMessages";
+import { getMerchantSearchTexts } from "../../../../src/utils/merchants";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -39,6 +40,11 @@ export async function createMerchant(
       name: String(data.get("name")),
       icon_url: null,
       hasTransactions: false,
+      searchTexts: getMerchantSearchTexts({
+        name: String(data.get("name")),
+        aliases: [],
+        note: String(data.get("note") ?? "") || null,
+      }),
       tags: [],
     },
   };

@@ -1,12 +1,9 @@
 import type { PickerColumns } from "internal/user";
 import type { FrequentMerchant } from "internal/transaction";
 import type { MerchantTag } from "types/merchants";
-import type { TransactionMerchantOption } from "types/transactions";
+import type { MerchantEntryOptions } from "internal/merchant";
 
-export type FlowMerchant = TransactionMerchantOption & {
-  hasTransactions: boolean;
-  tags: MerchantTag[];
-};
+export type FlowMerchant = MerchantEntryOptions["merchants"][number];
 export type MerchantStepProps = {
   merchants: FlowMerchant[];
   columns?: PickerColumns;

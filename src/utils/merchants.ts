@@ -1,3 +1,4 @@
+import type { MerchantSearchText } from "internal/merchant";
 import type { Merchant } from "types/merchants";
 
 export function getMerchantInitial(name: string | null, fallback = "?") {
@@ -21,26 +22,61 @@ export function resolveMerchantDisplayName(
   return preferredAlias ?? formalName;
 }
 
+export function getMerchantSearchTexts(
+  merchant: Pick<Merchant, "name" | "note"> & {
+    aliases: readonly { alias: string }[];
+  },
+): MerchantSearchText[] {
+  const texts: MerchantSearchText[] = [
+    { kind: "formal", text: merchant.name },
+    ...merchant.aliases.map(
+      (alias): MerchantSearchText => ({ kind: "alias", text: alias.alias }),
+    ),
+  ];
+  if (merchant.note !== null) {
+    texts.push({ kind: "note", text: merchant.note });
+  }
+  return texts;
+}
+
+export function findMerchantKeywordMatch(
+  texts: readonly MerchantSearchText[],
+  keyword: string,
+  displayName?: string,
+): MerchantSearchText | undefined {
+  const normalizedKeyword = normalizeSearchText(keyword);
+  if (!normalizedKeyword) return undefined;
+
+  let firstMatch: MerchantSearchText | undefined;
+  for (const entry of texts) {
+    if (!normalizeSearchText(entry.text).includes(normalizedKeyword)) continue;
+    if (displayName === undefined || entry.text === displayName) return entry;
+    firstMatch ??= entry;
+  }
+  return firstMatch;
+}
+
+export function matchesMerchantKeyword(
+  texts: readonly MerchantSearchText[],
+  keyword: string,
+): boolean {
+  return (
+    normalizeSearchText(keyword).length === 0 ||
+    findMerchantKeywordMatch(texts, keyword) !== undefined
+  );
+}
+
 export function filterMerchantsByKeyword(
   merchants: Merchant[],
   keyword: string,
 ) {
-  const normalizedKeyword = normalizeSearchText(keyword);
-
-  if (normalizedKeyword.length === 0) {
+  if (normalizeSearchText(keyword).length === 0) {
     return merchants;
   }
 
-  return merchants.filter((merchant) => {
-    const matchedByName = normalizeSearchText(merchant.name).includes(
-      normalizedKeyword,
-    );
-    const matchedByAlias = merchant.aliases.some((alias) =>
-      normalizeSearchText(alias.alias).includes(normalizedKeyword),
-    );
-
-    return matchedByName || matchedByAlias;
-  });
+  return merchants.filter((merchant) =>
+    matchesMerchantKeyword(getMerchantSearchTexts(merchant), keyword),
+  );
 }
 
 /**

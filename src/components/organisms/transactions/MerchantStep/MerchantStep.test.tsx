@@ -82,8 +82,41 @@ describe("MerchantStep", () => {
       target: { value: "life" },
     });
     expect(screen.queryByText("常用商家")).not.toBeInTheDocument();
-    expect(screen.getByText("LIFE超市")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "LIFE超市" })).toBeVisible();
+    expect(screen.queryByText(/^(别名|正式名|备注)：/)).toBeNull();
     expect(screen.queryByText("星巴克")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [" ライフ ", "别名：ライフ"],
+    [" 家附近 ", "备注：家附近"],
+  ])("使用关键词 %s 搜索时显示命中小字", (keyword, subtitle) => {
+    setup();
+    click("超市");
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
+      target: { value: keyword },
+    });
+    expect(screen.getByText("LIFE超市")).toBeVisible();
+    expect(screen.getByText(subtitle)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "7-Eleven" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "星巴克" })).toBeNull();
+  });
+
+  it("正式名命中而显示名未命中时显示正式名", () => {
+    setup({
+      merchants: [
+        {
+          ...flowFixture.merchants[0],
+          name: "ライフ",
+        },
+      ],
+      frequentMerchants: [],
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
+      target: { value: "life" },
+    });
+    expect(screen.getByText("ライフ")).toBeVisible();
+    expect(screen.getByText("正式名：LIFE")).toBeVisible();
   });
 
   it("搜索不到时可通知外部新增指定商家", () => {
@@ -138,6 +171,7 @@ describe("MerchantStep", () => {
       ...flowFixture.merchants[0],
       id: `merchant-${index}`,
       name: `商家${index}`,
+      searchTexts: [{ kind: "formal" as const, text: `商家${index}` }],
     }));
     setup({
       merchants,

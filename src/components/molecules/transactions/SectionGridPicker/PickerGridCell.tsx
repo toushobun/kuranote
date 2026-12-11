@@ -8,6 +8,7 @@ import { designTokens } from "theme/theme";
 
 export function PickerGridCell({
   label,
+  subtitle,
   icon,
   selected = false,
   disabled = false,
@@ -15,6 +16,7 @@ export function PickerGridCell({
   onClick,
 }: {
   label: string;
+  subtitle?: string;
   icon?: ReactNode;
   selected?: boolean;
   disabled?: boolean;
@@ -74,6 +76,16 @@ export function PickerGridCell({
       >
         {label}
       </Typography>
+      {subtitle && (
+        <Typography
+          variant="caption"
+          color="textSecondary"
+          noWrap
+          sx={{ width: "100%" }}
+        >
+          {subtitle}
+        </Typography>
+      )}
     </ButtonBase>
   );
 }

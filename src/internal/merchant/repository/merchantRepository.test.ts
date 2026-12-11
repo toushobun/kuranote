@@ -588,7 +588,7 @@ describe("createSupabaseMerchantRepository", () => {
     });
   });
 
-  it("记账用商家候选带上商家分类与分类商家数", async () => {
+  it("记账用商家候选带上搜索文本、商家分类与分类商家数", async () => {
     const tagId = "00000000-0000-4000-8000-000000002001";
     const secondMerchantId = "00000000-0000-4000-8000-000000001002";
     const supabase = createSupabaseMock({
@@ -600,17 +600,24 @@ describe("createSupabaseMerchantRepository", () => {
               icon_url: null,
               id: merchantId,
               name: "LIFE",
+              note: "家附近的超市",
             },
             {
               active_records: [],
               icon_url: null,
               id: secondMerchantId,
               name: "星巴克",
+              note: null,
             },
           ],
         },
         { data: [{ icon: "🛒", id: tagId, name: "超市", sort_order: 0 }] },
-        { data: [] },
+        {
+          data: [
+            { merchant_id: merchantId, alias: "来福", is_preferred: true },
+            { merchant_id: merchantId, alias: "ライフ", is_preferred: false },
+          ],
+        },
         { data: [{ merchant_id: merchantId, tag_id: tagId }] },
       ],
     });
@@ -634,7 +641,13 @@ describe("createSupabaseMerchantRepository", () => {
           hasTransactions: true,
           icon_url: null,
           id: merchantId,
-          name: "LIFE",
+          name: "来福",
+          searchTexts: [
+            { kind: "formal", text: "LIFE" },
+            { kind: "alias", text: "来福" },
+            { kind: "alias", text: "ライフ" },
+            { kind: "note", text: "家附近的超市" },
+          ],
           tags: [tag],
         },
         {
@@ -642,6 +655,7 @@ describe("createSupabaseMerchantRepository", () => {
           icon_url: null,
           id: secondMerchantId,
           name: "星巴克",
+          searchTexts: [{ kind: "formal", text: "星巴克" }],
           tags: [],
         },
       ],
@@ -652,13 +666,23 @@ describe("createSupabaseMerchantRepository", () => {
         {
           method: "select",
           args: [
-            "id, name, icon_url, active_records:transaction_record!transaction_record_merchant_same_ledger_fk(id)",
+            "id, name, icon_url, note, active_records:transaction_record!transaction_record_merchant_same_ledger_fk(id)",
           ],
         },
         { method: "eq", args: ["active_records.status", "active"] },
         { method: "limit", args: [1, { referencedTable: "active_records" }] },
       ]),
     );
+    expect(supabase.queries[2].calls).toEqual(
+      expect.arrayContaining([
+        { method: "in", args: ["merchant_id", [merchantId, secondMerchantId]] },
+        { method: "eq", args: ["is_archived", false] },
+      ]),
+    );
+    expect(supabase.queries[2].calls).not.toContainEqual({
+      method: "eq",
+      args: ["is_preferred", true],
+    });
     expect(supabase.queries.map((query) => query.table)).toEqual([
       "merchant",
       "merchant_tags",

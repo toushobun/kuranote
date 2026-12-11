@@ -679,6 +679,9 @@ describe("createMerchant 弹层模式", () => {
     mocks.getMerchant.mockResolvedValue({
       id: merchantId,
       display_name: "LIFE",
+      name: "LIFE",
+      aliases: [],
+      note: "常用超市",
       icon_url: "https://example.com/icon.png",
       tags: [],
     });
@@ -692,6 +695,10 @@ describe("createMerchant 弹层模式", () => {
         name: "LIFE",
         icon_url: "https://example.com/icon.png",
         hasTransactions: false,
+        searchTexts: [
+          { kind: "formal", text: "LIFE" },
+          { kind: "note", text: "常用超市" },
+        ],
         tags: [],
       },
     });
