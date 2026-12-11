@@ -5,12 +5,7 @@ import { BottomEditorDrawer } from "./BottomEditorDrawer";
 describe("BottomEditorDrawer", () => {
   it("没有底部按钮时内容区可滚动并保留底部安全区", () => {
     render(
-      <BottomEditorDrawer
-        open
-        title="备注"
-        closeLabel="关闭"
-        onClose={vi.fn()}
-      >
+      <BottomEditorDrawer open title="备注" closeLabel="关闭" onClose={vi.fn()}>
         内容
       </BottomEditorDrawer>,
     );
