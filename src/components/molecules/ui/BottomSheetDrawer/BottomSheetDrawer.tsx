@@ -18,7 +18,7 @@ const DragDrawer = styled(Drawer)(({ theme }) => ({
   "& > .MuiDrawer-paper [data-bottom-sheet-drag-header]": {
     touchAction: "none",
   },
-});
+}));
 
 export function BottomSheetDrawer({
   ref,
