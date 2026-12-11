@@ -98,6 +98,7 @@ const merchantOptions = [
     hasTransactions: true,
     id: merchantId,
     name: "商家",
+    searchTexts: [],
     tags: [],
   },
 ];

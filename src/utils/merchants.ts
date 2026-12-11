@@ -21,26 +21,41 @@ export function resolveMerchantDisplayName(
   return preferredAlias ?? formalName;
 }
 
+export function getMerchantSearchTexts(
+  merchant: Pick<Merchant, "name" | "aliases" | "note">,
+): string[] {
+  return [
+    merchant.name,
+    ...merchant.aliases.map((alias) => alias.alias),
+    ...(merchant.note === null ? [] : [merchant.note]),
+  ];
+}
+
+export function matchesMerchantKeyword(
+  texts: readonly string[],
+  keyword: string,
+): boolean {
+  const normalizedKeyword = normalizeSearchText(keyword);
+  return (
+    normalizedKeyword.length === 0 ||
+    texts.some((text) => normalizeSearchText(text).includes(normalizedKeyword))
+  );
+}
+
 export function filterMerchantsByKeyword(
   merchants: Merchant[],
   keyword: string,
 ) {
-  const normalizedKeyword = normalizeSearchText(keyword);
-
-  if (normalizedKeyword.length === 0) {
+  if (normalizeSearchText(keyword).length === 0) {
     return merchants;
   }
 
-  return merchants.filter((merchant) => {
-    const matchedByName = normalizeSearchText(merchant.name).includes(
-      normalizedKeyword,
-    );
-    const matchedByAlias = merchant.aliases.some((alias) =>
-      normalizeSearchText(alias.alias).includes(normalizedKeyword),
-    );
-
-    return matchedByName || matchedByAlias;
-  });
+  return merchants.filter((merchant) =>
+    matchesMerchantKeyword(
+      [merchant.display_name, ...getMerchantSearchTexts(merchant)],
+      keyword,
+    ),
+  );
 }
 
 /**

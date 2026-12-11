@@ -11,6 +11,7 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "life",
       name: "LIFE超市",
+      searchTexts: ["LIFE", "ライフ", "家附近"],
       icon_url: null,
       hasTransactions: true,
       tags: [tags[1]],
@@ -18,6 +19,7 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "seven",
       name: "7-Eleven",
+      searchTexts: [],
       icon_url: null,
       hasTransactions: true,
       tags: [tags[1]],
@@ -25,6 +27,7 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "coffee",
       name: "星巴克",
+      searchTexts: [],
       icon_url: null,
       hasTransactions: true,
       tags: [tags[0]],
@@ -32,6 +35,7 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "new",
       name: "新开商家",
+      searchTexts: [],
       icon_url: null,
       hasTransactions: false,
       tags: [],

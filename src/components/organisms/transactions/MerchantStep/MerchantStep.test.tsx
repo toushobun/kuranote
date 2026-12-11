@@ -86,6 +86,20 @@ describe("MerchantStep", () => {
     expect(screen.queryByText("星巴克")).not.toBeInTheDocument();
   });
 
+  it.each([" ライフ ", " 家附近 "])(
+    "使用别名或备注搜索时仅显示商家显示名：%s",
+    (keyword) => {
+      setup();
+      click("超市");
+      fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
+        target: { value: keyword },
+      });
+      expect(screen.getByRole("button", { name: "LIFE超市" })).toBeVisible();
+      expect(screen.queryByRole("button", { name: "7-Eleven" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "星巴克" })).toBeNull();
+    },
+  );
+
   it("搜索不到时可通知外部新增指定商家", () => {
     const props = setup();
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {

@@ -1,11 +1,11 @@
-import type { MerchantPresetOptions } from "internal/merchant";
+import type {
+  MerchantEntryOptions,
+  MerchantPresetOptions,
+} from "internal/merchant";
 import type { ActionState } from "types/actions";
 
 export type MerchantActionState = ActionState & {
-  createdMerchant?: import("types/transactions").TransactionMerchantOption & {
-    hasTransactions: boolean;
-    tags: MerchantTag[];
-  };
+  createdMerchant?: MerchantEntryOptions["merchants"][number];
 };
 
 export type MerchantStateAction = (

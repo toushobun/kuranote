@@ -41,6 +41,7 @@ import {
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
 import { getSafeNextPath } from "lib/navigation/safeNextPath";
+import { getMerchantSearchTexts } from "utils/merchants";
 import type {
   MerchantActionState,
   MerchantIconStateAction,
@@ -101,6 +102,7 @@ export const createMerchant: MerchantStateAction =
             name: merchant.display_name,
             icon_url: merchant.icon_url,
             hasTransactions: false,
+            searchTexts: getMerchantSearchTexts(merchant),
             tags: merchant.tags,
           },
         };

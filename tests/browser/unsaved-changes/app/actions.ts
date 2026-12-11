@@ -39,6 +39,7 @@ export async function createMerchant(
       name: String(data.get("name")),
       icon_url: null,
       hasTransactions: false,
+      searchTexts: [String(data.get("note") ?? "")],
       tags: [],
     },
   };

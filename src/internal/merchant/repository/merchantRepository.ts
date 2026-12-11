@@ -24,7 +24,10 @@ import {
   findRpcBusinessError,
   type RpcErrorLike,
 } from "internal/shared/supabase/rpcError";
-import { resolveMerchantDisplayName } from "utils/merchants";
+import {
+  getMerchantSearchTexts,
+  resolveMerchantDisplayName,
+} from "utils/merchants";
 
 type MerchantRow = {
   created_at: string;
@@ -53,8 +56,12 @@ type MerchantSummaryRow = {
 
 type MerchantEntrySummaryRow = MerchantSummaryRow & {
   active_records: { id: string }[];
+  note: string | null;
 };
-type MerchantEntrySummary = MerchantSummary & { hasTransactions: boolean };
+type MerchantEntrySummary = Omit<
+  MerchantEntryOptions["merchants"][number],
+  "tags"
+>;
 
 type MerchantTagRow = {
   icon: string;
@@ -360,10 +367,10 @@ function toMerchantSummary(row: MerchantSummaryRow): MerchantSummary {
   };
 }
 
-function attachMerchantAliases(
-  merchants: MerchantData[],
+function attachMerchantAliases<T extends { id: string; name: string }>(
+  merchants: T[],
   aliases: MerchantAliasData[],
-): MerchantData[] {
+): (T & { aliases: MerchantAliasData[]; display_name: string })[] {
   const aliasesByMerchantId = new Map<string, MerchantAliasData[]>();
 
   for (const alias of aliases) {
@@ -455,6 +462,27 @@ export function createSupabaseMerchantRepository(
     throw toRepositoryError(code, publicMessage);
   }
 
+  async function loadActiveAliases(ledgerId: string, merchantIds: string[]) {
+    if (merchantIds.length === 0) return [];
+    const { data, error } = await supabase
+      .from("merchant_alias")
+      .select("id, merchant_id, alias, is_preferred, sort_order, created_at")
+      .in("merchant_id", merchantIds)
+      .eq("is_archived", false)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error) {
+      fail(
+        "[merchant] failed to load merchant aliases",
+        merchantErrorCodes.merchantAliasListFailed,
+        getMerchantErrorMessage(merchantErrorCodes.merchantAliasReadFailed),
+        { ledgerId, merchantCount: merchantIds.length },
+        error,
+      );
+    }
+    return ((data ?? []) as MerchantAliasRow[]).map(toMerchantAliasData);
+  }
+
   async function loadPreferredAliases(merchantIds: string[]) {
     if (merchantIds.length === 0) return [];
 
@@ -494,7 +522,7 @@ export function createSupabaseMerchantRepository(
         ? supabase
             .from("merchant")
             .select(
-              "id, name, icon_url, active_records:transaction_record!transaction_record_merchant_same_ledger_fk(id)",
+              "id, name, icon_url, note, active_records:transaction_record!transaction_record_merchant_same_ledger_fk(id)",
             )
             .eq("active_records.status", "active")
             .limit(1, { referencedTable: "active_records" })
@@ -515,12 +543,22 @@ export function createSupabaseMerchantRepository(
         error,
       );
     }
-    const merchants = includeHistory
-      ? ((data ?? []) as MerchantEntrySummaryRow[]).map((row) => ({
-          ...toMerchantSummary(row),
-          hasTransactions: row.active_records.length > 0,
-        }))
-      : ((data ?? []) as MerchantSummaryRow[]).map(toMerchantSummary);
+    if (includeHistory) {
+      const rows = (data ?? []) as MerchantEntrySummaryRow[];
+      const aliases = await loadActiveAliases(
+        ledgerId,
+        rows.map((row) => row.id),
+      );
+      return attachMerchantAliases(rows, aliases).map((merchant) => ({
+        ...toMerchantSummary(merchant),
+        name: merchant.display_name,
+        hasTransactions: merchant.active_records.length > 0,
+        searchTexts: getMerchantSearchTexts(merchant),
+      }));
+    }
+    const merchants = ((data ?? []) as MerchantSummaryRow[]).map(
+      toMerchantSummary,
+    );
     return applyPreferredNames(
       merchants,
       await loadPreferredAliases(merchants.map((merchant) => merchant.id)),
@@ -909,35 +947,13 @@ export function createSupabaseMerchantRepository(
         return { merchants, tags: await loadActiveTags(ledgerId) };
       }
 
-      const [{ data: aliasData, error: aliasError }, baseTags, tagLinks] =
-        await Promise.all([
-          supabase
-            .from("merchant_alias")
-            .select(
-              "id, merchant_id, alias, is_preferred, sort_order, created_at",
-            )
-            .in("merchant_id", merchantIds)
-            .eq("is_archived", false)
-            .order("sort_order", { ascending: true })
-            .order("created_at", { ascending: false }),
-          loadActiveTags(ledgerId),
-          loadTagLinks(merchantIds),
-        ]);
+      const [aliases, baseTags, tagLinks] = await Promise.all([
+        loadActiveAliases(ledgerId, merchantIds),
+        loadActiveTags(ledgerId),
+        loadTagLinks(merchantIds),
+      ]);
 
-      if (aliasError) {
-        fail(
-          "[merchant] failed to load merchant aliases",
-          merchantErrorCodes.merchantAliasListFailed,
-          getMerchantErrorMessage(merchantErrorCodes.merchantAliasReadFailed),
-          { ledgerId, merchantCount: merchantIds.length },
-          aliasError,
-        );
-      }
-
-      const withAliases = attachMerchantAliases(
-        merchants,
-        ((aliasData ?? []) as MerchantAliasRow[]).map(toMerchantAliasData),
-      );
+      const withAliases = attachMerchantAliases(merchants, aliases);
       const tags = attachMerchantCounts(baseTags, tagLinks);
       return {
         merchants: attachMerchantTags(withAliases, tags, tagLinks),

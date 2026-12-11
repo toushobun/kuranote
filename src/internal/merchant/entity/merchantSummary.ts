@@ -16,6 +16,7 @@ export type MerchantTagSummary = {
 export type MerchantEntryOptions = {
   merchants: (MerchantSummary & {
     hasTransactions: boolean;
+    searchTexts: string[];
     tags: MerchantTagSummary[];
   })[];
   tags: MerchantTagSummary[];

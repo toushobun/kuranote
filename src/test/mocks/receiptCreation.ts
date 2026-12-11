@@ -11,6 +11,7 @@ export const createdMerchant = {
   name: "新商家",
   icon_url: null,
   hasTransactions: false,
+  searchTexts: [],
   tags: [],
 };
 export const createdAccount = {
@@ -29,6 +30,7 @@ export function receiptCreationData(
         createdMerchant: {
           ...createdMerchant,
           name: String(data.get("name")),
+          searchTexts: [String(data.get("note") ?? "")],
           tags: flowFixture.merchantTags.filter((tag) =>
             data.getAll("tagIds").includes(tag.id),
           ),

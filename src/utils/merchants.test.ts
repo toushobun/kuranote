@@ -9,6 +9,7 @@ import {
   filterMerchantsByKeyword,
   getMerchantInitial,
   getWebsiteDisplayDomain,
+  matchesMerchantKeyword,
   normalizeSearchText,
   resolveMerchantDisplayName,
 } from "utils/merchants";
@@ -63,11 +64,32 @@ describe("resolveMerchantDisplayName", () => {
   });
 });
 
+describe("matchesMerchantKeyword", () => {
+  const texts = [
+    "麦当劳",
+    "日本マクドナルド",
+    "McDonald's",
+    "  附近的 Drive Thru  ",
+  ];
+
+  it.each(["麦当", "日本マクド", " MCDONALD ", " drive thru ", "  "])(
+    "匹配任一搜索文本：%s",
+    (keyword) => {
+      expect(matchesMerchantKeyword(texts, keyword)).toBe(true);
+    },
+  );
+
+  it("所有文本均不包含关键词时不命中", () => {
+    expect(matchesMerchantKeyword(texts, "星巴克")).toBe(false);
+  });
+});
+
 describe("filterMerchantsByKeyword", () => {
   const merchants = [
     createMerchantRow({
       aliases: [createMerchantAliasRow({ alias: "来福" })],
       name: "LIFE超市",
+      note: "家附近的超市",
     }),
     createMerchantRow({
       id: "00000000-0000-4000-8000-000000001002",
@@ -84,6 +106,12 @@ describe("filterMerchantsByKeyword", () => {
   it("正式名匹配不区分英文大小写", () => {
     expect(filterMerchantsByKeyword(merchants, "amazon")).toEqual([
       merchants[1],
+    ]);
+  });
+
+  it("备注包含搜索词时返回对应商家", () => {
+    expect(filterMerchantsByKeyword(merchants, "家附近")).toEqual([
+      merchants[0],
     ]);
   });
 
