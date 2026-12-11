@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { PickerDrawerHeader } from "./PickerDrawerHeader";
 
@@ -38,5 +38,22 @@ describe("PickerDrawerHeader", () => {
     expect(change).toHaveBeenCalledWith(3);
     fireEvent.click(screen.getByRole("menuitem", { name: "新增商家" }));
     expect(add).toHaveBeenCalledOnce();
+  });
+
+  it("手指在菜单外抬起即关闭菜单，不依赖 click", async () => {
+    render(
+      <PickerDrawerHeader
+        title="选择商家"
+        closeLabel="关闭"
+        onClose={vi.fn()}
+        settings={{ columns: 4, onColumnsChange: vi.fn() }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    const backdrop = document.querySelector(".MuiMenu-root .MuiBackdrop-root");
+    expect(backdrop).not.toBeNull();
+    fireEvent.pointerUp(backdrop!);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 });

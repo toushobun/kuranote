@@ -125,6 +125,12 @@ export function PickerDrawerHeader({
           onClose={closeMenu}
           sx={{ zIndex: amountKeypadZIndex + 1 }}
           slotProps={{
+            // 手指点外部时稍有移动，浏览器不会产生 click，菜单就关不掉；
+            // 改为抬起手指即关闭，并禁止遮罩上的触摸平移，保证一定会触发 pointerup。
+            backdrop: {
+              onPointerUp: closeMenu,
+              sx: { touchAction: "none" },
+            },
             paper: {
               sx: {
                 minWidth: 208,
