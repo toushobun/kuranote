@@ -4,8 +4,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useRef, useState, type ChangeEvent } from "react";
-import { flushSync } from "react-dom";
+import { useState, type ChangeEvent } from "react";
 
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
@@ -30,7 +29,6 @@ export function ReceiptNoteSection({
   readOnly?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
   if (readOnly) {
     return note ? (
       <Box sx={receiptSectionSx}>
@@ -50,11 +48,8 @@ export function ReceiptNoteSection({
       </Typography>
       <ButtonBase
         aria-label={m.editReceiptRow(m.note, note || m.addNote)}
-        onClick={() => {
-          // 在点击事件内挂载并聚焦，让 iOS 可以打开软键盘。
-          flushSync(() => setOpen(true));
-          inputRef.current?.focus({ preventScroll: true });
-        }}
+        // 只打开抽屉，不自动聚焦；用户点输入框时才弹出键盘。
+        onClick={() => setOpen(true)}
         sx={noteRowSx}
       >
         <Typography
@@ -74,7 +69,6 @@ export function ReceiptNoteSection({
         onClose={() => setOpen(false)}
       >
         <TextField
-          inputRef={inputRef}
           multiline
           minRows={4}
           fullWidth

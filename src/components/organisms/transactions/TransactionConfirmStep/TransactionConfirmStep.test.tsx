@@ -795,7 +795,8 @@ describe("TransactionConfirmStep", () => {
     await renderConfirmFlow();
     fireEvent.click(headerRow("备注"));
     const input = screen.getByRole("textbox", { name: "备注" });
-    expect(input).toHaveFocus();
+    // 只打开抽屉，不自动聚焦输入框（点输入框时才弹出键盘）
+    expect(input).not.toHaveFocus();
     expect(input).toHaveAttribute("aria-label", "备注");
     expect(screen.queryByText("备注", { selector: "label" })).toBeNull();
     expect(input).toHaveAttribute("maxlength", "2000");
