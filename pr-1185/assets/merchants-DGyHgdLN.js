@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";function t(e,t=`?`){let n=e?.trim()??``;return n.length===0?t:Array.from(n)[0]?.toUpperCase()??t}function n(e){return e.trim().toLowerCase()}function r(e,t){let r=n(t);return r.length===0||e.some(e=>n(e).includes(r))}var i=e((()=>{}));export{i as n,r,t};
