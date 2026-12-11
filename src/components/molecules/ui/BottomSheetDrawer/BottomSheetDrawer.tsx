@@ -7,18 +7,10 @@ import { useLockWindowScroll } from "./useLockWindowScroll";
 import { useVisualViewportInset } from "./useVisualViewportInset";
 import { useBottomSheetDrag } from "./useBottomSheetDrag";
 
-const DragDrawer = styled(Drawer)({
+const DragDrawer = styled(Drawer)(({ theme }) => ({
   "& > .MuiDrawer-paper": {
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      top: "100%",
-      left: 0,
-      right: 0,
-      height: "var(--bottom-sheet-keyboard-inset, 0px)",
-      background: "inherit",
-      pointerEvents: "none",
-    },
+    // 扩展阴影填充键盘后方；不改变 paper 的布局或拖动 transform。
+    boxShadow: `0 0 0 var(--bottom-sheet-keyboard-inset, 0px) ${theme.palette.background.paper}, ${theme.shadows[16]}`,
   },
   "& > .MuiDrawer-paper, & > .MuiDrawer-paper *": {
     overscrollBehaviorY: "contain",
