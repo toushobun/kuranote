@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { matchesMerchantKeyword } from "utils/merchants";
+import { findMerchantKeywordMatch } from "utils/merchants";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { MerchantStepProps } from "./MerchantStep.types";
 
@@ -16,9 +16,24 @@ export function useMerchantStep({
   const keyword = search.trim();
   const byId = new Map(merchants.map((merchant) => [merchant.id, merchant]));
   const unique = [...byId.values()];
-  const filtered = unique.filter((merchant) =>
-    matchesMerchantKeyword([merchant.name, ...merchant.searchTexts], keyword),
-  );
+  const filtered = unique.flatMap((merchant) => {
+    const match = findMerchantKeywordMatch(
+      merchant.searchTexts,
+      keyword,
+      merchant.name,
+    );
+    return match
+      ? [
+          {
+            merchant,
+            subtitle:
+              match.text === merchant.name
+                ? undefined
+                : m.merchantSearchMatch[match.kind](match.text),
+          },
+        ]
+      : [];
+  });
   const frequent = frequentMerchants.flatMap((item) => {
     const merchant = byId.get(item.merchantId);
     return merchant ? [merchant] : [];

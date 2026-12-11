@@ -1,3 +1,4 @@
+import type { MerchantSearchText } from "internal/merchant";
 import type { Merchant } from "types/merchants";
 
 export function getMerchantInitial(name: string | null, fallback = "?") {
@@ -22,23 +23,46 @@ export function resolveMerchantDisplayName(
 }
 
 export function getMerchantSearchTexts(
-  merchant: Pick<Merchant, "name" | "aliases" | "note">,
-): string[] {
-  return [
-    merchant.name,
-    ...merchant.aliases.map((alias) => alias.alias),
-    ...(merchant.note === null ? [] : [merchant.note]),
+  merchant: Pick<Merchant, "name" | "note"> & {
+    aliases: readonly { alias: string }[];
+  },
+): MerchantSearchText[] {
+  const texts: MerchantSearchText[] = [
+    { kind: "formal", text: merchant.name },
+    ...merchant.aliases.map(
+      (alias): MerchantSearchText => ({ kind: "alias", text: alias.alias }),
+    ),
   ];
+  if (merchant.note !== null) {
+    texts.push({ kind: "note", text: merchant.note });
+  }
+  return texts;
+}
+
+export function findMerchantKeywordMatch(
+  texts: readonly MerchantSearchText[],
+  keyword: string,
+  displayName?: string,
+): MerchantSearchText | undefined {
+  const normalizedKeyword = normalizeSearchText(keyword);
+  if (!normalizedKeyword) return undefined;
+
+  let firstMatch: MerchantSearchText | undefined;
+  for (const entry of texts) {
+    if (!normalizeSearchText(entry.text).includes(normalizedKeyword)) continue;
+    if (entry.text === displayName) return entry;
+    firstMatch ??= entry;
+  }
+  return firstMatch;
 }
 
 export function matchesMerchantKeyword(
-  texts: readonly string[],
+  texts: readonly MerchantSearchText[],
   keyword: string,
 ): boolean {
-  const normalizedKeyword = normalizeSearchText(keyword);
   return (
-    normalizedKeyword.length === 0 ||
-    texts.some((text) => normalizeSearchText(text).includes(normalizedKeyword))
+    normalizeSearchText(keyword).length === 0 ||
+    findMerchantKeywordMatch(texts, keyword) !== undefined
   );
 }
 
@@ -51,10 +75,7 @@ export function filterMerchantsByKeyword(
   }
 
   return merchants.filter((merchant) =>
-    matchesMerchantKeyword(
-      [merchant.display_name, ...getMerchantSearchTexts(merchant)],
-      keyword,
-    ),
+    matchesMerchantKeyword(getMerchantSearchTexts(merchant), keyword),
   );
 }
 

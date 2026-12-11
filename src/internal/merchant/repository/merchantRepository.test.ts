@@ -642,7 +642,12 @@ describe("createSupabaseMerchantRepository", () => {
           icon_url: null,
           id: merchantId,
           name: "来福",
-          searchTexts: ["LIFE", "来福", "ライフ", "家附近的超市"],
+          searchTexts: [
+            { kind: "formal", text: "LIFE" },
+            { kind: "alias", text: "来福" },
+            { kind: "alias", text: "ライフ" },
+            { kind: "note", text: "家附近的超市" },
+          ],
           tags: [tag],
         },
         {
@@ -650,7 +655,7 @@ describe("createSupabaseMerchantRepository", () => {
           icon_url: null,
           id: secondMerchantId,
           name: "星巴克",
-          searchTexts: ["星巴克"],
+          searchTexts: [{ kind: "formal", text: "星巴克" }],
           tags: [],
         },
       ],

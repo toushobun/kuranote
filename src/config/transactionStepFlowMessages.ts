@@ -23,6 +23,11 @@ export const flowMessages = {
   frequent: "常用商家",
   frequentShort: "常用",
   otherMerchants: "其他",
+  merchantSearchMatch: {
+    formal: (text: string) => `正式名：${text}`,
+    alias: (text: string) => `别名：${text}`,
+    note: (text: string) => `备注：${text}`,
+  },
   searchResultCount: (count: number) => `搜索结果 · ${count} 家`,
   notFound: (keyword: string) => `没有找到“${keyword}”`,
   addSearch: (keyword: string) => `新增商家“${keyword}”`,

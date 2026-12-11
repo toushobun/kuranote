@@ -46,6 +46,18 @@ export const MerchantSearch: Story = {
   },
 };
 
+export const MerchantAliasSearch: Story = {
+  name: "商家搜索命中别名",
+  play: async ({ canvasElement }) => {
+    await userEvent.type(
+      within(canvasElement.ownerDocument.body).getByRole("textbox", {
+        name: "搜索商家",
+      }),
+      "ライフ",
+    );
+  },
+};
+
 export const NoSearchResults: Story = {
   name: "搜索不到商家",
   play: async ({ canvasElement }) => {

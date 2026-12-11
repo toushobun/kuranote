@@ -13,10 +13,15 @@ export type MerchantTagSummary = {
 };
 
 /** 新增记账流程的商家候选：摘要 + 商家分类（#943）。 */
+export type MerchantSearchText = {
+  kind: "formal" | "alias" | "note";
+  text: string;
+};
+
 export type MerchantEntryOptions = {
   merchants: (MerchantSummary & {
     hasTransactions: boolean;
-    searchTexts: string[];
+    searchTexts: MerchantSearchText[];
     tags: MerchantTagSummary[];
   })[];
   tags: MerchantTagSummary[];

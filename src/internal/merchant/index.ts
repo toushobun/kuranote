@@ -1,5 +1,6 @@
 export type {
   MerchantEntryOptions,
+  MerchantSearchText,
   MerchantSummary,
 } from "internal/merchant/entity/merchantSummary";
 export {

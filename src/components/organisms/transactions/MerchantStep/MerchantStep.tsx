@@ -24,12 +24,13 @@ export function MerchantStep(props: MerchantStepProps) {
     if (w.keyword || props.merchants.length === 0)
       onActiveTagChange?.(undefined);
   }, [w.keyword, props.merchants.length, onActiveTagChange]);
-  function merchantCells(merchants: FlowMerchant[]) {
-    return merchants.map((merchant) => (
+  function merchantCell(merchant: FlowMerchant, subtitle?: string) {
+    return (
       <PickerGridCell
         key={merchant.id}
         columns={columns}
         label={merchant.name}
+        subtitle={subtitle}
         icon={
           <MerchantAvatar
             size={columns === 4 ? 40 : 48}
@@ -40,7 +41,7 @@ export function MerchantStep(props: MerchantStepProps) {
         selected={merchant.id === props.selectedMerchantId}
         onClick={() => props.onSelect(merchant)}
       />
-    ));
+    );
   }
   return props.merchants.length === 0 ? (
     <EmptyState
@@ -94,7 +95,9 @@ export function MerchantStep(props: MerchantStepProps) {
                 key: "search",
                 label: m.searchResultCount(w.filtered.length),
                 title: m.searchResultCount(w.filtered.length),
-                content: merchantCells(w.filtered),
+                content: w.filtered.map(({ merchant, subtitle }) =>
+                  merchantCell(merchant, subtitle),
+                ),
               },
             ]}
           />
@@ -125,7 +128,7 @@ export function MerchantStep(props: MerchantStepProps) {
             key: section.key,
             label: section.label,
             title: section.title,
-            content: merchantCells(section.merchants),
+            content: section.merchants.map((merchant) => merchantCell(merchant)),
           }))}
         />
       )}

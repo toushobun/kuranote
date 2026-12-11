@@ -1,6 +1,7 @@
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import type { CategoryParentOption } from "types/categories";
 import { getCategoryStoredName } from "utils/categoryNames";
+import { getMerchantSearchTexts } from "utils/merchants";
 import { flowFixture } from "./transactionStepFlow";
 import {
   accountHolderOptionsFixture,
@@ -11,7 +12,11 @@ export const createdMerchant = {
   name: "新商家",
   icon_url: null,
   hasTransactions: false,
-  searchTexts: [],
+  searchTexts: getMerchantSearchTexts({
+    name: "新商家",
+    aliases: [],
+    note: null,
+  }),
   tags: [],
 };
 export const createdAccount = {
@@ -30,7 +35,11 @@ export function receiptCreationData(
         createdMerchant: {
           ...createdMerchant,
           name: String(data.get("name")),
-          searchTexts: [String(data.get("note") ?? "")],
+          searchTexts: getMerchantSearchTexts({
+            name: String(data.get("name")),
+            aliases: [],
+            note: String(data.get("note") ?? "") || null,
+          }),
           tags: flowFixture.merchantTags.filter((tag) =>
             data.getAll("tagIds").includes(tag.id),
           ),

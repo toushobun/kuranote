@@ -695,7 +695,10 @@ describe("createMerchant 弹层模式", () => {
         name: "LIFE",
         icon_url: "https://example.com/icon.png",
         hasTransactions: false,
-        searchTexts: ["LIFE", "常用超市"],
+        searchTexts: [
+          { kind: "formal", text: "LIFE" },
+          { kind: "note", text: "常用超市" },
+        ],
         tags: [],
       },
     });

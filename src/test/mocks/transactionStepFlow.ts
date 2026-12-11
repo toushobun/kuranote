@@ -1,4 +1,5 @@
 import type { TransactionStepFlowProps } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow.types";
+import { getMerchantSearchTexts } from "utils/merchants";
 const tags = [
   { id: "food", name: "餐饮", icon: "🍴", merchant_count: 1, sort_order: 0 },
   { id: "shop", name: "超市", icon: "🛒", merchant_count: 2, sort_order: 1 },
@@ -11,7 +12,11 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "life",
       name: "LIFE超市",
-      searchTexts: ["LIFE", "ライフ", "家附近"],
+      searchTexts: getMerchantSearchTexts({
+        name: "LIFE",
+        aliases: [{ alias: "LIFE超市" }, { alias: "ライフ" }],
+        note: "家附近",
+      }),
       icon_url: null,
       hasTransactions: true,
       tags: [tags[1]],
@@ -19,7 +24,11 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "seven",
       name: "7-Eleven",
-      searchTexts: [],
+      searchTexts: getMerchantSearchTexts({
+        name: "7-Eleven",
+        aliases: [],
+        note: null,
+      }),
       icon_url: null,
       hasTransactions: true,
       tags: [tags[1]],
@@ -27,7 +36,11 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "coffee",
       name: "星巴克",
-      searchTexts: [],
+      searchTexts: getMerchantSearchTexts({
+        name: "星巴克",
+        aliases: [],
+        note: null,
+      }),
       icon_url: null,
       hasTransactions: true,
       tags: [tags[0]],
@@ -35,7 +48,11 @@ export const flowFixture: TransactionStepFlowProps = {
     {
       id: "new",
       name: "新开商家",
-      searchTexts: [],
+      searchTexts: getMerchantSearchTexts({
+        name: "新开商家",
+        aliases: [],
+        note: null,
+      }),
       icon_url: null,
       hasTransactions: false,
       tags: [],

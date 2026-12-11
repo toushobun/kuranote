@@ -7,6 +7,8 @@ import {
 
 import {
   filterMerchantsByKeyword,
+  findMerchantKeywordMatch,
+  getMerchantSearchTexts,
   getMerchantInitial,
   getWebsiteDisplayDomain,
   matchesMerchantKeyword,
@@ -65,12 +67,37 @@ describe("resolveMerchantDisplayName", () => {
 });
 
 describe("matchesMerchantKeyword", () => {
-  const texts = [
-    "麦当劳",
-    "日本マクドナルド",
-    "McDonald's",
-    "  附近的 Drive Thru  ",
-  ];
+  const texts = getMerchantSearchTexts({
+    name: "麦当劳",
+    aliases: [{ alias: "日本マクドナルド" }, { alias: "McDonald's" }],
+    note: "  附近的 Drive Thru  ",
+  });
+
+  it("返回首个命中的文本与种类，优先显示名", () => {
+    expect(findMerchantKeywordMatch(texts, " MCDONALD ")).toEqual({
+      kind: "alias",
+      text: "McDonald's",
+    });
+    expect(findMerchantKeywordMatch(texts, "drive thru")).toEqual({
+      kind: "note",
+      text: "  附近的 Drive Thru  ",
+    });
+    expect(findMerchantKeywordMatch(texts, "麦当")).toEqual({
+      kind: "formal",
+      text: "麦当劳",
+    });
+    const overlapping = getMerchantSearchTexts({
+      name: "LIFE",
+      aliases: [{ alias: "LIFE超市" }],
+      note: null,
+    });
+    expect(findMerchantKeywordMatch(overlapping, "life", "LIFE超市")).toEqual({
+      kind: "alias",
+      text: "LIFE超市",
+    });
+    expect(findMerchantKeywordMatch(texts, "  ")).toBeUndefined();
+    expect(findMerchantKeywordMatch(texts, "星巴克")).toBeUndefined();
+  });
 
   it.each(["麦当", "日本マクド", " MCDONALD ", " drive thru ", "  "])(
     "匹配任一搜索文本：%s",
