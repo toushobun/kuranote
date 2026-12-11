@@ -25,7 +25,15 @@ export function PickerSearchField({
       value={value}
       onChange={(event) => onChange(event.target.value)}
       slotProps={{
-        htmlInput: { "aria-label": placeholder },
+        htmlInput: {
+          "aria-label": placeholder,
+          enterKeyHint: "search",
+          onKeyDown: (event) => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            event.currentTarget.blur();
+          },
+        },
         input: {
           startAdornment: (
             <InputAdornment position="start">

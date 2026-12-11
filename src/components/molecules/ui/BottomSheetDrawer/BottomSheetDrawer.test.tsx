@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mockVisualViewport } from "test/visualViewport";
 import { mockSheetHeight, simulateSheetTouch } from "test/bottomSheetDrag";
 import { BottomSheetDrawer } from "./BottomSheetDrawer";
 
@@ -59,6 +60,38 @@ function release(target: Element, distance: number, time = 500) {
 }
 
 describe("BottomSheetDrawer", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("键盘弹出时调整底边、高度和安全区，收起后恢复且不影响拖动", () => {
+    const viewport = mockVisualViewport();
+    const { header, paper, onClose } = renderSheet();
+    const initialBottom = paper.style.bottom;
+    const initialMaxHeight = paper.style.maxHeight;
+    act(() => {
+      viewport.height = 400;
+      viewport.dispatchEvent(new Event("resize"));
+    });
+    expect(paper.style.bottom).toBe("400px");
+    expect(paper.style.maxHeight).toBe("360px");
+    expect(paper.style.getPropertyValue("--bottom-sheet-safe-area-bottom")).toBe(
+      "0px",
+    );
+    drag(header, 40);
+    expect(paper.style.transform).toBe("translate(0px, 40px)");
+    release(header, 40);
+    expect(paper.style.transform).toBe("none");
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => {
+      viewport.height = 800;
+      viewport.dispatchEvent(new Event("resize"));
+    });
+    expect(paper.style.bottom).toBe(initialBottom);
+    expect(paper.style.maxHeight).toBe(initialMaxHeight);
+    expect(paper.style.getPropertyValue("--bottom-sheet-safe-area-bottom")).toBe(
+      "",
+    );
+  });
+
   it("拖动时抽屉和遮罩跟随，距离不足时回弹", () => {
     const { header, paper, backdrop, onClose } = renderSheet();
     drag(header, 40);

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import type { Theme } from "@mui/material/styles";
 
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import { bottomSheetSafeAreaPaddingBottom } from "molecules/ui/BottomSheetDrawer/bottomSheetStyles";
 import { amountKeypadZIndex } from "theme/zIndex";
 
 import { TransactionAmountKeypad } from "../TransactionAmountKeypad/TransactionAmountKeypad";
@@ -26,7 +26,7 @@ export const amountKeypadDrawerPaperSx = {
   px: 1.5,
   pt: 1.5,
   pb: (theme: Theme) =>
-    `calc(${theme.spacing(1.5)} + ${bottomNavigationLayout.safeAreaPaddingBottom})`,
+    `calc(${theme.spacing(1.5)} + ${bottomSheetSafeAreaPaddingBottom})`,
 };
 
 function setInputValue(input: HTMLInputElement, value: string) {

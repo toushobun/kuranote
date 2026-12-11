@@ -8,7 +8,7 @@ import {
 import { createTheme } from "@mui/material/styles";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import { bottomSheetSafeAreaPaddingBottom } from "molecules/ui/BottomSheetDrawer/bottomSheetStyles";
 import { amountKeypadZIndex, appZIndex } from "theme/zIndex";
 
 import {
@@ -189,7 +189,7 @@ describe("TransactionAmountKeypadLauncher", () => {
     const theme = createTheme();
 
     expect(amountKeypadDrawerPaperSx.pb(theme)).toBe(
-      `calc(${theme.spacing(1.5)} + ${bottomNavigationLayout.safeAreaPaddingBottom})`,
+      `calc(${theme.spacing(1.5)} + ${bottomSheetSafeAreaPaddingBottom})`,
     );
   });
 
