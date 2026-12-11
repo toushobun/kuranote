@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode, type TouchEventHandler } from "react";
+import { useState, type ReactNode } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import Box from "@mui/material/Box";
@@ -32,27 +32,20 @@ export type PickerDrawerSettings = {
   onColumnsChange: (columns: PickerColumns) => void;
 };
 
-type HandleProps = {
-  "data-testid"?: string;
-  onTouchStart?: TouchEventHandler;
-  onTouchEnd?: TouchEventHandler;
-  onTouchCancel?: TouchEventHandler;
-};
-
 export function PickerDrawerHeader({
   title,
   closeLabel,
   onClose,
   settings,
   compact = false,
-  handleProps,
+  handleTestId,
 }: {
   title: string;
   closeLabel: string;
   onClose: () => void;
   settings?: PickerDrawerSettings;
   compact?: boolean;
-  handleProps?: HandleProps;
+  handleTestId?: string;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const closeMenu = () => setAnchor(null);
@@ -62,7 +55,8 @@ export function PickerDrawerHeader({
     <>
       <Box
         aria-hidden
-        {...handleProps}
+        data-bottom-sheet-drag-header
+        data-testid={handleTestId}
         sx={{
           display: "flex",
           flexShrink: 0,
@@ -75,7 +69,6 @@ export function PickerDrawerHeader({
                 width: 88,
               }
             : { pt: 1.25 }),
-          ...(handleProps ? { touchAction: "pan-y" } : {}),
         }}
       >
         <Box
@@ -88,6 +81,7 @@ export function PickerDrawerHeader({
         />
       </Box>
       <Stack
+        data-bottom-sheet-drag-header
         direction="row"
         sx={{
           alignItems: "center",

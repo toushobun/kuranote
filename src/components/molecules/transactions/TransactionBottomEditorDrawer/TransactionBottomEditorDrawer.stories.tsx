@@ -12,7 +12,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 export const Note: Story = {
-  name: "共用底部编辑抽屉",
+  name: "共用底部编辑抽屉（支持拖动与回弹）",
   render: function NoteDrawer(args) {
     const [open, setOpen] = useState(true);
     return (

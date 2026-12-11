@@ -6,6 +6,7 @@ import {
   clickEntryButton,
 } from "test/transactionStepFlow";
 import { TransactionBottomEditorDrawer } from "./TransactionBottomEditorDrawer";
+import { mockSheetHeight, simulateSheetTouch } from "test/bottomSheetDrag";
 
 describe("TransactionBottomEditorDrawer", () => {
   it("上层弹层打开时隐藏抽屉并保留输入，恢复后原值不丢失", () => {
@@ -70,7 +71,7 @@ describe("TransactionBottomEditorDrawer", () => {
       vi.useRealTimers();
     }
   });
-  it("手指下滑拖动条关闭抽屉，向上滑动则保持打开", () => {
+  it("共用把手拖动超过阈值后请求关闭", () => {
     const onClose = vi.fn();
     renderEntryComponent(
       <TransactionBottomEditorDrawer open title="备注" onClose={onClose}>
@@ -78,11 +79,11 @@ describe("TransactionBottomEditorDrawer", () => {
       </TransactionBottomEditorDrawer>,
     );
     const handle = screen.getByTestId("bottom-editor-drag-handle");
-    fireEvent.touchStart(handle, { touches: [{ clientY: 100 }] });
-    fireEvent.touchEnd(handle, { changedTouches: [{ clientY: 50 }] });
-    expect(onClose).not.toHaveBeenCalled();
-    fireEvent.touchStart(handle, { touches: [{ clientY: 100 }] });
-    fireEvent.touchEnd(handle, { changedTouches: [{ clientY: 180 }] });
+    const paper = mockSheetHeight(handle);
+    simulateSheetTouch(handle, "touchStart", 100, 0);
+    simulateSheetTouch(handle, "touchMove", 220, 300);
+    expect(paper.style.transform).toBe("translate(0px, 120px)");
+    simulateSheetTouch(handle, "touchEnd", 220, 500);
     expect(onClose).toHaveBeenCalledOnce();
   });
 

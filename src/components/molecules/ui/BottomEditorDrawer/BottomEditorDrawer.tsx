@@ -1,10 +1,10 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import Slide, { type SlideProps } from "@mui/material/Slide";
 import Stack from "@mui/material/Stack";
-import { useCallback, useRef, type ReactNode, type TouchEvent } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { designTokens } from "theme/theme";
@@ -47,28 +47,11 @@ export function BottomEditorDrawer({
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const getSlideContainer = useCallback(() => rootRef.current!, []);
-  const touchStartY = useRef<number | null>(null);
   useBackLayer(open && !suspended, onClose);
 
-  function onHandleTouchStart(event: TouchEvent) {
-    touchStartY.current = event.touches[0]?.clientY ?? null;
-  }
-
-  function onHandleTouchEnd(event: TouchEvent) {
-    const startY = touchStartY.current;
-    touchStartY.current = null;
-    if (
-      startY !== null &&
-      (event.changedTouches[0]?.clientY ?? startY) - startY > 64
-    ) {
-      onClose();
-    }
-  }
-
   return (
-    <Drawer
+    <BottomSheetDrawer
       ref={rootRef}
-      anchor="bottom"
       open={open && !suspended}
       ModalProps={{ keepMounted: suspended }}
       onClose={onClose}
@@ -105,14 +88,7 @@ export function BottomEditorDrawer({
           onClose={onClose}
           settings={pickerSettings}
           compact={!pickerSettings}
-          handleProps={{
-            "data-testid": "bottom-editor-drag-handle",
-            onTouchStart: onHandleTouchStart,
-            onTouchEnd: onHandleTouchEnd,
-            onTouchCancel: () => {
-              touchStartY.current = null;
-            },
-          }}
+          handleTestId="bottom-editor-drag-handle"
         />
         <Box
           data-testid="bottom-editor-scroll-content"
@@ -130,6 +106,6 @@ export function BottomEditorDrawer({
           footer
         )}
       </Stack>
-    </Drawer>
+    </BottomSheetDrawer>
   );
 }

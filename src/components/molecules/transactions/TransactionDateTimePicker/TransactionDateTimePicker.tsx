@@ -7,7 +7,7 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { keyframes } from "@mui/material/styles";
@@ -378,8 +378,7 @@ export function TransactionDateTimePicker({
         </Button>
       </Box>
 
-      <Drawer
-        anchor="bottom"
+      <BottomSheetDrawer
         onClose={closeDrawer}
         open={open}
         sx={dateTimePickerDrawerSx}
@@ -395,6 +394,7 @@ export function TransactionDateTimePicker({
       >
         <Stack sx={{ pb: bottomNavigationLayout.safeAreaPaddingBottom }}>
           <Stack
+            data-bottom-sheet-drag-header
             direction="row"
             sx={{
               alignItems: "center",
@@ -415,7 +415,7 @@ export function TransactionDateTimePicker({
 
           {editorContent}
         </Stack>
-      </Drawer>
+      </BottomSheetDrawer>
     </>
   );
 }

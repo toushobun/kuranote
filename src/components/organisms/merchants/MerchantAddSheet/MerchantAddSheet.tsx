@@ -6,7 +6,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import StorefrontRoundedIcon from "@mui/icons-material/StorefrontRounded";
 import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -31,9 +31,8 @@ export function MerchantAddSheet({
 }) {
   const titleId = useId();
   return (
-    <Drawer
+    <BottomSheetDrawer
       sx={{ zIndex: appZIndex.bottomSheet }}
-      anchor="bottom"
       onClose={onClose}
       open={open}
       slotProps={{
@@ -54,6 +53,7 @@ export function MerchantAddSheet({
       }}
     >
       <Box
+        data-bottom-sheet-drag-header
         sx={{
           display: "flex",
           alignItems: "center",
@@ -98,7 +98,7 @@ export function MerchantAddSheet({
           <ChevronRightRoundedIcon color="action" />
         </ListItemButton>
       </List>
-    </Drawer>
+    </BottomSheetDrawer>
   );
 }
 

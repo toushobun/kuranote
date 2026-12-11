@@ -4,7 +4,7 @@ import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -30,9 +30,8 @@ export function EntryMethodDrawer({
 }: EntryMethodDrawerProps) {
   const { navigate } = useBackLayer(open, onClose);
   return (
-    <Drawer
+    <BottomSheetDrawer
       sx={{ zIndex: (theme) => theme.zIndex.modal + 1 }}
-      anchor="bottom"
       open={open}
       onClose={onClose}
       slotProps={{
@@ -47,6 +46,7 @@ export function EntryMethodDrawer({
     >
       <Box sx={{ p: 2 }}>
         <Stack
+          data-bottom-sheet-drag-header
           direction="row"
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
@@ -84,6 +84,6 @@ export function EntryMethodDrawer({
           ))}
         </List>
       </Box>
-    </Drawer>
+    </BottomSheetDrawer>
   );
 }

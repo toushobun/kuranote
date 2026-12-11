@@ -3,7 +3,7 @@
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { useEffect, useRef, useState } from "react";
 
-import Drawer from "@mui/material/Drawer";
+import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import type { Theme } from "@mui/material/styles";
 
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -108,8 +108,7 @@ export function TransactionAmountKeypadLauncher() {
 
   useBackLayer(!!activeInput, closeKeypad);
   return (
-    <Drawer
-      anchor="bottom"
+    <BottomSheetDrawer
       open={!!activeInput}
       onClose={closeKeypad}
       ModalProps={{ disableRestoreFocus: true }}
@@ -127,6 +126,6 @@ export function TransactionAmountKeypadLauncher() {
         onChange={setValue}
         onConfirm={handleConfirm}
       />
-    </Drawer>
+    </BottomSheetDrawer>
   );
 }
