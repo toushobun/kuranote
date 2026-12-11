@@ -74,11 +74,14 @@ describe("BottomSheetDrawer", () => {
     const initialBottom = paper.style.bottom;
     const initialMaxHeight = paper.style.maxHeight;
     const safeAreaProperty = "--bottom-sheet-safe-area-bottom";
+    const keyboardInsetProperty = "--bottom-sheet-keyboard-inset";
+    expect(paper.style.getPropertyValue(keyboardInsetProperty)).toBe("");
     act(() => {
       viewport.height = 400;
       viewport.dispatchEvent(new Event("resize"));
     });
     expect(paper.style.bottom).toBe("400px");
+    expect(paper.style.getPropertyValue(keyboardInsetProperty)).toBe("400px");
     expect(paper.style.maxHeight).toBe("360px");
     expect(paper.style.getPropertyValue(safeAreaProperty)).toBe("0px");
     drag(header, 40);
@@ -93,6 +96,7 @@ describe("BottomSheetDrawer", () => {
     expect(paper.style.bottom).toBe(initialBottom);
     expect(paper.style.maxHeight).toBe(initialMaxHeight);
     expect(paper.style.getPropertyValue(safeAreaProperty)).toBe("");
+    expect(paper.style.getPropertyValue(keyboardInsetProperty)).toBe("");
   });
 
   it("键盘展开时拖动关闭保持抬高布局，重新打开读取最新视口", async () => {

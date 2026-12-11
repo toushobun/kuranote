@@ -3,10 +3,23 @@
 import Drawer, { type DrawerProps } from "@mui/material/Drawer";
 import { styled } from "@mui/material/styles";
 import { useCallback, useState, type CSSProperties, type Ref } from "react";
+import { useLockWindowScroll } from "./useLockWindowScroll";
 import { useVisualViewportInset } from "./useVisualViewportInset";
 import { useBottomSheetDrag } from "./useBottomSheetDrag";
 
 const DragDrawer = styled(Drawer)({
+  "& > .MuiDrawer-paper": {
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      top: "100%",
+      left: 0,
+      right: 0,
+      height: "var(--bottom-sheet-keyboard-inset, 0px)",
+      background: "inherit",
+      pointerEvents: "none",
+    },
+  },
   "& > .MuiDrawer-paper, & > .MuiDrawer-paper *": {
     overscrollBehaviorY: "contain",
   },
@@ -27,6 +40,7 @@ export function BottomSheetDrawer({
 }) {
   const dragRef = useBottomSheetDrag(open, onClose);
   const viewport = useVisualViewportInset(open);
+  useLockWindowScroll(open);
   const [lastOpenViewport, setLastOpenViewport] = useState(viewport);
   if (open && viewport !== lastOpenViewport) {
     setLastOpenViewport(viewport);
@@ -39,6 +53,7 @@ export function BottomSheetDrawer({
           bottom: inset,
           maxHeight: height * 0.9,
           "--bottom-sheet-safe-area-bottom": "0px",
+          "--bottom-sheet-keyboard-inset": `${inset}px`,
         } as CSSProperties)
       : undefined;
   const rootRef = useCallback(
