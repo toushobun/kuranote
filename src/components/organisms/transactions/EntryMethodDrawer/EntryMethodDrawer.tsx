@@ -1,16 +1,14 @@
 "use client";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
-import IconButton from "@mui/material/IconButton";
+import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import { pickerDrawerBodyWithoutFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { designTokens } from "theme/theme";
 import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
@@ -44,17 +42,12 @@ export function EntryMethodDrawer({
         },
       }}
     >
-      <Box sx={{ p: 2 }}>
-        <Stack
-          data-bottom-sheet-drag-header
-          direction="row"
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography variant="h6">{m.methodTitle}</Typography>
-          <IconButton aria-label={m.closeDrawer} onClick={onClose}>
-            <CloseRoundedIcon />
-          </IconButton>
-        </Stack>
+      <PickerDrawerHeader
+        title={m.methodTitle}
+        closeLabel={m.closeDrawer}
+        onClose={onClose}
+      />
+      <Box sx={pickerDrawerBodyWithoutFooterSx}>
         <List>
           {m.methods.map((method) => (
             <ListItemButton

@@ -37,7 +37,9 @@ function confirmQuickAmount(props: ReturnType<typeof setup>, label: string) {
 describe("TransactionItemAmountDrawer", () => {
   it("仅显示当前币种快捷金额，确认和关闭通知外部", () => {
     const props = setup();
-    expect(screen.getByText("餐饮 · 午餐 的金额")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "餐饮 · 午餐 的金额" }).parentElement,
+    ).toHaveAttribute("data-bottom-sheet-drag-header");
     expect(screen.queryByText("上次 ¥498")).not.toBeInTheDocument();
     click("上次 ¥18.5");
     expect(display()).toHaveTextContent("¥ 18.5");

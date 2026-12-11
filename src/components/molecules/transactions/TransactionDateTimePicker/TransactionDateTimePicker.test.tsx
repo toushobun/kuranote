@@ -79,6 +79,9 @@ describe("TransactionDateTimePicker", () => {
     fireEvent.click(screen.getByRole("button", { name: "选择记账日期" }));
 
     await screen.findByRole("grid", { name: "记账日期" });
+    expect(
+      screen.getByRole("heading", { name: "记账日期" }).parentElement,
+    ).toHaveAttribute("data-bottom-sheet-drag-header");
     expect(screen.queryByRole("button", { name: "选择时刻" })).toBeNull();
   });
 

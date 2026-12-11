@@ -14,6 +14,7 @@ import {
 } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
 import {
   pickerDrawerBodySx,
+  pickerDrawerBodyWithoutFooterSx,
   pickerDrawerFooterSx,
 } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 
@@ -71,10 +72,7 @@ export function BottomEditorDrawer({
       }}
     >
       <Stack
-        spacing={pickerSettings ? 0 : 2}
         sx={{
-          p: pickerSettings ? 0 : 2,
-          pb: pickerSettings ? 0 : "max(16px, env(safe-area-inset-bottom))",
           minHeight: 0,
           maxHeight: "90dvh",
           height,
@@ -87,24 +85,15 @@ export function BottomEditorDrawer({
           closeLabel={closeLabel}
           onClose={onClose}
           settings={pickerSettings}
-          compact={!pickerSettings}
           handleTestId="bottom-editor-drag-handle"
         />
         <Box
           data-testid="bottom-editor-scroll-content"
-          sx={
-            pickerSettings
-              ? { ...pickerDrawerBodySx, overflow: "hidden" }
-              : { flex: "1 1 auto", overflowY: "auto", minHeight: 0 }
-          }
+          sx={footer ? pickerDrawerBodySx : pickerDrawerBodyWithoutFooterSx}
         >
           {children}
         </Box>
-        {pickerSettings ? (
-          <Box sx={pickerDrawerFooterSx}>{footer}</Box>
-        ) : (
-          footer
-        )}
+        {footer && <Box sx={pickerDrawerFooterSx}>{footer}</Box>}
       </Stack>
     </BottomSheetDrawer>
   );

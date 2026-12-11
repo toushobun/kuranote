@@ -12,6 +12,12 @@ export const pickerDrawerBodySx = {
   pb: 1.5,
 };
 
+export const pickerDrawerBodyWithoutFooterSx = {
+  ...pickerDrawerBodySx,
+  pb: (theme: Theme) =>
+    `calc(${theme.spacing(1.5)} + ${bottomNavigationLayout.safeAreaPaddingBottom})`,
+};
+
 export const pickerDrawerFooterSx = {
   bgcolor: "background.paper",
   borderTop: "1px dashed",

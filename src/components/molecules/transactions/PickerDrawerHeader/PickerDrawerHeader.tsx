@@ -38,14 +38,12 @@ export function PickerDrawerHeader({
   closeLabel,
   onClose,
   settings,
-  compact = false,
   handleTestId,
 }: {
   title: string;
   closeLabel: string;
   onClose: () => void;
   settings?: PickerDrawerSettings;
-  compact?: boolean;
   handleTestId?: string;
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -62,14 +60,7 @@ export function PickerDrawerHeader({
           display: "flex",
           flexShrink: 0,
           justifyContent: "center",
-          ...(compact
-            ? {
-                alignItems: "center",
-                alignSelf: "center",
-                height: 24,
-                width: 88,
-              }
-            : { pt: 1.25 }),
+          pt: 1.25,
         }}
       >
         <Box
@@ -77,7 +68,7 @@ export function PickerDrawerHeader({
             bgcolor: "divider",
             borderRadius: `${designTokens.radius.full}px`,
             height: 4,
-            width: compact ? 44 : 48,
+            width: 48,
           }}
         />
       </Box>
@@ -88,14 +79,11 @@ export function PickerDrawerHeader({
           alignItems: "center",
           flexShrink: 0,
           justifyContent: "space-between",
-          ...(compact ? {} : { px: 2.5, py: 0.75 }),
+          px: 2.5,
+          py: 0.75,
         }}
       >
-        <Typography
-          component="h2"
-          variant="h6"
-          sx={compact ? undefined : { fontWeight: 800 }}
-        >
+        <Typography component="h2" variant="h6" sx={{ fontWeight: 800 }}>
           {title}
         </Typography>
         <Stack direction="row">
@@ -113,7 +101,7 @@ export function PickerDrawerHeader({
           <IconButton
             aria-label={closeLabel}
             onClick={onClose}
-            sx={compact ? undefined : { color: "text.secondary", mr: -1 }}
+            sx={{ color: "text.secondary", mr: -1 }}
           >
             <CloseRoundedIcon />
           </IconButton>
