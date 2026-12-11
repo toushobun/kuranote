@@ -50,7 +50,7 @@ export function findMerchantKeywordMatch(
   let firstMatch: MerchantSearchText | undefined;
   for (const entry of texts) {
     if (!normalizeSearchText(entry.text).includes(normalizedKeyword)) continue;
-    if (entry.text === displayName) return entry;
+    if (displayName === undefined || entry.text === displayName) return entry;
     firstMatch ??= entry;
   }
   return firstMatch;

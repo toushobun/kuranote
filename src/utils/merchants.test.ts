@@ -8,8 +8,8 @@ import {
 import {
   filterMerchantsByKeyword,
   findMerchantKeywordMatch,
-  getMerchantSearchTexts,
   getMerchantInitial,
+  getMerchantSearchTexts,
   getWebsiteDisplayDomain,
   matchesMerchantKeyword,
   normalizeSearchText,

@@ -12,12 +12,12 @@ export type MerchantTagSummary = {
   sort_order: number;
 };
 
-/** 新增记账流程的商家候选：摘要 + 商家分类（#943）。 */
 export type MerchantSearchText = {
   kind: "formal" | "alias" | "note";
   text: string;
 };
 
+/** 新增记账流程的商家候选：摘要 + 商家分类（#943）。 */
 export type MerchantEntryOptions = {
   merchants: (MerchantSummary & {
     hasTransactions: boolean;
