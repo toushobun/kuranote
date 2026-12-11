@@ -124,15 +124,22 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
           gesture = null;
           return;
         }
-        if (Math.abs(distance) < sheetDragThreshold) return;
-        if (
-          (!current.header &&
-            (distance <= 0 || !isAtScrollTop(current.target, current.paper))) ||
-          !event.cancelable
-        ) {
+        if (!current.header) {
+          if (distance === 0) return;
+          if (distance < 0 || !isAtScrollTop(current.target, current.paper)) {
+            gesture = null;
+            return;
+          }
+          // iOS 必须在第一次向下移动时阻止原生滚动，不能等到起拖阈值。
+          if (event.cancelable && event.type === "touchmove") {
+            event.preventDefault();
+          }
+        }
+        if (!event.cancelable) {
           gesture = null;
           return;
         }
+        if (Math.abs(distance) < sheetDragThreshold) return;
         current.dragging = true;
         suppressClick = true;
       }
@@ -213,14 +220,18 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     function cancelPointer(event: PointerEvent) {
       if (event.pointerType === "touch") return;
       if (event.pointerId !== pointerId) return;
+      if (event.type === "lostpointercapture" && event.target !== drawerRoot) {
+        return;
+      }
       pointerId = null;
       finish();
     }
 
     function pointerDown(event: PointerEvent) {
       if (event.pointerType === "touch" || event.button !== 0) return;
+      if (pointerId !== null && gesture) return;
       begin(event.target, point(event.clientX, event.clientY, event.timeStamp));
-      if (gesture) pointerId = event.pointerId;
+      pointerId = gesture ? event.pointerId : null;
     }
 
     function pointerMove(event: PointerEvent) {

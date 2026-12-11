@@ -142,6 +142,55 @@ describe("BottomSheetDrawer", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("内容区首次向下移动即阻止原生滚动，达到阈值前不移动抽屉", () => {
+    const { button, paper, onClose } = renderSheet();
+    const initialTransform = paper.style.transform;
+    simulateSheetTouch(button, "touchStart", 100, 0);
+    expect(simulateSheetTouch(button, "touchMove", 103, 10)).toBe(false);
+    expect(paper.style.transform).toBe(initialTransform);
+    expect(simulateSheetTouch(button, "touchMove", 140, 300)).toBe(false);
+    expect(paper.style.transform).toBe("translate(0px, 40px)");
+    release(button, 40);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("内容区首次向上移动或未滚到顶时不阻止原生滚动", () => {
+    const { button, paper, onClose } = renderSheet();
+    const initialTransform = paper.style.transform;
+    simulateSheetTouch(button, "touchStart", 100, 0);
+    expect(simulateSheetTouch(button, "touchMove", 97, 10)).toBe(true);
+    release(button, -3);
+    screen.getByTestId("inner-scroll").scrollTop = 50;
+    simulateSheetTouch(button, "touchStart", 100, 0);
+    expect(simulateSheetTouch(button, "touchMove", 103, 10)).toBe(true);
+    release(button, 3);
+    expect(paper.style.transform).toBe(initialTransform);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("触摸取消时回弹，不关闭且不触发拖动起点的按钮", () => {
+    const { button, paper, onClose, onClick } = renderSheet();
+    drag(button, 120);
+    fireEvent.touchCancel(button);
+    expect(paper.style.transform).toBe("none");
+    fireEvent.click(button, { detail: 1 });
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("子元素失去指针捕获不会取消抽屉拖动，自身失去捕获时回弹", () => {
+    const { button, paper, onClose } = renderSheet();
+    const pointer = { pointerId: 1, pointerType: "pen", button: 0 };
+    fireEvent.pointerDown(button, { ...pointer, clientX: 20, clientY: 100 });
+    fireEvent.pointerMove(button, { ...pointer, clientX: 20, clientY: 140 });
+    expect(paper.style.transform).toBe("translate(0px, 40px)");
+    fireEvent.lostPointerCapture(button, pointer);
+    expect(paper.style.transform).toBe("translate(0px, 40px)");
+    fireEvent.lostPointerCapture(paper.parentElement!, pointer);
+    expect(paper.style.transform).toBe("none");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it("内容区上滑、按钮点击与输入框聚焦不触发关闭", () => {
     const { button, paper, onClick, onClose } = renderSheet();
     const initialTransform = paper.style.transform;
