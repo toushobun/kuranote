@@ -1,6 +1,6 @@
 import type { Theme } from "@mui/material/styles";
 import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import { bottomSheetSafeAreaPaddingBottom } from "molecules/ui/BottomSheetDrawer/bottomSheetStyles";
 import { designTokens } from "theme/theme";
 
 export const pickerDrawerBodySx = {
@@ -15,7 +15,7 @@ export const pickerDrawerBodySx = {
 export const pickerDrawerBodyWithoutFooterSx = {
   ...pickerDrawerBodySx,
   pb: (theme: Theme) =>
-    `calc(${theme.spacing(1.5)} + ${bottomNavigationLayout.safeAreaPaddingBottom})`,
+    `calc(${theme.spacing(1.5)} + ${bottomSheetSafeAreaPaddingBottom})`,
 };
 
 export const pickerDrawerFooterSx = {
@@ -26,7 +26,7 @@ export const pickerDrawerFooterSx = {
   px: 2.5,
   pt: 1.25,
   pb: (theme: Theme) =>
-    `calc(${theme.spacing(2)} + ${bottomNavigationLayout.safeAreaPaddingBottom})`,
+    `calc(${theme.spacing(2)} + ${bottomSheetSafeAreaPaddingBottom})`,
 };
 
 export const pickerDrawerDoneButtonSx = {

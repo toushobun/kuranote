@@ -21,10 +21,17 @@ describe("PickerSearchField", () => {
       const { container } = render(<ControlledSearch />);
       const input = screen.getByRole("textbox", { name: placeholder });
       expect(input).toHaveAttribute("placeholder", placeholder);
+      expect(input).toHaveAttribute("enterkeyhint", "search");
       expect(container.querySelector("label")).toBeNull();
       expect(screen.queryByRole("button", { name: "清空搜索" })).toBeNull();
       fireEvent.change(input, { target: { value: "早餐" } });
       expect(input).toHaveValue("早餐");
+      input.focus();
+      expect(input).toHaveFocus();
+      fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+      expect(input).toHaveFocus();
+      expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
+      expect(input).not.toHaveFocus();
       fireEvent.click(screen.getByRole("button", { name: "清空搜索" }));
       expect(input).toHaveValue("");
       expect(screen.queryByRole("button", { name: "清空搜索" })).toBeNull();

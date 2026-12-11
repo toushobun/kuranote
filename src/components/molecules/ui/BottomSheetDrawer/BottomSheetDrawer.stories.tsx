@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { BottomSheetDrawer } from "./BottomSheetDrawer";
 
@@ -30,6 +31,7 @@ export const Draggable: Story = {
               </Typography>
             </Box>
             <Box sx={{ flex: 1, overflowY: "auto" }}>
+              <TextField fullWidth label="输入以打开键盘" size="small" />
               {Array.from({ length: 20 }, (_, index) => (
                 <Typography key={index} sx={{ py: 1.5 }}>
                   滚动内容 {index + 1}

@@ -74,7 +74,7 @@ export function BottomEditorDrawer({
       <Stack
         sx={{
           minHeight: 0,
-          maxHeight: "90dvh",
+          maxHeight: "inherit",
           height,
           boxSizing: "border-box",
           overflow: "hidden",
