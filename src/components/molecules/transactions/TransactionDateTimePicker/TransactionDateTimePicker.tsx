@@ -8,12 +8,13 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
+import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import { pickerDrawerBodyWithoutFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { keyframes } from "@mui/material/styles";
 
 import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { designTokens } from "theme/theme";
 import { amountKeypadZIndex } from "theme/zIndex";
 
@@ -392,29 +393,14 @@ export function TransactionDateTimePicker({
           },
         }}
       >
-        <Stack sx={{ pb: bottomNavigationLayout.safeAreaPaddingBottom }}>
-          <Stack
-            data-bottom-sheet-drag-header
-            direction="row"
-            sx={{
-              alignItems: "center",
-              justifyContent: "flex-end",
-              px: 2,
-              py: 0.75,
-            }}
-          >
-            <Button
-              onClick={closeDrawer}
-              type="button"
-              variant="text"
-              sx={{ color: "var(--user-theme-action-text)" }}
-            >
-              {messages.close}
-            </Button>
-          </Stack>
-
+        <PickerDrawerHeader
+          title={fieldLabel}
+          closeLabel={messages.close}
+          onClose={closeDrawer}
+        />
+        <Box sx={{ ...pickerDrawerBodyWithoutFooterSx, px: 0 }}>
           {editorContent}
-        </Stack>
+        </Box>
       </BottomSheetDrawer>
     </>
   );

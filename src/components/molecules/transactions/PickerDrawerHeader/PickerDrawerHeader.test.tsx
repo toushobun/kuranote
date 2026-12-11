@@ -10,8 +10,15 @@ describe("PickerDrawerHeader", () => {
         title="选择商家"
         closeLabel="关闭"
         onClose={onClose}
+        handleTestId="drawer-handle"
       />,
     );
+    expect(screen.getByTestId("drawer-handle")).toHaveAttribute(
+      "data-bottom-sheet-drag-header",
+    );
+    expect(
+      screen.getByRole("heading", { name: "选择商家" }).parentElement,
+    ).toHaveAttribute("data-bottom-sheet-drag-header");
     expect(screen.queryByRole("button", { name: "设置" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
     expect(onClose).toHaveBeenCalledOnce();

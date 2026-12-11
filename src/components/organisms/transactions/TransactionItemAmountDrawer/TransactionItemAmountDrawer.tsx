@@ -1,12 +1,11 @@
 "use client";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { useState } from "react";
-import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
-import IconButton from "@mui/material/IconButton";
-import Stack from "@mui/material/Stack";
+import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import { pickerDrawerBodyWithoutFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import Typography from "@mui/material/Typography";
 import type { MerchantEntrySuggestions } from "internal/transaction";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
@@ -91,74 +90,78 @@ export function TransactionItemAmountDrawer({
         paper: {
           sx: {
             borderRadius: `${designTokens.radius.lg}px ${designTokens.radius.lg}px 0 0`,
-            p: 1.5,
-            pb: "max(12px, env(safe-area-inset-bottom))",
           },
         },
       }}
     >
-      <Stack
-        data-bottom-sheet-drag-header
-        direction="row"
-        sx={{ alignItems: "center", justifyContent: "space-between", px: 1 }}
+      <PickerDrawerHeader
+        title={titleIsComplete ? title : m.amountTitle(title)}
+        closeLabel={m.closeAmount}
+        onClose={onClose}
+      />
+      <Box
+        sx={{
+          ...pickerDrawerBodyWithoutFooterSx,
+          px: 1.5,
+          display: "flex",
+          flexDirection: "column",
+        }}
       >
-        <Typography variant="subtitle2">
-          {titleIsComplete ? title : m.amountTitle(title)}
-        </Typography>
-        <IconButton aria-label={m.closeAmount} onClick={onClose}>
-          <CloseRoundedIcon />
-        </IconButton>
-      </Stack>
-      {description && (
-        <Typography variant="body2" color="textSecondary" sx={{ px: 1, pb: 1 }}>
-          {description}
-        </Typography>
-      )}
-      {lastAmount && (
-        <Box
-          role="group"
-          aria-label={m.quickAmounts}
-          sx={{ display: "flex", gap: 1, overflowX: "auto", py: 1 }}
-        >
-          <Button
-            variant="outlined"
-            size="small"
-            onClick={() => applyQuickAmount(lastAmount)}
-            sx={{ flexShrink: 0 }}
+        {description && (
+          <Typography
+            variant="body2"
+            color="textSecondary"
+            sx={{ px: 1, pb: 1 }}
           >
-            {m.lastAmount(format(lastAmount))}
-          </Button>
-          {frequentAmounts.map((amount) => (
+            {description}
+          </Typography>
+        )}
+        {lastAmount && (
+          <Box
+            role="group"
+            aria-label={m.quickAmounts}
+            sx={{ display: "flex", gap: 1, overflowX: "auto", py: 1 }}
+          >
             <Button
-              key={amount}
               variant="outlined"
               size="small"
-              onClick={() => applyQuickAmount(amount)}
+              onClick={() => applyQuickAmount(lastAmount)}
               sx={{ flexShrink: 0 }}
             >
-              {format(amount)}
+              {m.lastAmount(format(lastAmount))}
             </Button>
-          ))}
-        </Box>
-      )}
-      <TransactionAmountKeypad
-        key={`${categoryId}:${currency}:${revision}`}
-        currency={currency}
-        value={draft}
-        onChange={setDraft}
-        onConfirm={onConfirm}
-        confirmLabel={m.confirmAmount}
-      />
-      {onDelete && deleteLabel && (
-        <Button
-          variant="text"
-          color="error"
-          onClick={onDelete}
-          sx={{ alignSelf: "center" }}
-        >
-          {deleteLabel}
-        </Button>
-      )}
+            {frequentAmounts.map((amount) => (
+              <Button
+                key={amount}
+                variant="outlined"
+                size="small"
+                onClick={() => applyQuickAmount(amount)}
+                sx={{ flexShrink: 0 }}
+              >
+                {format(amount)}
+              </Button>
+            ))}
+          </Box>
+        )}
+        <TransactionAmountKeypad
+          key={`${categoryId}:${currency}:${revision}`}
+          currency={currency}
+          value={draft}
+          onChange={setDraft}
+          onConfirm={onConfirm}
+          confirmLabel={m.confirmAmount}
+        />
+        {onDelete && deleteLabel && (
+          <Button
+            variant="text"
+            color="error"
+            onClick={onDelete}
+            sx={{ alignSelf: "center" }}
+          >
+            {deleteLabel}
+          </Button>
+        )}
+      </Box>
     </BottomSheetDrawer>
   );
 }

@@ -18,6 +18,9 @@ function setup(
 describe("EntryMethodDrawer", () => {
   it("标记当前方式，即将推出的方式不可点击，不再显示标准记账", () => {
     const props = setup();
+    expect(
+      screen.getByRole("heading", { name: "切换记账方式" }).parentElement,
+    ).toHaveAttribute("data-bottom-sheet-drag-header");
     expect(screen.getByTestId("CheckRoundedIcon")).toBeInTheDocument();
     expect(screen.queryByText("标准记账")).not.toBeInTheDocument();
     for (const name of [
