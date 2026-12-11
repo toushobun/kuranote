@@ -128,7 +128,9 @@ export function MerchantStep(props: MerchantStepProps) {
             key: section.key,
             label: section.label,
             title: section.title,
-            content: section.merchants.map((merchant) => merchantCell(merchant)),
+            content: section.merchants.map((merchant) =>
+              merchantCell(merchant),
+            ),
           }))}
         />
       )}
