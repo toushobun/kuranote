@@ -1,8 +1,9 @@
 "use client";
 
 import Drawer, { type DrawerProps } from "@mui/material/Drawer";
-import { styled } from "@mui/material/styles";
+import { styled, useTheme } from "@mui/material/styles";
 import { useCallback, useState, type CSSProperties, type Ref } from "react";
+import { useLockWindowScroll } from "./useLockWindowScroll";
 import { useVisualViewportInset } from "./useVisualViewportInset";
 import { useBottomSheetDrag } from "./useBottomSheetDrag";
 
@@ -25,8 +26,19 @@ export function BottomSheetDrawer({
   ref?: Ref<HTMLDivElement>;
   onClose: () => void;
 }) {
+  const theme = useTheme();
+  // 动态主题的 Drawer 固定使用浮层底色，普通 Paper 则跟随用户卡片色。
+  const paperOverride = theme.components?.MuiDrawer?.styleOverrides?.paper;
+  const paperColor =
+    paperOverride &&
+    typeof paperOverride === "object" &&
+    "backgroundColor" in paperOverride &&
+    typeof paperOverride.backgroundColor === "string"
+      ? paperOverride.backgroundColor
+      : theme.palette.background.paper;
   const dragRef = useBottomSheetDrag(open, onClose);
   const viewport = useVisualViewportInset(open);
+  useLockWindowScroll(open);
   const [lastOpenViewport, setLastOpenViewport] = useState(viewport);
   if (open && viewport !== lastOpenViewport) {
     setLastOpenViewport(viewport);
@@ -39,6 +51,12 @@ export function BottomSheetDrawer({
           bottom: inset,
           maxHeight: height * 0.9,
           "--bottom-sheet-safe-area-bottom": "0px",
+          // 只在底边外绘制补色，不占布局、不被 paper 的 overflow 裁切。
+          borderImageSource: `linear-gradient(${paperColor}, ${paperColor})`,
+          borderImageSlice: "0 0 100% 0",
+          borderImageWidth: `0 0 ${inset}px 0`,
+          borderImageOutset: `0 0 ${inset}px 0`,
+          borderImageRepeat: "stretch",
         } as CSSProperties)
       : undefined;
   const rootRef = useCallback(
@@ -63,7 +81,7 @@ export function BottomSheetDrawer({
             typeof slotProps?.paper === "function"
               ? slotProps.paper(ownerState)
               : slotProps?.paper;
-          // 只调整底边和高度，避免覆盖拖动与 Slide 动画的 transform。
+          // 只调整键盘相关布局与补色，避免覆盖拖动与 Slide 动画的 transform。
           return keyboardStyle
             ? { ...paper, style: { ...paper?.style, ...keyboardStyle } }
             : (paper ?? {});

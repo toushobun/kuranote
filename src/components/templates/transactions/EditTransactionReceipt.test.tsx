@@ -669,6 +669,7 @@ describe("EditTransactionReceiptTemplate", () => {
       await findCloseLink();
       const form = receiptForm();
       const before = [...new FormData(form).entries()];
+      window.scrollTo(0, 2000);
       if (kind === "商家") await openMerchantPicker();
       if (kind === "金额") click("修改明细 1 金额：¥800");
       if (kind === "账户" || kind === "新增账户") click("更换支付账户 1");
@@ -678,7 +679,6 @@ describe("EditTransactionReceiptTemplate", () => {
           target: { value: "子层修改" },
         });
       }
-      window.scrollTo(0, 2000);
       await backFromGuard();
       if (kind === "新增账户") {
         click("继续编辑");

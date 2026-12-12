@@ -5,16 +5,20 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import { createTheme, ThemeProvider, type Theme } from "@mui/material/styles";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockSheetHeight, simulateSheetTouch } from "test/bottomSheetDrag";
 import { mockVisualViewport } from "test/visualViewport";
+import { createDynamicMuiTheme } from "providers/DynamicMuiThemeProvider";
+import { theme as baseTheme } from "theme/theme";
 import { BottomSheetDrawer } from "./BottomSheetDrawer";
 
 function renderSheet(
   onClose = vi.fn(),
   onClick = vi.fn(),
   closeOnRequest = false,
+  theme?: Theme,
 ) {
   function TestDrawer() {
     const [open, setOpen] = useState(true);
@@ -42,7 +46,15 @@ function renderSheet(
     );
   }
 
-  render(<TestDrawer />);
+  render(
+    theme ? (
+      <ThemeProvider theme={theme}>
+        <TestDrawer />
+      </ThemeProvider>
+    ) : (
+      <TestDrawer />
+    ),
+  );
   const header = screen.getByTestId("header");
   const paper = mockSheetHeight(header);
   const backdrop = paper.parentElement!.querySelector(".MuiBackdrop-root");
@@ -54,6 +66,12 @@ function renderSheet(
     clientHeight: { value: 400 },
   });
   return { header, paper, backdrop, button, onClose, onClick };
+}
+
+function normalizeBorderImageGradient(color: string) {
+  const element = document.createElement("div");
+  element.style.borderImageSource = `linear-gradient(${color}, ${color})`;
+  return element.style.borderImageSource.toLowerCase();
 }
 
 function drag(target: Element, distance: number, duration = 300) {
@@ -74,11 +92,18 @@ describe("BottomSheetDrawer", () => {
     const initialBottom = paper.style.bottom;
     const initialMaxHeight = paper.style.maxHeight;
     const safeAreaProperty = "--bottom-sheet-safe-area-bottom";
+    const initialShadow = paper.style.boxShadow;
+    expect(paper.style.borderImageOutset).toBe("");
     act(() => {
       viewport.height = 400;
       viewport.dispatchEvent(new Event("resize"));
     });
     expect(paper.style.bottom).toBe("400px");
+    expect(paper.style.borderImageSlice).toBe("0 0 100% 0");
+    expect(paper.style.borderImageWidth).toBe("0 0 400px 0");
+    expect(paper.style.borderImageOutset).toBe("0 0 400px 0");
+    expect(paper.style.borderImageSource).not.toBe("");
+    expect(paper.style.boxShadow).toBe(initialShadow);
     expect(paper.style.maxHeight).toBe("360px");
     expect(paper.style.getPropertyValue(safeAreaProperty)).toBe("0px");
     drag(header, 40);
@@ -93,6 +118,37 @@ describe("BottomSheetDrawer", () => {
     expect(paper.style.bottom).toBe(initialBottom);
     expect(paper.style.maxHeight).toBe(initialMaxHeight);
     expect(paper.style.getPropertyValue(safeAreaProperty)).toBe("");
+    expect(paper.style.borderImageOutset).toBe("");
+    expect(paper.style.borderImageSource).toBe("");
+    expect(paper.style.boxShadow).toBe(initialShadow);
+  });
+
+  it.each([
+    {
+      name: "薰衣草梦境使用浮层底色",
+      theme: createDynamicMuiTheme("lavenderDream"),
+      color: baseTheme.palette.background.paper,
+    },
+    {
+      name: "粉樱物语使用浮层底色",
+      theme: createDynamicMuiTheme("sakuraStory"),
+      color: baseTheme.palette.background.paper,
+    },
+    {
+      name: "无 Drawer 底色覆盖时使用主题 Paper 色",
+      theme: createTheme({ palette: { background: { paper: "#123456" } } }),
+      color: "#123456",
+    },
+  ])("键盘补色：$name", ({ theme, color }) => {
+    const viewport = mockVisualViewport();
+    const { paper } = renderSheet(vi.fn(), vi.fn(), false, theme);
+    act(() => {
+      viewport.height = 400;
+      viewport.dispatchEvent(new Event("resize"));
+    });
+    expect(paper.style.borderImageSource.toLowerCase()).toBe(
+      normalizeBorderImageGradient(color),
+    );
   });
 
   it("键盘展开时拖动关闭保持抬高布局，重新打开读取最新视口", async () => {
