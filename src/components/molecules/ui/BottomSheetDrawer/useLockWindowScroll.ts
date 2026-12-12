@@ -7,7 +7,11 @@ function createScrollLock() {
   const visualViewport = window.visualViewport;
   const restore = () => {
     if (window.scrollY !== scrollY) {
-      window.scrollTo({ left: window.scrollX, top: scrollY, behavior: "instant" });
+      window.scrollTo({
+        left: window.scrollX,
+        top: scrollY,
+        behavior: "instant",
+      });
     }
   };
 
