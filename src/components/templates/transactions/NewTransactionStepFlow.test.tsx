@@ -18,7 +18,10 @@ import {
   addEntryPaymentAccount,
   selectEntryMerchant,
 } from "test/transactionStepFlow";
-import { expectNoPaymentRow, expectSuggestionsLoadingRows } from "test/transactionConfirmStep";
+import {
+  expectNoPaymentRow,
+  expectSuggestionsLoadingRows,
+} from "test/transactionConfirmStep";
 import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import { saveAndLeaveField } from "config/unsavedChanges";
 import { receiptItemsOptions } from "test/mocks/transactionReceipt";
