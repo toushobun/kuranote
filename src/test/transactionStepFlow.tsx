@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { expect, vi } from "vitest";
 import { waitMerchantDrawerClosed } from "test/receiptCreation";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
+import { closeAmountDrawer } from "test/transactionAmountDrawer";
 
 export function renderEntryComponent(ui: ReactElement) {
   return render(ui, { wrapper: ConfirmDialogTestProviders });
@@ -27,6 +28,10 @@ export function createEntryCallbacks() {
   };
 }
 export function clickEntryButton(name: string) {
+  if (name === "关闭金额键盘") {
+    closeAmountDrawer();
+    return;
+  }
   fireEvent.click(screen.getByRole("button", { name }));
 }
 export function selectEntryAccount(name = "PayPay JPY") {

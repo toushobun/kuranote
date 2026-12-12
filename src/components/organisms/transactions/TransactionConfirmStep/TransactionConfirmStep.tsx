@@ -148,16 +148,15 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
           />
           <ReceiptPaper>
             <Stack spacing={0.5} sx={{ alignItems: "center", pb: 1.5 }}>
-              {f.selectedMerchant && (
-                <MerchantAvatar
-                  size={48}
-                  toneKey={f.selectedMerchant.id}
-                  src={f.selectedMerchant.icon_url ?? undefined}
-                />
-              )}
               <ReceiptHeaderButton
                 above={
-                  !f.selectedMerchant && !readOnly ? (
+                  f.selectedMerchant ? (
+                    <MerchantAvatar
+                      size={48}
+                      toneKey={f.selectedMerchant.id}
+                      src={f.selectedMerchant.icon_url ?? undefined}
+                    />
+                  ) : !readOnly ? (
                     <Avatar
                       sx={{
                         width: 48,

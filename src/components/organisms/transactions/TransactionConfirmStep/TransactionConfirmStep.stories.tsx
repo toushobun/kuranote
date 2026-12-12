@@ -80,7 +80,7 @@ export const SuggestionsLoading: Story = {
 };
 
 export const QuickEntry: Story = {
-  name: "自动明细待输入：名称与金额各有铅笔",
+  name: "自动明细待输入：整行可编辑，金额独立编辑",
   args: {
     suggestionsMerchantId: "seven",
     suggestions: { ...receiptSuggestions, recommendedAccountIds: ["paypay"] },
@@ -411,7 +411,7 @@ export const ReadOnly: Story = {
   ),
 };
 export const AccountPicker: Story = {
-  name: "支付行铅笔：账户选择抽屉",
+  name: "付款账户行点击：账户选择抽屉",
   play: ({ canvasElement }) => clickButton(canvasElement, "更换支付账户 1"),
 };
 export const AccountPickerAfterRemoval: Story = {

@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EditTransactionDirtyProvider } from "organisms/transactions/EditTransactionDirtyContext/EditTransactionDirtyContext";
 import { flowFixture } from "test/mocks/transactionStepFlow";
 import { ReceiptCreationTestProviders } from "test/receiptCreation";
-import { pressItemAmountKey } from "test/transactionConfirmStep";
+import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import type { TransferEditInitialValues } from "types/transactions";
 
 import { TransferReceipt } from "./TransferReceipt";
@@ -226,7 +226,7 @@ describe("TransferReceipt", () => {
 
     click("＋ 添加手续费");
     expect(
-      screen.getByRole("heading", { name: "手续费（JPY）" }),
+      screen.getByRole("dialog", { name: "手续费（JPY）" }),
     ).toBeInTheDocument();
     pressItemAmountKey("2");
     pressItemAmountKey("2");
@@ -329,11 +329,11 @@ describe("TransferReceipt", () => {
     ).toBeInTheDocument();
     click(/^修改转出金额：/);
     expect(
-      screen.getByRole("heading", { name: "转出金额（JPY）" }),
+      screen.getByRole("dialog", { name: "转出金额（JPY）" }),
     ).toBeInTheDocument();
   });
 
-  it("跨币种到账金额计算器标题只显示到账金额和币种", () => {
+  it("跨币种到账金额计算器使用到账金额和币种作为无障碍名称", () => {
     setup({
       initialValues: {
         ...editValues,
@@ -344,7 +344,7 @@ describe("TransferReceipt", () => {
     });
     click(/^修改到账金额：/);
     expect(
-      screen.getByRole("heading", { name: "到账金额（CNY）" }),
+      screen.getByRole("dialog", { name: "到账金额（CNY）" }),
     ).toBeInTheDocument();
   });
 
@@ -578,6 +578,9 @@ describe("TransferReceipt 按当天汇率预填", () => {
       ).toBeNull(),
     );
     chooseAccount("转出", "美元账户 USD");
+    await waitFor(() =>
+      expect(screen.queryByTestId("bottom-editor-drag-handle")).toBeNull(),
+    );
     expect(screen.queryByText("¥2,105")).toBeNull();
     click(/^修改转出金额：/);
     pressItemAmountKey("2");

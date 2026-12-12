@@ -4,7 +4,10 @@ import {
   renderEntryComponent,
   clickEntryButton as click,
 } from "test/transactionStepFlow";
-import { pressItemAmountKey as press } from "test/transactionConfirmStep";
+import {
+  closeAmountDrawer,
+  pressItemAmountKey as press,
+} from "test/transactionAmountDrawer";
 import { receiptSuggestions } from "test/mocks/transactionReceipt";
 import { TransactionItemAmountDrawer } from "./TransactionItemAmountDrawer";
 function setup(
@@ -37,9 +40,19 @@ function confirmQuickAmount(props: ReturnType<typeof setup>, label: string) {
 describe("TransactionItemAmountDrawer", () => {
   it("仅显示当前币种快捷金额，确认和关闭通知外部", () => {
     const props = setup();
+    const dialog = screen.getByRole("dialog", {
+      name: "餐饮 · 午餐 的金额",
+    });
+    expect(dialog).toHaveAttribute("aria-label", "餐饮 · 午餐 的金额");
     expect(
-      screen.getByRole("heading", { name: "餐饮 · 午餐 的金额" }).parentElement,
-    ).toHaveAttribute("data-bottom-sheet-drag-header");
+      screen.queryByRole("heading", { name: "餐饮 · 午餐 的金额" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "关闭金额键盘" }),
+    ).not.toBeInTheDocument();
+    expect(
+      dialog.querySelector("[data-bottom-sheet-drag-header]"),
+    ).toBeInTheDocument();
     expect(screen.queryByText("上次 ¥498")).not.toBeInTheDocument();
     click("上次 ¥18.5");
     expect(display()).toHaveTextContent("¥ 18.5");
@@ -49,8 +62,24 @@ describe("TransactionItemAmountDrawer", () => {
         name: ".",
       }),
     ).toBeEnabled();
-    click("关闭金额键盘");
+    closeAmountDrawer();
     expect(props.onClose).toHaveBeenCalledOnce();
+  });
+  it("完整标题作为抽屉无障碍名称", () => {
+    renderEntryComponent(
+      <TransactionItemAmountDrawer
+        open
+        title="转账手续费"
+        titleIsComplete
+        currency="JPY"
+        value=""
+        onConfirm={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByRole("dialog", { name: "转账手续费" }),
+    ).toBeInTheDocument();
   });
   it("不对传入快捷金额重新排序或截取", () => {
     setup("JPY", [

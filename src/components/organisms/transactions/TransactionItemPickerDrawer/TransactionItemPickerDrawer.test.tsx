@@ -4,7 +4,10 @@ import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { selectedCandidate } from "../TransactionLinkCandidatePanel/transactionLinkCandidateFixtures";
-import { pressItemAmountKey as press } from "test/transactionConfirmStep";
+import {
+  closeAmountDrawer,
+  pressItemAmountKey as press,
+} from "test/transactionAmountDrawer";
 import { designTokens, theme } from "theme/theme";
 import type { CategoryParentOption } from "types/categories";
 import type { TransactionCategoryOption } from "types/transactions";
@@ -263,7 +266,7 @@ describe("TransactionItemPickerDrawer", () => {
     const onAmountChange = openLinkedAmount();
     press("清空");
     press("7");
-    fireEvent.click(screen.getByRole("button", { name: "关闭金额键盘" }));
+    closeAmountDrawer();
     expect(onAmountChange).not.toHaveBeenCalled();
     fireEvent.click(
       await screen.findByRole("button", { name: /报销金额 剩余未报/ }),

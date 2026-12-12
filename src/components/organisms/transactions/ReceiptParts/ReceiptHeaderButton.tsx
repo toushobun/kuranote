@@ -30,7 +30,25 @@ export function ReceiptHeaderButton({
   error?: boolean;
   readOnly?: boolean;
 }) {
-  if (readOnly) return <Box sx={receiptHeaderButtonSx}>{children}</Box>;
+  if (readOnly) {
+    return (
+      <Box
+        sx={[
+          receiptHeaderButtonSx,
+          Boolean(above) && { flexDirection: "column" },
+        ]}
+      >
+        {above}
+        {above ? (
+          <Box component="span" sx={receiptHeaderButtonSx}>
+            {children}
+          </Box>
+        ) : (
+          children
+        )}
+      </Box>
+    );
+  }
   const content = (
     <>
       {children}
