@@ -30,45 +30,18 @@ export function ReceiptHeaderButton({
   error?: boolean;
   readOnly?: boolean;
 }) {
-  if (readOnly) {
-    return (
-      <Box
-        sx={[
-          receiptHeaderButtonSx,
-          Boolean(above) && { flexDirection: "column" },
-        ]}
-      >
-        {above}
-        {above ? (
-          <Box component="span" sx={receiptHeaderButtonSx}>
-            {children}
-          </Box>
-        ) : (
-          children
-        )}
-      </Box>
-    );
-  }
+  const layoutSx = [
+    receiptHeaderButtonSx,
+    Boolean(above) && { flexDirection: "column" as const },
+  ];
   const content = (
     <>
       {children}
-      <EditOutlinedIcon aria-hidden sx={receiptPencilSx} />
+      {!readOnly && <EditOutlinedIcon aria-hidden sx={receiptPencilSx} />}
     </>
   );
-  return (
-    <ButtonBase
-      aria-label={m.editReceiptRow(label, value)}
-      onClick={onClick}
-      data-invalid={error || undefined}
-      sx={[
-        receiptHeaderButtonSx,
-        Boolean(above) && { flexDirection: "column" },
-        error && {
-          color: "error.main",
-          "& .MuiTypography-root": receiptErrorTextSx,
-        },
-      ]}
-    >
+  const body = (
+    <>
       {above}
       {above ? (
         <Box component="span" sx={receiptHeaderButtonSx}>
@@ -77,6 +50,26 @@ export function ReceiptHeaderButton({
       ) : (
         content
       )}
+    </>
+  );
+
+  if (readOnly) {
+    return <Box sx={layoutSx}>{body}</Box>;
+  }
+  return (
+    <ButtonBase
+      aria-label={m.editReceiptRow(label, value)}
+      onClick={onClick}
+      data-invalid={error || undefined}
+      sx={[
+        ...layoutSx,
+        error && {
+          color: "error.main",
+          "& .MuiTypography-root": receiptErrorTextSx,
+        },
+      ]}
+    >
+      {body}
     </ButtonBase>
   );
 }

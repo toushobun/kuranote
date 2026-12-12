@@ -40,10 +40,8 @@ import {
   savedRefundReceipt,
 } from "test/mocks/transactionReceipt";
 import { flowFixture } from "test/mocks/transactionStepFlow";
-import {
-  expectNoPaymentRow,
-  pressItemAmountKey,
-} from "test/transactionConfirmStep";
+import { expectNoPaymentRow } from "test/transactionConfirmStep";
+import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import { selectEntryAccount } from "test/transactionStepFlow";
 
 import { EditTransactionReceiptTemplate } from "./EditTransactionReceipt";

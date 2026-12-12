@@ -81,5 +81,3 @@ export function renderReadOnlyReceipt(
     <ReadOnlyReceipt itemsOptions={itemsOptions} note={note} />,
   );
 }
-
-export { pressItemAmountKey } from "test/transactionAmountDrawer";
