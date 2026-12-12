@@ -36,13 +36,19 @@ describe("useLockWindowScroll", () => {
 
     act(() => viewport.setWindowScrollY(360));
     expect(window.scrollY).toBe(120);
-    expect(viewport.scrollTo).toHaveBeenCalledWith(0, 120);
+    expect(viewport.scrollTo).toHaveBeenCalledWith({
+      left: 0,
+      top: 120,
+      behavior: "instant",
+    });
 
-    vi.stubGlobal("scrollY", 480);
+    viewport.setWindowScrollY(480, false);
+    viewport.offsetTop = 35;
     act(() => viewport.dispatchEvent(new Event("resize")));
     expect(window.scrollY).toBe(120);
+    expect(viewport.offsetTop).toBe(35);
 
-    vi.stubGlobal("scrollY", 250);
+    viewport.setWindowScrollY(250, false);
     rerender({ open: false });
     expect(window.scrollY).toBe(120);
     expect(removeWindowListener).toHaveBeenCalledWith(
@@ -80,5 +86,23 @@ describe("useLockWindowScroll", () => {
       "resize",
       latestViewportResizeListener,
     );
+  });
+
+  it("多层抽屉共享首层打开前的滚动位置，最后一层关闭才解锁", () => {
+    const viewport = mockVisualViewport(800, 120);
+    const first = renderHook(() => useLockWindowScroll(true));
+
+    // 模拟原生滚动事件尚未派发时打开下一层抽屉。
+    viewport.setWindowScrollY(360, false);
+    const second = renderHook(() => useLockWindowScroll(true));
+    expect(window.scrollY).toBe(120);
+
+    first.unmount();
+    act(() => viewport.setWindowScrollY(480));
+    expect(window.scrollY).toBe(120);
+
+    second.unmount();
+    act(() => viewport.setWindowScrollY(520));
+    expect(window.scrollY).toBe(520);
   });
 });

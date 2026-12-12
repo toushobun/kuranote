@@ -74,14 +74,22 @@ describe("BottomSheetDrawer", () => {
     const initialBottom = paper.style.bottom;
     const initialMaxHeight = paper.style.maxHeight;
     const safeAreaProperty = "--bottom-sheet-safe-area-bottom";
-    const keyboardInsetProperty = "--bottom-sheet-keyboard-inset";
-    expect(paper.style.getPropertyValue(keyboardInsetProperty)).toBe("");
+    const keyboardColorProperty = "--bottom-sheet-keyboard-color";
+    const initialShadow = paper.style.boxShadow;
+    paper.style.backgroundColor = "rgb(12, 34, 56)";
+    expect(paper.style.borderImageOutset).toBe("");
     act(() => {
       viewport.height = 400;
       viewport.dispatchEvent(new Event("resize"));
     });
     expect(paper.style.bottom).toBe("400px");
-    expect(paper.style.getPropertyValue(keyboardInsetProperty)).toBe("400px");
+    expect(paper.style.borderImageSlice).toBe("0 0 100% 0");
+    expect(paper.style.borderImageWidth).toBe("0 0 400px 0");
+    expect(paper.style.borderImageOutset).toBe("0 0 400px 0");
+    expect(paper.style.getPropertyValue(keyboardColorProperty)).toBe(
+      "rgb(12, 34, 56)",
+    );
+    expect(paper.style.boxShadow).toBe(initialShadow);
     expect(paper.style.maxHeight).toBe("360px");
     expect(paper.style.getPropertyValue(safeAreaProperty)).toBe("0px");
     drag(header, 40);
@@ -96,7 +104,10 @@ describe("BottomSheetDrawer", () => {
     expect(paper.style.bottom).toBe(initialBottom);
     expect(paper.style.maxHeight).toBe(initialMaxHeight);
     expect(paper.style.getPropertyValue(safeAreaProperty)).toBe("");
-    expect(paper.style.getPropertyValue(keyboardInsetProperty)).toBe("");
+    expect(paper.style.borderImageOutset).toBe("");
+    expect(paper.style.borderImageSource).toBe("");
+    expect(paper.style.getPropertyValue(keyboardColorProperty)).toBe("");
+    expect(paper.style.boxShadow).toBe(initialShadow);
   });
 
   it("键盘展开时拖动关闭保持抬高布局，重新打开读取最新视口", async () => {

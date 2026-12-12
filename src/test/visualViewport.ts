@@ -5,16 +5,16 @@ export function mockVisualViewport(layoutHeight = 800, initialScrollY = 0) {
     height: layoutHeight,
     offsetTop: 0,
   });
-  let scrollY = initialScrollY;
-  const scrollTo = vi.fn((_left: number, top: number) => {
-    scrollY = top;
-    vi.stubGlobal("scrollY", scrollY);
-  });
-  const setWindowScrollY = (nextScrollY: number) => {
-    scrollY = nextScrollY;
-    vi.stubGlobal("scrollY", scrollY);
-    window.dispatchEvent(new Event("scroll"));
+  const setWindowScrollY = (nextScrollY: number, notify = true) => {
+    vi.stubGlobal("scrollY", nextScrollY);
+    if (notify) window.dispatchEvent(new Event("scroll"));
   };
+  const scrollTo = vi.fn((options: number | ScrollToOptions, top = 0) => {
+    setWindowScrollY(
+      typeof options === "number" ? top : (options.top ?? window.scrollY),
+      false,
+    );
+  });
   vi.stubGlobal("innerHeight", layoutHeight);
   vi.stubGlobal("scrollY", initialScrollY);
   vi.stubGlobal("scrollTo", scrollTo);
