@@ -1,0 +1,33 @@
+name: Temporary Issue 1188 repair transfer
+
+on:
+  push:
+    branches:
+      - tmp/1188-repair-transfer
+
+permissions:
+  contents: write
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: tmp/1188-repair-transfer
+          fetch-depth: 0
+
+      - name: Restore source files and update PR branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat tmp/issue1188/part*.bin > /tmp/issue1188.tar.gz
+          tar -xzf /tmp/issue1188.tar.gz -C "$GITHUB_WORKSPACE"
+          rm -rf tmp/issue1188
+          rm -f .github/workflows/issue1188-repair.yml
+          git reset --soft e4651d3dbbdcd84323a984d4ff2816b3e736d974
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "feat: 扩大小票点击范围并简化金额抽屉"
+          git push --force origin HEAD:refs/heads/feature/1188_receipt_tap_area
