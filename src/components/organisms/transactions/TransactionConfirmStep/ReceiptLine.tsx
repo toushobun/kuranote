@@ -52,14 +52,27 @@ export function ReceiptLine({
   removeLabel?: string;
   onRemove?: () => void;
 }) {
-  const primaryLabel = (
-    <Typography
-      variant="body2"
-      noWrap={truncateLabel || !!icon}
-      sx={[{ minWidth: 0 }, errorLabel && errorTextSx]}
-    >
-      {label}
-    </Typography>
+  const labelContent = (
+    <>
+      {icon && (
+        <Box aria-hidden sx={[iconSx, errorLabel && errorTextSx]}>
+          {icon}
+        </Box>
+      )}
+      <Box sx={labelColumnSx}>
+        <Box sx={labelBoxSx}>
+          <Typography
+            variant="body2"
+            noWrap={truncateLabel || !!icon}
+            sx={[{ minWidth: 0 }, errorLabel && errorTextSx]}
+          >
+            {label}
+          </Typography>
+          {tags}
+          {onEdit && <EditOutlinedIcon aria-hidden sx={pencilSx} />}
+        </Box>
+      </Box>
+    </>
   );
   return (
     <Box data-receipt-line data-invalid={error || undefined}>
@@ -70,33 +83,10 @@ export function ReceiptLine({
             onClick={onEdit}
             sx={editRowButtonSx}
           >
-            {icon && (
-              <Box aria-hidden sx={[iconSx, errorLabel && errorTextSx]}>
-                {icon}
-              </Box>
-            )}
-            <Box sx={labelColumnSx}>
-              <Box sx={labelBoxSx}>
-                {primaryLabel}
-                {tags}
-                <EditOutlinedIcon aria-hidden sx={pencilSx} />
-              </Box>
-            </Box>
+            {labelContent}
           </ButtonBase>
         ) : (
-          <>
-            {icon && (
-              <Box aria-hidden sx={[iconSx, errorLabel && errorTextSx]}>
-                {icon}
-              </Box>
-            )}
-            <Box sx={labelColumnSx}>
-              <Box sx={labelBoxSx}>
-                {primaryLabel}
-                {tags}
-              </Box>
-            </Box>
-          </>
+          labelContent
         )}
         {amount}
         {!onEdit ? null : onRemove && removeLabel ? (

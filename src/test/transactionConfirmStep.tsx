@@ -82,7 +82,4 @@ export function renderReadOnlyReceipt(
   );
 }
 
-export {
-  closeAmountDrawer,
-  pressItemAmountKey,
-} from "test/transactionAmountDrawer";
+export { pressItemAmountKey } from "test/transactionAmountDrawer";
