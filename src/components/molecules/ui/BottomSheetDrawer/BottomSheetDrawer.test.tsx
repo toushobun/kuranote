@@ -68,6 +68,12 @@ function renderSheet(
   return { header, paper, backdrop, button, onClose, onClick };
 }
 
+function normalizeBorderImageGradient(color: string) {
+  const element = document.createElement("div");
+  element.style.borderImageSource = `linear-gradient(${color}, ${color})`;
+  return element.style.borderImageSource.toLowerCase();
+}
+
 function drag(target: Element, distance: number, duration = 300) {
   simulateSheetTouch(target, "touchStart", 100, 0);
   simulateSheetTouch(target, "touchMove", 100 + distance, duration);
@@ -141,7 +147,7 @@ describe("BottomSheetDrawer", () => {
       viewport.dispatchEvent(new Event("resize"));
     });
     expect(paper.style.borderImageSource.toLowerCase()).toBe(
-      `linear-gradient(${color}, ${color})`.toLowerCase(),
+      normalizeBorderImageGradient(color),
     );
   });
 
