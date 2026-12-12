@@ -244,9 +244,7 @@ export function ReceiptItemsSection({
         }
         amount={amountNode}
         {...(!readOnly && {
-          editLabel: missingLinkKind
-            ? m.selectOriginalExpenseAria(missingLinkKind, index + 1)
-            : m.editItem(index + 1),
+          editLabel: m.editItem(index + 1),
           onEdit: () => form.openItemSheet(item.id),
           removeLabel: m.removeItem(index + 1),
           onRemove: () => form.removeItem(item.id),

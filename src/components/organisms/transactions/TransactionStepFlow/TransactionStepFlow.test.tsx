@@ -1261,7 +1261,7 @@ describe("TransactionStepFlow 自动特殊收入 #1102", () => {
     const { props } = automaticSpecialSetup("refund");
     await selectEntryMerchant("7-Eleven");
     const line = receiptLine("编辑明细 1");
-    fireEvent.click(within(line).getByRole("button", { name: "退款" }));
+    fireEvent.click(within(line).getByText("退款", { exact: true }));
     expect(
       screen.getByRole("button", { name: "明细类型退款" }),
     ).toHaveAttribute("aria-pressed", "true");
