@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { designTokens } from "theme/theme";
 
 /**
- * 小票中的明细行 / 支付行：名称旁的铅笔编辑明细或账户，金额按钮内的铅笔编辑金额。
+ * 小票中的明细行 / 支付行：点击金额左侧区域编辑明细或账户，金额按钮内的铅笔编辑金额。
  * 没有可删除的内容时 × 位置留空，保持行尾对齐。
  * `subline`（明细的业务状态标签等）显示在名称下面一行，`sublineEnd` 与金额列右侧对齐。
  */
@@ -28,7 +28,6 @@ export function ReceiptLine({
   errorLabel = error,
   editLabel,
   onEdit,
-  onLabelClick,
   removeLabel,
   onRemove,
 }: {
@@ -50,50 +49,45 @@ export function ReceiptLine({
   /** 不传时（只读）不显示铅笔与 × 的位置。 */
   editLabel?: string;
   onEdit?: () => void;
-  onLabelClick?: () => void;
   removeLabel?: string;
   onRemove?: () => void;
 }) {
-  const editButton = onEdit && editLabel && (
-    <IconButton
-      size="small"
-      aria-label={editLabel}
-      onClick={onEdit}
-      sx={actionSx}
-    >
-      <EditOutlinedIcon sx={pencilSx} />
-    </IconButton>
-  );
-  const primaryLabel = (
-    <Typography
-      variant="body2"
-      noWrap={truncateLabel || !!icon}
-      sx={[{ minWidth: 0 }, errorLabel && errorTextSx]}
-    >
-      {label}
-    </Typography>
+  const labelContent = (
+    <>
+      {icon && (
+        <Box aria-hidden sx={[iconSx, errorLabel && errorTextSx]}>
+          {icon}
+        </Box>
+      )}
+      <Box sx={labelColumnSx}>
+        <Box sx={labelBoxSx}>
+          <Typography
+            variant="body2"
+            noWrap={truncateLabel || !!icon}
+            sx={[{ minWidth: 0 }, errorLabel && errorTextSx]}
+          >
+            {label}
+          </Typography>
+          {tags}
+          {onEdit && <EditOutlinedIcon aria-hidden sx={pencilSx} />}
+        </Box>
+      </Box>
+    </>
   );
   return (
     <Box data-receipt-line data-invalid={error || undefined}>
       <Box sx={[lineSx, compact && { minHeight: actionSize }]}>
-        {icon && (
-          <Box aria-hidden sx={[iconSx, errorLabel && errorTextSx]}>
-            {icon}
-          </Box>
+        {onEdit ? (
+          <ButtonBase
+            aria-label={editLabel ?? label}
+            onClick={onEdit}
+            sx={editRowButtonSx}
+          >
+            {labelContent}
+          </ButtonBase>
+        ) : (
+          labelContent
         )}
-        <Box sx={labelColumnSx}>
-          <Box sx={labelBoxSx}>
-            {onLabelClick ? (
-              <ButtonBase onClick={onLabelClick} sx={labelClickSx}>
-                {primaryLabel}
-              </ButtonBase>
-            ) : (
-              primaryLabel
-            )}
-            {tags}
-            {editButton}
-          </Box>
-        </Box>
         {amount}
         {!onEdit ? null : onRemove && removeLabel ? (
           <IconButton
@@ -217,8 +211,15 @@ const labelColumnSx = {
   flex: 1,
   minWidth: 0,
 };
-const labelClickSx = {
+const editRowButtonSx = {
+  alignSelf: "stretch",
+  display: "flex",
+  flex: 1,
   minWidth: 0,
+  minHeight: actionSize,
+  alignItems: "center",
+  justifyContent: "flex-start",
+  gap: lineGap,
   textAlign: "left",
   borderRadius: `${designTokens.radius.sm}px`,
   "&.Mui-focusVisible": { outline: "2px solid", outlineColor: "primary.main" },

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, within } from "storybook/test";
 import { receiptSuggestions } from "test/mocks/transactionReceipt";
 import { TransactionItemAmountDrawer } from "./TransactionItemAmountDrawer";
 const meta = {
@@ -13,6 +14,19 @@ const meta = {
     quickAmounts: receiptSuggestions.quickAmounts,
     onConfirm: () => {},
     onClose: () => {},
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = await body.findByRole("dialog", {
+      name: "餐饮 · 午餐 的金额",
+    });
+    expect(dialog).toHaveAttribute("aria-label", "餐饮 · 午餐 的金额");
+    expect(
+      dialog.querySelector("[data-bottom-sheet-drag-header]"),
+    ).toBeInTheDocument();
+    expect(
+      body.queryByRole("heading", { name: "餐饮 · 午餐 的金额" }),
+    ).not.toBeInTheDocument();
   },
 } satisfies Meta<typeof TransactionItemAmountDrawer>;
 export default meta;

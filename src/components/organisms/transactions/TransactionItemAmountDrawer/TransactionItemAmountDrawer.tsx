@@ -4,7 +4,7 @@ import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
-import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
+import { BottomSheetHandle } from "molecules/ui/BottomSheetDrawer/BottomSheetHandle";
 import { pickerDrawerBodyWithoutFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import Typography from "@mui/material/Typography";
 import type { MerchantEntrySuggestions } from "internal/transaction";
@@ -32,7 +32,7 @@ type TransactionItemAmountDrawerProps = {
 };
 /**
  * 小票的金额键盘（明细与多账户付款共用）：键盘里的输入只是草稿，点「确定」才通过 `onConfirm` 写入；
- * 按键、快捷金额、清空都不改外部金额，点 × 关闭即放弃草稿（#943 任务 13）。
+ * 按键、快捷金额、清空都不改外部金额，关闭抽屉即放弃草稿（#943 任务 13）。
  */
 export function TransactionItemAmountDrawer({
   open,
@@ -81,6 +81,7 @@ export function TransactionItemAmountDrawer({
     : [];
   const format = (amount: string) =>
     formatUnsignedCurrencyAmount(amount, currency);
+  const dialogLabel = titleIsComplete ? title : m.amountTitle(title);
   return (
     <BottomSheetDrawer
       open={open}
@@ -88,21 +89,20 @@ export function TransactionItemAmountDrawer({
       sx={amountKeypadDrawerSx}
       slotProps={{
         paper: {
+          role: "dialog",
+          "aria-label": dialogLabel,
           sx: {
             borderRadius: `${designTokens.radius.lg}px ${designTokens.radius.lg}px 0 0`,
           },
         },
       }}
     >
-      <PickerDrawerHeader
-        title={titleIsComplete ? title : m.amountTitle(title)}
-        closeLabel={m.closeAmount}
-        onClose={onClose}
-      />
+      <BottomSheetHandle />
       <Box
         sx={{
           ...pickerDrawerBodyWithoutFooterSx,
           px: 1.5,
+          pt: 1.5,
           display: "flex",
           flexDirection: "column",
         }}

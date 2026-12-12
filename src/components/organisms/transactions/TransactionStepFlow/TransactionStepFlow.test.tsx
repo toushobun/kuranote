@@ -43,8 +43,11 @@ import {
   expectNoPaymentRow,
   expectSuggestionsLoadingRows,
   receiptLine,
-  pressItemAmountKey,
 } from "test/transactionConfirmStep";
+import {
+  closeAmountDrawer,
+  pressItemAmountKey,
+} from "test/transactionAmountDrawer";
 import {
   filledItems,
   receiptFlowFixture,
@@ -105,7 +108,7 @@ async function addLunchItem() {
   await screen.findByRole("button", { name: "午餐", pressed: true });
   click("确定");
   await screen.findByLabelText("金额计算器");
-  click("关闭金额键盘");
+  closeAmountDrawer();
   await waitKeypadClosed();
 }
 // 编辑第 1 条明细（午餐）并保存；金额为空，关闭随后弹出的金额键盘。
@@ -115,7 +118,7 @@ async function editLunchItem(change: () => void | Promise<void>) {
   await change();
   click("保存修改");
   await screen.findByLabelText("金额计算器");
-  click("关闭金额键盘");
+  closeAmountDrawer();
   await waitKeypadClosed();
 }
 function changeLunchToStorage() {
@@ -1040,7 +1043,7 @@ describe("TransactionStepFlow 自动添加提示", () => {
     await enterWithAutomaticNotice();
     await openLunchAmount();
     pressItemAmountKey("8");
-    click("关闭金额键盘");
+    closeAmountDrawer();
     await waitKeypadClosed();
     expectAutomaticNotice();
   });
@@ -1258,7 +1261,7 @@ describe("TransactionStepFlow 自动特殊收入 #1102", () => {
     const { props } = automaticSpecialSetup("refund");
     await selectEntryMerchant("7-Eleven");
     const line = receiptLine("编辑明细 1");
-    fireEvent.click(within(line).getByRole("button", { name: "退款" }));
+    fireEvent.click(within(line).getByText("退款", { exact: true }));
     expect(
       screen.getByRole("button", { name: "明细类型退款" }),
     ).toHaveAttribute("aria-pressed", "true");
