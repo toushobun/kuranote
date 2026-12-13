@@ -50,11 +50,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const AllStats: Story = {
-  name: "全部有数字",
+  name: "全部有数字（跳转首页）",
+  args: { completeHref: "/dashboard" },
 };
 
 export const PartlyZero: Story = {
-  name: "部分为 0（账户已跳过、无待邀请成员）",
+  name: "部分为 0（留在原页）",
   args: {
     actions: createLedgerSetupWizardStoryActions(partlyEmptyProgress),
     progress: partlyEmptyProgress,

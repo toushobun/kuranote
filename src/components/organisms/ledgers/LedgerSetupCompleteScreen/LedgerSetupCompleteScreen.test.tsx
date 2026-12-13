@@ -4,10 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   clickCloseWizard,
+  completeSetupAndFinish,
   createLoadInviteMembersMock,
-  finishInviteAndWait,
-  renderLedgerSetupWizardAtInviteStep,
-  waitForInviteEntry,
+  renderLedgerSetupWizard,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardTestUtils";
 import { createLedgerSetupConfirmProgressFixture } from "test/mocks/ledgerSetup";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
@@ -45,11 +44,13 @@ const twoPlaceholderMembers: LedgerSetupInviteMembers = {
 
 /** 从确认一览完成创建，经过第 6 步进入完成页。 */
 async function renderCompleteScreen(
-  options: Parameters<typeof renderLedgerSetupWizardAtInviteStep>[0] = {},
+  options: Parameters<typeof renderLedgerSetupWizard>[0] = {},
 ) {
-  const result = await renderLedgerSetupWizardAtInviteStep(options);
-  await waitForInviteEntry();
-  await finishInviteAndWait();
+  const result = renderLedgerSetupWizard({
+    progress: createLedgerSetupConfirmProgressFixture(),
+    ...options,
+  });
+  await completeSetupAndFinish();
   return result;
 }
 
@@ -112,28 +113,32 @@ describe("LedgerSetupCompleteScreen", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("「开始记账」清理向导历史后导航到记一笔", async () => {
-    await renderCompleteScreen();
+  it.each([
+    { completeHref: "/dashboard", role: "link" },
+    { completeHref: undefined, role: "button" },
+  ] as const)("完成按钮（$role）", async ({ completeHref, role }) => {
+    const { onClose } = await renderCompleteScreen({ completeHref });
 
-    const link = screen.getByRole("link", { name: "开始记账" });
-    expect(link).toHaveAttribute("href", "/transactions/new");
+    const action = screen.getByRole(role, { name: "开始我的记账之旅" });
+    expect(screen.queryByText("开始记账")).not.toBeInTheDocument();
+    expect(screen.queryByText("去首页看看")).not.toBeInTheDocument();
 
-    fireEvent.click(link);
-    await waitFor(() =>
-      expect(routerMock.push).toHaveBeenCalledWith("/transactions/new"),
-    );
-  });
+    if (completeHref) {
+      expect(action).toHaveAttribute("href", completeHref);
+    } else {
+      expect(action).not.toHaveAttribute("href");
+    }
 
-  it("「去首页看看」清理向导历史后导航到首页", async () => {
-    await renderCompleteScreen();
+    fireEvent.click(action);
 
-    const link = screen.getByRole("link", { name: "去首页看看" });
-    expect(link).toHaveAttribute("href", "/dashboard");
-
-    fireEvent.click(link);
-    await waitFor(() =>
-      expect(routerMock.push).toHaveBeenCalledWith("/dashboard"),
-    );
+    if (completeHref) {
+      await waitFor(() =>
+        expect(routerMock.push).toHaveBeenCalledWith(completeHref),
+      );
+    } else {
+      await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+      expect(routerMock.push).not.toHaveBeenCalled();
+    }
   });
 
   it("只保留「×」，点击后直接关闭向导", async () => {
