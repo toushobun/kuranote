@@ -4,10 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   clickCloseWizard,
+  completeSetupAndFinish,
   createLoadInviteMembersMock,
-  finishInviteAndWait,
-  renderLedgerSetupWizardAtInviteStep,
-  waitForInviteEntry,
+  renderLedgerSetupWizard,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardTestUtils";
 import { createLedgerSetupConfirmProgressFixture } from "test/mocks/ledgerSetup";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
@@ -45,11 +44,13 @@ const twoPlaceholderMembers: LedgerSetupInviteMembers = {
 
 /** 从确认一览完成创建，经过第 6 步进入完成页。 */
 async function renderCompleteScreen(
-  options: Parameters<typeof renderLedgerSetupWizardAtInviteStep>[0] = {},
+  options: Parameters<typeof renderLedgerSetupWizard>[0] = {},
 ) {
-  const result = await renderLedgerSetupWizardAtInviteStep(options);
-  await waitForInviteEntry();
-  await finishInviteAndWait();
+  const result = renderLedgerSetupWizard({
+    progress: createLedgerSetupConfirmProgressFixture(),
+    ...options,
+  });
+  await completeSetupAndFinish();
   return result;
 }
 
@@ -115,10 +116,7 @@ describe("LedgerSetupCompleteScreen", () => {
   it.each([
     { completeHref: "/dashboard", role: "link" },
     { completeHref: undefined, role: "button" },
-  ] as const)("完成按钮按入口决定是否导航（$role）", async ({
-    completeHref,
-    role,
-  }) => {
+  ] as const)("完成按钮（$role）", async ({ completeHref, role }) => {
     const { onClose } = await renderCompleteScreen({ completeHref });
 
     const action = screen.getByRole(role, { name: "开始我的记账之旅" });
