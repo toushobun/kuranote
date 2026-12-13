@@ -14,6 +14,7 @@ import type { useLedgerSetupWizardLauncher } from "./useLedgerSetupWizardLaunche
 const messages = ledgerSetupEntryMessages;
 
 type LedgerSetupWizardLauncherProps = {
+  completeHref?: string;
   launcher: ReturnType<typeof useLedgerSetupWizardLauncher>;
 };
 
@@ -23,6 +24,7 @@ type LedgerSetupWizardLauncherProps = {
  * 已有创建中账本时向导恢复到上次的步骤；从「新增账本」等创建入口打开时在顶部提示条说明。
  */
 export function LedgerSetupWizardLauncher({
+  completeHref,
   launcher,
 }: LedgerSetupWizardLauncherProps) {
   const { cancel, closeWizard, retry, state, wizardActions } = launcher;
@@ -32,6 +34,7 @@ export function LedgerSetupWizardLauncher({
       {state.status === "ready" ? (
         <LedgerSetupWizard
           actions={wizardActions}
+          completeHref={completeHref}
           defaultRootCategoryNames={state.view.defaultRootCategoryNames}
           defaults={state.view.defaults}
           initialNotice={

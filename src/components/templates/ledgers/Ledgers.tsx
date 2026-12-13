@@ -239,7 +239,10 @@ export function LedgersTemplate({
         open={isSwitchSuccessOpen}
         title="切换成功"
       />
-      <LedgerSetupWizardLauncher launcher={setupWizard} />
+      <LedgerSetupWizardLauncher
+        completeHref={routePaths.dashboard}
+        launcher={setupWizard}
+      />
     </SettingsPageLayout>
   );
 }

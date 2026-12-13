@@ -1,16 +1,13 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import DialogContent from "@mui/material/DialogContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { SoftCard } from "atoms/ui/SoftCard";
 import { ledgerSetupCompleteMessages } from "config/ledgerSetupMessages";
-import { routePaths } from "config/paths";
 import { LedgerSetupCompleteIllustration } from "molecules/ledgers/LedgerSetupCompleteIllustration/LedgerSetupCompleteIllustration";
 import type { LedgerSetupCompletion } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStepTypes";
 import { designTokens } from "theme/theme";
@@ -19,7 +16,9 @@ const messages = ledgerSetupCompleteMessages;
 
 type LedgerSetupCompleteScreenProps = {
   completion: LedgerSetupCompletion & { placeholderMemberCount: number };
-  /** 关闭向导。导航到记一笔 / 首页前也先关闭。 */
+  /** 指定时关闭向导并导航，否则只关闭向导。 */
+  completeHref?: string;
+  /** 关闭向导。 */
   onClose: () => void;
   /** 标题的 id，作为向导弹框的无障碍名称。 */
   titleId: string;
@@ -31,6 +30,7 @@ type LedgerSetupCompleteScreenProps = {
  */
 export function LedgerSetupCompleteScreen({
   completion,
+  completeHref,
   onClose,
   titleId,
 }: LedgerSetupCompleteScreenProps) {
@@ -84,25 +84,17 @@ export function LedgerSetupCompleteScreen({
         </Stack>
       </DialogContent>
 
-      <Stack spacing={1} sx={actionsSx}>
+      <Box sx={actionsSx}>
         <PrimaryActionButton
           fullWidth
-          href={routePaths.transactionsNew}
+          {...(completeHref === undefined
+            ? { href: undefined }
+            : { href: completeHref })}
           onClick={onClose}
         >
-          {messages.startRecording}
+          {messages.startJourney}
         </PrimaryActionButton>
-        <Button
-          component={Link}
-          fullWidth
-          href={routePaths.dashboard}
-          onClick={onClose}
-          sx={secondaryButtonSx}
-          variant="text"
-        >
-          {messages.goDashboard}
-        </Button>
-      </Stack>
+      </Box>
     </>
   );
 }
@@ -176,10 +168,4 @@ const actionsSx = {
   pb: "calc(12px + env(safe-area-inset-bottom))",
   pt: 1.2,
   px: { xs: 2, sm: 3 },
-};
-
-const secondaryButtonSx = {
-  color: "text.secondary",
-  fontWeight: 800,
-  minHeight: 44,
 };

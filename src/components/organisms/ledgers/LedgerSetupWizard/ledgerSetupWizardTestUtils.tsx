@@ -90,17 +90,19 @@ export function getPersistedInput(action: Mock<LedgerSetupPersistAction>) {
 }
 
 type RenderOptions = Partial<ReturnType<typeof createDefaultActionMocks>> & {
+  completeHref?: string;
   progress?: LedgerSetupProgress | null;
 };
 
 export function renderLedgerSetupWizard(options: RenderOptions = {}) {
   const onClose = vi.fn();
-  const { progress, ...overrides } = options;
+  const { completeHref, progress, ...overrides } = options;
   const actions = createLedgerSetupWizardActionMocks(overrides);
   render(
     <ConfirmDialogTestProviders>
       <LedgerSetupWizard
         actions={actions}
+        completeHref={completeHref}
         defaultRootCategoryNames={ledgerSetupDefaultRootCategoryNamesFixture}
         defaults={ledgerSetupWizardTestDefaults}
         onClose={onClose}
@@ -168,4 +170,12 @@ export async function waitForInviteEntry() {
 export async function finishInviteAndWait() {
   fireEvent.click(screen.getByRole("button", { name: "完成" }));
   await screen.findByRole("heading", { name: "一切就绪！" });
+}
+
+/** 从确认一览完成创建并进入完成页。 */
+export async function completeSetupAndFinish() {
+  await screen.findByRole("button", { name: "完成创建" });
+  await completeSetupAndWait();
+  await waitForInviteEntry();
+  await finishInviteAndWait();
 }

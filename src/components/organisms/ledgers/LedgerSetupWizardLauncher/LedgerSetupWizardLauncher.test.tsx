@@ -10,6 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  completeSetupAndFinish,
   createLedgerSetupWizardLauncherActionMocks,
   getCurrentStepItem,
   ledgerSetupWizardTestDefaults,
@@ -31,7 +32,10 @@ import {
 } from "test/ledgerSetupAbandon";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
-import { createLedgerSetupProgressFixture } from "test/mocks/ledgerSetup";
+import {
+  createLedgerSetupConfirmProgressFixture,
+  createLedgerSetupProgressFixture,
+} from "test/mocks/ledgerSetup";
 import type { LedgerSetupWizardViewActionState } from "types/ledgers";
 
 import { LedgerSetupWizardLauncher } from "./LedgerSetupWizardLauncher";
@@ -324,6 +328,23 @@ describe("LedgerSetupWizardLauncher", () => {
     expect(
       within(dialog).queryByText(ledgerSetupEntryMessages.draftNotice),
     ).not.toBeInTheDocument();
+  });
+
+  it("未指定跳转目标时完成按钮只关闭向导并刷新当前页", async () => {
+    renderLauncher(
+      createLedgerSetupWizardLauncherActionMocks(
+        createLedgerSetupConfirmProgressFixture(),
+      ),
+    );
+
+    clickOpen();
+    await completeSetupAndFinish();
+
+    fireEvent.click(screen.getByRole("button", { name: "开始我的记账之旅" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(routerRefreshMock).toHaveBeenCalledOnce();
   });
 
   it("关闭向导后刷新页面", async () => {

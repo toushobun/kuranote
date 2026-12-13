@@ -114,10 +114,9 @@ export const ledgerSetupInviteMessages = {
 /** 完成页（第 6 步之后，不计入进度条）。 */
 export const ledgerSetupCompleteMessages = {
   description: (ledgerName: string) => `「${ledgerName}」已经准备好了`,
-  goDashboard: "去首页看看",
   hint: "现在就开始记录第一笔吧",
   illustrationLabel: "账本已准备好的插画",
-  startRecording: "开始记账",
+  startJourney: "开始我的记账之旅",
   stats: {
     accounts: "账户",
     merchants: "商家",

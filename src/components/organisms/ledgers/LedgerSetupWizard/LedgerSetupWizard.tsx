@@ -42,6 +42,7 @@ const stepLabels = ledgerSetupWizardSteps.map(({ label }) => label);
 
 type LedgerSetupWizardProps = {
   actions: LedgerSetupWizardActions;
+  completeHref?: string;
   /** 确认一览展示的默认大分类名称（按排序）。 */
   defaultRootCategoryNames: readonly string[];
   defaults: LedgerBasicInfoValues;
@@ -68,6 +69,7 @@ export function LedgerSetupWizard(props: LedgerSetupWizardProps) {
 
 function LedgerSetupWizardContent({
   actions,
+  completeHref,
   defaultRootCategoryNames,
   defaults,
   initialNotice,
@@ -227,6 +229,7 @@ function LedgerSetupWizardContent({
         {wizard.completeScreen ? (
           <LedgerSetupCompleteScreen
             completion={wizard.completeScreen}
+            completeHref={completeHref}
             onClose={guard.requestClose}
             titleId={titleId}
           />

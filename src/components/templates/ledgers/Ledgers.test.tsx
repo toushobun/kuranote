@@ -22,12 +22,16 @@ import {
   type LedgerWithMemberCount,
 } from "internal/ledger";
 import {
+  completeSetupAndFinish,
   createLedgerSetupWizardLauncherActionMocks,
   getCurrentStepItem,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardTestUtils";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
-import { createLedgerSetupProgressFixture } from "test/mocks/ledgerSetup";
+import {
+  createLedgerSetupConfirmProgressFixture,
+  createLedgerSetupProgressFixture,
+} from "test/mocks/ledgerSetup";
 import { designTokens, theme } from "theme/theme";
 
 import { LedgersTemplate } from "./Ledgers";
@@ -136,6 +140,21 @@ describe("LedgersTemplate", () => {
     expect(
       within(dialog).getByRole("heading", { name: "先给账本起个名字吧" }),
     ).toBeInTheDocument();
+  });
+
+  it("从账本管理页创建完成后主按钮指向首页", async () => {
+    renderTemplate({
+      setupWizardActions: createLedgerSetupWizardLauncherActionMocks(
+        createLedgerSetupConfirmProgressFixture(),
+      ),
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /新增账本/ }));
+    await completeSetupAndFinish();
+
+    expect(
+      screen.getByRole("link", { name: "开始我的记账之旅" }),
+    ).toHaveAttribute("href", "/dashboard");
   });
 
   it("有创建中账本时显示「创建中」条目，不提供切换使用与账本设置入口", () => {
