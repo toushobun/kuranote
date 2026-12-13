@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 import { pickerDrawerMessages as m } from "config/transactionStepFlowMessages";
 import { pickerColumnOptions, type PickerColumns } from "internal/user";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
+import { BottomSheetHandle } from "molecules/ui/BottomSheetDrawer/BottomSheetHandle";
 import { designTokens } from "theme/theme";
 import { amountKeypadZIndex } from "theme/zIndex";
 import { suppressPressClick } from "./suppressPressClick";
@@ -52,26 +53,7 @@ export function PickerDrawerHeader({
 
   return (
     <>
-      <Box
-        aria-hidden
-        data-bottom-sheet-drag-header
-        data-testid={handleTestId}
-        sx={{
-          display: "flex",
-          flexShrink: 0,
-          justifyContent: "center",
-          pt: 1.25,
-        }}
-      >
-        <Box
-          sx={{
-            bgcolor: "divider",
-            borderRadius: `${designTokens.radius.full}px`,
-            height: 4,
-            width: 48,
-          }}
-        />
-      </Box>
+      <BottomSheetHandle testId={handleTestId} />
       <Stack
         data-bottom-sheet-drag-header
         direction="row"

@@ -36,11 +36,6 @@ export async function renderConfirmFlow(
   await selectEntryMerchant("7-Eleven");
   return view;
 }
-export function pressItemAmountKey(name: string) {
-  fireEvent.click(
-    within(screen.getByLabelText("金额计算器")).getByRole("button", { name }),
-  );
-}
 
 /** 共用断言：两处状态行替换按钮，头像不显示加载指示。 */
 export function expectSuggestionsLoadingRows(visible: boolean) {
@@ -70,7 +65,7 @@ export function expectAutomaticNotice(visible = true) {
   else expect(notice).not.toBeInTheDocument();
 }
 
-// 以首排铅笔按钮定位包含次排标签的完整小票行。
+// 以首排整行按钮定位包含次排标签的完整小票行。
 export function receiptLine(name: string) {
   return screen
     .getByRole("button", { name })

@@ -12,7 +12,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
-import { pressItemAmountKey } from "test/transactionConfirmStep";
+import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import { EditTransactionReceiptTemplate } from "templates/transactions/EditTransactionReceipt";
 import type { CurrentLedger } from "internal/ledger";
 import { ConflictError } from "internal/shared/errors/appError";

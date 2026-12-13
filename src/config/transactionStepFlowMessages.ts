@@ -90,7 +90,6 @@ export const flowMessages = {
   lastAmount: (amount: string) => `上次 ${amount}`,
   quickAmounts: "快捷金额",
   confirmAmount: "确定",
-  closeAmount: "关闭金额键盘",
   editItem: (index: number) => `编辑明细 ${index}`,
   editAmount: (index: number, amount: string) =>
     `修改明细 ${index} 金额：${amount}`,

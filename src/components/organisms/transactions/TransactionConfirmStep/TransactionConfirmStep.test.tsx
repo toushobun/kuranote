@@ -11,10 +11,13 @@ import {
   expectNoPaymentRow,
   expectSuggestionsLoadingRows,
   receiptLine as line,
-  pressItemAmountKey,
   renderConfirmFlow,
   renderReadOnlyReceipt,
 } from "test/transactionConfirmStep";
+import {
+  closeAmountDrawer,
+  pressItemAmountKey,
+} from "test/transactionAmountDrawer";
 import {
   renderEntryComponent,
   clickEntryButton as click,
@@ -128,6 +131,18 @@ describe("TransactionConfirmStep", () => {
     expect(total).toHaveTextContent("支出 ¥10,000");
     expect(line("更换支付账户 1")).toHaveTextContent("PayPayJPY¥10,000");
     expect(headerRow("备注")).toHaveTextContent("添加备注");
+  });
+
+  it("点击已选商家的头像可打开商家选择", async () => {
+    await renderConfirmFlow();
+    const merchantButton = headerRow("商家");
+    const avatar = merchantButton.querySelector(".MuiAvatar-root");
+    expect(avatar).toBeInTheDocument();
+    expect(avatar?.closest("button")).toBe(merchantButton);
+    fireEvent.click(avatar!);
+    expect(
+      await screen.findByRole("textbox", { name: "搜索商家" }),
+    ).toBeInTheDocument();
   });
 
   it("合计与明细行沿用原明细卡片的字号", async () => {
@@ -290,7 +305,7 @@ describe("TransactionConfirmStep", () => {
     expect(line("更换支付账户 1")).toHaveTextContent("¥10,000");
   });
 
-  it("明细有两个铅笔，单账户支付只有换账户的铅笔，删除 × 保留", async () => {
+  it("明细行与金额各有铅笔提示，单账户付款行保留换账户提示，删除 × 保留", async () => {
     await renderConfirmFlow();
     for (const [edit, remove, pencilCount] of [
       ["编辑明细 1", "删除明细 1", 2],
@@ -306,10 +321,9 @@ describe("TransactionConfirmStep", () => {
       );
     }
     for (const label of ["商家", "时间"])
-      expect(headerRow(label).lastElementChild).toHaveAttribute(
-        "data-testid",
-        "EditOutlinedIcon",
-      );
+      expect(
+        within(headerRow(label)).getByTestId("EditOutlinedIcon"),
+      ).toBeInTheDocument();
   });
 
   it("自动明细使用固定提示，不显示单条自动标签", async () => {
@@ -440,7 +454,9 @@ describe("TransactionConfirmStep", () => {
   it("点金额只打开该明细的金额键盘，不打开明细编辑", async () => {
     await renderConfirmFlow({ suggestions: receiptSuggestions });
     click("修改明细 1 金额：¥8,000");
-    expect(await screen.findByText("餐饮 · 午餐 的金额")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "餐饮 · 午餐 的金额" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("编辑明细")).not.toBeInTheDocument();
     pressItemAmountKey("退格");
     pressItemAmountKey("确定");
@@ -477,7 +493,7 @@ describe("TransactionConfirmStep", () => {
     expect(amount.tagName).toBe("BUTTON");
   });
 
-  it("明细的 × 删除这条明细，铅笔打开编辑抽屉", async () => {
+  it("点击明细行打开编辑抽屉，× 删除这条明细", async () => {
     await renderConfirmFlow();
     click("删除明细 2");
     expect(screen.queryByText("收纳")).not.toBeInTheDocument();
@@ -529,7 +545,7 @@ describe("TransactionConfirmStep", () => {
     ).toBeInTheDocument();
   });
 
-  it("支付行的铅笔打开账户选择抽屉并换账户，图标显示账户名的文字", async () => {
+  it("点击付款账户行打开账户选择抽屉并换账户，图标显示账户名的文字", async () => {
     const { props } = await renderConfirmFlow();
     expect(within(line("更换支付账户 1")).getByText("P")).toBeInTheDocument();
     click("更换支付账户 1");
@@ -758,7 +774,9 @@ describe("TransactionConfirmStep", () => {
     ).toBeInTheDocument();
     expect(saveButton()).toBeEnabled();
     click("修改支付账户 2 金额：¥3,000");
-    expect(await screen.findByText("现金 的金额")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("dialog", { name: "现金 的金额" }),
+    ).toBeInTheDocument();
     for (const key of ["退格", "退格", "退格", "退格", "2", "0", "0", "0"])
       pressItemAmountKey(key);
     pressItemAmountKey("确定");
@@ -997,7 +1015,7 @@ describe("TransactionConfirmStep", () => {
     // 再添加一条明细、不填金额：同类问题再次出现，但这是保存后新出现的。
     click("添加明细");
     click("确定");
-    click("关闭金额键盘");
+    closeAmountDrawer();
     await waitKeypadClosed();
     expect(screen.queryByText(/条明细没填金额/)).toBeNull();
     expect(line("编辑明细 2")).not.toHaveAttribute("data-invalid");
@@ -1080,7 +1098,7 @@ describe("TransactionConfirmStep 金额键盘", () => {
     click("修改明细 1 金额：¥8,000");
     pressItemAmountKey("清空");
     pressItemAmountKey("3");
-    click("关闭金额键盘");
+    closeAmountDrawer();
     await waitKeypadClosed();
     expect(line("编辑明细 1")).toHaveTextContent("¥8,000");
     click("修改明细 1 金额：¥8,000");
@@ -1145,7 +1163,14 @@ describe("TransactionConfirmStep 只读", () => {
       ],
       initialPayments: twoPayments,
     });
-    expect(screen.getByText("7-Eleven")).toBeInTheDocument();
+    const merchantName = screen.getByText("7-Eleven");
+    expect(merchantName).toBeInTheDocument();
+    const merchantAvatar =
+      merchantName.parentElement?.parentElement?.querySelector(
+        ".MuiAvatar-root",
+      );
+    expect(merchantAvatar).toBeInTheDocument();
+    expect(merchantAvatar?.closest("button")).toBeNull();
     expect(screen.getByText("午餐")).toBeInTheDocument();
     expect(screen.getByText("餐饮")).toHaveClass("MuiTypography-caption");
     expect(screen.getByText("PayPay")).toBeInTheDocument();
