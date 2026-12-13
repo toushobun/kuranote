@@ -1,6 +1,6 @@
 "use client";
 
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import MenuItem from "@mui/material/MenuItem";
@@ -150,7 +150,12 @@ function CategoryFormContent({
 
   return (
     <>
-      <Dialog fullWidth maxWidth="sm" onClose={guard.requestClose} open={open}>
+      <KeyboardAwareDialog
+        fullWidth
+        maxWidth="sm"
+        onClose={guard.requestClose}
+        open={open}
+      >
         <DialogTitle>{categoryCreateMessages.title}</DialogTitle>
         <Stack
           component="form"
@@ -234,7 +239,7 @@ function CategoryFormContent({
             submitLabel={categoryCreateMessages.title}
           />
         </Stack>
-      </Dialog>
+      </KeyboardAwareDialog>
       <UnsavedChangesDialog {...guard.dialogProps} />
     </>
   );

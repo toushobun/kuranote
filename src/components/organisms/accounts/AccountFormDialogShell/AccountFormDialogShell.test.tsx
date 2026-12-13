@@ -9,6 +9,8 @@ import {
   AccountFormDialogShell,
 } from "./AccountFormDialogShell";
 
+vi.mock("@mui/material/useMediaQuery", () => ({ default: () => true }));
+
 afterEach(() => {
   cleanup();
   document.documentElement.removeAttribute("data-user-theme");
@@ -39,7 +41,7 @@ describe("AccountFormDialogShell", () => {
     expect(screen.queryByText("弹窗内容")).toBeNull();
   });
 
-  it("使用贴底的弹窗布局", () => {
+  it("移动端使用共用贴底弹窗布局", () => {
     render(
       <AccountFormDialogShell onClose={vi.fn()} open>
         <p>弹窗内容</p>

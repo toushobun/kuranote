@@ -7,7 +7,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -321,7 +321,7 @@ function MerchantTagManagement({
         {merchantText.addCategory}
       </Button>
 
-      <Dialog
+      <KeyboardAwareDialog
         fullWidth
         maxWidth="sm"
         onClose={() => setCreating(false)}
@@ -361,9 +361,9 @@ function MerchantTagManagement({
             新增
           </ActionButton>
         </DialogActions>
-      </Dialog>
+      </KeyboardAwareDialog>
 
-      <Dialog
+      <KeyboardAwareDialog
         fullWidth
         maxWidth="sm"
         onClose={() => setEditingTag(null)}
@@ -419,7 +419,7 @@ function MerchantTagManagement({
             </ActionButton>
           </Stack>
         </DialogActions>
-      </Dialog>
+      </KeyboardAwareDialog>
 
       <MerchantFailureFeedback
         state={createState}

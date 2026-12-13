@@ -2,7 +2,7 @@
 
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -61,7 +61,7 @@ export function ProfileNicknameDialog({
 
   return (
     <>
-      <Dialog
+      <KeyboardAwareDialog
         aria-labelledby={titleId}
         fullWidth
         maxWidth="xs"
@@ -104,7 +104,7 @@ export function ProfileNicknameDialog({
             </ActionButton>
           </DialogActions>
         </Box>
-      </Dialog>
+      </KeyboardAwareDialog>
 
       <LedgerNicknameSyncDialog
         displayName={dialog.trimmedDisplayName}

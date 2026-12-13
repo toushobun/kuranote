@@ -6,6 +6,7 @@ import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -176,7 +177,12 @@ export function LedgerInviteEntry({
         row={selectedPlaceholderRow}
       />
 
-      <Dialog fullWidth maxWidth="xs" onClose={closeDraft} open={draftOpen}>
+      <KeyboardAwareDialog
+        fullWidth
+        maxWidth="xs"
+        onClose={closeDraft}
+        open={draftOpen}
+      >
         <form action={formAction}>
           <DialogTitle sx={dialogTitleSx}>
             {draftPlaceholder
@@ -253,9 +259,9 @@ export function LedgerInviteEntry({
             )}
           </DialogActions>
         </form>
-      </Dialog>
+      </KeyboardAwareDialog>
 
-      <Dialog
+      <KeyboardAwareDialog
         fullWidth
         maxWidth="xs"
         onClose={closeInviteDetails}
@@ -342,7 +348,7 @@ export function LedgerInviteEntry({
             ) : null}
           </DialogActions>
         ) : null}
-      </Dialog>
+      </KeyboardAwareDialog>
 
       <Dialog
         fullWidth

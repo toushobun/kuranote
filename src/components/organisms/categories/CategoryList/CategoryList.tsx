@@ -9,7 +9,7 @@ import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRigh
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Collapse from "@mui/material/Collapse";
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import InputAdornment from "@mui/material/InputAdornment";
@@ -451,7 +451,7 @@ export function CategoryList({
         </SortableList>
       )}
 
-      <Dialog
+      <KeyboardAwareDialog
         fullWidth
         maxWidth="sm"
         onClose={requestCloseEditor}
@@ -516,7 +516,7 @@ export function CategoryList({
             </Stack>
           ) : null}
         </CategoryDialogActions>
-      </Dialog>
+      </KeyboardAwareDialog>
       <UnsavedChangesDialog {...guard.dialogProps} />
     </Stack>
   );

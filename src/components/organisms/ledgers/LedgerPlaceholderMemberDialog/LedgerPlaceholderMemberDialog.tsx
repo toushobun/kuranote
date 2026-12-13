@@ -8,7 +8,7 @@ import Button from "@mui/material/Button";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import Chip from "@mui/material/Chip";
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
@@ -72,7 +72,12 @@ export function LedgerPlaceholderMemberDialog({
 
   return (
     <>
-      <Dialog fullWidth maxWidth="xs" onClose={onClose} open={isOpen}>
+      <KeyboardAwareDialog
+        fullWidth
+        maxWidth="xs"
+        onClose={onClose}
+        open={isOpen}
+      >
         <DialogTitle sx={dialogTitleSx}>
           {text.detailDialogTitle}
           <IconButton
@@ -188,7 +193,7 @@ export function LedgerPlaceholderMemberDialog({
             </Stack>
           ) : null}
         </DialogContent>
-      </Dialog>
+      </KeyboardAwareDialog>
 
       <OperationFeedback
         aboveModal

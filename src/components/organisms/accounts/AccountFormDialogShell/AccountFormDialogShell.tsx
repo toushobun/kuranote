@@ -1,11 +1,10 @@
 import { BottomSlideTransition } from "molecules/ui/BottomSlideTransition";
 import Box from "@mui/material/Box";
-import Dialog from "@mui/material/Dialog";
+import { BottomSheetDialog } from "molecules/ui/BottomSheetDialog/BottomSheetDialog";
 import DialogContent from "@mui/material/DialogContent";
 import { type ReactNode } from "react";
 
 import { useUserTheme } from "theme/UserThemeProvider";
-import { designTokens } from "theme/theme";
 import type { UserThemeKey } from "theme/userThemeTokens";
 
 const accountIllustrationByTheme = {
@@ -39,7 +38,7 @@ export function AccountFormDialogShell({
   titleId,
 }: AccountFormDialogShellProps) {
   return (
-    <Dialog
+    <BottomSheetDialog
       aria-labelledby={titleId}
       disableEnforceFocus
       fullWidth
@@ -50,18 +49,9 @@ export function AccountFormDialogShell({
       slotProps={{
         paper: {
           sx: {
-            borderRadius: "28px 28px 0 0",
-            m: 0,
-            maxHeight: "calc(100% - 24px)",
             overflow: "visible",
             position: "relative",
-            width: { xs: "100%", sm: 444 },
           },
-        },
-      }}
-      sx={{
-        "& .MuiDialog-container": {
-          alignItems: "flex-end",
         },
       }}
     >
@@ -80,20 +70,9 @@ export function AccountFormDialogShell({
         </Box>
       )}
       <DialogContent sx={{ overflow: "auto", px: { xs: 2.4, sm: 3 }, py: 2.4 }}>
-        <Box
-          aria-hidden="true"
-          sx={{
-            bgcolor: "divider",
-            borderRadius: `${designTokens.radius.full}px`,
-            height: 4,
-            mb: 2.4,
-            mx: "auto",
-            width: 48,
-          }}
-        />
         {children}
       </DialogContent>
-    </Dialog>
+    </BottomSheetDialog>
   );
 }
 
