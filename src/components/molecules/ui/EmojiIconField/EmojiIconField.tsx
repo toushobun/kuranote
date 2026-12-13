@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import Chip from "@mui/material/Chip";
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
@@ -114,7 +114,7 @@ export function EmojiIconField({
         </Stack>
       </Stack>
 
-      <Dialog
+      <KeyboardAwareDialog
         fullWidth
         maxWidth="sm"
         onClose={() => setOpen(false)}
@@ -246,7 +246,7 @@ export function EmojiIconField({
             确定
           </Button>
         </DialogActions>
-      </Dialog>
+      </KeyboardAwareDialog>
     </>
   );
 }

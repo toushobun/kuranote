@@ -15,7 +15,7 @@ import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import CircularProgress from "@mui/material/CircularProgress";
 import { alpha } from "@mui/material/styles";
-import Dialog from "@mui/material/Dialog";
+import { BottomSheetDialog } from "molecules/ui/BottomSheetDialog/BottomSheetDialog";
 import DialogContent from "@mui/material/DialogContent";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
@@ -25,7 +25,6 @@ import { useId } from "react";
 import { ledgerDeletionMessages as messages } from "config/ledgerDeletionMessages";
 import { routePaths } from "config/paths";
 import { FailureFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
-import { designTokens } from "theme/theme";
 import { typographyStyles } from "theme/typographyTokens";
 import type { LoadLedgerDeletionImpactAction } from "types/ledgers";
 import {
@@ -103,43 +102,14 @@ export function LedgerDeletion({
           {messages.delete}
         </Button>
       </Stack>
-      <Dialog
+      <BottomSheetDialog
         open={flow.open}
         onClose={flow.close}
         aria-labelledby={titleId}
         fullWidth
         maxWidth="xs"
-        sx={{
-          "& .MuiDialog-container": {
-            alignItems: { xs: "flex-end", sm: "center" },
-          },
-        }}
-        slotProps={{
-          paper: {
-            sx: {
-              m: { xs: 0, sm: 4 },
-              width: { xs: "100%", sm: "calc(100% - 64px)" },
-              borderRadius: {
-                xs: `${designTokens.radius.lg}px ${designTokens.radius.lg}px 0 0`,
-                sm: `${designTokens.radius.lg}px`,
-              },
-            },
-          },
-        }}
       >
         <DialogContent>
-          <Box
-            aria-hidden
-            sx={{
-              display: { xs: "block", sm: "none" },
-              width: 40,
-              height: 4,
-              bgcolor: "divider",
-              mx: "auto",
-              mb: 2,
-              borderRadius: `${designTokens.radius.full}px`,
-            }}
-          />
           {flow.step === 1 ? (
             <Stack spacing={2}>
               <Box
@@ -310,7 +280,7 @@ export function LedgerDeletion({
             </Stack>
           )}
         </DialogContent>
-      </Dialog>
+      </BottomSheetDialog>
       <FailureFeedbackDialog
         aboveModal
         open={Boolean(flow.error)}

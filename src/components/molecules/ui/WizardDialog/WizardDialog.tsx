@@ -2,7 +2,7 @@
 
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import Box from "@mui/material/Box";
-import Dialog from "@mui/material/Dialog";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import IconButton from "@mui/material/IconButton";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
@@ -123,7 +123,7 @@ export function WizardDialog({
     );
   }
   return (
-    <Dialog
+    <KeyboardAwareDialog
       aria-labelledby={title || titleId ? headingId : undefined}
       fullScreen={fullScreen}
       fullWidth
@@ -142,7 +142,7 @@ export function WizardDialog({
     >
       {header}
       {children}
-    </Dialog>
+    </KeyboardAwareDialog>
   );
 }
 
