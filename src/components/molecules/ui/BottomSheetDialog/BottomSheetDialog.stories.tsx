@@ -12,5 +12,7 @@ type Story = StoryObj<typeof meta>;
 
 export const WithInput: Story = {
   name: "输入时跟随键盘",
-  render: (args) => <KeyboardDialogStory Component={BottomSheetDialog} args={args} />,
+  render: (args) => (
+    <KeyboardDialogStory Component={BottomSheetDialog} args={args} />
+  ),
 };
