@@ -14,7 +14,7 @@ import {
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { appZIndex } from "theme/zIndex";
-import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
+import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import IconButton from "@mui/material/IconButton";
@@ -110,7 +110,7 @@ function ReceiptCreationEditor({
   return (
     <>
       <BackLayerScope level={level + 1}>
-        <KeyboardAwareDialog
+        <Dialog
           open={!!w.editor}
           aria-labelledby="receipt-creation-title"
           fullScreen
@@ -168,7 +168,7 @@ function ReceiptCreationEditor({
               />
             )}
           </DialogContent>
-        </KeyboardAwareDialog>
+        </Dialog>
       </BackLayerScope>
       <UnsavedChangesDialog {...guard.dialogProps} />
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
+import Dialog from "@mui/material/Dialog";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import {
@@ -134,7 +134,7 @@ export function WizardDialogSwitch({
       : [shown];
 
   return (
-    <KeyboardAwareDialog
+    <Dialog
       aria-labelledby={dialogLabel.titled ? titleId : undefined}
       fullScreen={fullScreen}
       fullWidth
@@ -180,7 +180,7 @@ export function WizardDialogSwitch({
           );
         })}
       </Box>
-    </KeyboardAwareDialog>
+    </Dialog>
   );
 }
 
