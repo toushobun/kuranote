@@ -20,12 +20,10 @@ describe("useLockWindowScroll", () => {
       { initialProps: { open: false } },
     );
 
-    expect(document.documentElement.style.overscrollBehavior).toBe("");
     expect(addWindowListener).not.toHaveBeenCalled();
     expect(addViewportListener).not.toHaveBeenCalled();
 
     rerender({ open: true });
-    expect(document.documentElement.style.overscrollBehavior).toBe("none");
     const windowScrollListener = addWindowListener.mock.calls.find(
       ([type]) => type === "scroll",
     )?.[1];
@@ -52,7 +50,6 @@ describe("useLockWindowScroll", () => {
 
     viewport.setWindowScrollY(250, false);
     rerender({ open: false });
-    expect(document.documentElement.style.overscrollBehavior).toBe("");
     expect(window.scrollY).toBe(120);
     expect(removeWindowListener).toHaveBeenCalledWith(
       "scroll",
@@ -91,7 +88,7 @@ describe("useLockWindowScroll", () => {
     );
   });
 
-  it("多层浮层共享首层位置和回弹设置，最后一层关闭才恢复", () => {
+  it("多层抽屉共享首层位置，最后一层关闭才恢复", () => {
     const style = document.documentElement.style;
     style.setProperty("overscroll-behavior", "contain", "important");
     const viewport = mockVisualViewport(800, 120);
@@ -101,14 +98,16 @@ describe("useLockWindowScroll", () => {
     viewport.setWindowScrollY(360, false);
     const second = renderHook(() => useLockWindowScroll(true));
     expect(window.scrollY).toBe(120);
+    expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
+    expect(style.getPropertyPriority("overscroll-behavior")).toBe("important");
 
     first.unmount();
-    expect(style.overscrollBehavior).toBe("none");
+    expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
     act(() => viewport.setWindowScrollY(480));
     expect(window.scrollY).toBe(120);
 
     second.unmount();
-    expect(style.overscrollBehavior).toBe("contain");
+    expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
     expect(style.getPropertyPriority("overscroll-behavior")).toBe("important");
     style.removeProperty("overscroll-behavior");
     act(() => viewport.setWindowScrollY(520));

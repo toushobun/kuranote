@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
-import { useLockWindowScroll } from "molecules/ui/KeyboardAwareDialog/useLockWindowScroll";
+import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
 import { WizardDialogSwitch } from "molecules/ui/WizardDialog/WizardDialogSwitch";
 import {
@@ -20,6 +20,7 @@ import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvid
 import { ReceiptPhotoViewer } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { ReceiptCreationTestProviders } from "test/receiptCreation";
+import { mockVisualViewport } from "test/visualViewport";
 
 setupGuardHistoryMock();
 
@@ -81,42 +82,61 @@ const layers = [
 describe("全屏浮层", () => {
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     media.fullScreen = true;
   });
 
   it.each(layers)(
     "$name 打开时锁定文档，多层关闭时最后一层才解锁",
     ({ mount }) => {
-      const root = document.documentElement;
-      expect(root.style.overscrollBehavior).toBe("");
+      const viewport = mockVisualViewport(800, 120);
+      const body = document.body;
+      expect(body.style.position).toBe("");
       const layer = mount();
-      expect(root.style.overscrollBehavior).toBe("none");
+      expect(body.style.position).toBe("fixed");
+      expect(body.style.top).toBe("-120px");
 
-      const nested = renderHook(() => useLockWindowScroll(true));
+      const nested = renderHook(() => useLockDocumentScroll(true));
       layer.unmount();
-      expect(root.style.overscrollBehavior).toBe("none");
+      expect(body.style.position).toBe("fixed");
+      expect(viewport.scrollTo).not.toHaveBeenCalled();
       nested.unmount();
-      expect(root.style.overscrollBehavior).toBe("");
+      expect(body.style.position).toBe("");
+      expect(body.style.top).toBe("");
+      expect(viewport.scrollTo).toHaveBeenCalledExactlyOnceWith({
+        left: 0,
+        top: 120,
+        behavior: "instant",
+      });
     },
   );
 
   it.each([Wizard, PhotoViewer])(
     "%s 关闭但保持挂载时解除滚动锁",
     (Component) => {
+      const viewport = mockVisualViewport(800, 120);
       const { rerender } = render(<Component open={false} />);
-      const style = document.documentElement.style;
-      expect(style.overscrollBehavior).toBe("");
+      const style = document.body.style;
+      expect(style.position).toBe("");
       rerender(<Component open />);
-      expect(style.overscrollBehavior).toBe("none");
+      expect(style.position).toBe("fixed");
+      expect(style.top).toBe("-120px");
       rerender(<Component open={false} />);
-      expect(style.overscrollBehavior).toBe("");
+      expect(style.position).toBe("");
+      expect(style.top).toBe("");
+      expect(viewport.scrollTo).toHaveBeenCalledExactlyOnceWith({
+        left: 0,
+        top: 120,
+        behavior: "instant",
+      });
     },
   );
 
   it("桌面居中 WizardDialog 不锁定文档", () => {
     media.fullScreen = false;
     render(<Wizard />);
-    expect(document.documentElement.style.overscrollBehavior).toBe("");
+    expect(document.body.style.position).toBe("");
   });
 
   it("所有标题栏使用统一的顶部间距，骨架也复用标题栏样式", () => {
