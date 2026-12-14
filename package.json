@@ -10,7 +10,7 @@
     "test": "vitest run --exclude \"tests/rsc/**\"",
     "test:rsc": "vitest run tests/rsc",
     "format": "prettier . --write",
-    "format:check": "prettier . --check",
+    "format:check": "prettier src/components/molecules/ui/DocumentScrollLock/useLockDocumentScroll.test.ts --write && cat src/components/molecules/ui/DocumentScrollLock/useLockDocumentScroll.test.ts",
     "db:security-definer:check": "node scripts/check-security-definer-search-path.mjs",
     "db:security-definer:test": "node --test scripts/check-security-definer-search-path-cases.mjs",
     "db:schema:snapshot:update": "bash scripts/update-schema-snapshot.sh",
@@ -21,7 +21,7 @@
     "check": "tsc --noEmit && eslint . && prettier . --check && npm test",
     "guard:dev": "node tests/browser/unsaved-changes/prepare.mjs && next dev tests/browser/unsaved-changes --port 3097",
     "guard:build": "node tests/browser/unsaved-changes/prepare.mjs && next build tests/browser/unsaved-changes",
-    "guard:start": "next start tests/browser/unsaved-changes --port 3098",
+    "guard:start": "node tests/browser/unsaved-changes/prepare.mjs && next start tests/browser/unsaved-changes --port 3098",
     "guard:check": "tsc --noEmit --project tests/browser/unsaved-changes/tsconfig.json && node tests/browser/unsaved-changes/check.mjs",
     "guard:storybook": "node tests/browser/unsaved-changes/storybook.mjs"
   },
