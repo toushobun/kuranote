@@ -93,7 +93,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       totals.linkedRefundTotal -
       totals.linkedReimbursementTotal,
   );
-  const breakdown = linkRateLoading ? [] : [
+  const breakdown = [
     {
       label: m.totalBreakdown.expense,
       amount: totals.expenseTotal,
@@ -221,7 +221,10 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                   : m.total
               }
               amount={netTotal}
-              caption={linkRateLoading ? undefined : breakdown.map((part, index) => (
+              caption={
+                linkRateLoading
+                  ? undefined
+                  : breakdown.map((part, index) => (
                 <Fragment key={part.label}>
                   {index > 0 && " · "}
                   {/* 每一项不在中间换行 */}
