@@ -1,11 +1,6 @@
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 setupGuardHistoryMock();
 
-const exchangeRateMocks = vi.hoisted(() => ({ fetchDaily: vi.fn() }));
-vi.mock("utils/fetchDailyLinkExchangeRate", () => ({
-  fetchDailyLinkExchangeRate: exchangeRateMocks.fetchDaily,
-}));
-
 import Button from "@mui/material/Button";
 import { saveAndLeaveField } from "config/unsavedChanges";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -37,7 +32,15 @@ import {
   receiptSuggestions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
-import { offsetEntry, offsetItemsOptions } from "test/mocks/transactionOffsetEntry";
+import {
+  offsetEntry,
+  offsetItemsOptions,
+} from "test/mocks/transactionOffsetEntry";
+
+const exchangeRateMocks = vi.hoisted(() => ({ fetchDaily: vi.fn() }));
+vi.mock("utils/fetchDailyLinkExchangeRate", () => ({
+  fetchDailyLinkExchangeRate: exchangeRateMocks.fetchDaily,
+}));
 
 function headerRow(label: string) {
   return screen.getByRole("button", { name: new RegExp(`^修改${label}：`) });
@@ -99,7 +102,9 @@ describe("TransactionConfirmStep", () => {
 
   it("跨币种汇率读取中显示状态且暂不展示净额拆分", async () => {
     exchangeRateMocks.fetchDaily.mockReset();
-    exchangeRateMocks.fetchDaily.mockImplementation(() => new Promise(() => {}));
+    exchangeRateMocks.fetchDaily.mockImplementation(
+      () => new Promise(() => {}),
+    );
     renderTransactionFlow({
       offsetEntry: { ...offsetEntry, candidates: [offsetEntry.candidates[0]!] },
       itemsOptions: {
@@ -118,6 +123,7 @@ describe("TransactionConfirmStep", () => {
     expect(screen.queryByText(/倒赚/)).not.toBeInTheDocument();
     const total = screen.getByText("合计").nextElementSibling!;
     expect(total).toHaveTextContent("+ ¥3,280");
+    expect(total).not.toHaveTextContent("退款");
     expect(total).not.toHaveTextContent("抵消支出");
     expect(total).not.toHaveTextContent("倒赚");
   });
