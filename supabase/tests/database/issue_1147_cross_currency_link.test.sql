@@ -236,14 +236,14 @@ select is(
     4.89::numeric, '前笔日期改变后重新分配额度，后一笔倒赚改为 4.89 CNY'
 );
 
-select lives_ok($
+select lives_ok($$
     select public.apply_transaction_item_links(
         '00000000-0000-4000-8000-000000000032',
         '11471000-0000-4000-8000-000000000018',
         '{"refundedItemId":"11471000-0000-4000-8000-000000000006"}',
         '00000000-0000-4000-8000-000000000031'
     )
-$, '980 CNY 退款可关联 23647 JPY 支出');
+$$, '980 CNY 退款可关联 23647 JPY 支出');
 select is(
     (select business_net_amount from public.transaction_item_with_refund
      where id='11471000-0000-4000-8000-000000000018'),

@@ -24,6 +24,7 @@ import {
   selectEntryAccount as selectAccount,
 } from "test/transactionStepFlow";
 import {
+  crossCurrencyReimbursementReceiptOptions,
   filledItems,
   receiptItemsOptions,
   receiptEmojiItemsOptions,
@@ -251,6 +252,22 @@ describe("TransactionConfirmStep", () => {
     expect(screen.getByText("净额").nextElementSibling).toHaveTextContent(
       "+ ¥1,000退款 ¥1,980 · 抵消支出 ¥980 · 倒赚 ¥1,000",
     );
+  });
+
+  it.each([
+    [false, /^抵消原支出 .*2,000$/],
+    [true, /抵消原支出 .*2,000（折 .*83.99）/],
+  ])("跨币种报销小票按实际超额显示折回金额：%s", (surplus, offset) => {
+    renderReadOnlyReceipt(crossCurrencyReimbursementReceiptOptions(surplus));
+    expect(screen.getByText(offset)).toBeVisible();
+    const badge = screen.queryByText(/倒赚 .*1.01/, {
+      selector: ".MuiChip-label",
+    });
+    if (surplus) expect(badge).toBeVisible();
+    else {
+      expect(badge).not.toBeInTheDocument();
+      expect(screen.queryByText(/抵消原支出 .*（折/)).not.toBeInTheDocument();
+    }
   });
 
   it("报销全额抵消时显示 ¥0 并列出核销构成", async () => {

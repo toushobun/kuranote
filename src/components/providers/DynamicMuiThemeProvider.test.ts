@@ -74,7 +74,9 @@ describe("createDynamicMuiTheme", () => {
       paddingBottom: "var(--app-safe-area-inset-bottom)",
     });
     expect(paper).not.toHaveProperty("paddingTop");
-    expect(wizardDialogHeaderSx.pt).toBe("calc(8px + env(safe-area-inset-top))");
+    expect(wizardDialogHeaderSx).toMatchObject({
+      pt: "calc(8px + env(safe-area-inset-top))",
+    });
   });
 
   it("CssBaseline 不会用固定颜色覆盖用户主题画布", () => {
