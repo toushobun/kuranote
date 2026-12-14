@@ -124,7 +124,6 @@ export const OffsetCrossCurrency: Story = {
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole("button", { name: "取消" }));
     await userEvent.click(
       await body.findByRole("button", { name: "更换收款账户 1" }),
     );
