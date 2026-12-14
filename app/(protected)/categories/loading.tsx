@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { categoryPageMessages } from "config/categoryMessages";
 import { routePaths } from "config/paths";
@@ -11,7 +12,7 @@ import { designTokens } from "theme/theme";
 const categoryLoadingRows = [0, 1, 2] as const;
 
 export default function CategoriesLoadingPage() {
-  return (
+  return renderLoadingFade(
     <Box
       aria-busy="true"
       aria-label={categoryPageMessages.loading}
@@ -68,6 +69,6 @@ export default function CategoriesLoadingPage() {
           </Stack>
         </Stack>
       </SettingsPageLayout>
-    </Box>
+    </Box>,
   );
 }

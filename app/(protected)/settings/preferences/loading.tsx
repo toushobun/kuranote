@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { routePaths } from "config/paths";
 import { settingsPreferencesPageMessages as messages } from "config/settingsMessages";
@@ -6,7 +7,7 @@ import { SettingsEntryGroupSkeleton } from "organisms/settings/SettingsEntryList
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
 export default function SettingsPreferencesLoading() {
-  return (
+  return renderLoadingFade(
     <SettingsPageLayout
       back={{ href: routePaths.settings, label: messages.backToSettings }}
       subtitle={messages.subtitle}
@@ -15,6 +16,6 @@ export default function SettingsPreferencesLoading() {
       <Box role="status" aria-label={messages.loading} aria-busy="true">
         <SettingsEntryGroupSkeleton count={3} />
       </Box>
-    </SettingsPageLayout>
+    </SettingsPageLayout>,
   );
 }

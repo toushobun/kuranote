@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { transactionPageMessages } from "config/transactionMessages";
 import { TransactionsSkeleton } from "templates/transactions/TransactionsSkeleton";
@@ -11,7 +12,7 @@ import {
 } from "templates/transactions/transactionsPageLayout";
 
 export default function TransactionsLoadingPage() {
-  return (
+  return renderLoadingFade(
     <Box
       role="status"
       aria-label="页面数据加载中"
@@ -32,7 +33,7 @@ export default function TransactionsLoadingPage() {
 
         <TransactionsSkeleton />
       </Stack>
-    </Box>
+    </Box>,
   );
 }
 

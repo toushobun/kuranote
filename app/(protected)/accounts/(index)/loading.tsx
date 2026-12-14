@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { accountPageMessages } from "config/accountMessages";
 import { routePaths } from "config/paths";
@@ -11,7 +12,7 @@ import { designTokens } from "theme/theme";
 const accountLoadingRows = 4;
 
 export default function AccountsLoadingPage() {
-  return (
+  return renderLoadingFade(
     <Box
       aria-busy="true"
       aria-label={accountPageMessages.loading}
@@ -77,6 +78,6 @@ export default function AccountsLoadingPage() {
           </Stack>
         </Stack>
       </SettingsPageLayout>
-    </Box>
+    </Box>,
   );
 }

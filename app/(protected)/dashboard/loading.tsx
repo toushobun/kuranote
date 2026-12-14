@@ -3,6 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { dashboardHeroLayout as heroLayout } from "templates/dashboard/dashboardLayout";
@@ -10,7 +11,7 @@ import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 
 export default function DashboardLoadingPage() {
-  return (
+  return renderLoadingFade(
     <SectionCard
       role="status"
       aria-label="页面数据加载中"
@@ -24,7 +25,7 @@ export default function DashboardLoadingPage() {
         <QuickActionsSkeleton />
         <RecentTransactionsSkeleton />
       </Stack>
-    </SectionCard>
+    </SectionCard>,
   );
 }
 

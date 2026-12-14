@@ -1,6 +1,7 @@
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
@@ -10,7 +11,7 @@ import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { designTokens } from "theme/theme";
 
 export default function MerchantsLoading() {
-  return (
+  return renderLoadingFade(
     <SettingsPageLayout
       action={
         <Skeleton
@@ -72,6 +73,6 @@ export default function MerchantsLoading() {
       </SectionCard>
 
       <LoadingState description="商家列表读取中，请稍等。" />
-    </SettingsPageLayout>
+    </SettingsPageLayout>,
   );
 }

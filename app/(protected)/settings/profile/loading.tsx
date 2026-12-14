@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { routePaths } from "config/paths";
 import { settingsProfilePageMessages as messages } from "config/settingsMessages";
@@ -12,7 +13,7 @@ import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 const profileLoadingGroupSizes = [1, 2, 1] as const;
 
 export default function SettingsProfileLoading() {
-  return (
+  return renderLoadingFade(
     <SettingsPageLayout
       back={{ href: routePaths.settings, label: messages.backToSettings }}
       subtitle={messages.subtitle}
@@ -34,6 +35,6 @@ export default function SettingsProfileLoading() {
           ))}
         </Stack>
       </Box>
-    </SettingsPageLayout>
+    </SettingsPageLayout>,
   );
 }

@@ -3,6 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SoftCard } from "atoms/ui/SoftCard";
 import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
@@ -15,7 +16,7 @@ const memberLoadingRows = 3;
 
 // 与 LedgerSettings 结构一致：基础信息、特殊状态设置、成员、危险操作占位、底部操作栏。
 export default function LedgerSettingsLoadingPage() {
-  return (
+  return renderLoadingFade(
     <Box
       aria-busy="true"
       aria-label={ledgerSettingsPageMessages.loading}
@@ -77,7 +78,7 @@ export default function LedgerSettingsLoadingPage() {
           </Stack>
         </Stack>
       </SettingsPageLayout>
-    </Box>
+    </Box>,
   );
 }
 

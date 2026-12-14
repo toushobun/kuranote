@@ -1,5 +1,6 @@
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
@@ -7,7 +8,7 @@ import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
 export default function MerchantEditLoading() {
-  return (
+  return renderLoadingFade(
     <SettingsPageLayout
       action={<Skeleton aria-hidden height={30} width={88} />}
       back={{
@@ -44,6 +45,6 @@ export default function MerchantEditLoading() {
           <Skeleton height={40} variant="rounded" />
         </Stack>
       </SectionCard>
-    </SettingsPageLayout>
+    </SettingsPageLayout>,
   );
 }

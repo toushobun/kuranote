@@ -9,9 +9,9 @@ import Collapse from "@mui/material/Collapse";
 import Snackbar from "@mui/material/Snackbar";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import type { ElementType, ReactNode } from "react";
 
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { designTokens } from "theme/theme";
 import type { AppRoutePath } from "config/paths";
 import { settingsComingSoonMessage } from "config/settingsMessages";
@@ -95,13 +95,12 @@ export function SettingsEntryButton(props: SettingsEntryButtonProps) {
 
   if (props.href) {
     return (
-      <ButtonBase
-        component={Link}
+      <NavigationFeedbackLink
         href={props.href}
         sx={settingsEntryButtonSx(isLast)}
       >
         {buttonContent}
-      </ButtonBase>
+      </NavigationFeedbackLink>
     );
   }
 

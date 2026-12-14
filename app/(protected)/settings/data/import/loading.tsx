@@ -7,9 +7,10 @@ import {
 } from "config/dataImportExportMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 export default function DataImportLoading() {
-  return (
+  return renderLoadingFade(
     <SettingsPageLayout
       back={{
         href: routePaths.settingsData,
@@ -36,6 +37,6 @@ export default function DataImportLoading() {
           <Skeleton width="55%" />
         </SectionCard>
       </Stack>
-    </SettingsPageLayout>
+    </SettingsPageLayout>,
   );
 }

@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -9,7 +10,7 @@ import { PageShell } from "templates/layout/PageShell";
 import { designTokens } from "theme/theme";
 
 export default function StatisticsLoadingPage() {
-  return (
+  return renderLoadingFade(
     <Box role="status" aria-label="页面数据加载中" aria-busy="true">
       <PageShell>
         <PageHeader title={statisticsPageMessages.title} />
@@ -64,6 +65,6 @@ export default function StatisticsLoadingPage() {
           ))}
         </Stack>
       </PageShell>
-    </Box>
+    </Box>,
   );
 }

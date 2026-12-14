@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
+import { renderLoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { CreateButton } from "atoms/ui/CreateButton";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { ledgerPageMessages } from "config/ledgerMessages";
@@ -14,7 +15,7 @@ import {
 const ledgerLoadingRows = 4;
 
 export default function LedgersLoadingPage() {
-  return (
+  return renderLoadingFade(
     <Box aria-busy="true" aria-label={ledgerPageMessages.loading} role="status">
       <SettingsPageLayout
         action={
@@ -75,6 +76,6 @@ export default function LedgersLoadingPage() {
           </Stack>
         </Stack>
       </SettingsPageLayout>
-    </Box>
+    </Box>,
   );
 }
