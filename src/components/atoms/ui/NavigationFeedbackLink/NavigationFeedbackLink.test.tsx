@@ -58,7 +58,9 @@ describe("NavigationFeedbackLink", () => {
     refresh();
     act(() => vi.advanceTimersByTime(release));
     expect(link).not.toHaveAttribute("data-navigation-pressed");
-    expect(link.querySelector('[data-navigation-pending="true"]')).not.toBeNull();
+    expect(
+      link.querySelector('[data-navigation-pending="true"]'),
+    ).not.toBeNull();
 
     status.pending = false;
     refresh();
