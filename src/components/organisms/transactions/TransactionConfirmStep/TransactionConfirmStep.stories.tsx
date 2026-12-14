@@ -527,7 +527,7 @@ export const RefundReceiptWithSurplus: Story = {
 };
 
 export const CrossCurrencyReimbursementReceipt1147: Story = {
-  name: "跨币种报销小票 · 折算与倒赚",
+  name: "跨币种报销小票 · 折算与整笔抵消",
   render: () => (
     <ReadOnlyReceipt
       note=""
@@ -549,7 +549,7 @@ export const CrossCurrencyReimbursementReceipt1147: Story = {
           {
             id: "11471000-0000-4000-8000-000000000011",
             amount: "84.00",
-            businessNetAmount: "0.01",
+            businessNetAmount: "0",
             categoryId: "reimbursement-system",
             reimbursementCandidate: {
               id: "11471000-0000-4000-8000-000000000001",
@@ -566,7 +566,7 @@ export const CrossCurrencyReimbursementReceipt1147: Story = {
             },
             savedLinkAllocation: {
               actualTargetAmount: "2000",
-              foldedBackAmount: "83.99",
+              foldedBackAmount: "84.00",
               convertedAmount: "2000",
               incomeCurrency: "CNY",
               targetCurrency: "JPY",
@@ -578,6 +578,12 @@ export const CrossCurrencyReimbursementReceipt1147: Story = {
       }}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByText(/^抵消原支出 .*2,000$/)).toBeVisible();
+    await expect(body.queryByText(/抵消原支出 .*（折/)).not.toBeInTheDocument();
+    await expect(body.queryByText(/倒赚/)).not.toBeInTheDocument();
+  },
 };
 
 export const CrossCurrencyOriginalExpenseReceipt1147: Story = {

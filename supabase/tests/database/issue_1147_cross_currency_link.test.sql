@@ -12,7 +12,9 @@ insert into public.exchange_rate (rate_date, currency, rate_per_eur) values
   ('2026-11-20', 'CNY', 10000),
   ('2026-11-20', 'JPY', 238124),
   ('2026-11-25', 'CNY', 10000),
-  ('2026-11-25', 'JPY', 235000);
+  ('2026-11-25', 'JPY', 235000),
+  ('2026-12-11', 'CNY', 10000),
+  ('2026-12-11', 'JPY', 241298);
 
 -- 通过付款明细指定记录币种，不使用旧 transaction_item.account_id 镜像判定。
 insert into public.account (
@@ -42,14 +44,15 @@ select
     ('11472000-0000-4000-8000-' || lpad(seq::text, 12, '0'))::uuid,
     '00000000-0000-4000-8000-000000000032'::uuid,
     'normal', 'active',
-    case when seq = 15 then '2026-11-25 09:00:00+09'::timestamptz
+    case when seq = 18 then '2026-12-11 09:00:00+09'::timestamptz
+         when seq = 15 then '2026-11-25 09:00:00+09'::timestamptz
          when seq >= 11 then '2026-11-20 09:00:00+09'::timestamptz
          else '2026-11-19 09:00:00+09'::timestamptz end,
     '00000000-0000-4000-8000-000000001008'::uuid,
     'Issue 1147 ' || seq,
     '00000000-0000-4000-8000-000000000031'::uuid,
     '00000000-0000-4000-8000-000000000031'::uuid
-from (values (1),(2),(3),(4),(5),(11),(12),(13),(14),(15),(16),(17)) s(seq);
+from (values (1),(2),(3),(4),(5),(6),(11),(12),(13),(14),(15),(16),(17),(18)) s(seq);
 
 select tests.insert_normal_transaction_items(jsonb_agg(item))
 from (
@@ -57,7 +60,7 @@ from (
         ('11471000-0000-4000-8000-' || lpad(seq::text, 12, '0'))::uuid as id,
         '00000000-0000-4000-8000-000000000032'::uuid as ledger_id,
         ('11472000-0000-4000-8000-' || lpad(seq::text, 12, '0'))::uuid as transaction_record_id,
-        case when seq in (11,12,13,14,15) then '11470000-0000-4000-8000-000000000001'::uuid
+        case when seq in (11,12,13,14,15,18) then '11470000-0000-4000-8000-000000000001'::uuid
              when seq = 16 then '11470000-0000-4000-8000-000000000002'::uuid
              else '00000000-0000-4000-8000-000000000043'::uuid end as account_id,
         case when seq = 11 then (
@@ -71,20 +74,22 @@ from (
               and system_key = 'refund'
         )
         else '00000000-0000-4000-8000-000000005021'::uuid end as category_id,
-        case when seq <= 5 then 2000::numeric
+        case when seq = 6 then 23647::numeric
+             when seq <= 5 then 2000::numeric
              when seq = 11 then 84::numeric
              when seq = 12 then 83.99::numeric
              when seq = 13 then 80::numeric
              when seq = 14 then 50::numeric
              when seq = 15 then 40::numeric
              when seq = 16 then 1::numeric
+             when seq = 18 then 980::numeric
              else 100::numeric end as amount,
-        case when seq <= 5 then 'pending_reimbursement'::public.transaction_item_special_status
+        case when seq <= 6 then 'pending_reimbursement'::public.transaction_item_special_status
              else null::public.transaction_item_special_status end as special_status,
         seq as sort_order,
         '00000000-0000-4000-8000-000000000031'::uuid as created_by,
         '00000000-0000-4000-8000-000000000031'::uuid as updated_by
-    from (values (1),(2),(3),(4),(5),(11),(12),(13),(14),(15),(16),(17)) s(seq)
+    from (values (1),(2),(3),(4),(5),(6),(11),(12),(13),(14),(15),(16),(17),(18)) s(seq)
 ) item;
 
 select lives_ok($$
@@ -131,7 +136,7 @@ $$, '多笔 40 CNY 第二笔可关联');
 select is(
     (select business_net_amount from public.transaction_item_with_refund
      where id='11471000-0000-4000-8000-000000000011'),
-    0.01::numeric, '84 CNY 多报销的收入侧倒赚 0.01 CNY'
+    0::numeric, '84 CNY 整笔抵消时不产生取整倒赚'
 );
 select is(
     (select business_net_amount from public.transaction_item_with_refund
@@ -229,6 +234,39 @@ select is(
     (select business_net_amount from public.transaction_item_with_refund
      where id='11471000-0000-4000-8000-000000000015'),
     4.89::numeric, '前笔日期改变后重新分配额度，后一笔倒赚改为 4.89 CNY'
+);
+
+select lives_ok($
+    select public.apply_transaction_item_links(
+        '00000000-0000-4000-8000-000000000032',
+        '11471000-0000-4000-8000-000000000018',
+        '{"refundedItemId":"11471000-0000-4000-8000-000000000006"}',
+        '00000000-0000-4000-8000-000000000031'
+    )
+$, '980 CNY 退款可关联 23647 JPY 支出');
+select is(
+    (select business_net_amount from public.transaction_item_with_refund
+     where id='11471000-0000-4000-8000-000000000018'),
+    0::numeric, '980 CNY 整笔抵消不产生取整倒赚'
+);
+select is(
+    (select business_net_amount from public.transaction_item_with_refund
+     where id='11471000-0000-4000-8000-000000000006'),
+    0::numeric, '23647 JPY 原支出已结清'
+);
+select is(
+    (select applied_income from public.transaction_link_allocations(
+      '00000000-0000-4000-8000-000000000032',
+      '11471000-0000-4000-8000-000000000006'
+    ) where income_id='11471000-0000-4000-8000-000000000018'),
+    980::numeric, '折算后未超过剩余时收入侧抵消整笔金额'
+);
+select is(
+    (select applied_income from public.transaction_link_allocations(
+      '00000000-0000-4000-8000-000000000032',
+      '11471000-0000-4000-8000-000000000004'
+    ) where income_id='11471000-0000-4000-8000-000000000015'),
+    round(825::numeric / 23.5, 2), '超出剩余时仍按实际抵扣额除汇率取整'
 );
 
 -- 模拟汇率表数据后来缺失，不能把原支出错误地全额抵掉。

@@ -62,14 +62,16 @@ export function previewCrossCurrencyLink({
   const actualTargetUnits = convertedUnits - surplusTargetUnits;
   const actualTargetAmount = formatRefundMinorUnits(actualTargetUnits);
   const foldedBackAmount =
-    actualTargetUnits === BigInt(0)
-      ? "0"
-      : divideAmountByExchangeRate(
-          actualTargetAmount,
-          targetCurrency,
-          incomeCurrency,
-          rate,
-        );
+    actualTargetUnits === convertedUnits
+      ? amount
+      : actualTargetUnits === BigInt(0)
+        ? "0"
+        : divideAmountByExchangeRate(
+            actualTargetAmount,
+            targetCurrency,
+            incomeCurrency,
+            rate,
+          );
   const foldedUnits = foldedBackAmount
     ? toRefundMinorUnits(foldedBackAmount)
     : null;

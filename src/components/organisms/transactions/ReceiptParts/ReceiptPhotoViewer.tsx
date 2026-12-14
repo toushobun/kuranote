@@ -249,7 +249,7 @@ export function ReceiptPhotoViewer({
         <Stack
           sx={{
             alignItems: "center",
-            pb: "max(20px, env(safe-area-inset-bottom))",
+            pb: 2.5,
             pt: 1,
           }}
         >

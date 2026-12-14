@@ -255,7 +255,6 @@ export const theme = createTheme({
           borderRadius: 0,
           boxShadow: "none",
           paddingBottom: "var(--app-safe-area-inset-bottom)",
-          paddingTop: "var(--app-safe-area-inset-top)",
         },
       },
     },

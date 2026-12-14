@@ -66,8 +66,8 @@ export const flowMessages = {
     targetAmount: string,
   ) =>
     `已${kind === "refund" ? "退款" : "报销"} ${incomeAmount}（折 ${targetAmount}）`,
-  receiptCrossCurrencyOffset: (targetAmount: string, incomeAmount: string) =>
-    `抵消原支出 ${targetAmount}（折 ${incomeAmount}）`,
+  receiptCrossCurrencyOffset: (targetAmount: string, incomeAmount?: string) =>
+    `抵消原支出 ${targetAmount}${incomeAmount ? `（折 ${incomeAmount}）` : ""}`,
   receiptCrossCurrencyRate: (
     date: string,
     base: string,

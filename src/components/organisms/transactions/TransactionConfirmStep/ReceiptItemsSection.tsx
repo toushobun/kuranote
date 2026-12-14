@@ -163,10 +163,13 @@ export function ReceiptItemsSection({
                           item.linkPreview.actualTargetAmount,
                           item.linkPreview.targetCurrency,
                         ),
-                        formatStepCurrencyAmount(
-                          item.linkPreview.foldedBackAmount,
-                          item.linkPreview.incomeCurrency,
-                        ),
+                        Number(item.linkPreview.foldedBackAmount) ===
+                          Number(item.amount)
+                          ? undefined
+                          : formatStepCurrencyAmount(
+                              item.linkPreview.foldedBackAmount,
+                              item.linkPreview.incomeCurrency,
+                            ),
                       )}
                     </Typography>
                     {(() => {
