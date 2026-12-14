@@ -2,7 +2,13 @@
 
 import { useLayoutEffect } from "react";
 
-const bodyStyleProperties = ["position", "top", "left", "right", "width"] as const;
+const bodyStyleProperties = [
+  "position",
+  "top",
+  "left",
+  "right",
+  "width",
+] as const;
 
 function createDocumentScrollLock() {
   const body = document.body;
@@ -14,7 +20,8 @@ function createDocumentScrollLock() {
     priority: body.style.getPropertyPriority(property),
   }));
 
-  // MUI Dialog 的 ModalManager 负责 overflow 和滚动条补偿；这里只固定 body，避免覆盖它的样式恢复。
+  // MUI Dialog 的 ModalManager 负责 overflow 和滚动条补偿。
+  // 这里只固定 body，避免覆盖 ModalManager 的样式恢复。
   body.style.setProperty("position", "fixed");
   body.style.setProperty("top", `-${scrollY}px`);
   body.style.setProperty("left", "0px");
