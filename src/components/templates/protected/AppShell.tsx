@@ -80,9 +80,6 @@ function AppShellContent({
     <Box
       style={cssVariables as CSSProperties}
       sx={{
-        // <html> 上的主题 cookie 缓存可能缺失或过期（例如刚登录、换设备），
-        // 外壳自身铺上用户主题背景，保证 SSR 首帧不露出默认主题。
-        background: "var(--user-theme-page-bg)",
         minHeight: "100dvh",
         overflowX: "hidden",
         pb: bottomNavigationLayout.shellPaddingBottom,

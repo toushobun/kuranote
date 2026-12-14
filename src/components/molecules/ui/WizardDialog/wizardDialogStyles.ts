@@ -16,12 +16,16 @@ export function enterlessTransitionDuration(theme: Theme) {
   return { enter: 0, exit: theme.transitions.duration.leavingScreen };
 }
 
+// 有顶部安全区时增加间距，避开 App 模式状态栏下方的模糊区域；无安全区仍为 8px。
+export const fullScreenHeaderPaddingTop =
+  "calc(env(safe-area-inset-top, 0px) + max(8px, min(32px, env(safe-area-inset-top, 0px))))";
+
 export const wizardDialogHeaderSx = {
   borderBottom: "1px solid",
   borderColor: "divider",
   flexShrink: 0,
   pb: 2,
-  pt: "calc(8px + env(safe-area-inset-top))",
+  pt: fullScreenHeaderPaddingTop,
   px: { xs: 1, sm: 2 },
 };
 

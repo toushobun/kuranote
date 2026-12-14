@@ -15,12 +15,17 @@ body {
 }
 
 html {
-  background: var(--user-theme-page-bg);
+  /* 文档画布统一铺设固定背景，安全区和滚动内容不再重复绘制渐变。 */
+  background: var(--user-theme-page-bg) fixed;
+}
+
+html:has([data-page-background="transactions"]) {
+  /* 明细与搜索保留原有浅色背景，同时覆盖状态栏和文档回弹区域。 */
+  background: var(--user-theme-tx-page-bg);
 }
 
 body {
-  background: var(--user-theme-page-bg);
-  transition: background 0.5s ease;
+  background: transparent;
 }
 
 #app-root {

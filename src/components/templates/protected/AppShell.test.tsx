@@ -99,6 +99,15 @@ describe("AppShell", () => {
     );
   });
 
+  it("外壳透明，由文档画布统一铺设页面背景", () => {
+    const { container } = renderAppShell();
+    const shell = container.querySelector("main")!.parentElement!;
+    expect(getComputedStyle(shell).backgroundImage).not.toContain(
+      "--user-theme-page-bg",
+    );
+    expect(shell).not.toHaveStyle({ background: "var(--user-theme-page-bg)" });
+  });
+
   it("新增记录按钮链接到新增记账页面", () => {
     const { container } = renderAppShell();
 

@@ -36,7 +36,6 @@ export async function RootLayoutShell({ children }: RootLayoutShellProps) {
         <div
           id="app-root"
           style={{
-            background: "var(--user-theme-page-bg)",
             paddingTop: "var(--app-safe-area-inset-top)",
           }}
         >

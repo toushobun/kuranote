@@ -25,9 +25,10 @@ describe("RootLayoutShell", () => {
     const body = elementProps(elementProps(root).children);
     const appRoot = elementProps(body.children);
 
+    expect(body.style?.background).toBeUndefined();
     expect(appRoot.id).toBe("app-root");
+    expect(appRoot.style?.background).toBeUndefined();
     expect(appRoot.style).toMatchObject({
-      background: "var(--user-theme-page-bg)",
       paddingTop: "var(--app-safe-area-inset-top)",
     });
   });
