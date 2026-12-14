@@ -80,7 +80,7 @@ export function TransactionSearchTemplate({
     (search.isPending && search.hasSubmittedQuery && search.items.length === 0);
 
   return (
-    <Box sx={transactionPageFrameSx}>
+    <Box data-page-background="transactions" sx={transactionPageFrameSx}>
       <Stack spacing={2.2} sx={transactionPageContentSx}>
         <Stack direction="row" sx={searchHeaderSx}>
           <IconButton

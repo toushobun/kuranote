@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { wizardDialogHeaderSx } from "molecules/ui/WizardDialog/wizardDialogStyles";
+import {
+  fullScreenHeaderPaddingTop,
+  wizardDialogHeaderSx,
+} from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { theme as baseTheme } from "theme/theme";
 import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
 import { createDynamicMuiTheme } from "./DynamicMuiThemeProvider";
@@ -75,14 +78,14 @@ describe("createDynamicMuiTheme", () => {
     });
     expect(paper).not.toHaveProperty("paddingTop");
     expect(wizardDialogHeaderSx).toMatchObject({
-      pt: "calc(8px + env(safe-area-inset-top))",
+      pt: fullScreenHeaderPaddingTop,
     });
   });
 
   it("CssBaseline 不会用固定颜色覆盖用户主题画布", () => {
     expect(baseTheme.components?.MuiCssBaseline?.styleOverrides).toMatchObject({
-      body: { background: "var(--user-theme-page-bg)" },
-      html: { background: "var(--user-theme-page-bg)" },
+      body: { background: "transparent" },
+      html: { background: "var(--user-theme-page-bg) fixed" },
     });
   });
 });

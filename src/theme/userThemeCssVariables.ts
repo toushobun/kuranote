@@ -172,5 +172,17 @@ export function getUserThemeCssVariables(
   } as const;
 }
 
+export function getUserThemeCssRule(
+  themeKey: UserThemeKey,
+  transactionColorScheme: TransactionColorScheme = defaultTransactionColorScheme,
+) {
+  const variables = getUserThemeCssVariables(themeKey, transactionColorScheme);
+  const declarations = Object.entries(variables)
+    .map(([name, value]) => `  ${name}: ${value};`)
+    .join("\n");
+
+  return `:root {\n${declarations}\n}`;
+}
+
 export const defaultUserThemeCssVariables =
   getUserThemeCssVariables(defaultUserThemeKey);

@@ -179,10 +179,10 @@ export const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         html: {
-          background: "var(--user-theme-page-bg)",
+          background: "var(--user-theme-page-bg) fixed",
         },
         body: {
-          background: "var(--user-theme-page-bg)",
+          background: "transparent",
         },
       },
     },
