@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useId, useLayoutEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useLockWindowScroll } from "molecules/ui/KeyboardAwareDialog/useLockWindowScroll";
+import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { useWizardDialogSwitchPane } from "./wizardDialogSwitchContext";
 import {
   enterlessTransitionDuration,
@@ -61,7 +61,7 @@ export function WizardDialog({
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const generatedTitleId = useId();
   const pane = useWizardDialogSwitchPane();
-  useLockWindowScroll(open && fullScreen && !pane);
+  useLockDocumentScroll(open && fullScreen && !pane);
   const headingId = pane?.titleId ?? titleId ?? generatedTitleId;
   function requestClose() {
     if (!disabled) onClose();

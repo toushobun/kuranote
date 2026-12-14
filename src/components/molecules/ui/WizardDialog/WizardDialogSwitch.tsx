@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { useLockWindowScroll } from "molecules/ui/KeyboardAwareDialog/useLockWindowScroll";
+import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import {
   animateSlideSwitch,
   slideDirectionBetween,
@@ -58,7 +58,7 @@ export function WizardDialogSwitch({
 }: WizardDialogSwitchProps) {
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
-  useLockWindowScroll(fullScreen);
+  useLockDocumentScroll(fullScreen);
   const titleId = useId();
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   const closeHandler = useRef<() => void>(() => {});

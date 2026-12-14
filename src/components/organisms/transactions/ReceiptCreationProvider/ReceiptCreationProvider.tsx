@@ -18,7 +18,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import IconButton from "@mui/material/IconButton";
-import { useLockWindowScroll } from "molecules/ui/KeyboardAwareDialog/useLockWindowScroll";
+import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { fullScreenHeaderPaddingTop } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { BottomSlideTransition } from "molecules/ui/BottomSlideTransition";
 import { CategoryCreateDialog } from "organisms/categories/CategoryForm/CategoryForm";
@@ -98,7 +98,7 @@ function ReceiptCreationEditor({
   w: ReturnType<typeof useReceiptCreationState>;
   data: ReceiptCreationData;
 }) {
-  useLockWindowScroll(!!w.editor);
+  useLockDocumentScroll(!!w.editor);
   const [dirty, setDirty] = useState(false);
   const formId = useId();
   const level = transactionBackLayerLevels.creation;

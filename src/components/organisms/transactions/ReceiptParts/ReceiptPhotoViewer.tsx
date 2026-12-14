@@ -13,7 +13,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
-import { useLockWindowScroll } from "molecules/ui/KeyboardAwareDialog/useLockWindowScroll";
+import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { fullScreenHeaderPaddingTop } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 
@@ -57,7 +57,7 @@ export function ReceiptPhotoViewer({
   const startPoint = useRef<{ x: number; y: number } | null>(null);
   const pinchStart = useRef<{ distance: number; scale: number } | null>(null);
   useBackLayer(open, onClose, 3);
-  useLockWindowScroll(open);
+  useLockDocumentScroll(open);
 
   useEffect(() => {
     if (open) {
