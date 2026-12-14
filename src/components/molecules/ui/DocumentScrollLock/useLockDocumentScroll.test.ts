@@ -2,9 +2,7 @@ import { cleanup, render, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockVisualViewport } from "test/visualViewport";
-import {
-  useScrollTopOnPathnameChange,
-} from "templates/protected/useScrollTopOnPathnameChange";
+import { useScrollTopOnPathnameChange } from "templates/protected/useScrollTopOnPathnameChange";
 import { useLockDocumentScroll } from "./useLockDocumentScroll";
 
 const pathnameState = vi.hoisted(() => ({ value: "/transactions" }));
@@ -82,10 +80,9 @@ describe("useLockDocumentScroll", () => {
   });
 
   it("关闭状态不锁定 body", () => {
-    const { rerender } = renderHook(
-      ({ open }) => useLockDocumentScroll(open),
-      { initialProps: { open: false } },
-    );
+    const { rerender } = renderHook(({ open }) => useLockDocumentScroll(open), {
+      initialProps: { open: false },
+    });
 
     expect(document.body.style.position).toBe("");
     rerender({ open: true });
