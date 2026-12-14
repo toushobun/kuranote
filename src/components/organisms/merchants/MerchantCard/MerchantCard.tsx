@@ -4,14 +4,16 @@ import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import { alpha, type Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import NextLink from "next/link";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
+import {
+  NavigationFeedbackLink,
+  navigationFeedbackCardSx,
+} from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { designTokens } from "theme/theme";
@@ -105,7 +107,7 @@ export function MerchantCard({
   setPreferredAliasAction,
 }: MerchantCardProps) {
   return (
-    <DataItemCard>
+    <DataItemCard sx={navigationFeedbackCardSx}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
         <MerchantAvatar
           padding={0.75}
@@ -159,15 +161,13 @@ export function MerchantCard({
 
         {canManageMerchants ? (
           <>
-            <IconButton
+            <NavigationFeedbackLink
               aria-label={`编辑${merchant.name}`}
-              component={NextLink}
               href={editHref}
-              size="small"
-              sx={merchantCardActionButtonSx}
+              sx={[merchantCardActionButtonSx, { color: "action.active" }]}
             >
               <EditRoundedIcon fontSize="small" />
-            </IconButton>
+            </NavigationFeedbackLink>
             {handleProps ? (
               <SortableDragHandle
                 name={merchant.name}

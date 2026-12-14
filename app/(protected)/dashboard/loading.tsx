@@ -3,6 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { dashboardHeroLayout as heroLayout } from "templates/dashboard/dashboardLayout";
@@ -11,20 +12,22 @@ import { userThemeCardBorder } from "theme/userThemeCardSx";
 
 export default function DashboardLoadingPage() {
   return (
-    <SectionCard
-      role="status"
-      aria-label="页面数据加载中"
-      aria-busy="true"
-      sx={dashboardLoadingFrameSx}
-    >
-      <DashboardHeroBackgroundSkeleton />
-      <Stack spacing={1.8} sx={{ position: "relative", zIndex: 2 }}>
-        <DashboardHeroPanelSkeleton />
-        <AccountBalanceSkeleton />
-        <QuickActionsSkeleton />
-        <RecentTransactionsSkeleton />
-      </Stack>
-    </SectionCard>
+    <LoadingFade>
+      <SectionCard
+        role="status"
+        aria-label="页面数据加载中"
+        aria-busy="true"
+        sx={dashboardLoadingFrameSx}
+      >
+        <DashboardHeroBackgroundSkeleton />
+        <Stack spacing={1.8} sx={{ position: "relative", zIndex: 2 }}>
+          <DashboardHeroPanelSkeleton />
+          <AccountBalanceSkeleton />
+          <QuickActionsSkeleton />
+          <RecentTransactionsSkeleton />
+        </Stack>
+      </SectionCard>
+    </LoadingFade>
   );
 }
 

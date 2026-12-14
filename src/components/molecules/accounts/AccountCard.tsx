@@ -1,13 +1,12 @@
-import ButtonBase from "@mui/material/ButtonBase";
 import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
 import { DataItemCard } from "atoms/ui/DataItemCard";
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { placeholderMemberText } from "config/placeholderMemberText";
 import { themeColorTokens } from "theme/themeColorTokens";
 
@@ -128,9 +127,9 @@ export function AccountCard({
   }
 
   return (
-    <ButtonBase component={Link} href={href} sx={cardButtonSx}>
+    <NavigationFeedbackLink href={href} sx={cardButtonSx}>
       {card}
-    </ButtonBase>
+    </NavigationFeedbackLink>
   );
 }
 

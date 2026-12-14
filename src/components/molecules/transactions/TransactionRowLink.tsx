@@ -4,8 +4,8 @@ import { useId, useRef, useState } from "react";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
-import Link from "next/link";
 
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import {
@@ -84,9 +84,9 @@ export function TransactionRowLink({
 
   if (!hasPhotos) {
     return (
-      <Box component={Link} href={href} sx={rowSx}>
+      <NavigationFeedbackLink href={href} sx={rowSx}>
         <TransactionRow item={item} showAccount showTime />
-      </Box>
+      </NavigationFeedbackLink>
     );
   }
 
@@ -100,8 +100,7 @@ export function TransactionRowLink({
       <span id={labelId} hidden>
         {m.enterRecord}
       </span>
-      <Box
-        component={Link}
+      <NavigationFeedbackLink
         aria-labelledby={rowLabel}
         href={href}
         sx={{
@@ -151,11 +150,7 @@ export function TransactionRowLink({
 const transactionRowLinkSx = {
   color: "inherit",
   display: "block",
-  outline: "none",
+  textAlign: "left",
+  width: "100%",
   textDecoration: "none",
-  WebkitTapHighlightColor: "transparent",
-  "&:focus-visible": {
-    outline: "2px solid var(--user-theme-action-text)",
-    outlineOffset: "-2px",
-  },
 };

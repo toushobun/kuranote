@@ -3,11 +3,9 @@
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
-import ButtonBase from "@mui/material/ButtonBase";
 import Stack from "@mui/material/Stack";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import type { ElementType } from "react";
 
 import {
@@ -16,6 +14,7 @@ import {
 } from "config/dataImportExportMessages";
 import { routePaths, type AppRoutePath } from "config/paths";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { actionHoverInteractionSx } from "theme/actionHoverSx";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
@@ -62,8 +61,7 @@ function DataTransferEntryCard({
 }: DataTransferEntryCardProps) {
   return (
     <DataItemCard disablePadding sx={{ overflow: "hidden" }}>
-      <ButtonBase
-        component={Link}
+      <NavigationFeedbackLink
         href={href}
         sx={[dataTransferEntryButtonSx, actionHoverInteractionSx]}
       >
@@ -87,7 +85,7 @@ function DataTransferEntryCard({
         <ChevronRightRoundedIcon
           sx={{ color: "text.secondary", flexShrink: 0, fontSize: 22 }}
         />
-      </ButtonBase>
+      </NavigationFeedbackLink>
     </DataItemCard>
   );
 }

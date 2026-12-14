@@ -1,4 +1,5 @@
 import { TransactionSearchTemplate } from "templates/transactions/TransactionSearch";
+import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 const emptyTransactionSearchPage = {
   items: [],
@@ -8,11 +9,13 @@ const emptyTransactionSearchPage = {
 
 export default function TransactionsSearchLoadingPage() {
   return (
-    <TransactionSearchTemplate
-      errorMessage={null}
-      initialPage={emptyTransactionSearchPage}
-      initialQuery=""
-      isLoading
-    />
+    <LoadingFade>
+      <TransactionSearchTemplate
+        errorMessage={null}
+        initialPage={emptyTransactionSearchPage}
+        initialQuery=""
+        isLoading
+      />
+    </LoadingFade>
   );
 }

@@ -10,12 +10,10 @@ import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import WalletRoundedIcon from "@mui/icons-material/WalletRounded";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import {
   createElement,
   type ElementType,
@@ -30,6 +28,7 @@ import { CreateButton } from "atoms/ui/CreateButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { ledgerPageMessages } from "config/ledgerMessages";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { noLedgerMessages } from "config/noLedgerMessages";
@@ -306,9 +305,8 @@ function LedgerListItem({
 
   return (
     <DataItemCard disablePadding sx={ledgerItemCardSx(isCurrent)}>
-      <ButtonBase
+      <NavigationFeedbackLink
         aria-label={`进入${ledger.name}设置`}
-        component={Link}
         href={href}
         sx={ledgerItemButtonSx}
       >
@@ -329,7 +327,7 @@ function LedgerListItem({
 
         <Box aria-hidden="true" sx={ledgerItemActionSpacerSx(isCurrent)} />
         <ChevronRightRoundedIcon sx={chevronSx} />
-      </ButtonBase>
+      </NavigationFeedbackLink>
 
       <Box sx={ledgerItemActionOverlaySx(isCurrent)}>
         {isCurrent ? (
