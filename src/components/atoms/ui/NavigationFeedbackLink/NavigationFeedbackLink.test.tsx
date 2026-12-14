@@ -17,15 +17,13 @@ vi.mock("next/link", async (importOriginal) => ({
 const { touchDelay, release, moveThreshold } = designTokens.motion.navigationTap;
 
 function renderLink() {
-  const element = (
+  const createLink = () => (
     <NavigationFeedbackLink href="/accounts">账户管理</NavigationFeedbackLink>
   );
-  const view = render(element);
+  const view = render(createLink());
   return {
     link: screen.getByRole("link", { name: "账户管理" }),
-    refresh: () => view.rerender(
-      <NavigationFeedbackLink href="/accounts">账户管理</NavigationFeedbackLink>,
-    ),
+    refresh: () => view.rerender(createLink()),
   };
 }
 
@@ -66,10 +64,17 @@ describe("NavigationFeedbackLink", () => {
     expect(link.querySelector('[data-navigation-pending="true"]')).toBeNull();
   });
 
-  it("守卫拦截或当前页没有导航时，点击反馈自动恢复", () => {
+  it("守卫在捕获阶段取消跳转时，点击反馈自动恢复", () => {
     const { link } = renderLink();
+    const block = vi.fn((event: MouseEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+    });
+    document.addEventListener("click", block, { capture: true, once: true });
     touch(link, "down");
     touch(link, "up");
+    fireEvent.click(link, { detail: 1 });
+    expect(block).toHaveBeenCalledOnce();
     expect(link).toHaveAttribute("data-navigation-pressed", "true");
     act(() => vi.advanceTimersByTime(release));
     expect(link).not.toHaveAttribute("data-navigation-pressed");

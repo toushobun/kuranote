@@ -15,8 +15,6 @@ const pendingSelector = '[data-navigation-pending="true"]';
 const linkSelector = "[data-navigation-link]";
 
 export const navigationFeedbackLinkSx = {
-  color: "inherit",
-  textDecoration: "none",
   WebkitTapHighlightColor: "transparent",
   "&:focus-visible, &.Mui-focusVisible": {
     outline: "2px solid var(--user-theme-action-text, currentColor)",
@@ -36,6 +34,7 @@ export const navigationFeedbackCardSx = {
   [`&:has(${linkSelector}${pressedSelector}, ${linkSelector} > ${pendingSelector})`]:
     {
       backgroundImage: `linear-gradient(${tapColor}, ${tapColor})`,
+      [`& ${linkSelector}`]: { backgroundColor: "transparent" },
     },
 } as const;
 
