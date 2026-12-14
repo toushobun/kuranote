@@ -2,11 +2,15 @@ import { cleanup, render, renderHook } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockVisualViewport } from "test/visualViewport";
-import { useScrollTopOnPathnameChange } from "templates/protected/useScrollTopOnPathnameChange";
+import {
+  useScrollTopOnPathnameChange,
+} from "templates/protected/useScrollTopOnPathnameChange";
 import { useLockDocumentScroll } from "./useLockDocumentScroll";
 
 const pathnameState = vi.hoisted(() => ({ value: "/transactions" }));
-vi.mock("next/navigation", () => ({ usePathname: () => pathnameState.value }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => pathnameState.value,
+}));
 
 const lockedStyles = [
   ["position", "fixed"],
