@@ -117,7 +117,6 @@ describe("TransactionConfirmStep", () => {
       },
     });
 
-    click("取消");
     click("更换收款账户 1");
     selectAccount("招商银行卡 CNY");
 
