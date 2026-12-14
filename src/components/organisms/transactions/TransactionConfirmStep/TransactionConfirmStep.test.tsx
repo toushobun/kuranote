@@ -1,6 +1,11 @@
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 setupGuardHistoryMock();
 
+const exchangeRateMocks = vi.hoisted(() => ({ fetchDaily: vi.fn() }));
+vi.mock("utils/fetchDailyLinkExchangeRate", () => ({
+  fetchDailyLinkExchangeRate: exchangeRateMocks.fetchDaily,
+}));
+
 import Button from "@mui/material/Button";
 import { saveAndLeaveField } from "config/unsavedChanges";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
@@ -20,6 +25,7 @@ import {
 } from "test/transactionAmountDrawer";
 import {
   renderEntryComponent,
+  renderTransactionFlow,
   clickEntryButton as click,
   selectEntryAccount as selectAccount,
 } from "test/transactionStepFlow";
@@ -31,6 +37,7 @@ import {
   receiptSuggestions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
+import { offsetEntry, offsetItemsOptions } from "test/mocks/transactionOffsetEntry";
 
 function headerRow(label: string) {
   return screen.getByRole("button", { name: new RegExp(`^修改${label}：`) });
@@ -88,6 +95,31 @@ describe("TransactionConfirmStep", () => {
       .closest('[role="status"]')!;
     expect(getComputedStyle(loadingRow).minHeight).toBe("40px");
     expect(saveButton()).toBeEnabled();
+  });
+
+  it("跨币种汇率读取中显示状态且暂不展示净额拆分", async () => {
+    exchangeRateMocks.fetchDaily.mockReset();
+    exchangeRateMocks.fetchDaily.mockImplementation(() => new Promise(() => {}));
+    renderTransactionFlow({
+      offsetEntry: { ...offsetEntry, candidates: [offsetEntry.candidates[0]!] },
+      itemsOptions: {
+        ...offsetItemsOptions,
+        multiAccountPaymentEnabled: true,
+        transactionItemSpecialStatusEnabled: true,
+      },
+    });
+
+    click("取消");
+    click("更换收款账户 1");
+    selectAccount("招商银行卡 CNY");
+
+    expect(await screen.findByText("正在读取当天汇率…")).toBeVisible();
+    expect(screen.queryByText(/抵消原支出/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/倒赚/)).not.toBeInTheDocument();
+    const total = screen.getByText("合计").nextElementSibling!;
+    expect(total).toHaveTextContent("+ ¥3,280");
+    expect(total).not.toHaveTextContent("抵消支出");
+    expect(total).not.toHaveTextContent("倒赚");
   });
 
   it("新增小票保存按钮保留原生 MUI 样式与提交属性", async () => {
