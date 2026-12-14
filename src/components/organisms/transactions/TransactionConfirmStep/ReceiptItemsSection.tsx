@@ -5,7 +5,10 @@ import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
 import { resolveTransactionBusinessStatus } from "internal/transaction";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import {
+  flowMessages as m,
+  transactionLinkCandidateMessages as linkMessages,
+} from "config/transactionStepFlowMessages";
 import { transactionAccentColor } from "theme/transactionColors";
 import {
   getMissingIncomeLinkKind,
@@ -155,7 +158,11 @@ export function ReceiptItemsSection({
               )}
               {isLinkedIncome &&
                 Number(item.amount) > 0 &&
-                (item.linkPreview ? (
+                (item.linkRateLoading ? (
+                  <Typography variant="caption" color="textSecondary">
+                    {linkMessages.exchangeRateLoading}
+                  </Typography>
+                ) : item.linkPreview ? (
                   <>
                     <Typography variant="caption" color="textSecondary">
                       {m.receiptCrossCurrencyOffset(
