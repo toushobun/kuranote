@@ -112,7 +112,10 @@ export const OffsetMultiple: Story = {
 export const OffsetCrossCurrency: Story = {
   name: "从旧记录退款：跨币种抵消与倒赚",
   args: {
-    offsetEntry: { ...offsetEntry, candidates: [offsetEntry.candidates[0]] },
+    offsetEntry: {
+      ...offsetEntry,
+      candidates: [offsetEntry.candidates[0]],
+    },
     categoryOptions: offsetItemsOptions.categoryOptions,
     transactionItemSpecialStatusEnabled: true,
   },
@@ -124,7 +127,9 @@ export const OffsetCrossCurrency: Story = {
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole("button", { name: "取消" }));
+    await userEvent.click(
+      await body.findByRole("button", { name: "取消" }),
+    );
     await userEvent.click(
       await body.findByRole("button", { name: "更换收款账户 1" }),
     );
