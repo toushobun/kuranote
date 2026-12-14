@@ -77,6 +77,7 @@ describe("useLockDocumentScroll", () => {
   });
 
   it("关闭状态不锁定 body", () => {
+    const viewport = mockVisualViewport(800, 120);
     const { rerender } = renderHook(({ open }) => useLockDocumentScroll(open), {
       initialProps: { open: false },
     });
@@ -86,6 +87,11 @@ describe("useLockDocumentScroll", () => {
     expect(document.body.style.position).toBe("fixed");
     rerender({ open: false });
     expect(document.body.style.position).toBe("");
+    expect(viewport.scrollTo).toHaveBeenCalledExactlyOnceWith({
+      left: 0,
+      top: 120,
+      behavior: "instant",
+    });
   });
 
   it("多层全屏层共享首层位置，最后一层关闭才恢复", () => {
