@@ -1,4 +1,5 @@
 import { cleanup, render, renderHook } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockVisualViewport } from "test/visualViewport";
 import {
@@ -26,7 +27,7 @@ function DocumentLockLayer() {
 
 function ScrollTopHarness({ locked }: { locked: boolean }) {
   useScrollTopOnPathnameChange();
-  return locked ? <DocumentLockLayer /> : null;
+  return locked ? createElement(DocumentLockLayer) : null;
 }
 
 describe("useLockDocumentScroll", () => {
@@ -120,12 +121,14 @@ describe("useLockDocumentScroll", () => {
   it("全屏层解除锁定后再执行页面跳转回顶", () => {
     pathnameState.value = "/transactions";
     const viewport = mockVisualViewport(800, 120);
-    const { rerender } = render(<ScrollTopHarness locked />);
+    const { rerender } = render(
+      createElement(ScrollTopHarness, { locked: true }),
+    );
     expect(document.body.style.position).toBe("fixed");
     expect(document.body.style.top).toBe("-120px");
 
     pathnameState.value = "/dashboard";
-    rerender(<ScrollTopHarness locked={false} />);
+    rerender(createElement(ScrollTopHarness, { locked: false }));
 
     expect(document.body.style.position).toBe("");
     expect(document.body.style.top).toBe("");
