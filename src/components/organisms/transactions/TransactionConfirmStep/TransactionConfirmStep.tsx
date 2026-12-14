@@ -76,11 +76,14 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
     totals.incomeTotal,
     currency,
   );
-  const netTotal = formatStepNetTotal(
-    totals.businessExpenseTotal,
-    totals.businessIncomeTotal,
-    currency,
-  );
+  const linkRateLoading = f.itemSummaries.some((item) => item.linkRateLoading);
+  const netTotal = linkRateLoading
+    ? total
+    : formatStepNetTotal(
+        totals.businessExpenseTotal,
+        totals.businessIncomeTotal,
+        currency,
+      );
   const format = (amount: number) =>
     formatStepCurrencyAmount(String(amount), currency);
   // 退款 / 报销按实际抵消和超额收入展示，普通收入单独列出。
@@ -90,7 +93,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       totals.linkedRefundTotal -
       totals.linkedReimbursementTotal,
   );
-  const breakdown = [
+  const breakdown = linkRateLoading ? [] : [
     {
       label: m.totalBreakdown.expense,
       amount: totals.expenseTotal,
@@ -213,12 +216,12 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                   : "primary.main"
               }
               label={
-                totals.hasBusinessOffset
+                !linkRateLoading && totals.hasBusinessOffset
                   ? transactionAmountMessages.netAmount
                   : m.total
               }
               amount={netTotal}
-              caption={breakdown.map((part, index) => (
+              caption={linkRateLoading ? undefined : breakdown.map((part, index) => (
                 <Fragment key={part.label}>
                   {index > 0 && " · "}
                   {/* 每一项不在中间换行 */}
