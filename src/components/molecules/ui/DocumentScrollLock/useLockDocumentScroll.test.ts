@@ -16,14 +16,10 @@ const lockedStyles = [
   ["width", "100%"],
 ] as const;
 
-function DocumentLockLayer() {
-  useLockDocumentScroll(true);
-  return null;
-}
-
 function ScrollTopHarness({ locked }: { locked: boolean }) {
   useScrollTopOnPathnameChange();
-  return locked ? createElement(DocumentLockLayer) : null;
+  useLockDocumentScroll(locked);
+  return null;
 }
 
 describe("useLockDocumentScroll", () => {
