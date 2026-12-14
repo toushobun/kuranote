@@ -35,16 +35,13 @@ describe("useLockDocumentScroll", () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(lockedStyles)(
-    "打开时将 body 的 %s 设置为 %s",
-    (property, value) => {
-      mockVisualViewport(800, 120);
-      const { unmount } = renderHook(() => useLockDocumentScroll(true));
+  it.each(lockedStyles)("打开时将 body 的 %s 设置为 %s", (property, value) => {
+    mockVisualViewport(800, 120);
+    const { unmount } = renderHook(() => useLockDocumentScroll(true));
 
-      expect(document.body.style.getPropertyValue(property)).toBe(value);
-      unmount();
-    },
-  );
+    expect(document.body.style.getPropertyValue(property)).toBe(value);
+    unmount();
+  });
 
   it("关闭时恢复 body 原样式和打开前的滚动位置", () => {
     const viewport = mockVisualViewport(800, 120);
