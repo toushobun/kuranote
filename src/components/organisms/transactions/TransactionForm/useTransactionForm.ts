@@ -266,6 +266,14 @@ export function useTransactionForm({
           rate.rate,
         ) || "0";
   };
+  // 只有编辑已保存的记录时，初始关联才需要从候选剩余中加回；offset entry 是新记录草稿。
+  const savedLinkItemsFor = (targetCurrency: string) => {
+    if (!initialValues.transactionRecordId || offsetEntry) return [];
+    return initialValues.items.map((entry) => ({
+      ...entry,
+      amount: convertForTarget(entry.amount, targetCurrency),
+    }));
+  };
   const itemSummaries: TransactionItemSummary[] = allDisplayItems.map(
     (item, index) => {
       const category = categoryById.get(item.categoryId);
@@ -314,10 +322,7 @@ export function useTransactionForm({
         : adjustLinkCandidate(
             target,
             earlierItems,
-            initialValues.items.map((entry) => ({
-              ...entry,
-              amount: convertForTarget(entry.amount, target.accountCurrency),
-            })),
+            savedLinkItemsFor(target.accountCurrency),
           );
       const remaining =
         available?.remainingRefundableAmount ??
@@ -329,6 +334,10 @@ export function useTransactionForm({
         : null;
       const saved =
         crossCurrency && unchanged ? (item.savedLinkAllocation ?? null) : null;
+      const linkRateLoading =
+        crossCurrency &&
+        !saved &&
+        linkRates.getStatus(target.accountCurrency) === "loading";
       const calculated =
         crossCurrency && rate && !saved
           ? previewCrossCurrencyLink({
@@ -354,6 +363,7 @@ export function useTransactionForm({
         ...item,
         category,
         linkPreview: preview,
+        linkRateLoading,
         businessNetAmount:
           available === null && original
             ? (original.businessNetAmount ?? original.amount)
@@ -912,12 +922,7 @@ export function useTransactionForm({
         ...item,
         amount: convertForTarget(item.amount, targetCurrency),
       })),
-      offsetEntry
-        ? []
-        : initialValues.items.map((item) => ({
-            ...item,
-            amount: convertForTarget(item.amount, targetCurrency),
-          })),
+      savedLinkItemsFor(targetCurrency),
       editingItemId,
     );
   }
