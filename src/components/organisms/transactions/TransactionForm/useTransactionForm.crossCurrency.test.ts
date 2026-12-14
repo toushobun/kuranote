@@ -10,12 +10,8 @@ import type {
 } from "types/transactions";
 import { useTransactionForm } from "./useTransactionForm";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
-import {
-  TransactionOffsetEntryContext,
-} from "../TransactionOffsetEntry/TransactionOffsetEntry";
-import {
-  buildOffsetEntryDraft,
-} from "../TransactionOffsetEntry/offsetEntryDraft";
+import { TransactionOffsetEntryContext } from "../TransactionOffsetEntry/TransactionOffsetEntry";
+import { buildOffsetEntryDraft } from "../TransactionOffsetEntry/offsetEntryDraft";
 
 const mocks = vi.hoisted(() => ({ fetchDaily: vi.fn(), markDirty: vi.fn() }));
 vi.mock("lib/api/clientQuery", () => ({ fetchClientJson: mocks.fetchDaily }));
