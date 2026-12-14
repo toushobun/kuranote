@@ -14,7 +14,7 @@ describe("useKeyboardAwareSheet", () => {
         ({ open }) => useKeyboardAwareSheet(open, component),
         { initialProps: { open: true } },
       );
-      expect(result.current.drawerPaperStyle).toBeUndefined();
+      expect(result.current).toEqual({});
 
       act(() => {
         viewport.height = 400;
@@ -29,7 +29,8 @@ describe("useKeyboardAwareSheet", () => {
         maxHeight: 360,
         "--bottom-sheet-safe-area-bottom": "0px",
       });
-      expect(result.current.containerStyle).toMatchObject({
+      expect(result.current.dialogRootStyle).toEqual({
+        top: "auto",
         bottom: 400,
         height: 400,
       });
@@ -38,7 +39,7 @@ describe("useKeyboardAwareSheet", () => {
         viewport.offsetTop = 50;
         viewport.dispatchEvent(new Event("scroll"));
       });
-      expect(result.current.containerStyle?.bottom).toBe(350);
+      expect(result.current.dialogRootStyle?.bottom).toBe(350);
       const closingStyle = result.current;
       rerender({ open: false });
       act(() => {

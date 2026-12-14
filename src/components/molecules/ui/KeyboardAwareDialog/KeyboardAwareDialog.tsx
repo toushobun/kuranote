@@ -14,7 +14,7 @@ export function KeyboardAwareDialog({
   slotProps,
   ...props
 }: KeyboardAwareDialogProps) {
-  const { containerStyle, sheetPaperStyle } = useKeyboardAwareSheet(
+  const { dialogRootStyle, sheetPaperStyle } = useKeyboardAwareSheet(
     open,
     "MuiDialog",
   );
@@ -24,17 +24,14 @@ export function KeyboardAwareDialog({
       open={open}
       slotProps={{
         ...slotProps,
-        container: (ownerState) => {
-          const container =
-            typeof slotProps?.container === "function"
-              ? slotProps.container(ownerState)
-              : slotProps?.container;
-          return containerStyle
-            ? {
-                ...container,
-                style: { ...container?.style, ...containerStyle },
-              }
-            : (container ?? {});
+        root: (ownerState) => {
+          const root =
+            typeof slotProps?.root === "function"
+              ? slotProps.root(ownerState)
+              : slotProps?.root;
+          return dialogRootStyle
+            ? { ...root, style: { ...root?.style, ...dialogRootStyle } }
+            : (root ?? {});
         },
         paper: (ownerState) => {
           const paper =
