@@ -152,7 +152,7 @@ export function ReceiptPhotoViewer({
         },
       }}
     >
-      <Stack sx={{ bgcolor: "#101010", height: "100dvh", minHeight: 0 }}>
+      <Stack sx={{ bgcolor: "#101010", flex: 1, minHeight: 0 }}>
         <Stack
           direction="row"
           sx={{
