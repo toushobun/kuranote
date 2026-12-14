@@ -10,6 +10,7 @@ import { theme } from "../src/theme/theme";
 import { UserThemeProvider } from "../src/theme/UserThemeProvider";
 
 sb.mock("../src/utils/transactionAttachmentClient.ts", { spy: true });
+sb.mock("../src/utils/fetchDailyLinkExchangeRate.ts", { spy: true });
 
 // Story 通过 parameters.userTheme 指定初始主题 / 收支配色；未指定时使用默认主题。
 type UserThemeParameters = Omit<
