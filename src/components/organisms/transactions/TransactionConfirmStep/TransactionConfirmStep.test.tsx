@@ -106,7 +106,10 @@ describe("TransactionConfirmStep", () => {
       () => new Promise(() => {}),
     );
     renderTransactionFlow({
-      offsetEntry: { ...offsetEntry, candidates: [offsetEntry.candidates[0]!] },
+      offsetEntry: {
+        ...offsetEntry,
+        candidates: [offsetEntry.candidates[0]!],
+      },
       itemsOptions: {
         ...offsetItemsOptions,
         multiAccountPaymentEnabled: true,
