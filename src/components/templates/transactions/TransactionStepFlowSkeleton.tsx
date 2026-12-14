@@ -4,6 +4,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { loadingFadeSx } from "atoms/ui/LoadingFade/LoadingFade";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import {
   wizardDialogHeaderSx,
@@ -36,7 +37,7 @@ export function TransactionStepFlowSkeleton() {
         role="status"
         aria-label="页面数据加载中"
         aria-busy="true"
-        sx={paperSx}
+        sx={[paperSx, loadingFadeSx]}
       >
         <Box sx={[wizardDialogHeaderSx, wizardDialogTitleOnlyHeaderSx]}>
           <Box

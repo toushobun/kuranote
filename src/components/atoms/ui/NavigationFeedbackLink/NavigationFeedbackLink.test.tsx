@@ -14,7 +14,8 @@ vi.mock("next/link", async (importOriginal) => ({
   useLinkStatus: () => status,
 }));
 
-const { touchDelay, release, moveThreshold } = designTokens.motion.navigationTap;
+const { touchDelay, release, moveThreshold } =
+  designTokens.motion.navigationTap;
 
 function renderLink() {
   const createLink = () => (

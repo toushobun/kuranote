@@ -3,7 +3,8 @@ import type { MouseEvent, PointerEvent } from "react";
 
 import { designTokens } from "theme/theme";
 
-const { touchDelay, release, moveThreshold } = designTokens.motion.navigationTap;
+const { touchDelay, release, moveThreshold } =
+  designTokens.motion.navigationTap;
 
 export function useNavigationTap() {
   const [pressed, setPressed] = useState(false);
