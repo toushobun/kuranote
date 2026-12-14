@@ -43,13 +43,12 @@ export function useKeyboardAwareSheet(
     ...sheetPaperStyle,
     bottom: inset,
   };
-  // Dialog 的 Paper 在容器内布局；移动容器即可兼顾贴底、居中和全屏。
-  const containerStyle: CSSProperties = {
-    position: "absolute",
+  // 与抽屉一样移动 fixed 元素，避免 iOS standalone 下 absolute 容器不跟随键盘。
+  // 容器仍为 100% 高度，兼顾贴底与居中布局；Backdrop 自身保持 fixed。
+  const dialogRootStyle: CSSProperties = {
+    top: "auto",
     bottom: inset,
     height,
-    left: 0,
-    right: 0,
   };
-  return { sheetPaperStyle, drawerPaperStyle, containerStyle };
+  return { sheetPaperStyle, drawerPaperStyle, dialogRootStyle };
 }
