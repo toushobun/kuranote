@@ -3,10 +3,9 @@ import type { MouseEvent, PointerEvent } from "react";
 
 import { designTokens } from "theme/theme";
 
-const { touchDelay, release, moveThreshold } =
-  designTokens.motion.navigationTap;
+const { touchDelay, moveThreshold } = designTokens.motion.navigationTap;
 
-export function useNavigationTap() {
+export function useNavigationTap(href: string) {
   const [pressed, setPressed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const pointer = useRef<{
@@ -24,14 +23,6 @@ export function useNavigationTap() {
     clearTimer();
     if (pointer.current) pointer.current.cancelled = true;
     setPressed(false);
-  }
-
-  function releasePress() {
-    clearTimer();
-    setPressed(true);
-    // 只保留短暂的本地反馈，实际导航中的状态由 useLinkStatus 接管。
-    // 守卫在捕获阶段取消点击时，也能自动恢复。
-    timer.current = window.setTimeout(() => setPressed(false), release);
   }
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -69,17 +60,34 @@ export function useNavigationTap() {
       onPointerUp(event: PointerEvent) {
         const start = pointer.current;
         if (!start || start.id !== event.pointerId) return;
-        if (!start.cancelled) releasePress();
+        // 捕获阶段的未保存守卫可能阻止 click 到达链接。
+        // 抬手结束手势反馈，只有真正到达链接的有效 click 才锁定高亮。
+        clearTimer();
+        setPressed(false);
         pointer.current = null;
       },
       onPointerCancel: cancelPress,
       onPointerLeave() {
-        // 触屏正常抬手也会触发 pointerleave，不应清除刚完成的点击反馈。
+        // 触屏正常抬手后也会触发 pointerleave，不清除已确认的导航。
         if (pointer.current) cancelPress();
       },
       onClick(event: MouseEvent) {
-        // 键盘或辅助技术触发的点击没有 pointerup。
-        if (event.detail === 0 && !event.defaultPrevented) releasePress();
+        clearTimer();
+        const current = new URL(window.location.href);
+        const target = new URL(href, current);
+        const navigates =
+          !event.defaultPrevented &&
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey &&
+          target.origin === current.origin &&
+          (target.pathname !== current.pathname ||
+            target.search !== current.search);
+
+        // 正常导航保持高亮直到组件卸载，不依赖预读取状态或释放计时。
+        setPressed(navigates);
       },
     },
   };

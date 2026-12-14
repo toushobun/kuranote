@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 
 import { designTokens } from "theme/theme";
 
-import { loadingFadeSx, renderLoadingFade } from "./LoadingFade";
+import { LoadingFade, loadingFadeSx } from "./LoadingFade";
 
 describe("LoadingFade", () => {
   it("保留骨架原有无障碍状态和内容", () => {
     render(
-      renderLoadingFade(
+      <LoadingFade>
         <div role="status" aria-busy="true">
           加载中
-        </div>,
-      ),
+        </div>
+      </LoadingFade>,
     );
     expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
     expect(screen.getByText("加载中")).toBeInTheDocument();

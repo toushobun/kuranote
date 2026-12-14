@@ -8,24 +8,13 @@ import {
   navigationFeedbackLinkSx,
 } from "./NavigationFeedbackLink";
 
-const status = vi.hoisted(() => ({ pending: false }));
-vi.mock("next/link", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("next/link")>()),
-  useLinkStatus: () => status,
-}));
+const { touchDelay, moveThreshold } = designTokens.motion.navigationTap;
 
-const { touchDelay, release, moveThreshold } =
-  designTokens.motion.navigationTap;
-
-function renderLink() {
-  const createLink = () => (
-    <NavigationFeedbackLink href="/accounts">账户管理</NavigationFeedbackLink>
+function renderLink(href = "/accounts") {
+  render(
+    <NavigationFeedbackLink href={href}>账户管理</NavigationFeedbackLink>,
   );
-  const view = render(createLink());
-  return {
-    link: screen.getByRole("link", { name: "账户管理" }),
-    refresh: () => view.rerender(createLink()),
-  };
+  return screen.getByRole("link", { name: "账户管理" });
 }
 
 function touch(link: HTMLElement, type: "down" | "up" | "move", x = 0) {
@@ -41,51 +30,71 @@ function touch(link: HTMLElement, type: "down" | "up" | "move", x = 0) {
 }
 
 beforeEach(() => {
-  status.pending = false;
   vi.useFakeTimers();
 });
 
 afterEach(() => vi.useRealTimers());
 
 describe("NavigationFeedbackLink", () => {
-  it("点击后保持本地高亮，导航中继续保留直到 pending 结束", () => {
-    const { link, refresh } = renderLink();
+  it("正常点击后一直保持高亮，不依赖导航 pending 或释放计时", () => {
+    const link = renderLink();
     touch(link, "down");
     touch(link, "up");
+    fireEvent.click(link, { detail: 1 });
+
     expect(link).toHaveAttribute("data-navigation-pressed", "true");
-
-    status.pending = true;
-    refresh();
-    act(() => vi.advanceTimersByTime(release));
-    expect(link).not.toHaveAttribute("data-navigation-pressed");
-    expect(
-      link.querySelector('[data-navigation-pending="true"]'),
-    ).not.toBeNull();
-
-    status.pending = false;
-    refresh();
-    expect(link.querySelector('[data-navigation-pending="true"]')).toBeNull();
+    act(() => vi.advanceTimersByTime(1000));
+    expect(link).toHaveAttribute("data-navigation-pressed", "true");
   });
 
-  it("守卫在捕获阶段取消跳转时，点击反馈自动恢复", () => {
-    const { link } = renderLink();
+  it("守卫在捕获阶段取消并停止传播时，立即恢复高亮", () => {
+    const link = renderLink();
     const block = vi.fn((event: MouseEvent) => {
       event.preventDefault();
       event.stopPropagation();
     });
     document.addEventListener("click", block, { capture: true, once: true });
     touch(link, "down");
+    act(() => vi.advanceTimersByTime(touchDelay));
+    expect(link).toHaveAttribute("data-navigation-pressed", "true");
     touch(link, "up");
     fireEvent.click(link, { detail: 1 });
     expect(block).toHaveBeenCalledOnce();
-    expect(link).toHaveAttribute("data-navigation-pressed", "true");
-    act(() => vi.advanceTimersByTime(release));
     expect(link).not.toHaveAttribute("data-navigation-pressed");
-    expect(link.querySelector('[data-navigation-pending="true"]')).toBeNull();
+  });
+
+  it("仅取消默认行为的点击也不会保持高亮", () => {
+    const link = renderLink();
+    document.addEventListener("click", (event) => event.preventDefault(), {
+      capture: true,
+      once: true,
+    });
+    fireEvent.click(link);
+    expect(link).not.toHaveAttribute("data-navigation-pressed");
+  });
+
+  it("点击当前页面时不保持高亮", () => {
+    const link = renderLink(window.location.pathname + window.location.search);
+    touch(link, "down");
+    touch(link, "up");
+    fireEvent.click(link, { detail: 1 });
+    expect(link).not.toHaveAttribute("data-navigation-pressed");
+  });
+
+  it("修饰键点击不锁定当前页面高亮", () => {
+    const link = renderLink();
+    fireEvent.click(link, { ctrlKey: true });
+    expect(link).not.toHaveAttribute("data-navigation-pressed");
+  });
+
+  it("键盘触发正常导航时也保持高亮", () => {
+    const link = renderLink();
+    fireEvent.click(link, { detail: 0 });
+    expect(link).toHaveAttribute("data-navigation-pressed", "true");
   });
 
   it("触屏滑动超过阈值时不高亮", () => {
-    const { link } = renderLink();
+    const link = renderLink();
     touch(link, "down");
     touch(link, "move", moveThreshold + 1);
     act(() => vi.advanceTimersByTime(touchDelay));
@@ -93,8 +102,16 @@ describe("NavigationFeedbackLink", () => {
     expect(link).not.toHaveAttribute("data-navigation-pressed");
   });
 
+  it("抬手后没有点击时不保留高亮", () => {
+    const link = renderLink();
+    touch(link, "down");
+    act(() => vi.advanceTimersByTime(touchDelay));
+    touch(link, "up");
+    expect(link).not.toHaveAttribute("data-navigation-pressed");
+  });
+
   it("长按出现反馈后开始移动时取消高亮", () => {
-    const { link } = renderLink();
+    const link = renderLink();
     touch(link, "down");
     act(() => vi.advanceTimersByTime(touchDelay));
     expect(link).toHaveAttribute("data-navigation-pressed", "true");
@@ -103,7 +120,7 @@ describe("NavigationFeedbackLink", () => {
   });
 
   it("禁用波纹后仍保留键盘焦点轮廓", () => {
-    const { link } = renderLink();
+    const link = renderLink();
     act(() => link.focus());
     expect(link).toHaveFocus();
     expect(link.querySelector(".MuiTouchRipple-root")).toBeNull();

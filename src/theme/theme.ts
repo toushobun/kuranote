@@ -43,7 +43,6 @@ export const designTokens = {
   motion: {
     navigationTap: {
       touchDelay: 80,
-      release: 40,
       moveThreshold: 8,
     },
     skeletonFade: 200,

@@ -18,8 +18,3 @@ export const loadingFadeSx = {
 export function LoadingFade({ children }: { children: ReactNode }) {
   return <Box sx={loadingFadeSx}>{children}</Box>;
 }
-
-// 路由直接复用外层，避免为加入一层 JSX 重排原有骨架内容。
-export function renderLoadingFade(children: ReactNode) {
-  return <LoadingFade>{children}</LoadingFade>;
-}
