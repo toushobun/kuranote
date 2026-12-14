@@ -30,10 +30,11 @@ export default async function AccountsPage({
     returnTo?: string;
   }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("accounts");
+  const [noLedgerPage, params] = await Promise.all([
+    loadNoLedgerPage("accounts"),
+    searchParams,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const params = await searchParams;
   if (params[legacyCreateDialogParam] === "1") {
     redirect(accountsNewHref(getSafeNextPath(params.returnTo)));
   }

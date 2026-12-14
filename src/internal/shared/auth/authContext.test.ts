@@ -48,4 +48,14 @@ describe("getAuthContext", () => {
       userId: null,
     });
   });
+
+  it("claims 没有邮箱时仍返回已登录用户", async () => {
+    await expect(
+      getAuthContext(createSupabaseStub({ sub: "user-1" })),
+    ).resolves.toEqual({
+      email: null,
+      isAuthenticated: true,
+      userId: "user-1",
+    });
+  });
 });

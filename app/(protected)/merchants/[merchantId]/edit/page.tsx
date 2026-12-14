@@ -12,10 +12,11 @@ export default async function MerchantEditPage({
 }: {
   params: Promise<{ merchantId: string }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("merchantEdit");
+  const [noLedgerPage, { merchantId }] = await Promise.all([
+    loadNoLedgerPage("merchantEdit"),
+    params,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const { merchantId } = await params;
   const view = await loadMerchantEditView(merchantId);
 
   return (

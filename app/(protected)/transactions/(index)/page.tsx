@@ -32,10 +32,11 @@ export default async function TransactionsPage({
 }: {
   searchParams: Promise<{ result?: string }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("transactions");
+  const [noLedgerPage, params] = await Promise.all([
+    loadNoLedgerPage("transactions"),
+    searchParams,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const params = await searchParams;
 
   let timeGroupView: TransactionTimeGroupViewData = emptyTimeGroupView;
   let filterOptions: TransactionFilterOptions = emptyFilterOptions;

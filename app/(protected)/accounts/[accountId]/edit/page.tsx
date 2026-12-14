@@ -12,10 +12,11 @@ export default async function AccountEditPage({
 }: {
   params: Promise<{ accountId: string }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("accountEdit");
+  const [noLedgerPage, { accountId }] = await Promise.all([
+    loadNoLedgerPage("accountEdit"),
+    params,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const { accountId } = await params;
   const view = await loadAccountEditView(accountId);
 
   return (

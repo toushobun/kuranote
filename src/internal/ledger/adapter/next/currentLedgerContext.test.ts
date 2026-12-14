@@ -240,11 +240,19 @@ describe("getCurrentLedgerContext", () => {
           data: [
             {
               role: "admin",
-              ledger: { base_currency: "USD", id: "ledger-2", name: "家庭账本" },
+              ledger: {
+                base_currency: "USD",
+                id: "ledger-2",
+                name: "家庭账本",
+              },
             },
             {
               role: "owner",
-              ledger: { base_currency: "JPY", id: "ledger-1", name: "备用账本" },
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "备用账本",
+              },
             },
           ],
         },
@@ -283,15 +291,15 @@ describe("getCurrentLedgerContext", () => {
     expect(supabase.queries[1]).toMatchObject({
       calls: [
         {
-            args: [
-              "ledger_id, role, ledger!inner(id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled)",
-            ],
-            method: "select",
-          },
+          args: [
+            "ledger_id, role, ledger!inner(id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled)",
+          ],
+          method: "select",
+        },
         { args: ["user_id", "user-1"], method: "eq" },
         { args: ["status", "active"], method: "eq" },
-          { args: ["ledger.is_archived", false], method: "eq" },
-          { args: ["ledger.setup_status", "completed"], method: "eq" },
+        { args: ["ledger.is_archived", false], method: "eq" },
+        { args: ["ledger.setup_status", "completed"], method: "eq" },
         {
           args: ["joined_at", { ascending: true, nullsFirst: false }],
           method: "order",
@@ -312,11 +320,19 @@ describe("getCurrentLedgerContext", () => {
           data: [
             {
               role: "member",
-              ledger: { base_currency: "USD", id: "ledger-2", name: "家庭账本" },
+              ledger: {
+                base_currency: "USD",
+                id: "ledger-2",
+                name: "家庭账本",
+              },
             },
             {
               role: "admin",
-              ledger: { base_currency: "JPY", id: "ledger-1", name: "备用账本" },
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "备用账本",
+              },
             },
           ],
         },
@@ -345,7 +361,11 @@ describe("getCurrentLedgerContext", () => {
           data: [
             {
               role: "unknown",
-              ledger: { base_currency: "JPY", id: "ledger-1", name: "家庭账本" },
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "家庭账本",
+              },
             },
           ],
         },
@@ -385,21 +405,19 @@ describe("getCurrentLedgerContext", () => {
       log: "[ledger] failed to read current ledger members",
       safeMessage: currentLedgerLoadErrorMessages.memberLoadFailed,
     },
-  ])("上下文查询失败时记录原始错误并抛出安全错误", async ({
-    message,
-    queryResponses,
-    log,
-    safeMessage,
-  }) => {
-    const supabase = createSupabaseMock({ queryResponses });
-    mocks.createClient.mockResolvedValue(supabase.client);
+  ])(
+    "上下文查询失败时记录原始错误并抛出安全错误",
+    async ({ message, queryResponses, log, safeMessage }) => {
+      const supabase = createSupabaseMock({ queryResponses });
+      mocks.createClient.mockResolvedValue(supabase.client);
 
-    await expect(getCurrentLedgerContext()).rejects.toThrow(safeMessage);
-    expect(mocks.logger.error).toHaveBeenCalledWith(log, {
-      message,
-      userId: "user-1",
-    });
-  });
+      await expect(getCurrentLedgerContext()).rejects.toThrow(safeMessage);
+      expect(mocks.logger.error).toHaveBeenCalledWith(log, {
+        message,
+        userId: "user-1",
+      });
+    },
+  );
 });
 
 describe("getCurrentLedgerOrRedirect", () => {
@@ -411,7 +429,11 @@ describe("getCurrentLedgerOrRedirect", () => {
           data: [
             {
               role: "owner",
-              ledger: { base_currency: "JPY", id: "ledger-1", name: "家庭账本" },
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "家庭账本",
+              },
             },
           ],
         },

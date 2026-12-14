@@ -7,10 +7,11 @@ export default async function StatisticsRoute({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("statistics");
+  const [noLedgerPage, params] = await Promise.all([
+    loadNoLedgerPage("statistics"),
+    searchParams,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const params = await searchParams;
   const view = await loadStatisticsView(params.month);
 
   return <StatisticsTemplate {...view} />;
