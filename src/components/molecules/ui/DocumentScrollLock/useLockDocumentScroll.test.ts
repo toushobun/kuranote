@@ -8,9 +8,7 @@ import {
 import { useLockDocumentScroll } from "./useLockDocumentScroll";
 
 const pathnameState = vi.hoisted(() => ({ value: "/transactions" }));
-vi.mock("next/navigation", () => ({
-  usePathname: () => pathnameState.value,
-}));
+vi.mock("next/navigation", () => ({ usePathname: () => pathnameState.value }));
 
 const lockedStyles = [
   ["position", "fixed"],
