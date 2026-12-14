@@ -10,8 +10,12 @@ import type {
 } from "types/transactions";
 import { useTransactionForm } from "./useTransactionForm";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
-import { TransactionOffsetEntryContext } from "../TransactionOffsetEntry/TransactionOffsetEntry";
-import { buildOffsetEntryDraft } from "../TransactionOffsetEntry/offsetEntryDraft";
+import {
+  TransactionOffsetEntryContext,
+} from "../TransactionOffsetEntry/TransactionOffsetEntry";
+import {
+  buildOffsetEntryDraft,
+} from "../TransactionOffsetEntry/offsetEntryDraft";
 
 const mocks = vi.hoisted(() => ({ fetchDaily: vi.fn(), markDirty: vi.fn() }));
 vi.mock("lib/api/clientQuery", () => ({ fetchClientJson: mocks.fetchDaily }));
@@ -207,7 +211,6 @@ describe("Issue #1147 跨币种候选默认金额", () => {
   });
 });
 
-
 describe("Issue #1202 记录退款入口的预览", () => {
   beforeEach(() => {
     mocks.fetchDaily.mockReset();
@@ -261,7 +264,9 @@ describe("Issue #1202 记录退款入口的预览", () => {
         result.current.openItemSheet(result.current.itemSummaries[0]!.id),
       );
       expect(
-        result.current.resolveLinkCandidate(candidate).remainingRefundableAmount,
+        result.current
+          .resolveLinkCandidate(candidate)
+          .remainingRefundableAmount,
       ).toBe(candidate.remainingRefundableAmount);
     },
   );
