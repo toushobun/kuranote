@@ -225,17 +225,18 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                 linkRateLoading
                   ? undefined
                   : breakdown.map((part, index) => (
-                <Fragment key={part.label}>
-                  {index > 0 && " · "}
-                  {/* 每一项不在中间换行 */}
-                  <Box component="span" sx={{ whiteSpace: "nowrap" }}>
-                    <Box component="span" sx={{ color: part.color }}>
-                      {part.label}
-                    </Box>{" "}
-                    {format(part.amount)}
-                  </Box>
-                </Fragment>
-              ))}
+                      <Fragment key={part.label}>
+                        {index > 0 && " · "}
+                        {/* 每一项不在中间换行 */}
+                        <Box component="span" sx={{ whiteSpace: "nowrap" }}>
+                          <Box component="span" sx={{ color: part.color }}>
+                            {part.label}
+                          </Box>{" "}
+                          {format(part.amount)}
+                        </Box>
+                      </Fragment>
+                    ))
+              }
             />
             <Box ref={paymentSectionRef} tabIndex={-1} sx={sectionSx}>
               <Typography variant="caption" sx={sectionTitleSx}>
