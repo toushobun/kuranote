@@ -100,7 +100,7 @@ function renderOffsetForm(
           ...draft,
           items: draft.items.map((item) => ({ ...item, amount })),
           payments: [{ accountId, amount: null }],
-          transactionAt: "2026-11-20T09:00:00+09:00",
+          transactionAt: "2026-12-15T09:00:00+09:00",
         },
       }),
     { wrapper },
@@ -245,7 +245,7 @@ describe("Issue #1202 记录退款入口的预览", () => {
       });
       const { result } = renderOffsetForm(candidate, accountId, amount);
       await waitFor(() =>
-        expect(result.current.transactionDate).toBe("2026-11-20"),
+        expect(result.current.transactionDate).toBe("2026-12-15"),
       );
       if (accountId === "cny") {
         await waitFor(() =>
@@ -323,7 +323,7 @@ describe("Issue #1202 记录退款入口的预览", () => {
             },
           ],
           payments: [{ accountId: "cny", amount: null }],
-          transactionAt: "2026-11-20T09:00:00+09:00",
+          transactionAt: "2026-12-15T09:00:00+09:00",
         },
       }),
     );
