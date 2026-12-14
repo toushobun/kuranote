@@ -5,10 +5,16 @@ import { describe, expect, it, vi } from "vitest";
 import { getAuthContext } from "internal/shared/auth/authContext";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 
-function createSupabaseStub(user: { id: string; email?: string } | null) {
+function createSupabaseStub(
+  claims: { sub?: string; email?: string } | null,
+  error: Error | null = null,
+) {
   return {
     auth: {
-      getUser: vi.fn().mockResolvedValue({ data: { user } }),
+      getClaims: vi.fn().mockResolvedValue({
+        data: claims ? { claims } : null,
+        error,
+      }),
     },
   } as unknown as AuthenticatedSupabaseClient;
 }
@@ -17,7 +23,7 @@ describe("getAuthContext", () => {
   it("已登录时返回 isAuthenticated: true 与用户信息", async () => {
     const supabase = createSupabaseStub({
       email: "user@example.com",
-      id: "user-1",
+      sub: "user-1",
     });
 
     await expect(getAuthContext(supabase)).resolves.toEqual({
@@ -27,8 +33,14 @@ describe("getAuthContext", () => {
     });
   });
 
-  it("未登录时返回 isAuthenticated: false", async () => {
-    const supabase = createSupabaseStub(null);
+  it.each([
+    [null, null],
+    [null, new Error("invalid token")],
+    [{ sub: "user-1" }, new Error("invalid signature")],
+    [{ sub: "" }, null],
+    [{ email: "user@example.com" }, null],
+  ] as const)("无会话或 claims 无效时返回未登录", async (claims, error) => {
+    const supabase = createSupabaseStub(claims, error);
 
     await expect(getAuthContext(supabase)).resolves.toEqual({
       email: null,

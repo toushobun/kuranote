@@ -5,9 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("internal/shared/supabase/authenticatedClient", () => ({
   createAuthenticatedSupabaseClient: vi.fn().mockResolvedValue({
     auth: {
-      getUser: vi
-        .fn()
-        .mockResolvedValue({ data: { user: { email: "a@b.com", id: "u1" } } }),
+      getClaims: vi.fn().mockResolvedValue({
+        data: { claims: { email: "a@b.com", sub: "u1" } },
+        error: null,
+      }),
     },
   }),
 }));

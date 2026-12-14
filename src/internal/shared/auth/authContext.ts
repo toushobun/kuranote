@@ -13,15 +13,18 @@ export type AuthContext =
 export async function getAuthContext(
   supabase: AuthenticatedSupabaseClient,
 ): Promise<AuthContext> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
 
-  if (!user) {
+  if (error || typeof claims?.sub !== "string" || !claims.sub) {
     return { email: null, isAuthenticated: false, userId: null };
   }
 
-  return { email: user.email ?? null, isAuthenticated: true, userId: user.id };
+  return {
+    email: typeof claims.email === "string" ? claims.email : null,
+    isAuthenticated: true,
+    userId: claims.sub,
+  };
 }
 
 /**

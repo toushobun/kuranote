@@ -49,7 +49,10 @@ function toResponse(
   };
 }
 
-function createQueryMock(record: SupabaseQueryRecord): SupabaseQueryMock {
+function createQueryMock(
+  record: SupabaseQueryRecord,
+  beforeQueryResponse?: (table: string) => Promise<void>,
+): SupabaseQueryMock {
   const query = {} as SupabaseQueryMock;
 
   const addCall = (method: QueryMethodName, args: unknown[]) => {
@@ -84,13 +87,17 @@ function createQueryMock(record: SupabaseQueryRecord): SupabaseQueryMock {
       | ((value: SupabaseMockResponse) => TResult1 | PromiseLike<TResult1>)
       | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
-  ) => Promise.resolve(record.response).then(onfulfilled, onrejected);
+  ) =>
+    Promise.resolve(beforeQueryResponse?.(record.table))
+      .then(() => record.response)
+      .then(onfulfilled, onrejected);
 
   return query;
 }
 
 export function createSupabaseMock(
   options: {
+    beforeQueryResponse?: (table: string) => Promise<void>;
     queryResponses?: Partial<SupabaseMockResponse>[];
     rpcResponse?: Partial<SupabaseMockResponse>;
   } = {},
@@ -108,7 +115,7 @@ export function createSupabaseMock(
 
     queries.push(record);
 
-    return createQueryMock(record);
+    return createQueryMock(record, options.beforeQueryResponse);
   });
 
   return {
