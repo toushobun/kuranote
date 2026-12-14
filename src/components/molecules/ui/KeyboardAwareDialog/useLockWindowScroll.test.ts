@@ -99,9 +99,7 @@ describe("useLockWindowScroll", () => {
     const second = renderHook(() => useLockWindowScroll(true));
     expect(window.scrollY).toBe(120);
     expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
-    expect(style.getPropertyPriority("overscroll-behavior")).toBe(
-      "important",
-    );
+    expect(style.getPropertyPriority("overscroll-behavior")).toBe("important");
 
     first.unmount();
     expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
@@ -110,9 +108,7 @@ describe("useLockWindowScroll", () => {
 
     second.unmount();
     expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
-    expect(style.getPropertyPriority("overscroll-behavior")).toBe(
-      "important",
-    );
+    expect(style.getPropertyPriority("overscroll-behavior")).toBe("important");
     style.removeProperty("overscroll-behavior");
     act(() => viewport.setWindowScrollY(520));
     expect(window.scrollY).toBe(520);
