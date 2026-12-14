@@ -157,7 +157,7 @@ export function ReceiptItemsSection({
                 </Typography>
               )}
               {isLinkedIncome &&
-                Number(item.amount) > 0 &&
+                (item.linkRateLoading || Number(item.amount) > 0) &&
                 (item.linkRateLoading ? (
                   <Typography variant="caption" color="textSecondary">
                     {linkMessages.exchangeRateLoading}

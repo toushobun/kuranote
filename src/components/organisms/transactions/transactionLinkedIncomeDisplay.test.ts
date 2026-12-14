@@ -43,6 +43,24 @@ describe("getLinkedIncomeDisplayAmounts", () => {
     ).toEqual({ kind: "refund", offsetAmount: 0, surplusAmount: 0 });
   });
 
+  it.each(["refund", "reimbursement"] as const)(
+    "汇率读取中不显示%s明细旧的抵消额或倒赚",
+    (kind) => {
+      expect(
+        getLinkedIncomeDisplayAmounts({
+          amount: "1000",
+          linkRateLoading: true,
+          businessStatus: {
+            incomeLinkRole: kind,
+            offsetComposition: { refundAmount: "0", reimbursementAmount: "0" },
+            settlementStatus: null,
+            surplusAmount: "500",
+          },
+        }),
+      ).toEqual({ kind, offsetAmount: 0, surplusAmount: 0 });
+    },
+  );
+
   it("已保存明细可从业务状态读取倒赚，非关联收入不误认", () => {
     expect(
       getLinkedIncomeDisplayAmounts({

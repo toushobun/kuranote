@@ -2,7 +2,7 @@ import type { TransactionItemSummary } from "./TransactionForm/TransactionForm.t
 
 type LinkedIncomeDisplayItem = Pick<
   TransactionItemSummary,
-  "amount" | "businessNetAmount" | "businessStatus"
+  "amount" | "businessNetAmount" | "businessStatus" | "linkRateLoading"
 > & {
   refundCandidate?: { id: string } | null;
   reimbursementCandidate?: { id: string } | null;
@@ -20,6 +20,9 @@ export function getLinkedIncomeDisplayAmounts(item: LinkedIncomeDisplayItem) {
   const amount = Number(item.amount);
   if (!kind || !Number.isFinite(amount) || amount < 0) {
     return { kind: null, offsetAmount: 0, surplusAmount: 0 };
+  }
+  if (item.linkRateLoading) {
+    return { kind, offsetAmount: 0, surplusAmount: 0 };
   }
   const businessAmount = Number(
     item.businessNetAmount ?? item.businessStatus?.surplusAmount ?? "0",
