@@ -11,9 +11,7 @@ import {
 const { touchDelay, moveThreshold } = designTokens.motion.navigationTap;
 
 function renderLink(href = "/accounts") {
-  render(
-    <NavigationFeedbackLink href={href}>账户管理</NavigationFeedbackLink>,
-  );
+  render(<NavigationFeedbackLink href={href}>账户管理</NavigationFeedbackLink>);
   return screen.getByRole("link", { name: "账户管理" });
 }
 
