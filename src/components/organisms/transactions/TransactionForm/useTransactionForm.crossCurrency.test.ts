@@ -257,7 +257,9 @@ describe("Issue #1202 记录退款入口的预览", () => {
         expect(result.current.itemSummaries[0]?.linkPreview).toBeUndefined();
       }
 
-      act(() => result.current.openItemSheet(result.current.itemSummaries[0]!.id));
+      act(() =>
+        result.current.openItemSheet(result.current.itemSummaries[0]!.id),
+      );
       expect(
         result.current.resolveLinkCandidate(candidate).remainingRefundableAmount,
       ).toBe(candidate.remainingRefundableAmount);
