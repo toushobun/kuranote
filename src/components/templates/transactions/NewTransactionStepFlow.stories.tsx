@@ -109,7 +109,6 @@ export const OffsetMultiple: Story = {
   },
 };
 
-
 export const OffsetCrossCurrency: Story = {
   name: "从旧记录退款：跨币种抵消与倒赚",
   args: {
