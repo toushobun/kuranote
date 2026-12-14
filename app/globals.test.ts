@@ -12,9 +12,7 @@ describe("globals.css", () => {
     expect(globalCss).toMatch(
       /html\s*\{[^}]*background:\s*var\(--user-theme-page-bg\) fixed;/,
     );
-    expect(globalCss).toMatch(
-      /body\s*\{[^}]*background:\s*transparent;/,
-    );
+    expect(globalCss).toMatch(/body\s*\{[^}]*background:\s*transparent;/);
     expect(globalCss).toMatch(/#app-root\s*\{[^}]*min-height:\s*100dvh/);
   });
 

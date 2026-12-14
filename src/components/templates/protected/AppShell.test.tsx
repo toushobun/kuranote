@@ -79,7 +79,7 @@ describe("AppShell", () => {
     ).toBeNull();
   });
 
-  it("服务端渲染首帧即输出用户主题的 CSS 变量，而不是默认主题", () => {
+  it("服务端渲染首帧输出与用户主题一致的根背景变量", () => {
     const markup = renderToString(createAppShell("lavenderDream"));
     const lavenderAccent = getUserThemeCssVariables(
       "lavenderDream",
@@ -89,13 +89,28 @@ describe("AppShell", () => {
       "amberWarmth",
       "expense_green_income_red",
     )["--user-theme-bottom-nav-active"];
+    const lavenderPageBackground = getUserThemeCssVariables(
+      "lavenderDream",
+      "expense_green_income_red",
+    )["--user-theme-page-bg"];
+    const amberPageBackground = getUserThemeCssVariables(
+      "amberWarmth",
+      "expense_green_income_red",
+    )["--user-theme-page-bg"];
 
     expect(lavenderAccent).not.toBe(amberAccent);
+    expect(markup).toContain(":root {");
     expect(markup).toContain(
-      `--user-theme-bottom-nav-active:${lavenderAccent}`,
+      `--user-theme-page-bg: ${lavenderPageBackground};`,
     );
     expect(markup).not.toContain(
-      `--user-theme-bottom-nav-active:${amberAccent}`,
+      `--user-theme-page-bg: ${amberPageBackground};`,
+    );
+    expect(markup).toContain(
+      `--user-theme-bottom-nav-active: ${lavenderAccent};`,
+    );
+    expect(markup).not.toContain(
+      `--user-theme-bottom-nav-active: ${amberAccent};`,
     );
   });
 
