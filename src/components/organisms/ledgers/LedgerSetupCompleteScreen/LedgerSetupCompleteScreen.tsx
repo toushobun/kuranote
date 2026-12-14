@@ -165,7 +165,7 @@ const statLabelSx = {
 
 const actionsSx = {
   bgcolor: "background.paper",
-  pb: "calc(12px + env(safe-area-inset-bottom))",
+  pb: 1.5,
   pt: 1.2,
   px: { xs: 2, sm: 3 },
 };

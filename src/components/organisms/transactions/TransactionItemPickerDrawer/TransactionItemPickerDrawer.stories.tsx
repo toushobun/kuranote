@@ -170,7 +170,7 @@ export const ExpenseCategoriesDisabled: Story = {
 };
 
 export const CrossCurrencyReimbursement1147: Story = {
-  name: "跨币种报销 · 84 CNY 折 2000 JPY · 倒赚 0.01 CNY",
+  name: "跨币种报销 · 84 CNY 折 2000 JPY · 整笔抵消",
   args: {
     pickerMode: "reimbursement",
     pickerReimbursementCandidate: {
@@ -188,7 +188,7 @@ export const CrossCurrencyReimbursement1147: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(await body.findByText(/按 11\/20 汇率/)).toBeVisible();
-    await expect(await body.findByText(/0.01 CNY 算作收入/)).toBeVisible();
+    await expect(body.queryByText(/算作收入/)).not.toBeInTheDocument();
   },
 };
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { wizardDialogHeaderSx } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { theme as baseTheme } from "theme/theme";
 import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
 import { createDynamicMuiTheme } from "./DynamicMuiThemeProvider";
@@ -66,12 +67,15 @@ describe("createDynamicMuiTheme", () => {
     );
   });
 
-  it("全屏弹框内容避开顶部与底部安全区", () => {
-    expect(
-      baseTheme.components?.MuiDialog?.styleOverrides?.paperFullScreen,
-    ).toMatchObject({
+  it("全屏弹框纸面只负责底部安全区，顶部由标题栏负责", () => {
+    const paper =
+      baseTheme.components?.MuiDialog?.styleOverrides?.paperFullScreen;
+    expect(paper).toMatchObject({
       paddingBottom: "var(--app-safe-area-inset-bottom)",
-      paddingTop: "var(--app-safe-area-inset-top)",
+    });
+    expect(paper).not.toHaveProperty("paddingTop");
+    expect(wizardDialogHeaderSx).toMatchObject({
+      pt: "calc(8px + env(safe-area-inset-top))",
     });
   });
 

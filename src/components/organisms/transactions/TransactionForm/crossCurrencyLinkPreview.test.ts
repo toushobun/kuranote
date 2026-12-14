@@ -20,39 +20,49 @@ describe("Issue #1147 跨币种退款与报销预览", () => {
   );
 
   it.each([
-    ["84.00", "2000", "0.01", "83.99"],
-    ["83.99", "2000", "0", "83.99"],
-    ["80.00", "1905", "0", "80.00"],
-  ])("按 11/20 汇率转换 %s CNY", (amount, converted, surplus, folded) => {
+    ["84.00", "2000", 23.8124, "2000", "2000", "0", "84.00"],
+    ["83.99", "2000", 23.8124, "2000", "2000", "0", "83.99"],
+    ["80.00", "2000", 23.8124, "1905", "1905", "0", "80.00"],
+    ["980", "23647", 24.1298, "23647", "23647", "0", "980"],
+    ["40.00", "809", 23.5, "940", "809", "5.57", "34.43"],
+  ])(
+    "转换 %s CNY，剩余 %s JPY，汇率 %s",
+    (amount, remaining, rate, converted, actual, surplus, folded) => {
+      expect(
+        previewCrossCurrencyLink({
+          amount,
+          incomeCurrency: "CNY",
+          targetCurrency: "JPY",
+          remainingAmount: remaining,
+          rate,
+        }),
+      ).toMatchObject({
+        convertedAmount: converted,
+        actualTargetAmount: actual,
+        businessNetAmount: surplus,
+        foldedBackAmount: folded,
+      });
+    },
+  );
+
+  it.each([
+    ["80", "80", "0"],
+    ["100", "100", "0"],
+    ["120", "100", "20"],
+  ])("同币种汇率为 1 时保持原结果：%s JPY", (amount, actual, surplus) => {
     expect(
       previewCrossCurrencyLink({
         amount,
-        incomeCurrency: "CNY",
+        incomeCurrency: "JPY",
         targetCurrency: "JPY",
-        remainingAmount: "2000",
-        rate: 23.8124,
+        remainingAmount: "100",
+        rate: 1,
       }),
     ).toMatchObject({
-      convertedAmount: converted,
+      convertedAmount: amount,
+      actualTargetAmount: actual,
+      foldedBackAmount: actual,
       businessNetAmount: surplus,
-      foldedBackAmount: folded,
-    });
-  });
-
-  it("后一笔 40 CNY 抵消剩余 809 JPY，倒赚 5.57 CNY", () => {
-    expect(
-      previewCrossCurrencyLink({
-        amount: "40.00",
-        incomeCurrency: "CNY",
-        targetCurrency: "JPY",
-        remainingAmount: "809",
-        rate: 23.5,
-      }),
-    ).toMatchObject({
-      convertedAmount: "940",
-      actualTargetAmount: "809",
-      foldedBackAmount: "34.43",
-      businessNetAmount: "5.57",
     });
   });
 

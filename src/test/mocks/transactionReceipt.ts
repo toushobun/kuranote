@@ -146,3 +146,54 @@ export const savedRefundReceipt = {
   categoryOptions: ItemsStepOptions["categoryOptions"];
   items: TransactionFormInitialValues["items"];
 };
+
+/** 跨币种报销只读小票：整笔抵消与实际超额共用同一个原支出。 */
+export function crossCurrencyReimbursementReceiptOptions(
+  surplus = false,
+): ItemsStepOptions {
+  return {
+    ...receiptEmojiItemsOptions,
+    categoryOptions: [
+      ...receiptEmojiItemsOptions.categoryOptions,
+      {
+        id: "reimbursement-system",
+        name: "报销",
+        parentId: "special-income",
+        parentName: "特殊收入",
+        systemKey: "reimbursement",
+        type: "income",
+      },
+    ],
+    initialPayments: [{ accountId: "cny", amount: null }],
+    initialItems: [
+      {
+        id: "11471000-0000-4000-8000-000000000011",
+        amount: surplus ? "85.00" : "84.00",
+        businessNetAmount: surplus ? "1.01" : "0",
+        categoryId: "reimbursement-system",
+        reimbursementCandidate: {
+          id: "11471000-0000-4000-8000-000000000001",
+          transactionRecordId: "11472000-0000-4000-8000-000000000001",
+          transactionAt: "2026-11-19T09:00:00+09:00",
+          merchantId: "amazon",
+          categoryName: "键盘",
+          parentCategoryName: "数码",
+          accountId: "paypay",
+          accountCurrency: "JPY",
+          amount: "2000",
+          refundedAmount: "0",
+          remainingRefundableAmount: "0",
+        },
+        savedLinkAllocation: {
+          actualTargetAmount: "2000",
+          foldedBackAmount: surplus ? "83.99" : "84.00",
+          convertedAmount: surplus ? "2024" : "2000",
+          incomeCurrency: "CNY",
+          targetCurrency: "JPY",
+          rate: 23.8124,
+          rateDate: "2026-11-20",
+        },
+      },
+    ],
+  };
+}

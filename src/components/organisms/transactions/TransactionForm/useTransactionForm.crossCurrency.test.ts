@@ -68,12 +68,13 @@ function useForm() {
     },
   });
 }
-async function selectOriginal(result: {
-  current: ReturnType<typeof useTransactionForm>;
-}) {
+async function selectOriginal(
+  result: { current: ReturnType<typeof useTransactionForm> },
+  candidate = original,
+) {
   act(() => result.current.openSheet());
   act(() => result.current.handlePickerModeChange("refund"));
-  act(() => result.current.setPickerRefundCandidate(original));
+  act(() => result.current.setPickerRefundCandidate(candidate));
   await waitFor(() => expect(mocks.fetchDaily).toHaveBeenCalledTimes(1));
 }
 
@@ -119,6 +120,38 @@ describe("Issue #1147 跨币种候选默认金额", () => {
     );
     expect(result.current.pickerAmount).toBe("70");
   });
+
+  it.each([
+    ["84.00", "2000", 23.8124, "84.00", "0"],
+    ["980", "23647", 24.1298, "980", "0"],
+    ["40.00", "809", 23.5, "34.43", "5.57"],
+  ])(
+    "小票按实际抵消计算 %s CNY 的倒赚",
+    async (amount, remaining, rate, folded, surplus) => {
+      mocks.fetchDaily.mockResolvedValue({ rate, rateDate: "2026-11-20" });
+      const { result } = renderHook(useForm);
+      await selectOriginal(result, {
+        ...original,
+        amount: remaining,
+        remainingRefundableAmount: remaining,
+      });
+      await waitFor(() =>
+        expect(result.current.pickerRateUnavailable).toBe(false),
+      );
+      act(() => result.current.setPickerAmount(amount));
+      act(() => {
+        expect(result.current.handlePickerAdd()).toBe(true);
+      });
+      expect(result.current.itemSummaries[0]).toMatchObject({
+        businessNetAmount: surplus,
+        linkPreview: {
+          actualTargetAmount: remaining,
+          foldedBackAmount: folded,
+          businessNetAmount: surplus,
+        },
+      });
+    },
+  );
 
   it("网络失败不等于无汇率，并支持重新请求", async () => {
     mocks.fetchDaily

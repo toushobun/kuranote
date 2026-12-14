@@ -7350,10 +7350,15 @@ select
     a.target_id, a.income_id, a.is_refund, a.income_amount,
     a.income_currency, a.target_currency, a.converted_amount,
     a.actual_target as applied_target,
-    case when a.rate > 0 then round(
-        a.actual_target / a.rate,
-        public.transaction_currency_decimal_places(a.income_currency)
-    ) else 0::numeric end as applied_income,
+    case
+        when a.rate > 0 and a.target_active
+             and a.actual_target = a.converted_amount then a.income_amount
+        when a.rate > 0 then round(
+            a.actual_target / a.rate,
+            public.transaction_currency_decimal_places(a.income_currency)
+        )
+        else 0::numeric
+    end as applied_income,
     a.rate, a.rate_date
 from allocated a;
 $$;

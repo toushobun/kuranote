@@ -9,6 +9,7 @@ import {
 import { flowFixture } from "test/mocks/transactionStepFlow";
 import { ReadOnlyReceipt } from "test/ReadOnlyReceipt";
 import {
+  crossCurrencyReimbursementReceiptOptions,
   receiptFlowFixture,
   receiptEmojiItemsOptions as receiptItemsOptions,
   receiptSuggestions,
@@ -527,57 +528,38 @@ export const RefundReceiptWithSurplus: Story = {
 };
 
 export const CrossCurrencyReimbursementReceipt1147: Story = {
-  name: "跨币种报销小票 · 折算与倒赚",
+  name: "跨币种报销小票 · 折算与整笔抵消",
   render: () => (
     <ReadOnlyReceipt
       note=""
-      itemsOptions={{
-        ...receiptItemsOptions,
-        categoryOptions: [
-          ...receiptItemsOptions.categoryOptions,
-          {
-            id: "reimbursement-system",
-            name: "报销",
-            parentId: "special-income",
-            parentName: "特殊收入",
-            systemKey: "reimbursement",
-            type: "income",
-          },
-        ],
-        initialPayments: [{ accountId: "cny", amount: null }],
-        initialItems: [
-          {
-            id: "11471000-0000-4000-8000-000000000011",
-            amount: "84.00",
-            businessNetAmount: "0.01",
-            categoryId: "reimbursement-system",
-            reimbursementCandidate: {
-              id: "11471000-0000-4000-8000-000000000001",
-              transactionRecordId: "11472000-0000-4000-8000-000000000001",
-              transactionAt: "2026-11-19T09:00:00+09:00",
-              merchantId: "amazon",
-              categoryName: "键盘",
-              parentCategoryName: "数码",
-              accountId: "paypay",
-              accountCurrency: "JPY",
-              amount: "2000",
-              refundedAmount: "0",
-              remainingRefundableAmount: "0",
-            },
-            savedLinkAllocation: {
-              actualTargetAmount: "2000",
-              foldedBackAmount: "83.99",
-              convertedAmount: "2000",
-              incomeCurrency: "CNY",
-              targetCurrency: "JPY",
-              rate: 23.8124,
-              rateDate: "2026-11-20",
-            },
-          },
-        ],
-      }}
+      itemsOptions={crossCurrencyReimbursementReceiptOptions()}
     />
   ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByText(/^抵消原支出 .*2,000$/)).toBeVisible();
+    await expect(body.queryByText(/抵消原支出 .*（折/)).not.toBeInTheDocument();
+    await expect(body.queryByText(/倒赚/)).not.toBeInTheDocument();
+  },
+};
+
+export const CrossCurrencyReimbursementSurplus: Story = {
+  name: "跨币种报销小票 · 超出剩余仍计倒赚",
+  render: () => (
+    <ReadOnlyReceipt
+      note=""
+      itemsOptions={crossCurrencyReimbursementReceiptOptions(true)}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(
+      await body.findByText(/抵消原支出 .*2,000（折 .*83.99）/),
+    ).toBeVisible();
+    await expect(
+      body.getByText(/倒赚 .*1.01/, { selector: ".MuiChip-label" }),
+    ).toBeVisible();
+  },
 };
 
 export const CrossCurrencyOriginalExpenseReceipt1147: Story = {
