@@ -74,7 +74,17 @@ export function createSupabaseCurrentLedgerRepository(
         .order("joined_at", { ascending: true, nullsFirst: false })
         .order("created_at", { ascending: true })
         .order("ledger_id", { ascending: true });
-      type LedgerMemberRows = QueryData<typeof memberQuery>;
+      // 未生成数据库类型的客户端无法推断多对一嵌入关系的对象形状。
+      type LedgerMemberRows = {
+        role: string | null;
+        ledger: {
+          id: string;
+          name: string;
+          base_currency: string;
+          transaction_item_special_status_enabled: boolean;
+          multi_account_payment_enabled: boolean;
+        } | null;
+      }[];
 
       const [
         { data: appUserData, error: appUserError },
@@ -161,7 +171,7 @@ export function createSupabaseCurrentLedgerRepository(
         );
       }
 
-      const memberRows: LedgerMemberRows = memberData ?? [];
+      const memberRows = (memberData ?? []) as unknown as LedgerMemberRows;
       const ledgers: CurrentLedger[] = memberRows.flatMap(({ ledger, role }) =>
         ledger
           ? [

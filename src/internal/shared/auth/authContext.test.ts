@@ -34,12 +34,12 @@ describe("getAuthContext", () => {
   });
 
   it.each([
-    [null, null],
-    [null, new Error("invalid token")],
-    [{ sub: "user-1" }, new Error("invalid signature")],
-    [{ sub: "" }, null],
-    [{ email: "user@example.com" }, null],
-  ] as const)("无会话或 claims 无效时返回未登录", async (claims, error) => {
+    { claims: null, error: null },
+    { claims: null, error: new Error("invalid token") },
+    { claims: { sub: "user-1" }, error: new Error("invalid signature") },
+    { claims: { sub: "" }, error: null },
+    { claims: { email: "user@example.com" }, error: null },
+  ])("无会话或 claims 无效时返回未登录", async ({ claims, error }) => {
     const supabase = createSupabaseStub(claims, error);
 
     await expect(getAuthContext(supabase)).resolves.toEqual({

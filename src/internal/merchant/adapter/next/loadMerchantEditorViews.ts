@@ -23,8 +23,10 @@ export async function loadMerchantCreateView() {
 export async function loadMerchantEditView(merchantId: string) {
   if (!z.string().uuid().safeParse(merchantId).success) notFound();
 
-  const currentLedger = await getCurrentLedgerOrRedirect();
-  const dependencies = await createServerRequestDependencies();
+  const [currentLedger, dependencies] = await Promise.all([
+    getCurrentLedgerOrRedirect(),
+    createServerRequestDependencies(),
+  ]);
 
   try {
     const service = createRequestContainer(dependencies).merchant.service;

@@ -31,8 +31,10 @@ export async function readLedgerSetupProgress(
  */
 export async function loadLedgerSetupWizard(): Promise<LedgerSetupWizardView> {
   // redirect() 属于页面边界，未登录时由 currentLedger 解析跳转登录页。
-  const { currentLedger, email, userId } = await getCurrentLedgerContext();
-  const dependencies = await createServerRequestDependencies();
+  const [{ currentLedger, email, userId }, dependencies] = await Promise.all([
+    getCurrentLedgerContext(),
+    createServerRequestDependencies(),
+  ]);
   const container = createRequestContainer(dependencies);
   const [{ defaults }, progress, defaultRootCategoryNames] = await Promise.all([
     container.ledger.service.getCreateDefaults({
