@@ -27,7 +27,7 @@ describe("TransactionFormHiddenFields", () => {
     expect(data.getAll("itemCategoryId")).toEqual(["lunch", "storage"]);
     expect(data.getAll("itemAmount")).toEqual(["8000", "2000"]);
     expect(data.getAll("itemSpecialStatus")).toEqual(["", ""]);
-    expect(data.getAll("itemManuallySettled")).toEqual(["false", "false"]);
+    expect(data.getAll("itemManuallySettled")).toEqual(["", ""]);
     expect(data.get("transactionAt")).toMatch(/T\d{2}:\d{2}:\d{2}$/);
     expect(data.get("timeZoneOffsetMinutes")).not.toBe("");
     expect(data.get("type")).toBe("expense");
@@ -63,7 +63,7 @@ describe("TransactionFormHiddenFields", () => {
     const data = new FormData(view.container.querySelector("form")!);
     expect(data.get("itemPersistedId")).toBe("item-id");
     expect(data.get("itemSpecialStatus")).toBe("pendingReimbursement");
-    expect(data.get("itemManuallySettled")).toBe("false");
+    expect(data.get("itemManuallySettled")).toBe("");
     expect(Array.from(data.values())).toContain("version");
   });
   it("关联的退款明细提交当前手动结清开关值", () => {

@@ -549,3 +549,18 @@ Storage 物理文件不能通过 SQL 删除，必须由具有服务端权限的 
 - `initialize_ledger_system_categories`：账本初始化时追加上述系统支出分类，仍保留原系统收入分类；`guard_system_category` 继续拦截系统分类变更、删除和新增子分类。
 - `transfer_items_consistent`：内部稳定完整性检查要求两条无分类转账明细加最多一条转出账户的手续费明细。未扩大公共 EXECUTE 权限。
 - `transaction_record_ledger_rate`：security_invoker 视图的转账记录币种与汇率取转出账户／交易东京日期，仅供手续费支出换算；`load_transaction_group_summaries_with_special_status` 保持原有 SECURITY DEFINER 的有效账本成员检查，汇总时包含手续费而不计转账本金。
+
+## Issue #1206：退款 / 报销手动结清
+
+`set_transaction_item_manually_settled(uuid,uuid,uuid,boolean)` 为 SECURITY DEFINER，
+固定 `search_path = pg_catalog, pg_temp`，从 `auth.uid()` 获取身份，校验有效账本成员和
+原支出记录修改权限；按账本、记录、明细顺序加锁。只有有效支出明细存在正向抵消时才能开启。
+撤销 PUBLIC / anon / service_role 执行权限，仅向 authenticated 授权。
+
+`apply_manual_settlement_to_expense(uuid,uuid,boolean,uuid)` 为内部 SECURITY INVOKER，
+由已验证写入权限的创建、关联编辑和原支出结清 RPC 调用，不向客户端授权。
+关联编辑在完成金额、付款和日期更新后原子更新原支出标记，不改变抵扣或倒赚金额。
+`validate_transaction_item_manually_settled()` 为 SECURITY DEFINER 触发器，固定
+`search_path = pg_catalog, pg_temp`，只允许支出明细设置结清标记；
+不向 PUBLIC / anon / authenticated / service_role 授权。
+`transaction_item_with_refund_and_manual_settlement` 为 security_invoker 视图，沿用现有 RLS。

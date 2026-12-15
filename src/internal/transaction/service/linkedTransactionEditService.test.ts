@@ -395,6 +395,39 @@ describe("LinkedTransactionEditService", () => {
     expect(updateEdit).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])(
+    "已保存的关联明细可单独更新手动结清标记 %s",
+    async (manuallySettled) => {
+      const { service, updateEdit } = createService(createIncomeView());
+      const input = incomeInput({
+        expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
+        items: [
+          {
+            amount: 100,
+            categoryId: incomeCategoryId,
+            id: linkedItemId,
+            reimbursementItemId: targetItemId,
+            manuallySettled,
+          },
+        ],
+      });
+      await service.updateNormal(currentLedger, input);
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          itemUpdates: [
+            {
+              amount: 100,
+              categoryId: incomeCategoryId,
+              expectedUpdatedAt: updatedAt,
+              transactionItemId: linkedItemId,
+              manuallySettled,
+            },
+          ],
+        }),
+      );
+    },
+  );
+
   it("子项金额变化但未确认时返回确认冲突", async () => {
     const { service, updateEdit } = createService(createIncomeView());
     const input = incomeInput({

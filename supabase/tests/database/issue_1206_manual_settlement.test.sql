@@ -2,7 +2,7 @@ begin;
 
 set local search_path = public, extensions;
 
-select plan(23);
+select plan(25);
 
 select has_column(
     'public',
@@ -180,6 +180,30 @@ select is(
     (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
     false,
     '取消手动结清后恢复为未结清'
+);
+
+-- 已保存退款的小票只切换结清标记，也必须通过原有原子编辑 RPC 保存。
+select public.update_linked_transaction_edit(
+    '00000000-0000-4000-8000-000000000032',
+    '12060000-0000-4000-8000-000000000005',
+    (select transaction_at from public.transaction_record where id = '12060000-0000-4000-8000-000000000005'),
+    (select merchant_id from public.transaction_record where id = '12060000-0000-4000-8000-000000000005'),
+    null,
+    (select jsonb_build_array(jsonb_build_object(
+        'transactionItemId', id, 'expectedUpdatedAt', updated_at,
+        'amount', amount, 'categoryId', category_id, 'manuallySettled', true
+    )) from public.transaction_item where id = '12061000-0000-4000-8000-000000000005'),
+    tests.current_transaction_payments('12060000-0000-4000-8000-000000000005')
+);
+select is(
+    (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
+    true,
+    '编辑保存的退款后原支出手动结清'
+);
+select is(
+    (select business_net_amount from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
+    70::numeric,
+    '编辑手动结清不改变净额'
 );
 
 select is(

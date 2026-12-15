@@ -57,7 +57,7 @@ describe("TransactionIncomeLinkRepository", () => {
         ],
         error: null,
       }),
-      transaction_item_with_refund: createQuery({
+      transaction_item_with_refund_and_manual_settlement: createQuery({
         data: [
           {
             amount: "100.00",
@@ -179,7 +179,7 @@ describe("TransactionIncomeLinkRepository", () => {
         data: [],
         error: null,
       }),
-      transaction_item_with_refund: createQuery({
+      transaction_item_with_refund_and_manual_settlement: createQuery({
         data: [
           {
             amount: "80.00",

@@ -21,6 +21,11 @@ export function TransactionItemHiddenFields({
 }: {
   item: TransactionFormItem;
 }) {
+  const candidate = item.refundCandidate ?? item.reimbursementCandidate;
+  const manualSettlementChanged =
+    candidate &&
+    item.manuallySettled !== undefined &&
+    item.manuallySettled !== (candidate.manuallySettled === true);
   return (
     <>
       <input name="itemCategoryId" type="hidden" value={item.categoryId} />
@@ -54,11 +59,7 @@ export function TransactionItemHiddenFields({
       <input
         name="itemManuallySettled"
         type="hidden"
-        value={
-          item.refundCandidate || item.reimbursementCandidate
-            ? String(item.manuallySettled === true)
-            : "false"
-        }
+        value={manualSettlementChanged ? String(item.manuallySettled) : ""}
       />
       <input
         name="itemRefundedItemLabel"

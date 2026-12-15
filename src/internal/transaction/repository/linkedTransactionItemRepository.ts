@@ -38,6 +38,7 @@ export type UpdateLinkedTransactionEditInput = {
     transactionItemId: string;
     refundedItemId?: string;
     reimbursementItemId?: string;
+    manuallySettled?: boolean;
   }>;
   ledgerId: string;
   merchantId: string;

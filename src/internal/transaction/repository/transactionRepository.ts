@@ -1059,7 +1059,7 @@ export function createSupabaseTransactionRepository(
       }));
 
       const { data: itemData, error: itemError } = await supabase
-        .from("transaction_item_with_refund_and_manual_settlement")
+        .from("transaction_item_with_refund")
         .select(
           "transaction_record_id, category_id, amount, business_net_amount",
         )
@@ -1420,7 +1420,9 @@ function toTransactionRpcItems(items: TransactionItemInput[]) {
     ...(item.reimbursementItemId
       ? { reimbursementItemId: item.reimbursementItemId }
       : {}),
-    manuallySettled: item.manuallySettled ?? false,
+    ...(item.manuallySettled === undefined
+      ? {}
+      : { manuallySettled: item.manuallySettled }),
     specialStatus: toTransactionSpecialStatusStorageValue(
       item.specialStatus ?? null,
     ),
@@ -1456,7 +1458,9 @@ function toTransactionItemDbRow({
     ...(remainingOffsetAmount == null
       ? {}
       : {
-          remaining_offset_amount: toTransactionAmountText(remainingOffsetAmount),
+          remaining_offset_amount: toTransactionAmountText(
+            remainingOffsetAmount,
+          ),
         }),
   };
 }

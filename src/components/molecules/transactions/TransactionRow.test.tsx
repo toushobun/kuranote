@@ -20,37 +20,38 @@ function incomeBusinessStatus(role: "refund" | "reimbursement") {
   } as const;
 }
 
+function createItem(
+  overrides: Partial<TransactionRowItem> = {},
+): TransactionRowItem {
+  return {
+    id: "00000000-0000-4000-8000-000000009001",
+    type: "expense",
+    transaction_at: "2026-06-05T03:20:10.000Z",
+    amount: "1234",
+    account_name: "日元现金",
+    account_currency: "JPY",
+    categoryItems: [
+      {
+        amount: "1234",
+        categoryName: "餐饮",
+        parentCategoryName: "饮食",
+        categoryType: "expense",
+      },
+    ],
+    merchant_name: "便利店",
+    merchant_icon_url: null,
+    note: null,
+    recorder_name: null,
+    ...overrides,
+  };
+}
+
 describe("TransactionRow", () => {
   const nativeDateTimeFormat = Intl.DateTimeFormat;
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
   });
-  function createItem(
-    overrides: Partial<TransactionRowItem> = {},
-  ): TransactionRowItem {
-    return {
-      id: "00000000-0000-4000-8000-000000009001",
-      type: "expense",
-      transaction_at: "2026-06-05T03:20:10.000Z",
-      amount: "1234",
-      account_name: "日元现金",
-      account_currency: "JPY",
-      categoryItems: [
-        {
-          amount: "1234",
-          categoryName: "餐饮",
-          parentCategoryName: "饮食",
-          categoryType: "expense",
-        },
-      ],
-      merchant_name: "便利店",
-      merchant_icon_url: null,
-      note: null,
-      recorder_name: null,
-      ...overrides,
-    };
-  }
   it.each([
     ["2500", "+ ¥ 2,500"],
     ["-2500", "- ¥ 2,500"],

@@ -406,6 +406,8 @@ export function createLinkedTransactionEditService({
           paymentsChanged ||
           categoryChanged ||
           targetChanged ||
+          (isLinkedIncome(existing) &&
+            submitted.manuallySettled !== undefined) ||
           !sameAmount(submitted.amount, existing.amount)
         ) {
           changedLinkedItems.push({ existing, submitted });
@@ -413,7 +415,17 @@ export function createLinkedTransactionEditService({
       }
 
       if (
-        changedLinkedItems.some(({ existing }) => isLinkedIncome(existing)) &&
+        changedLinkedItems.some(
+          ({ existing, submitted }) =>
+            isLinkedIncome(existing) &&
+            (paymentsChanged ||
+              submitted.categoryId !== existing.categoryId ||
+              !sameAmount(submitted.amount, existing.amount) ||
+              (submitted.refundedItemId ?? null) !==
+                (existing.refundCandidate?.id ?? null) ||
+              (submitted.reimbursementItemId ?? null) !==
+                (existing.reimbursementCandidate?.id ?? null)),
+        ) &&
         !input.confirmSync
       ) {
         throw new ConflictError(
@@ -436,6 +448,10 @@ export function createLinkedTransactionEditService({
           categoryId: submitted.categoryId,
           expectedUpdatedAt,
           transactionItemId: existing.id,
+          ...(isLinkedIncome(existing) &&
+          submitted.manuallySettled !== undefined
+            ? { manuallySettled: submitted.manuallySettled }
+            : {}),
           ...(existing.businessStatus?.incomeLinkRole === "refund" &&
           submitted.refundedItemId !== existing.refundCandidate?.id
             ? { refundedItemId: submitted.refundedItemId }

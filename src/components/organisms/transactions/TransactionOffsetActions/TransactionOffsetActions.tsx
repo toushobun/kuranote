@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
 import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
-import { ActionButton } from "components/atoms/ui/ActionButton/ActionButton";
+import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { routePaths } from "config/paths";
 import { offsetEntryMessages } from "config/transactionStepFlowMessages";
 import {
@@ -16,7 +16,7 @@ import {
   formatRefundMinorUnits,
   hasTransactionItemOffset,
   toSignedBusinessNetMinorUnits,
-} from "internal/transaction/util/refundAllocation";
+} from "internal/transaction";
 import type { TransactionStateAction } from "types/transactions";
 import { formatStepCurrencyAmount } from "../transactionStepFlowFormat";
 import { receiptSectionSx } from "../ReceiptParts/receiptStyles";
@@ -85,9 +85,7 @@ function ManualSettlementControl({
     <Stack spacing={0.5}>
       <Stack
         direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        sx={{ gap: 1 }}
+        sx={{ gap: 1, alignItems: "center", justifyContent: "space-between" }}
       >
         <Typography variant="caption" color="textSecondary">
           {row.isManuallySettled
@@ -161,10 +159,7 @@ export function TransactionOffsetActions({
   manualSettlementAction?: TransactionStateAction;
   currency?: string;
 }) {
-  if (
-    initialValues.type !== "expense" ||
-    !initialValues.transactionRecordId
-  ) {
+  if (initialValues.type !== "expense" || !initialValues.transactionRecordId) {
     return null;
   }
 

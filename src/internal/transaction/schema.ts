@@ -207,7 +207,7 @@ function parseTransactionItems(
         ? { reimbursementItemId: reimbursementItemIdResult.value }
         : {}),
       ...(submittedSpecialStatusValues.length > 0 ? { specialStatus } : {}),
-      ...(submittedManuallySettledValues.length > 0 ? { manuallySettled } : {}),
+      ...(manuallySettledText !== "" ? { manuallySettled } : {}),
     });
   }
 
@@ -543,6 +543,7 @@ const transactionItemRequestSchema = z.object({
   id: z.string().uuid().optional(),
   refundedItemId: z.string().uuid().optional(),
   reimbursementItemId: z.string().uuid().optional(),
+  manuallySettled: z.boolean().optional(),
   specialStatus: z
     .enum(transactionWritableSpecialStatuses)
     .nullable()

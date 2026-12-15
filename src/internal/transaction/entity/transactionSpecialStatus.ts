@@ -154,6 +154,7 @@ export function resolveTransactionBusinessStatus({
   }
 
   return {
+    incomeLinkRole,
     offsetComposition: {
       refundAmount,
       reimbursementAmount: effectiveReimbursementAmount,
@@ -162,6 +163,14 @@ export function resolveTransactionBusinessStatus({
     ...(incomeLinkRole && Number(surplusAmount ?? "0") > 0
       ? { surplusAmount: normalizePositiveAmount(surplusAmount, currency) }
       : {}),
-    ...(incomeLinkRole ? { incomeLinkRole } : {}),
   };
+}
+
+function normalizePositiveAmount(
+  amount: string | undefined,
+  currency?: string,
+) {
+  const value = Number(amount ?? "0");
+  if (!Number.isFinite(value) || value <= 0) return "0";
+  return String(Number(value.toFixed(getAmountDecimalPlaces(currency))));
 }

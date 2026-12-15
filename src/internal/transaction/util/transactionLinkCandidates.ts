@@ -33,10 +33,10 @@ export function toTransactionLinkCandidates(
           id: item.id,
           parentCategoryName: item.parentCategoryName,
           note:
+            item.note?.trim() ||
             (record.record_note === undefined
               ? record.note?.trim()
               : record.record_note?.trim()) ||
-            item.note?.trim() ||
             null,
           refundedAmount: item.refundedAmount ?? "0",
           reimbursementAmount:
@@ -146,7 +146,6 @@ export function adjustLinkCandidate(
       item.reimbursementCandidate?.id === candidate.id,
   )?.manuallySettled;
   const manuallySettled = draftManualSettlement ?? candidate.manuallySettled;
-  const hasOffset = refunded + reimbursed > BigInt(0);
 
   return {
     ...candidate,

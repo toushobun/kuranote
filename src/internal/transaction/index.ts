@@ -57,6 +57,7 @@ export type {
 export {
   calculateRemainingOffsetMinorUnits,
   formatRefundMinorUnits,
+  hasTransactionItemOffset,
   summarizeRefundAllocationAmounts,
   summarizeReimbursementAllocationAmounts,
   toRefundMinorUnits,
