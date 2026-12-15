@@ -128,7 +128,7 @@ describe("transactionLinkCandidates", () => {
       "merchant-1",
     );
   });
-  it("以剩余金额是否大于零区分未结清和已结清", () => {
+  it("数据库结清字段优先，旧候选缺少字段时才按剩余金额回退", () => {
     const candidate = toTransactionLinkCandidates([record])[0];
     expect(isLinkCandidateSettled(candidate)).toBe(true);
     expect(
@@ -141,6 +141,22 @@ describe("transactionLinkCandidates", () => {
       isLinkCandidateSettled({
         ...candidate,
         remainingRefundableAmount: "0.01",
+      }),
+    ).toBe(false);
+    expect(
+      isLinkCandidateSettled({
+        ...candidate,
+        isSettled: true,
+        remainingRefundableAmount: "70",
+        manuallySettled: true,
+      }),
+    ).toBe(true);
+    expect(
+      isLinkCandidatePartiallySettled({
+        ...candidate,
+        isSettled: true,
+        remainingRefundableAmount: "70",
+        manuallySettled: true,
       }),
     ).toBe(false);
   });

@@ -83,6 +83,28 @@ describe("transactionSpecialStatus", () => {
     expect(resolveTransactionBusinessStatus({})).toBeNull();
   });
 
+  it("数据库结清字段覆盖待报销状态，支持手动结清的部分抵消", () => {
+    expect(
+      resolveTransactionBusinessStatus({
+        isSettled: true,
+        refundedAmount: "40",
+        specialStatus: "pending_reimbursement",
+      }),
+    ).toMatchObject({
+      offsetComposition: { refundAmount: "40", reimbursementAmount: "0" },
+      settlementStatus: "reimbursed",
+    });
+  });
+
+  it("自然抵完也由数据库结清字段统一映射为完成状态", () => {
+    expect(
+      resolveTransactionBusinessStatus({
+        isSettled: true,
+        refundedAmount: "100",
+      }),
+    ).toMatchObject({ settlementStatus: "reimbursed" });
+  });
+
   it("核销结余状态保留退款和报销构成供展示层使用", () => {
     expect(
       resolveTransactionBusinessStatus({

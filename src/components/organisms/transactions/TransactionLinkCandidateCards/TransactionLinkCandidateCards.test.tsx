@@ -120,7 +120,7 @@ describe("TransactionLinkCandidateCards", () => {
         onSelect={onSelect}
       />,
     );
-    expect(screen.getByText("已全额退款")).toBeVisible();
+    expect(screen.getByText("已结清")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /选择退款明细/ }));
     expect(onSelect).toHaveBeenCalledWith(fullySettled);
     rerender(

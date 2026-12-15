@@ -42,7 +42,7 @@ export function toTransactionLinkCandidates(
             item.businessStatus?.offsetComposition.reimbursementAmount ?? "0",
           remainingRefundableAmount: item.remainingRefundableAmount,
           manuallySettled: item.manuallySettled === true,
-          isSettled: item.isSettled === true,
+          isSettled: item.isSettled,
           transactionAt: record.transaction_at,
           transactionRecordId: record.id,
         },

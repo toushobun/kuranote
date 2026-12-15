@@ -25,7 +25,7 @@ describe("TransactionBusinessBadge", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("分别展示结算状态与退款、报销核销金额", () => {
+  it("已结清只展示完成标签，不再重复展示核销金额", () => {
     render(
       <TransactionBusinessBadge
         currency="JPY"
@@ -41,8 +41,8 @@ describe("TransactionBusinessBadge", () => {
     );
 
     expect(screen.getByText("已结清")).toBeInTheDocument();
-    expect(screen.getByText("退款核销 ¥400")).toBeInTheDocument();
-    expect(screen.getByText("报销核销 ¥600")).toBeInTheDocument();
+    expect(screen.queryByText("退款核销 ¥400")).not.toBeInTheDocument();
+    expect(screen.queryByText("报销核销 ¥600")).not.toBeInTheDocument();
     expect(screen.queryByText("已报销 + 已退款")).not.toBeInTheDocument();
   });
 
@@ -63,8 +63,8 @@ describe("TransactionBusinessBadge", () => {
 
     expect(screen.queryByText("已倒赚")).not.toBeInTheDocument();
     expect(screen.getByText("已结清")).toBeInTheDocument();
-    expect(screen.getByText("退款核销 ¥400")).toBeInTheDocument();
-    expect(screen.getByText("报销核销 ¥1,600")).toBeInTheDocument();
+    expect(screen.queryByText("退款核销 ¥400")).not.toBeInTheDocument();
+    expect(screen.queryByText("报销核销 ¥1,600")).not.toBeInTheDocument();
     expect(screen.queryByText("已倒赚")).not.toBeInTheDocument();
     expect(screen.queryByText("已报销")).not.toBeInTheDocument();
   });
@@ -103,8 +103,8 @@ describe("TransactionBusinessBadge", () => {
 
     expect(screen.queryByText("已倒赚")).not.toBeInTheDocument();
     expect(screen.getByText("已结清")).toBeInTheDocument();
-    expect(screen.getByText("退款核销 ¥80")).toBeInTheDocument();
-    expect(screen.getByText("报销核销 ¥40")).toBeInTheDocument();
+    expect(screen.queryByText("退款核销 ¥80")).not.toBeInTheDocument();
+    expect(screen.queryByText("报销核销 ¥40")).not.toBeInTheDocument();
     expect(screen.queryByText("待报销")).not.toBeInTheDocument();
 
     rerender(
@@ -123,8 +123,8 @@ describe("TransactionBusinessBadge", () => {
 
     expect(screen.queryByText("已倒赚")).not.toBeInTheDocument();
     expect(screen.getByText("已结清")).toBeInTheDocument();
-    expect(screen.getByText("退款核销 ¥80")).toBeInTheDocument();
-    expect(screen.getByText("报销核销 ¥70")).toBeInTheDocument();
+    expect(screen.queryByText("退款核销 ¥80")).not.toBeInTheDocument();
+    expect(screen.queryByText("报销核销 ¥70")).not.toBeInTheDocument();
     expect(screen.queryByText("待报销")).not.toBeInTheDocument();
     expect(screen.queryByText("已倒赚")).not.toBeInTheDocument();
   });
@@ -167,6 +167,8 @@ describe("TransactionBusinessBadge", () => {
       );
 
       expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.queryByText(/退款核销/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/报销核销/)).not.toBeInTheDocument();
     },
   );
 

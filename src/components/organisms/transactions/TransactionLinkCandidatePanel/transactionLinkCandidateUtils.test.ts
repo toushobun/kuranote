@@ -148,6 +148,20 @@ describe("groupLinkCandidates", () => {
     expect(groups[3].title).toBe("常退商家支出");
   });
 
+  it("仍有剩余的手动结清候选进入已结清组", () => {
+    const manualSettled = {
+      ...expense("manual-settled", "other", 9),
+      amount: "100",
+      refundedAmount: "30",
+      remainingRefundableAmount: "70",
+      manuallySettled: true,
+      isSettled: true,
+    };
+    const groups = groupLinkCandidates([manualSettled], { kind: "refund" });
+    expect(groups.map(({ key }) => key)).toEqual(["settled"]);
+    expect(groups[0].candidates[0]?.id).toBe("manual-settled");
+  });
+
   it("报销不显示同商家分组，没有商家时全部归其他待报销", () => {
     const result = groupLinkCandidates([historical, sameMerchant, latest], {
       kind: "reimbursement",

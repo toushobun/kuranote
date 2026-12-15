@@ -1320,6 +1320,63 @@ describe("TransactionRow 共同支付", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it("手动结清的部分抵消按数据库状态显示完成标签并隐藏核销金额", () => {
+    render(
+      <TransactionRow
+        item={createItem({
+          amount: "22",
+          categoryItems: [
+            {
+              amount: "100",
+              categoryName: "餐饮",
+              parentCategoryName: "饮食",
+              categoryType: "expense",
+              businessStatus: {
+                incomeLinkRole: null,
+                offsetComposition: {
+                  refundAmount: "78",
+                  reimbursementAmount: "0",
+                },
+                settlementStatus: "reimbursed",
+              },
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.getByText("已退款")).toBeInTheDocument();
+    expect(screen.queryByText("退款核销 ¥78")).not.toBeInTheDocument();
+  });
+
+  it("抵消金额达到原金额但数据库未标记结清时不在列表行推断", () => {
+    render(
+      <TransactionRow
+        item={createItem({
+          categoryItems: [
+            {
+              amount: "100",
+              categoryName: "餐饮",
+              parentCategoryName: "饮食",
+              categoryType: "expense",
+              businessStatus: {
+                incomeLinkRole: null,
+                offsetComposition: {
+                  refundAmount: "100",
+                  reimbursementAmount: "0",
+                },
+                settlementStatus: null,
+              },
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.queryByText("已退款")).not.toBeInTheDocument();
+    expect(screen.getByText("退款核销 ¥100")).toBeInTheDocument();
+  });
 });
 
 describe("TransactionRow \u4E0D\u5C55\u793A\u8BB0\u8D26\u4EBA", () => {
