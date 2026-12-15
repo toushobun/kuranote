@@ -4,6 +4,19 @@ set local search_path = public, extensions;
 
 select plan(23);
 
+select has_column(
+    'public',
+    'transaction_item',
+    'manually_settled',
+    '原支出明细包含手动结清标记'
+);
+select has_column(
+    'public',
+    'transaction_item_with_refund_and_manual_settlement',
+    'is_settled',
+    '结清视图提供统一结清字段'
+);
+
 update public.ledger
 set transaction_item_special_status_enabled = true
 where id = '00000000-0000-4000-8000-000000000032';
@@ -266,6 +279,11 @@ select throws_ok(
     '只读 member 不能修改其他成员创建的原支出结清标记'
 );
 reset role;
+select set_config(
+    'request.jwt.claims',
+    '{"sub":"00000000-0000-4000-8000-000000000031","role":"authenticated"}',
+    true
+);
 
 select throws_ok(
     $$select public.set_transaction_item_manually_settled(
