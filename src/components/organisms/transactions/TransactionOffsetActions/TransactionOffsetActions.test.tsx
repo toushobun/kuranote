@@ -87,4 +87,122 @@ describe("TransactionOffsetActions", () => {
       ).toBe(pending);
     },
   );
+  it("部分抵消且仍有剩余时显示手动结清入口", () => {
+    render(
+      <TransactionOffsetActions
+        initialValues={{
+          ...initialValues,
+          items: [
+            {
+              id: "expense-item",
+              amount: "100",
+              categoryId: "expense",
+              refundedAmount: "30",
+              reimbursementAmount: "0",
+              remainingOffsetAmount: "70",
+              manuallySettled: false,
+            },
+          ],
+        }}
+        canWriteTransactions
+        transactionItemSpecialStatusEnabled
+        currency="JPY"
+        manualSettlementAction={async () => ({})}
+      />,
+    );
+
+    expect(screen.getByText("还剩 ¥70 没退完")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "手动结清" })).toBeInTheDocument();
+  });
+
+  it("手动结清生效时显示状态和取消入口", () => {
+    render(
+      <TransactionOffsetActions
+        initialValues={{
+          ...initialValues,
+          items: [
+            {
+              id: "expense-item",
+              amount: "100",
+              categoryId: "expense",
+              refundedAmount: "30",
+              reimbursementAmount: "0",
+              remainingOffsetAmount: "70",
+              manuallySettled: true,
+            },
+          ],
+        }}
+        canWriteTransactions
+        transactionItemSpecialStatusEnabled
+        currency="JPY"
+        manualSettlementAction={async () => ({})}
+      />,
+    );
+
+    expect(screen.getByText("已手动结清")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "取消结清" })).toBeInTheDocument();
+  });
+
+  it("自然抵完或没有抵消时不显示手动结清行", () => {
+    render(
+      <TransactionOffsetActions
+        initialValues={{
+          ...initialValues,
+          items: [
+            {
+              id: "naturally-settled",
+              amount: "100",
+              categoryId: "expense",
+              refundedAmount: "100",
+              remainingOffsetAmount: "0",
+              manuallySettled: false,
+            },
+            {
+              id: "no-offset",
+              amount: "100",
+              categoryId: "expense",
+              refundedAmount: "0",
+              remainingOffsetAmount: "100",
+              manuallySettled: true,
+            },
+          ],
+        }}
+        canWriteTransactions
+        transactionItemSpecialStatusEnabled
+        currency="JPY"
+        manualSettlementAction={async () => ({})}
+      />,
+    );
+
+    expect(screen.queryByText("已手动结清")).not.toBeInTheDocument();
+    expect(screen.queryByText(/还剩/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "手动结清" })).not.toBeInTheDocument();
+  });
+
+  it("只读时保留结清状态文字但不显示操作按钮", () => {
+    render(
+      <TransactionOffsetActions
+        initialValues={{
+          ...initialValues,
+          items: [
+            {
+              id: "expense-item",
+              amount: "100",
+              categoryId: "expense",
+              refundedAmount: "30",
+              remainingOffsetAmount: "70",
+              manuallySettled: true,
+            },
+          ],
+        }}
+        canWriteTransactions={false}
+        transactionItemSpecialStatusEnabled
+        currency="JPY"
+        manualSettlementAction={async () => ({})}
+      />,
+    );
+
+    expect(screen.getByText("已手动结清")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "取消结清" })).not.toBeInTheDocument();
+  });
 });
