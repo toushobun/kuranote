@@ -766,7 +766,7 @@ export const FullyRefundedExpense1078: Story = {
               refundAmount: "980",
               reimbursementAmount: "0",
             },
-            settlementStatus: null,
+            settlementStatus: "reimbursed",
           },
         },
       ],

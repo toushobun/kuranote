@@ -403,19 +403,7 @@ function getBusinessStatuses(
     }
   }
 
-  // 仅退款结清的支出没有数据库特殊状态，但仍需显示「已退款」。
-  const fullyRefundedExpense = categoryItems.some((category) => {
-    if (category.categoryType !== "expense") return false;
-    const status = category.businessStatus;
-    if (!status || status.incomeLinkRole) return false;
-    const totalOffset =
-      Number(status.offsetComposition.refundAmount) +
-      Number(status.offsetComposition.reimbursementAmount);
-    return totalOffset > 0 && totalOffset >= Number(category.amount);
-  });
-  if (settlementStatus === null && fullyRefundedExpense) {
-    settlementStatus = "reimbursed";
-  }
+  // 结清状态唯一读取数据库视图，不在列表行按金额重复推断。
 
   const statuses: { key: string; status: TransactionBusinessStatus }[] = [];
   if (settlementStatus || refundAmount > 0 || reimbursementAmount > 0) {

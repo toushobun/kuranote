@@ -64,6 +64,9 @@ function resolveBusinessBadges(
   status: TransactionBusinessStatus,
 ): BusinessBadge[] {
   const badges: BusinessBadge[] = [];
+  const isCompleted =
+    status.settlementStatus === "reimbursed" ||
+    status.settlementStatus === "reimbursementSurplus";
   if (status.settlementStatus === "pendingReimbursement") {
     badges.push({ kind: "pendingReimbursement" });
   } else if (
@@ -72,13 +75,16 @@ function resolveBusinessBadges(
   ) {
     badges.push({ kind: getCompletedBadgeKind(status.offsetComposition) });
   }
-  if (Number(status.offsetComposition.refundAmount) > 0) {
+  if (!isCompleted && Number(status.offsetComposition.refundAmount) > 0) {
     badges.push({
       amount: status.offsetComposition.refundAmount,
       kind: "refundOffset",
     });
   }
-  if (Number(status.offsetComposition.reimbursementAmount) > 0) {
+  if (
+    !isCompleted &&
+    Number(status.offsetComposition.reimbursementAmount) > 0
+  ) {
     badges.push({
       amount: status.offsetComposition.reimbursementAmount,
       kind: "reimbursementOffset",
