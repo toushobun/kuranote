@@ -66,12 +66,14 @@ type TransactionItemRepositoryRow = Omit<
   | "business_net_amount"
   | "refunded_amount"
   | "reimbursement_amount"
+  | "remaining_offset_amount"
 > & {
   amount: number | string;
   balance_delta?: number | string | null;
   business_net_amount?: number | string | null;
   refunded_amount?: number | string | null;
   reimbursement_amount?: number | string | null;
+  remaining_offset_amount?: number | string | null;
 };
 
 type TransactionPaymentRepositoryRow = Omit<
@@ -880,7 +882,7 @@ export function createSupabaseTransactionRepository(
           let query = supabase
             .from("transaction_item_with_refund_and_manual_settlement")
             .select(
-              "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, refunded_amount, reimbursement_amount, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
+              "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, manually_settled, refunded_amount, reimbursement_amount, remaining_offset_amount, is_settled, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
             )
             .eq("ledger_id", ledgerId)
             .in("transaction_record_id", ids)
@@ -1431,6 +1433,7 @@ function toTransactionItemDbRow({
   business_net_amount: businessNetAmount,
   refunded_amount: refundedAmount,
   reimbursement_amount: reimbursementAmount,
+  remaining_offset_amount: remainingOffsetAmount,
   ...row
 }: TransactionItemRepositoryRow): TransactionItemDbRow {
   return {
@@ -1449,6 +1452,11 @@ function toTransactionItemDbRow({
       ? {}
       : {
           reimbursement_amount: toTransactionAmountText(reimbursementAmount),
+        }),
+    ...(remainingOffsetAmount == null
+      ? {}
+      : {
+          remaining_offset_amount: toTransactionAmountText(remainingOffsetAmount),
         }),
   };
 }

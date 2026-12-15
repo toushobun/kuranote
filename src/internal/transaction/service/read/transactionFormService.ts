@@ -432,8 +432,7 @@ async function buildEditTransactionView<
             currency,
             isRefundIncome: item.is_refund_income,
             isReimbursementIncome: item.is_reimbursement_income,
-            amount: item.amount,
-            manuallySettled: item.manually_settled === true,
+            isSettled: item.is_settled === true,
             refundedAmount: item.refunded_amount,
             reimbursementAmount: item.reimbursement_amount,
             surplusAmount:
@@ -451,6 +450,7 @@ async function buildEditTransactionView<
             refundCandidate?.manuallySettled ??
             reimbursementCandidate?.manuallySettled ??
             item.manually_settled === true,
+          remainingOffsetAmount: item.remaining_offset_amount ?? undefined,
           savedLinkAllocation,
           crossCurrencyOffsets,
           refundedAmount: item.refunded_amount ?? "0",
@@ -558,9 +558,13 @@ function buildIncomeLinkCandidate(
     reimbursementAmountUnits !== null
       ? originalAmountUnits - refundedAmountUnits - reimbursementAmountUnits
       : BigInt(0);
-  const remainingRefundableAmount = formatRefundMinorUnits(
-    calculatedRemainingUnits,
-  );
+  const remainingRefundableAmount =
+    linkedItem.remainingOffsetAmount ??
+    formatRefundMinorUnits(calculatedRemainingUnits);
+  const hasOffset =
+    (refundedAmountUnits ?? BigInt(0)) +
+      (reimbursementAmountUnits ?? BigInt(0)) >
+    BigInt(0);
 
   return {
     accountCurrency: account?.currency ?? fallbackCurrency,
@@ -577,9 +581,9 @@ function buildIncomeLinkCandidate(
     note: linkedItem.note,
     refundedAmount: linkedItem.refundedAmount,
     remainingRefundableAmount,
-    manuallySettled:
-      linkedItem.manuallySettled === true &&
-      Number(linkedItem.refundedAmount) + Number(linkedItem.reimbursementAmount) > 0,
+    reimbursementAmount: linkedItem.reimbursementAmount,
+    manuallySettled: linkedItem.manuallySettled === true && hasOffset,
+    isSettled: linkedItem.isSettled === true,
     transactionAt: linkedItem.transactionAt,
     transactionRecordId: linkedItem.transactionRecordId,
   };
