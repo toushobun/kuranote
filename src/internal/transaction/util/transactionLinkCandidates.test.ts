@@ -52,6 +52,7 @@ describe("transactionLinkCandidates", () => {
         amount: "100",
         remainingRefundableAmount: "-20",
         refundedAmount: "50",
+        isSettled: true,
         businessStatus: {
           incomeLinkRole: null,
           settlementStatus: "reimbursementSurplus",
@@ -128,7 +129,7 @@ describe("transactionLinkCandidates", () => {
       "merchant-1",
     );
   });
-  it("数据库结清字段优先，旧候选缺少字段时才按剩余金额回退", () => {
+  it("已保存候选只使用数据库结清字段，不按剩余金额重复推断", () => {
     const candidate = toTransactionLinkCandidates([record])[0];
     expect(isLinkCandidateSettled(candidate)).toBe(true);
     expect(
@@ -142,21 +143,12 @@ describe("transactionLinkCandidates", () => {
         ...candidate,
         remainingRefundableAmount: "0.01",
       }),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       isLinkCandidateSettled({
         ...candidate,
-        isSettled: true,
-        remainingRefundableAmount: "70",
-        manuallySettled: true,
-      }),
-    ).toBe(true);
-    expect(
-      isLinkCandidatePartiallySettled({
-        ...candidate,
-        isSettled: true,
-        remainingRefundableAmount: "70",
-        manuallySettled: true,
+        isSettled: false,
+        remainingRefundableAmount: "-20",
       }),
     ).toBe(false);
   });
@@ -167,6 +159,7 @@ describe("transactionLinkCandidates", () => {
   ])("剩余金额 %s 的默认值为 %s", (remainingRefundableAmount, expected) => {
     const candidate = {
       ...toTransactionLinkCandidates([record])[0],
+      isSettled: false,
       remainingRefundableAmount,
     };
     expect(getLinkCandidateDefaultAmount(candidate)).toBe(expected);

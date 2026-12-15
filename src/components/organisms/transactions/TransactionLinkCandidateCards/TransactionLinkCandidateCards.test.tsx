@@ -113,6 +113,7 @@ describe("TransactionLinkCandidateCards", () => {
       amount: "100",
       refundedAmount: "100",
       remainingRefundableAmount: "0",
+      isSettled: true,
     };
     const { rerender } = render(
       <TransactionLinkCandidateCards
@@ -137,6 +138,25 @@ describe("TransactionLinkCandidateCards", () => {
     );
     expect(screen.getByText("已结清")).toBeVisible();
     expect(screen.queryByText("已退 ¥60")).not.toBeInTheDocument();
+  });
+
+  it("部分退款但手动结清时显示完成标签，不显示核销金额标签", () => {
+    const manualSettled = {
+      ...candidate,
+      amount: "100",
+      refundedAmount: "30",
+      remainingRefundableAmount: "70",
+      manuallySettled: true,
+      isSettled: true,
+    };
+    render(
+      <TransactionLinkCandidateCards
+        candidates={[manualSettled]}
+        onSelect={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("已结清")).toBeVisible();
+    expect(screen.queryByText("已退 ¥30")).not.toBeInTheDocument();
   });
 
   it("使用实时计算结果渲染，选择时仍保留数据库原始候选", () => {

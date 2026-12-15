@@ -173,6 +173,7 @@ describe("TransactionItemPickerDrawer", () => {
     const onAmountChange = renderLinkedAmount("", {
       ...selectedCandidate,
       remainingRefundableAmount: "0",
+      isSettled: true,
     });
     expect(screen.getByText("¥0")).toBeVisible();
     expect(
@@ -208,6 +209,7 @@ describe("TransactionItemPickerDrawer", () => {
           ...selectedCandidate,
           refundedAmount: selectedCandidate.amount,
           remainingRefundableAmount: "0",
+          isSettled: true,
         }}
       />,
     );

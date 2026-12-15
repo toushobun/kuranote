@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isTransactionItemSettledAfterOffsetPreview } from "./transactionSpecialStatus";
 
 import {
   fromTransactionSpecialStatusStorageValue,
@@ -82,6 +83,25 @@ describe("transactionSpecialStatus", () => {
     });
     expect(resolveTransactionBusinessStatus({})).toBeNull();
   });
+
+  it.each([
+    [BigInt(70), true, BigInt(30), true],
+    [BigInt(70), false, BigInt(30), false],
+    [BigInt(0), false, BigInt(100), true],
+    [BigInt(-20), false, BigInt(120), true],
+    [BigInt(70), true, BigInt(0), false],
+  ])(
+    "预览结清规则：剩余 %s、手动 %s、抵消 %s",
+    (remaining, manuallySettled, offset, expected) => {
+      expect(
+        isTransactionItemSettledAfterOffsetPreview(
+          remaining,
+          manuallySettled,
+          offset,
+        ),
+      ).toBe(expected);
+    },
+  );
 
   it("数据库结清字段覆盖待报销状态，支持手动结清的部分抵消", () => {
     expect(
