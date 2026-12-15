@@ -2,6 +2,7 @@
 import Box from "@mui/material/Box";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
+import { designTokens } from "theme/theme";
 import { ReceiptAddButton } from "./ReceiptAddButton";
 import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
@@ -364,7 +365,7 @@ const manualSettlementSwitchSx = {
   width: "100%",
   px: 1.5,
   py: 0.25,
-  borderRadius: 2,
+  borderRadius: `${designTokens.radius.item}px`,
   bgcolor: "action.hover",
   justifyContent: "space-between",
   "& .MuiFormControlLabel-label": { flex: 1 },

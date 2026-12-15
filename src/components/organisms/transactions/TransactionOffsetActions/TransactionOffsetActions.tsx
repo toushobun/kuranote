@@ -124,7 +124,11 @@ function ManualSettlementControl({
                 )
               }
               pending={pending}
-              pendingLabel={offsetEntryMessages.processing}
+              pendingLabel={
+                row.isManuallySettled
+                  ? offsetEntryMessages.cancelingManualSettle
+                  : offsetEntryMessages.manualSettling
+              }
             >
               {row.isManuallySettled
                 ? offsetEntryMessages.cancelManualSettle

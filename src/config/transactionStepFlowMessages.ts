@@ -318,7 +318,8 @@ export const offsetEntryMessages = {
   manuallySettled: "已手动结清",
   cancelManualSettle: "取消结清",
   remainingToSettle: (amount: string) => `还剩 ${amount} 没退完`,
-  processing: "处理中",
+  manualSettling: "结清中…",
+  cancelingManualSettle: "取消中…",
 };
 
 export const pickerDrawerMessages = {

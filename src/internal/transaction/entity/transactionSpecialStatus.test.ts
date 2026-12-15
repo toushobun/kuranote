@@ -90,7 +90,7 @@ describe("transactionSpecialStatus", () => {
     [BigInt(0), false, BigInt(100), true],
     [BigInt(-20), false, BigInt(120), true],
     [BigInt(70), true, BigInt(0), false],
-  ])(
+  ] as const)(
     "预览结清规则：剩余 %s、手动 %s、抵消 %s",
     (remaining, manuallySettled, offset, expected) => {
       expect(
