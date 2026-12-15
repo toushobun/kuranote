@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import {
   formatCrossCurrencyRate,
+  getRemainingAfterLinkPreview,
   previewCrossCurrencyLink,
 } from "./crossCurrencyLinkPreview";
 
@@ -64,6 +65,14 @@ describe("Issue #1147 跨币种退款与报销预览", () => {
       foldedBackAmount: actual,
       businessNetAmount: surplus,
     });
+  });
+
+  it.each([
+    ["3280", "3258", "22"],
+    ["0.005", "0.002", "0.003"],
+    ["1.000", "1.001", "-0.001"],
+  ])("用最小货币单位计算剩余：%s - %s", (remaining, applied, expected) => {
+    expect(getRemainingAfterLinkPreview(remaining, applied)).toBe(expected);
   });
 
   it("缺失或无效汇率时不给出虚假的换算", () => {

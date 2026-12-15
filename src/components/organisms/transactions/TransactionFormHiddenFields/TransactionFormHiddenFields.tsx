@@ -52,6 +52,15 @@ export function TransactionItemHiddenFields({
         value={item.reimbursementCandidate?.id ?? ""}
       />
       <input
+        name="itemManuallySettled"
+        type="hidden"
+        value={
+          item.refundCandidate || item.reimbursementCandidate
+            ? String(item.manuallySettled === true)
+            : "false"
+        }
+      />
+      <input
         name="itemRefundedItemLabel"
         type="hidden"
         value={item.refundCandidate?.categoryName ?? ""}

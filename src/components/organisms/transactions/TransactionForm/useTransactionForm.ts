@@ -61,6 +61,7 @@ import { offsetEntryCandidates } from "../TransactionOffsetEntry/offsetEntryDraf
 import { shouldFollowLinkedField } from "./linkedFieldAutoFill";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
 import {
+  getRemainingAfterLinkPreview,
   previewCrossCurrencyLink,
   type LinkExchangeRate,
 } from "./crossCurrencyLinkPreview";
@@ -360,11 +361,20 @@ export function useTransactionForm({
               rateDate: rate.rateDate,
             }
           : undefined;
+      const remainingAfterPreviewAmount = unchanged
+        ? remaining
+        : crossCurrency
+          ? preview
+            ? getRemainingAfterLinkPreview(remaining, preview.actualTargetAmount)
+            : null
+          : getRemainingAfterLinkPreview(remaining, item.amount);
+
       return {
         ...item,
         category,
         linkPreview: preview,
         linkRateLoading,
+        remainingAfterPreviewAmount,
         businessNetAmount:
           available === null && original
             ? (original.businessNetAmount ?? original.amount)
@@ -449,6 +459,7 @@ export function useTransactionForm({
       item.categoryId,
       item.amount,
       item.specialStatus,
+      item.manuallySettled ?? false,
       item.refundCandidate?.id ?? null,
       item.reimbursementCandidate?.id ?? null,
     ]),
@@ -495,6 +506,10 @@ export function useTransactionForm({
           id: itemId,
           refundCandidate,
           reimbursementCandidate,
+          manuallySettled:
+            refundCandidate?.manuallySettled ??
+            reimbursementCandidate?.manuallySettled ??
+            false,
           specialStatus,
         },
       ],
@@ -561,6 +576,14 @@ export function useTransactionForm({
                     categoryId,
                     refundCandidate,
                     reimbursementCandidate,
+                    manuallySettled:
+                      (item.refundCandidate?.id ??
+                        item.reimbursementCandidate?.id) ===
+                      (refundCandidate?.id ?? reimbursementCandidate?.id)
+                        ? item.manuallySettled
+                        : (refundCandidate?.manuallySettled ??
+                          reimbursementCandidate?.manuallySettled ??
+                          false),
                     specialStatus,
                   },
                   item.amount,
@@ -592,6 +615,14 @@ export function useTransactionForm({
             categoryId,
             refundCandidate,
             reimbursementCandidate,
+            manuallySettled:
+              (existingItem.refundCandidate?.id ??
+                existingItem.reimbursementCandidate?.id) ===
+              (refundCandidate?.id ?? reimbursementCandidate?.id)
+                ? existingItem.manuallySettled
+                : (refundCandidate?.manuallySettled ??
+                  reimbursementCandidate?.manuallySettled ??
+                  false),
             specialStatus,
           },
           existingItem.amount,
@@ -1141,6 +1172,8 @@ export function useTransactionForm({
     transactionDate,
     transactionTime,
     updateItem,
+    setManuallySettled: (itemId: number, value: boolean) =>
+      updateItem(itemId, { manuallySettled: value }),
   };
 }
 
@@ -1160,6 +1193,11 @@ function createInitialItemsByType(
       ...item,
       id: index + 1,
       persistedId: item.id,
+      manuallySettled:
+        item.manuallySettled ??
+        item.refundCandidate?.manuallySettled ??
+        item.reimbursementCandidate?.manuallySettled ??
+        false,
       specialStatusLocked: Boolean(item.specialStatus),
     });
   });

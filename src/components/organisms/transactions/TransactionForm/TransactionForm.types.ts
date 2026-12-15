@@ -41,6 +41,8 @@ export type TransactionFormInitialItem = {
   refundedAmount?: string;
   // 被其他记录报销核销的金额（编辑时由服务端读取）。
   reimbursementAmount?: string;
+  manuallySettled?: boolean;
+  remainingOffsetAmount?: string;
   specialStatus?: TransactionSpecialStatus | null;
 };
 
@@ -71,6 +73,7 @@ export type TransactionFormItem = {
   refundedAmount?: string;
   reimbursementAmount?: string;
   refundCandidate?: TransactionRefundCandidate | null;
+  manuallySettled?: boolean;
   specialStatus?: TransactionSpecialStatus | null;
   specialStatusLocked?: boolean;
 };
@@ -89,6 +92,8 @@ export type TransactionItemSummary = TransactionFormItem & {
   };
   /** 跨币种预览等待当天汇率时显示读取状态，避免回退为同币种计算。 */
   linkRateLoading?: boolean;
+  /** 本次预览后，原支出在目标币种下的剩余金额。 */
+  remainingAfterPreviewAmount?: string | null;
 };
 
 export type TransactionItemPickerMode =

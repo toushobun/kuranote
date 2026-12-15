@@ -2,6 +2,7 @@ import {
   formatRefundMinorUnits,
   summarizeRefundAllocationAmounts,
   toRefundMinorUnits,
+  toSignedBusinessNetMinorUnits,
 } from "internal/transaction";
 import {
   formatTransferRate,
@@ -13,6 +14,17 @@ export type LinkExchangeRate = {
   rate: number;
   rateDate: string;
 };
+
+/** 以目标币种最小单位计算本次预览后的剩余，避免跨币种浮点误差。 */
+export function getRemainingAfterLinkPreview(
+  remainingAmount: string,
+  appliedTargetAmount: string,
+) {
+  const remainingUnits = toSignedBusinessNetMinorUnits(remainingAmount);
+  const appliedUnits = toRefundMinorUnits(appliedTargetAmount);
+  if (remainingUnits === null || appliedUnits === null) return null;
+  return formatRefundMinorUnits(remainingUnits - appliedUnits);
+}
 
 /**
  * 仅供尚未保存的表单预览：转换两端货币，再复用既有单目标核销摘要。
