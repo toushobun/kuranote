@@ -219,8 +219,8 @@ declare
     v_manually_settled boolean := false;
     v_manually_settled_supplied boolean := p_item ? 'manuallySettled';
     v_target_id uuid;
-    v_target_amount numeric(14, 2);
-    v_target_remaining numeric(14, 2);
+    v_target_amount numeric;
+    v_target_remaining numeric;
     v_previous_income_link_edit_flow text;
     v_previous_reimbursement_link_flow text;
 begin
@@ -504,8 +504,8 @@ set search_path = pg_catalog, pg_temp
 as $$
 declare
     v_user_id uuid := auth.uid();
-    v_amount numeric(14, 2);
-    v_remaining numeric(14, 2);
+    v_amount numeric;
+    v_remaining numeric;
     v_previous_income_link_edit_flow text;
     v_previous_reimbursement_link_flow text;
 begin
