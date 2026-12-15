@@ -3,7 +3,8 @@ import {
   offsetItemsOptions,
 } from "test/mocks/transactionOffsetEntry";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, mocked, userEvent, within } from "storybook/test";
+import { fetchDailyLinkExchangeRate } from "utils/fetchDailyLinkExchangeRate";
 import {
   transactionEntryStoryDecorators,
   openMerchantStoryDrawer,
@@ -105,5 +106,43 @@ export const OffsetMultiple: Story = {
     offsetEntry,
     categoryOptions: offsetItemsOptions.categoryOptions,
     transactionItemSpecialStatusEnabled: true,
+  },
+};
+
+export const OffsetCrossCurrency: Story = {
+  name: "从旧记录退款：跨币种抵消与倒赚",
+  args: {
+    offsetEntry: { ...offsetEntry, candidates: [offsetEntry.candidates[0]] },
+    categoryOptions: offsetItemsOptions.categoryOptions,
+    transactionItemSpecialStatusEnabled: true,
+  },
+  beforeEach() {
+    mocked(fetchDailyLinkExchangeRate).mockResolvedValue({
+      rate: 24.1298,
+      rateDate: "2026-12-11",
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByRole("button", { name: "更换收款账户 1" }),
+    );
+    await userEvent.click(
+      await body.findByRole("radio", { name: "招商银行卡 CNY" }),
+    );
+    await expect(
+      await body.findByText("抵消原支出 ¥3,280（折 ¥135.93）"),
+    ).toBeVisible();
+    await expect(
+      await body.findByText("倒赚 ¥3,144.07", {
+        selector: ".MuiChip-label",
+      }),
+    ).toBeVisible();
+    await expect(body.findByText("抵消支出 ¥135.93")).resolves.toBeVisible();
+    await expect(
+      await body.findByRole("button", {
+        name: "修改明细 1 金额：+ ¥3,280",
+      }),
+    ).toBeVisible();
   },
 };

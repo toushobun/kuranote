@@ -87,6 +87,8 @@ export type TransactionItemSummary = TransactionFormItem & {
   linkPreview?: SavedCrossCurrencyAllocation & {
     businessNetAmount: string;
   };
+  /** 跨币种预览等待当天汇率时显示读取状态，避免回退为同币种计算。 */
+  linkRateLoading?: boolean;
 };
 
 export type TransactionItemPickerMode =

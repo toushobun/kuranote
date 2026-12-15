@@ -120,6 +120,7 @@ function enterAddedItemAmount(result: FormHookResult, amount: string) {
 
 function createInitialValues() {
   return {
+    transactionRecordId: "saved-transaction-record",
     payments: [{ accountId: "account-1", amount: null }],
     items: [{ amount: "1200", categoryId: "income-category" }],
     merchantId: "merchant-1",

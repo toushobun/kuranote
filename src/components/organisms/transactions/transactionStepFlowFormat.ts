@@ -39,6 +39,7 @@ type ReceiptTotalItem = Pick<
   | "businessStatus"
   | "refundCandidate"
   | "reimbursementCandidate"
+  | "linkRateLoading"
 >;
 
 /**

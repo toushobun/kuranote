@@ -1,5 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TransactionOffsetEntry } from "internal/transaction";
 import type {
   TransactionAccountOption,
   TransactionCategoryOption,
@@ -8,6 +10,8 @@ import type {
 } from "types/transactions";
 import { useTransactionForm } from "./useTransactionForm";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
+import { TransactionOffsetEntryContext } from "../TransactionOffsetEntry/TransactionOffsetEntry";
+import { buildOffsetEntryDraft } from "../TransactionOffsetEntry/offsetEntryDraft";
 
 const mocks = vi.hoisted(() => ({ fetchDaily: vi.fn(), markDirty: vi.fn() }));
 vi.mock("lib/api/clientQuery", () => ({ fetchClientJson: mocks.fetchDaily }));
@@ -67,6 +71,40 @@ function useForm() {
       transactionAt: "2026-11-20T09:00:00+09:00",
     },
   });
+}
+function renderOffsetForm(
+  candidate: TransactionRefundCandidate,
+  accountId: string,
+  amount: string,
+) {
+  const entry = {
+    kind: "refund",
+    merchantId: "amazon",
+    accountId: "jpy",
+    candidates: [candidate],
+  } satisfies TransactionOffsetEntry;
+  const draft = buildOffsetEntryDraft(entry, categoryOptions);
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(
+      TransactionOffsetEntryContext.Provider,
+      { value: entry },
+      children,
+    );
+  return renderHook(
+    () =>
+      useTransactionForm({
+        accountOptions,
+        categoryOptions,
+        merchantOptions,
+        initialValues: {
+          ...draft,
+          items: draft.items.map((item) => ({ ...item, amount })),
+          payments: [{ accountId, amount: null }],
+          transactionAt: "2026-12-15T09:00:00+09:00",
+        },
+      }),
+    { wrapper },
+  );
 }
 async function selectOriginal(
   result: { current: ReturnType<typeof useTransactionForm> },
@@ -166,5 +204,140 @@ describe("Issue #1147 跨币种候选默认金额", () => {
       expect(result.current.getStatus("JPY")).toBe("available"),
     );
     expect(result.current.getRate("JPY")?.rate).toBe(23.8124);
+  });
+});
+
+describe("Issue #1202 记录退款入口的预览", () => {
+  beforeEach(() => {
+    mocks.fetchDaily.mockReset();
+    mocks.markDirty.mockClear();
+  });
+
+  it.each([
+    [
+      "跨币种",
+      "cny",
+      { ...original, amount: "980", remainingRefundableAmount: "980" },
+      "980",
+      {
+        businessNetAmount: "939.39",
+        linkPreview: {
+          actualTargetAmount: "980",
+          foldedBackAmount: "40.61",
+          businessNetAmount: "939.39",
+        },
+      },
+    ],
+    [
+      "同币种",
+      "jpy",
+      { ...original, amount: "3280", remainingRefundableAmount: "3280" },
+      "5000",
+      { businessNetAmount: "1720" },
+    ],
+  ] as const)(
+    "新建退款时%s不把预填明细算进原支出剩余",
+    async (_label, accountId, candidate, amount, expected) => {
+      mocks.fetchDaily.mockResolvedValue({
+        rate: 24.1298,
+        rateDate: "2026-12-11",
+      });
+      const { result } = renderOffsetForm(candidate, accountId, amount);
+      await waitFor(() =>
+        expect(result.current.transactionDate).toBe("2026-12-15"),
+      );
+      if (accountId === "cny") {
+        await waitFor(() =>
+          expect(result.current.itemSummaries[0]?.linkPreview).toBeDefined(),
+        );
+      }
+      expect(result.current.itemSummaries[0]).toMatchObject(expected);
+      if (accountId === "jpy") {
+        expect(result.current.itemSummaries[0]?.linkPreview).toBeUndefined();
+      }
+
+      act(() =>
+        result.current.openItemSheet(result.current.itemSummaries[0]!.id),
+      );
+      expect(
+        result.current.resolveLinkCandidate(candidate)
+          .remainingRefundableAmount,
+      ).toBe(candidate.remainingRefundableAmount);
+    },
+  );
+
+  it("汇率读取中标记明细状态且不生成预览金额", async () => {
+    mocks.fetchDaily.mockImplementation(() => new Promise(() => {}));
+    const candidate = {
+      ...original,
+      amount: "980",
+      remainingRefundableAmount: "980",
+    };
+    const { result } = renderOffsetForm(candidate, "cny", "980");
+    await waitFor(() => expect(mocks.fetchDaily).toHaveBeenCalledOnce());
+
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      linkRateLoading: true,
+      linkPreview: undefined,
+      businessNetAmount: undefined,
+    });
+  });
+
+  it("编辑已保存的跨币种退款仍沿用保存时的预览", async () => {
+    mocks.fetchDaily.mockResolvedValue({
+      rate: 24.1298,
+      rateDate: "2026-12-11",
+    });
+    const savedLinkAllocation = {
+      actualTargetAmount: "980",
+      convertedAmount: "23647",
+      foldedBackAmount: "40.61",
+      incomeCurrency: "CNY",
+      targetCurrency: "JPY",
+      rate: 24.1298,
+      rateDate: "2026-12-11",
+    };
+    const { result } = renderHook(() =>
+      useTransactionForm({
+        accountOptions,
+        categoryOptions,
+        merchantOptions,
+        initialValues: {
+          type: "income",
+          merchantId: "amazon",
+          note: "",
+          transactionRecordId: "saved-refund-record",
+          items: [
+            {
+              id: "saved-refund-item",
+              amount: "980",
+              categoryId: "refund",
+              refundCandidate: {
+                ...original,
+                amount: "980",
+                refundedAmount: "980",
+                remainingRefundableAmount: "0",
+              },
+              businessNetAmount: "939.39",
+              savedLinkAllocation,
+            },
+          ],
+          payments: [{ accountId: "cny", amount: null }],
+          transactionAt: "2026-12-15T09:00:00+09:00",
+        },
+      }),
+    );
+
+    await waitFor(() =>
+      expect(result.current.itemSummaries[0]?.linkPreview).toBeDefined(),
+    );
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      businessNetAmount: "939.39",
+      linkPreview: {
+        ...savedLinkAllocation,
+        businessNetAmount: "939.39",
+      },
+      linkRateLoading: false,
+    });
   });
 });
