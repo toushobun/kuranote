@@ -50,6 +50,7 @@ type EditTransactionReceiptTemplateProps = {
   merchantTags: MerchantTag[];
   multiAccountPaymentEnabled: boolean;
   transactionItemSpecialStatusEnabled: boolean;
+  manualSettlementAction?: TransactionStateAction;
 };
 
 /** 编辑普通记录（#962）：显示预填的小票，删除按钮在保存下方。 */
@@ -197,9 +198,22 @@ function EditTransactionReceipt({
         footer={
           <TransactionOffsetActions
             initialValues={props.initialValues}
-            canWriteTransactions={props.canWriteTransactions}
+            canWriteTransactions={
+              props.canWriteTransactions && props.editRestriction === null
+            }
             transactionItemSpecialStatusEnabled={
               props.transactionItemSpecialStatusEnabled
+            }
+            manualSettlementAction={props.manualSettlementAction}
+            currency={
+              accountOptions.find(
+                (account) =>
+                  account.id === props.initialValues.payments[0]?.accountId,
+              )?.currency ??
+              props.archivedAccountOptions?.find(
+                (account) =>
+                  account.id === props.initialValues.payments[0]?.accountId,
+              )?.currency
             }
           />
         }

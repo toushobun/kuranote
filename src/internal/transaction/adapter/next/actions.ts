@@ -12,6 +12,7 @@ import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import {
   createErrorState,
+  createSuccessState,
   redirectAfterGuardedSave,
 } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
@@ -157,7 +158,7 @@ export async function setTransactionItemManualSettlement(
       manuallySettled: manuallySettledValue === "true",
     });
     revalidateTransactionMutation();
-    return { success: "updated" };
+    return createSuccessState("updated");
   } catch (error) {
     return appErrorState(error, transactionActionErrorMessages.updateFailed);
   }

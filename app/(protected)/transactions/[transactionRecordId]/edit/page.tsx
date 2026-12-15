@@ -3,6 +3,7 @@ import { loadReceiptCreationView } from "../../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
   saveEditTransaction,
+  setTransactionItemManualSettlement,
   updateBalanceAdjustmentTransaction,
   voidTransaction,
 } from "internal/transaction/adapter/next/actions";
@@ -93,6 +94,7 @@ export default async function TransactionEditPage({
             transactionItemSpecialStatusEnabled={
               view.transactionItemSpecialStatusEnabled
             }
+            manualSettlementAction={setTransactionItemManualSettlement}
           />
         </ReceiptCreationProvider>
       </TransactionIncomeLinksProvider>
