@@ -34,6 +34,7 @@ import {
   summarizeRefundAllocationAmounts,
   summarizeReimbursementAllocationAmounts,
   toRefundMinorUnits,
+  toSignedBusinessNetMinorUnits,
   transactionPaymentValidationErrorMessages,
   getMultiAccountItemType,
   validateTransactionPayments,
@@ -1207,14 +1208,6 @@ function getNormalCategoryType(type: TransactionType | string | undefined) {
 
 function cancelDefaultEvent(event: { preventDefault(): void }) {
   event.preventDefault();
-}
-
-function toSignedBusinessNetMinorUnits(value: string) {
-  const text = value.trim();
-  const isNegative = text.startsWith("-");
-  const units = toRefundMinorUnits(isNegative ? text.slice(1) : text);
-  if (units === null) return null;
-  return isNegative ? -units : units;
 }
 
 function getNewItemBusinessNetAmount(

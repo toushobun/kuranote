@@ -1,6 +1,18 @@
 const minorUnitScale = BigInt(1000);
 
 /**
+ * 将有符号金额转换为以 0.001 为单位的整数。
+ * 负数用于表示原支出已被退款 / 报销超额核销。
+ */
+export function toSignedBusinessNetMinorUnits(value: string) {
+  const text = value.trim();
+  const isNegative = text.startsWith("-");
+  const units = toRefundMinorUnits(isNegative ? text.slice(1) : text);
+  if (units === null) return null;
+  return isNegative ? -units : units;
+}
+
+/**
  * 将金额转换为以 0.001 为单位的整数，覆盖项目支持的最大币种精度。
  * 不经过浮点运算，直接解析输入字符串的小数位。
  */

@@ -1,4 +1,8 @@
-import { formatRefundMinorUnits, toRefundMinorUnits } from "internal/transaction";
+import {
+  formatRefundMinorUnits,
+  toRefundMinorUnits,
+  toSignedBusinessNetMinorUnits,
+} from "internal/transaction";
 import type { TransactionItemSummary } from "./TransactionForm/TransactionForm.types";
 
 type LinkedIncomeDisplayItem = Pick<
@@ -18,40 +22,28 @@ export function getLinkedIncomeDisplayAmounts(item: LinkedIncomeDisplayItem) {
           item.businessStatus?.incomeLinkRole === "reimbursement"
         ? ("reimbursement" as const)
         : null;
-  const amount = Number(item.amount);
-  if (!kind || !Number.isFinite(amount) || amount < 0) {
-    return { kind: null, offsetAmount: 0, surplusAmount: 0 };
-  }
+  if (!kind) return { kind: null, offsetAmount: 0, surplusAmount: 0 };
   if (item.linkRateLoading) {
     return { kind, offsetAmount: 0, surplusAmount: 0 };
   }
+
   const amountUnits = toRefundMinorUnits(item.amount);
-  const businessUnits = toRefundMinorUnits(
+  const businessUnits = toSignedBusinessNetMinorUnits(
     item.businessNetAmount ?? item.businessStatus?.surplusAmount ?? "0",
   );
-  if (amountUnits !== null && businessUnits !== null) {
-    const surplusUnits =
-      businessUnits > BigInt(0)
-        ? businessUnits < amountUnits
-          ? businessUnits
-          : amountUnits
-        : BigInt(0);
-    return {
-      kind,
-      offsetAmount: Number(formatRefundMinorUnits(amountUnits - surplusUnits)),
-      surplusAmount: Number(formatRefundMinorUnits(surplusUnits)),
-    };
+  if (amountUnits === null || businessUnits === null) {
+    return { kind: null, offsetAmount: 0, surplusAmount: 0 };
   }
 
-  const businessAmount = Number(
-    item.businessNetAmount ?? item.businessStatus?.surplusAmount ?? "0",
-  );
-  const surplusAmount = Number.isFinite(businessAmount)
-    ? Math.min(amount, Math.max(businessAmount, 0))
-    : 0;
+  const surplusUnits =
+    businessUnits > BigInt(0)
+      ? businessUnits < amountUnits
+        ? businessUnits
+        : amountUnits
+      : BigInt(0);
   return {
     kind,
-    offsetAmount: Math.max(0, amount - surplusAmount),
-    surplusAmount,
+    offsetAmount: Number(formatRefundMinorUnits(amountUnits - surplusUnits)),
+    surplusAmount: Number(formatRefundMinorUnits(surplusUnits)),
   };
 }

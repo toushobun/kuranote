@@ -36,6 +36,16 @@ describe("getLinkedIncomeDisplayAmounts", () => {
     ).toEqual({ kind: "refund", offsetAmount: 135.93, surplusAmount: 3144.07 });
   });
 
+  it("原支出尚未抵完时负数净额按零倒赚计算", () => {
+    expect(
+      getLinkedIncomeDisplayAmounts({
+        amount: "100",
+        businessNetAmount: "-20",
+        refundCandidate: target,
+      }),
+    ).toEqual({ kind: "refund", offsetAmount: 100, surplusAmount: 0 });
+  });
+
   it("完全抵消和零金额链接不产生倒赚", () => {
     expect(
       getLinkedIncomeDisplayAmounts({
