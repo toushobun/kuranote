@@ -314,6 +314,11 @@ export const linkedTransactionSyncMessages = {
 export const offsetEntryMessages = {
   refund: "记录退款",
   reimbursement: "记录报销到账",
+  manualSettle: "手动结清",
+  manuallySettled: "已手动结清",
+  cancelManualSettle: "取消结清",
+  remainingToSettle: (amount: string) => `还剩 ${amount} 没退完`,
+  processing: "处理中",
 };
 
 export const pickerDrawerMessages = {
