@@ -96,6 +96,8 @@ export function resolveTransactionBusinessStatus({
   reimbursementAmount,
   surplusAmount,
   specialStatus = null,
+  amount,
+  manuallySettled = false,
 }: {
   currency?: string;
   isRefundIncome?: boolean;
@@ -107,6 +109,8 @@ export function resolveTransactionBusinessStatus({
     | TransactionSpecialStatus
     | TransactionSpecialStatusStorageValue
     | null;
+  amount?: string;
+  manuallySettled?: boolean;
 }): TransactionBusinessStatus | null {
   const settlementStatus =
     specialStatus === "pending_reimbursement"
@@ -115,9 +119,24 @@ export function resolveTransactionBusinessStatus({
         ? "reimbursementSurplus"
         : specialStatus;
   const refundAmount = normalizePositiveAmount(refundedAmount, currency);
-  const effectiveReimbursementAmount = settlementStatus
-    ? normalizePositiveAmount(reimbursementAmount, currency)
-    : "0";
+  const effectiveReimbursementAmount =
+    settlementStatus || manuallySettled
+      ? normalizePositiveAmount(reimbursementAmount, currency)
+      : "0";
+  const totalOffset =
+    Number(refundAmount) + Number(effectiveReimbursementAmount);
+  const hasOffset = totalOffset > 0;
+  const isNaturallySettled =
+    amount !== undefined &&
+    Number(amount) > 0 &&
+    hasOffset &&
+    totalOffset >= Number(amount);
+  const effectiveSettlementStatus =
+    settlementStatus === "reimbursementSurplus"
+      ? settlementStatus
+      : (manuallySettled && hasOffset) || isNaturallySettled
+        ? "reimbursed"
+        : settlementStatus;
   const incomeLinkRole = isRefundIncome
     ? "refund"
     : isReimbursementIncome
@@ -125,7 +144,7 @@ export function resolveTransactionBusinessStatus({
       : null;
 
   if (
-    settlementStatus === null &&
+    effectiveSettlementStatus === null &&
     incomeLinkRole === null &&
     normalizePositiveAmount(surplusAmount, currency) === "0" &&
     refundAmount === "0" &&
@@ -140,7 +159,7 @@ export function resolveTransactionBusinessStatus({
       refundAmount,
       reimbursementAmount: effectiveReimbursementAmount,
     },
-    settlementStatus,
+    settlementStatus: effectiveSettlementStatus,
     ...(incomeLinkRole && Number(surplusAmount ?? "0") > 0
       ? { surplusAmount: normalizePositiveAmount(surplusAmount, currency) }
       : {}),

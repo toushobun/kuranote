@@ -23,6 +23,7 @@ export type TransactionCategorySummaryItem = {
   note?: string | null;
   refundedAmount?: string;
   remainingRefundableAmount?: string;
+  manuallySettled?: boolean;
 };
 
 export type TransactionListItem = {
@@ -168,6 +169,7 @@ type TransactionIncomeLinkCandidate = {
   note?: string | null;
   refundedAmount: string;
   remainingRefundableAmount: string;
+  manuallySettled?: boolean;
   transactionAt: string;
   transactionRecordId: string;
 };
@@ -237,6 +239,7 @@ export type EditTransactionView<
           reimbursementCandidate?: TransactionIncomeLinkCandidate | null;
           refundedAmount?: string;
           reimbursementAmount?: string;
+          manuallySettled?: boolean;
           specialStatus: TransactionSpecialStatus | null;
         }[];
         merchantId: string;

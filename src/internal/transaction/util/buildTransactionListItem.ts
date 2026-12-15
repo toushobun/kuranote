@@ -163,6 +163,8 @@ export function buildTransactionListItem({
       currency,
       isRefundIncome: item.is_refund_income,
       isReimbursementIncome: item.is_reimbursement_income,
+      amount: item.amount,
+      manuallySettled: item.manually_settled === true,
       refundedAmount: item.refunded_amount,
       reimbursementAmount: item.reimbursement_amount,
       surplusAmount:
@@ -186,6 +188,7 @@ export function buildTransactionListItem({
         ...(item.id
           ? {
               id: item.id,
+              manuallySettled: item.manually_settled === true,
               refundedAmount: item.refunded_amount ?? "0",
               remainingRefundableAmount: getRemainingRefundableAmount(item),
             }

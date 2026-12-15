@@ -39,6 +39,7 @@ export type TransactionItemDbRow = {
   balance_delta?: string | null;
   note?: string | null;
   special_status?: TransactionSpecialStatusStorageValue | null;
+  manually_settled?: boolean | null;
   refunded_amount?: string;
   reimbursement_amount?: string;
   has_refund_link?: boolean;

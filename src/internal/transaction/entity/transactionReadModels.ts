@@ -44,6 +44,7 @@ export type TransactionRefundCandidate = {
   parentCategoryName: string | null;
   refundedAmount: string;
   remainingRefundableAmount: string;
+  manuallySettled?: boolean;
   transactionAt: string;
   transactionRecordId: string;
 };

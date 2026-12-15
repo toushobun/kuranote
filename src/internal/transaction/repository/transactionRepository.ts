@@ -56,6 +56,7 @@ export type TransactionItemInput = {
   refundedItemId?: string;
   reimbursementItemId?: string;
   specialStatus?: TransactionSpecialStatus | null;
+  manuallySettled?: boolean;
 };
 
 type TransactionItemRepositoryRow = Omit<
@@ -185,6 +186,12 @@ export interface TransactionCommandRepository {
     transactionRecordId: string,
   ): Promise<TransactionRecordDbRow | null>;
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
+  setManualSettlement(input: {
+    ledgerId: string;
+    transactionRecordId: string;
+    transactionItemId: string;
+    manuallySettled: boolean;
+  }): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(ledgerId: string, transactionRecordId: string): Promise<void>;
 }
@@ -871,7 +878,7 @@ export function createSupabaseTransactionRepository(
       const chunkRows = await Promise.all(
         idChunks.map(async (ids) => {
           let query = supabase
-            .from("transaction_item_with_refund")
+            .from("transaction_item_with_refund_and_manual_settlement")
             .select(
               "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, refunded_amount, reimbursement_amount, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
             )
@@ -1050,7 +1057,7 @@ export function createSupabaseTransactionRepository(
       }));
 
       const { data: itemData, error: itemError } = await supabase
-        .from("transaction_item_with_refund")
+        .from("transaction_item_with_refund_and_manual_settlement")
         .select(
           "transaction_record_id, category_id, amount, business_net_amount",
         )
@@ -1338,6 +1345,28 @@ export function createSupabaseTransactionRepository(
           { ledgerId: input.ledgerId },
         );
     },
+    async setManualSettlement(input) {
+      const { error } = await supabase.rpc(
+        "set_transaction_item_manually_settled",
+        {
+          p_ledger_id: input.ledgerId,
+          p_transaction_record_id: input.transactionRecordId,
+          p_transaction_item_id: input.transactionItemId,
+          p_manually_settled: input.manuallySettled,
+        },
+      );
+      if (error) {
+        throwRpcError(
+          "failed to update manual settlement",
+          transactionErrorCodes.updateFailed,
+          error,
+          {
+            ledgerId: input.ledgerId,
+            transactionRecordId: input.transactionRecordId,
+          },
+        );
+      }
+    },
     async updateTransfer(input) {
       const { error } = await supabase.rpc("update_transfer_transaction", {
         p_amount: input.transferAmount,
@@ -1389,6 +1418,7 @@ function toTransactionRpcItems(items: TransactionItemInput[]) {
     ...(item.reimbursementItemId
       ? { reimbursementItemId: item.reimbursementItemId }
       : {}),
+    manuallySettled: item.manuallySettled ?? false,
     specialStatus: toTransactionSpecialStatusStorageValue(
       item.specialStatus ?? null,
     ),

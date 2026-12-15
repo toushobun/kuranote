@@ -39,6 +39,13 @@ export function toTransactionLinkCandidates(
             null,
           refundedAmount: item.refundedAmount ?? "0",
           remainingRefundableAmount: item.remainingRefundableAmount,
+          manuallySettled:
+            item.manuallySettled === true &&
+            (toRefundMinorUnits(item.refundedAmount ?? "0") ?? BigInt(0)) +
+              (toRefundMinorUnits(
+                item.businessStatus?.offsetComposition.reimbursementAmount ?? "0",
+              ) ?? BigInt(0)) >
+              BigInt(0),
           transactionAt: record.transaction_at,
           transactionRecordId: record.id,
         },
@@ -49,7 +56,15 @@ export function toTransactionLinkCandidates(
 
 /** 候选是否已结清：服务端使用数据库值，客户端使用小票实时调整后的值。 */
 export function isLinkCandidateSettled(candidate: TransactionRefundCandidate) {
-  return Number(candidate.remainingRefundableAmount) <= 0;
+  const hasOffset =
+    (toRefundMinorUnits(candidate.refundedAmount) ?? BigInt(0)) +
+      (toRefundMinorUnits(candidate.reimbursementAmount ?? "0") ?? BigInt(0)) >
+    BigInt(0);
+
+  return (
+    Number(candidate.remainingRefundableAmount) <= 0 ||
+    (candidate.manuallySettled === true && hasOffset)
+  );
 }
 
 /** 已有部分抵扣且剩余大于零的原支出，退款与报销共同按这个状态分组。 */
@@ -57,14 +72,19 @@ export function isLinkCandidatePartiallySettled(
   candidate: TransactionRefundCandidate,
 ) {
   const remaining = Number(candidate.remainingRefundableAmount);
-  return remaining > 0 && remaining < Number(candidate.amount);
+  return (
+    !isLinkCandidateSettled(candidate) &&
+    remaining > 0 &&
+    remaining < Number(candidate.amount)
+  );
 }
 
 /** 已结清或核销结余的原支出仍可选择，金额由用户另行输入。 */
 export function getLinkCandidateDefaultAmount(
   candidate: TransactionRefundCandidate,
 ) {
-  return Number(candidate.remainingRefundableAmount) > 0
+  return !isLinkCandidateSettled(candidate) &&
+    Number(candidate.remainingRefundableAmount) > 0
     ? candidate.remainingRefundableAmount
     : "";
 }
@@ -77,6 +97,7 @@ export function adjustLinkCandidate(
     amount: string;
     refundCandidate?: { id: string } | null;
     reimbursementCandidate?: { id: string } | null;
+    manuallySettled?: boolean;
   }[],
   initialItems: readonly {
     amount: string;
@@ -116,8 +137,14 @@ export function adjustLinkCandidate(
     draftItems.filter((item) => item.id !== editingItemId),
     BigInt(1),
   );
+  const draftManualSettlement = draftItems.find(
+    (item) =>
+      item.refundCandidate?.id === candidate.id ||
+      item.reimbursementCandidate?.id === candidate.id,
+  )?.manuallySettled;
   return {
     ...candidate,
+    manuallySettled: draftManualSettlement ?? candidate.manuallySettled,
     refundedAmount: formatRefundMinorUnits(refunded),
     reimbursementAmount: formatRefundMinorUnits(reimbursed),
     remainingRefundableAmount: formatRefundMinorUnits(remaining),

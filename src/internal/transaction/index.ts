@@ -55,6 +55,7 @@ export type {
   TransactionSearchPage,
 } from "internal/transaction/entity/transactionReadModels";
 export {
+  calculateRemainingOffsetMinorUnits,
   formatRefundMinorUnits,
   summarizeRefundAllocationAmounts,
   summarizeReimbursementAllocationAmounts,

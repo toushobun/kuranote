@@ -432,6 +432,8 @@ async function buildEditTransactionView<
             currency,
             isRefundIncome: item.is_refund_income,
             isReimbursementIncome: item.is_reimbursement_income,
+            amount: item.amount,
+            manuallySettled: item.manually_settled === true,
             refundedAmount: item.refunded_amount,
             reimbursementAmount: item.reimbursement_amount,
             surplusAmount:
@@ -445,6 +447,10 @@ async function buildEditTransactionView<
           id: item.id,
           refundCandidate,
           reimbursementCandidate,
+          manuallySettled:
+            refundCandidate?.manuallySettled ??
+            reimbursementCandidate?.manuallySettled ??
+            item.manually_settled === true,
           savedLinkAllocation,
           crossCurrencyOffsets,
           refundedAmount: item.refunded_amount ?? "0",
@@ -571,6 +577,9 @@ function buildIncomeLinkCandidate(
     note: linkedItem.note,
     refundedAmount: linkedItem.refundedAmount,
     remainingRefundableAmount,
+    manuallySettled:
+      linkedItem.manuallySettled === true &&
+      Number(linkedItem.refundedAmount) + Number(linkedItem.reimbursementAmount) > 0,
     transactionAt: linkedItem.transactionAt,
     transactionRecordId: linkedItem.transactionRecordId,
   };

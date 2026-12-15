@@ -41,6 +41,7 @@ export type TransactionIncomeLinkedItem = {
   note: string | null;
   refundedAmount: string;
   reimbursementAmount: string;
+  manuallySettled?: boolean;
   transactionAt: string;
   transactionRecordId: string;
 };
@@ -89,6 +90,7 @@ type LinkedItemRow = {
   note: string | null;
   refunded_amount: string | null;
   reimbursement_amount: string | null;
+  manually_settled?: boolean | null;
   transaction_record_id: string;
 };
 
@@ -196,9 +198,9 @@ export function createSupabaseTransactionIncomeLinkRepository(
         linkedItemIds.length === 0
           ? { data: [] as LinkedItemRow[], error: null }
           : await supabase
-              .from("transaction_item_with_refund")
+              .from("transaction_item_with_refund_and_manual_settlement")
               .select(
-                "id, transaction_record_id, category_id, note, amount, refunded_amount, reimbursement_amount",
+                "id, transaction_record_id, category_id, note, amount, refunded_amount, reimbursement_amount, manually_settled",
               )
               .eq("ledger_id", ledgerId)
               .in("id", linkedItemIds);
@@ -339,6 +341,7 @@ function buildLinkedItem(
     id: item.id,
     refundedAmount: item.refunded_amount ?? "0",
     reimbursementAmount: item.reimbursement_amount ?? "0",
+    manuallySettled: item.manually_settled === true,
     merchantId: record.merchant_id ?? null,
     note: item.note?.trim() || record.note?.trim() || null,
     transactionAt: record.transaction_at,
