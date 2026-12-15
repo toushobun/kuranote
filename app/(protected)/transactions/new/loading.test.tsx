@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { coverBottomNavigationAttribute } from "organisms/navigation/bottomNavigationLayout";
+import { theme } from "theme/theme";
 
 import TransactionsNewLoadingPage from "./loading";
 
@@ -45,4 +46,51 @@ describe("TransactionsNewLoadingPage", () => {
       within(overlay).getByRole("status", { name: "页面数据加载中" }),
     ).toHaveAttribute("aria-busy", "true");
   });
+
+  it("手机宽度下遮罩与纸面都是真实全屏 Dialog 的不透明纸面色，状态栏一带不透出页面背景", () => {
+    render(<TransactionsNewLoadingPage />);
+    const paper = screen.getByRole("status", { name: "页面数据加载中" });
+    const backdrop = paper.parentElement!;
+    const paperColor = toRgb(theme.palette.background.paper);
+
+    expect(getComputedStyle(paper).backgroundColor).toBe(paperColor);
+    const mobileRules = findMediaRules(
+      theme.breakpoints.down("sm").replace("@media ", ""),
+    );
+    const backdropClasses = [...backdrop.classList].map((name) => `.${name}`);
+    expect(
+      mobileRules.some(
+        (rule) =>
+          backdropClasses.includes(rule.selectorText) &&
+          toRgb(rule.style.backgroundColor) === paperColor,
+      ),
+    ).toBe(true);
+  });
+
+  it("关闭按钮占位与真实 IconButton 同为 40px，标题栏高度一致", () => {
+    render(<TransactionsNewLoadingPage />);
+    const heading = screen.getByRole("heading", { name: "从商家记账" });
+    const closePlaceholder = heading.previousElementSibling as HTMLElement;
+
+    expect(getComputedStyle(closePlaceholder).width).toBe("40px");
+    expect(getComputedStyle(closePlaceholder).height).toBe("40px");
+  });
 });
+
+function findMediaRules(condition: string) {
+  return [...document.styleSheets].flatMap((sheet) =>
+    [...sheet.cssRules].flatMap((rule) =>
+      rule instanceof CSSMediaRule && rule.conditionText === condition
+        ? [...rule.cssRules].filter(
+            (inner): inner is CSSStyleRule => inner instanceof CSSStyleRule,
+          )
+        : [],
+    ),
+  );
+}
+
+function toRgb(color: string) {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = color;
+  return probe.style.backgroundColor;
+}
