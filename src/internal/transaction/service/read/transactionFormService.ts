@@ -31,6 +31,7 @@ import {
 } from "internal/transaction/entity/transactionSpecialStatus";
 import {
   formatRefundMinorUnits,
+  hasTransactionItemOffset,
   toRefundMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 import { transactionFallbackLabels } from "internal/transaction/util/transactionFallbackLabels";
@@ -561,10 +562,10 @@ function buildIncomeLinkCandidate(
   const remainingRefundableAmount =
     linkedItem.remainingOffsetAmount ??
     formatRefundMinorUnits(calculatedRemainingUnits);
-  const hasOffset =
-    (refundedAmountUnits ?? BigInt(0)) +
-      (reimbursementAmountUnits ?? BigInt(0)) >
-    BigInt(0);
+  const hasOffset = hasTransactionItemOffset(
+    linkedItem.refundedAmount,
+    linkedItem.reimbursementAmount,
+  );
 
   return {
     accountCurrency: account?.currency ?? fallbackCurrency,

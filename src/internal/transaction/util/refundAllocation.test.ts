@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateRemainingOffsetMinorUnits,
   formatRefundMinorUnits,
+  hasTransactionItemOffset,
   summarizeRefundAllocationAmounts,
   summarizeReimbursementAllocationAmounts,
   toRefundMinorUnits,
@@ -109,4 +110,18 @@ describe("summarizeReimbursementAllocationAmounts", () => {
       netIncomeAmount: "998.999",
     });
   });
+  it.each([
+    ["0", "0", false],
+    ["30", "0", true],
+    ["0", "0.001", true],
+    ["invalid", "0", false],
+    ["-30", "0", false],
+  ])(
+    "判断退款 / 报销抵消：退款 %s、报销 %s",
+    (refundedAmount, reimbursementAmount, expected) => {
+      expect(
+        hasTransactionItemOffset(refundedAmount, reimbursementAmount),
+      ).toBe(expected);
+    },
+  );
 });

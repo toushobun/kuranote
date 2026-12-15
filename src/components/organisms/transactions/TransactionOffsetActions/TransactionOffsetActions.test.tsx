@@ -2,6 +2,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TransactionFormInitialValues } from "../TransactionForm/TransactionForm.types";
 import { TransactionOffsetActions } from "./TransactionOffsetActions";
+const manualSettlementAction = async () => ({});
+
 const initialValues: TransactionFormInitialValues = {
   type: "expense",
   transactionRecordId: "record",
@@ -107,7 +109,7 @@ describe("TransactionOffsetActions", () => {
         canWriteTransactions
         transactionItemSpecialStatusEnabled
         currency="JPY"
-        manualSettlementAction={async () => ({})}
+        manualSettlementAction={manualSettlementAction}
       />,
     );
 
@@ -135,7 +137,7 @@ describe("TransactionOffsetActions", () => {
         canWriteTransactions
         transactionItemSpecialStatusEnabled
         currency="JPY"
-        manualSettlementAction={async () => ({})}
+        manualSettlementAction={manualSettlementAction}
       />,
     );
 
@@ -170,7 +172,7 @@ describe("TransactionOffsetActions", () => {
         canWriteTransactions
         transactionItemSpecialStatusEnabled
         currency="JPY"
-        manualSettlementAction={async () => ({})}
+        manualSettlementAction={manualSettlementAction}
       />,
     );
 
@@ -198,7 +200,7 @@ describe("TransactionOffsetActions", () => {
         canWriteTransactions={false}
         transactionItemSpecialStatusEnabled
         currency="JPY"
-        manualSettlementAction={async () => ({})}
+        manualSettlementAction={manualSettlementAction}
       />,
     );
 

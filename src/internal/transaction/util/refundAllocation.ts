@@ -31,6 +31,20 @@ export function toRefundMinorUnits(value: number | string): bigint | null {
 }
 
 /** 将以 0.001 为单位的整数转换为金额字符串，并移除末尾多余的 0。 */
+/** 判断原支出是否已有正数退款 / 报销抵消。 */
+export function hasTransactionItemOffset(
+  refundedAmount: number | string,
+  reimbursementAmount: number | string = "0",
+): boolean {
+  const refundedUnits = toRefundMinorUnits(refundedAmount);
+  const reimbursementUnits = toRefundMinorUnits(reimbursementAmount);
+  return (
+    (refundedUnits ?? BigInt(0)) + (reimbursementUnits ?? BigInt(0)) >
+    BigInt(0)
+  );
+}
+
+/** 将以 0.001 为单位的整数转换为金额字符串，并移除末尾多余的 0。 */
 export function formatRefundMinorUnits(units: bigint): string {
   const negative = units < BigInt(0);
   const absoluteUnits = negative ? -units : units;

@@ -14,7 +14,7 @@ import { offsetEntryMessages } from "config/transactionStepFlowMessages";
 import {
   calculateRemainingOffsetMinorUnits,
   formatRefundMinorUnits,
-  toRefundMinorUnits,
+  hasTransactionItemOffset,
   toSignedBusinessNetMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 import type { TransactionStateAction } from "types/transactions";
@@ -33,13 +33,10 @@ const noManualSettlementAction: TransactionStateAction = async (state) => state;
 function getManualSettlementRow(
   item: TransactionFormInitialValues["items"][number],
 ): ManualSettlementRow | null {
-  const refundedUnits = toRefundMinorUnits(item.refundedAmount ?? "0");
-  const reimbursementUnits = toRefundMinorUnits(
+  const hasOffset = hasTransactionItemOffset(
+    item.refundedAmount ?? "0",
     item.reimbursementAmount ?? "0",
   );
-  const hasOffset =
-    (refundedUnits ?? BigInt(0)) + (reimbursementUnits ?? BigInt(0)) >
-    BigInt(0);
   if (!hasOffset) return null;
 
   const calculatedRemaining = calculateRemainingOffsetMinorUnits(
@@ -90,7 +87,7 @@ function ManualSettlementControl({
         direction="row"
         alignItems="center"
         justifyContent="space-between"
-        sx={{ minHeight: 36, gap: 1 }}
+        sx={{ gap: 1 }}
       >
         <Typography variant="caption" color="textSecondary">
           {row.isManuallySettled
