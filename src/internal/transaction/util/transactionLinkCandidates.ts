@@ -5,6 +5,7 @@ import {
 } from "internal/transaction/util/refundAllocation";
 import type { TransactionListItem } from "internal/transaction/service/read/transactionReadModels";
 import type { TransactionRefundCandidate } from "internal/transaction/entity/transactionReadModels";
+import { isTransactionItemSettledAfterOffsetPreview } from "internal/transaction/entity/transactionSpecialStatus";
 
 /** 把候选记录展开成原支出明细；服务端分页与搜索展示共用相同转换。 */
 export function toTransactionLinkCandidates(
@@ -51,22 +52,9 @@ export function toTransactionLinkCandidates(
   );
 }
 
-/** 已保存候选直接使用数据库字段；只有小票草稿调整后才由 adjustLinkCandidate 重算。 */
+/** 已保存候选只读取数据库视图的结清字段，不在前端按金额重复推断。 */
 export function isLinkCandidateSettled(candidate: TransactionRefundCandidate) {
-  if (candidate.isSettled !== undefined) return candidate.isSettled;
-
-  const remaining = toSignedBusinessNetMinorUnits(
-    candidate.remainingRefundableAmount,
-  );
-  const hasOffset =
-    (toRefundMinorUnits(candidate.refundedAmount) ?? BigInt(0)) +
-      (toRefundMinorUnits(candidate.reimbursementAmount ?? "0") ?? BigInt(0)) >
-    BigInt(0);
-
-  return (
-    (remaining !== null && remaining <= BigInt(0)) ||
-    (candidate.manuallySettled === true && hasOffset)
-  );
+  return candidate.isSettled === true;
 }
 
 /** 已有部分抵扣且剩余大于零的原支出，退款与报销共同按这个状态分组。 */
@@ -78,7 +66,7 @@ export function isLinkCandidatePartiallySettled(
   );
   const amount = toRefundMinorUnits(candidate.amount);
   return (
-    !isLinkCandidateSettled(candidate) &&
+    candidate.isSettled !== true &&
     remaining !== null &&
     amount !== null &&
     remaining > BigInt(0) &&
@@ -93,7 +81,7 @@ export function getLinkCandidateDefaultAmount(
   const remaining = toSignedBusinessNetMinorUnits(
     candidate.remainingRefundableAmount,
   );
-  return !isLinkCandidateSettled(candidate) &&
+  return candidate.isSettled !== true &&
     remaining !== null &&
     remaining > BigInt(0)
     ? candidate.remainingRefundableAmount
@@ -163,8 +151,11 @@ export function adjustLinkCandidate(
   return {
     ...candidate,
     manuallySettled,
-    isSettled:
-      remaining <= BigInt(0) || (manuallySettled === true && hasOffset),
+    isSettled: isTransactionItemSettledAfterOffsetPreview(
+      remaining,
+      manuallySettled === true,
+      refunded + reimbursed,
+    ),
     refundedAmount: formatRefundMinorUnits(refunded),
     reimbursementAmount: formatRefundMinorUnits(reimbursed),
     remainingRefundableAmount: formatRefundMinorUnits(remaining),

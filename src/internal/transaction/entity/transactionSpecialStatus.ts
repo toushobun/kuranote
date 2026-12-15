@@ -88,6 +88,18 @@ export function fromTransactionSpecialStatusStorageValue(
   return value === null ? null : statusByStorageValue[value];
 }
 
+/** 只用于小票草稿预览；已保存候选必须使用数据库视图的 is_settled。 */
+export function isTransactionItemSettledAfterOffsetPreview(
+  remainingAmountMinorUnits: bigint,
+  manuallySettled: boolean,
+  totalOffsetMinorUnits: bigint,
+) {
+  return (
+    remainingAmountMinorUnits <= BigInt(0) ||
+    (manuallySettled && totalOffsetMinorUnits > BigInt(0))
+  );
+}
+
 export function resolveTransactionBusinessStatus({
   currency,
   isRefundIncome = false,
