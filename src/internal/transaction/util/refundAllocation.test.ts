@@ -116,7 +116,7 @@ describe("summarizeReimbursementAllocationAmounts", () => {
     ["0", "0.001", true],
     ["invalid", "0", false],
     ["-30", "0", false],
-  ])(
+  ] as const)(
     "判断退款 / 报销抵消：退款 %s、报销 %s",
     (refundedAmount, reimbursementAmount, expected) => {
       expect(

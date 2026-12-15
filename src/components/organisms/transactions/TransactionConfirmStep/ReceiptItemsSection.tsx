@@ -133,29 +133,29 @@ export function ReceiptItemsSection({
     return (
       <Box key={item.id} sx={receiptItemStackSx}>
         <ReceiptLine
-        label={item.category?.name ?? m.missingCategory}
-        truncateLabel
-        compact={!!item.category}
-        error={invalid}
-        errorLabel={invalid && !!item.amount.trim()}
-        subline={
-          (businessStatus ||
-            missingLinkKind ||
-            isLinkedIncome ||
-            (invalid && excessDecimals)) && (
-            <>
-              {missingLinkKind ? (
-                <TransactionBusinessBadge
-                  currency={currency}
-                  status={{
-                    incomeLinkRole: missingLinkKind,
-                    offsetComposition: {
-                      refundAmount: "0",
-                      reimbursementAmount: "0",
-                    },
-                    settlementStatus: null,
-                  }}
-                />
+          label={item.category?.name ?? m.missingCategory}
+          truncateLabel
+          compact={!!item.category}
+          error={invalid}
+          errorLabel={invalid && !!item.amount.trim()}
+          subline={
+            (businessStatus ||
+              missingLinkKind ||
+              isLinkedIncome ||
+              (invalid && excessDecimals)) && (
+              <>
+                {missingLinkKind ? (
+                  <TransactionBusinessBadge
+                    currency={currency}
+                    status={{
+                      incomeLinkRole: missingLinkKind,
+                      offsetComposition: {
+                        refundAmount: "0",
+                        reimbursementAmount: "0",
+                      },
+                      settlementStatus: null,
+                    }}
+                  />
               ) : businessStatus ? (
                 <TransactionBusinessBadge
                   currency={currency}
