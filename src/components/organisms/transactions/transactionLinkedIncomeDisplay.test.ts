@@ -26,6 +26,16 @@ describe("getLinkedIncomeDisplayAmounts", () => {
     ).toEqual({ kind: "reimbursement", offsetAmount: 0, surplusAmount: 1000 });
   });
 
+  it("跨币种小数倒赚时精确计算抵消金额", () => {
+    expect(
+      getLinkedIncomeDisplayAmounts({
+        amount: "3280",
+        businessNetAmount: "3144.07",
+        refundCandidate: target,
+      }),
+    ).toEqual({ kind: "refund", offsetAmount: 135.93, surplusAmount: 3144.07 });
+  });
+
   it("完全抵消和零金额链接不产生倒赚", () => {
     expect(
       getLinkedIncomeDisplayAmounts({

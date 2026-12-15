@@ -138,6 +138,7 @@ export const OffsetCrossCurrency: Story = {
         selector: ".MuiChip-label",
       }),
     ).toBeVisible();
+    await expect(body.findByText("抵消支出 ¥135.93")).resolves.toBeVisible();
     await expect(
       await body.findByRole("button", {
         name: "修改明细 1 金额：+ ¥3,280",

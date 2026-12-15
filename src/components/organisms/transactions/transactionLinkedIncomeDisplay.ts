@@ -1,3 +1,4 @@
+import { formatRefundMinorUnits, toRefundMinorUnits } from "internal/transaction";
 import type { TransactionItemSummary } from "./TransactionForm/TransactionForm.types";
 
 type LinkedIncomeDisplayItem = Pick<
@@ -24,6 +25,24 @@ export function getLinkedIncomeDisplayAmounts(item: LinkedIncomeDisplayItem) {
   if (item.linkRateLoading) {
     return { kind, offsetAmount: 0, surplusAmount: 0 };
   }
+  const amountUnits = toRefundMinorUnits(item.amount);
+  const businessUnits = toRefundMinorUnits(
+    item.businessNetAmount ?? item.businessStatus?.surplusAmount ?? "0",
+  );
+  if (amountUnits !== null && businessUnits !== null) {
+    const surplusUnits =
+      businessUnits > BigInt(0)
+        ? businessUnits < amountUnits
+          ? businessUnits
+          : amountUnits
+        : BigInt(0);
+    return {
+      kind,
+      offsetAmount: Number(formatRefundMinorUnits(amountUnits - surplusUnits)),
+      surplusAmount: Number(formatRefundMinorUnits(surplusUnits)),
+    };
+  }
+
   const businessAmount = Number(
     item.businessNetAmount ?? item.businessStatus?.surplusAmount ?? "0",
   );
