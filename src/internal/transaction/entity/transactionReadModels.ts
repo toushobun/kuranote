@@ -44,7 +44,10 @@ export type TransactionRefundCandidate = {
   parentCategoryName: string | null;
   refundedAmount: string;
   remainingRefundableAmount: string;
+  reimbursementAmount?: string;
   manuallySettled?: boolean;
+  /** 数据库视图的结清判定；小票预览调整后会重新计算。 */
+  isSettled?: boolean;
   transactionAt: string;
   transactionRecordId: string;
 };

@@ -96,8 +96,7 @@ export function resolveTransactionBusinessStatus({
   reimbursementAmount,
   surplusAmount,
   specialStatus = null,
-  amount,
-  manuallySettled = false,
+  isSettled = false,
 }: {
   currency?: string;
   isRefundIncome?: boolean;
@@ -109,34 +108,23 @@ export function resolveTransactionBusinessStatus({
     | TransactionSpecialStatus
     | TransactionSpecialStatusStorageValue
     | null;
-  amount?: string;
-  manuallySettled?: boolean;
+  /** 数据库 transaction_item_with_refund_and_manual_settlement.is_settled。 */
+  isSettled?: boolean;
 }): TransactionBusinessStatus | null {
-  const settlementStatus =
+  const storedSettlementStatus =
     specialStatus === "pending_reimbursement"
       ? "pendingReimbursement"
       : specialStatus === "reimbursement_surplus"
         ? "reimbursementSurplus"
         : specialStatus;
+  const settlementStatus =
+    isSettled && storedSettlementStatus !== "reimbursementSurplus"
+      ? "reimbursed"
+      : storedSettlementStatus;
   const refundAmount = normalizePositiveAmount(refundedAmount, currency);
-  const effectiveReimbursementAmount =
-    settlementStatus || manuallySettled
-      ? normalizePositiveAmount(reimbursementAmount, currency)
-      : "0";
-  const totalOffset =
-    Number(refundAmount) + Number(effectiveReimbursementAmount);
-  const hasOffset = totalOffset > 0;
-  const isNaturallySettled =
-    amount !== undefined &&
-    Number(amount) > 0 &&
-    hasOffset &&
-    totalOffset >= Number(amount);
-  const effectiveSettlementStatus =
-    settlementStatus === "reimbursementSurplus"
-      ? settlementStatus
-      : (manuallySettled && hasOffset) || isNaturallySettled
-        ? "reimbursed"
-        : settlementStatus;
+  const effectiveReimbursementAmount = settlementStatus
+    ? normalizePositiveAmount(reimbursementAmount, currency)
+    : "0";
   const incomeLinkRole = isRefundIncome
     ? "refund"
     : isReimbursementIncome
@@ -144,7 +132,7 @@ export function resolveTransactionBusinessStatus({
       : null;
 
   if (
-    effectiveSettlementStatus === null &&
+    settlementStatus === null &&
     incomeLinkRole === null &&
     normalizePositiveAmount(surplusAmount, currency) === "0" &&
     refundAmount === "0" &&
@@ -154,23 +142,14 @@ export function resolveTransactionBusinessStatus({
   }
 
   return {
-    incomeLinkRole,
     offsetComposition: {
       refundAmount,
       reimbursementAmount: effectiveReimbursementAmount,
     },
-    settlementStatus: effectiveSettlementStatus,
+    settlementStatus,
     ...(incomeLinkRole && Number(surplusAmount ?? "0") > 0
       ? { surplusAmount: normalizePositiveAmount(surplusAmount, currency) }
       : {}),
+    ...(incomeLinkRole ? { incomeLinkRole } : {}),
   };
-}
-
-function normalizePositiveAmount(
-  amount: string | undefined,
-  currency?: string,
-) {
-  const value = Number(amount ?? "0");
-  if (!Number.isFinite(value) || value <= 0) return "0";
-  return String(Number(value.toFixed(getAmountDecimalPlaces(currency))));
 }

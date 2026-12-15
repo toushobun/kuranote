@@ -40,6 +40,8 @@ export type TransactionItemDbRow = {
   note?: string | null;
   special_status?: TransactionSpecialStatusStorageValue | null;
   manually_settled?: boolean | null;
+  remaining_offset_amount?: string | null;
+  is_settled?: boolean | null;
   refunded_amount?: string;
   reimbursement_amount?: string;
   has_refund_link?: boolean;

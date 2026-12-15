@@ -1,6 +1,7 @@
 import {
   formatRefundMinorUnits,
   toRefundMinorUnits,
+  toSignedBusinessNetMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 import type { TransactionListItem } from "internal/transaction/service/read/transactionReadModels";
 import type { TransactionRefundCandidate } from "internal/transaction/entity/transactionReadModels";
@@ -15,8 +16,9 @@ export function toTransactionLinkCandidates(
         item.categoryType !== "expense" ||
         !item.id ||
         item.remainingRefundableAmount === undefined
-      )
+      ) {
         return [];
+      }
       return [
         {
           accountCurrency: record.account_currency,
@@ -25,27 +27,22 @@ export function toTransactionLinkCandidates(
           merchantName: record.merchant_name,
           merchantId: record.merchant_id,
           merchantIconUrl: record.merchant_icon_url,
-          reimbursementAmount:
-            item.businessStatus?.offsetComposition.reimbursementAmount ?? "0",
           amount: item.amount,
           categoryName: item.categoryName,
           id: item.id,
           parentCategoryName: item.parentCategoryName,
           note:
-            item.note?.trim() ||
             (record.record_note === undefined
               ? record.note?.trim()
               : record.record_note?.trim()) ||
+            item.note?.trim() ||
             null,
           refundedAmount: item.refundedAmount ?? "0",
+          reimbursementAmount:
+            item.businessStatus?.offsetComposition.reimbursementAmount ?? "0",
           remainingRefundableAmount: item.remainingRefundableAmount,
-          manuallySettled:
-            item.manuallySettled === true &&
-            (toRefundMinorUnits(item.refundedAmount ?? "0") ?? BigInt(0)) +
-              (toRefundMinorUnits(
-                item.businessStatus?.offsetComposition.reimbursementAmount ?? "0",
-              ) ?? BigInt(0)) >
-              BigInt(0),
+          manuallySettled: item.manuallySettled === true,
+          isSettled: item.isSettled === true,
           transactionAt: record.transaction_at,
           transactionRecordId: record.id,
         },
@@ -54,15 +51,20 @@ export function toTransactionLinkCandidates(
   );
 }
 
-/** 候选是否已结清：服务端使用数据库值，客户端使用小票实时调整后的值。 */
+/** 已保存候选直接使用数据库字段；只有小票草稿调整后才由 adjustLinkCandidate 重算。 */
 export function isLinkCandidateSettled(candidate: TransactionRefundCandidate) {
+  if (candidate.isSettled !== undefined) return candidate.isSettled;
+
+  const remaining = toSignedBusinessNetMinorUnits(
+    candidate.remainingRefundableAmount,
+  );
   const hasOffset =
     (toRefundMinorUnits(candidate.refundedAmount) ?? BigInt(0)) +
       (toRefundMinorUnits(candidate.reimbursementAmount ?? "0") ?? BigInt(0)) >
     BigInt(0);
 
   return (
-    Number(candidate.remainingRefundableAmount) <= 0 ||
+    (remaining !== null && remaining <= BigInt(0)) ||
     (candidate.manuallySettled === true && hasOffset)
   );
 }
@@ -71,11 +73,16 @@ export function isLinkCandidateSettled(candidate: TransactionRefundCandidate) {
 export function isLinkCandidatePartiallySettled(
   candidate: TransactionRefundCandidate,
 ) {
-  const remaining = Number(candidate.remainingRefundableAmount);
+  const remaining = toSignedBusinessNetMinorUnits(
+    candidate.remainingRefundableAmount,
+  );
+  const amount = toRefundMinorUnits(candidate.amount);
   return (
     !isLinkCandidateSettled(candidate) &&
-    remaining > 0 &&
-    remaining < Number(candidate.amount)
+    remaining !== null &&
+    amount !== null &&
+    remaining > BigInt(0) &&
+    remaining < amount
   );
 }
 
@@ -83,8 +90,12 @@ export function isLinkCandidatePartiallySettled(
 export function getLinkCandidateDefaultAmount(
   candidate: TransactionRefundCandidate,
 ) {
+  const remaining = toSignedBusinessNetMinorUnits(
+    candidate.remainingRefundableAmount,
+  );
   return !isLinkCandidateSettled(candidate) &&
-    Number(candidate.remainingRefundableAmount) > 0
+    remaining !== null &&
+    remaining > BigInt(0)
     ? candidate.remainingRefundableAmount
     : "";
 }
@@ -110,7 +121,8 @@ export function adjustLinkCandidate(
   let reimbursed =
     toRefundMinorUnits(candidate.reimbursementAmount ?? "0") ?? BigInt(0);
   let remaining =
-    toSignedLinkMinorUnits(candidate.remainingRefundableAmount) ?? BigInt(0);
+    toSignedBusinessNetMinorUnits(candidate.remainingRefundableAmount) ??
+    BigInt(0);
   const apply = (
     items: readonly {
       amount: string;
@@ -120,18 +132,21 @@ export function adjustLinkCandidate(
     sign: bigint,
   ) => {
     for (const item of items) {
-      const amount = toRefundMinorUnits(item.amount);
-      if (amount === null || amount < BigInt(0)) continue;
       if (item.refundCandidate?.id === candidate.id) {
+        const amount = toRefundMinorUnits(item.amount);
+        if (amount === null) continue;
         refunded += sign * amount;
         remaining -= sign * amount;
       }
       if (item.reimbursementCandidate?.id === candidate.id) {
+        const amount = toRefundMinorUnits(item.amount);
+        if (amount === null) continue;
         reimbursed += sign * amount;
         remaining -= sign * amount;
       }
     }
   };
+
   apply(initialItems, BigInt(-1));
   apply(
     draftItems.filter((item) => item.id !== editingItemId),
@@ -142,19 +157,16 @@ export function adjustLinkCandidate(
       item.refundCandidate?.id === candidate.id ||
       item.reimbursementCandidate?.id === candidate.id,
   )?.manuallySettled;
+  const manuallySettled = draftManualSettlement ?? candidate.manuallySettled;
+  const hasOffset = refunded + reimbursed > BigInt(0);
+
   return {
     ...candidate,
-    manuallySettled: draftManualSettlement ?? candidate.manuallySettled,
+    manuallySettled,
+    isSettled:
+      remaining <= BigInt(0) || (manuallySettled === true && hasOffset),
     refundedAmount: formatRefundMinorUnits(refunded),
     reimbursementAmount: formatRefundMinorUnits(reimbursed),
     remainingRefundableAmount: formatRefundMinorUnits(remaining),
   };
-}
-
-/** 剩余可为负（核销结余），普通金额解析器仅接受非负数。 */
-function toSignedLinkMinorUnits(value: string): bigint | null {
-  const text = value.trim();
-  const negative = text.startsWith("-");
-  const units = toRefundMinorUnits(negative ? text.slice(1) : text);
-  return units === null ? null : negative ? -units : units;
 }
