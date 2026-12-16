@@ -214,7 +214,24 @@ const routeSpecs: RouteSpec[] = [
   {
     basePath: "/users",
     expectedRoutes: {
+      confirmTemporaryMemoFileUploadRoute: {
+        method: "post",
+        path: "/me/temporary-memo/files/{fileId}/confirm",
+      },
+      deleteTemporaryMemoFileRoute: {
+        method: "delete",
+        path: "/me/temporary-memo/files/{fileId}",
+      },
       getCurrentUserProfileRoute: { method: "get", path: "/me" },
+      getTemporaryMemoFileDownloadRoute: {
+        method: "get",
+        path: "/me/temporary-memo/files/{fileId}/download",
+      },
+      requestTemporaryMemoFileUploadRoute: {
+        method: "post",
+        path: "/me/temporary-memo/files/upload-requests",
+      },
+      saveTemporaryMemoRoute: { method: "put", path: "/me/temporary-memo" },
       updateCurrentUserProfileRoute: { method: "patch", path: "/me" },
     },
     moduleName: "user",

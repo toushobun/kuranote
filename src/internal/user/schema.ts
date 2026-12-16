@@ -1,6 +1,11 @@
 import { z } from "@hono/zod-openapi";
 
 import {
+  temporaryMemoFileMimeTypes,
+  temporaryMemoLimits,
+} from "config/temporaryMemo";
+
+import {
   pickerColumnOptions,
   transactionColorSchemes,
   userStatuses,
@@ -198,4 +203,18 @@ export const errorResponseSchema = z.object({
     requestId: z.string().optional(),
     status: z.number(),
   }),
+});
+
+export const saveTemporaryMemoRequestSchema = z.object({
+  content: z.string().max(temporaryMemoLimits.contentMaxLength),
+});
+
+export const temporaryMemoFileUploadRequestSchema = z.object({
+  byteSize: z.number().int().min(1).max(temporaryMemoLimits.fileMaxBytes),
+  contentType: z.enum(temporaryMemoFileMimeTypes),
+  fileName: z.string().trim().min(1).max(temporaryMemoLimits.fileNameMaxLength),
+});
+
+export const temporaryMemoFileParamsSchema = z.object({
+  fileId: z.string().uuid(),
 });

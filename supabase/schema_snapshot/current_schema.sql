@@ -1562,6 +1562,36 @@ $$;
 ALTER FUNCTION "public"."complete_ledger_setup"("p_ledger_id" "uuid", "p_payload" "jsonb") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."confirm_temporary_memo_file_upload"("p_file_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+    if auth.uid() is null then
+        raise exception 'not_authenticated'
+            using errcode = '28000', detail = 'not_authenticated';
+    end if;
+    update public.temporary_memo_file f
+    set status = 'uploaded'
+    where f.id = p_file_id
+      and f.user_id = auth.uid()
+      and f.status = 'pending'
+      and exists (
+          select 1 from storage.objects obj
+          where obj.bucket_id = 'temporary-memo-files'
+            and obj.name = f.storage_path
+      );
+    if not found then
+        raise exception 'temporary_memo_file_invalid'
+            using errcode = '22023', detail = 'temporary_memo_file_invalid';
+    end if;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."confirm_temporary_memo_file_upload"("p_file_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."confirm_transaction_attachment_upload"("p_ledger_id" "uuid", "p_attachment_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -11064,7 +11094,7 @@ CREATE TABLE IF NOT EXISTS "public"."merchant" (
     CONSTRAINT "merchant_icon_fetch_status_check" CHECK (("icon_fetch_status" = ANY (ARRAY['none'::"text", 'pending'::"text", 'success'::"text", 'failed'::"text"]))),
     CONSTRAINT "merchant_icon_url_check" CHECK ((("icon_url" IS NULL) OR ("icon_url" ~ '^https://'::"text"))),
     CONSTRAINT "merchant_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
-    CONSTRAINT "merchant_note_check" CHECK ((("note" IS NULL) OR ("length"("note") <= 200000))),
+    CONSTRAINT "merchant_note_check" CHECK ((("note" IS NULL) OR ("length"("note") <= 1000))),
     CONSTRAINT "merchant_website_url_check" CHECK ((("website_url" IS NULL) OR ("website_url" ~ '^https?://'::"text")))
 );
 
@@ -11125,6 +11155,37 @@ CREATE TABLE IF NOT EXISTS "public"."merchant_tags" (
 
 
 ALTER TABLE "public"."merchant_tags" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."temporary_memo" (
+    "user_id" "uuid" NOT NULL,
+    "content" "text" NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "temporary_memo_content_check" CHECK (("length"("content") <= 1000))
+);
+
+
+ALTER TABLE "public"."temporary_memo" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."temporary_memo_file" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "file_name" "text" NOT NULL,
+    "content_type" "text" NOT NULL,
+    "byte_size" bigint NOT NULL,
+    "status" "text" DEFAULT 'pending'::"text" NOT NULL,
+    "storage_path" "text" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "temporary_memo_file_byte_size_check" CHECK ((("byte_size" >= 1) AND ("byte_size" <= 52428800))),
+    CONSTRAINT "temporary_memo_file_content_type_check" CHECK (("content_type" = ANY (ARRAY['application/zip'::"text", 'application/x-zip-compressed'::"text", 'image/jpeg'::"text", 'image/png'::"text", 'image/gif'::"text", 'image/webp'::"text", 'image/heic'::"text", 'image/heif'::"text"]))),
+    CONSTRAINT "temporary_memo_file_file_name_check" CHECK ((("length"("file_name") >= 1) AND ("length"("file_name") <= 255))),
+    CONSTRAINT "temporary_memo_file_path_matches_id" CHECK (("storage_path" = ((("user_id")::"text" || '/'::"text") || ("id")::"text"))),
+    CONSTRAINT "temporary_memo_file_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'uploaded'::"text"])))
+);
+
+
+ALTER TABLE "public"."temporary_memo_file" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."transaction_item" (
@@ -11602,6 +11663,21 @@ ALTER TABLE ONLY "public"."merchant_tags"
 
 
 
+ALTER TABLE ONLY "public"."temporary_memo_file"
+    ADD CONSTRAINT "temporary_memo_file_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."temporary_memo_file"
+    ADD CONSTRAINT "temporary_memo_file_storage_path_key" UNIQUE ("storage_path");
+
+
+
+ALTER TABLE ONLY "public"."temporary_memo"
+    ADD CONSTRAINT "temporary_memo_pkey" PRIMARY KEY ("user_id");
+
+
+
 ALTER TABLE ONLY "public"."transaction_attachment"
     ADD CONSTRAINT "transaction_attachment_pkey" PRIMARY KEY ("id");
 
@@ -11857,6 +11933,10 @@ CREATE UNIQUE INDEX "merchant_tags_active_name_unique" ON "public"."merchant_tag
 
 
 CREATE INDEX "merchant_tags_active_order_idx" ON "public"."merchant_tags" USING "btree" ("ledger_id", "sort_order", "id") WHERE ("is_archived" = false);
+
+
+
+CREATE INDEX "temporary_memo_file_user_created_idx" ON "public"."temporary_memo_file" USING "btree" ("user_id", "created_at", "id");
 
 
 
@@ -12504,6 +12584,16 @@ ALTER TABLE ONLY "public"."merchant"
 
 
 
+ALTER TABLE ONLY "public"."temporary_memo_file"
+    ADD CONSTRAINT "temporary_memo_file_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."temporary_memo"
+    ADD CONSTRAINT "temporary_memo_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "public"."transaction_attachment"
     ADD CONSTRAINT "transaction_attachment_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id");
 
@@ -12849,6 +12939,36 @@ CREATE POLICY "merchant_update_admin" ON "public"."merchant" FOR UPDATE TO "auth
 
 
 
+ALTER TABLE "public"."temporary_memo" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."temporary_memo_file" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "temporary_memo_file_delete_own" ON "public"."temporary_memo_file" FOR DELETE TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
+CREATE POLICY "temporary_memo_file_insert_own_pending" ON "public"."temporary_memo_file" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("status" = 'pending'::"text")));
+
+
+
+CREATE POLICY "temporary_memo_file_select_own" ON "public"."temporary_memo_file" FOR SELECT TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
+CREATE POLICY "temporary_memo_insert_own" ON "public"."temporary_memo" FOR INSERT TO "authenticated" WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
+CREATE POLICY "temporary_memo_select_own" ON "public"."temporary_memo" FOR SELECT TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
+CREATE POLICY "temporary_memo_update_own" ON "public"."temporary_memo" FOR UPDATE TO "authenticated" USING (("user_id" = ( SELECT "auth"."uid"() AS "uid"))) WITH CHECK (("user_id" = ( SELECT "auth"."uid"() AS "uid")));
+
+
+
 ALTER TABLE "public"."transaction_attachment" ENABLE ROW LEVEL SECURITY;
 
 
@@ -13014,6 +13134,11 @@ GRANT ALL ON FUNCTION "public"."commit_ledger_setup"("p_ledger_id" "uuid", "p_ex
 
 REVOKE ALL ON FUNCTION "public"."complete_ledger_setup"("p_ledger_id" "uuid", "p_payload" "jsonb") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."complete_ledger_setup"("p_ledger_id" "uuid", "p_payload" "jsonb") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."confirm_temporary_memo_file_upload"("p_file_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."confirm_temporary_memo_file_upload"("p_file_id" "uuid") TO "authenticated";
 
 
 
@@ -13681,6 +13806,14 @@ GRANT UPDATE("name") ON TABLE "public"."merchant_tags" TO "authenticated";
 
 
 GRANT UPDATE("icon") ON TABLE "public"."merchant_tags" TO "authenticated";
+
+
+
+GRANT SELECT,INSERT,UPDATE ON TABLE "public"."temporary_memo" TO "authenticated";
+
+
+
+GRANT SELECT,INSERT,DELETE ON TABLE "public"."temporary_memo_file" TO "authenticated";
 
 
 

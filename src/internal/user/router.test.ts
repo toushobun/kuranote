@@ -39,6 +39,7 @@ const sameOriginHeaders = {
 
 function createContainer(
   overrides: Partial<RequestContainer["user"]["service"]> = {},
+  memoOverrides: Partial<RequestContainer["user"]["temporaryMemoService"]> = {},
 ): RequestContainer {
   return {
     exchangeRate: {} as RequestContainer["exchangeRate"],
@@ -60,6 +61,15 @@ function createContainer(
         updateCurrentDisplayName: vi.fn(),
         updateCurrentProfile: vi.fn(),
         ...overrides,
+      },
+      temporaryMemoService: {
+        confirmFileUpload: vi.fn(),
+        deleteFile: vi.fn(),
+        getFileDownloadUrl: vi.fn(),
+        getView: vi.fn(),
+        requestFileUpload: vi.fn(),
+        saveContent: vi.fn(),
+        ...memoOverrides,
       },
     },
   };
@@ -237,5 +247,138 @@ describe("user router", () => {
 
     expect(response.status).toBe(403);
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  describe("临时备忘录", () => {
+    const memoUrl = "https://kuranote.example/users/me/temporary-memo";
+    const fileId = "11111111-1111-4111-8111-111111111111";
+
+    it("保存文字时返回 200 与保存后的内容", async () => {
+      const saveContent = vi.fn().mockResolvedValue({ content: "备忘" });
+      const app = createApp(createContainer({}, { saveContent }));
+
+      const response = await app.request(memoUrl, {
+        body: JSON.stringify({ content: "备忘" }),
+        headers: sameOriginHeaders,
+        method: "PUT",
+      });
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ content: "备忘" });
+      expect(saveContent).toHaveBeenCalledWith("备忘");
+    });
+
+    it("文字超过商家备注上限时返回 400 且不调用 Service", async () => {
+      const saveContent = vi.fn();
+      const app = createApp(createContainer({}, { saveContent }));
+
+      const response = await app.request(memoUrl, {
+        body: JSON.stringify({ content: "x".repeat(1001) }),
+        headers: sameOriginHeaders,
+        method: "PUT",
+      });
+
+      expect(response.status).toBe(400);
+      expect(saveContent).not.toHaveBeenCalled();
+    });
+
+    it("申请上传时校验文件类型与大小", async () => {
+      const requestFileUpload = vi
+        .fn()
+        .mockResolvedValue({ fileId, path: `${userId}/${fileId}`, token: "t" });
+      const app = createApp(createContainer({}, { requestFileUpload }));
+      const request = (body: object) =>
+        app.request(`${memoUrl}/files/upload-requests`, {
+          body: JSON.stringify(body),
+          headers: sameOriginHeaders,
+          method: "POST",
+        });
+
+      const ok = await request({
+        byteSize: 50 * 1024 * 1024,
+        contentType: "application/zip",
+        fileName: " 资料.zip ",
+      });
+      expect(ok.status).toBe(201);
+      expect(requestFileUpload).toHaveBeenCalledWith({
+        byteSize: 50 * 1024 * 1024,
+        contentType: "application/zip",
+        fileName: "资料.zip",
+      });
+
+      const tooLarge = await request({
+        byteSize: 50 * 1024 * 1024 + 1,
+        contentType: "application/zip",
+        fileName: "a.zip",
+      });
+      const pdf = await request({
+        byteSize: 1,
+        contentType: "application/pdf",
+        fileName: "a.pdf",
+      });
+      expect(tooLarge.status).toBe(400);
+      expect(pdf.status).toBe(400);
+      expect(requestFileUpload).toHaveBeenCalledOnce();
+    });
+
+    it("确认、删除、下载文件时把文件 ID 交给 Service", async () => {
+      const file = {
+        byteSize: 1,
+        contentType: "image/png",
+        createdAt: "2026-12-16T00:00:00Z",
+        fileName: "a.png",
+        id: fileId,
+      };
+      const confirmFileUpload = vi.fn().mockResolvedValue(file);
+      const deleteFile = vi.fn().mockResolvedValue(undefined);
+      const getFileDownloadUrl = vi
+        .fn()
+        .mockResolvedValue("https://storage.example/signed");
+      const app = createApp(
+        createContainer(
+          {},
+          { confirmFileUpload, deleteFile, getFileDownloadUrl },
+        ),
+      );
+
+      const confirmed = await app.request(
+        `${memoUrl}/files/${fileId}/confirm`,
+        { headers: sameOriginHeaders, method: "POST" },
+      );
+      const deleted = await app.request(`${memoUrl}/files/${fileId}`, {
+        headers: sameOriginHeaders,
+        method: "DELETE",
+      });
+      const download = await app.request(`${memoUrl}/files/${fileId}/download`);
+
+      expect(confirmed.status).toBe(200);
+      expect(await confirmed.json()).toEqual(file);
+      expect(deleted.status).toBe(200);
+      expect(download.status).toBe(200);
+      expect(await download.json()).toEqual({
+        url: "https://storage.example/signed",
+      });
+      expect(confirmFileUpload).toHaveBeenCalledWith(fileId);
+      expect(deleteFile).toHaveBeenCalledWith(fileId);
+      expect(getFileDownloadUrl).toHaveBeenCalledWith(fileId);
+    });
+
+    it("未登录时返回 401 且不调用 Service", async () => {
+      const saveContent = vi.fn();
+      const app = createApp(createContainer({}, { saveContent }), {
+        email: null,
+        isAuthenticated: false,
+        userId: null,
+      });
+
+      const response = await app.request(memoUrl, {
+        body: JSON.stringify({ content: "备忘" }),
+        headers: sameOriginHeaders,
+        method: "PUT",
+      });
+
+      expect(response.status).toBe(401);
+      expect(saveContent).not.toHaveBeenCalled();
+    });
   });
 });

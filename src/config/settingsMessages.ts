@@ -30,6 +30,7 @@ export const settingsProfilePageMessages = {
   summaryLabel: "账号信息",
   profileGroupLabel: "个人资料",
   securityGroupLabel: "账号安全",
+  toolsGroupLabel: "其他",
   accountActionsGroupLabel: "账号操作",
 } as const;
 
@@ -37,6 +38,7 @@ export const settingsProfileEntryMessages = {
   nickname: "修改昵称",
   password: "修改密码",
   accountBinding: "账号绑定",
+  temporaryMemo: "临时备忘录",
   logout: "退出登录",
 } as const;
 

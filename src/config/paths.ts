@@ -18,6 +18,7 @@ export const routePaths = {
   settingsDataImport: "/settings/data/import",
   settingsPreferences: "/settings/preferences",
   settingsProfile: "/settings/profile",
+  settingsTemporaryMemo: "/settings/temporary-memo",
   statistics: "/statistics",
   transactions: "/transactions",
   transactionsNew: "/transactions/new",
