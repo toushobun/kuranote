@@ -245,6 +245,7 @@ export async function submitRegisterOtpWithRedirect(
       token: String(formData.get("token") ?? "").trim(),
     });
 
+    revalidateSessionChange();
     return {
       redirectTo: safeNextPath,
       status: "success",
@@ -304,6 +305,14 @@ export async function submitRegisterOtpWithRedirect(
   }
 }
 
+/**
+ * 登录、注册、退出会换掉当前用户：清空客户端路由缓存，避免 30 秒内
+ * 回到上一个会话缓存的页面（#1171 staleTimes）。
+ */
+function revalidateSessionChange() {
+  revalidatePath("/", "layout");
+}
+
 export async function loginWithRedirect(
   nextPath: string,
   _previousState: LoginActionState,
@@ -323,6 +332,7 @@ export async function loginWithRedirect(
     return { error: loginErrorMessages.serviceUnavailable };
   }
 
+  revalidateSessionChange();
   redirect(getSafeNextPath(nextPath));
 }
 
@@ -371,6 +381,7 @@ export async function logout(): Promise<void> {
     );
   }
 
+  revalidateSessionChange();
   redirect(routePaths.login);
 }
 

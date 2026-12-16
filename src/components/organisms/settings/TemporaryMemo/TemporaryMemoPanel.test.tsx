@@ -9,6 +9,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
+import { routerMock } from "test/mocks/navigation";
 import {
   deleteTemporaryMemoFile,
   saveTemporaryMemoContent,
@@ -67,6 +68,8 @@ describe("TemporaryMemoPanel", () => {
     );
     expect(await screen.findByText("已保存")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "保存" })).toBeDisabled();
+    // 经 API 写入，成功后刷新路由缓存。
+    expect(routerMock.refresh).toHaveBeenCalledOnce();
   });
 
   it("上传 ZIP 后加到列表最前面", async () => {
@@ -91,6 +94,7 @@ describe("TemporaryMemoPanel", () => {
       expect.stringContaining("新的.zip"),
       expect.stringContaining("资料.zip"),
     ]);
+    expect(routerMock.refresh).toHaveBeenCalledOnce();
   });
 
   it("不支持的文件不上传，直接提示", async () => {
@@ -106,6 +110,7 @@ describe("TemporaryMemoPanel", () => {
       await screen.findByText("只能上传 ZIP 压缩包或图片。"),
     ).toBeInTheDocument();
     expect(uploadTemporaryMemoFile).not.toHaveBeenCalled();
+    expect(routerMock.refresh).not.toHaveBeenCalled();
     expect(screen.getByText("还没有文件")).toBeInTheDocument();
   });
 
@@ -125,5 +130,6 @@ describe("TemporaryMemoPanel", () => {
       expect(deleteTemporaryMemoFile).toHaveBeenCalledWith(zipFile.id),
     );
     expect(await screen.findByText("还没有文件")).toBeInTheDocument();
+    expect(routerMock.refresh).toHaveBeenCalledOnce();
   });
 });

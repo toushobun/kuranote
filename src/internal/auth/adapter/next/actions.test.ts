@@ -128,6 +128,8 @@ describe("auth Next actions", () => {
     await expect(
       loginWithRedirect("/invite/token", {}, createLoginFormData()),
     ).rejects.toThrow("NEXT_REDIRECT:/invite/token");
+    // 换了用户，清空客户端路由缓存。
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
     expect(mocks.login).toHaveBeenCalledWith({
       email: "user@example.test",
       password: "password-1234",
@@ -147,6 +149,7 @@ describe("auth Next actions", () => {
       loginWithRedirect("/dashboard", {}, createLoginFormData()),
     ).resolves.toEqual({ error: loginErrorMessages.invalidCredentials });
     expect(mocks.redirect).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
   it("登录普通异常返回安全服务文案且不记录原始消息", async () => {
     const consoleError = vi
@@ -293,6 +296,7 @@ describe("auth Next actions", () => {
       status: "success",
       success: "注册完成。",
     });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
     mocks.submitRegisterOtp.mockRejectedValue(
       new AuthenticationError("session_invalid", "invalid"),
     );
@@ -376,6 +380,7 @@ describe("auth Next actions", () => {
   it("登出调用 Service 后跳转登录页", async () => {
     await expect(logout()).rejects.toThrow("NEXT_REDIRECT:/login");
     expect(mocks.logout).toHaveBeenCalledOnce();
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
   it("登出普通异常仍跳转登录页", async () => {
     const consoleError = vi
