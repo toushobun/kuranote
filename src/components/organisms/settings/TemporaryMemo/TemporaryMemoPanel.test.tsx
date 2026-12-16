@@ -89,11 +89,15 @@ describe("TemporaryMemoPanel", () => {
     await waitFor(() =>
       expect(uploadTemporaryMemoFile).toHaveBeenCalledWith(file),
     );
-    const files = await screen.findAllByRole("listitem");
-    expect(files.map((item) => item.textContent)).toEqual([
-      expect.stringContaining("新的.zip"),
-      expect.stringContaining("资料.zip"),
-    ]);
+    // 上传期间旧列表已在画面上，要等新文件加到最前面后再断言。
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("listitem").map((item) => item.textContent),
+      ).toEqual([
+        expect.stringContaining("新的.zip"),
+        expect.stringContaining("资料.zip"),
+      ]),
+    );
     expect(routerMock.refresh).toHaveBeenCalledOnce();
   });
 
