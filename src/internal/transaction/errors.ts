@@ -14,7 +14,6 @@ export const transactionErrorCodes = {
   ledgerInvalid: "ledger_invalid",
   linkedDeleteForbidden: "linked_delete_forbidden",
   linkedEditRequiresUnlink: "linked_edit_requires_unlink",
-  linkedSyncConfirmationRequired: "linked_sync_confirmation_required",
   linkedVersionInvalid: "linked_version_invalid",
   merchantInvalid: "merchant_invalid",
   noteTooLong: "note_too_long",
@@ -257,8 +256,6 @@ export const transactionLoadErrorMessages = {
 
 export const transactionLinkedEditErrorMessages = {
   targetInvalid: "这笔原支出已不能关联，请重新选择。",
-  confirmationRequired:
-    "该交易包含退款 / 报销关联，请确认同步修改关联数据后再保存。",
   deleteForbidden: "该交易包含已关联的退款 / 报销明细，请先解除关联后再删除。",
   inputInvalid: "关联编辑确认信息不正确，请刷新页面后重试。",
   itemNotEditable: "该明细当前不属于可受控编辑的退款 / 报销关联。",
@@ -287,7 +284,6 @@ export const transactionActionErrorMessages = {
  * 其余错误只返回 error 文案，不对前端暴露错误码。
  */
 export const transactionActionErrorCodes = [
-  transactionErrorCodes.linkedSyncConfirmationRequired,
   transactionErrorCodes.linkedDeleteForbidden,
 ] as const;
 

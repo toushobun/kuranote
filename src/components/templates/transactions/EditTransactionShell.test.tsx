@@ -104,16 +104,9 @@ function renderShell(props: Parameters<typeof ShellHarness>[0] = {}) {
   );
 }
 
-const syncConfirmationMessage = "请确认同步修改关联数据。";
 const linkedDeleteForbiddenMessage =
   "该交易包含已关联的退款 / 报销明细，请先解除关联后再删除。";
 // errorKey 每次失败都是新的随机值，分支只看 errorCode。
-function linkedSyncConfirmationState() {
-  return {
-    ...createErrorState(syncConfirmationMessage),
-    errorCode: transactionErrorCodes.linkedSyncConfirmationRequired,
-  };
-}
 function linkedDeleteForbiddenState() {
   return {
     ...createErrorState(linkedDeleteForbiddenMessage),
@@ -288,73 +281,14 @@ describe("EditTransactionShell", () => {
     ).toBeInTheDocument();
   });
 
-  it("后端返回同步确认 errorCode 时弹层，确认后携带 confirmSync 重新提交", async () => {
-    const action = vi
-      .fn()
-      .mockResolvedValueOnce(linkedSyncConfirmationState())
-      .mockResolvedValueOnce({});
-    const { container } = renderShell({ action });
-
-    await clickSave(container);
-    const dialog = await screen.findByRole("dialog", {
-      name: "同步修改关联数据？",
-    });
-    expect(action).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "同步修改" }));
-    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(2));
-    const confirmedFormData = action.mock.calls[1]?.[1] as FormData;
-    expect(confirmedFormData.get("confirmSync")).toBe("true");
-  });
-
-  it("取消关联同步确认时不再次提交", async () => {
-    const action = vi.fn(async () => linkedSyncConfirmationState());
-    const { container } = renderShell({ action });
-
-    await clickSave(container);
-    const dialog = await screen.findByRole("dialog", {
-      name: "同步修改关联数据？",
-    });
-    fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
-
-    expect(action).toHaveBeenCalledTimes(1);
-    expect(dialog).not.toBeVisible();
-  });
-
-  it("取消同步确认后再次保存仍返回同一错误码时确认框再次弹出", async () => {
-    const action = vi.fn(async () => linkedSyncConfirmationState());
-    const { container } = renderShell({ action });
-
-    await clickSave(container);
-    const firstDialog = await screen.findByRole("dialog", {
-      name: "同步修改关联数据？",
-    });
-    fireEvent.click(within(firstDialog).getByRole("button", { name: "取消" }));
-    await vi.waitFor(() => expect(firstDialog).not.toBeVisible());
-
-    await clickSave(container);
-    await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(2));
-    await vi.waitFor(() =>
-      expect(
-        screen.getByRole("dialog", { name: "同步修改关联数据？" }),
-      ).toBeVisible(),
-    );
-    expect(screen.queryByText("保存失败")).not.toBeInTheDocument();
-  });
-
-  it("errorKey 与业务码同值但没有 errorCode 时按普通保存失败处理", async () => {
-    const action = vi.fn(async () => ({
-      error: syncConfirmationMessage,
-      errorKey: transactionErrorCodes.linkedSyncConfirmationRequired,
-    }));
+  it("有关联时保存直接提交一次，不弹同步确认", async () => {
+    const action = vi.fn(async () => ({}));
     const { container } = renderShell({ action });
 
     await clickSave(container);
 
-    expect(await screen.findByText("保存失败")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("dialog", { name: "同步修改关联数据？" }),
-    ).not.toBeInTheDocument();
+    await vi.waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("删除已关联明细被拒绝时提示先解除关联", async () => {

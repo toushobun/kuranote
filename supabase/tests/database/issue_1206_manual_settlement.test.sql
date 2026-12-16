@@ -2,7 +2,7 @@ begin;
 
 set local search_path = public, extensions;
 
-select plan(30);
+select plan(34);
 
 select has_column(
     'public',
@@ -243,6 +243,52 @@ select is(
     '编辑手动结清不改变净额'
 );
 
+-- 已手动结清后把退款金额改成超过原支出（倒赚），原支出的手动结清标记同步清除。
+select public.update_linked_transaction_edit(
+    '00000000-0000-4000-8000-000000000032',
+    '12060000-0000-4000-8000-000000000005',
+    (select transaction_at from public.transaction_record where id = '12060000-0000-4000-8000-000000000005'),
+    (select merchant_id from public.transaction_record where id = '12060000-0000-4000-8000-000000000005'),
+    null,
+    (select jsonb_build_array(jsonb_build_object(
+        'transactionItemId', id, 'expectedUpdatedAt', updated_at,
+        'amount', 120, 'categoryId', category_id
+    )) from public.transaction_item where id = '12061000-0000-4000-8000-000000000005'),
+    jsonb_build_array(jsonb_build_object(
+        'accountId', '00000000-0000-4000-8000-000000000043', 'amount', 120
+    ))
+);
+select is(
+    (select manually_settled from public.transaction_item where id = '12061000-0000-4000-8000-000000000002'),
+    false,
+    '退款改成倒赚后原支出的手动结清标记同步清除'
+);
+select is(
+    (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
+    true,
+    '退款改成倒赚后原支出按自然抵完判定为已结清'
+);
+-- 改回部分退款后不会自动恢复手动结清，需要用户重新开启。
+select public.update_linked_transaction_edit(
+    '00000000-0000-4000-8000-000000000032',
+    '12060000-0000-4000-8000-000000000005',
+    (select transaction_at from public.transaction_record where id = '12060000-0000-4000-8000-000000000005'),
+    (select merchant_id from public.transaction_record where id = '12060000-0000-4000-8000-000000000005'),
+    null,
+    (select jsonb_build_array(jsonb_build_object(
+        'transactionItemId', id, 'expectedUpdatedAt', updated_at,
+        'amount', 30, 'categoryId', category_id
+    )) from public.transaction_item where id = '12061000-0000-4000-8000-000000000005'),
+    jsonb_build_array(jsonb_build_object(
+        'accountId', '00000000-0000-4000-8000-000000000043', 'amount', 30
+    ))
+);
+select is(
+    (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
+    false,
+    '退款改回部分金额后原支出恢复未结清'
+);
+
 select is(
     (select special_status::text from public.transaction_item where id = '12061000-0000-4000-8000-000000000003'),
     'pending_reimbursement',
@@ -308,8 +354,13 @@ select is(
 );
 select is(
     (select manually_settled from public.transaction_item where id = '12061000-0000-4000-8000-000000000007'),
+    false,
+    '后续退款抵完原支出（含倒赚）后同步清除手动结清标记'
+);
+select is(
+    (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000007'),
     true,
-    '后续退款不会清除原支出的手动结清标记'
+    '清除手动标记后仍按自然抵完判定为已结清'
 );
 
 select ok(

@@ -6,7 +6,6 @@ import { transactionErrorCodes } from "internal/transaction/errors";
 import { validateUpdateTransactionForm } from "internal/transaction/schema";
 
 export type LinkedEditActionInput = {
-  confirmSync: boolean;
   expectedRecordUpdatedAt?: string;
   expectedUpdatedAtByItemId: Readonly<Record<string, string>>;
 };
@@ -74,9 +73,6 @@ export function parseLinkedEditActionInput(
   formData: FormData,
   itemIds: Array<string | undefined>,
 ): LinkedEditActionInput | null {
-  const confirmSyncText = String(formData.get("confirmSync") ?? "").trim();
-  if (confirmSyncText !== "" && confirmSyncText !== "true") return null;
-
   const submittedItemIds = new Set(itemIds.filter((itemId) => itemId));
   const expectedUpdatedAtByItemId: Record<string, string> = {};
   for (const [key, rawValue] of formData.entries()) {
@@ -110,7 +106,6 @@ export function parseLinkedEditActionInput(
   }
 
   return {
-    confirmSync: confirmSyncText === "true",
     ...(expectedRecordUpdatedAt ? { expectedRecordUpdatedAt } : {}),
     expectedUpdatedAtByItemId,
   };

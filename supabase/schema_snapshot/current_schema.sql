@@ -6234,7 +6234,8 @@ begin
         v_remaining_amount := public.calculate_transaction_item_remaining_offset_amount(
             p_ledger_id, p_target_expense_item_id
         );
-        v_manually_settled := v_manually_settled and coalesce(v_remaining_amount < v_amount, false);
+        v_manually_settled := v_manually_settled
+            and coalesce(v_remaining_amount > 0 and v_remaining_amount < v_amount, false);
 
         if v_current_status is not null then
             v_current_status := case
