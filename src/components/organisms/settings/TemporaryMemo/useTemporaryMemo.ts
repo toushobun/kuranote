@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type ChangeEvent } from "react";
 
 import { temporaryMemoMessages as m } from "config/temporaryMemo";
@@ -18,6 +19,8 @@ import {
 type FileAction = { fileId: string; kind: "delete" | "download" };
 
 export function useTemporaryMemo(initial: TemporaryMemoView) {
+  // 经 API 写入不会清空客户端路由缓存，成功后刷新，30 秒内回到本页也是最新内容（#1171）。
+  const router = useRouter();
   const [content, setContent] = useState(initial.content);
   const [savedContent, setSavedContent] = useState(initial.content);
   const [files, setFiles] = useState<TemporaryMemoFile[]>(initial.files);
@@ -41,6 +44,7 @@ export function useTemporaryMemo(initial: TemporaryMemoView) {
       const saved = await saveTemporaryMemoContent(content);
       setSavedContent(saved.content);
       guard.markSaved();
+      router.refresh();
       setFeedback({ kind: "success", title: m.saveSuccess });
       return true;
     } catch (error) {
@@ -72,6 +76,7 @@ export function useTemporaryMemo(initial: TemporaryMemoView) {
     try {
       const uploaded = await uploadTemporaryMemoFile(file);
       setFiles((current) => [uploaded, ...current]);
+      router.refresh();
     } catch (error) {
       fail(error, m.uploadFailed);
     } finally {
@@ -103,6 +108,7 @@ export function useTemporaryMemo(initial: TemporaryMemoView) {
     try {
       await deleteTemporaryMemoFile(file.id);
       setFiles((current) => current.filter(({ id }) => id !== file.id));
+      router.refresh();
     } catch (error) {
       fail(error, m.deleteFailed);
     } finally {
