@@ -411,11 +411,9 @@ describe("createMerchantService", () => {
         website_url: "https://example.com",
       }),
     });
-    const fetchIcon = vi
-      .fn()
-      .mockResolvedValue({
-        url: "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
-      });
+    const fetchIcon = vi.fn().mockResolvedValue({
+      url: "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
+    });
     const service = createService(
       repository,
       createLedgerAccessService(),
