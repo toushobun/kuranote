@@ -21,3 +21,7 @@ export {
   formatLedgerDisplayNameConflictMessage,
   userErrorMessages,
 } from "internal/user/errors";
+export type {
+  TemporaryMemoFile,
+  TemporaryMemoView,
+} from "internal/user/entity/temporaryMemo";

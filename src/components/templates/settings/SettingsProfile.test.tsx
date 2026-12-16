@@ -84,7 +84,7 @@ describe("SettingsProfileTemplate", () => {
     ).toBeInTheDocument();
   });
 
-  it("按个人资料、账号安全、账号操作分组显示入口", () => {
+  it("按个人资料、账号安全、其他、账号操作分组显示入口", () => {
     const { container } = renderSettingsProfileTemplate();
 
     expect(
@@ -97,6 +97,11 @@ describe("SettingsProfileTemplate", () => {
         within(container).getByRole("region", { name: "账号安全" }),
       ),
     ).toEqual(["修改密码", "账号绑定"]);
+    const tools = within(container).getByRole("region", { name: "其他" });
+    expect(getEntryLabels(tools)).toEqual(["临时备忘录"]);
+    expect(
+      within(tools).getByRole("link", { name: "临时备忘录" }),
+    ).toHaveAttribute("href", "/settings/temporary-memo");
     expect(
       getEntryLabels(
         within(container).getByRole("region", { name: "账号操作" }),

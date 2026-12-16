@@ -9,8 +9,8 @@ import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsEntryGroupSkeleton } from "organisms/settings/SettingsEntryList/SettingsEntryGroupSkeleton";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
-// 与个人主页结构一致：个人资料 1 行、账号安全 2 行、账号操作 1 行。
-const profileLoadingGroupSizes = [1, 2, 1] as const;
+// 与个人主页结构一致：个人资料 1 行、账号安全 2 行、其他 1 行、账号操作 1 行。
+const profileLoadingGroupSizes = [1, 2, 1, 1] as const;
 
 export default function SettingsProfileLoading() {
   return (

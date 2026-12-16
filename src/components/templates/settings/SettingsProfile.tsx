@@ -3,6 +3,7 @@
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import StickyNote2OutlinedIcon from "@mui/icons-material/StickyNote2Outlined";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
@@ -107,6 +108,15 @@ export function SettingsProfileTemplate({
             linkAction={linkGoogleIdentityAction}
             linkFeedback={googleIdentityLinkFeedback}
             unlinkAction={unlinkGoogleIdentityAction}
+          />
+        </SettingsEntryGroupCard>
+
+        <SettingsEntryGroupCard label={pageText.toolsGroupLabel}>
+          <SettingsEntryButton
+            href={routePaths.settingsTemporaryMemo}
+            icon={StickyNote2OutlinedIcon}
+            isLast
+            label={entryText.temporaryMemo}
           />
         </SettingsEntryGroupCard>
 

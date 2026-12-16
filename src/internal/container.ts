@@ -63,7 +63,9 @@ import { createLinkedTransactionEditService } from "internal/transaction/service
 import { createTransactionDashboardQueryService } from "internal/transaction/service/transactionDashboardQueryService";
 import { createTransactionService } from "internal/transaction/service/transactionService";
 import { createSupabaseAvatarStorageRepository } from "internal/user/repository/avatarStorageRepository";
+import { createSupabaseTemporaryMemoRepository } from "internal/user/repository/temporaryMemoRepository";
 import { createSupabaseUserRepository } from "internal/user/repository/userRepository";
+import { createTemporaryMemoService } from "internal/user/service/temporaryMemoService";
 import { createUserService } from "internal/user/service/userService";
 
 /**
@@ -136,6 +138,9 @@ export type RequestContainer = {
   };
   readonly user: {
     readonly service: ReturnType<typeof createUserService>;
+    readonly temporaryMemoService: ReturnType<
+      typeof createTemporaryMemoService
+    >;
   };
 };
 
@@ -598,16 +603,25 @@ export function createRequestContainer(
           dependencies.logger,
         );
 
+        const currentUserId = dependencies.auth.isAuthenticated
+          ? dependencies.auth.userId
+          : null;
+
         userContainer = {
           service: createUserService({
             avatarStorageRepository: createSupabaseAvatarStorageRepository(
               dependencies.supabase,
               dependencies.logger,
             ),
-            currentUserId: dependencies.auth.isAuthenticated
-              ? dependencies.auth.userId
-              : null,
+            currentUserId,
             userRepository,
+          }),
+          temporaryMemoService: createTemporaryMemoService({
+            currentUserId,
+            repository: createSupabaseTemporaryMemoRepository(
+              dependencies.supabase,
+              dependencies.logger,
+            ),
           }),
         };
       }

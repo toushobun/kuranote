@@ -1,4 +1,11 @@
-import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
+import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi";
+
+import {
+  temporaryMemoContentResponseSchema,
+  temporaryMemoFileDownloadResponseSchema,
+  temporaryMemoFileResponseSchema,
+  temporaryMemoFileUploadResponseSchema,
+} from "config/temporaryMemoResponses";
 
 import type { AppEnv } from "internal/appEnv";
 import {
@@ -7,11 +14,21 @@ import {
 } from "internal/shared/http/openApiErrorResponses";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
 import {
+  confirmTemporaryMemoFileUploadHandler,
+  deleteTemporaryMemoFileHandler,
+  getTemporaryMemoFileDownloadHandler,
+  requestTemporaryMemoFileUploadHandler,
+  saveTemporaryMemoHandler,
+} from "internal/user/controller/temporaryMemoController";
+import {
   getCurrentUserProfileHandler,
   updateCurrentUserProfileHandler,
 } from "internal/user/controller/userController";
 import {
   errorResponseSchema,
+  saveTemporaryMemoRequestSchema,
+  temporaryMemoFileParamsSchema,
+  temporaryMemoFileUploadRequestSchema,
   updateUserProfileRequestSchema,
   userProfileResponseSchema,
 } from "internal/user/schema";
@@ -52,6 +69,95 @@ export const updateCurrentUserProfileRoute = createRoute({
   },
 });
 
+export const saveTemporaryMemoRoute = createRoute({
+  method: "put",
+  path: "/me/temporary-memo",
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: saveTemporaryMemoRequestSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: temporaryMemoContentResponseSchema },
+      },
+      description: "临时备忘录文字已保存",
+    },
+    ...errorResponses,
+  },
+});
+
+export const requestTemporaryMemoFileUploadRoute = createRoute({
+  method: "post",
+  path: "/me/temporary-memo/files/upload-requests",
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: temporaryMemoFileUploadRequestSchema },
+      },
+    },
+  },
+  responses: {
+    201: {
+      content: {
+        "application/json": { schema: temporaryMemoFileUploadResponseSchema },
+      },
+      description: "签发文件上传 URL",
+    },
+    ...errorResponses,
+  },
+});
+
+export const confirmTemporaryMemoFileUploadRoute = createRoute({
+  method: "post",
+  path: "/me/temporary-memo/files/{fileId}/confirm",
+  request: { params: temporaryMemoFileParamsSchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: temporaryMemoFileResponseSchema },
+      },
+      description: "确认文件上传完成",
+    },
+    ...errorResponses,
+  },
+});
+
+export const deleteTemporaryMemoFileRoute = createRoute({
+  method: "delete",
+  path: "/me/temporary-memo/files/{fileId}",
+  request: { params: temporaryMemoFileParamsSchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: z.object({ ok: z.literal(true) }) },
+      },
+      description: "文件已删除",
+    },
+    ...errorResponses,
+  },
+});
+
+export const getTemporaryMemoFileDownloadRoute = createRoute({
+  method: "get",
+  path: "/me/temporary-memo/files/{fileId}/download",
+  request: { params: temporaryMemoFileParamsSchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: temporaryMemoFileDownloadResponseSchema,
+        },
+      },
+      description: "签发短期下载 URL",
+    },
+    ...errorResponses,
+  },
+});
+
 export const userRouter = new OpenAPIHono<AppEnv>();
 
 userRouter.use("*", sameOriginMiddleware);
@@ -59,4 +165,21 @@ userRouter.openapi(getCurrentUserProfileRoute, getCurrentUserProfileHandler);
 userRouter.openapi(
   updateCurrentUserProfileRoute,
   updateCurrentUserProfileHandler,
+);
+userRouter.openapi(saveTemporaryMemoRoute, saveTemporaryMemoHandler);
+userRouter.openapi(
+  requestTemporaryMemoFileUploadRoute,
+  requestTemporaryMemoFileUploadHandler,
+);
+userRouter.openapi(
+  confirmTemporaryMemoFileUploadRoute,
+  confirmTemporaryMemoFileUploadHandler,
+);
+userRouter.openapi(
+  deleteTemporaryMemoFileRoute,
+  deleteTemporaryMemoFileHandler,
+);
+userRouter.openapi(
+  getTemporaryMemoFileDownloadRoute,
+  getTemporaryMemoFileDownloadHandler,
 );

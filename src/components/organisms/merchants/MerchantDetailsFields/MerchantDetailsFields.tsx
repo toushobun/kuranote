@@ -9,6 +9,7 @@ import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
+import { merchantNoteMaxLength } from "config/merchantLimits";
 import { merchantText } from "config/merchantText";
 import type { MerchantIconStateAction } from "types/merchants";
 
@@ -167,7 +168,7 @@ export function MerchantDetailsFields({
         onChange={(event) => onNoteChange(event.target.value)}
         placeholder={merchantText.notePlaceholder}
         size="small"
-        slotProps={{ htmlInput: { maxLength: 200000 } }}
+        slotProps={{ htmlInput: { maxLength: merchantNoteMaxLength } }}
         value={note}
       />
     </Stack>
