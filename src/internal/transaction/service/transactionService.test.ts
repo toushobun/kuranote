@@ -31,6 +31,7 @@ function createRepository(
   return {
     createBalanceAdjustment: vi.fn(),
     createNormal: vi.fn(),
+    setManualSettlement: vi.fn(),
     createTransfer: vi.fn(),
     isMultiAccountPaymentEnabled: vi.fn().mockResolvedValue(true),
     isSpecialStatusEnabled: vi.fn().mockResolvedValue(true),

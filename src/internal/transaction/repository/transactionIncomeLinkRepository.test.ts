@@ -40,7 +40,7 @@ describe("TransactionIncomeLinkRepository", () => {
       transaction_item_refund_link: createQuery({
         data: [
           {
-            refund_amount: "30.00",
+            refund_amount: 30,
             refund_income_item_id: incomeItemId,
             refunded_item_id: refundTargetId,
           },
@@ -57,7 +57,7 @@ describe("TransactionIncomeLinkRepository", () => {
         ],
         error: null,
       }),
-      transaction_item_with_refund: createQuery({
+      transaction_item_with_refund_and_manual_settlement: createQuery({
         data: [
           {
             amount: "100.00",
@@ -65,14 +65,20 @@ describe("TransactionIncomeLinkRepository", () => {
             id: reimbursementTargetId,
             refunded_amount: "10.00",
             reimbursement_amount: "70.00",
+            manually_settled: true,
+            remaining_offset_amount: "20.00",
+            is_settled: true,
             transaction_record_id: reimbursementRecordId,
           },
           {
-            amount: "80.00",
+            amount: 80,
             category_id: categoryId,
             id: refundTargetId,
-            refunded_amount: "30.00",
-            reimbursement_amount: "20.00",
+            refunded_amount: 30,
+            reimbursement_amount: 20,
+            manually_settled: false,
+            remaining_offset_amount: 30,
+            is_settled: false,
             transaction_record_id: refundRecordId,
           },
         ],
@@ -122,12 +128,15 @@ describe("TransactionIncomeLinkRepository", () => {
           merchantId,
           note: null,
           accountId,
-          amount: "80.00",
+          amount: "80",
           categoryId,
           id: refundTargetId,
-          refundedAmount: "30.00",
-          refundLinkAmount: "30.00",
-          reimbursementAmount: "20.00",
+          refundedAmount: "30",
+          refundLinkAmount: "30",
+          reimbursementAmount: "20",
+          manuallySettled: false,
+          remainingOffsetAmount: "30",
+          isSettled: false,
           transactionAt: "2026-08-15T02:00:00.000Z",
           transactionRecordId: refundRecordId,
         },
@@ -142,6 +151,9 @@ describe("TransactionIncomeLinkRepository", () => {
             refundedAmount: "10.00",
             reimbursementAmount: "70.00",
             reimbursementLinkAmount: "40.00",
+            manuallySettled: true,
+            remainingOffsetAmount: "20.00",
+            isSettled: true,
             transactionAt: "2026-08-15T01:00:00.000Z",
             transactionRecordId: reimbursementRecordId,
           },
@@ -179,7 +191,7 @@ describe("TransactionIncomeLinkRepository", () => {
         data: [],
         error: null,
       }),
-      transaction_item_with_refund: createQuery({
+      transaction_item_with_refund_and_manual_settlement: createQuery({
         data: [
           {
             amount: "80.00",

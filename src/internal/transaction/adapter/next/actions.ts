@@ -12,6 +12,7 @@ import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import {
   createErrorState,
+  createSuccessState,
   redirectAfterGuardedSave,
 } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
@@ -124,6 +125,45 @@ export async function createTransaction(
 
   revalidateTransactionMutation();
   return redirectAfterGuardedSave(formData, createdHref(values.transactionAt));
+}
+
+export async function setTransactionItemManualSettlement(
+  _previousState: TransactionActionState,
+  formData: FormData,
+): Promise<TransactionActionState> {
+  const { currentLedger } = await requireCurrentUserAndLedger();
+  const transactionRecordId = String(
+    formData.get("transactionRecordId") ?? "",
+  ).trim();
+  const transactionItemId = String(
+    formData.get("transactionItemId") ?? "",
+  ).trim();
+  const manuallySettledValue = formData.get("manuallySettled");
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  if (
+    !uuidPattern.test(transactionRecordId) ||
+    !uuidPattern.test(transactionItemId) ||
+    (manuallySettledValue !== "true" && manuallySettledValue !== "false")
+  ) {
+    return createErrorState(transactionActionErrorMessages.updateFailed);
+  }
+
+  try {
+    await (
+      await getTransactionService()
+    ).setManualSettlement({
+      ledgerId: currentLedger.id,
+      transactionRecordId,
+      transactionItemId,
+      manuallySettled: manuallySettledValue === "true",
+    });
+    revalidateTransactionMutation();
+    return createSuccessState("updated");
+  } catch (error) {
+    return appErrorState(error, transactionActionErrorMessages.updateFailed);
+  }
 }
 
 export async function updateTransaction(

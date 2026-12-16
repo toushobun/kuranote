@@ -20,37 +20,38 @@ function incomeBusinessStatus(role: "refund" | "reimbursement") {
   } as const;
 }
 
+function createItem(
+  overrides: Partial<TransactionRowItem> = {},
+): TransactionRowItem {
+  return {
+    id: "00000000-0000-4000-8000-000000009001",
+    type: "expense",
+    transaction_at: "2026-06-05T03:20:10.000Z",
+    amount: "1234",
+    account_name: "日元现金",
+    account_currency: "JPY",
+    categoryItems: [
+      {
+        amount: "1234",
+        categoryName: "餐饮",
+        parentCategoryName: "饮食",
+        categoryType: "expense",
+      },
+    ],
+    merchant_name: "便利店",
+    merchant_icon_url: null,
+    note: null,
+    recorder_name: null,
+    ...overrides,
+  };
+}
+
 describe("TransactionRow", () => {
   const nativeDateTimeFormat = Intl.DateTimeFormat;
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
   });
-  function createItem(
-    overrides: Partial<TransactionRowItem> = {},
-  ): TransactionRowItem {
-    return {
-      id: "00000000-0000-4000-8000-000000009001",
-      type: "expense",
-      transaction_at: "2026-06-05T03:20:10.000Z",
-      amount: "1234",
-      account_name: "日元现金",
-      account_currency: "JPY",
-      categoryItems: [
-        {
-          amount: "1234",
-          categoryName: "餐饮",
-          parentCategoryName: "饮食",
-          categoryType: "expense",
-        },
-      ],
-      merchant_name: "便利店",
-      merchant_icon_url: null,
-      note: null,
-      recorder_name: null,
-      ...overrides,
-    };
-  }
   it.each([
     ["2500", "+ ¥ 2,500"],
     ["-2500", "- ¥ 2,500"],
@@ -1164,6 +1165,50 @@ describe("TransactionRow", () => {
 
       expect(screen.getByText("待报销")).toBeInTheDocument();
       expect(screen.queryByText("已结清")).not.toBeInTheDocument();
+      expect(screen.getByText("报销核销 ¥200")).toBeInTheDocument();
+      expect(screen.queryByText("退款核销 ¥600")).not.toBeInTheDocument();
+    });
+
+    it("已结清的明细不隐藏另一条仍未结清明细的核销金额", () => {
+      render(
+        <TransactionRow
+          item={createItem({
+            categoryItems: [
+              {
+                amount: "600",
+                categoryName: "餐饮",
+                categoryType: "expense",
+                parentCategoryName: "饮食",
+                businessStatus: {
+                  incomeLinkRole: null,
+                  offsetComposition: {
+                    refundAmount: "600",
+                    reimbursementAmount: "0",
+                  },
+                  settlementStatus: "reimbursed",
+                },
+              },
+              {
+                amount: "634",
+                categoryName: "交通",
+                categoryType: "expense",
+                parentCategoryName: "出行",
+                businessStatus: {
+                  incomeLinkRole: null,
+                  offsetComposition: {
+                    refundAmount: "200",
+                    reimbursementAmount: "0",
+                  },
+                  settlementStatus: null,
+                },
+              },
+            ],
+          })}
+        />,
+      );
+      expect(screen.getByText("已退款")).toBeInTheDocument();
+      expect(screen.getByText("退款核销 ¥200")).toBeInTheDocument();
+      expect(screen.queryByText("退款核销 ¥800")).not.toBeInTheDocument();
     });
 
     it("原支出不存在已倒赚状态，超额时仍显示已结清", () => {
@@ -1319,6 +1364,63 @@ describe("TransactionRow 共同支付", () => {
       sharedPayment.compareDocumentPosition(originalAmount) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("手动结清的部分抵消按数据库状态显示完成标签并隐藏核销金额", () => {
+    render(
+      <TransactionRow
+        item={createItem({
+          amount: "22",
+          categoryItems: [
+            {
+              amount: "100",
+              categoryName: "餐饮",
+              parentCategoryName: "饮食",
+              categoryType: "expense",
+              businessStatus: {
+                incomeLinkRole: null,
+                offsetComposition: {
+                  refundAmount: "78",
+                  reimbursementAmount: "0",
+                },
+                settlementStatus: "reimbursed",
+              },
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.getByText("已退款")).toBeInTheDocument();
+    expect(screen.queryByText("退款核销 ¥78")).not.toBeInTheDocument();
+  });
+
+  it("抵消金额达到原金额但数据库未标记结清时不在列表行推断", () => {
+    render(
+      <TransactionRow
+        item={createItem({
+          categoryItems: [
+            {
+              amount: "100",
+              categoryName: "餐饮",
+              parentCategoryName: "饮食",
+              categoryType: "expense",
+              businessStatus: {
+                incomeLinkRole: null,
+                offsetComposition: {
+                  refundAmount: "100",
+                  reimbursementAmount: "0",
+                },
+                settlementStatus: null,
+              },
+            },
+          ],
+        })}
+      />,
+    );
+
+    expect(screen.queryByText("已退款")).not.toBeInTheDocument();
+    expect(screen.getByText("退款核销 ¥100")).toBeInTheDocument();
   });
 });
 

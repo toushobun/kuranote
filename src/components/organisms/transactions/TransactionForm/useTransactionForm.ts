@@ -37,6 +37,7 @@ import {
   toSignedBusinessNetMinorUnits,
   transactionPaymentValidationErrorMessages,
   getMultiAccountItemType,
+  hasTransactionItemOffset,
   validateTransactionPayments,
 } from "internal/transaction";
 import {
@@ -162,7 +163,37 @@ export function useTransactionForm({
   const [waitingOffsetMerchant, setWaitingOffsetMerchant] = useState(
     !!initialOffsetPicker && !initialValues.merchantId,
   );
-  const allDisplayItems = [...itemsByType.expense, ...itemsByType.income];
+  const draftDisplayItems = [...itemsByType.expense, ...itemsByType.income];
+  // 原支出结清按钮独立保存并触发 RSC 刷新；小票草稿不能重新挂载或覆盖未保存输入。
+  // 已关联支出的派生状态和明细版本取最新服务端数据，草稿金额及分类保持不变。
+  const allDisplayItems = [
+    ...itemsByType.expense.map((item) => {
+      const latest = item.persistedId
+        ? initialValues.items.find((entry) => entry.id === item.persistedId)
+        : undefined;
+      if (
+        !latest ||
+        latest.expectedUpdatedAt === item.expectedUpdatedAt ||
+        latest.amount !== item.amount ||
+        latest.categoryId !== item.categoryId ||
+        !hasTransactionItemOffset(
+          latest.refundedAmount ?? "0",
+          latest.reimbursementAmount ?? "0",
+        )
+      )
+        return item;
+      return {
+        ...item,
+        businessStatus: latest.businessStatus,
+        specialStatus: latest.specialStatus,
+        manuallySettled: latest.manuallySettled,
+        expectedUpdatedAt: latest.expectedUpdatedAt,
+        refundedAmount: latest.refundedAmount,
+        reimbursementAmount: latest.reimbursementAmount,
+      };
+    }),
+    ...itemsByType.income,
+  ];
 
   useEffect(() => {
     const localValue = initialValues.transactionAt
@@ -272,9 +303,72 @@ export function useTransactionForm({
     if (!initialValues.transactionRecordId || offsetEntry) return [];
     return initialValues.items.map((entry) => ({
       ...entry,
-      amount: convertForTarget(entry.amount, targetCurrency),
+      amount:
+        entry.savedLinkAllocation?.targetCurrency === targetCurrency
+          ? entry.savedLinkAllocation.convertedAmount
+          : entry.amount,
     }));
   };
+
+  // 手动结清判断整张小票保存后的剩余，而非单条收入的顺序分配结果。
+  // 已保存的跨币种收入以原换算额加回，不能用本次编辑的新汇率。
+  const remainingByTarget = new Map<string, string | null>();
+  function getFinalRemaining(target: TransactionRefundCandidate) {
+    if (remainingByTarget.has(target.id))
+      return remainingByTarget.get(target.id);
+    const drafts = allDisplayItems
+      .filter(
+        (entry) =>
+          (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+          target.id,
+      )
+      .map((entry) => {
+        const original =
+          initialValues.transactionRecordId && !offsetEntry
+            ? initialValues.items.find((item) => item.id === entry.persistedId)
+            : undefined;
+        const saved =
+          !recordConversionInputsChanged &&
+          original?.amount === entry.amount &&
+          (original.refundCandidate ?? original.reimbursementCandidate)?.id ===
+            target.id
+            ? original.savedLinkAllocation
+            : undefined;
+        const amount =
+          saved?.targetCurrency === target.accountCurrency
+            ? saved.convertedAmount
+            : incomeCurrency === target.accountCurrency || entry.amount === "0"
+              ? entry.amount
+              : incomeCurrency && linkRates.getRate(target.accountCurrency)
+                ? convertForTarget(entry.amount, target.accountCurrency)
+                : null;
+        return { ...entry, amount };
+      });
+    let remaining: string | null = null;
+    if (
+      drafts.every(
+        (entry) =>
+          entry.amount !== null && toRefundMinorUnits(entry.amount) !== null,
+      )
+    ) {
+      const adjusted = adjustLinkCandidate(
+        target,
+        drafts.map((entry) => ({ ...entry, amount: entry.amount ?? "0" })),
+        savedLinkItemsFor(target.accountCurrency),
+      );
+      if (
+        hasTransactionItemOffset(
+          adjusted.refundedAmount,
+          adjusted.reimbursementAmount,
+        )
+      ) {
+        remaining = adjusted.remainingRefundableAmount;
+      }
+    }
+    remainingByTarget.set(target.id, remaining);
+    return remaining;
+  }
+
   const itemSummaries: TransactionItemSummary[] = allDisplayItems.map(
     (item, index) => {
       const category = categoryById.get(item.categoryId);
@@ -360,11 +454,13 @@ export function useTransactionForm({
               rateDate: rate.rateDate,
             }
           : undefined;
+
       return {
         ...item,
         category,
         linkPreview: preview,
         linkRateLoading,
+        remainingAfterPreviewAmount: getFinalRemaining(target),
         businessNetAmount:
           available === null && original
             ? (original.businessNetAmount ?? original.amount)
@@ -445,10 +541,11 @@ export function useTransactionForm({
   const dirtySnapshot = JSON.stringify([
     selectedType,
     selectedMerchantId,
-    allDisplayItems.map((item) => [
+    draftDisplayItems.map((item) => [
       item.categoryId,
       item.amount,
       item.specialStatus,
+      item.manuallySettled ?? false,
       item.refundCandidate?.id ?? null,
       item.reimbursementCandidate?.id ?? null,
     ]),
@@ -495,6 +592,10 @@ export function useTransactionForm({
           id: itemId,
           refundCandidate,
           reimbursementCandidate,
+          manuallySettled: getDraftManualSettlement(
+            current.income,
+            refundCandidate ?? reimbursementCandidate,
+          ),
           specialStatus,
         },
       ],
@@ -561,6 +662,15 @@ export function useTransactionForm({
                     categoryId,
                     refundCandidate,
                     reimbursementCandidate,
+                    manuallySettled:
+                      (item.refundCandidate?.id ??
+                        item.reimbursementCandidate?.id) ===
+                      (refundCandidate?.id ?? reimbursementCandidate?.id)
+                        ? item.manuallySettled
+                        : getDraftManualSettlement(
+                            current.income,
+                            refundCandidate ?? reimbursementCandidate,
+                          ),
                     specialStatus,
                   },
                   item.amount,
@@ -592,6 +702,15 @@ export function useTransactionForm({
             categoryId,
             refundCandidate,
             reimbursementCandidate,
+            manuallySettled:
+              (existingItem.refundCandidate?.id ??
+                existingItem.reimbursementCandidate?.id) ===
+              (refundCandidate?.id ?? reimbursementCandidate?.id)
+                ? existingItem.manuallySettled
+                : getDraftManualSettlement(
+                    current.income,
+                    refundCandidate ?? reimbursementCandidate,
+                  ),
             specialStatus,
           },
           existingItem.amount,
@@ -1141,7 +1260,38 @@ export function useTransactionForm({
     transactionDate,
     transactionTime,
     updateItem,
+    setManuallySettled: (itemId: number, value: boolean) => {
+      const item = allDisplayItems.find((entry) => entry.id === itemId);
+      const targetId = (item?.refundCandidate ?? item?.reimbursementCandidate)
+        ?.id;
+      if (!targetId) return;
+      setItemsByType((current) => ({
+        ...current,
+        income: current.income.map((entry) =>
+          (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+          targetId
+            ? { ...entry, manuallySettled: value }
+            : entry,
+        ),
+      }));
+    },
   };
+}
+
+function getDraftManualSettlement(
+  items: readonly TransactionFormItem[],
+  target: TransactionRefundCandidate | null,
+) {
+  if (!target) return false;
+  return (
+    items.find(
+      (entry) =>
+        (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+        target.id,
+    )?.manuallySettled ??
+    target.manuallySettled ??
+    false
+  );
 }
 
 function createInitialItemsByType(
@@ -1160,6 +1310,11 @@ function createInitialItemsByType(
       ...item,
       id: index + 1,
       persistedId: item.id,
+      manuallySettled:
+        item.manuallySettled ??
+        item.refundCandidate?.manuallySettled ??
+        item.reimbursementCandidate?.manuallySettled ??
+        false,
       specialStatusLocked: Boolean(item.specialStatus),
     });
   });

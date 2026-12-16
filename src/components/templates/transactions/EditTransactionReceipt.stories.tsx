@@ -76,6 +76,7 @@ const meta = {
     editRestriction: null,
     frequentMerchants: flowFixture.frequentMerchants,
     initialValues,
+    manualSettlementAction: async () => ({}),
     ledgerId: "ledger-1",
     merchantOptions: flowFixture.merchants,
     merchantTags: flowFixture.merchantTags,
@@ -194,6 +195,58 @@ export const OffsetActionsPending: Story = {
     },
   },
 };
+export const ManualSettlementPartial: Story = {
+  name: "编辑支出：部分抵消后手动结清",
+  args: {
+    initialValues: {
+      ...initialValues,
+      items: [
+        {
+          amount: "100",
+          businessStatus: {
+            incomeLinkRole: null,
+            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
+            settlementStatus: null,
+          },
+          categoryId: "lunch",
+          id: "00000000-0000-4000-8000-000000008002",
+          manuallySettled: false,
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          remainingOffsetAmount: "70",
+          specialStatus: null,
+        },
+      ],
+    },
+  },
+};
+
+export const ManualSettlementActive: Story = {
+  name: "编辑支出：已手动结清",
+  args: {
+    initialValues: {
+      ...initialValues,
+      items: [
+        {
+          amount: "100",
+          businessStatus: {
+            incomeLinkRole: null,
+            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
+            settlementStatus: "reimbursed",
+          },
+          categoryId: "lunch",
+          id: "00000000-0000-4000-8000-000000008003",
+          manuallySettled: true,
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          remainingOffsetAmount: "70",
+          specialStatus: "reimbursed",
+        },
+      ],
+    },
+  },
+};
+
 export const ReadOnlyOffsetActions: Story = {
   name: "只读支出：退款入口",
   args: { canWriteTransactions: true, editRestriction: "archivedAccount" },

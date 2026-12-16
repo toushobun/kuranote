@@ -27,6 +27,7 @@ describe("TransactionFormHiddenFields", () => {
     expect(data.getAll("itemCategoryId")).toEqual(["lunch", "storage"]);
     expect(data.getAll("itemAmount")).toEqual(["8000", "2000"]);
     expect(data.getAll("itemSpecialStatus")).toEqual(["", ""]);
+    expect(data.getAll("itemManuallySettled")).toEqual(["", ""]);
     expect(data.get("transactionAt")).toMatch(/T\d{2}:\d{2}:\d{2}$/);
     expect(data.get("timeZoneOffsetMinutes")).not.toBe("");
     expect(data.get("type")).toBe("expense");
@@ -62,6 +63,32 @@ describe("TransactionFormHiddenFields", () => {
     const data = new FormData(view.container.querySelector("form")!);
     expect(data.get("itemPersistedId")).toBe("item-id");
     expect(data.get("itemSpecialStatus")).toBe("pendingReimbursement");
+    expect(data.get("itemManuallySettled")).toBe("");
     expect(Array.from(data.values())).toContain("version");
   });
+  it.each([
+    ["70", "true"],
+    ["0", ""],
+    [null, ""],
+  ])(
+    "剩余 %s 时只提交仍可操作的手动结清标记",
+    (remainingAfterPreviewAmount, expected) => {
+      const view = renderEntryComponent(
+        <form>
+          <TransactionItemHiddenFields
+            item={{
+              id: 2,
+              categoryId: "refund",
+              amount: "30",
+              refundCandidate: { id: "expense-item" } as never,
+              manuallySettled: true,
+              remainingAfterPreviewAmount,
+            }}
+          />
+        </form>,
+      );
+      const data = new FormData(view.container.querySelector("form")!);
+      expect(data.get("itemManuallySettled")).toBe(expected);
+    },
+  );
 });

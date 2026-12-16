@@ -31,6 +31,7 @@ import {
 } from "internal/transaction/entity/transactionSpecialStatus";
 import {
   formatRefundMinorUnits,
+  hasTransactionItemOffset,
   toRefundMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 import { transactionFallbackLabels } from "internal/transaction/util/transactionFallbackLabels";
@@ -432,6 +433,7 @@ async function buildEditTransactionView<
             currency,
             isRefundIncome: item.is_refund_income,
             isReimbursementIncome: item.is_reimbursement_income,
+            isSettled: item.is_settled === true,
             refundedAmount: item.refunded_amount,
             reimbursementAmount: item.reimbursement_amount,
             surplusAmount:
@@ -445,6 +447,11 @@ async function buildEditTransactionView<
           id: item.id,
           refundCandidate,
           reimbursementCandidate,
+          manuallySettled:
+            refundCandidate?.manuallySettled ??
+            reimbursementCandidate?.manuallySettled ??
+            item.manually_settled === true,
+          remainingOffsetAmount: item.remaining_offset_amount ?? undefined,
           savedLinkAllocation,
           crossCurrencyOffsets,
           refundedAmount: item.refunded_amount ?? "0",
@@ -552,8 +559,12 @@ function buildIncomeLinkCandidate(
     reimbursementAmountUnits !== null
       ? originalAmountUnits - refundedAmountUnits - reimbursementAmountUnits
       : BigInt(0);
-  const remainingRefundableAmount = formatRefundMinorUnits(
-    calculatedRemainingUnits,
+  const remainingRefundableAmount =
+    linkedItem.remainingOffsetAmount ??
+    formatRefundMinorUnits(calculatedRemainingUnits);
+  const hasOffset = hasTransactionItemOffset(
+    linkedItem.refundedAmount,
+    linkedItem.reimbursementAmount,
   );
 
   return {
@@ -563,7 +574,6 @@ function buildIncomeLinkCandidate(
     merchantName: merchant?.name ?? null,
     merchantId: linkedItem.merchantId ?? null,
     merchantIconUrl: merchant?.icon_url ?? null,
-    reimbursementAmount: linkedItem.reimbursementAmount,
     amount: linkedItem.amount,
     categoryName: category?.name ?? transactionFallbackLabels.category,
     id: linkedItem.id,
@@ -571,6 +581,9 @@ function buildIncomeLinkCandidate(
     note: linkedItem.note,
     refundedAmount: linkedItem.refundedAmount,
     remainingRefundableAmount,
+    reimbursementAmount: linkedItem.reimbursementAmount,
+    manuallySettled: linkedItem.manuallySettled === true && hasOffset,
+    isSettled: linkedItem.isSettled === true,
     transactionAt: linkedItem.transactionAt,
     transactionRecordId: linkedItem.transactionRecordId,
   };

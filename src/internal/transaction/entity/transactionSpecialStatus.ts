@@ -1,4 +1,5 @@
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
+import { hasTransactionItemOffset } from "../util/refundAllocation";
 
 export const transactionSpecialStatuses = [
   "pendingReimbursement",
@@ -88,6 +89,18 @@ export function fromTransactionSpecialStatusStorageValue(
   return value === null ? null : statusByStorageValue[value];
 }
 
+/** 只用于小票草稿预览；已保存候选必须使用数据库视图的 is_settled。 */
+export function isTransactionItemSettledAfterOffsetPreview(
+  remainingAmountMinorUnits: bigint,
+  manuallySettled: boolean,
+  totalOffsetMinorUnits: bigint,
+) {
+  return (
+    remainingAmountMinorUnits <= BigInt(0) ||
+    (manuallySettled && totalOffsetMinorUnits > BigInt(0))
+  );
+}
+
 export function resolveTransactionBusinessStatus({
   currency,
   isRefundIncome = false,
@@ -96,6 +109,7 @@ export function resolveTransactionBusinessStatus({
   reimbursementAmount,
   surplusAmount,
   specialStatus = null,
+  isSettled = false,
 }: {
   currency?: string;
   isRefundIncome?: boolean;
@@ -107,13 +121,24 @@ export function resolveTransactionBusinessStatus({
     | TransactionSpecialStatus
     | TransactionSpecialStatusStorageValue
     | null;
+  /** 数据库 transaction_item_with_refund_and_manual_settlement.is_settled。 */
+  isSettled?: boolean;
 }): TransactionBusinessStatus | null {
-  const settlementStatus =
+  const storedSettlementStatus =
     specialStatus === "pending_reimbursement"
       ? "pendingReimbursement"
       : specialStatus === "reimbursement_surplus"
         ? "reimbursementSurplus"
         : specialStatus;
+  const settlementStatus =
+    isSettled &&
+    hasTransactionItemOffset(
+      refundedAmount ?? "0",
+      reimbursementAmount ?? "0",
+    ) &&
+    storedSettlementStatus !== "reimbursementSurplus"
+      ? "reimbursed"
+      : storedSettlementStatus;
   const refundAmount = normalizePositiveAmount(refundedAmount, currency);
   const effectiveReimbursementAmount = settlementStatus
     ? normalizePositiveAmount(reimbursementAmount, currency)

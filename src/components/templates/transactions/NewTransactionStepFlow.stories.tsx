@@ -5,6 +5,7 @@ import {
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, mocked, userEvent, within } from "storybook/test";
 import { fetchDailyLinkExchangeRate } from "utils/fetchDailyLinkExchangeRate";
+import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import {
   transactionEntryStoryDecorators,
   openMerchantStoryDrawer,
@@ -110,7 +111,7 @@ export const OffsetMultiple: Story = {
 };
 
 export const OffsetCrossCurrency: Story = {
-  name: "从旧记录退款：跨币种抵消与倒赚",
+  name: "从旧记录退款：跨币种抵消后剩余金额可手动结清",
   args: {
     offsetEntry: { ...offsetEntry, candidates: [offsetEntry.candidates[0]] },
     categoryOptions: offsetItemsOptions.categoryOptions,
@@ -130,19 +131,26 @@ export const OffsetCrossCurrency: Story = {
     await userEvent.click(
       await body.findByRole("radio", { name: "招商银行卡 CNY" }),
     );
-    await expect(
-      await body.findByText("抵消原支出 ¥3,280（折 ¥135.93）"),
-    ).toBeVisible();
-    await expect(
-      await body.findByText("倒赚 ¥3,144.07", {
-        selector: ".MuiChip-label",
-      }),
-    ).toBeVisible();
-    await expect(body.findByText("抵消支出 ¥135.93")).resolves.toBeVisible();
-    await expect(
+    await userEvent.click(
       await body.findByRole("button", {
         name: "修改明细 1 金额：+ ¥3,280",
       }),
+    );
+    pressItemAmountKey("清空");
+    pressItemAmountKey("1");
+    pressItemAmountKey("3");
+    pressItemAmountKey("5");
+    pressItemAmountKey("确定");
+    // 没超过原支出剩余：整笔算抵消，不显示「（折 …）」（#1196）。
+    await expect(await body.findByText("抵消原支出 ¥3,258")).toBeVisible();
+    await expect(
+      await body.findByText(
+        (_, element) => element?.textContent === "抵消支出 ¥135",
+      ),
     ).toBeVisible();
+    const manualSettle = await body.findByRole("switch", { name: "手动结清" });
+    await expect(manualSettle).not.toBeChecked();
+    await userEvent.click(manualSettle);
+    await expect(manualSettle).toBeChecked();
   },
 };

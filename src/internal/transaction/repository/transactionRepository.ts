@@ -56,6 +56,7 @@ export type TransactionItemInput = {
   refundedItemId?: string;
   reimbursementItemId?: string;
   specialStatus?: TransactionSpecialStatus | null;
+  manuallySettled?: boolean;
 };
 
 type TransactionItemRepositoryRow = Omit<
@@ -65,12 +66,14 @@ type TransactionItemRepositoryRow = Omit<
   | "business_net_amount"
   | "refunded_amount"
   | "reimbursement_amount"
+  | "remaining_offset_amount"
 > & {
   amount: number | string;
   balance_delta?: number | string | null;
   business_net_amount?: number | string | null;
   refunded_amount?: number | string | null;
   reimbursement_amount?: number | string | null;
+  remaining_offset_amount?: number | string | null;
 };
 
 type TransactionPaymentRepositoryRow = Omit<
@@ -185,6 +188,12 @@ export interface TransactionCommandRepository {
     transactionRecordId: string,
   ): Promise<TransactionRecordDbRow | null>;
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
+  setManualSettlement(input: {
+    ledgerId: string;
+    transactionRecordId: string;
+    transactionItemId: string;
+    manuallySettled: boolean;
+  }): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(ledgerId: string, transactionRecordId: string): Promise<void>;
 }
@@ -871,9 +880,9 @@ export function createSupabaseTransactionRepository(
       const chunkRows = await Promise.all(
         idChunks.map(async (ids) => {
           let query = supabase
-            .from("transaction_item_with_refund")
+            .from("transaction_item_with_refund_and_manual_settlement")
             .select(
-              "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, refunded_amount, reimbursement_amount, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
+              "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, manually_settled, refunded_amount, reimbursement_amount, remaining_offset_amount, is_settled, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
             )
             .eq("ledger_id", ledgerId)
             .in("transaction_record_id", ids)
@@ -1338,6 +1347,28 @@ export function createSupabaseTransactionRepository(
           { ledgerId: input.ledgerId },
         );
     },
+    async setManualSettlement(input) {
+      const { error } = await supabase.rpc(
+        "set_transaction_item_manually_settled",
+        {
+          p_ledger_id: input.ledgerId,
+          p_transaction_record_id: input.transactionRecordId,
+          p_transaction_item_id: input.transactionItemId,
+          p_manually_settled: input.manuallySettled,
+        },
+      );
+      if (error) {
+        throwRpcError(
+          "failed to update manual settlement",
+          transactionErrorCodes.updateFailed,
+          error,
+          {
+            ledgerId: input.ledgerId,
+            transactionRecordId: input.transactionRecordId,
+          },
+        );
+      }
+    },
     async updateTransfer(input) {
       const { error } = await supabase.rpc("update_transfer_transaction", {
         p_amount: input.transferAmount,
@@ -1389,6 +1420,9 @@ function toTransactionRpcItems(items: TransactionItemInput[]) {
     ...(item.reimbursementItemId
       ? { reimbursementItemId: item.reimbursementItemId }
       : {}),
+    ...(item.manuallySettled === undefined
+      ? {}
+      : { manuallySettled: item.manuallySettled }),
     specialStatus: toTransactionSpecialStatusStorageValue(
       item.specialStatus ?? null,
     ),
@@ -1401,6 +1435,7 @@ function toTransactionItemDbRow({
   business_net_amount: businessNetAmount,
   refunded_amount: refundedAmount,
   reimbursement_amount: reimbursementAmount,
+  remaining_offset_amount: remainingOffsetAmount,
   ...row
 }: TransactionItemRepositoryRow): TransactionItemDbRow {
   return {
@@ -1419,6 +1454,13 @@ function toTransactionItemDbRow({
       ? {}
       : {
           reimbursement_amount: toTransactionAmountText(reimbursementAmount),
+        }),
+    ...(remainingOffsetAmount == null
+      ? {}
+      : {
+          remaining_offset_amount: toTransactionAmountText(
+            remainingOffsetAmount,
+          ),
         }),
   };
 }

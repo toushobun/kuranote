@@ -173,12 +173,15 @@ describe("TransactionItemPickerDrawer", () => {
     const onAmountChange = renderLinkedAmount("", {
       ...selectedCandidate,
       remainingRefundableAmount: "0",
+      isSettled: true,
     });
     expect(screen.getByText("¥0")).toBeVisible();
     expect(
-      screen.getByText("这笔已全额报销，再报的部分算作收入"),
+      screen.getByText(
+        "这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入",
+      ),
     ).toBeVisible();
-    const row = screen.getByRole("button", { name: /报销金额 这笔已全额报销/ });
+    const row = screen.getByRole("button", { name: /报销金额 这笔已结清/ });
     expect(row).toBeEnabled();
     fireEvent.click(row);
     press("7");
@@ -186,7 +189,7 @@ describe("TransactionItemPickerDrawer", () => {
     expect(onAmountChange).toHaveBeenCalledWith("7");
   });
 
-  it("已全额结清时金额零可直接确定，金额行仍有铅笔", () => {
+  it("已结清时金额零可直接确定，金额行仍有铅笔", () => {
     const onPickerAdd = vi.fn(() => true);
     render(
       <TransactionItemPickerDrawer
@@ -208,12 +211,15 @@ describe("TransactionItemPickerDrawer", () => {
           ...selectedCandidate,
           refundedAmount: selectedCandidate.amount,
           remainingRefundableAmount: "0",
+          isSettled: true,
         }}
       />,
     );
     expect(screen.getByText("¥0")).toBeVisible();
     expect(
-      screen.getByText("这笔已全额退款，再退的部分算作收入"),
+      screen.getByText(
+        "这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入",
+      ),
     ).toBeVisible();
     expect(
       document.querySelector("svg[data-testid='EditRoundedIcon']"),

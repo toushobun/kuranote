@@ -8,6 +8,7 @@ import { alpha, type Theme } from "@mui/material/styles";
 import { MerchantAvatar } from "organisms/merchants/MerchantAvatar/MerchantAvatar";
 import { designTokens } from "theme/theme";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
+import { isLinkCandidateSettled } from "internal/transaction";
 import type { TransactionRefundCandidate } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import {
@@ -42,9 +43,7 @@ export function TransactionLinkCandidateCards({
           resolveLinkCandidate?.(originalCandidate) ?? originalCandidate;
         const refunded = Number(candidate.refundedAmount);
         const reimbursed = Number(candidate.reimbursementAmount ?? "0");
-        const settled =
-          Number(candidate.remainingRefundableAmount) <= 0 &&
-          (refunded > 0 || reimbursed > 0);
+        const settled = isLinkCandidateSettled(candidate);
         const lockedAmount = lockedAmounts?.get(candidate.id);
         const locked = lockedAmount !== undefined;
         const selected = selectedId === candidate.id;
@@ -138,7 +137,7 @@ export function TransactionLinkCandidateCards({
               </Typography>
               {settled ? (
                 <Typography variant="caption" sx={settledCandidateBadgeSx}>
-                  {m.settledLabel(refunded > 0, reimbursed > 0)}
+                  {m.settledLabel}
                 </Typography>
               ) : (
                 <>

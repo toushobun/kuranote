@@ -285,20 +285,15 @@ export const transactionLinkCandidateMessages = {
     `剩余未${kind === "refund" ? "退" : "报"} ${amount}`,
   settledHint: (kind: "refund" | "reimbursement") =>
     kind === "refund"
-      ? "这笔已全额退款，再退的部分算作收入"
-      : "这笔已全额报销，再报的部分算作收入",
+      ? "这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入"
+      : "这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入",
   remainingWithSurplus: (
     kind: "refund" | "reimbursement",
     remaining: string,
     surplus: string,
   ) =>
     `剩余未${kind === "refund" ? "退" : "报"} ${remaining}，超出的 ${surplus} 算作收入`,
-  settledLabel: (hasRefund: boolean, hasReimbursement: boolean) =>
-    hasRefund && hasReimbursement
-      ? "已结清"
-      : hasRefund
-        ? "已全额退款"
-        : "已全额报销",
+  settledLabel: "已结清",
   unselectedAmount: "—",
   selectCandidate: (kind: "refund" | "reimbursement", name: string) =>
     `选择${kind === "refund" ? "退款" : "报销"}明细 ${name}`,
@@ -318,6 +313,13 @@ export const linkedTransactionSyncMessages = {
 export const offsetEntryMessages = {
   refund: "记录退款",
   reimbursement: "记录报销到账",
+  manualSettle: "手动结清",
+  manuallySettled: "已手动结清",
+  cancelManualSettle: "取消结清",
+  remainingToSettle: (amount: string) => `还剩 ${amount} 没退完`,
+  manualSettlementFailed: "结清操作失败",
+  manualSettling: "结清中…",
+  cancelingManualSettle: "取消中…",
 };
 
 export const pickerDrawerMessages = {

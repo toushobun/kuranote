@@ -187,6 +187,118 @@ const allLinkCategories: TransactionCategoryOption[] = [
 ];
 
 describe("useTransactionForm", () => {
+  it("独立结清后刷新已关联的原支出标签及版本，不覆盖小票草稿", async () => {
+    const initial = {
+      ...createInitialValues(),
+      type: "expense" as const,
+      items: [
+        {
+          id: "expense-item",
+          categoryId: "expense-child",
+          amount: "100",
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          remainingOffsetAmount: "70",
+          expectedUpdatedAt: "version-1",
+          manuallySettled: false,
+          specialStatus: "pendingReimbursement" as const,
+          businessStatus: {
+            incomeLinkRole: null,
+            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
+            settlementStatus: "pendingReimbursement" as const,
+          },
+        },
+      ],
+    };
+    const { result, rerender } = renderHook(
+      ({ initialValues }) =>
+        useTransactionForm({
+          accountOptions,
+          categoryOptions,
+          merchantOptions,
+          initialValues,
+        }),
+      {
+        initialProps: {
+          initialValues: initial as Parameters<
+            typeof useTransactionForm
+          >[0]["initialValues"],
+        },
+      },
+    );
+    await waitFor(() =>
+      expect(mocks.markEditDirty).toHaveBeenCalledWith(false),
+    );
+    act(() =>
+      result.current.handleNoteChange({
+        target: { value: "未保存备注" },
+      } as never),
+    );
+    expect(result.current.note).toBe("未保存备注");
+    const settled = {
+      ...initial,
+      items: [
+        {
+          ...initial.items[0]!,
+          manuallySettled: true,
+          expectedUpdatedAt: "version-2",
+          specialStatus: "reimbursed" as const,
+          businessStatus: {
+            ...initial.items[0]!.businessStatus,
+            settlementStatus: "reimbursed" as const,
+          },
+        },
+      ],
+    };
+    rerender({ initialValues: settled });
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      manuallySettled: true,
+      specialStatus: "reimbursed",
+      expectedUpdatedAt: "version-2",
+      businessStatus: { settlementStatus: "reimbursed" },
+    });
+    expect(result.current.note).toBe("未保存备注");
+    rerender({
+      initialValues: {
+        ...initial,
+        items: [{ ...initial.items[0]!, expectedUpdatedAt: "version-3" }],
+      },
+    });
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      manuallySettled: false,
+      specialStatus: "pendingReimbursement",
+      expectedUpdatedAt: "version-3",
+    });
+    expect(result.current.note).toBe("未保存备注");
+  });
+
+  it("同一原支出的多条退款按整张小票的最终剩余显示开关", () => {
+    const { result } = renderTransactionFormHook({
+      categoryOptions: allLinkCategories,
+    });
+    const first = addOriginal(result, "refund", refundCandidate);
+    act(() => result.current.updateItem(first, { amount: "600" }));
+    expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+      "600",
+    );
+    act(() => result.current.setManuallySettled(first, true));
+    addOriginal(result, "refund", refundCandidate);
+    const second = result.current.itemSummaries[1]!.id;
+    act(() => result.current.updateItem(second, { amount: "600" }));
+    expect(
+      result.current.itemSummaries.map(
+        (item) => item.remainingAfterPreviewAmount,
+      ),
+    ).toEqual(["0", "0"]);
+    expect(
+      result.current.itemSummaries.map((item) => item.manuallySettled),
+    ).toEqual([true, true]);
+    act(() => result.current.removeItem(second));
+    expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+      "600",
+    );
+  });
+
   it("修改再还原备注、商家和付款行后恢复未修改；选择器草稿不计入父表单", () => {
     const { result } = renderTransactionFormHook();
     expect(mocks.markEditDirty).toHaveBeenLastCalledWith(false);
@@ -323,6 +435,7 @@ describe("useTransactionForm", () => {
         ...refundCandidate,
         refundedAmount: "1200",
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     );
     expect(result.current.pickerAmount).toBe("");

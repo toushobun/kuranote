@@ -81,6 +81,8 @@ export type CategorySummaryItem = {
   parentCategoryName: string | null;
   refundedAmount?: string;
   remainingRefundableAmount?: string;
+  manuallySettled?: boolean;
+  isSettled?: boolean;
 };
 
 export type TransactionRowItem = {

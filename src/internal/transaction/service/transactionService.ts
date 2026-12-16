@@ -160,6 +160,12 @@ export interface TransactionService {
     offset?: number,
   ): Promise<TransactionSearchPage>;
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
+  setManualSettlement(input: {
+    ledgerId: string;
+    transactionRecordId: string;
+    transactionItemId: string;
+    manuallySettled: boolean;
+  }): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(input: { ledgerId: string; transactionRecordId: string }): Promise<void>;
 }
@@ -261,7 +267,8 @@ export function createTransactionService({
       (item) =>
         (item.specialStatus !== undefined && item.specialStatus !== null) ||
         Boolean(item.reimbursementItemId) ||
-        Boolean(item.refundedItemId),
+        Boolean(item.refundedItemId) ||
+        item.manuallySettled === true,
     );
     if (
       hasSpecialStatusInput &&
@@ -709,6 +716,17 @@ export function createTransactionService({
         ledgerId,
         ...parsed.data,
       });
+    },
+    async setManualSettlement(input) {
+      await requireModificationPermission(
+        input.ledgerId,
+        input.transactionRecordId,
+      );
+      try {
+        await transactionRepository.setManualSettlement(input);
+      } catch (error) {
+        operationError(error, transactionErrorCodes.updateFailed);
+      }
     },
     async updateTransfer(input) {
       await requireModificationPermission(

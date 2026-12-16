@@ -69,6 +69,7 @@ export type TransactionFormItemValues = {
   refundedItemId?: string;
   reimbursementItemId?: string;
   specialStatus?: TransactionSpecialStatus | null;
+  manuallySettled?: boolean;
 };
 
 export type UpdateTransactionValues = TransactionFormValues & {
@@ -101,6 +102,7 @@ function parseTransactionItems(
     "itemReimbursementItemId",
   );
   const submittedRefundValues = formData.getAll("itemRefundedItemId");
+  const submittedManuallySettledValues = formData.getAll("itemManuallySettled");
   const specialStatusValues =
     submittedSpecialStatusValues.length === 0
       ? categoryValues.map(() => "")
@@ -115,7 +117,9 @@ function parseTransactionItems(
     (submittedReimbursementValues.length > 0 &&
       categoryValues.length !== submittedReimbursementValues.length) ||
     (submittedRefundValues.length > 0 &&
-      categoryValues.length !== submittedRefundValues.length)
+      categoryValues.length !== submittedRefundValues.length) ||
+    (submittedManuallySettledValues.length > 0 &&
+      categoryValues.length !== submittedManuallySettledValues.length)
   ) {
     return invalid(transactionErrorCodes.amountInvalid);
   }
@@ -159,6 +163,18 @@ function parseTransactionItems(
       transactionErrorCodes.refundLinkInvalid,
     );
     if (!refundedItemIdResult.ok) return refundedItemIdResult;
+    const manuallySettledText =
+      submittedManuallySettledValues.length > 0
+        ? String(submittedManuallySettledValues[index] ?? "").trim()
+        : "";
+    if (
+      manuallySettledText !== "" &&
+      manuallySettledText !== "true" &&
+      manuallySettledText !== "false"
+    ) {
+      return invalid(transactionErrorCodes.specialStatusInvalid);
+    }
+    const manuallySettled = manuallySettledText === "true";
     const specialStatusText = String(specialStatusValues[index] ?? "").trim();
     let specialStatus: TransactionSpecialStatus | null = null;
     if (specialStatusText) {
@@ -172,6 +188,14 @@ function parseTransactionItems(
       specialStatus = specialStatusText as TransactionSpecialStatus;
     }
 
+    if (
+      manuallySettled &&
+      !refundedItemIdResult.value &&
+      !reimbursementItemIdResult.value
+    ) {
+      return invalid(transactionErrorCodes.specialStatusInvalid);
+    }
+
     items.push({
       amount: amountResult.value,
       categoryId: categoryResult.value,
@@ -183,6 +207,7 @@ function parseTransactionItems(
         ? { reimbursementItemId: reimbursementItemIdResult.value }
         : {}),
       ...(submittedSpecialStatusValues.length > 0 ? { specialStatus } : {}),
+      ...(manuallySettledText !== "" ? { manuallySettled } : {}),
     });
   }
 
@@ -518,6 +543,7 @@ const transactionItemRequestSchema = z.object({
   id: z.string().uuid().optional(),
   refundedItemId: z.string().uuid().optional(),
   reimbursementItemId: z.string().uuid().optional(),
+  manuallySettled: z.boolean().optional(),
   specialStatus: z
     .enum(transactionWritableSpecialStatuses)
     .nullable()

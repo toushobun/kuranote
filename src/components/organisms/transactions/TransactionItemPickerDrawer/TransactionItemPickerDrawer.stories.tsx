@@ -271,6 +271,7 @@ export const RefundFullySettled: Story = {
       id: "fully-settled",
       refundedAmount: "3280",
       remainingRefundableAmount: "0",
+      isSettled: true,
     },
     pickerAmount: "",
   },
@@ -309,6 +310,7 @@ export const ReimbursementFullySettled1078: Story = {
     pickerReimbursementCandidate: {
       ...selectedCandidate,
       remainingRefundableAmount: "0",
+      isSettled: true,
     },
     pickerAmount: "",
   },

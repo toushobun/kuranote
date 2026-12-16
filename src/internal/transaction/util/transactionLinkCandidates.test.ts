@@ -32,12 +32,14 @@ describe("transactionLinkCandidates", () => {
       isLinkCandidatePartiallySettled({
         ...base,
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     ).toBe(false);
     expect(
       isLinkCandidatePartiallySettled({
         ...base,
         remainingRefundableAmount: "-10",
+        isSettled: true,
       }),
     ).toBe(false);
   });
@@ -52,6 +54,7 @@ describe("transactionLinkCandidates", () => {
         amount: "100",
         remainingRefundableAmount: "-20",
         refundedAmount: "50",
+        isSettled: true,
         businessStatus: {
           incomeLinkRole: null,
           settlementStatus: "reimbursementSurplus",
@@ -81,6 +84,7 @@ describe("transactionLinkCandidates", () => {
         id: "expense",
         amount: "100",
         remainingRefundableAmount: "-20",
+        isSettled: true,
         refundedAmount: "50",
         reimbursementAmount: "70",
         merchantName: record.merchant_name,
@@ -128,19 +132,27 @@ describe("transactionLinkCandidates", () => {
       "merchant-1",
     );
   });
-  it("以剩余金额是否大于零区分未结清和已结清", () => {
+  it("已保存候选只使用数据库结清字段，不按剩余金额重复推断", () => {
     const candidate = toTransactionLinkCandidates([record])[0];
     expect(isLinkCandidateSettled(candidate)).toBe(true);
     expect(
       isLinkCandidateSettled({
         ...candidate,
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     ).toBe(true);
     expect(
       isLinkCandidateSettled({
         ...candidate,
         remainingRefundableAmount: "0.01",
+      }),
+    ).toBe(true);
+    expect(
+      isLinkCandidateSettled({
+        ...candidate,
+        isSettled: false,
+        remainingRefundableAmount: "-20",
       }),
     ).toBe(false);
   });
@@ -151,6 +163,7 @@ describe("transactionLinkCandidates", () => {
   ])("剩余金额 %s 的默认值为 %s", (remainingRefundableAmount, expected) => {
     const candidate = {
       ...toTransactionLinkCandidates([record])[0],
+      isSettled: false,
       remainingRefundableAmount,
     };
     expect(getLinkCandidateDefaultAmount(candidate)).toBe(expected);
@@ -216,6 +229,7 @@ describe("transactionLinkCandidates", () => {
           refundedAmount: "60",
           reimbursementAmount: "60",
           remainingRefundableAmount: "-20",
+          isSettled: true,
         },
         [],
         [{ amount: "30", refundCandidate: refund }],
