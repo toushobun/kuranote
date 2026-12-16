@@ -183,7 +183,8 @@ export function createSupabaseCurrentLedgerRepository(
                 currentUserRole: toCurrentLedgerRole(role),
                 transactionItemSpecialStatusEnabled:
                   ledger.transaction_item_special_status_enabled,
-                multiAccountPaymentEnabled: ledger.multi_account_payment_enabled,
+                multiAccountPaymentEnabled:
+                  ledger.multi_account_payment_enabled,
               },
             ]
           : [],
