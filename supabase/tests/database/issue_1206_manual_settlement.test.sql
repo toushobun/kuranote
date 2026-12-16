@@ -2,7 +2,7 @@ begin;
 
 set local search_path = public, extensions;
 
-select plan(25);
+select plan(29);
 
 select has_column(
     'public',
@@ -170,6 +170,30 @@ select is(
     70::numeric,
     '手动结清不改变原支出的业务净额'
 );
+select is(
+    public.load_transaction_offset_entry(
+        '00000000-0000-4000-8000-000000000032',
+        '12060000-0000-4000-8000-000000000002', 'refund'
+    )->'entry'->'candidates'->0->>'manuallySettled',
+    'true',
+    '从原记录发起退款返回手动结清标记'
+);
+select is(
+    public.load_transaction_offset_entry(
+        '00000000-0000-4000-8000-000000000032',
+        '12060000-0000-4000-8000-000000000002', 'refund'
+    )->'entry'->'candidates'->0->>'isSettled',
+    'true',
+    '从原记录发起退款不会将手动结清候选自动预填'
+);
+select is(
+    public.load_transaction_offset_entry(
+        '00000000-0000-4000-8000-000000000032',
+        '12060000-0000-4000-8000-000000000002', 'refund'
+    )->'entry'->'candidates'->0->>'remainingRefundableAmount',
+    '70',
+    '从原记录发起退款返回实际剩余而不把手动结清差额归零'
+);
 select public.set_transaction_item_manually_settled(
     '00000000-0000-4000-8000-000000000032',
     '12060000-0000-4000-8000-000000000002',
@@ -264,6 +288,15 @@ select is(
     -20::numeric,
     '手动结清后新退款仍先抵剩余金额，再产生倒赚'
 );
+select is(
+    public.load_transaction_offset_entry(
+        '00000000-0000-4000-8000-000000000032',
+        '12060000-0000-4000-8000-000000000007', 'refund'
+    )->'entry'->'candidates'->0->>'remainingRefundableAmount',
+    '-20',
+    '从旧记录发起退款保留超额核销的有符号余额'
+);
+
 select is(
     (select business_net_amount from public.transaction_item_with_refund where id = '12061000-0000-4000-8000-000000000009'),
     20::numeric,

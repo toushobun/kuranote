@@ -37,6 +37,7 @@ import {
   toSignedBusinessNetMinorUnits,
   transactionPaymentValidationErrorMessages,
   getMultiAccountItemType,
+  hasTransactionItemOffset,
   validateTransactionPayments,
 } from "internal/transaction";
 import {
@@ -61,7 +62,6 @@ import { offsetEntryCandidates } from "../TransactionOffsetEntry/offsetEntryDraf
 import { shouldFollowLinkedField } from "./linkedFieldAutoFill";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
 import {
-  getRemainingAfterLinkPreview,
   previewCrossCurrencyLink,
   type LinkExchangeRate,
 } from "./crossCurrencyLinkPreview";
@@ -273,9 +273,72 @@ export function useTransactionForm({
     if (!initialValues.transactionRecordId || offsetEntry) return [];
     return initialValues.items.map((entry) => ({
       ...entry,
-      amount: convertForTarget(entry.amount, targetCurrency),
+      amount:
+        entry.savedLinkAllocation?.targetCurrency === targetCurrency
+          ? entry.savedLinkAllocation.convertedAmount
+          : entry.amount,
     }));
   };
+
+  // 手动结清判断整张小票保存后的剩余，而非单条收入的顺序分配结果。
+  // 已保存的跨币种收入以原换算额加回，不能用本次编辑的新汇率。
+  const remainingByTarget = new Map<string, string | null>();
+  function getFinalRemaining(target: TransactionRefundCandidate) {
+    if (remainingByTarget.has(target.id))
+      return remainingByTarget.get(target.id);
+    const drafts = allDisplayItems
+      .filter(
+        (entry) =>
+          (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+          target.id,
+      )
+      .map((entry) => {
+        const original =
+          initialValues.transactionRecordId && !offsetEntry
+            ? initialValues.items.find((item) => item.id === entry.persistedId)
+            : undefined;
+        const saved =
+          !recordConversionInputsChanged &&
+          original?.amount === entry.amount &&
+          (original.refundCandidate ?? original.reimbursementCandidate)?.id ===
+            target.id
+            ? original.savedLinkAllocation
+            : undefined;
+        const amount =
+          saved?.targetCurrency === target.accountCurrency
+            ? saved.convertedAmount
+            : incomeCurrency === target.accountCurrency || entry.amount === "0"
+              ? entry.amount
+              : incomeCurrency && linkRates.getRate(target.accountCurrency)
+                ? convertForTarget(entry.amount, target.accountCurrency)
+                : null;
+        return { ...entry, amount };
+      });
+    let remaining: string | null = null;
+    if (
+      drafts.every(
+        (entry) =>
+          entry.amount !== null && toRefundMinorUnits(entry.amount) !== null,
+      )
+    ) {
+      const adjusted = adjustLinkCandidate(
+        target,
+        drafts.map((entry) => ({ ...entry, amount: entry.amount ?? "0" })),
+        savedLinkItemsFor(target.accountCurrency),
+      );
+      if (
+        hasTransactionItemOffset(
+          adjusted.refundedAmount,
+          adjusted.reimbursementAmount,
+        )
+      ) {
+        remaining = adjusted.remainingRefundableAmount;
+      }
+    }
+    remainingByTarget.set(target.id, remaining);
+    return remaining;
+  }
+
   const itemSummaries: TransactionItemSummary[] = allDisplayItems.map(
     (item, index) => {
       const category = categoryById.get(item.categoryId);
@@ -361,23 +424,13 @@ export function useTransactionForm({
               rateDate: rate.rateDate,
             }
           : undefined;
-      const remainingAfterPreviewAmount = unchanged
-        ? remaining
-        : crossCurrency
-          ? preview
-            ? getRemainingAfterLinkPreview(
-                remaining,
-                preview.actualTargetAmount,
-              )
-            : null
-          : getRemainingAfterLinkPreview(remaining, item.amount);
 
       return {
         ...item,
         category,
         linkPreview: preview,
         linkRateLoading,
-        remainingAfterPreviewAmount,
+        remainingAfterPreviewAmount: getFinalRemaining(target),
         businessNetAmount:
           available === null && original
             ? (original.businessNetAmount ?? original.amount)
@@ -509,10 +562,10 @@ export function useTransactionForm({
           id: itemId,
           refundCandidate,
           reimbursementCandidate,
-          manuallySettled:
-            refundCandidate?.manuallySettled ??
-            reimbursementCandidate?.manuallySettled ??
-            false,
+          manuallySettled: getDraftManualSettlement(
+            current.income,
+            refundCandidate ?? reimbursementCandidate,
+          ),
           specialStatus,
         },
       ],
@@ -584,9 +637,10 @@ export function useTransactionForm({
                         item.reimbursementCandidate?.id) ===
                       (refundCandidate?.id ?? reimbursementCandidate?.id)
                         ? item.manuallySettled
-                        : (refundCandidate?.manuallySettled ??
-                          reimbursementCandidate?.manuallySettled ??
-                          false),
+                        : getDraftManualSettlement(
+                            current.income,
+                            refundCandidate ?? reimbursementCandidate,
+                          ),
                     specialStatus,
                   },
                   item.amount,
@@ -623,9 +677,10 @@ export function useTransactionForm({
                 existingItem.reimbursementCandidate?.id) ===
               (refundCandidate?.id ?? reimbursementCandidate?.id)
                 ? existingItem.manuallySettled
-                : (refundCandidate?.manuallySettled ??
-                  reimbursementCandidate?.manuallySettled ??
-                  false),
+                : getDraftManualSettlement(
+                    current.income,
+                    refundCandidate ?? reimbursementCandidate,
+                  ),
             specialStatus,
           },
           existingItem.amount,
@@ -1191,6 +1246,22 @@ export function useTransactionForm({
       }));
     },
   };
+}
+
+function getDraftManualSettlement(
+  items: readonly TransactionFormItem[],
+  target: TransactionRefundCandidate | null,
+) {
+  if (!target) return false;
+  return (
+    items.find(
+      (entry) =>
+        (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+        target.id,
+    )?.manuallySettled ??
+    target.manuallySettled ??
+    false
+  );
 }
 
 function createInitialItemsByType(

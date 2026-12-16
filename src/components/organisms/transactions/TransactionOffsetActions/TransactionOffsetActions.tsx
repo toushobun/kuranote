@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -9,6 +9,7 @@ import CheckRounded from "@mui/icons-material/CheckRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
 import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
+import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { routePaths } from "config/paths";
 import { offsetEntryMessages } from "config/transactionStepFlowMessages";
 import {
@@ -77,6 +78,15 @@ function ManualSettlementControl({
     action ?? noManualSettlementAction,
     {},
   );
+  function submitManualSettlement() {
+    if (!row.item.id) return;
+    const data = new FormData();
+    data.set("transactionRecordId", transactionRecordId);
+    data.set("transactionItemId", row.item.id);
+    data.set("manuallySettled", String(!row.isManuallySettled));
+    // 小票已有保存表单，此操作独立提交，不触发表单校验或保存。
+    startTransition(() => formAction(data));
+  }
   const remainingLabel = currency
     ? formatStepCurrencyAmount(row.remainingAmount, currency)
     : row.remainingAmount;
@@ -93,50 +103,33 @@ function ManualSettlementControl({
             : offsetEntryMessages.remainingToSettle(remainingLabel)}
         </Typography>
         {canWriteTransactions && action && (
-          <form action={formAction}>
-            <input
-              name="transactionRecordId"
-              type="hidden"
-              value={transactionRecordId}
-            />
-            <input
-              name="transactionItemId"
-              type="hidden"
-              value={row.item.id ?? ""}
-            />
-            <input
-              name="manuallySettled"
-              type="hidden"
-              value={row.isManuallySettled ? "false" : "true"}
-            />
-            <ActionButton
-              type="submit"
-              size="small"
-              variant={row.isManuallySettled ? "text" : "outlined"}
-              startIcon={
-                row.isManuallySettled ? undefined : (
-                  <CheckRounded fontSize="small" />
-                )
-              }
-              pending={pending}
-              pendingLabel={
-                row.isManuallySettled
-                  ? offsetEntryMessages.cancelingManualSettle
-                  : offsetEntryMessages.manualSettling
-              }
-            >
-              {row.isManuallySettled
-                ? offsetEntryMessages.cancelManualSettle
-                : offsetEntryMessages.manualSettle}
-            </ActionButton>
-          </form>
+          <ActionButton
+            type="button"
+            onClick={submitManualSettlement}
+            size="small"
+            variant={row.isManuallySettled ? "text" : "outlined"}
+            startIcon={
+              row.isManuallySettled ? undefined : (
+                <CheckRounded fontSize="small" />
+              )
+            }
+            pending={pending}
+            pendingLabel={
+              row.isManuallySettled
+                ? offsetEntryMessages.cancelingManualSettle
+                : offsetEntryMessages.manualSettling
+            }
+          >
+            {row.isManuallySettled
+              ? offsetEntryMessages.cancelManualSettle
+              : offsetEntryMessages.manualSettle}
+          </ActionButton>
         )}
       </Stack>
-      {state.error && (
-        <Typography variant="caption" color="error">
-          {state.error}
-        </Typography>
-      )}
+      <ActionFailureFeedback
+        state={state}
+        title={offsetEntryMessages.manualSettlementFailed}
+      />
     </Stack>
   );
 }

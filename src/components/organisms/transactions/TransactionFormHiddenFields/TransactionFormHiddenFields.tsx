@@ -1,10 +1,11 @@
 import { Fragment } from "react";
+import { toSignedBusinessNetMinorUnits } from "internal/transaction";
 import {
   getLinkedEditExpectedUpdatedAtFieldName,
   linkedEditExpectedRecordUpdatedAtFieldName,
 } from "internal/transaction/adapter/next/linkedEditInput";
 import type {
-  TransactionFormItem,
+  TransactionItemSummary,
   TransactionFormInitialValues,
 } from "../TransactionForm/TransactionForm.types";
 import type { useTransactionForm } from "../TransactionForm/useTransactionForm";
@@ -19,11 +20,17 @@ function getTransactionPaymentInputNames(paymentCount: number) {
 export function TransactionItemHiddenFields({
   item,
 }: {
-  item: TransactionFormItem;
+  item: TransactionItemSummary;
 }) {
   const candidate = item.refundCandidate ?? item.reimbursementCandidate;
+  const remaining =
+    item.remainingAfterPreviewAmount == null
+      ? null
+      : toSignedBusinessNetMinorUnits(item.remainingAfterPreviewAmount);
   const manualSettlementChanged =
     candidate &&
+    remaining !== null &&
+    remaining > BigInt(0) &&
     item.manuallySettled !== undefined &&
     item.manuallySettled !== (candidate.manuallySettled === true);
   return (

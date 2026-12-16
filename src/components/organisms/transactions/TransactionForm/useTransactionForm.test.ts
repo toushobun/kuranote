@@ -187,6 +187,33 @@ const allLinkCategories: TransactionCategoryOption[] = [
 ];
 
 describe("useTransactionForm", () => {
+  it("同一原支出的多条退款按整张小票的最终剩余显示开关", () => {
+    const { result } = renderTransactionFormHook({
+      categoryOptions: allLinkCategories,
+    });
+    const first = addOriginal(result, "refund", refundCandidate);
+    act(() => result.current.updateItem(first, { amount: "600" }));
+    expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+      "600",
+    );
+    act(() => result.current.setManuallySettled(first, true));
+    addOriginal(result, "refund", refundCandidate);
+    const second = result.current.itemSummaries[1]!.id;
+    act(() => result.current.updateItem(second, { amount: "600" }));
+    expect(
+      result.current.itemSummaries.map(
+        (item) => item.remainingAfterPreviewAmount,
+      ),
+    ).toEqual(["0", "0"]);
+    expect(
+      result.current.itemSummaries.map((item) => item.manuallySettled),
+    ).toEqual([true, true]);
+    act(() => result.current.removeItem(second));
+    expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+      "600",
+    );
+  });
+
   it("修改再还原备注、商家和付款行后恢复未修改；选择器草稿不计入父表单", () => {
     const { result } = renderTransactionFormHook();
     expect(mocks.markEditDirty).toHaveBeenLastCalledWith(false);

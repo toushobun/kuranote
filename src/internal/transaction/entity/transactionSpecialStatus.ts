@@ -1,4 +1,5 @@
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
+import { hasTransactionItemOffset } from "../util/refundAllocation";
 
 export const transactionSpecialStatuses = [
   "pendingReimbursement",
@@ -130,7 +131,12 @@ export function resolveTransactionBusinessStatus({
         ? "reimbursementSurplus"
         : specialStatus;
   const settlementStatus =
-    isSettled && storedSettlementStatus !== "reimbursementSurplus"
+    isSettled &&
+    hasTransactionItemOffset(
+      refundedAmount ?? "0",
+      reimbursementAmount ?? "0",
+    ) &&
+    storedSettlementStatus !== "reimbursementSurplus"
       ? "reimbursed"
       : storedSettlementStatus;
   const refundAmount = normalizePositiveAmount(refundedAmount, currency);

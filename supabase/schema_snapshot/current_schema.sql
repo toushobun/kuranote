@@ -5624,10 +5624,11 @@ begin
     'categoryName', c.name, 'parentCategoryName', pc.name,
     'amount', trim_scale(i.amount)::text, 'refundedAmount', trim_scale(i.refunded_amount)::text,
     'reimbursementAmount', trim_scale(i.reimbursement_amount)::text,
-    'remainingRefundableAmount', trim_scale(greatest(0, i.amount - i.refunded_amount - i.reimbursement_amount))::text,
+    'remainingRefundableAmount', trim_scale(i.remaining_offset_amount)::text,
+    'manuallySettled', i.manually_settled, 'isSettled', i.is_settled,
     'note', coalesce(nullif(trim(i.note), ''), source.note)
   ) order by i.sort_order, i.id), '[]'::jsonb) into candidates
-  from public.transaction_item_with_refund i
+  from public.transaction_item_with_refund_and_manual_settlement i
   join public.category c on c.id = i.category_id and c.ledger_id = i.ledger_id and c.type = 'expense'
   left join public.category pc on pc.id = c.parent_id and pc.ledger_id = i.ledger_id
   left join public.merchant m on m.id = source.merchant_id and m.ledger_id = p_ledger_id

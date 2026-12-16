@@ -116,6 +116,16 @@ describe("transactionSpecialStatus", () => {
     });
   });
 
+  it("没有实际抵消的零金额普通支出不显示完成标签", () => {
+    expect(
+      resolveTransactionBusinessStatus({
+        isSettled: true,
+        refundedAmount: "0",
+        reimbursementAmount: "0",
+      }),
+    ).toBeNull();
+  });
+
   it("自然抵完也由数据库结清字段统一映射为完成状态", () => {
     expect(
       resolveTransactionBusinessStatus({

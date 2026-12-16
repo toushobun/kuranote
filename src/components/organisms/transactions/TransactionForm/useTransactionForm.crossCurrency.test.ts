@@ -266,6 +266,35 @@ describe("Issue #1202 记录退款入口的预览", () => {
     },
   );
 
+  it("跨币种退款剩余按完整换算额计算，结清不改变抵扣预览", async () => {
+    mocks.fetchDaily.mockResolvedValue({
+      rate: 24.1298,
+      rateDate: "2026-12-11",
+    });
+    const candidate = {
+      ...original,
+      amount: "3280",
+      remainingRefundableAmount: "3280",
+    };
+    const { result } = renderOffsetForm(candidate, "cny", "135");
+    await waitFor(() =>
+      expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+        "22",
+      ),
+    );
+    act(() =>
+      result.current.setManuallySettled(
+        result.current.itemSummaries[0]!.id,
+        true,
+      ),
+    );
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      manuallySettled: true,
+      remainingAfterPreviewAmount: "22",
+      businessNetAmount: "0",
+    });
+  });
+
   it("汇率读取中标记明细状态且不生成预览金额", async () => {
     mocks.fetchDaily.mockImplementation(() => new Promise(() => {}));
     const candidate = {
@@ -315,8 +344,8 @@ describe("Issue #1202 记录退款入口的预览", () => {
               refundCandidate: {
                 ...original,
                 amount: "980",
-                refundedAmount: "980",
-                remainingRefundableAmount: "0",
+                refundedAmount: "23647",
+                remainingRefundableAmount: "-22667",
                 isSettled: true,
               },
               businessNetAmount: "939.39",
@@ -339,6 +368,7 @@ describe("Issue #1202 记录退款入口的预览", () => {
         businessNetAmount: "939.39",
       },
       linkRateLoading: false,
+      remainingAfterPreviewAmount: "-22667",
     });
   });
 });

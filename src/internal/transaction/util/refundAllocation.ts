@@ -30,7 +30,6 @@ export function toRefundMinorUnits(value: number | string): bigint | null {
   }
 }
 
-/** 将以 0.001 为单位的整数转换为金额字符串，并移除末尾多余的 0。 */
 /** 判断原支出是否已有正数退款 / 报销抵消。 */
 export function hasTransactionItemOffset(
   refundedAmount: number | string,

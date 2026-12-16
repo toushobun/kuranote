@@ -74,26 +74,26 @@ export interface TransactionIncomeLinkRepository {
 }
 
 type RefundLinkRow = {
-  refund_amount: string;
+  refund_amount: number | string;
   refund_income_item_id: string;
   refunded_item_id: string;
 };
 
 type ReimbursementLinkRow = {
-  reimbursement_amount: string;
+  reimbursement_amount: number | string;
   reimbursement_income_item_id: string;
   target_expense_item_id: string;
 };
 
 type LinkedItemRow = {
-  amount: string;
+  amount: number | string;
   category_id: string | null;
   id: string;
   note: string | null;
-  refunded_amount: string | null;
-  reimbursement_amount: string | null;
+  refunded_amount: number | string | null;
+  reimbursement_amount: number | string | null;
   manually_settled?: boolean | null;
-  remaining_offset_amount?: string | null;
+  remaining_offset_amount?: number | string | null;
   is_settled?: boolean | null;
   transaction_record_id: string;
 };
@@ -294,7 +294,7 @@ export function createSupabaseTransactionIncomeLinkRepository(
         if (!linkedItem) continue;
         refundItemByIncomeItemId.set(link.refund_income_item_id, {
           ...linkedItem,
-          refundLinkAmount: link.refund_amount,
+          refundLinkAmount: String(link.refund_amount),
         });
       }
 
@@ -311,7 +311,7 @@ export function createSupabaseTransactionIncomeLinkRepository(
           ) ?? [];
         current.push({
           ...linkedItem,
-          reimbursementLinkAmount: link.reimbursement_amount,
+          reimbursementLinkAmount: String(link.reimbursement_amount),
         });
         reimbursementItemsByIncomeItemId.set(
           link.reimbursement_income_item_id,
@@ -340,12 +340,15 @@ function buildLinkedItem(
 
   return {
     accountId,
-    amount: item.amount,
+    amount: String(item.amount),
     categoryId: item.category_id,
     id: item.id,
-    refundedAmount: item.refunded_amount ?? "0",
-    reimbursementAmount: item.reimbursement_amount ?? "0",
-    remainingOffsetAmount: item.remaining_offset_amount ?? undefined,
+    refundedAmount: String(item.refunded_amount ?? "0"),
+    reimbursementAmount: String(item.reimbursement_amount ?? "0"),
+    remainingOffsetAmount:
+      item.remaining_offset_amount == null
+        ? undefined
+        : String(item.remaining_offset_amount),
     isSettled: item.is_settled === true,
     manuallySettled: item.manually_settled === true,
     merchantId: record.merchant_id ?? null,

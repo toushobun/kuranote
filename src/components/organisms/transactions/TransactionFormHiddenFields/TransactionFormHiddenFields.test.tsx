@@ -66,21 +66,29 @@ describe("TransactionFormHiddenFields", () => {
     expect(data.get("itemManuallySettled")).toBe("");
     expect(Array.from(data.values())).toContain("version");
   });
-  it("关联的退款明细提交当前手动结清开关值", () => {
-    const view = renderEntryComponent(
-      <form>
-        <TransactionItemHiddenFields
-          item={{
-            id: 2,
-            categoryId: "refund",
-            amount: "30",
-            refundCandidate: { id: "expense-item" } as never,
-            manuallySettled: true,
-          }}
-        />
-      </form>,
-    );
-    const data = new FormData(view.container.querySelector("form")!);
-    expect(data.get("itemManuallySettled")).toBe("true");
-  });
+  it.each([
+    ["70", "true"],
+    ["0", ""],
+    [null, ""],
+  ])(
+    "剩余 %s 时只提交仍可操作的手动结清标记",
+    (remainingAfterPreviewAmount, expected) => {
+      const view = renderEntryComponent(
+        <form>
+          <TransactionItemHiddenFields
+            item={{
+              id: 2,
+              categoryId: "refund",
+              amount: "30",
+              refundCandidate: { id: "expense-item" } as never,
+              manuallySettled: true,
+              remainingAfterPreviewAmount,
+            }}
+          />
+        </form>,
+      );
+      const data = new FormData(view.container.querySelector("form")!);
+      expect(data.get("itemManuallySettled")).toBe(expected);
+    },
+  );
 });

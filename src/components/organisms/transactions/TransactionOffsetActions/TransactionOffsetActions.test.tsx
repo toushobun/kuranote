@@ -1,5 +1,11 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TransactionFormInitialValues } from "../TransactionForm/TransactionForm.types";
 import { TransactionOffsetActions } from "./TransactionOffsetActions";
 const manualSettlementAction = async () => ({});
@@ -118,6 +124,51 @@ describe("TransactionOffsetActions", () => {
       screen.getByRole("button", { name: "手动结清" }),
     ).toBeInTheDocument();
   });
+
+  it.each([false, true])(
+    "结清标记为 %s 时独立提交，不触发外层小票保存",
+    async (manuallySettled) => {
+      const receiptSubmit = vi.fn((event) => event.preventDefault());
+      const action = vi.fn(async (_state: unknown, _data: FormData) => ({}));
+      const { container } = render(
+        <form onSubmit={receiptSubmit}>
+          <TransactionOffsetActions
+            initialValues={{
+              ...initialValues,
+              items: [
+                {
+                  id: "expense-item",
+                  amount: "100",
+                  categoryId: "expense",
+                  refundedAmount: "30",
+                  remainingOffsetAmount: "70",
+                  manuallySettled,
+                },
+              ],
+            }}
+            canWriteTransactions
+            transactionItemSpecialStatusEnabled
+            currency="JPY"
+            manualSettlementAction={action}
+          />
+        </form>,
+      );
+      expect(container.querySelectorAll("form")).toHaveLength(1);
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: manuallySettled ? "取消结清" : "手动结清",
+        }),
+      );
+      await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+      const submitted = action.mock.calls[0]?.[1] as FormData;
+      expect(Object.fromEntries(submitted)).toEqual({
+        transactionRecordId: "record",
+        transactionItemId: "expense-item",
+        manuallySettled: String(!manuallySettled),
+      });
+      expect(receiptSubmit).not.toHaveBeenCalled();
+    },
+  );
 
   it("手动结清生效时显示状态和取消入口", () => {
     render(
