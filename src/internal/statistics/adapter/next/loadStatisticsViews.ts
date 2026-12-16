@@ -33,9 +33,12 @@ export async function loadDashboardView() {
 }
 
 export async function loadStatisticsView(month?: string | null) {
-  const currentLedger = await getCurrentLedgerOrRedirect();
+  const [currentLedger, service] = await Promise.all([
+    getCurrentLedgerOrRedirect(),
+    getStatisticsService(),
+  ]);
 
-  return (await getStatisticsService()).getMonthly({
+  return service.getMonthly({
     ledgerId: currentLedger.id,
     month,
   });

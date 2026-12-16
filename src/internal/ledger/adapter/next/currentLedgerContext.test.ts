@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { routePaths } from "config/paths";
+import { currentLedgerLoadErrorMessages } from "internal/ledger/errors/currentLedger";
+import { getAuthContext } from "internal/shared/auth/authContext";
+import { createSupabaseMock as createQueryMock } from "test/supabaseMock";
 
 type Claims = {
   email?: string;
@@ -14,22 +17,6 @@ type QueryError = {
 type QueryResponse = {
   data?: unknown;
   error?: QueryError | null;
-};
-
-type OrderOptions = {
-  ascending?: boolean;
-  nullsFirst?: boolean;
-};
-
-type QueryCall =
-  | { method: "select"; args: [string] }
-  | { method: "eq"; args: [string, string | boolean] }
-  | { method: "in"; args: [string, string[]] }
-  | { method: "order"; args: [string, OrderOptions] };
-
-type QueryRecord = {
-  table: string;
-  calls: QueryCall[];
 };
 
 const mocks = vi.hoisted(() => ({
@@ -76,76 +63,26 @@ function createSupabaseMock({
   claimsError?: QueryError | null;
   queryResponses?: QueryResponse[];
 }) {
-  const queries: QueryRecord[] = [];
-  let responseIndex = 0;
-
-  function createQuery(table: string) {
-    const record: QueryRecord = { calls: [], table };
-    queries.push(record);
-
-    const query = {
-      eq(column: string, value: string | boolean) {
-        record.calls.push({ args: [column, value], method: "eq" });
-        return query;
+  const supabase = createQueryMock({ queryResponses });
+  return {
+    ...supabase,
+    client: {
+      ...supabase.client,
+      auth: {
+        getClaims: vi.fn(async () => ({
+          data: claims ? { claims } : null,
+          error: claimsError,
+        })),
       },
-      in(column: string, values: string[]) {
-        record.calls.push({ args: [column, values], method: "in" });
-        return query;
-      },
-      order(column: string, options: OrderOptions) {
-        record.calls.push({ args: [column, options], method: "order" });
-        return query;
-      },
-      select(columns: string) {
-        record.calls.push({ args: [columns], method: "select" });
-        return query;
-      },
-      then<TResult1 = QueryResponse, TResult2 = never>(
-        onfulfilled?:
-          | ((value: QueryResponse) => TResult1 | PromiseLike<TResult1>)
-          | null,
-        onrejected?:
-          | ((reason: unknown) => TResult2 | PromiseLike<TResult2>)
-          | null,
-      ) {
-        const response = queryResponses[responseIndex] ?? { data: [] };
-        responseIndex += 1;
-
-        return Promise.resolve(response).then(onfulfilled, onrejected);
-      },
-    };
-
-    return query;
-  }
-
-  const client = {
-    auth: {
-      getClaims: vi.fn(async () => ({
-        data: claims ? { claims } : null,
-        error: claimsError,
-      })),
     },
-    from: vi.fn((table: string) => createQuery(table)),
   };
-
-  return { client, queries };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.createDependencies.mockImplementation(async () => {
     const supabase = await mocks.createClient();
-    const { data, error } = await supabase.auth.getClaims();
-    const userId = data?.claims?.sub;
-    const auth =
-      !error && typeof userId === "string" && userId.length > 0
-        ? {
-            email:
-              typeof data.claims.email === "string" ? data.claims.email : null,
-            isAuthenticated: true as const,
-            userId,
-          }
-        : { email: null, isAuthenticated: false as const, userId: null };
+    const auth = await getAuthContext(supabase);
 
     return {
       auth,
@@ -226,7 +163,9 @@ describe("getCurrentLedgerContext", () => {
       userId: "user-1",
     });
 
-    expect(supabase.queries).toEqual([
+    expect(
+      supabase.queries.map(({ table, calls }) => ({ table, calls })),
+    ).toEqual([
       {
         calls: [
           {
@@ -241,9 +180,16 @@ describe("getCurrentLedgerContext", () => {
       },
       {
         calls: [
-          { args: ["ledger_id, role"], method: "select" },
+          {
+            args: [
+              "ledger_id, role, ledger!inner(id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled)",
+            ],
+            method: "select",
+          },
           { args: ["user_id", "user-1"], method: "eq" },
           { args: ["status", "active"], method: "eq" },
+          { args: ["ledger.is_archived", false], method: "eq" },
+          { args: ["ledger.setup_status", "completed"], method: "eq" },
           {
             args: ["joined_at", { ascending: true, nullsFirst: false }],
             method: "order",
@@ -292,14 +238,22 @@ describe("getCurrentLedgerContext", () => {
         { data: [{ current_ledger_id: "ledger-1" }] },
         {
           data: [
-            { ledger_id: "ledger-2", role: "admin" },
-            { ledger_id: "ledger-1", role: "owner" },
-          ],
-        },
-        {
-          data: [
-            { base_currency: "JPY", id: "ledger-1", name: "备用账本" },
-            { base_currency: "USD", id: "ledger-2", name: "家庭账本" },
+            {
+              role: "admin",
+              ledger: {
+                base_currency: "USD",
+                id: "ledger-2",
+                name: "家庭账本",
+              },
+            },
+            {
+              role: "owner",
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "备用账本",
+              },
+            },
           ],
         },
       ],
@@ -334,11 +288,18 @@ describe("getCurrentLedgerContext", () => {
       userId: "user-1",
     });
 
-    expect(supabase.queries[1]).toEqual({
+    expect(supabase.queries[1]).toMatchObject({
       calls: [
-        { args: ["ledger_id, role"], method: "select" },
+        {
+          args: [
+            "ledger_id, role, ledger!inner(id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled)",
+          ],
+          method: "select",
+        },
         { args: ["user_id", "user-1"], method: "eq" },
         { args: ["status", "active"], method: "eq" },
+        { args: ["ledger.is_archived", false], method: "eq" },
+        { args: ["ledger.setup_status", "completed"], method: "eq" },
         {
           args: ["joined_at", { ascending: true, nullsFirst: false }],
           method: "order",
@@ -348,21 +309,7 @@ describe("getCurrentLedgerContext", () => {
       ],
       table: "ledger_member",
     });
-    expect(supabase.queries[2]).toEqual({
-      calls: [
-        {
-          args: [
-            "id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled",
-          ],
-          method: "select",
-        },
-        { args: ["id", ["ledger-2", "ledger-1"]], method: "in" },
-        { args: ["is_archived", false], method: "eq" },
-        { args: ["setup_status", "completed"], method: "eq" },
-      ],
-      table: "ledger",
-    });
-    expect(supabase.queries).toHaveLength(3);
+    expect(supabase.queries).toHaveLength(2);
   });
 
   it("保存的当前账本失效时回退到第一个 active 账本", async () => {
@@ -371,14 +318,22 @@ describe("getCurrentLedgerContext", () => {
         { data: [{ current_ledger_id: "ledger-x" }] },
         {
           data: [
-            { ledger_id: "ledger-2", role: "member" },
-            { ledger_id: "ledger-1", role: "admin" },
-          ],
-        },
-        {
-          data: [
-            { base_currency: "JPY", id: "ledger-1", name: "备用账本" },
-            { base_currency: "USD", id: "ledger-2", name: "家庭账本" },
+            {
+              role: "member",
+              ledger: {
+                base_currency: "USD",
+                id: "ledger-2",
+                name: "家庭账本",
+              },
+            },
+            {
+              role: "admin",
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "备用账本",
+              },
+            },
           ],
         },
       ],
@@ -402,9 +357,17 @@ describe("getCurrentLedgerContext", () => {
     const supabase = createSupabaseMock({
       queryResponses: [
         { data: [{ current_ledger_id: null }] },
-        { data: [{ ledger_id: "ledger-1", role: "unknown" }] },
         {
-          data: [{ base_currency: "JPY", id: "ledger-1", name: "家庭账本" }],
+          data: [
+            {
+              role: "unknown",
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "家庭账本",
+              },
+            },
+          ],
         },
       ],
     });
@@ -426,72 +389,35 @@ describe("getCurrentLedgerContext", () => {
     );
   });
 
-  it("读取 app_user 失败时抛出可定位错误", async () => {
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-    const supabase = createSupabaseMock({
+  it.each([
+    {
+      message: "profile missing",
       queryResponses: [{ error: { message: "profile missing" } }],
-    });
-    mocks.createClient.mockResolvedValue(supabase.client);
-
-    await expect(getCurrentLedgerContext()).rejects.toThrow(
-      "Failed to load current app user: profile missing",
-    );
-    expect(consoleError).toHaveBeenCalledWith(
-      "Failed to load current app user.",
-      expect.objectContaining({ message: "profile missing" }),
-    );
-
-    consoleError.mockRestore();
-  });
-
-  it("读取成员关系失败时抛出可定位错误", async () => {
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-    const supabase = createSupabaseMock({
+      log: "[ledger] failed to read current app user",
+      safeMessage: currentLedgerLoadErrorMessages.ledgerLoadFailed,
+    },
+    {
+      message: "db down",
       queryResponses: [
         { data: [{ current_ledger_id: null }] },
         { error: { message: "db down" } },
       ],
-    });
-    mocks.createClient.mockResolvedValue(supabase.client);
+      log: "[ledger] failed to read current ledger members",
+      safeMessage: currentLedgerLoadErrorMessages.memberLoadFailed,
+    },
+  ])(
+    "上下文查询失败时记录原始错误并抛出安全错误",
+    async ({ message, queryResponses, log, safeMessage }) => {
+      const supabase = createSupabaseMock({ queryResponses });
+      mocks.createClient.mockResolvedValue(supabase.client);
 
-    await expect(getCurrentLedgerContext()).rejects.toThrow(
-      "Failed to load current ledger members: db down",
-    );
-    expect(consoleError).toHaveBeenCalledWith(
-      "Failed to load current ledger members.",
-      expect.objectContaining({ message: "db down" }),
-    );
-
-    consoleError.mockRestore();
-  });
-
-  it("读取账本失败时抛出可定位错误", async () => {
-    const consoleError = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-    const supabase = createSupabaseMock({
-      queryResponses: [
-        { data: [{ current_ledger_id: null }] },
-        { data: [{ ledger_id: "ledger-1", role: "owner" }] },
-        { error: { message: "relation missing" } },
-      ],
-    });
-    mocks.createClient.mockResolvedValue(supabase.client);
-
-    await expect(getCurrentLedgerContext()).rejects.toThrow(
-      "Failed to load current ledgers: relation missing",
-    );
-    expect(consoleError).toHaveBeenCalledWith(
-      "Failed to load current ledgers.",
-      expect.objectContaining({ message: "relation missing" }),
-    );
-
-    consoleError.mockRestore();
-  });
+      await expect(getCurrentLedgerContext()).rejects.toThrow(safeMessage);
+      expect(mocks.logger.error).toHaveBeenCalledWith(log, {
+        message,
+        userId: "user-1",
+      });
+    },
+  );
 });
 
 describe("getCurrentLedgerOrRedirect", () => {
@@ -499,9 +425,17 @@ describe("getCurrentLedgerOrRedirect", () => {
     const supabase = createSupabaseMock({
       queryResponses: [
         { data: [{ current_ledger_id: "ledger-1" }] },
-        { data: [{ ledger_id: "ledger-1", role: "owner" }] },
         {
-          data: [{ base_currency: "JPY", id: "ledger-1", name: "家庭账本" }],
+          data: [
+            {
+              role: "owner",
+              ledger: {
+                base_currency: "JPY",
+                id: "ledger-1",
+                name: "家庭账本",
+              },
+            },
+          ],
         },
       ],
     });

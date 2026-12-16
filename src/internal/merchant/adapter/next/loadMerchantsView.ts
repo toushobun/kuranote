@@ -8,8 +8,10 @@ export async function loadMerchantsView(input: {
   keyword?: string;
   tagId?: string;
 }) {
-  const currentLedger = await getCurrentLedgerOrRedirect();
-  const dependencies = await createServerRequestDependencies();
+  const [currentLedger, dependencies] = await Promise.all([
+    getCurrentLedgerOrRedirect(),
+    createServerRequestDependencies(),
+  ]);
   const validTagId = z.string().uuid().safeParse(input.tagId);
   const view = await createRequestContainer(dependencies).merchant.service.list(
     {

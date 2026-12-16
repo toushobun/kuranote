@@ -9,8 +9,10 @@ import { createServerRequestDependencies } from "internal/shared/context/createS
  * 显示「新建待邀请成员」，服务端执行时仍会独立校验权限。
  */
 export async function loadDataImportHolderMappingOptions() {
-  const { currentLedger, userId } = await requireCurrentUserAndLedger();
-  const dependencies = await createServerRequestDependencies();
+  const [{ currentLedger, userId }, dependencies] = await Promise.all([
+    requireCurrentUserAndLedger(),
+    createServerRequestDependencies(),
+  ]);
 
   const options = await createRequestContainer(dependencies)
     .dataImport.createExecutionService(currentLedger)

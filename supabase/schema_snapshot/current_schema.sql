@@ -12641,7 +12641,7 @@ CREATE POLICY "account_holder_insert_admin" ON "public"."account_holder" FOR INS
 CREATE POLICY "account_holder_select_active_ledger_member" ON "public"."account_holder" FOR SELECT USING ((EXISTS ( SELECT 1
    FROM ("public"."ledger_member" "lm"
      JOIN "public"."app_user" "au" ON (("au"."id" = "lm"."user_id")))
-  WHERE (("lm"."ledger_id" = "account_holder"."ledger_id") AND ("lm"."user_id" = "auth"."uid"()) AND ("lm"."status" = 'active'::"text") AND ("au"."status" = 'active'::"text")))));
+  WHERE (("lm"."ledger_id" = "account_holder"."ledger_id") AND ("lm"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("lm"."status" = 'active'::"text") AND ("au"."status" = 'active'::"text")))));
 
 
 
@@ -12667,14 +12667,14 @@ CREATE POLICY "account_update_admin" ON "public"."account" FOR UPDATE TO "authen
 ALTER TABLE "public"."app_user" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "app_user_select_self_or_same_ledger_member" ON "public"."app_user" FOR SELECT TO "authenticated" USING ((("id" = "auth"."uid"()) OR ("public"."current_app_user_is_active"() AND (EXISTS ( SELECT 1
+CREATE POLICY "app_user_select_self_or_same_ledger_member" ON "public"."app_user" FOR SELECT TO "authenticated" USING ((("id" = ( SELECT "auth"."uid"() AS "uid")) OR ("public"."current_app_user_is_active"() AND (EXISTS ( SELECT 1
    FROM ("public"."ledger_member" "lm_self"
      JOIN "public"."ledger_member" "lm_target" ON (("lm_target"."ledger_id" = "lm_self"."ledger_id")))
-  WHERE (("lm_self"."user_id" = "auth"."uid"()) AND ("lm_self"."status" = 'active'::"text") AND ("lm_target"."user_id" = "app_user"."id") AND ("lm_target"."status" = 'active'::"text")))))));
+  WHERE (("lm_self"."user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("lm_self"."status" = 'active'::"text") AND ("lm_target"."user_id" = "app_user"."id") AND ("lm_target"."status" = 'active'::"text")))))));
 
 
 
-CREATE POLICY "app_user_update_self" ON "public"."app_user" FOR UPDATE TO "authenticated" USING ((("id" = "auth"."uid"()) AND "public"."current_app_user_is_active"())) WITH CHECK ((("id" = "auth"."uid"()) AND ("status" = 'active'::"text")));
+CREATE POLICY "app_user_update_self" ON "public"."app_user" FOR UPDATE TO "authenticated" USING ((("id" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."current_app_user_is_active"())) WITH CHECK ((("id" = ( SELECT "auth"."uid"() AS "uid")) AND ("status" = 'active'::"text")));
 
 
 
@@ -12730,7 +12730,7 @@ ALTER TABLE "public"."ledger_invite" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "public"."ledger_member" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "ledger_member_accept_own_invitation" ON "public"."ledger_member" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND ("status" = 'invited'::"text") AND "public"."current_app_user_is_active"())) WITH CHECK ((("user_id" = "auth"."uid"()) AND ("status" = 'active'::"text") AND ("joined_at" IS NOT NULL) AND ("removed_at" IS NULL) AND ("removed_by" IS NULL) AND "public"."current_app_user_is_active"()));
+CREATE POLICY "ledger_member_accept_own_invitation" ON "public"."ledger_member" FOR UPDATE TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("status" = 'invited'::"text") AND "public"."current_app_user_is_active"())) WITH CHECK ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) AND ("status" = 'active'::"text") AND ("joined_at" IS NOT NULL) AND ("removed_at" IS NULL) AND ("removed_by" IS NULL) AND "public"."current_app_user_is_active"()));
 
 
 
@@ -12749,11 +12749,11 @@ CREATE POLICY "ledger_member_display_setting_update_owner_admin" ON "public"."le
 
 
 
-CREATE POLICY "ledger_member_insert_admin" ON "public"."ledger_member" FOR INSERT TO "authenticated" WITH CHECK (("public"."current_user_can_manage_ledger"("ledger_id") AND ("role" = ANY (ARRAY['admin'::"text", 'member'::"text", 'viewer'::"text"])) AND ("status" = 'invited'::"text") AND ("invited_by" = "auth"."uid"())));
+CREATE POLICY "ledger_member_insert_admin" ON "public"."ledger_member" FOR INSERT TO "authenticated" WITH CHECK (("public"."current_user_can_manage_ledger"("ledger_id") AND ("role" = ANY (ARRAY['admin'::"text", 'member'::"text", 'viewer'::"text"])) AND ("status" = 'invited'::"text") AND ("invited_by" = ( SELECT "auth"."uid"() AS "uid"))));
 
 
 
-CREATE POLICY "ledger_member_select_same_ledger_or_self" ON "public"."ledger_member" FOR SELECT TO "authenticated" USING ((("user_id" = "auth"."uid"()) OR "public"."current_user_is_active_ledger_member"("ledger_id")));
+CREATE POLICY "ledger_member_select_same_ledger_or_self" ON "public"."ledger_member" FOR SELECT TO "authenticated" USING ((("user_id" = ( SELECT "auth"."uid"() AS "uid")) OR "public"."current_user_is_active_ledger_member"("ledger_id")));
 
 
 
@@ -12910,7 +12910,7 @@ CREATE POLICY "transaction_payment_select_active_record" ON "public"."transactio
 ALTER TABLE "public"."transaction_record" ENABLE ROW LEVEL SECURITY;
 
 
-CREATE POLICY "transaction_record_insert_writer" ON "public"."transaction_record" FOR INSERT TO "authenticated" WITH CHECK (("public"."current_user_can_write_ledger"("ledger_id") AND ("status" = 'active'::"text") AND ("created_by" = "auth"."uid"()) AND (("merchant_id" IS NULL) OR (EXISTS ( SELECT 1
+CREATE POLICY "transaction_record_insert_writer" ON "public"."transaction_record" FOR INSERT TO "authenticated" WITH CHECK (("public"."current_user_can_write_ledger"("ledger_id") AND ("status" = 'active'::"text") AND ("created_by" = ( SELECT "auth"."uid"() AS "uid")) AND (("merchant_id" IS NULL) OR (EXISTS ( SELECT 1
    FROM "public"."merchant" "m"
   WHERE (("m"."id" = "transaction_record"."merchant_id") AND ("m"."ledger_id" = "transaction_record"."ledger_id") AND ("m"."is_archived" = false)))))));
 
@@ -12920,7 +12920,7 @@ CREATE POLICY "transaction_record_select_active_member" ON "public"."transaction
 
 
 
-CREATE POLICY "transaction_record_update_authorized" ON "public"."transaction_record" FOR UPDATE TO "authenticated" USING ("public"."current_user_can_mutate_transaction"("ledger_id", "id")) WITH CHECK (("public"."current_user_can_mutate_transaction"("ledger_id", "id") AND ((NOT ("created_by" IS DISTINCT FROM "auth"."uid"())) OR "public"."current_user_can_manage_ledger"("ledger_id"))));
+CREATE POLICY "transaction_record_update_authorized" ON "public"."transaction_record" FOR UPDATE TO "authenticated" USING ("public"."current_user_can_mutate_transaction"("ledger_id", "id")) WITH CHECK (("public"."current_user_can_mutate_transaction"("ledger_id", "id") AND ((NOT ("created_by" IS DISTINCT FROM ( SELECT "auth"."uid"() AS "uid"))) OR "public"."current_user_can_manage_ledger"("ledger_id"))));
 
 
 

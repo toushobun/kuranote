@@ -108,7 +108,7 @@ describe("loadAccountsView", () => {
     });
 
     await expect(loadAccountsView()).rejects.toThrow("NEXT_REDIRECT:/");
-    expect(mocks.createServerRequestDependencies).not.toHaveBeenCalled();
+    // 依赖与账本上下文并行初始化；没有账本时不读取账户数据。
     expect(mocks.getView).not.toHaveBeenCalled();
   });
 });

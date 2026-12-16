@@ -62,12 +62,43 @@ export function createSupabaseCurrentLedgerRepository(
         .eq("id", userId);
       type AppUserRows = QueryData<typeof appUserQuery>;
 
-      const { data: appUserData, error: appUserError } = await appUserQuery;
+      const memberQuery = supabase
+        .from("ledger_member")
+        .select(
+          "ledger_id, role, ledger!inner(id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled)",
+        )
+        .eq("user_id", userId)
+        .eq("status", "active")
+        .eq("ledger.is_archived", false)
+        .eq("ledger.setup_status", ledgerSetupStatuses.completed)
+        .order("joined_at", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: true })
+        .order("ledger_id", { ascending: true });
+      // 未生成数据库类型的客户端无法推断多对一嵌入关系的对象形状。
+      type LedgerMemberRows = {
+        role: string | null;
+        ledger: {
+          id: string;
+          name: string;
+          base_currency: string;
+          transaction_item_special_status_enabled: boolean;
+          multi_account_payment_enabled: boolean;
+        } | null;
+      }[];
+
+      const [
+        { data: appUserData, error: appUserError },
+        { data: memberData, error: memberError },
+      ] = await Promise.all([appUserQuery, memberQuery]);
 
       if (appUserError) {
-        console.error("Failed to load current app user.", appUserError);
-        throw new Error(
-          `Failed to load current app user: ${appUserError.message}`,
+        logger.error("[ledger] failed to read current app user", {
+          message: appUserError.message,
+          userId,
+        });
+        throw toRepositoryError(
+          "current_ledger_app_user_lookup_failed",
+          currentLedgerLoadErrorMessages.ledgerLoadFailed,
         );
       }
 
@@ -129,99 +160,35 @@ export function createSupabaseCurrentLedgerRepository(
         }
       }
 
-      const memberQuery = supabase
-        .from("ledger_member")
-        .select("ledger_id, role")
-        .eq("user_id", userId)
-        .eq("status", "active")
-        .order("joined_at", { ascending: true, nullsFirst: false })
-        .order("created_at", { ascending: true })
-        .order("ledger_id", { ascending: true });
-      type LedgerMemberRows = QueryData<typeof memberQuery>;
-
-      const { data: memberData, error: memberError } = await memberQuery;
-
       if (memberError) {
-        console.error("Failed to load current ledger members.", memberError);
-        throw new Error(
-          `Failed to load current ledger members: ${memberError.message}`,
-        );
-      }
-
-      const memberRows: LedgerMemberRows = memberData ?? [];
-      const ledgerIds = memberRows
-        .map((row) => row.ledger_id)
-        .filter(
-          (ledgerId): ledgerId is string =>
-            typeof ledgerId === "string" && ledgerId.length > 0,
-        );
-
-      if (ledgerIds.length === 0) {
-        return {
+        logger.error("[ledger] failed to read current ledger members", {
+          message: memberError.message,
           userId,
-          email,
-          ledgers: [],
-          currentLedger: null,
-          ...(transactionColorScheme ? { transactionColorScheme } : {}),
-          ...(themeKey ? { themeKey } : {}),
-          ...pickerPreferences,
-        };
-      }
-
-      const ledgerQuery = supabase
-        .from("ledger")
-        .select(
-          "id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled",
-        )
-        .in("id", ledgerIds)
-        .eq("is_archived", false)
-        .eq("setup_status", ledgerSetupStatuses.completed);
-      type LedgerRows = QueryData<typeof ledgerQuery>;
-
-      const { data: ledgerData, error: ledgerError } = await ledgerQuery;
-
-      if (ledgerError) {
-        console.error("Failed to load current ledgers.", ledgerError);
-        throw new Error(
-          `Failed to load current ledgers: ${ledgerError.message}`,
+        });
+        throw toRepositoryError(
+          "current_ledger_member_lookup_failed",
+          currentLedgerLoadErrorMessages.memberLoadFailed,
         );
       }
 
-      const roleByLedgerId = new Map<string, CurrentLedgerRole>();
-
-      for (const row of memberRows) {
-        if (typeof row.ledger_id !== "string" || row.ledger_id.length === 0) {
-          continue;
-        }
-
-        roleByLedgerId.set(
-          row.ledger_id,
-          toCurrentLedgerRole(typeof row.role === "string" ? row.role : null),
-        );
-      }
-
-      const ledgerRows: LedgerRows = ledgerData ?? [];
-      const ledgerById = new Map(
-        ledgerRows.map((ledger) => [
-          ledger.id,
-          {
-            id: ledger.id,
-            name: ledger.name,
-            baseCurrency: ledger.base_currency,
-            currentUserId: userId,
-            currentUserRole:
-              roleByLedgerId.get(ledger.id) ?? fallbackCurrentLedgerRole,
-            transactionItemSpecialStatusEnabled:
-              ledger.transaction_item_special_status_enabled,
-            multiAccountPaymentEnabled: ledger.multi_account_payment_enabled,
-          },
-        ]),
+      const memberRows = (memberData ?? []) as unknown as LedgerMemberRows;
+      const ledgers: CurrentLedger[] = memberRows.flatMap(({ ledger, role }) =>
+        ledger
+          ? [
+              {
+                id: ledger.id,
+                name: ledger.name,
+                baseCurrency: ledger.base_currency,
+                currentUserId: userId,
+                currentUserRole: toCurrentLedgerRole(role),
+                transactionItemSpecialStatusEnabled:
+                  ledger.transaction_item_special_status_enabled,
+                multiAccountPaymentEnabled:
+                  ledger.multi_account_payment_enabled,
+              },
+            ]
+          : [],
       );
-
-      const ledgers: CurrentLedger[] = ledgerIds.flatMap((ledgerId) => {
-        const ledger = ledgerById.get(ledgerId);
-        return ledger ? [ledger] : [];
-      });
       const currentLedger = storedCurrentLedgerId
         ? (ledgers.find((ledger) => ledger.id === storedCurrentLedgerId) ??
           null)

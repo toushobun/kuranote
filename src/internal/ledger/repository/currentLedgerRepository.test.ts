@@ -19,6 +19,35 @@ function createLogger(): Logger {
 }
 
 describe("createSupabaseCurrentLedgerRepository", () => {
+  it("两条上下文查询并行发出，不等待用户查询完成", async () => {
+    let releaseAppUser: () => void = () => undefined;
+    const appUserPending = new Promise<void>((resolve) => {
+      releaseAppUser = resolve;
+    });
+    const beforeQueryResponse = vi.fn(async (table: string) => {
+      if (table === "app_user") await appUserPending;
+    });
+    const supabase = createSupabaseMock({
+      beforeQueryResponse,
+      queryResponses: [{ data: [] }, { data: [] }],
+    });
+    const repository = createSupabaseCurrentLedgerRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    const context = repository.getContext(userId, "user@example.com");
+    try {
+      await vi.waitFor(() => {
+        expect(beforeQueryResponse).toHaveBeenCalledWith("app_user");
+        expect(beforeQueryResponse).toHaveBeenCalledWith("ledger_member");
+      });
+    } finally {
+      releaseAppUser();
+      await context;
+    }
+  });
+
   it("getContext 遇到非法配色时记录警告并回退默认值", async () => {
     const logger = createLogger();
     const supabase = createSupabaseMock({
@@ -265,11 +294,10 @@ describe("createSupabaseCurrentLedgerRepository", () => {
 describe("createSupabaseCurrentLedgerRepository 创建中账本边界", () => {
   const completedFilter = { args: ["setup_status", "completed"], method: "eq" };
 
-  it("getContext 的账本列表只读取已完成创建的账本", async () => {
+  it("getContext 的内嵌账本查询排除归档与创建中的账本", async () => {
     const supabase = createSupabaseMock({
       queryResponses: [
         { data: [{ current_ledger_id: ledgerId }] },
-        { data: [{ ledger_id: ledgerId, role: "owner" }] },
         { data: [] },
       ],
     });
@@ -281,8 +309,22 @@ describe("createSupabaseCurrentLedgerRepository 创建中账本边界", () => {
     await expect(
       repository.getContext(userId, "user@example.com"),
     ).resolves.toMatchObject({ currentLedger: null, ledgers: [] });
-    expect(supabase.queries[2].table).toBe("ledger");
-    expect(supabase.queries[2].calls).toContainEqual(completedFilter);
+    expect(supabase.queries).toHaveLength(2);
+    expect(supabase.queries[1].table).toBe("ledger_member");
+    expect(supabase.queries[1].calls).toContainEqual({
+      args: [
+        "ledger_id, role, ledger!inner(id, name, base_currency, transaction_item_special_status_enabled, multi_account_payment_enabled)",
+      ],
+      method: "select",
+    });
+    expect(supabase.queries[1].calls).toContainEqual({
+      args: ["ledger.is_archived", false],
+      method: "eq",
+    });
+    expect(supabase.queries[1].calls).toContainEqual({
+      args: ["ledger.setup_status", "completed"],
+      method: "eq",
+    });
   });
 
   it("findAccessibleLedger 只返回已完成创建的账本", async () => {

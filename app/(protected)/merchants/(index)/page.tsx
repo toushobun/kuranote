@@ -23,10 +23,11 @@ export default async function MerchantsPage({
     count?: string;
   }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("merchants");
+  const [noLedgerPage, params] = await Promise.all([
+    loadNoLedgerPage("merchants"),
+    searchParams,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const params = await searchParams;
   const view = await loadMerchantsView({
     keyword: params.q,
     tagId: params.tagId,

@@ -15,10 +15,11 @@ export default async function TransactionSearchPage({
 }: {
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const noLedgerPage = await loadNoLedgerPage("transactionSearch");
+  const [noLedgerPage, params] = await Promise.all([
+    loadNoLedgerPage("transactionSearch"),
+    searchParams,
+  ]);
   if (noLedgerPage) return noLedgerPage;
-
-  const params = await searchParams;
   const query = normalizeSearchParam(params.q);
   let initialPage: TransactionSearchPageData = emptyTransactionSearchPage;
   let errorMessage: string | null = null;
