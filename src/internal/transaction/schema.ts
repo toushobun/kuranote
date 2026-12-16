@@ -188,14 +188,6 @@ function parseTransactionItems(
       specialStatus = specialStatusText as TransactionSpecialStatus;
     }
 
-    if (
-      manuallySettled &&
-      !refundedItemIdResult.value &&
-      !reimbursementItemIdResult.value
-    ) {
-      return invalid(transactionErrorCodes.specialStatusInvalid);
-    }
-
     items.push({
       amount: amountResult.value,
       categoryId: categoryResult.value,

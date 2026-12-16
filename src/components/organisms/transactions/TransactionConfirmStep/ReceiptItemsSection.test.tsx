@@ -97,3 +97,69 @@ describe("ReceiptItemsSection 手动结清开关", () => {
     expect(setManuallySettled).toHaveBeenCalledWith(1, false);
   });
 });
+
+describe("ReceiptItemsSection 原支出明细的手动结清开关", () => {
+  function renderExpense(item: Partial<TransactionItemSummary>) {
+    const setManuallySettled = vi.fn();
+    const form = {
+      selectedAccount: { currency: "JPY" },
+      itemSummaries: [
+        {
+          id: 1,
+          amount: "100",
+          categoryId: "lunch",
+          category: {
+            id: "lunch",
+            name: "午餐",
+            type: "expense",
+            parentId: null,
+            parentName: null,
+          },
+          persistedId: "expense-item",
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          manuallySettled: false,
+          savedManuallySettled: false,
+          ...item,
+        } as TransactionItemSummary,
+      ],
+      setManuallySettled,
+      openItemSheet: vi.fn(),
+      removeItem: vi.fn(),
+      openSheet: vi.fn(),
+    } as unknown as ReturnType<typeof useTransactionForm>;
+    render(
+      <ReceiptItemsSection
+        form={form}
+        invalidItems={[]}
+        canAddItem={false}
+        onAmount={vi.fn()}
+      />,
+    );
+    return { setManuallySettled };
+  }
+
+  it("部分退款的原支出明细下显示开关，切换只改草稿", () => {
+    const { setManuallySettled } = renderExpense({});
+    const toggle = screen.getByRole("switch", { name: "手动结清" });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+    expect(setManuallySettled).toHaveBeenCalledWith(1, true);
+  });
+
+  it.each<[string, Partial<TransactionItemSummary>]>([
+    ["没有退款或报销", { refundedAmount: "0" }],
+    ["已自然抵完", { refundedAmount: "100" }],
+    ["尚未保存", { persistedId: undefined }],
+  ])("%s时不显示开关", (_, item) => {
+    renderExpense(item);
+    expect(
+      screen.queryByRole("switch", { name: "手动结清" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("已手动结清的原支出显示开关以便取消", () => {
+    renderExpense({ manuallySettled: true, savedManuallySettled: true });
+    expect(screen.getByRole("switch", { name: "手动结清" })).toBeChecked();
+  });
+});

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { mocked, userEvent, within } from "storybook/test";
+import { expect, mocked, userEvent, within } from "storybook/test";
 import { transactionErrorCodes } from "internal/transaction";
 import {
   transactionEntryStoryDecorators,
@@ -76,7 +76,6 @@ const meta = {
     editRestriction: null,
     frequentMerchants: flowFixture.frequentMerchants,
     initialValues,
-    manualSettlementAction: async () => ({}),
     ledgerId: "ledger-1",
     merchantOptions: flowFixture.merchants,
     merchantTags: flowFixture.merchantTags,
@@ -196,7 +195,7 @@ export const OffsetActionsPending: Story = {
   },
 };
 export const ManualSettlementPartial: Story = {
-  name: "编辑支出：部分抵消后手动结清",
+  name: "编辑支出：明细部分抵消，打开手动结清（保存后生效）",
   args: {
     initialValues: {
       ...initialValues,
@@ -219,10 +218,17 @@ export const ManualSettlementPartial: Story = {
       ],
     },
   },
+  play: async ({ canvasElement }) => {
+    const toggle = await within(canvasElement).findByRole("switch", {
+      name: "手动结清",
+    });
+    await userEvent.click(toggle);
+    await expect(toggle).toBeChecked();
+  },
 };
 
 export const ManualSettlementActive: Story = {
-  name: "编辑支出：已手动结清",
+  name: "编辑支出：明细已手动结清",
   args: {
     initialValues: {
       ...initialValues,

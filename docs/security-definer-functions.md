@@ -552,14 +552,10 @@ Storage 物理文件不能通过 SQL 删除，必须由具有服务端权限的 
 
 ## Issue #1206：退款 / 报销手动结清
 
-`set_transaction_item_manually_settled(uuid,uuid,uuid,boolean)` 为 SECURITY DEFINER，
-固定 `search_path = pg_catalog, pg_temp`，从 `auth.uid()` 获取身份，校验有效账本成员和
-原支出记录修改权限；按账本、记录、明细顺序加锁。只有有效支出明细存在正向抵消时才能开启。
-撤销 PUBLIC / anon / service_role 执行权限，仅向 authenticated 授权。
-
 `apply_manual_settlement_to_expense(uuid,uuid,boolean,uuid)` 为内部 SECURITY INVOKER，
-由已验证写入权限的创建、关联编辑和原支出结清 RPC 调用，不向客户端授权。
-关联编辑在完成金额、付款和日期更新后原子更新原支出标记，不改变抵扣或倒赚金额。
+由已验证写入权限的创建、关联编辑 RPC 调用，不向客户端授权。
+关联编辑在完成金额、付款和日期更新后原子更新结清标记（退款 / 报销收入明细作用于其原支出，
+本记录的支出明细作用于自身；没有正向抵消时拒绝开启），不改变抵扣或倒赚金额。
 
 `load_transaction_offset_entry(uuid,uuid,text)` 保留既有 SECURITY DEFINER、固定 search_path、
 权限及账本隔离规则，仅改用统一结清视图，候选返回手动结清标记、结清状态和实际剩余金额。

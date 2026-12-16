@@ -163,37 +163,7 @@ export function useTransactionForm({
   const [waitingOffsetMerchant, setWaitingOffsetMerchant] = useState(
     !!initialOffsetPicker && !initialValues.merchantId,
   );
-  const draftDisplayItems = [...itemsByType.expense, ...itemsByType.income];
-  // 原支出结清按钮独立保存并触发 RSC 刷新；小票草稿不能重新挂载或覆盖未保存输入。
-  // 已关联支出的派生状态和明细版本取最新服务端数据，草稿金额及分类保持不变。
-  const allDisplayItems = [
-    ...itemsByType.expense.map((item) => {
-      const latest = item.persistedId
-        ? initialValues.items.find((entry) => entry.id === item.persistedId)
-        : undefined;
-      if (
-        !latest ||
-        latest.expectedUpdatedAt === item.expectedUpdatedAt ||
-        latest.amount !== item.amount ||
-        latest.categoryId !== item.categoryId ||
-        !hasTransactionItemOffset(
-          latest.refundedAmount ?? "0",
-          latest.reimbursementAmount ?? "0",
-        )
-      )
-        return item;
-      return {
-        ...item,
-        businessStatus: latest.businessStatus,
-        specialStatus: latest.specialStatus,
-        manuallySettled: latest.manuallySettled,
-        expectedUpdatedAt: latest.expectedUpdatedAt,
-        refundedAmount: latest.refundedAmount,
-        reimbursementAmount: latest.reimbursementAmount,
-      };
-    }),
-    ...itemsByType.income,
-  ];
+  const allDisplayItems = [...itemsByType.expense, ...itemsByType.income];
 
   useEffect(() => {
     const localValue = initialValues.transactionAt
@@ -541,7 +511,7 @@ export function useTransactionForm({
   const dirtySnapshot = JSON.stringify([
     selectedType,
     selectedMerchantId,
-    draftDisplayItems.map((item) => [
+    allDisplayItems.map((item) => [
       item.categoryId,
       item.amount,
       item.specialStatus,
@@ -1261,6 +1231,16 @@ export function useTransactionForm({
     transactionTime,
     updateItem,
     setManuallySettled: (itemId: number, value: boolean) => {
+      if (itemsByType.expense.some((entry) => entry.id === itemId)) {
+        // 原支出明细的结清标记属于明细自身，保存时随关联编辑写入。
+        setItemsByType((current) => ({
+          ...current,
+          expense: current.expense.map((entry) =>
+            entry.id === itemId ? { ...entry, manuallySettled: value } : entry,
+          ),
+        }));
+        return;
+      }
       const item = allDisplayItems.find((entry) => entry.id === itemId);
       const targetId = (item?.refundCandidate ?? item?.reimbursementCandidate)
         ?.id;
@@ -1315,6 +1295,9 @@ function createInitialItemsByType(
         item.refundCandidate?.manuallySettled ??
         item.reimbursementCandidate?.manuallySettled ??
         false,
+      ...(categoryType === "expense"
+        ? { savedManuallySettled: item.manuallySettled === true }
+        : {}),
       specialStatusLocked: Boolean(item.specialStatus),
     });
   });

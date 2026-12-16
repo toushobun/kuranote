@@ -8,6 +8,10 @@ import type {
   TransactionRefundCandidate,
 } from "types/transactions";
 
+import {
+  canManuallySettleExpenseItem,
+  getExpenseManualSettlementSubmitValue,
+} from "./expenseManualSettlement";
 import { useTransactionForm } from "./useTransactionForm";
 
 const mocks = vi.hoisted(() => ({ markEditDirty: vi.fn() }));
@@ -187,8 +191,8 @@ const allLinkCategories: TransactionCategoryOption[] = [
 ];
 
 describe("useTransactionForm", () => {
-  it("独立结清后刷新已关联的原支出标签及版本，不覆盖小票草稿", async () => {
-    const initial = {
+  it("原支出明细的手动结清开关只改草稿，与已保存状态不同时才提交", () => {
+    const initialValues = {
       ...createInitialValues(),
       type: "expense" as const,
       items: [
@@ -198,78 +202,32 @@ describe("useTransactionForm", () => {
           amount: "100",
           refundedAmount: "30",
           reimbursementAmount: "0",
-          remainingOffsetAmount: "70",
           expectedUpdatedAt: "version-1",
           manuallySettled: false,
-          specialStatus: "pendingReimbursement" as const,
-          businessStatus: {
-            incomeLinkRole: null,
-            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
-            settlementStatus: "pendingReimbursement" as const,
-          },
         },
       ],
-    };
-    const { result, rerender } = renderHook(
-      ({ initialValues }) =>
-        useTransactionForm({
-          accountOptions,
-          categoryOptions,
-          merchantOptions,
-          initialValues,
-        }),
-      {
-        initialProps: {
-          initialValues: initial as Parameters<
-            typeof useTransactionForm
-          >[0]["initialValues"],
-        },
-      },
+    } as Parameters<typeof useTransactionForm>[0]["initialValues"];
+    const { result } = renderHook(() =>
+      useTransactionForm({
+        accountOptions,
+        categoryOptions,
+        merchantOptions,
+        initialValues,
+      }),
     );
-    await waitFor(() =>
-      expect(mocks.markEditDirty).toHaveBeenCalledWith(false),
-    );
-    act(() =>
-      result.current.handleNoteChange({
-        target: { value: "未保存备注" },
-      } as never),
-    );
-    expect(result.current.note).toBe("未保存备注");
-    const settled = {
-      ...initial,
-      items: [
-        {
-          ...initial.items[0]!,
-          manuallySettled: true,
-          expectedUpdatedAt: "version-2",
-          specialStatus: "reimbursed" as const,
-          businessStatus: {
-            ...initial.items[0]!.businessStatus,
-            settlementStatus: "reimbursed" as const,
-          },
-        },
-      ],
-    };
-    rerender({ initialValues: settled });
-    expect(result.current.itemSummaries[0]).toMatchObject({
+    const item = () => result.current.itemSummaries[0]!;
+    expect(canManuallySettleExpenseItem(item())).toBe(true);
+    expect(getExpenseManualSettlementSubmitValue(item())).toBe("");
+
+    act(() => result.current.setManuallySettled(item().id, true));
+    expect(item()).toMatchObject({
       manuallySettled: true,
-      specialStatus: "reimbursed",
-      expectedUpdatedAt: "version-2",
-      businessStatus: { settlementStatus: "reimbursed" },
+      savedManuallySettled: false,
     });
-    expect(result.current.note).toBe("未保存备注");
-    rerender({
-      initialValues: {
-        ...initial,
-        items: [{ ...initial.items[0]!, expectedUpdatedAt: "version-3" }],
-      },
-    });
-    expect(result.current.itemSummaries[0]).toMatchObject({
-      manuallySettled: false,
-      specialStatus: "pendingReimbursement",
-      expectedUpdatedAt: "version-3",
-    });
-    expect(result.current.note).toBe("未保存备注");
+    expect(getExpenseManualSettlementSubmitValue(item())).toBe("true");
+
+    act(() => result.current.setManuallySettled(item().id, false));
+    expect(getExpenseManualSettlementSubmitValue(item())).toBe("");
   });
 
   it("同一原支出的多条退款按整张小票的最终剩余显示开关", () => {

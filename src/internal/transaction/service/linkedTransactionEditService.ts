@@ -406,7 +406,7 @@ export function createLinkedTransactionEditService({
           paymentsChanged ||
           categoryChanged ||
           targetChanged ||
-          (isLinkedIncome(existing) &&
+          ((isLinkedIncome(existing) || isLinkedTarget(existing)) &&
             submitted.manuallySettled !== undefined) ||
           !sameAmount(submitted.amount, existing.amount)
         ) {
@@ -448,7 +448,7 @@ export function createLinkedTransactionEditService({
           categoryId: submitted.categoryId,
           expectedUpdatedAt,
           transactionItemId: existing.id,
-          ...(isLinkedIncome(existing) &&
+          ...((isLinkedIncome(existing) || isLinkedTarget(existing)) &&
           submitted.manuallySettled !== undefined
             ? { manuallySettled: submitted.manuallySettled }
             : {}),

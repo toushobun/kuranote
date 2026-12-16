@@ -428,6 +428,39 @@ describe("LinkedTransactionEditService", () => {
     },
   );
 
+  it.each([true, false])(
+    "原支出明细在保存时更新自身的手动结清标记 %s",
+    async (manuallySettled) => {
+      const { service, updateEdit } = createService(createTargetView("refund"));
+      const input = targetInput({
+        expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
+        items: [
+          {
+            amount: 300,
+            categoryId: expenseCategoryId,
+            id: linkedItemId,
+            specialStatus: "pendingReimbursement",
+            manuallySettled,
+          },
+        ],
+      });
+      await service.updateNormal(currentLedger, input);
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          itemUpdates: [
+            {
+              amount: 300,
+              categoryId: expenseCategoryId,
+              expectedUpdatedAt: updatedAt,
+              transactionItemId: linkedItemId,
+              manuallySettled,
+            },
+          ],
+        }),
+      );
+    },
+  );
+
   it("子项金额变化但未确认时返回确认冲突", async () => {
     const { service, updateEdit } = createService(createIncomeView());
     const input = incomeInput({
