@@ -187,6 +187,91 @@ const allLinkCategories: TransactionCategoryOption[] = [
 ];
 
 describe("useTransactionForm", () => {
+  it("独立结清后刷新已关联的原支出标签及版本，不覆盖小票草稿", async () => {
+    const initial = {
+      ...createInitialValues(),
+      type: "expense" as const,
+      items: [
+        {
+          id: "expense-item",
+          categoryId: "expense-child",
+          amount: "100",
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          remainingOffsetAmount: "70",
+          expectedUpdatedAt: "version-1",
+          manuallySettled: false,
+          specialStatus: "pendingReimbursement" as const,
+          businessStatus: {
+            incomeLinkRole: null,
+            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
+            settlementStatus: "pendingReimbursement" as const,
+          },
+        },
+      ],
+    };
+    const { result, rerender } = renderHook(
+      ({ initialValues }) =>
+        useTransactionForm({
+          accountOptions,
+          categoryOptions,
+          merchantOptions,
+          initialValues,
+        }),
+      {
+        initialProps: {
+          initialValues: initial as Parameters<
+            typeof useTransactionForm
+          >[0]["initialValues"],
+        },
+      },
+    );
+    await waitFor(() =>
+      expect(mocks.markEditDirty).toHaveBeenCalledWith(false),
+    );
+    act(() =>
+      result.current.handleNoteChange({
+        target: { value: "未保存备注" },
+      } as never),
+    );
+    expect(result.current.note).toBe("未保存备注");
+    const settled = {
+      ...initial,
+      items: [
+        {
+          ...initial.items[0]!,
+          manuallySettled: true,
+          expectedUpdatedAt: "version-2",
+          specialStatus: "reimbursed" as const,
+          businessStatus: {
+            ...initial.items[0]!.businessStatus,
+            settlementStatus: "reimbursed" as const,
+          },
+        },
+      ],
+    };
+    rerender({ initialValues: settled });
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      manuallySettled: true,
+      specialStatus: "reimbursed",
+      expectedUpdatedAt: "version-2",
+      businessStatus: { settlementStatus: "reimbursed" },
+    });
+    expect(result.current.note).toBe("未保存备注");
+    rerender({
+      initialValues: {
+        ...initial,
+        items: [{ ...initial.items[0]!, expectedUpdatedAt: "version-3" }],
+      },
+    });
+    expect(result.current.itemSummaries[0]).toMatchObject({
+      manuallySettled: false,
+      specialStatus: "pendingReimbursement",
+      expectedUpdatedAt: "version-3",
+    });
+    expect(result.current.note).toBe("未保存备注");
+  });
+
   it("同一原支出的多条退款按整张小票的最终剩余显示开关", () => {
     const { result } = renderTransactionFormHook({
       categoryOptions: allLinkCategories,

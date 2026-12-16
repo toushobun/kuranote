@@ -163,7 +163,37 @@ export function useTransactionForm({
   const [waitingOffsetMerchant, setWaitingOffsetMerchant] = useState(
     !!initialOffsetPicker && !initialValues.merchantId,
   );
-  const allDisplayItems = [...itemsByType.expense, ...itemsByType.income];
+  const draftDisplayItems = [...itemsByType.expense, ...itemsByType.income];
+  // 原支出结清按钮独立保存并触发 RSC 刷新；小票草稿不能重新挂载或覆盖未保存输入。
+  // 已关联支出的派生状态和明细版本取最新服务端数据，草稿金额及分类保持不变。
+  const allDisplayItems = [
+    ...itemsByType.expense.map((item) => {
+      const latest = item.persistedId
+        ? initialValues.items.find((entry) => entry.id === item.persistedId)
+        : undefined;
+      if (
+        !latest ||
+        latest.expectedUpdatedAt === item.expectedUpdatedAt ||
+        latest.amount !== item.amount ||
+        latest.categoryId !== item.categoryId ||
+        !hasTransactionItemOffset(
+          latest.refundedAmount ?? "0",
+          latest.reimbursementAmount ?? "0",
+        )
+      )
+        return item;
+      return {
+        ...item,
+        businessStatus: latest.businessStatus,
+        specialStatus: latest.specialStatus,
+        manuallySettled: latest.manuallySettled,
+        expectedUpdatedAt: latest.expectedUpdatedAt,
+        refundedAmount: latest.refundedAmount,
+        reimbursementAmount: latest.reimbursementAmount,
+      };
+    }),
+    ...itemsByType.income,
+  ];
 
   useEffect(() => {
     const localValue = initialValues.transactionAt
@@ -511,7 +541,7 @@ export function useTransactionForm({
   const dirtySnapshot = JSON.stringify([
     selectedType,
     selectedMerchantId,
-    allDisplayItems.map((item) => [
+    draftDisplayItems.map((item) => [
       item.categoryId,
       item.amount,
       item.specialStatus,
