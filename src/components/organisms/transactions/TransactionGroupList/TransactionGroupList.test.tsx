@@ -261,6 +261,7 @@ describe("TransactionGroupList", () => {
               parentCategoryName: "购物",
               refundedAmount: "40",
               remainingRefundableAmount: "-20",
+              isSettled: true,
             },
           ],
         }),
@@ -289,6 +290,7 @@ describe("TransactionGroupList", () => {
         accountCurrency: "USD",
         id: "reimbursement-item-1",
         remainingRefundableAmount: "-20",
+        isSettled: true,
       }),
     );
   });
@@ -311,6 +313,7 @@ describe("TransactionRefundCandidateList", () => {
           parentCategoryName: "购物",
           refundedAmount,
           remainingRefundableAmount,
+          isSettled: Number(remainingRefundableAmount) <= 0,
         },
       ],
     });
@@ -383,7 +386,7 @@ describe("TransactionRefundCandidateList", () => {
       name: "选择退款明细 服装",
     });
     expect(button).not.toBeDisabled();
-    expect(screen.getByText("已全额退款")).toBeInTheDocument();
+    expect(screen.getByText("已结清")).toBeInTheDocument();
 
     fireEvent.click(button);
     expect(onSelect).toHaveBeenCalledWith(

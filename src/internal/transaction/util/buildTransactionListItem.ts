@@ -163,6 +163,7 @@ export function buildTransactionListItem({
       currency,
       isRefundIncome: item.is_refund_income,
       isReimbursementIncome: item.is_reimbursement_income,
+      isSettled: item.is_settled === true,
       refundedAmount: item.refunded_amount,
       reimbursementAmount: item.reimbursement_amount,
       surplusAmount:
@@ -186,6 +187,8 @@ export function buildTransactionListItem({
         ...(item.id
           ? {
               id: item.id,
+              manuallySettled: item.manually_settled === true,
+              isSettled: item.is_settled === true,
               refundedAmount: item.refunded_amount ?? "0",
               remainingRefundableAmount: getRemainingRefundableAmount(item),
             }
@@ -247,6 +250,12 @@ export function buildTransactionListItem({
 }
 
 function getRemainingRefundableAmount(item: TransactionItemDbRow) {
+  if (
+    item.remaining_offset_amount !== undefined &&
+    item.remaining_offset_amount !== null
+  ) {
+    return item.remaining_offset_amount;
+  }
   const remainingUnits = calculateRemainingOffsetMinorUnits(
     item.amount,
     item.refunded_amount ?? "0",

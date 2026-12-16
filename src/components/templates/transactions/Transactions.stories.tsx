@@ -348,7 +348,7 @@ function formatDateLabel(date: Date) {
 function createThemePreviewStyle(themeKey: (typeof userThemeKeys)[number]) {
   return {
     ...(getUserThemeCssVariables(themeKey) as CSSProperties),
-    background: "var(--user-theme-page-bg)",
+    background: "var(--user-theme-tx-page-bg)",
     border: "1px solid var(--user-theme-card-border)",
     borderRadius: 24,
     minWidth: 360,

@@ -2,7 +2,7 @@
 
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import type {
   PickerColumns,
@@ -19,7 +19,7 @@ import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerCol
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { DynamicMuiThemeProvider } from "providers/DynamicMuiThemeProvider";
 import { UserThemeProvider, useUserTheme } from "theme/UserThemeProvider";
-import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
+import { getUserThemeCssRule } from "theme/userThemeCssVariables";
 import { appZIndex } from "theme/zIndex";
 
 import { useScrollTopOnPathnameChange } from "./useScrollTopOnPathnameChange";
@@ -71,18 +71,11 @@ function AppShellContent({
 }: Pick<AppShellProps, "canWriteTransactions" | "children">) {
   const { themeKey, transactionColorScheme } = useUserTheme();
   useScrollTopOnPathnameChange();
-  const cssVariables = getUserThemeCssVariables(
-    themeKey,
-    transactionColorScheme,
-  );
+  const cssRule = getUserThemeCssRule(themeKey, transactionColorScheme);
 
   return (
     <Box
-      style={cssVariables as CSSProperties}
       sx={{
-        // <html> 上的主题 cookie 缓存可能缺失或过期（例如刚登录、换设备），
-        // 外壳自身铺上用户主题背景，保证 SSR 首帧不露出默认主题。
-        background: "var(--user-theme-page-bg)",
         minHeight: "100dvh",
         overflowX: "hidden",
         pb: bottomNavigationLayout.shellPaddingBottom,
@@ -117,6 +110,7 @@ function AppShellContent({
         },
       }}
     >
+      <style>{cssRule}</style>
       <Container
         component="main"
         maxWidth="md"

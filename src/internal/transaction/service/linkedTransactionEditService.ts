@@ -22,7 +22,6 @@ import {
 } from "internal/transaction/util/validateTransactionPayments";
 
 export type LinkedTransactionEditInput = UpdateNormalTransactionInput & {
-  confirmSync: boolean;
   expectedRecordUpdatedAt?: string;
   expectedUpdatedAtByItemId: Readonly<Record<string, string>>;
 };
@@ -406,20 +405,12 @@ export function createLinkedTransactionEditService({
           paymentsChanged ||
           categoryChanged ||
           targetChanged ||
+          ((isLinkedIncome(existing) || isLinkedTarget(existing)) &&
+            submitted.manuallySettled !== undefined) ||
           !sameAmount(submitted.amount, existing.amount)
         ) {
           changedLinkedItems.push({ existing, submitted });
         }
-      }
-
-      if (
-        changedLinkedItems.some(({ existing }) => isLinkedIncome(existing)) &&
-        !input.confirmSync
-      ) {
-        throw new ConflictError(
-          transactionErrorCodes.linkedSyncConfirmationRequired,
-          transactionLinkedEditErrorMessages.confirmationRequired,
-        );
       }
 
       const itemUpdates = changedLinkedItems.map(({ existing, submitted }) => {
@@ -436,6 +427,10 @@ export function createLinkedTransactionEditService({
           categoryId: submitted.categoryId,
           expectedUpdatedAt,
           transactionItemId: existing.id,
+          ...((isLinkedIncome(existing) || isLinkedTarget(existing)) &&
+          submitted.manuallySettled !== undefined
+            ? { manuallySettled: submitted.manuallySettled }
+            : {}),
           ...(existing.businessStatus?.incomeLinkRole === "refund" &&
           submitted.refundedItemId !== existing.refundCandidate?.id
             ? { refundedItemId: submitted.refundedItemId }

@@ -1,11 +1,18 @@
 "use client";
 import Box from "@mui/material/Box";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Switch from "@mui/material/Switch";
+import { designTokens } from "theme/theme";
 import { ReceiptAddButton } from "./ReceiptAddButton";
 import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
 import { resolveTransactionBusinessStatus } from "internal/transaction";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import {
+  flowMessages as m,
+  offsetEntryMessages,
+  transactionLinkCandidateMessages as linkMessages,
+} from "config/transactionStepFlowMessages";
 import { transactionAccentColor } from "theme/transactionColors";
 import {
   getMissingIncomeLinkKind,
@@ -13,6 +20,7 @@ import {
 } from "../TransactionForm/TransactionForm.utils";
 import { getLinkedIncomeDisplayAmounts } from "../transactionLinkedIncomeDisplay";
 import { formatCrossCurrencyRate } from "../TransactionForm/crossCurrencyLinkPreview";
+import { canManuallySettleExpenseItem } from "../TransactionForm/expenseManualSettlement";
 import type { TransactionItemSummary } from "../TransactionForm/TransactionForm.types";
 import type { useTransactionForm } from "../TransactionForm/useTransactionForm";
 import {
@@ -20,6 +28,7 @@ import {
   formatStepItemAmount,
 } from "../transactionStepFlowFormat";
 import { exceedsCurrencyDecimalPlaces } from "utils/transactionAmountInput";
+import { toSignedBusinessNetMinorUnits } from "internal/transaction";
 import {
   ReceiptAmountButton,
   ReceiptAmountText,
@@ -90,6 +99,16 @@ export function ReceiptItemsSection({
     const { kind, offsetAmount, surplusAmount } =
       getLinkedIncomeDisplayAmounts(item);
     const isLinkedIncome = kind !== null;
+    const remainingUnits =
+      item.remainingAfterPreviewAmount == null
+        ? null
+        : toSignedBusinessNetMinorUnits(item.remainingAfterPreviewAmount);
+    const showManualSettlementSwitch =
+      !readOnly &&
+      ((isLinkedIncome &&
+        remainingUnits !== null &&
+        remainingUnits > BigInt(0)) ||
+        canManuallySettleExpenseItem(item));
     const amountNode = readOnly ? (
       <ReceiptAmountText
         amount={amount}
@@ -154,8 +173,12 @@ export function ReceiptItemsSection({
                 </Typography>
               )}
               {isLinkedIncome &&
-                Number(item.amount) > 0 &&
-                (item.linkPreview ? (
+                (item.linkRateLoading || Number(item.amount) > 0) &&
+                (item.linkRateLoading ? (
+                  <Typography variant="caption" color="textSecondary">
+                    {linkMessages.exchangeRateLoading}
+                  </Typography>
+                ) : item.linkPreview ? (
                   <>
                     <Typography variant="caption" color="textSecondary">
                       {m.receiptCrossCurrencyOffset(
@@ -252,6 +275,28 @@ export function ReceiptItemsSection({
           removeLabel: m.removeItem(index + 1),
           onRemove: () => form.removeItem(item.id),
         })}
+        footer={
+          showManualSettlementSwitch && (
+            <FormControlLabel
+              label={
+                <Typography variant="caption" color="textSecondary">
+                  {offsetEntryMessages.manualSettle}
+                </Typography>
+              }
+              labelPlacement="start"
+              control={
+                <Switch
+                  size="small"
+                  checked={item.manuallySettled === true}
+                  onChange={(_, checked) =>
+                    form.setManuallySettled(item.id, checked)
+                  }
+                />
+              }
+              sx={manualSettlementSwitchSx}
+            />
+          )
+        }
       />
     );
   }
@@ -312,6 +357,17 @@ export function ReceiptItemsSection({
  * 下面的数值是扣除这些已占空间后的补足量。未选分类的明细保留 40px 行盒（上方约 13px），
  * 所以组后接未选分类时只需补 8px 就是 C。
  */
+const manualSettlementSwitchSx = {
+  m: 0,
+  width: "100%",
+  px: 1.5,
+  py: 0.25,
+  borderRadius: `${designTokens.radius.item}px`,
+  bgcolor: "action.hover",
+  justifyContent: "space-between",
+  "& .MuiFormControlLabel-label": { flex: 1 },
+};
+
 const automaticNoticeSx = {
   color: "text.secondary",
   display: "block",

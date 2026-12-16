@@ -41,11 +41,6 @@ describe("transaction errors", () => {
 
   it("只把前端需要分支的错误码转换为 Action errorCode", () => {
     expect(
-      toTransactionActionErrorCode(
-        transactionErrorCodes.linkedSyncConfirmationRequired,
-      ),
-    ).toBe(transactionErrorCodes.linkedSyncConfirmationRequired);
-    expect(
       toTransactionActionErrorCode(transactionErrorCodes.linkedDeleteForbidden),
     ).toBe(transactionErrorCodes.linkedDeleteForbidden);
     expect(

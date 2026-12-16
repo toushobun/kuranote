@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { mocked, userEvent, within } from "storybook/test";
+import { expect, mocked, userEvent, within } from "storybook/test";
 import { transactionErrorCodes } from "internal/transaction";
 import {
   transactionEntryStoryDecorators,
@@ -194,6 +194,65 @@ export const OffsetActionsPending: Story = {
     },
   },
 };
+export const ManualSettlementPartial: Story = {
+  name: "编辑支出：明细部分抵消，打开手动结清（保存后生效）",
+  args: {
+    initialValues: {
+      ...initialValues,
+      items: [
+        {
+          amount: "100",
+          businessStatus: {
+            incomeLinkRole: null,
+            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
+            settlementStatus: null,
+          },
+          categoryId: "lunch",
+          id: "00000000-0000-4000-8000-000000008002",
+          manuallySettled: false,
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          remainingOffsetAmount: "70",
+          specialStatus: null,
+        },
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const toggle = await within(canvasElement).findByRole("switch", {
+      name: "手动结清",
+    });
+    await userEvent.click(toggle);
+    await expect(toggle).toBeChecked();
+  },
+};
+
+export const ManualSettlementActive: Story = {
+  name: "编辑支出：明细已手动结清",
+  args: {
+    initialValues: {
+      ...initialValues,
+      items: [
+        {
+          amount: "100",
+          businessStatus: {
+            incomeLinkRole: null,
+            offsetComposition: { refundAmount: "30", reimbursementAmount: "0" },
+            settlementStatus: "reimbursed",
+          },
+          categoryId: "lunch",
+          id: "00000000-0000-4000-8000-000000008003",
+          manuallySettled: true,
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          remainingOffsetAmount: "70",
+          specialStatus: "reimbursed",
+        },
+      ],
+    },
+  },
+};
+
 export const ReadOnlyOffsetActions: Story = {
   name: "只读支出：退款入口",
   args: { canWriteTransactions: true, editRestriction: "archivedAccount" },

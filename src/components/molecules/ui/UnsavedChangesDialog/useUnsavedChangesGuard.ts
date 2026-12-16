@@ -121,7 +121,6 @@ export function useUnsavedChangesGuard({
     async <T extends ActionState>(
       formData: FormData,
       action: (data: FormData) => Promise<T>,
-      shouldRetry?: (state: T) => boolean,
     ) => {
       const pending = saveIntent.current;
       const leave = pending?.formId === saveFormId ? pending : null;
@@ -138,7 +137,6 @@ export function useUnsavedChangesGuard({
           await followIntent(leave.leave, true);
           return { ...result, success: undefined };
         }
-        if (shouldRetry?.(result)) saveIntent.current = leave;
       }
       return result;
     },

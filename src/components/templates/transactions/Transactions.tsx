@@ -144,7 +144,7 @@ export function TransactionsTemplate({
     Boolean(loadingResultLabel) && (isLoading || isFilterOpen);
 
   return (
-    <Box sx={transactionPageFrameSx}>
+    <Box data-page-background="transactions" sx={transactionPageFrameSx}>
       <Stack spacing={2.2} sx={transactionPageContentSx}>
         <Stack
           direction="row"

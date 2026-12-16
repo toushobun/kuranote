@@ -205,6 +205,7 @@ describe("groupLinkCandidates", () => {
     const nowActive = {
       ...expense("reactivated", "other", 7),
       remainingRefundableAmount: "0",
+      isSettled: true,
     };
     const result = reconcileLinkCandidateGroupCounts(
       { history: 1, sameMerchant: 2, other: 3, partial: 0 },
@@ -272,6 +273,7 @@ describe("groupLinkCandidates", () => {
     const originalSettled = {
       ...expense("settled", "other", 3),
       remainingRefundableAmount: "0",
+      isSettled: true,
     };
     const result = reconcileLinkCandidateGroupCounts(
       { history: 0, sameMerchant: 0, other: 0, partial: 1 },

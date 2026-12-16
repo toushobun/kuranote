@@ -18,6 +18,7 @@ export const candidateItems: TransactionRefundCandidate[] = [
   refundedAmount: refunded,
   reimbursementAmount: "0",
   remainingRefundableAmount: String(Number(amount) - Number(refunded)),
+  isSettled: Number(amount) <= Number(refunded),
   accountName: index === 2 ? "现金" : "乐天信用卡",
   accountCurrency: "JPY",
   merchantName: "Amazon",

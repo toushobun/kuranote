@@ -261,7 +261,8 @@ export function createTransactionService({
       (item) =>
         (item.specialStatus !== undefined && item.specialStatus !== null) ||
         Boolean(item.reimbursementItemId) ||
-        Boolean(item.refundedItemId),
+        Boolean(item.refundedItemId) ||
+        item.manuallySettled === true,
     );
     if (
       hasSpecialStatusInput &&

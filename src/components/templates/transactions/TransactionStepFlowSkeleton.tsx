@@ -16,6 +16,7 @@ import {
 } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { coverBottomNavigationAttribute } from "organisms/navigation/bottomNavigationLayout";
 import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
+import { theme } from "theme/theme";
 
 /**
  * 记一笔的加载骨架：标题栏和空小票。
@@ -47,7 +48,7 @@ export function TransactionStepFlowSkeleton() {
               titleRowSx,
             ]}
           >
-            <Skeleton variant="circular" width={36} height={36} />
+            <Skeleton variant="circular" width={40} height={40} />
             <Typography component="h2" sx={wizardDialogTitleSx}>
               {m.title}
             </Typography>
@@ -82,11 +83,18 @@ export function TransactionStepFlowSkeleton() {
   );
 }
 
+// 真实记账画面的全屏 Dialog 纸面固定为基础 paper（见 DynamicMuiThemeProvider），骨架同色。
+const fullScreenPaperBackground = theme.palette.background.paper;
+
 // 手机上与 WizardDialog 一样全屏，桌面端居中。服务端组件的 sx 不能传函数，层级用 theme key。
-const backdropSx = { zIndex: "modal" };
+// 手机上遮罩改为不透明纸面色：iOS 26 状态栏取贴顶 fixed 元素的颜色，半透明遮罩会退回页面背景渐变（#1204）。
+const backdropSx = {
+  zIndex: "modal",
+  [theme.breakpoints.down("sm")]: { bgcolor: fullScreenPaperBackground },
+};
 
 const paperSx = {
-  bgcolor: "background.paper",
+  bgcolor: fullScreenPaperBackground,
   display: "flex",
   flexDirection: "column",
   width: "100%",

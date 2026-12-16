@@ -651,12 +651,38 @@ $$;
 ALTER FUNCTION "public"."apply_account_balance_delta"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_delta" numeric, "p_updated_by" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."apply_manual_settlement_to_expense"("p_ledger_id" "uuid", "p_target_id" "uuid", "p_manually_settled" boolean, "p_user_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_previous_income_link_edit_flow text := current_setting('kuranote.income_link_edit_flow', true);
+    v_previous_reimbursement_link_flow text := current_setting('kuranote.reimbursement_link_flow', true);
+begin
+    perform set_config('kuranote.income_link_edit_flow', 'on', true);
+    perform set_config('kuranote.reimbursement_link_flow', 'on', true);
+    update public.transaction_item
+    set manually_settled = p_manually_settled,
+        updated_by = p_user_id,
+        updated_at = now()
+    where ledger_id = p_ledger_id and id = p_target_id
+      and manually_settled is distinct from p_manually_settled;
+    perform public.recalculate_transaction_item_settlement_status(p_ledger_id, p_target_id);
+    perform set_config('kuranote.reimbursement_link_flow', coalesce(v_previous_reimbursement_link_flow, 'off'), true);
+    perform set_config('kuranote.income_link_edit_flow', coalesce(v_previous_income_link_edit_flow, 'off'), true);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."apply_manual_settlement_to_expense"("p_ledger_id" "uuid", "p_target_id" "uuid", "p_manually_settled" boolean, "p_user_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."apply_transaction_item_links"("p_ledger_id" "uuid", "p_income_item_id" "uuid", "p_item" "jsonb", "p_user_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
 declare
-    v_income_amount numeric(14,2);
+    v_income_amount numeric;
     v_income_category_type text;
     v_income_currency text;
     v_income_at timestamptz;
@@ -664,13 +690,26 @@ declare
     v_reimbursement_target_type text;
     v_reimbursement_target_currency text;
     v_reimbursement_target_status public.transaction_item_special_status;
-    v_reimbursement_amount numeric(14,2);
+    v_reimbursement_amount numeric;
     v_refund_target_id uuid;
     v_refund_target_type text;
     v_refund_target_currency text;
-    v_refund_amount numeric(14,2);
+    v_refund_amount numeric;
     v_special_status_enabled boolean;
+    v_manually_settled boolean := false;
+    v_manually_settled_supplied boolean := p_item ? 'manuallySettled';
+    v_target_id uuid;
 begin
+    if v_manually_settled_supplied then
+        begin
+            v_manually_settled := coalesce(nullif(p_item ->> 'manuallySettled', '')::boolean, false);
+        exception
+            when invalid_text_representation then
+                raise exception 'manual_settlement_invalid'
+                    using errcode = '22023', detail = 'manual_settlement_invalid';
+        end;
+    end if;
+
     begin
         v_refund_target_id := nullif(p_item ->> 'refundedItemId', '')::uuid;
     exception
@@ -689,6 +728,10 @@ begin
     end;
 
     if v_reimbursement_target_id is null and v_refund_target_id is null then
+        if v_manually_settled then
+            raise exception 'manual_settlement_invalid'
+                using errcode = '22023', detail = 'manual_settlement_invalid';
+        end if;
         return;
     end if;
 
@@ -787,23 +830,7 @@ begin
         );
 
         if v_reimbursement_amount > 0 then
-            perform set_config('kuranote.reimbursement_link_flow', 'on', true);
-
-            update public.transaction_item target_item
-            set special_status = case
-                    when public.calculate_transaction_item_remaining_offset_amount(
-                        p_ledger_id,
-                        v_reimbursement_target_id
-                    ) > 0
-                    then 'pending_reimbursement'::public.transaction_item_special_status
-                    else 'reimbursed'::public.transaction_item_special_status
-                end,
-                updated_by = p_user_id,
-                updated_at = now()
-            where target_item.ledger_id = p_ledger_id
-              and target_item.id = v_reimbursement_target_id;
-
-            perform set_config('kuranote.reimbursement_link_flow', 'off', true);
+            perform public.recalculate_transaction_item_settlement_status(p_ledger_id, v_reimbursement_target_id);
         end if;
     end if;
 
@@ -860,6 +887,13 @@ begin
             p_income_item_id,
             v_refund_amount,
             p_user_id
+        );
+    end if;
+
+    if v_manually_settled_supplied then
+        v_target_id := coalesce(v_reimbursement_target_id, v_refund_target_id);
+        perform public.apply_manual_settlement_to_expense(
+            p_ledger_id, v_target_id, v_manually_settled, p_user_id
         );
     end if;
 end;
@@ -4679,9 +4713,13 @@ candidate_base as (
             0::numeric
         ) as business_net_amount,
         ti.sort_order,
-        ti.amount
-          - coalesce(link_totals.refund_amount, 0::numeric)
-          - coalesce(link_totals.reimbursement_amount, 0::numeric) <= 0 as settled,
+        (
+            ti.amount - coalesce(link_totals.refund_amount, 0::numeric)
+                      - coalesce(link_totals.reimbursement_amount, 0::numeric) <= 0
+            or (ti.manually_settled and
+                coalesce(link_totals.positive_refund_amount, 0::numeric)
+                + coalesce(link_totals.positive_reimbursement_amount, 0::numeric) > 0)
+        ) as settled,
         coalesce(preferred_alias.alias, m.name) as preferred_merchant_name,
         coalesce(nullif(trim(setting.display_name), ''), au.display_name) as recorder_name
     from public.transaction_record tr
@@ -5586,10 +5624,11 @@ begin
     'categoryName', c.name, 'parentCategoryName', pc.name,
     'amount', trim_scale(i.amount)::text, 'refundedAmount', trim_scale(i.refunded_amount)::text,
     'reimbursementAmount', trim_scale(i.reimbursement_amount)::text,
-    'remainingRefundableAmount', trim_scale(greatest(0, i.amount - i.refunded_amount - i.reimbursement_amount))::text,
+    'remainingRefundableAmount', trim_scale(i.remaining_offset_amount)::text,
+    'manuallySettled', i.manually_settled, 'isSettled', i.is_settled,
     'note', coalesce(nullif(trim(i.note), ''), source.note)
   ) order by i.sort_order, i.id), '[]'::jsonb) into candidates
-  from public.transaction_item_with_refund i
+  from public.transaction_item_with_refund_and_manual_settlement i
   join public.category c on c.id = i.category_id and c.ledger_id = i.ledger_id and c.type = 'expense'
   left join public.category pc on pc.id = c.parent_id and pc.ledger_id = i.ledger_id
   left join public.merchant m on m.id = source.merchant_id and m.ledger_id = p_ledger_id
@@ -6174,102 +6213,49 @@ CREATE OR REPLACE FUNCTION "public"."recalculate_transaction_item_settlement_sta
     AS $$
 declare
     v_current_status public.transaction_item_special_status;
-    v_previous_income_link_edit_flow text :=
-        current_setting('kuranote.income_link_edit_flow', true);
-    v_previous_reimbursement_link_flow text :=
-        current_setting('kuranote.reimbursement_link_flow', true);
+    v_amount numeric;
+    v_manually_settled boolean;
+    v_previous_income_link_edit_flow text := current_setting('kuranote.income_link_edit_flow', true);
+    v_previous_reimbursement_link_flow text := current_setting('kuranote.reimbursement_link_flow', true);
     v_remaining_amount numeric;
-    v_next_status public.transaction_item_special_status;
 begin
-    perform 1
-    from public.ledger l
-    where l.id = p_ledger_id
+    perform 1 from public.ledger where id = p_ledger_id for update;
+
+    select special_status, amount, manually_settled
+    into v_current_status, v_amount, v_manually_settled
+    from public.transaction_item
+    where ledger_id = p_ledger_id and id = p_target_expense_item_id
     for update;
 
-    select target_item.special_status
-    into v_current_status
-    from public.transaction_item target_item
-    where target_item.ledger_id = p_ledger_id
-      and target_item.id = p_target_expense_item_id
-    for update;
+    if not found then return; end if;
 
-    if not found then
-        return;
-    end if;
-
-    if v_current_status is null then
-        perform set_config('kuranote.income_link_edit_flow', 'on', true);
-        perform set_config('kuranote.reimbursement_link_flow', 'on', true);
-
-        update public.transaction_item target_item
-        set updated_at = now()
-        where target_item.ledger_id = p_ledger_id
-          and target_item.id = p_target_expense_item_id;
-
-        perform set_config(
-            'kuranote.reimbursement_link_flow',
-            coalesce(v_previous_reimbursement_link_flow, 'off'),
-            true
+    -- 普通退款、无特殊状态的未标记明细不需要重复执行抵消查询。
+    if v_current_status is not null or v_manually_settled then
+        v_remaining_amount := public.calculate_transaction_item_remaining_offset_amount(
+            p_ledger_id, p_target_expense_item_id
         );
-        perform set_config(
-            'kuranote.income_link_edit_flow',
-            coalesce(v_previous_income_link_edit_flow, 'off'),
-            true
-        );
-        return;
-    end if;
+        v_manually_settled := v_manually_settled
+            and coalesce(v_remaining_amount > 0 and v_remaining_amount < v_amount, false);
 
-    v_remaining_amount := public.calculate_transaction_item_remaining_offset_amount(
-        p_ledger_id,
-        p_target_expense_item_id
-    );
-    v_next_status := case
-        when v_remaining_amount > 0
-        then 'pending_reimbursement'::public.transaction_item_special_status
-        else 'reimbursed'::public.transaction_item_special_status
-    end;
-
-    if v_next_status is not distinct from v_current_status then
-        perform set_config('kuranote.income_link_edit_flow', 'on', true);
-        perform set_config('kuranote.reimbursement_link_flow', 'on', true);
-
-        update public.transaction_item target_item
-        set updated_at = now()
-        where target_item.ledger_id = p_ledger_id
-          and target_item.id = p_target_expense_item_id;
-
-        perform set_config(
-            'kuranote.reimbursement_link_flow',
-            coalesce(v_previous_reimbursement_link_flow, 'off'),
-            true
-        );
-        perform set_config(
-            'kuranote.income_link_edit_flow',
-            coalesce(v_previous_income_link_edit_flow, 'off'),
-            true
-        );
-        return;
+        if v_current_status is not null then
+            v_current_status := case
+                when v_manually_settled or v_remaining_amount <= 0 then 'reimbursed'
+                else 'pending_reimbursement'
+            end;
+        end if;
     end if;
 
     perform set_config('kuranote.income_link_edit_flow', 'on', true);
     perform set_config('kuranote.reimbursement_link_flow', 'on', true);
 
-    update public.transaction_item target_item
-    set special_status = v_next_status,
+    update public.transaction_item
+    set manually_settled = v_manually_settled,
+        special_status = v_current_status,
         updated_at = now()
-    where target_item.ledger_id = p_ledger_id
-      and target_item.id = p_target_expense_item_id;
+    where ledger_id = p_ledger_id and id = p_target_expense_item_id;
 
-    perform set_config(
-        'kuranote.reimbursement_link_flow',
-        coalesce(v_previous_reimbursement_link_flow, 'off'),
-        true
-    );
-    perform set_config(
-        'kuranote.income_link_edit_flow',
-        coalesce(v_previous_income_link_edit_flow, 'off'),
-        true
-    );
+    perform set_config('kuranote.reimbursement_link_flow', coalesce(v_previous_reimbursement_link_flow, 'off'), true);
+    perform set_config('kuranote.income_link_edit_flow', coalesce(v_previous_income_link_edit_flow, 'off'), true);
 end;
 $$;
 
@@ -8074,6 +8060,7 @@ declare
     v_target_category_type text;
     v_target_status public.transaction_item_special_status;
     v_lock_item_ids uuid[];
+    v_manual_target uuid;
 begin
     if v_user_id is null then
         raise exception 'not_authenticated'
@@ -8359,6 +8346,44 @@ begin
         raise exception 'transaction_not_found'
             using errcode = '22023', detail = 'transaction_not_found';
     end if;
+
+    -- 更新付款与日期之后再应用结清标记，以保存后的实际抵消金额为准。
+    for v_item in
+        select value from pg_catalog.jsonb_array_elements(p_item_updates)
+        where value ? 'manuallySettled'
+        order by value ->> 'transactionItemId'
+    loop
+        if jsonb_typeof(v_item -> 'manuallySettled') is distinct from 'boolean' then
+            raise exception 'manual_settlement_invalid' using errcode = '22023', detail = 'manual_settlement_invalid';
+        end if;
+        v_transaction_item_id := (v_item ->> 'transactionItemId')::uuid;
+        -- 退款 / 报销收入明细作用于其原支出；本记录的支出明细作用于自身。
+        select coalesce(
+            (select refunded_item_id from public.transaction_item_refund_link
+             where ledger_id = p_ledger_id and refund_income_item_id = v_transaction_item_id),
+            (select target_expense_item_id from public.transaction_item_reimbursement_link
+             where ledger_id = p_ledger_id and reimbursement_income_item_id = v_transaction_item_id),
+            (select ti.id from public.transaction_item ti
+             join public.category c on c.id = ti.category_id and c.ledger_id = ti.ledger_id
+             where ti.ledger_id = p_ledger_id and ti.id = v_transaction_item_id
+               and ti.transaction_record_id = p_transaction_record_id and c.type = 'expense')
+        ) into v_manual_target;
+        if v_manual_target is null then
+            raise exception 'manual_settlement_invalid' using errcode = '22023', detail = 'manual_settlement_invalid';
+        end if;
+        -- 没有任何退款 / 报销抵消时不能手动结清。
+        if (v_item ->> 'manuallySettled')::boolean and coalesce((
+            select public.calculate_transaction_item_remaining_offset_amount(p_ledger_id, v_manual_target) >= ti.amount
+            from public.transaction_item ti
+            where ti.ledger_id = p_ledger_id and ti.id = v_manual_target
+        ), true) then
+            raise exception 'manual_settlement_requires_offset'
+                using errcode = '22023', detail = 'manual_settlement_requires_offset';
+        end if;
+        perform public.apply_manual_settlement_to_expense(
+            p_ledger_id, v_manual_target, (v_item ->> 'manuallySettled')::boolean, v_user_id
+        );
+    end loop;
 
     set constraints public.validate_transaction_record_payments immediate;
     set constraints public.validate_transaction_record_payments deferred;
@@ -10083,6 +10108,34 @@ $$;
 ALTER FUNCTION "public"."validate_transaction_item_category_shape"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."validate_transaction_item_manually_settled"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_category_type text;
+begin
+    if new.manually_settled is true then
+        select c.type
+        into v_category_type
+        from public.category c
+        where c.id = new.category_id
+          and c.ledger_id = new.ledger_id;
+
+        if v_category_type is distinct from 'expense' then
+            raise exception 'manual_settlement_expense_only'
+                using errcode = '22023', detail = 'manual_settlement_expense_only';
+        end if;
+    end if;
+
+    return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."validate_transaction_item_manually_settled"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."validate_transaction_item_reimbursement_link"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -11090,6 +11143,7 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_item" (
     "updated_by" "uuid",
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "special_status" "public"."transaction_item_special_status",
+    "manually_settled" boolean DEFAULT false NOT NULL,
     CONSTRAINT "transaction_item_amount_check" CHECK (("amount" >= (0)::numeric)),
     CONSTRAINT "transaction_item_discount_amount_check" CHECK (("discount_amount" >= (0)::numeric)),
     CONSTRAINT "transaction_item_discount_not_greater_than_amount_check" CHECK (("discount_amount" <= "amount")),
@@ -11098,6 +11152,10 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_item" (
 
 
 ALTER TABLE "public"."transaction_item" OWNER TO "postgres";
+
+
+COMMENT ON COLUMN "public"."transaction_item"."manually_settled" IS '原支出明细的手动结清标记；仅在存在正向退款 / 报销抵消时生效。';
+
 
 
 CREATE TABLE IF NOT EXISTS "public"."transaction_payment" (
@@ -11325,6 +11383,43 @@ CREATE OR REPLACE VIEW "public"."transaction_item_with_refund" WITH ("security_i
 
 
 ALTER VIEW "public"."transaction_item_with_refund" OWNER TO "postgres";
+
+
+CREATE OR REPLACE VIEW "public"."transaction_item_with_refund_and_manual_settlement" WITH ("security_invoker"='true') AS
+ SELECT "item_view"."id",
+    "item_view"."ledger_id",
+    "item_view"."transaction_record_id",
+    "item_view"."account_id",
+    "item_view"."category_id",
+    "item_view"."amount",
+    "item_view"."discount_amount",
+    "item_view"."balance_delta",
+    "item_view"."note",
+    "item_view"."sort_order",
+    "item_view"."created_by",
+    "item_view"."created_at",
+    "item_view"."updated_by",
+    "item_view"."updated_at",
+    "item_view"."special_status",
+    "item_view"."refunded_amount",
+    "item_view"."is_refund_income",
+    "item_view"."is_reimbursement_income",
+    "item_view"."has_refund_link",
+    "item_view"."has_reimbursement_link",
+    "item_view"."business_net_amount",
+    "item_view"."reimbursement_amount",
+    "target_item"."manually_settled",
+        CASE
+            WHEN ("target_category"."type" = 'expense'::"text") THEN (("item_view"."amount" - COALESCE("item_view"."refunded_amount", (0)::numeric)) - COALESCE("item_view"."reimbursement_amount", (0)::numeric))
+            ELSE NULL::numeric
+        END AS "remaining_offset_amount",
+    COALESCE((("target_category"."type" = 'expense'::"text") AND (((("item_view"."amount" - COALESCE("item_view"."refunded_amount", (0)::numeric)) - COALESCE("item_view"."reimbursement_amount", (0)::numeric)) <= (0)::numeric) OR (("target_item"."manually_settled" IS TRUE) AND ((COALESCE("item_view"."refunded_amount", (0)::numeric) + COALESCE("item_view"."reimbursement_amount", (0)::numeric)) > (0)::numeric)))), false) AS "is_settled"
+   FROM (("public"."transaction_item_with_refund" "item_view"
+     JOIN "public"."transaction_item" "target_item" ON ((("target_item"."id" = "item_view"."id") AND ("target_item"."ledger_id" = "item_view"."ledger_id"))))
+     LEFT JOIN "public"."category" "target_category" ON ((("target_category"."id" = "target_item"."category_id") AND ("target_category"."ledger_id" = "target_item"."ledger_id"))));
+
+
+ALTER VIEW "public"."transaction_item_with_refund_and_manual_settlement" OWNER TO "postgres";
 
 
 CREATE OR REPLACE VIEW "public"."transaction_record_ledger_rate" WITH ("security_invoker"='true') AS
@@ -12054,6 +12149,10 @@ CREATE OR REPLACE TRIGGER "transaction_item_set_updated_at" BEFORE UPDATE ON "pu
 
 
 CREATE OR REPLACE TRIGGER "transaction_item_validate_category_shape" BEFORE INSERT OR UPDATE OF "ledger_id", "transaction_record_id", "account_id", "category_id", "balance_delta" ON "public"."transaction_item" FOR EACH ROW EXECUTE FUNCTION "public"."validate_transaction_item_category_shape"();
+
+
+
+CREATE OR REPLACE TRIGGER "transaction_item_validate_manually_settled" BEFORE INSERT OR UPDATE OF "manually_settled", "category_id" ON "public"."transaction_item" FOR EACH ROW EXECUTE FUNCTION "public"."validate_transaction_item_manually_settled"();
 
 
 
@@ -12871,6 +12970,10 @@ GRANT ALL ON FUNCTION "public"."apply_account_balance_delta"("p_ledger_id" "uuid
 
 
 
+REVOKE ALL ON FUNCTION "public"."apply_manual_settlement_to_expense"("p_ledger_id" "uuid", "p_target_id" "uuid", "p_manually_settled" boolean, "p_user_id" "uuid") FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."apply_transaction_item_links"("p_ledger_id" "uuid", "p_income_item_id" "uuid", "p_item" "jsonb", "p_user_id" "uuid") FROM PUBLIC;
 
 
@@ -13474,6 +13577,10 @@ REVOKE ALL ON FUNCTION "public"."validate_transaction_item_category_shape"() FRO
 
 
 
+REVOKE ALL ON FUNCTION "public"."validate_transaction_item_manually_settled"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."validate_transaction_item_reimbursement_link"() FROM PUBLIC;
 
 
@@ -13619,6 +13726,11 @@ GRANT REFERENCES,TRIGGER,MAINTAIN ON TABLE "public"."transaction_item_reimbursem
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund" TO "anon";
 GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund" TO "authenticated";
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund" TO "service_role";
+
+
+
+GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund_and_manual_settlement" TO "authenticated";
+GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund_and_manual_settlement" TO "service_role";
 
 
 

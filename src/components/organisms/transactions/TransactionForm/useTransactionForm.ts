@@ -34,8 +34,10 @@ import {
   summarizeRefundAllocationAmounts,
   summarizeReimbursementAllocationAmounts,
   toRefundMinorUnits,
+  toSignedBusinessNetMinorUnits,
   transactionPaymentValidationErrorMessages,
   getMultiAccountItemType,
+  hasTransactionItemOffset,
   validateTransactionPayments,
 } from "internal/transaction";
 import {
@@ -266,6 +268,77 @@ export function useTransactionForm({
           rate.rate,
         ) || "0";
   };
+  // 只有编辑已保存的记录时，初始关联才需要从候选剩余中加回；offset entry 是新记录草稿。
+  const savedLinkItemsFor = (targetCurrency: string) => {
+    if (!initialValues.transactionRecordId || offsetEntry) return [];
+    return initialValues.items.map((entry) => ({
+      ...entry,
+      amount:
+        entry.savedLinkAllocation?.targetCurrency === targetCurrency
+          ? entry.savedLinkAllocation.convertedAmount
+          : entry.amount,
+    }));
+  };
+
+  // 手动结清判断整张小票保存后的剩余，而非单条收入的顺序分配结果。
+  // 已保存的跨币种收入以原换算额加回，不能用本次编辑的新汇率。
+  const remainingByTarget = new Map<string, string | null>();
+  function getFinalRemaining(target: TransactionRefundCandidate) {
+    if (remainingByTarget.has(target.id))
+      return remainingByTarget.get(target.id);
+    const drafts = allDisplayItems
+      .filter(
+        (entry) =>
+          (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+          target.id,
+      )
+      .map((entry) => {
+        const original =
+          initialValues.transactionRecordId && !offsetEntry
+            ? initialValues.items.find((item) => item.id === entry.persistedId)
+            : undefined;
+        const saved =
+          !recordConversionInputsChanged &&
+          original?.amount === entry.amount &&
+          (original.refundCandidate ?? original.reimbursementCandidate)?.id ===
+            target.id
+            ? original.savedLinkAllocation
+            : undefined;
+        const amount =
+          saved?.targetCurrency === target.accountCurrency
+            ? saved.convertedAmount
+            : incomeCurrency === target.accountCurrency || entry.amount === "0"
+              ? entry.amount
+              : incomeCurrency && linkRates.getRate(target.accountCurrency)
+                ? convertForTarget(entry.amount, target.accountCurrency)
+                : null;
+        return { ...entry, amount };
+      });
+    let remaining: string | null = null;
+    if (
+      drafts.every(
+        (entry) =>
+          entry.amount !== null && toRefundMinorUnits(entry.amount) !== null,
+      )
+    ) {
+      const adjusted = adjustLinkCandidate(
+        target,
+        drafts.map((entry) => ({ ...entry, amount: entry.amount ?? "0" })),
+        savedLinkItemsFor(target.accountCurrency),
+      );
+      if (
+        hasTransactionItemOffset(
+          adjusted.refundedAmount,
+          adjusted.reimbursementAmount,
+        )
+      ) {
+        remaining = adjusted.remainingRefundableAmount;
+      }
+    }
+    remainingByTarget.set(target.id, remaining);
+    return remaining;
+  }
+
   const itemSummaries: TransactionItemSummary[] = allDisplayItems.map(
     (item, index) => {
       const category = categoryById.get(item.categoryId);
@@ -314,10 +387,7 @@ export function useTransactionForm({
         : adjustLinkCandidate(
             target,
             earlierItems,
-            initialValues.items.map((entry) => ({
-              ...entry,
-              amount: convertForTarget(entry.amount, target.accountCurrency),
-            })),
+            savedLinkItemsFor(target.accountCurrency),
           );
       const remaining =
         available?.remainingRefundableAmount ??
@@ -329,6 +399,10 @@ export function useTransactionForm({
         : null;
       const saved =
         crossCurrency && unchanged ? (item.savedLinkAllocation ?? null) : null;
+      const linkRateLoading =
+        crossCurrency &&
+        !saved &&
+        linkRates.getStatus(target.accountCurrency) === "loading";
       const calculated =
         crossCurrency && rate && !saved
           ? previewCrossCurrencyLink({
@@ -350,10 +424,13 @@ export function useTransactionForm({
               rateDate: rate.rateDate,
             }
           : undefined;
+
       return {
         ...item,
         category,
         linkPreview: preview,
+        linkRateLoading,
+        remainingAfterPreviewAmount: getFinalRemaining(target),
         businessNetAmount:
           available === null && original
             ? (original.businessNetAmount ?? original.amount)
@@ -438,6 +515,7 @@ export function useTransactionForm({
       item.categoryId,
       item.amount,
       item.specialStatus,
+      item.manuallySettled ?? false,
       item.refundCandidate?.id ?? null,
       item.reimbursementCandidate?.id ?? null,
     ]),
@@ -484,6 +562,10 @@ export function useTransactionForm({
           id: itemId,
           refundCandidate,
           reimbursementCandidate,
+          manuallySettled: getDraftManualSettlement(
+            current.income,
+            refundCandidate ?? reimbursementCandidate,
+          ),
           specialStatus,
         },
       ],
@@ -550,6 +632,15 @@ export function useTransactionForm({
                     categoryId,
                     refundCandidate,
                     reimbursementCandidate,
+                    manuallySettled:
+                      (item.refundCandidate?.id ??
+                        item.reimbursementCandidate?.id) ===
+                      (refundCandidate?.id ?? reimbursementCandidate?.id)
+                        ? item.manuallySettled
+                        : getDraftManualSettlement(
+                            current.income,
+                            refundCandidate ?? reimbursementCandidate,
+                          ),
                     specialStatus,
                   },
                   item.amount,
@@ -581,6 +672,15 @@ export function useTransactionForm({
             categoryId,
             refundCandidate,
             reimbursementCandidate,
+            manuallySettled:
+              (existingItem.refundCandidate?.id ??
+                existingItem.reimbursementCandidate?.id) ===
+              (refundCandidate?.id ?? reimbursementCandidate?.id)
+                ? existingItem.manuallySettled
+                : getDraftManualSettlement(
+                    current.income,
+                    refundCandidate ?? reimbursementCandidate,
+                  ),
             specialStatus,
           },
           existingItem.amount,
@@ -912,12 +1012,7 @@ export function useTransactionForm({
         ...item,
         amount: convertForTarget(item.amount, targetCurrency),
       })),
-      offsetEntry
-        ? []
-        : initialValues.items.map((item) => ({
-            ...item,
-            amount: convertForTarget(item.amount, targetCurrency),
-          })),
+      savedLinkItemsFor(targetCurrency),
       editingItemId,
     );
   }
@@ -1135,7 +1230,48 @@ export function useTransactionForm({
     transactionDate,
     transactionTime,
     updateItem,
+    setManuallySettled: (itemId: number, value: boolean) => {
+      if (itemsByType.expense.some((entry) => entry.id === itemId)) {
+        // 原支出明细的结清标记属于明细自身，保存时随关联编辑写入。
+        setItemsByType((current) => ({
+          ...current,
+          expense: current.expense.map((entry) =>
+            entry.id === itemId ? { ...entry, manuallySettled: value } : entry,
+          ),
+        }));
+        return;
+      }
+      const item = allDisplayItems.find((entry) => entry.id === itemId);
+      const targetId = (item?.refundCandidate ?? item?.reimbursementCandidate)
+        ?.id;
+      if (!targetId) return;
+      setItemsByType((current) => ({
+        ...current,
+        income: current.income.map((entry) =>
+          (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+          targetId
+            ? { ...entry, manuallySettled: value }
+            : entry,
+        ),
+      }));
+    },
   };
+}
+
+function getDraftManualSettlement(
+  items: readonly TransactionFormItem[],
+  target: TransactionRefundCandidate | null,
+) {
+  if (!target) return false;
+  return (
+    items.find(
+      (entry) =>
+        (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+        target.id,
+    )?.manuallySettled ??
+    target.manuallySettled ??
+    false
+  );
 }
 
 function createInitialItemsByType(
@@ -1154,6 +1290,14 @@ function createInitialItemsByType(
       ...item,
       id: index + 1,
       persistedId: item.id,
+      manuallySettled:
+        item.manuallySettled ??
+        item.refundCandidate?.manuallySettled ??
+        item.reimbursementCandidate?.manuallySettled ??
+        false,
+      ...(categoryType === "expense"
+        ? { savedManuallySettled: item.manuallySettled === true }
+        : {}),
       specialStatusLocked: Boolean(item.specialStatus),
     });
   });
@@ -1202,14 +1346,6 @@ function getNormalCategoryType(type: TransactionType | string | undefined) {
 
 function cancelDefaultEvent(event: { preventDefault(): void }) {
   event.preventDefault();
-}
-
-function toSignedBusinessNetMinorUnits(value: string) {
-  const text = value.trim();
-  const isNegative = text.startsWith("-");
-  const units = toRefundMinorUnits(isNegative ? text.slice(1) : text);
-  if (units === null) return null;
-  return isNegative ? -units : units;
 }
 
 function getNewItemBusinessNetAmount(

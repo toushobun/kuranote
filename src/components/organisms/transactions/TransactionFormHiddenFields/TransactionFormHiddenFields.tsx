@@ -1,13 +1,15 @@
 import { Fragment } from "react";
+import { toSignedBusinessNetMinorUnits } from "internal/transaction";
 import {
   getLinkedEditExpectedUpdatedAtFieldName,
   linkedEditExpectedRecordUpdatedAtFieldName,
 } from "internal/transaction/adapter/next/linkedEditInput";
 import type {
-  TransactionFormItem,
+  TransactionItemSummary,
   TransactionFormInitialValues,
 } from "../TransactionForm/TransactionForm.types";
 import type { useTransactionForm } from "../TransactionForm/useTransactionForm";
+import { getExpenseManualSettlementSubmitValue } from "../TransactionForm/expenseManualSettlement";
 
 function getTransactionPaymentInputNames(paymentCount: number) {
   return {
@@ -19,8 +21,19 @@ function getTransactionPaymentInputNames(paymentCount: number) {
 export function TransactionItemHiddenFields({
   item,
 }: {
-  item: TransactionFormItem;
+  item: TransactionItemSummary;
 }) {
+  const candidate = item.refundCandidate ?? item.reimbursementCandidate;
+  const remaining =
+    item.remainingAfterPreviewAmount == null
+      ? null
+      : toSignedBusinessNetMinorUnits(item.remainingAfterPreviewAmount);
+  const manualSettlementChanged =
+    candidate &&
+    remaining !== null &&
+    remaining > BigInt(0) &&
+    item.manuallySettled !== undefined &&
+    item.manuallySettled !== (candidate.manuallySettled === true);
   return (
     <>
       <input name="itemCategoryId" type="hidden" value={item.categoryId} />
@@ -52,14 +65,13 @@ export function TransactionItemHiddenFields({
         value={item.reimbursementCandidate?.id ?? ""}
       />
       <input
-        name="itemRefundedItemLabel"
+        name="itemManuallySettled"
         type="hidden"
-        value={item.refundCandidate?.categoryName ?? ""}
-      />
-      <input
-        name="itemReimbursementItemLabel"
-        type="hidden"
-        value={item.reimbursementCandidate?.categoryName ?? ""}
+        value={
+          manualSettlementChanged
+            ? String(item.manuallySettled)
+            : getExpenseManualSettlementSubmitValue(item)
+        }
       />
     </>
   );
@@ -130,17 +142,6 @@ export function TransactionFormHiddenFields({
             <Fragment key={item.id}>
               <TransactionItemHiddenFields item={item} />
               <input name="itemAmount" type="hidden" value={item.amount} />
-              {initialValues?.transactionRecordId && (
-                <input
-                  name="itemLinkedIncomeSurplus"
-                  type="hidden"
-                  value={
-                    item.businessStatus?.incomeLinkRole
-                      ? (item.businessNetAmount ?? item.amount)
-                      : ""
-                  }
-                />
-              )}
             </Fragment>
           ))}
         </>

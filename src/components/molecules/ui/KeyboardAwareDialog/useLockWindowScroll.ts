@@ -27,7 +27,7 @@ function createScrollLock() {
   };
 }
 
-// 多层抽屉共享首次打开前的位置，避免不同的监听器反复互相纠正。
+// 多层浮层共享首次打开前的位置，避免不同的监听器反复互相纠正。
 let activeLock: ReturnType<typeof createScrollLock> | undefined;
 
 export function useLockWindowScroll(open: boolean) {

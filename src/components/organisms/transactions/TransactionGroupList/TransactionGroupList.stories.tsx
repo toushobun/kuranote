@@ -70,6 +70,7 @@ const refundCandidateItems: TransactionListItem[] = [
         parentCategoryName: "购物",
         refundedAmount: "80",
         remainingRefundableAmount: "0",
+        isSettled: true,
       },
     ],
     created_at: "2026-08-01T00:00:00.000Z",

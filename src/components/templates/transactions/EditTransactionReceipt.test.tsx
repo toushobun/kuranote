@@ -28,10 +28,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  transactionErrorCodes,
-  type MerchantEntrySuggestions,
-} from "internal/transaction";
+import type { MerchantEntrySuggestions } from "internal/transaction";
 import type { TransactionStateAction } from "types/transactions";
 import type { TransactionFormInitialValues } from "organisms/transactions/TransactionForm/TransactionForm.types";
 import {
@@ -597,44 +594,6 @@ describe("EditTransactionReceiptTemplate", () => {
         );
       } else {
         await screen.findByText("记录已被其他成员更新");
-        expect(routerMock.push).not.toHaveBeenCalled();
-      }
-    },
-  );
-
-  it.each([true, false])(
-    "保存并退出需要联动确认时，仅确认并成功才离开（确认：%s）",
-    async (confirm) => {
-      const action = vi
-        .fn<TransactionStateAction>()
-        .mockResolvedValueOnce({
-          error: "需要确认同步",
-          errorCode: transactionErrorCodes.linkedSyncConfirmationRequired,
-        })
-        .mockResolvedValue({ success: "已保存" });
-      renderReceipt({ action });
-      await requestLeaveFromDirtyReceipt();
-      const confirmation = await screen.findByRole("dialog", {
-        name: "同步修改关联数据？",
-      });
-      expect(routerMock.push).not.toHaveBeenCalled();
-      fireEvent.click(
-        within(confirmation).getByRole("button", {
-          name: confirm ? "同步修改" : "取消",
-        }),
-      );
-      if (confirm) {
-        await waitFor(() =>
-          expect(routerMock.push).toHaveBeenCalledExactlyOnceWith("/settings"),
-        );
-        expect(action.mock.calls[1]![1].get("confirmSync")).toBe("true");
-        expect(action.mock.calls[1]![1].get(saveAndLeaveField)).toBe("true");
-      } else {
-        fireEvent.click(
-          await screen.findByRole("button", { name: "保存修改" }),
-        );
-        await waitFor(() => expect(action).toHaveBeenCalledTimes(2));
-        expect(action.mock.calls[1]![1].has(saveAndLeaveField)).toBe(false);
         expect(routerMock.push).not.toHaveBeenCalled();
       }
     },

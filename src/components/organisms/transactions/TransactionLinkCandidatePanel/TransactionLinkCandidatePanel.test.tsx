@@ -294,7 +294,7 @@ describe("TransactionLinkCandidatePanel", () => {
       lockedAmounts: new Map([[historical.id, "750"]]),
       resolveLinkCandidate: (candidate) =>
         candidate.id === historical.id
-          ? { ...candidate, remainingRefundableAmount: "0" }
+          ? { ...candidate, remainingRefundableAmount: "0", isSettled: true }
           : candidate,
       loadPageAction: vi.fn().mockResolvedValue({
         items: [candidateItems[0], historical],
@@ -440,6 +440,31 @@ describe("TransactionLinkCandidatePanel", () => {
         merchantId: "amazon",
       }),
     );
+  });
+
+  it("仍有剩余的手动结清候选在已结清组，展开后仍可选中", async () => {
+    const manual = {
+      ...candidateItems[2],
+      manuallySettled: true,
+      isSettled: true,
+    };
+    const onChange = vi.fn();
+    renderPanel({
+      onChange,
+      loadPageAction: vi.fn().mockImplementation(async (input) => ({
+        items: input.settled ? [manual] : [candidateItems[0]],
+        nextOffset: null,
+        settledCount: 1,
+      })),
+    });
+    await screen.findByText(candidateItems[0].categoryName);
+    expect(screen.queryByText(manual.categoryName)).toBeNull();
+    toggleSettled(1);
+    await screen.findByText(manual.categoryName);
+    fireEvent.click(
+      screen.getByRole("button", { name: "选择退款明细 收纳盒" }),
+    );
+    expect(onChange).toHaveBeenCalledWith(manual);
   });
 
   it("默认隐藏已结清候选，展开时才额外请求，仍可以选中", async () => {
@@ -595,6 +620,7 @@ describe("TransactionLinkCandidatePanel", () => {
               ...item,
               refundedAmount: "5800",
               remainingRefundableAmount: "200",
+              isSettled: false,
             }
           : item,
     });
@@ -620,6 +646,7 @@ describe("TransactionLinkCandidatePanel", () => {
               ...item,
               refundedAmount: item.amount,
               remainingRefundableAmount: "0",
+              isSettled: true,
             }
           : item,
     });

@@ -138,6 +138,7 @@ export const savedRefundReceipt = {
         amount: "980",
         refundedAmount: "1980",
         remainingRefundableAmount: "-1000",
+        isSettled: true,
       },
       specialStatus: null,
     },
@@ -183,6 +184,7 @@ export function crossCurrencyReimbursementReceiptOptions(
           amount: "2000",
           refundedAmount: "0",
           remainingRefundableAmount: "0",
+          isSettled: true,
         },
         savedLinkAllocation: {
           actualTargetAmount: "2000",

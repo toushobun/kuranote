@@ -57,7 +57,11 @@ describe("buildOffsetEntryDraft", () => {
         merchantId: null,
         candidates: [
           offsetEntry.candidates[0],
-          { ...offsetEntry.candidates[1], remainingRefundableAmount: "0" },
+          {
+            ...offsetEntry.candidates[1],
+            remainingRefundableAmount: "0",
+            isSettled: true,
+          },
         ],
       },
       offsetItemsOptions.categoryOptions,

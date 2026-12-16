@@ -285,20 +285,15 @@ export const transactionLinkCandidateMessages = {
     `剩余未${kind === "refund" ? "退" : "报"} ${amount}`,
   settledHint: (kind: "refund" | "reimbursement") =>
     kind === "refund"
-      ? "这笔已全额退款，再退的部分算作收入"
-      : "这笔已全额报销，再报的部分算作收入",
+      ? "这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入"
+      : "这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入",
   remainingWithSurplus: (
     kind: "refund" | "reimbursement",
     remaining: string,
     surplus: string,
   ) =>
     `剩余未${kind === "refund" ? "退" : "报"} ${remaining}，超出的 ${surplus} 算作收入`,
-  settledLabel: (hasRefund: boolean, hasReimbursement: boolean) =>
-    hasRefund && hasReimbursement
-      ? "已结清"
-      : hasRefund
-        ? "已全额退款"
-        : "已全额报销",
+  settledLabel: "已结清",
   unselectedAmount: "—",
   selectCandidate: (kind: "refund" | "reimbursement", name: string) =>
     `选择${kind === "refund" ? "退款" : "报销"}明细 ${name}`,
@@ -306,18 +301,10 @@ export const transactionLinkCandidateMessages = {
     `${kind === "refund" ? "已退" : "已报"} ${amount}`,
 } as const;
 
-export const linkedTransactionSyncMessages = {
-  retarget: (kind: "refund" | "reimbursement", before: string, after: string) =>
-    `${kind === "refund" ? "退款" : "报销"}原支出：${before} → ${after}`,
-  fallbackTarget: "新选原支出",
-  surplusChange: (before: string, after: string) => `倒赚 ${before} → ${after}`,
-  retargetDetails:
-    "同步修改后会按时间顺序重新计算旧支出与新支出的抵消额和结清状态。超出部分计入对应的退款或报销收入。取消不会保存任何修改。",
-};
-
 export const offsetEntryMessages = {
   refund: "记录退款",
   reimbursement: "记录报销到账",
+  manualSettle: "手动结清",
 };
 
 export const pickerDrawerMessages = {

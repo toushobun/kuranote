@@ -88,7 +88,9 @@ describe("useLockWindowScroll", () => {
     );
   });
 
-  it("多层抽屉共享首层打开前的滚动位置，最后一层关闭才解锁", () => {
+  it("多层抽屉共享首层位置，最后一层关闭才恢复", () => {
+    const style = document.documentElement.style;
+    style.setProperty("overscroll-behavior", "contain", "important");
     const viewport = mockVisualViewport(800, 120);
     const first = renderHook(() => useLockWindowScroll(true));
 
@@ -96,12 +98,18 @@ describe("useLockWindowScroll", () => {
     viewport.setWindowScrollY(360, false);
     const second = renderHook(() => useLockWindowScroll(true));
     expect(window.scrollY).toBe(120);
+    expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
+    expect(style.getPropertyPriority("overscroll-behavior")).toBe("important");
 
     first.unmount();
+    expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
     act(() => viewport.setWindowScrollY(480));
     expect(window.scrollY).toBe(120);
 
     second.unmount();
+    expect(style.getPropertyValue("overscroll-behavior")).toBe("contain");
+    expect(style.getPropertyPriority("overscroll-behavior")).toBe("important");
+    style.removeProperty("overscroll-behavior");
     act(() => viewport.setWindowScrollY(520));
     expect(window.scrollY).toBe(520);
   });

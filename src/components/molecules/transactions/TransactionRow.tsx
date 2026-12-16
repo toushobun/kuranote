@@ -377,6 +377,8 @@ function getBusinessStatuses(
   let settlementStatus: TransactionBusinessStatus["settlementStatus"] = null;
   let refundAmount = 0;
   let reimbursementAmount = 0;
+  let completedRefundAmount = 0;
+  let completedReimbursementAmount = 0;
   let surplusAmount = 0;
   const incomeLinkRoles = new Set<
     NonNullable<TransactionBusinessStatus["incomeLinkRole"]>
@@ -395,30 +397,52 @@ function getBusinessStatuses(
       settlementStatus = "reimbursed";
     }
 
-    refundAmount += Number(status.offsetComposition.refundAmount);
-    reimbursementAmount += Number(status.offsetComposition.reimbursementAmount);
+    if (
+      status.settlementStatus === "reimbursed" ||
+      status.settlementStatus === "reimbursementSurplus"
+    ) {
+      completedRefundAmount += Number(status.offsetComposition.refundAmount);
+      completedReimbursementAmount += Number(
+        status.offsetComposition.reimbursementAmount,
+      );
+    } else {
+      refundAmount += Number(status.offsetComposition.refundAmount);
+      reimbursementAmount += Number(
+        status.offsetComposition.reimbursementAmount,
+      );
+    }
     if (status.incomeLinkRole) {
       incomeLinkRoles.add(status.incomeLinkRole);
       surplusAmount += Number(status.surplusAmount ?? "0");
     }
   }
 
-  // 仅退款结清的支出没有数据库特殊状态，但仍需显示「已退款」。
-  const fullyRefundedExpense = categoryItems.some((category) => {
-    if (category.categoryType !== "expense") return false;
-    const status = category.businessStatus;
-    if (!status || status.incomeLinkRole) return false;
-    const totalOffset =
-      Number(status.offsetComposition.refundAmount) +
-      Number(status.offsetComposition.reimbursementAmount);
-    return totalOffset > 0 && totalOffset >= Number(category.amount);
-  });
-  if (settlementStatus === null && fullyRefundedExpense) {
-    settlementStatus = "reimbursed";
-  }
-
+  // 已结清明细只贡献完成标签，不把它们的核销额混入未结清明细。
   const statuses: { key: string; status: TransactionBusinessStatus }[] = [];
-  if (settlementStatus || refundAmount > 0 || reimbursementAmount > 0) {
+  if (settlementStatus === "reimbursed") {
+    statuses.push({
+      key: "completed-settlement",
+      status: {
+        incomeLinkRole: null,
+        offsetComposition: {
+          refundAmount: normalizeAggregatedAmount(
+            completedRefundAmount,
+            currency,
+          ),
+          reimbursementAmount: normalizeAggregatedAmount(
+            completedReimbursementAmount,
+            currency,
+          ),
+        },
+        settlementStatus,
+      },
+    });
+  }
+  if (
+    settlementStatus === "pendingReimbursement" ||
+    refundAmount > 0 ||
+    reimbursementAmount > 0
+  ) {
     statuses.push({
       key: "settlement-and-offsets",
       status: {
@@ -430,7 +454,8 @@ function getBusinessStatuses(
             currency,
           ),
         },
-        settlementStatus,
+        settlementStatus:
+          settlementStatus === "pendingReimbursement" ? settlementStatus : null,
       },
     });
   }

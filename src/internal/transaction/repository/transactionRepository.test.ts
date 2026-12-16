@@ -162,7 +162,7 @@ describe("TransactionRepository", () => {
   it("导出明细的内部分页保留账本限制及稳定排序", async () => {
     const query = createQuery();
     const { repository } = createRepository({
-      queries: { transaction_item_with_refund: query },
+      queries: { transaction_item_with_refund_and_manual_settlement: query },
     });
     await repository.listItems(ledgerId, [transactionRecordId], {
       offset: 500,
@@ -628,7 +628,7 @@ describe("TransactionRepository", () => {
     const { repository } = createRepository({
       queries: {
         ledger_member: memberQuery,
-        transaction_item_with_refund: itemQuery,
+        transaction_item_with_refund_and_manual_settlement: itemQuery,
       },
     });
     await expect(repository.listActiveMemberIds(ledgerId)).resolves.toEqual([
@@ -649,7 +649,7 @@ describe("TransactionRepository", () => {
       },
     ]);
     expect(itemQuery.select).toHaveBeenCalledWith(
-      "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, refunded_amount, reimbursement_amount, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
+      "id, transaction_record_id, account_id, category_id, amount, business_net_amount, balance_delta, note, special_status, manually_settled, refunded_amount, reimbursement_amount, remaining_offset_amount, is_settled, is_refund_income, is_reimbursement_income, has_refund_link, has_reimbursement_link, updated_at",
     );
     expect(itemQuery.in).toHaveBeenCalledWith("transaction_record_id", [
       transactionRecordId,
@@ -662,7 +662,9 @@ describe("TransactionRepository", () => {
     );
     const itemQuery = createQuery({ data: [], error: null });
     const { repository } = createRepository({
-      queries: { transaction_item_with_refund: itemQuery },
+      queries: {
+        transaction_item_with_refund_and_manual_settlement: itemQuery,
+      },
     });
 
     await repository.listItems(ledgerId, recordIds);
@@ -678,7 +680,9 @@ describe("TransactionRepository", () => {
       error: { code: "database_failure", message: "raw database details" },
     });
     const { logger, repository } = createRepository({
-      queries: { transaction_item_with_refund: itemQuery },
+      queries: {
+        transaction_item_with_refund_and_manual_settlement: itemQuery,
+      },
     });
 
     await expect(

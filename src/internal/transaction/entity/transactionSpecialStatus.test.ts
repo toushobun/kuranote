@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isTransactionItemSettledAfterOffsetPreview } from "./transactionSpecialStatus";
 
 import {
   fromTransactionSpecialStatusStorageValue,
@@ -81,6 +82,57 @@ describe("transactionSpecialStatus", () => {
       settlementStatus: "reimbursementSurplus",
     });
     expect(resolveTransactionBusinessStatus({})).toBeNull();
+  });
+
+  it.each([
+    [BigInt(70), true, BigInt(30), true],
+    [BigInt(70), false, BigInt(30), false],
+    [BigInt(0), false, BigInt(100), true],
+    [BigInt(-20), false, BigInt(120), true],
+    [BigInt(70), true, BigInt(0), false],
+  ] as const)(
+    "预览结清规则：剩余 %s、手动 %s、抵消 %s",
+    (remaining, manuallySettled, offset, expected) => {
+      expect(
+        isTransactionItemSettledAfterOffsetPreview(
+          remaining,
+          manuallySettled,
+          offset,
+        ),
+      ).toBe(expected);
+    },
+  );
+
+  it("数据库结清字段覆盖待报销状态，支持手动结清的部分抵消", () => {
+    expect(
+      resolveTransactionBusinessStatus({
+        isSettled: true,
+        refundedAmount: "40",
+        specialStatus: "pending_reimbursement",
+      }),
+    ).toMatchObject({
+      offsetComposition: { refundAmount: "40", reimbursementAmount: "0" },
+      settlementStatus: "reimbursed",
+    });
+  });
+
+  it("没有实际抵消的零金额普通支出不显示完成标签", () => {
+    expect(
+      resolveTransactionBusinessStatus({
+        isSettled: true,
+        refundedAmount: "0",
+        reimbursementAmount: "0",
+      }),
+    ).toBeNull();
+  });
+
+  it("自然抵完也由数据库结清字段统一映射为完成状态", () => {
+    expect(
+      resolveTransactionBusinessStatus({
+        isSettled: true,
+        refundedAmount: "100",
+      }),
+    ).toMatchObject({ settlementStatus: "reimbursed" });
   });
 
   it("核销结余状态保留退款和报销构成供展示层使用", () => {

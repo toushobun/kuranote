@@ -8,6 +8,10 @@ import type {
   TransactionRefundCandidate,
 } from "types/transactions";
 
+import {
+  canManuallySettleExpenseItem,
+  getExpenseManualSettlementSubmitValue,
+} from "./expenseManualSettlement";
 import { useTransactionForm } from "./useTransactionForm";
 
 const mocks = vi.hoisted(() => ({ markEditDirty: vi.fn() }));
@@ -120,6 +124,7 @@ function enterAddedItemAmount(result: FormHookResult, amount: string) {
 
 function createInitialValues() {
   return {
+    transactionRecordId: "saved-transaction-record",
     payments: [{ accountId: "account-1", amount: null }],
     items: [{ amount: "1200", categoryId: "income-category" }],
     merchantId: "merchant-1",
@@ -186,6 +191,72 @@ const allLinkCategories: TransactionCategoryOption[] = [
 ];
 
 describe("useTransactionForm", () => {
+  it("原支出明细的手动结清开关只改草稿，与已保存状态不同时才提交", () => {
+    const initialValues = {
+      ...createInitialValues(),
+      type: "expense" as const,
+      items: [
+        {
+          id: "expense-item",
+          categoryId: "expense-child",
+          amount: "100",
+          refundedAmount: "30",
+          reimbursementAmount: "0",
+          expectedUpdatedAt: "version-1",
+          manuallySettled: false,
+        },
+      ],
+    } as Parameters<typeof useTransactionForm>[0]["initialValues"];
+    const { result } = renderHook(() =>
+      useTransactionForm({
+        accountOptions,
+        categoryOptions,
+        merchantOptions,
+        initialValues,
+      }),
+    );
+    const item = () => result.current.itemSummaries[0]!;
+    expect(canManuallySettleExpenseItem(item())).toBe(true);
+    expect(getExpenseManualSettlementSubmitValue(item())).toBe("");
+
+    act(() => result.current.setManuallySettled(item().id, true));
+    expect(item()).toMatchObject({
+      manuallySettled: true,
+      savedManuallySettled: false,
+    });
+    expect(getExpenseManualSettlementSubmitValue(item())).toBe("true");
+
+    act(() => result.current.setManuallySettled(item().id, false));
+    expect(getExpenseManualSettlementSubmitValue(item())).toBe("");
+  });
+
+  it("同一原支出的多条退款按整张小票的最终剩余显示开关", () => {
+    const { result } = renderTransactionFormHook({
+      categoryOptions: allLinkCategories,
+    });
+    const first = addOriginal(result, "refund", refundCandidate);
+    act(() => result.current.updateItem(first, { amount: "600" }));
+    expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+      "600",
+    );
+    act(() => result.current.setManuallySettled(first, true));
+    addOriginal(result, "refund", refundCandidate);
+    const second = result.current.itemSummaries[1]!.id;
+    act(() => result.current.updateItem(second, { amount: "600" }));
+    expect(
+      result.current.itemSummaries.map(
+        (item) => item.remainingAfterPreviewAmount,
+      ),
+    ).toEqual(["0", "0"]);
+    expect(
+      result.current.itemSummaries.map((item) => item.manuallySettled),
+    ).toEqual([true, true]);
+    act(() => result.current.removeItem(second));
+    expect(result.current.itemSummaries[0]?.remainingAfterPreviewAmount).toBe(
+      "600",
+    );
+  });
+
   it("修改再还原备注、商家和付款行后恢复未修改；选择器草稿不计入父表单", () => {
     const { result } = renderTransactionFormHook();
     expect(mocks.markEditDirty).toHaveBeenLastCalledWith(false);
@@ -322,6 +393,7 @@ describe("useTransactionForm", () => {
         ...refundCandidate,
         refundedAmount: "1200",
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     );
     expect(result.current.pickerAmount).toBe("");

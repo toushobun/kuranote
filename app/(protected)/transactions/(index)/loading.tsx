@@ -18,6 +18,7 @@ export default function TransactionsLoadingPage() {
         role="status"
         aria-label="页面数据加载中"
         aria-busy="true"
+        data-page-background="transactions"
         sx={transactionPageFrameSx}
       >
         <Stack spacing={2.2} sx={transactionPageContentSx}>

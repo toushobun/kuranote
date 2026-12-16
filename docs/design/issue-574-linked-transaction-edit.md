@@ -19,18 +19,15 @@ Issue #551 为避免退款 / 报销关系与交易金额不一致，曾冻结已
 
 数据库仍保留触发器、RPC 校验和 RLS 防线，不能通过绕过编辑页直接制造不一致数据。
 
-## 确认式同步流程
+## 同步保存流程
 
-编辑页通过 `useLinkedTransactionEditAction` 保存当前表单。第一次提交完整进入 Server Action 和 `linkedTransactionEditService`：
+> 2026-12-16（#1206 验收）：去掉「同步修改关联数据」确认弹层，有关联时也直接保存。
+
+编辑页通过 `useLinkedTransactionEditAction` 保存当前表单，进入 Server Action 和 `linkedTransactionEditService`：
 
 1. Server Action 重新解析表单、当前账本和每条持久化明细的 `expectedUpdatedAt`。
 2. Service 读取最新编辑视图，对比原值与提交值，并校验关联对象、分类、账户、特殊状态和删除行为。
-3. 如果关联相关字段有变化且尚未确认，Service 返回 `linked_sync_confirmation_required` 冲突；此时没有调用写入 RPC。
-4. 页面保存一份本次 `FormData` 并显示“同步修改关联数据”弹层。
-5. 选择“取消”只关闭弹层并丢弃待确认数据，不会再次提交，也不会产生任何持久化写入。
-6. 选择“同步修改”在同一份表单上加入 `confirmSync=true` 后重新提交。第二次服务端校验通过后，调用 `update_linked_transaction_edit` 完成单事务保存。
-
-确认令牌不是绕过校验的授权。第二次提交仍重新读取当前状态并执行全部权限、业务和乐观锁检查。
+3. 校验通过后调用 `update_linked_transaction_edit` 完成单事务保存，同步重算关联的抵消额与结清状态。
 
 ## 母项与子项编辑规则
 

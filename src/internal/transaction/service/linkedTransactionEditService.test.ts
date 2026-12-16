@@ -246,7 +246,6 @@ function incomeInput(
   overrides: Partial<LinkedTransactionEditInput> = {},
 ): LinkedTransactionEditInput {
   return {
-    confirmSync: false,
     expectedUpdatedAtByItemId: {},
     items: [
       {
@@ -271,7 +270,6 @@ function targetInput(
   overrides: Partial<LinkedTransactionEditInput> = {},
 ): LinkedTransactionEditInput {
   return {
-    confirmSync: false,
     expectedUpdatedAtByItemId: {},
     items: [
       {
@@ -297,7 +295,6 @@ function siblingInput(
   overrides: Partial<LinkedTransactionEditInput> = {},
 ): LinkedTransactionEditInput {
   return incomeInput({
-    confirmSync: true,
     expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
     items: [
       {
@@ -347,7 +344,7 @@ function createService(view: EditTransactionView | null) {
 }
 
 describe("LinkedTransactionEditService", () => {
-  it("没有关联时继续走普通保存路径且不要求确认", async () => {
+  it("没有关联时继续走普通保存路径", async () => {
     const { service, updateEdit, updateNormal } =
       createService(createUnlinkedView());
     const input = targetInput({
@@ -366,7 +363,7 @@ describe("LinkedTransactionEditService", () => {
     expect(updateEdit).not.toHaveBeenCalled();
   });
 
-  it("只改日期商家备注时不触发同步确认并走单事务保存", async () => {
+  it("只改日期商家备注时走单事务保存", async () => {
     const { service, updateEdit } = createService(createIncomeView());
     const input = incomeInput({
       merchantId: otherMerchantId,
@@ -395,32 +392,75 @@ describe("LinkedTransactionEditService", () => {
     expect(updateEdit).not.toHaveBeenCalled();
   });
 
-  it("子项金额变化但未确认时返回确认冲突", async () => {
+  it.each([true, false])(
+    "已保存的关联明细可单独更新手动结清标记 %s",
+    async (manuallySettled) => {
+      const { service, updateEdit } = createService(createIncomeView());
+      const input = incomeInput({
+        expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
+        items: [
+          {
+            amount: 100,
+            categoryId: incomeCategoryId,
+            id: linkedItemId,
+            reimbursementItemId: targetItemId,
+            manuallySettled,
+          },
+        ],
+      });
+      await service.updateNormal(currentLedger, input);
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          itemUpdates: [
+            {
+              amount: 100,
+              categoryId: incomeCategoryId,
+              expectedUpdatedAt: updatedAt,
+              transactionItemId: linkedItemId,
+              manuallySettled,
+            },
+          ],
+        }),
+      );
+    },
+  );
+
+  it.each([true, false])(
+    "原支出明细在保存时更新自身的手动结清标记 %s",
+    async (manuallySettled) => {
+      const { service, updateEdit } = createService(createTargetView("refund"));
+      const input = targetInput({
+        expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
+        items: [
+          {
+            amount: 300,
+            categoryId: expenseCategoryId,
+            id: linkedItemId,
+            specialStatus: "pendingReimbursement",
+            manuallySettled,
+          },
+        ],
+      });
+      await service.updateNormal(currentLedger, input);
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          itemUpdates: [
+            {
+              amount: 300,
+              categoryId: expenseCategoryId,
+              expectedUpdatedAt: updatedAt,
+              transactionItemId: linkedItemId,
+              manuallySettled,
+            },
+          ],
+        }),
+      );
+    },
+  );
+
+  it("子项修改直接与 expectedUpdatedAt 一起路由到 PR1 原子编排 RPC", async () => {
     const { service, updateEdit } = createService(createIncomeView());
     const input = incomeInput({
-      items: [
-        {
-          amount: 120,
-          categoryId: incomeCategoryId,
-          id: linkedItemId,
-          reimbursementItemId: targetItemId,
-        },
-      ],
-    });
-
-    await expect(
-      service.updateNormal(currentLedger, input),
-    ).rejects.toMatchObject({
-      code: transactionErrorCodes.linkedSyncConfirmationRequired,
-      name: ConflictError.name,
-    });
-    expect(updateEdit).not.toHaveBeenCalled();
-  });
-
-  it("确认后把子项修改与 expectedUpdatedAt 路由到 PR1 原子编排 RPC", async () => {
-    const { service, updateEdit } = createService(createIncomeView());
-    const input = incomeInput({
-      confirmSync: true,
       expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
       items: [
         {
@@ -449,7 +489,7 @@ describe("LinkedTransactionEditService", () => {
     );
   });
 
-  it("母项金额变化不要求确认并路由到 PR1 原子编排 RPC", async () => {
+  it("母项金额变化路由到 PR1 原子编排 RPC", async () => {
     const { service, updateEdit } = createService(createTargetView());
     const input = targetInput({
       expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
@@ -472,50 +512,6 @@ describe("LinkedTransactionEditService", () => {
     );
   });
 
-  it("母项与子项同时变化时仍要求确认", async () => {
-    const view = createTargetView();
-    if (!("items" in view.initialValues)) throw new Error("测试数据不正确");
-    const incomeView = createIncomeView();
-    if (!("items" in incomeView.initialValues)) {
-      throw new Error("测试数据不正确");
-    }
-    view.initialValues.items.push({
-      ...incomeView.initialValues.items[0],
-      id: siblingItemId,
-    });
-    const { service, updateEdit } = createService(view);
-
-    await expect(
-      service.updateNormal(
-        currentLedger,
-        targetInput({
-          expectedUpdatedAtByItemId: {
-            [linkedItemId]: updatedAt,
-            [siblingItemId]: updatedAt,
-          },
-          items: [
-            {
-              amount: 360,
-              categoryId: expenseCategoryId,
-              id: linkedItemId,
-              specialStatus: "pendingReimbursement",
-            },
-            {
-              amount: 120,
-              categoryId: incomeCategoryId,
-              id: siblingItemId,
-              reimbursementItemId: targetItemId,
-            },
-          ],
-        }),
-      ),
-    ).rejects.toMatchObject({
-      code: transactionErrorCodes.linkedSyncConfirmationRequired,
-      name: ConflictError.name,
-    });
-    expect(updateEdit).not.toHaveBeenCalled();
-  });
-
   it.each(["refund", "reimbursement"] as const)(
     "%s 关联切换不同币种账户时允许提交并保留关联",
     async (role) => {
@@ -532,7 +528,6 @@ describe("LinkedTransactionEditService", () => {
               : { reimbursementItemId: targetItemId }),
           },
         ],
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
       });
       await service.updateNormal(currentLedger, input);
@@ -545,7 +540,7 @@ describe("LinkedTransactionEditService", () => {
   );
 
   it.each(["refund", "reimbursement"] as const)(
-    "%s 关联允许同币种账户并在确认后保存",
+    "%s 关联允许同币种账户并直接保存",
     async (role) => {
       const { service, updateEdit } = createService(createIncomeView(role));
       const input = incomeInput({
@@ -560,7 +555,6 @@ describe("LinkedTransactionEditService", () => {
               : { reimbursementItemId: targetItemId }),
           },
         ],
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
       });
       await service.updateNormal(currentLedger, input);
@@ -628,14 +622,13 @@ describe("LinkedTransactionEditService", () => {
       amount: 0,
     },
   ])(
-    "已关联 $role 金额为 $amount 时可在确认后改选目标",
+    "已关联 $role 金额为 $amount 时可直接改选目标",
     async ({ role, field, amount }) => {
       const { service, linkedTransactionItemService } = createService(
         createIncomeView(role, String(amount)),
       );
       const newTargetItemId = "00000000-0000-4000-8000-000000000302";
       const input = incomeInput({
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         items: [
           {
@@ -658,34 +651,6 @@ describe("LinkedTransactionEditService", () => {
           ],
         }),
       );
-    },
-  );
-
-  it.each([0, 100])(
-    "金额为 %s 的报销改选目标时要求二次确认",
-    async (amount) => {
-      const { service, linkedTransactionItemService } = createService(
-        createIncomeView("reimbursement", String(amount)),
-      );
-      await expect(
-        service.updateNormal(
-          currentLedger,
-          incomeInput({
-            items: [
-              {
-                amount,
-                categoryId: incomeCategoryId,
-                id: linkedItemId,
-                reimbursementItemId: "00000000-0000-4000-8000-000000000302",
-              },
-            ],
-          }),
-        ),
-      ).rejects.toMatchObject({
-        code: transactionErrorCodes.linkedSyncConfirmationRequired,
-        name: ConflictError.name,
-      });
-      expect(linkedTransactionItemService.updateEdit).not.toHaveBeenCalled();
     },
   );
 
@@ -747,7 +712,6 @@ describe("LinkedTransactionEditService", () => {
   it("缺少乐观锁版本时不调用保存 RPC", async () => {
     const { service, updateEdit } = createService(createIncomeView());
     const input = incomeInput({
-      confirmSync: true,
       items: [
         {
           amount: 120,
@@ -778,7 +742,6 @@ describe("LinkedTransactionEditService", () => {
       conflict,
     );
     const input = incomeInput({
-      confirmSync: true,
       expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
       items: [
         {
@@ -849,7 +812,6 @@ describe("LinkedTransactionEditService", () => {
       };
       const { service, updateEdit, updateNormal } = createService(view);
       const input = targetInput({
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         payments: [
           { accountId: oldAccountId, amount: "100" },
@@ -904,22 +866,7 @@ describe("LinkedTransactionEditService", () => {
       expect(updateNormal).not.toHaveBeenCalled();
     });
 
-    it("付款账户换成同币种账户但未确认时返回确认冲突", async () => {
-      const { service, updateEdit } = createService(createIncomeView());
-      const input = incomeInput({
-        payments: [{ accountId: sameCurrencyAccountId, amount: null }],
-      });
-
-      await expect(
-        service.updateNormal(currentLedger, input),
-      ).rejects.toMatchObject({
-        code: transactionErrorCodes.linkedSyncConfirmationRequired,
-        name: ConflictError.name,
-      });
-      expect(updateEdit).not.toHaveBeenCalled();
-    });
-
-    it("单账户金额从 null 变成显式金额时不要求确认也不执行无效保存", async () => {
+    it("单账户金额从 null 变成显式金额时不执行无效保存", async () => {
       const { service, updateEdit, updateNormal } =
         createService(createIncomeView());
       const input = incomeInput({
@@ -938,7 +885,6 @@ describe("LinkedTransactionEditService", () => {
       const { service, updateEdit } = createService(createIncomeView());
       const recordUpdatedAt = "2026-08-20T12:00:00.000Z";
       const input = incomeInput({
-        confirmSync: true,
         expectedRecordUpdatedAt: recordUpdatedAt,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         items: [
@@ -969,7 +915,6 @@ describe("LinkedTransactionEditService", () => {
         conflict,
       );
       const input = incomeInput({
-        confirmSync: true,
         expectedRecordUpdatedAt: "2026-08-19T00:00:00.000Z",
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         items: [
@@ -990,7 +935,6 @@ describe("LinkedTransactionEditService", () => {
     it("重复付款账户被拒绝，不调用保存 RPC", async () => {
       const { service, updateEdit } = createService(createIncomeView());
       const input = incomeInput({
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         payments: [
           { accountId: oldAccountId, amount: "50" },
@@ -1010,7 +954,6 @@ describe("LinkedTransactionEditService", () => {
     it("多账户付款合计与支出明细不一致时拒绝", async () => {
       const { service, updateEdit } = createService(createTargetView());
       const input = targetInput({
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         payments: [
           { accountId: oldAccountId, amount: "100" },
@@ -1069,7 +1012,6 @@ describe("LinkedTransactionEditService", () => {
     it("已结清母项原样回传派生状态时仍可同步修改金额", async () => {
       const { service, updateEdit } = createService(createSettledTargetView());
       const input = targetInput({
-        confirmSync: true,
         expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
         items: [
           {
@@ -1095,7 +1037,6 @@ describe("LinkedTransactionEditService", () => {
         createSettledTargetView(),
       );
       const input = targetInput({
-        confirmSync: true,
         items: [],
         type: "income",
       });
