@@ -73,16 +73,6 @@ export function TransactionItemHiddenFields({
             : getExpenseManualSettlementSubmitValue(item)
         }
       />
-      <input
-        name="itemRefundedItemLabel"
-        type="hidden"
-        value={item.refundCandidate?.categoryName ?? ""}
-      />
-      <input
-        name="itemReimbursementItemLabel"
-        type="hidden"
-        value={item.reimbursementCandidate?.categoryName ?? ""}
-      />
     </>
   );
 }
@@ -152,17 +142,6 @@ export function TransactionFormHiddenFields({
             <Fragment key={item.id}>
               <TransactionItemHiddenFields item={item} />
               <input name="itemAmount" type="hidden" value={item.amount} />
-              {initialValues?.transactionRecordId && (
-                <input
-                  name="itemLinkedIncomeSurplus"
-                  type="hidden"
-                  value={
-                    item.businessStatus?.incomeLinkRole
-                      ? (item.businessNetAmount ?? item.amount)
-                      : ""
-                  }
-                />
-              )}
             </Fragment>
           ))}
         </>

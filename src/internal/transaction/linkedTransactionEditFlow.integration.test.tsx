@@ -2,13 +2,7 @@ import { getTransactionActionModuleMocks } from "internal/transaction/adapter/ne
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 setupGuardHistoryMock();
 
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
@@ -300,10 +294,9 @@ async function changeItemAmount(current: string, amount: string) {
   );
 }
 
-async function submitForSyncConfirmation() {
+async function submitEdit() {
   // 抽屉关闭动画结束前背景会被 aria-hidden。
   fireEvent.click(await screen.findByRole("button", { name: "保存修改" }));
-  return screen.findByRole("dialog", { name: "同步修改关联数据？" });
 }
 
 describe("Issue #574 已关联交易跨层编辑流程", () => {
@@ -319,21 +312,14 @@ describe("Issue #574 已关联交易跨层编辑流程", () => {
     fireEvent.click(screen.getByRole("button", { name: "保存修改" }));
     await vi.waitFor(() => expect(updateEdit).toHaveBeenCalledOnce());
 
-    expect(
-      screen.queryByRole("dialog", { name: "同步修改关联数据？" }),
-    ).not.toBeInTheDocument();
     expect(persisted.amount).toBe("70");
   }, 15_000);
 
-  it("子项金额从表单确认后写入原子保存边界", async () => {
+  it("子项金额从表单直接写入原子保存边界", async () => {
     const { persisted, updateEdit } = renderScenario(createView("child"));
     await changeItemAmount("+ ¥40", "80");
 
-    const dialog = await submitForSyncConfirmation();
-    expect(updateEdit).not.toHaveBeenCalled();
-    expect(persisted.amount).toBe("40");
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "同步修改" }));
+    await submitEdit();
     await vi.waitFor(() => expect(updateEdit).toHaveBeenCalledOnce());
 
     expect(updateEdit).toHaveBeenCalledWith(
@@ -352,37 +338,15 @@ describe("Issue #574 已关联交易跨层编辑流程", () => {
     expect(persisted.amount).toBe("80");
   }, 15_000);
 
-  it("收款账户变化先返回确认冲突并在确认后保存成功", async () => {
+  it("收款账户变化直接保存成功", async () => {
     const { persisted, updateEdit } = renderScenario(createView("child"));
     fireEvent.click(screen.getByRole("button", { name: "更换收款账户 1" }));
     fireEvent.click(await screen.findByRole("radio", { name: /^银行/ }));
 
-    const dialog = await submitForSyncConfirmation();
-    expect(serverMocks.linkedUpdateNormal).toHaveBeenCalledOnce();
-    expect(serverMocks.linkedUpdateNormal).toHaveBeenLastCalledWith(
-      currentLedger,
-      expect.objectContaining({
-        confirmSync: false,
-        payments: [{ accountId: otherAccountId, amount: null }],
-      }),
-    );
-    await expect(
-      serverMocks.linkedUpdateNormal.mock.results[0]?.value,
-    ).rejects.toMatchObject({
-      code: transactionErrorCodes.linkedSyncConfirmationRequired,
-      name: ConflictError.name,
-    });
-    expect(updateEdit).not.toHaveBeenCalled();
-    expect(persisted.payments).toEqual([{ accountId, amount: null }]);
-
-    fireEvent.click(within(dialog).getByRole("button", { name: "同步修改" }));
+    await submitEdit();
     await vi.waitFor(() => expect(updateEdit).toHaveBeenCalledOnce());
 
-    expect(serverMocks.linkedUpdateNormal).toHaveBeenCalledTimes(2);
-    expect(serverMocks.linkedUpdateNormal).toHaveBeenLastCalledWith(
-      currentLedger,
-      expect.objectContaining({ confirmSync: true }),
-    );
+    expect(serverMocks.linkedUpdateNormal).toHaveBeenCalledOnce();
     expect(updateEdit).toHaveBeenCalledWith(
       expect.objectContaining({
         payments: [{ accountId: otherAccountId, amount: null }],
@@ -437,25 +401,6 @@ describe("Issue #574 已关联交易跨层编辑流程", () => {
     expect(persisted.payments).toEqual([{ accountId, amount: null }]);
     expect(transactionActionModuleMocks.redirect).not.toHaveBeenCalled();
   }, 15_000);
-
-  it("取消确认后不会触发任何持久化写入", async () => {
-    const { persisted, updateEdit } = renderScenario(createView("child"));
-    await changeItemAmount("+ ¥40", "80");
-
-    const dialog = await submitForSyncConfirmation();
-    fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
-
-    expect(updateEdit).not.toHaveBeenCalled();
-    expect(persisted.amount).toBe("40");
-    expect(dialog).not.toBeVisible();
-  }, 15_000);
-});
-
-describe("Issue #915 多账户付款跨层编辑流程", () => {
-  afterEach(() => {
-    cleanup();
-    vi.clearAllMocks();
-  });
 
   it("多账户记录不改动直接保存时付款明细保持不变", async () => {
     const view = createMultiAccountView();

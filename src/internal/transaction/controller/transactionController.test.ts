@@ -157,7 +157,6 @@ describe("transactionController", () => {
       {
         json: {
           ...normalInput,
-          confirmSync: false,
           expectedUpdatedAtByItemId: {},
         },
         param: { transactionRecordId },
@@ -176,7 +175,6 @@ describe("transactionController", () => {
     expect(
       context.linkedTransactionEditService.updateNormal,
     ).toHaveBeenCalledWith(currentLedger, {
-      confirmSync: false,
       expectedUpdatedAtByItemId: {},
       items: normalInput.items,
       ledgerId: normalInput.ledgerId,

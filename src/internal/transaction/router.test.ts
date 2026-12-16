@@ -179,7 +179,6 @@ describe("transactionRouter", () => {
     expect(linkedTransactionEditService.updateNormal).toHaveBeenCalledWith(
       currentLedger,
       {
-        confirmSync: false,
         expectedUpdatedAtByItemId: {},
         items: body.items,
         ledgerId: body.ledgerId,

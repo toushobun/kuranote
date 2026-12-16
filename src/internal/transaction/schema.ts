@@ -601,7 +601,6 @@ export const createTransactionRequestSchema = z
 export const updateTransactionRequestSchema = z
   .discriminatedUnion("type", [
     normalTransactionRequestSchema.extend({
-      confirmSync: z.boolean().optional().default(false),
       expectedUpdatedAtByItemId: z
         .record(z.string().uuid(), z.string().datetime({ offset: true }))
         .optional()

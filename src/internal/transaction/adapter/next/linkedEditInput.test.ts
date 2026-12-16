@@ -61,16 +61,14 @@ describe("validateLinkedEditTransactionForm", () => {
 });
 
 describe("parseLinkedEditActionInput", () => {
-  it("未确认且没有版本字段时返回普通保存信号", () => {
+  it("没有版本字段时返回空的版本信息", () => {
     expect(parseLinkedEditActionInput(new FormData(), [firstItemId])).toEqual({
-      confirmSync: false,
       expectedUpdatedAtByItemId: {},
     });
   });
 
-  it("按明细 ID 解析确认信号和乐观锁版本，不依赖字段顺序", () => {
+  it("按明细 ID 解析乐观锁版本，不依赖字段顺序", () => {
     const formData = new FormData();
-    formData.set("confirmSync", "true");
     formData.append(
       getLinkedEditExpectedUpdatedAtFieldName(secondItemId),
       "2026-08-21T10:01:00+09:00",
@@ -83,19 +81,11 @@ describe("parseLinkedEditActionInput", () => {
     expect(
       parseLinkedEditActionInput(formData, [firstItemId, secondItemId]),
     ).toEqual({
-      confirmSync: true,
       expectedUpdatedAtByItemId: {
         [firstItemId]: "2026-08-21T01:00:00.000Z",
         [secondItemId]: "2026-08-21T10:01:00+09:00",
       },
     });
-  });
-
-  it("拒绝客户端伪造的确认值", () => {
-    const formData = new FormData();
-    formData.set("confirmSync", "yes");
-
-    expect(parseLinkedEditActionInput(formData, [firstItemId])).toBeNull();
   });
 
   it("拒绝旧版位置字段、未知明细或不带时区的版本字段", () => {
@@ -136,7 +126,6 @@ describe("parseLinkedEditActionInput", () => {
     formData.set("expectedRecordUpdatedAt", "2026-08-20T12:00:00.000Z");
 
     expect(parseLinkedEditActionInput(formData, [firstItemId])).toEqual({
-      confirmSync: false,
       expectedRecordUpdatedAt: "2026-08-20T12:00:00.000Z",
       expectedUpdatedAtByItemId: {},
     });

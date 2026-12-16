@@ -23,7 +23,6 @@ import {
 } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { EditTransactionDirtyProvider } from "organisms/transactions/EditTransactionDirtyContext/EditTransactionDirtyContext";
-import { LinkedTransactionSyncConfirmationDialog } from "organisms/transactions/LinkedTransactionSyncConfirmationDialog/LinkedTransactionSyncConfirmationDialog";
 import type {
   TransactionActionState,
   TransactionStateAction,
@@ -31,10 +30,7 @@ import type {
 import { transactionEditRestrictionMessages } from "utils/transactionMessages";
 
 import { TransactionPageTopBar } from "./TransactionPageTopBar";
-import {
-  useLinkedTransactionEditAction,
-  type OriginalLinkedTarget,
-} from "./useLinkedTransactionEditAction";
+import { useLinkedTransactionEditAction } from "./useLinkedTransactionEditAction";
 
 const deleteTransactionFormId = "delete-transaction-form";
 
@@ -52,7 +48,6 @@ type EditTransactionShellProps = {
   deleteAction: TransactionStateAction;
   editRestriction: TransactionEditRestriction | null;
   hasLinkedIncomeItems: boolean;
-  initialLinkedTargets?: OriginalLinkedTarget[];
   /** 离开确认里的「保存并退出」按这个 id 提交编辑表单。 */
   saveFormId: string;
   transactionRecordId: string;
@@ -60,7 +55,7 @@ type EditTransactionShellProps = {
 
 /**
  * 编辑记账页（普通记录的小票、转账）的外框（#962）：顶栏、限制提示、删除、
- * 未保存离开确认、关联同步确认与保存 / 删除失败提示。
+ * 未保存离开确认与保存 / 删除失败提示。
  * 只有表单经 useEditTransactionDirty 报告交易字段变化时才算未保存，
  * 商家搜索等抽屉里的输入不算。
  */
@@ -71,7 +66,6 @@ export function EditTransactionShell({
   deleteAction,
   editRestriction,
   hasLinkedIncomeItems,
-  initialLinkedTargets = [],
   saveFormId,
   transactionRecordId,
 }: EditTransactionShellProps) {
@@ -95,7 +89,6 @@ export function EditTransactionShell({
   const editAction = useLinkedTransactionEditAction(
     action,
     guard.runSaveAction,
-    initialLinkedTargets,
   );
   const [deleteState, deleteFormAction, deleting] = useActionState(
     (state: TransactionActionState, data: FormData) =>
@@ -166,15 +159,6 @@ export function EditTransactionShell({
         onConfirm={handleConfirmDelete}
         open={isDeleteDialogOpen}
         title="删除记账？"
-      />
-      <LinkedTransactionSyncConfirmationDialog
-        description={editAction.retargetDescription ?? undefined}
-        onCancel={() => {
-          guard.cancelSave();
-          editAction.cancelConfirmation();
-        }}
-        onConfirm={editAction.confirmSync}
-        open={editAction.isConfirmationOpen}
       />
       <FailureFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}

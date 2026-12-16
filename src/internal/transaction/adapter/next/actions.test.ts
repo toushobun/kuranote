@@ -11,7 +11,6 @@ import {
 } from "internal/transaction/adapter/next/actions";
 import {
   AuthorizationError,
-  ConflictError,
   ValidationError,
 } from "internal/shared/errors/appError";
 import {
@@ -266,31 +265,6 @@ describe("Transaction Action 写入流程", () => {
       transactionActionModuleMocks.revalidateTransactionMutation,
     ).not.toHaveBeenCalled();
     expect(transactionActionModuleMocks.redirect).not.toHaveBeenCalled();
-  });
-  it("同步确认冲突通过 errorCode 返回，且连续两次失败的 errorKey 不同", async () => {
-    const conflict = new ConflictError(
-      transactionErrorCodes.linkedSyncConfirmationRequired,
-      transactionLinkedEditErrorMessages.confirmationRequired,
-    );
-    mocks.updateNormal
-      .mockRejectedValueOnce(conflict)
-      .mockRejectedValueOnce(conflict);
-
-    const first = await updateTransaction({}, createNormalFormData());
-    const second = await updateTransaction(first, createNormalFormData());
-
-    for (const state of [first, second]) {
-      expect(state).toEqual({
-        error: transactionLinkedEditErrorMessages.confirmationRequired,
-        errorCode: transactionErrorCodes.linkedSyncConfirmationRequired,
-        errorKey: expect.any(String),
-      });
-      expectRandomErrorKey(state.errorKey);
-    }
-    expect(second.errorKey).not.toBe(first.errorKey);
-    expect(
-      transactionActionModuleMocks.revalidateTransactionMutation,
-    ).not.toHaveBeenCalled();
   });
   it("删除仍被关联的交易时通过 errorCode 返回禁止删除", async () => {
     mocks.void.mockRejectedValueOnce(
