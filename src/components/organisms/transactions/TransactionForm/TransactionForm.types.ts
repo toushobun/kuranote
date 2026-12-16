@@ -74,6 +74,8 @@ export type TransactionFormItem = {
   reimbursementAmount?: string;
   refundCandidate?: TransactionRefundCandidate | null;
   manuallySettled?: boolean;
+  /** 原支出明细已保存的手动结清标记；与 manuallySettled 不同时保存才提交。 */
+  savedManuallySettled?: boolean;
   specialStatus?: TransactionSpecialStatus | null;
   specialStatusLocked?: boolean;
 };

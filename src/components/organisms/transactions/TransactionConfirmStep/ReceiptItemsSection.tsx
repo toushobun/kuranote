@@ -20,6 +20,7 @@ import {
 } from "../TransactionForm/TransactionForm.utils";
 import { getLinkedIncomeDisplayAmounts } from "../transactionLinkedIncomeDisplay";
 import { formatCrossCurrencyRate } from "../TransactionForm/crossCurrencyLinkPreview";
+import { canManuallySettleExpenseItem } from "../TransactionForm/expenseManualSettlement";
 import type { TransactionItemSummary } from "../TransactionForm/TransactionForm.types";
 import type { useTransactionForm } from "../TransactionForm/useTransactionForm";
 import {
@@ -104,9 +105,10 @@ export function ReceiptItemsSection({
         : toSignedBusinessNetMinorUnits(item.remainingAfterPreviewAmount);
     const showManualSettlementSwitch =
       !readOnly &&
-      isLinkedIncome &&
-      remainingUnits !== null &&
-      remainingUnits > BigInt(0);
+      ((isLinkedIncome &&
+        remainingUnits !== null &&
+        remainingUnits > BigInt(0)) ||
+        canManuallySettleExpenseItem(item));
     const amountNode = readOnly ? (
       <ReceiptAmountText
         amount={amount}

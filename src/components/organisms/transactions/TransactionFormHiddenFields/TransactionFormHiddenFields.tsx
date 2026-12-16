@@ -9,6 +9,7 @@ import type {
   TransactionFormInitialValues,
 } from "../TransactionForm/TransactionForm.types";
 import type { useTransactionForm } from "../TransactionForm/useTransactionForm";
+import { getExpenseManualSettlementSubmitValue } from "../TransactionForm/expenseManualSettlement";
 
 function getTransactionPaymentInputNames(paymentCount: number) {
   return {
@@ -66,7 +67,11 @@ export function TransactionItemHiddenFields({
       <input
         name="itemManuallySettled"
         type="hidden"
-        value={manualSettlementChanged ? String(item.manuallySettled) : ""}
+        value={
+          manualSettlementChanged
+            ? String(item.manuallySettled)
+            : getExpenseManualSettlementSubmitValue(item)
+        }
       />
       <input
         name="itemRefundedItemLabel"

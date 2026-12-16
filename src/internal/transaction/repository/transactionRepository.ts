@@ -188,12 +188,6 @@ export interface TransactionCommandRepository {
     transactionRecordId: string,
   ): Promise<TransactionRecordDbRow | null>;
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
-  setManualSettlement(input: {
-    ledgerId: string;
-    transactionRecordId: string;
-    transactionItemId: string;
-    manuallySettled: boolean;
-  }): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(ledgerId: string, transactionRecordId: string): Promise<void>;
 }
@@ -1346,28 +1340,6 @@ export function createSupabaseTransactionRepository(
           error,
           { ledgerId: input.ledgerId },
         );
-    },
-    async setManualSettlement(input) {
-      const { error } = await supabase.rpc(
-        "set_transaction_item_manually_settled",
-        {
-          p_ledger_id: input.ledgerId,
-          p_transaction_record_id: input.transactionRecordId,
-          p_transaction_item_id: input.transactionItemId,
-          p_manually_settled: input.manuallySettled,
-        },
-      );
-      if (error) {
-        throwRpcError(
-          "failed to update manual settlement",
-          transactionErrorCodes.updateFailed,
-          error,
-          {
-            ledgerId: input.ledgerId,
-            transactionRecordId: input.transactionRecordId,
-          },
-        );
-      }
     },
     async updateTransfer(input) {
       const { error } = await supabase.rpc("update_transfer_transaction", {

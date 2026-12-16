@@ -91,4 +91,31 @@ describe("TransactionFormHiddenFields", () => {
       expect(data.get("itemManuallySettled")).toBe(expected);
     },
   );
+  it.each([
+    [true, false, "true"],
+    [false, true, "false"],
+    [true, true, ""],
+  ])(
+    "原支出明细开关为 %s、已保存为 %s 时提交 %s",
+    (manuallySettled, savedManuallySettled, expected) => {
+      const view = renderEntryComponent(
+        <form>
+          <TransactionItemHiddenFields
+            item={{
+              id: 1,
+              persistedId: "expense-item",
+              categoryId: "lunch",
+              category: { type: "expense" } as never,
+              amount: "100",
+              refundedAmount: "30",
+              manuallySettled,
+              savedManuallySettled,
+            }}
+          />
+        </form>,
+      );
+      const data = new FormData(view.container.querySelector("form")!);
+      expect(data.get("itemManuallySettled")).toBe(expected);
+    },
+  );
 });

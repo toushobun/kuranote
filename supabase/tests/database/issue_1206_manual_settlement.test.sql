@@ -2,7 +2,7 @@ begin;
 
 set local search_path = public, extensions;
 
-select plan(29);
+select plan(30);
 
 select has_column(
     'public',
@@ -110,6 +110,28 @@ select public.apply_transaction_item_links(
     '00000000-0000-4000-8000-000000000031'
 );
 
+-- 原支出页的「手动结清」开关随「保存修改」走关联编辑 RPC，结清标记直接作用于该支出明细。
+create function pg_temp.save_expense_manual_settlement(
+    p_record_id uuid, p_item_id uuid, p_manually_settled boolean
+)
+returns void
+language sql
+as $fn$
+    select public.update_linked_transaction_edit(
+        '00000000-0000-4000-8000-000000000032',
+        p_record_id,
+        (select transaction_at from public.transaction_record where id = p_record_id),
+        (select merchant_id from public.transaction_record where id = p_record_id),
+        null,
+        (select jsonb_build_array(jsonb_build_object(
+            'transactionItemId', id, 'expectedUpdatedAt', updated_at,
+            'amount', amount, 'categoryId', category_id,
+            'manuallySettled', p_manually_settled
+        )) from public.transaction_item where id = p_item_id),
+        tests.current_transaction_payments(p_record_id)
+    );
+$fn$;
+
 select set_config(
     'request.jwt.claims',
     '{"sub":"00000000-0000-4000-8000-000000000031","role":"authenticated"}',
@@ -127,14 +149,11 @@ select is(
     '没有退款或报销关联时手动结清不生效'
 );
 select throws_ok(
-    $$select public.set_transaction_item_manually_settled(
-        '00000000-0000-4000-8000-000000000032',
-        '12060000-0000-4000-8000-000000000011',
-        '12061000-0000-4000-8000-000000000011',
-        true
+    $$select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000011', '12061000-0000-4000-8000-000000000011', true
     )$$,
-    '22023',
-    'manual_settlement_requires_offset',
+    'P0001',
+    'linked_transaction_edit_forbidden',
     '没有抵消金额时不能启用手动结清'
 );
 
@@ -154,11 +173,8 @@ select is(
     '部分退款且未手动结清时仍未结清'
 );
 
-select public.set_transaction_item_manually_settled(
-    '00000000-0000-4000-8000-000000000032',
-    '12060000-0000-4000-8000-000000000002',
-    '12061000-0000-4000-8000-000000000002',
-    true
+select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000002', '12061000-0000-4000-8000-000000000002', true
 );
 select is(
     (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
@@ -194,11 +210,8 @@ select is(
     '70',
     '从原记录发起退款返回实际剩余而不把手动结清差额归零'
 );
-select public.set_transaction_item_manually_settled(
-    '00000000-0000-4000-8000-000000000032',
-    '12060000-0000-4000-8000-000000000002',
-    '12061000-0000-4000-8000-000000000002',
-    false
+select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000002', '12061000-0000-4000-8000-000000000002', false
 );
 select is(
     (select is_settled from public.transaction_item_with_refund_and_manual_settlement where id = '12061000-0000-4000-8000-000000000002'),
@@ -235,11 +248,8 @@ select is(
     'pending_reimbursement',
     '部分报销的原支出初始仍为待报销'
 );
-select public.set_transaction_item_manually_settled(
-    '00000000-0000-4000-8000-000000000032',
-    '12060000-0000-4000-8000-000000000003',
-    '12061000-0000-4000-8000-000000000003',
-    true
+select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000003', '12061000-0000-4000-8000-000000000003', true
 );
 select is(
     (select special_status::text from public.transaction_item where id = '12061000-0000-4000-8000-000000000003'),
@@ -251,11 +261,8 @@ select is(
     true,
     '手动结清的部分报销原支出进入已结清分组'
 );
-select public.set_transaction_item_manually_settled(
-    '00000000-0000-4000-8000-000000000032',
-    '12060000-0000-4000-8000-000000000003',
-    '12061000-0000-4000-8000-000000000003',
-    false
+select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000003', '12061000-0000-4000-8000-000000000003', false
 );
 select is(
     (select special_status::text from public.transaction_item where id = '12061000-0000-4000-8000-000000000003'),
@@ -268,11 +275,8 @@ select is(
     '取消手动结清后报销原支出退出已结清分组'
 );
 
-select public.set_transaction_item_manually_settled(
-    '00000000-0000-4000-8000-000000000032',
-    '12060000-0000-4000-8000-000000000007',
-    '12061000-0000-4000-8000-000000000007',
-    true
+select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000007', '12061000-0000-4000-8000-000000000007', true
 );
 select public.apply_transaction_item_links(
     '00000000-0000-4000-8000-000000000032',
@@ -325,14 +329,11 @@ select set_config(
     true
 );
 select throws_ok(
-    $$select public.set_transaction_item_manually_settled(
-        '00000000-0000-4000-8000-000000000032',
-        '12060000-0000-4000-8000-000000000002',
-        '12061000-0000-4000-8000-000000000002',
-        true
+    $$select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000002', '12061000-0000-4000-8000-000000000002', true
     )$$,
     '42501',
-    'transaction_forbidden',
+    'permission_denied',
     '只读 member 不能修改其他成员创建的原支出结清标记'
 );
 reset role;
@@ -343,15 +344,12 @@ select set_config(
 );
 
 select throws_ok(
-    $$select public.set_transaction_item_manually_settled(
-        '00000000-0000-4000-8000-000000000032',
-        '12060000-0000-4000-8000-000000000010',
-        '12061000-0000-4000-8000-000000000010',
-        true
+    $$select pg_temp.save_expense_manual_settlement(
+    '12060000-0000-4000-8000-000000000010', '12061000-0000-4000-8000-000000000010', true
     )$$,
-    'P0002',
-    'transaction_item_not_found',
-    '手动结清 RPC 不允许对收入明细设置标记'
+    'P0001',
+    'linked_transaction_edit_forbidden',
+    '没有关联原支出的收入明细不能设置手动结清'
 );
 select throws_ok(
     $$update public.transaction_item
@@ -360,6 +358,15 @@ select throws_ok(
     '22023',
     'manual_settlement_expense_only',
     '数据库触发器阻止收入明细设置手动结清标记'
+);
+
+select ok(
+    not exists (
+        select 1 from pg_catalog.pg_proc p
+        join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and p.proname = 'set_transaction_item_manually_settled'
+    ),
+    '点击即生效的结清 RPC 已删除，结清只随保存生效'
 );
 
 select * from finish();

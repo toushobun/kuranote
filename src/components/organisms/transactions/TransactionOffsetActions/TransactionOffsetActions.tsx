@@ -1,146 +1,18 @@
 "use client";
-
 import Link from "next/link";
-import { startTransition, useActionState } from "react";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import CheckRounded from "@mui/icons-material/CheckRounded";
 import UndoRounded from "@mui/icons-material/UndoRounded";
 import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
-import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { routePaths } from "config/paths";
 import { offsetEntryMessages } from "config/transactionStepFlowMessages";
-import {
-  calculateRemainingOffsetMinorUnits,
-  formatRefundMinorUnits,
-  hasTransactionItemOffset,
-  toSignedBusinessNetMinorUnits,
-} from "internal/transaction";
-import type { TransactionStateAction } from "types/transactions";
-import { formatStepCurrencyAmount } from "../transactionStepFlowFormat";
 import { receiptSectionSx } from "../ReceiptParts/receiptStyles";
 import type { TransactionFormInitialValues } from "../TransactionForm/TransactionForm.types";
-
-type ManualSettlementRow = {
-  item: TransactionFormInitialValues["items"][number];
-  isManuallySettled: boolean;
-  remainingAmount: string;
-};
-
-const noManualSettlementAction: TransactionStateAction = async (state) => state;
-
-function getManualSettlementRow(
-  item: TransactionFormInitialValues["items"][number],
-): ManualSettlementRow | null {
-  const hasOffset = hasTransactionItemOffset(
-    item.refundedAmount ?? "0",
-    item.reimbursementAmount ?? "0",
-  );
-  if (!hasOffset) return null;
-
-  const calculatedRemaining = calculateRemainingOffsetMinorUnits(
-    item.amount,
-    item.refundedAmount ?? "0",
-    item.reimbursementAmount ?? "0",
-  );
-  const remainingAmount =
-    item.remainingOffsetAmount ??
-    formatRefundMinorUnits(calculatedRemaining ?? BigInt(0));
-  const remainingUnits = toSignedBusinessNetMinorUnits(remainingAmount);
-  const isManuallySettled = item.manuallySettled === true;
-
-  if (
-    !isManuallySettled &&
-    (remainingUnits === null || remainingUnits <= BigInt(0))
-  ) {
-    return null;
-  }
-
-  return { item, isManuallySettled, remainingAmount };
-}
-
-function ManualSettlementControl({
-  row,
-  currency,
-  canWriteTransactions,
-  action,
-  transactionRecordId,
-}: {
-  row: ManualSettlementRow;
-  currency?: string;
-  canWriteTransactions: boolean;
-  action?: TransactionStateAction;
-  transactionRecordId: string;
-}) {
-  const [state, formAction, pending] = useActionState(
-    action ?? noManualSettlementAction,
-    {},
-  );
-  function submitManualSettlement() {
-    if (!row.item.id) return;
-    const data = new FormData();
-    data.set("transactionRecordId", transactionRecordId);
-    data.set("transactionItemId", row.item.id);
-    data.set("manuallySettled", String(!row.isManuallySettled));
-    // 小票已有保存表单，此操作独立提交，不触发表单校验或保存。
-    startTransition(() => formAction(data));
-  }
-  const remainingLabel = currency
-    ? formatStepCurrencyAmount(row.remainingAmount, currency)
-    : row.remainingAmount;
-
-  return (
-    <Stack spacing={0.5}>
-      <Stack
-        direction="row"
-        sx={{ gap: 1, alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Typography variant="caption" color="textSecondary">
-          {row.isManuallySettled
-            ? offsetEntryMessages.manuallySettled
-            : offsetEntryMessages.remainingToSettle(remainingLabel)}
-        </Typography>
-        {canWriteTransactions && action && (
-          <ActionButton
-            type="button"
-            onClick={submitManualSettlement}
-            size="small"
-            variant={row.isManuallySettled ? "text" : "outlined"}
-            startIcon={
-              row.isManuallySettled ? undefined : (
-                <CheckRounded fontSize="small" />
-              )
-            }
-            pending={pending}
-            pendingLabel={
-              row.isManuallySettled
-                ? offsetEntryMessages.cancelingManualSettle
-                : offsetEntryMessages.manualSettling
-            }
-          >
-            {row.isManuallySettled
-              ? offsetEntryMessages.cancelManualSettle
-              : offsetEntryMessages.manualSettle}
-          </ActionButton>
-        )}
-      </Stack>
-      <ActionFailureFeedback
-        state={state}
-        title={offsetEntryMessages.manualSettlementFailed}
-      />
-    </Stack>
-  );
-}
 
 export function TransactionOffsetActions({
   initialValues,
   canWriteTransactions,
   transactionItemSpecialStatusEnabled,
-  canManuallySettle = canWriteTransactions,
-  manualSettlementAction,
-  currency,
 }: {
   initialValues: Omit<TransactionFormInitialValues, "type"> & {
     type:
@@ -149,62 +21,42 @@ export function TransactionOffsetActions({
       | "balance_adjustment";
   };
   canWriteTransactions: boolean;
-  canManuallySettle?: boolean;
   transactionItemSpecialStatusEnabled: boolean;
-  manualSettlementAction?: TransactionStateAction;
-  currency?: string;
 }) {
-  if (initialValues.type !== "expense" || !initialValues.transactionRecordId) {
+  if (
+    !canWriteTransactions ||
+    !transactionItemSpecialStatusEnabled ||
+    initialValues.type !== "expense" ||
+    !initialValues.transactionRecordId
+  )
     return null;
-  }
-
-  const manualRows = initialValues.items.flatMap((item) => {
-    const row = getManualSettlementRow(item);
-    return row ? [row] : [];
-  });
-  const canCreateOffsets =
-    canWriteTransactions && transactionItemSpecialStatusEnabled;
-  if (manualRows.length === 0 && !canCreateOffsets) return null;
-
   const pending = initialValues.items.some(
     (item) => item.specialStatus === "pendingReimbursement",
   );
   const href = (kind: "refund" | "reimbursement") =>
     `${routePaths.transactions}/new?${kind}From=${encodeURIComponent(initialValues.transactionRecordId!)}`;
-
   return (
-    <Stack spacing={1} sx={receiptSectionSx}>
-      {manualRows.map((row) => (
-        <ManualSettlementControl
-          key={row.item.id}
-          row={row}
-          currency={currency}
-          canWriteTransactions={canManuallySettle}
-          action={manualSettlementAction}
-          transactionRecordId={initialValues.transactionRecordId!}
-        />
-      ))}
-      {canCreateOffsets && (
-        <Stack direction="row" sx={{ justifyContent: "space-around" }}>
-          <Button
-            component={Link}
-            href={href("refund")}
-            startIcon={<UndoRounded />}
-            fullWidth
-          >
-            {offsetEntryMessages.refund}
-          </Button>
-          {pending && (
-            <Button
-              component={Link}
-              href={href("reimbursement")}
-              startIcon={<ReceiptLongRounded />}
-              fullWidth
-            >
-              {offsetEntryMessages.reimbursement}
-            </Button>
-          )}
-        </Stack>
+    <Stack
+      direction="row"
+      sx={{ ...receiptSectionSx, justifyContent: "space-around" }}
+    >
+      <Button
+        component={Link}
+        href={href("refund")}
+        startIcon={<UndoRounded />}
+        fullWidth
+      >
+        {offsetEntryMessages.refund}
+      </Button>
+      {pending && (
+        <Button
+          component={Link}
+          href={href("reimbursement")}
+          startIcon={<ReceiptLongRounded />}
+          fullWidth
+        >
+          {offsetEntryMessages.reimbursement}
+        </Button>
       )}
     </Stack>
   );
