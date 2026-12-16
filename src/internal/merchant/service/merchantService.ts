@@ -12,6 +12,7 @@ import {
   createWebsiteIconService,
   getReusableWebsiteIconUrl,
   type WebsiteIcon,
+  type WebsiteIconService,
 } from "internal/shared/websiteIcon/websiteIconService";
 import {
   getMerchantErrorMessage,
@@ -111,7 +112,7 @@ type MerchantServiceDependencies = {
   currentUserId: string | null;
   ledgerAccessService: LedgerAccessService;
   merchantRepository: MerchantRepository;
-  merchantIconService?: ReturnType<typeof createWebsiteIconService>;
+  merchantIconService?: Pick<WebsiteIconService, "fetchIcon">;
   logger: Logger;
 };
 
@@ -401,9 +402,16 @@ export function createMerchantService({
       const reusableIconUrl = input.siteUrl
         ? getReusableWebsiteIconUrl(input.siteUrl, previewIconUrl)
         : null;
+      // 网址未变时沿用当前头像；旧版直接指向 Google 的地址在保存时换成 Storage 地址。
+      const keepsCurrentIcon =
+        currentMerchant.website_url === input.siteUrl &&
+        (currentMerchant.icon_url === null ||
+          !input.siteUrl ||
+          getReusableWebsiteIconUrl(input.siteUrl, currentMerchant.icon_url) !==
+            null);
       const iconUrl = reusableIconUrl
         ? reusableIconUrl
-        : currentMerchant.website_url === input.siteUrl
+        : keepsCurrentIcon
           ? currentMerchant.icon_url
           : input.siteUrl
             ? await fetchIconUrlOrNull(input.ledgerId, input.siteUrl)

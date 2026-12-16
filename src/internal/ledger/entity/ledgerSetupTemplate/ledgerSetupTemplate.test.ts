@@ -214,8 +214,8 @@ describe.each(ledgerSetupRegions)("%s 模板约束", (region) => {
     }
   });
 
-  it("官网 origin 可由数据库侧 merchant_favicon_url 按相同结果提取", () => {
-    // 数据库侧只从 URL 开头提取小写 ASCII 主机名生成头像地址，
+  it("官网主机名可由数据库侧 website_icon_object_key 按相同结果提取", () => {
+    // 数据库侧只从 URL 开头提取小写 ASCII 主机名生成头像对象键，
     // 模板官网需满足该形式，否则完成写入时 iconUrl 校验会不一致。
     for (const { websiteUrl } of template.merchants) {
       if (websiteUrl !== null) {

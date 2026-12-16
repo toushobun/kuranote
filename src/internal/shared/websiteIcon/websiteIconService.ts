@@ -6,7 +6,16 @@ import {
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
-import { buildWebsiteFaviconUrl, parseWebsiteUrl } from "utils/websiteIcons";
+import {
+  buildStoredWebsiteIconUrl,
+  getWebsiteIconObjectKey,
+  parseWebsiteUrl,
+} from "utils/websiteIcons";
+import {
+  createWebsiteIconStorage,
+  type StoredIconBytes,
+  type WebsiteIconStorage,
+} from "./websiteIconStorage";
 
 const faviconProviderHostname = "www.google.com";
 const faviconRedirectHostnames = new Set([
@@ -18,6 +27,15 @@ const faviconRedirectHostnames = new Set([
 const iconFetchTimeoutMs = 5_000;
 const maxIconBytes = 256 * 1024;
 const maxRedirects = 3;
+/** 与 website-icons bucket 的 allowed_mime_types 一致；不接受 svg。 */
+const storableIconContentTypes = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/x-icon",
+  "image/vnd.microsoft.icon",
+]);
 
 type LookupAddress = { address: string; family: number };
 
@@ -25,47 +43,29 @@ export type WebsiteIcon = {
   url: string;
 };
 
+/** 只取官网 origin 向 Google favicon 服务请求头像（仅服务端抓取时使用）。 */
+function buildGoogleFaviconUrl(websiteUrl: string) {
+  const faviconUrl = new URL(`https://${faviconProviderHostname}/s2/favicons`);
+  faviconUrl.searchParams.set("domain_url", new URL(websiteUrl).origin);
+  faviconUrl.searchParams.set("sz", "128");
+  return faviconUrl;
+}
+
+/** 表单带回的预览地址只有等于该官网在本项目 Storage 中的头像地址时才复用。 */
 export function getReusableWebsiteIconUrl(
   websiteUrl: string,
   candidateUrl: string | null | undefined,
 ): string | null {
   if (!candidateUrl) return null;
-
-  const parsedWebsiteUrl = parseWebsiteUrl(websiteUrl);
-  if (!parsedWebsiteUrl) return null;
-
-  try {
-    const websiteOrigin = new URL(parsedWebsiteUrl).origin;
-    const candidate = new URL(candidateUrl);
-    if (
-      candidate.protocol !== "https:" ||
-      candidate.port ||
-      candidate.username ||
-      candidate.password
-    ) {
-      return null;
-    }
-
-    const targetUrl =
-      candidate.hostname === faviconProviderHostname &&
-      candidate.pathname === "/s2/favicons"
-        ? candidate.searchParams.get("domain_url")
-        : faviconRedirectHostnames.has(candidate.hostname) &&
-            candidate.pathname === "/faviconV2"
-          ? candidate.searchParams.get("url")
-          : null;
-    return targetUrl && new URL(targetUrl).origin === websiteOrigin
-      ? candidate.toString()
-      : null;
-  } catch {
-    return null;
-  }
+  const storedUrl = buildStoredWebsiteIconUrl(websiteUrl);
+  return storedUrl && candidateUrl === storedUrl ? storedUrl : null;
 }
 
 type WebsiteIconServiceDependencies = {
   fetchImpl?: typeof fetch;
   lookup?: (hostname: string) => Promise<LookupAddress[]>;
   timeoutMs?: number;
+  storage?: WebsiteIconStorage;
 };
 
 function isPublicIpv4(address: string): boolean {
@@ -143,6 +143,7 @@ export function createWebsiteIconService({
   lookup = async (hostname) =>
     nodeLookup(hostname, { all: true, verbatim: true }),
   timeoutMs = iconFetchTimeoutMs,
+  storage = createWebsiteIconStorage(),
 }: WebsiteIconServiceDependencies = {}) {
   async function requirePublicHostname(hostname: string): Promise<void> {
     const normalizedHostname = hostname.replace(/^\[|\]$/g, "");
@@ -168,16 +169,14 @@ export function createWebsiteIconService({
     }
   }
 
-  async function fetchIcon(websiteUrl: string): Promise<WebsiteIcon> {
+  function requireStorableWebsite(websiteUrl: string) {
     const parsedWebsiteUrl = parseWebsiteUrl(websiteUrl);
-    const faviconUrl = buildWebsiteFaviconUrl(websiteUrl);
-    if (!parsedWebsiteUrl || !faviconUrl) {
+    if (!parsedWebsiteUrl) {
       throw new ValidationError(
         websiteIconErrorCodes.websiteInvalid,
         websiteIconErrorMessages.websiteInvalid,
       );
     }
-
     const website = new URL(parsedWebsiteUrl);
     if (website.username || website.password) {
       throw new ValidationError(
@@ -185,9 +184,21 @@ export function createWebsiteIconService({
         websiteIconErrorMessages.credentialsNotAllowed,
       );
     }
+    const objectKey = getWebsiteIconObjectKey(parsedWebsiteUrl);
+    const storedUrl = buildStoredWebsiteIconUrl(parsedWebsiteUrl);
+    if (!objectKey || !storedUrl) {
+      throw new RepositoryError(
+        websiteIconErrorCodes.storageFailed,
+        websiteIconErrorMessages.fetchFailed,
+      );
+    }
+    return { objectKey, storedUrl, website };
+  }
+
+  async function downloadIcon(website: URL): Promise<StoredIconBytes> {
     await requirePublicHostname(website.hostname);
 
-    let requestUrl = new URL(faviconUrl);
+    let requestUrl = buildGoogleFaviconUrl(website.toString());
     const signal = AbortSignal.timeout(timeoutMs);
 
     for (
@@ -226,11 +237,16 @@ export function createWebsiteIconService({
         continue;
       }
 
-      const contentType = response.headers.get("content-type")?.split(";")[0];
+      const contentType = response.headers
+        .get("content-type")
+        ?.split(";")[0]
+        ?.trim()
+        .toLowerCase();
       const contentLength = Number(response.headers.get("content-length") ?? 0);
       if (
         !response.ok ||
-        !contentType?.startsWith("image/") ||
+        !contentType ||
+        !storableIconContentTypes.has(contentType) ||
         contentLength > maxIconBytes
       ) {
         break;
@@ -239,6 +255,7 @@ export function createWebsiteIconService({
       const reader = response.body?.getReader();
       if (!reader) break;
 
+      const chunks: Uint8Array[] = [];
       let byteLength = 0;
       try {
         while (true) {
@@ -249,6 +266,7 @@ export function createWebsiteIconService({
             await reader.cancel();
             break;
           }
+          chunks.push(value);
         }
       } catch {
         throw new RepositoryError(
@@ -259,7 +277,14 @@ export function createWebsiteIconService({
         reader.releaseLock();
       }
       if (byteLength === 0 || byteLength > maxIconBytes) break;
-      return { url: requestUrl.toString() };
+
+      const bytes = new Uint8Array(byteLength);
+      let offset = 0;
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return { bytes, contentType };
     }
 
     throw new RepositoryError(
@@ -268,5 +293,70 @@ export function createWebsiteIconService({
     );
   }
 
-  return { fetchIcon };
+  async function storeIcon(
+    target: ReturnType<typeof requireStorableWebsite>,
+  ): Promise<WebsiteIcon> {
+    await storage.upload(target.objectKey, await downloadIcon(target.website));
+    return { url: target.storedUrl };
+  }
+
+  /**
+   * 确保官网头像已存进本项目 Storage，返回公开地址。
+   * 已存在时直接返回（不访问 Google）；否则经 Google favicon 服务抓取一次后写入。
+   */
+  async function fetchIcon(websiteUrl: string): Promise<WebsiteIcon> {
+    const target = requireStorableWebsite(websiteUrl);
+    if (await storage.exists(target.objectKey))
+      return { url: target.storedUrl };
+    return storeIcon(target);
+  }
+
+  /**
+   * 批量补齐（预设商家定时任务用）：先列出 bucket 已有对象，只抓缺失的，
+   * 同时最多 concurrency 个请求；单个失败只计数不中断。
+   */
+  async function storeMissingIcons(
+    websiteUrls: readonly string[],
+    { concurrency = 4, deadline }: { concurrency?: number; deadline?: number },
+  ) {
+    const existingKeys = await storage.listObjectKeys();
+    const targets = new Map<
+      string,
+      ReturnType<typeof requireStorableWebsite>
+    >();
+    for (const websiteUrl of websiteUrls) {
+      const target = requireStorableWebsite(websiteUrl);
+      targets.set(target.objectKey, target);
+    }
+
+    const queue = [...targets.values()].filter(
+      ({ objectKey }) => !existingKeys.has(objectKey),
+    );
+    const summary = {
+      existing: targets.size - queue.length,
+      stored: 0,
+      failed: 0,
+      skipped: 0,
+    };
+    async function worker() {
+      for (let target = queue.shift(); target; target = queue.shift()) {
+        if (deadline !== undefined && Date.now() >= deadline) {
+          summary.skipped += 1;
+          continue;
+        }
+        try {
+          await storeIcon(target);
+          summary.stored += 1;
+        } catch {
+          summary.failed += 1;
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: concurrency }, worker));
+    return summary;
+  }
+
+  return { fetchIcon, storeMissingIcons };
 }
+
+export type WebsiteIconService = ReturnType<typeof createWebsiteIconService>;

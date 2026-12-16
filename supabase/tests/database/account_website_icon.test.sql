@@ -15,11 +15,11 @@ set local role authenticated;
 select lives_ok($$
     select public.create_account_with_holders(
         '00000000-0000-4000-8000-000000000032', '网站图标测试', 'bank', 'JPY', 0,
-        p_website_url := 'https://example.com', p_icon_url := 'https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com'
+        p_website_url := 'https://example.com', p_icon_url := 'https://project.supabase.co/storage/v1/object/public/website-icons/example.com'
     )
 $$, '所有者可创建带网址和图标的账户');
 select is((select website_url from public.account where name = '网站图标测试'), 'https://example.com', '创建保存网址');
-select is((select icon_url from public.account where name = '网站图标测试'), 'https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com', '创建保存图标');
+select is((select icon_url from public.account where name = '网站图标测试'), 'https://project.supabase.co/storage/v1/object/public/website-icons/example.com', '创建保存图标');
 
 select throws_ok($$
     update public.account set website_url = 'ftp://example.com' where name = '网站图标测试'
