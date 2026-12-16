@@ -141,12 +141,16 @@ export const OffsetCrossCurrency: Story = {
     pressItemAmountKey("3");
     pressItemAmountKey("5");
     pressItemAmountKey("确定");
+    // 没超过原支出剩余：整笔算抵消，不显示「（折 …）」（#1196）。
+    await expect(await body.findByText("抵消原支出 ¥3,258")).toBeVisible();
     await expect(
-      await body.findByText("抵消原支出 ¥3,258（折 ¥135）"),
+      await body.findByText(
+        (_, element) => element?.textContent === "抵消支出 ¥135",
+      ),
     ).toBeVisible();
-    await expect(body.findByText("抵消支出 ¥135")).resolves.toBeVisible();
-    await expect(
-      await body.findByRole("switch", { name: "手动结清" }),
-    ).toBeVisible();
+    const manualSettle = await body.findByRole("switch", { name: "手动结清" });
+    await expect(manualSettle).not.toBeChecked();
+    await userEvent.click(manualSettle);
+    await expect(manualSettle).toBeChecked();
   },
 };

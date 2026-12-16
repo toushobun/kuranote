@@ -137,7 +137,7 @@ export function TransactionLinkCandidateCards({
               </Typography>
               {settled ? (
                 <Typography variant="caption" sx={settledCandidateBadgeSx}>
-                  {m.settledLabel(refunded > 0, reimbursed > 0)}
+                  {m.settledLabel}
                 </Typography>
               ) : (
                 <>
