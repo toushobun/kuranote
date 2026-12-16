@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import type { CurrentLedgerRole } from "internal/ledger";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConflictError } from "internal/shared/errors/appError";
 import {
@@ -118,7 +118,15 @@ function createService(
 describe("AccountService", () => {
   const websiteUrl = "https://example.com/path";
   const previewIconUrl =
-    "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com&sz=128";
+    "https://project.supabase.co/storage/v1/object/public/website-icons/example.com";
+
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
 
   it("创建账户时只保存属于当前网址的图标", async () => {
     const repository = createRepository();

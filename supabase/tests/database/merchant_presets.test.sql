@@ -21,7 +21,7 @@ create function pg_temp.payload(names text[], tag_name text default 'Tag') retur
     'merchantTags', jsonb_build_array(jsonb_build_object('key', 'tag', 'name', tag_name, 'icon', '🛒')),
     'merchants', coalesce((select jsonb_agg(jsonb_build_object(
       'matchNames', jsonb_build_array(n, n || '_alias'), 'name', n, 'websiteUrl', 'https://example.com/',
-      'iconUrl', 'https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com&sz=128',
+      'iconUrl', 'https://project.supabase.co/storage/v1/object/public/website-icons/example.com',
       'aliases', jsonb_build_array(jsonb_build_object('alias', n || '_alias', 'locale', 'en')),
       'tagKeys', jsonb_build_array('tag')
     )) from unnest(names) n), '[]'::jsonb)
@@ -58,7 +58,7 @@ select is((select count(*) from public.merchant_tags where ledger_id = '87800000
 select is((select icon from public.merchant_tags where id = '87820000-0000-4000-8000-000000000001'), '🎯', '沿用标签不修改已有图标');
 select is((select count(*) from public.merchant_tag_links l join public.merchant m on m.id = l.merchant_id where m.name = 'New' and m.ledger_id = '87800000-0000-4000-8000-000000000001'), 1::bigint, '写入商家标签关联');
 select is((select website_url from public.merchant where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'New'), 'https://example.com/', '写入模板官网');
-select is((select icon_url from public.merchant where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'New'), 'https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com&sz=128', '头像与向导 favicon 规则一致');
+select is((select icon_url from public.merchant where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'New'), 'https://project.supabase.co/storage/v1/object/public/website-icons/example.com', '头像为该官网在 Storage 中的地址');
 select is((select a.locale from public.merchant_alias a join public.merchant m on m.id = a.merchant_id where m.ledger_id = '87800000-0000-4000-8000-000000000001' and m.name = 'New'), 'en', '写入模板别名与语言');
 select is(pg_temp.add(array['NEW']), 0, '重复提交在事务内再次判重');
 select is(pg_temp.add(array['Another'], 'Other'), 1, '缺少标签时与商家一并创建');

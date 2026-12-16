@@ -1,6 +1,7 @@
 export const websiteIconErrorCodes = {
   fetchFailed: "website_icon_fetch_failed",
   redirectInvalid: "website_icon_redirect_invalid",
+  storageFailed: "website_icon_storage_failed",
   websiteInvalid: "website_url_invalid",
 } as const;
 

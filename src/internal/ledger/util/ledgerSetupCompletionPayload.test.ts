@@ -1,10 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLedgerSetupTemplate } from "internal/ledger/entity/ledgerSetupTemplate/getLedgerSetupTemplate";
 import { createDefaultLedgerSetupDraft } from "./ledgerSetupDraft";
 import { buildLedgerSetupCompletionPayload } from "./ledgerSetupCompletionPayload";
-import { buildWebsiteFaviconUrl } from "utils/websiteIcons";
+import { buildStoredWebsiteIconUrl } from "utils/websiteIcons";
 describe("buildLedgerSetupCompletionPayload", () => {
   const template = getLedgerSetupTemplate("jp")!;
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
   it("显示名中文优先，原名及各语言别名与全部分类一并写入", () => {
     const draft = createDefaultLedgerSetupDraft("jp");
     draft.merchants.selectedKeys = [
@@ -46,10 +52,12 @@ describe("buildLedgerSetupCompletionPayload", () => {
     const payload = buildLedgerSetupCompletionPayload(draft, template);
     expect(payload.merchants).toHaveLength(194);
     expect(payload.merchantTags).toHaveLength(7);
-    for (const merchant of payload.merchants)
+    for (const merchant of payload.merchants) {
       expect(merchant.iconUrl).toBe(
-        buildWebsiteFaviconUrl(merchant.websiteUrl),
+        buildStoredWebsiteIconUrl(merchant.websiteUrl),
       );
+      if (merchant.websiteUrl) expect(merchant.iconUrl).not.toBeNull();
+    }
   });
   it("账户按候选所属地区的货币写入，与账本生活地区无关", () => {
     const draft = createDefaultLedgerSetupDraft("cn");

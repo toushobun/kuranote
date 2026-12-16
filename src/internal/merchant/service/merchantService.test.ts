@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { LedgerAccessService } from "internal/ledger";
 import {
@@ -8,7 +8,7 @@ import {
   merchantErrorMessages,
 } from "internal/merchant/errors";
 import type { MerchantRepository } from "internal/merchant/repository/merchantRepository";
-import { createWebsiteIconService } from "internal/shared/websiteIcon/websiteIconService";
+import type { WebsiteIconService } from "internal/shared/websiteIcon/websiteIconService";
 import { createMerchantService } from "internal/merchant/service/merchantService";
 import {
   AuthenticationError,
@@ -80,7 +80,7 @@ function createService(
   repository: MerchantRepository = createRepository(),
   ledgerAccessService: LedgerAccessService = createLedgerAccessService(),
   currentUserId: string | null = userId,
-  merchantIconService: ReturnType<typeof createWebsiteIconService> = {
+  merchantIconService: Pick<WebsiteIconService, "fetchIcon"> = {
     fetchIcon: vi.fn().mockResolvedValue({
       url: "https://t2.gstatic.com/faviconV2?url=https://example.com",
     }),
@@ -101,6 +101,14 @@ function createService(
 }
 
 describe("createMerchantService", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("设置别名展示名时校验别名归属并调用原子更新", async () => {
     const repository = createRepository();
 
@@ -255,7 +263,7 @@ describe("createMerchantService", () => {
     const repository = createRepository();
     const fetchIcon = vi.fn();
     const previewIconUrl =
-      "https://t2.gstatic.com/faviconV2?url=https://example.com&size=128";
+      "https://project.supabase.co/storage/v1/object/public/website-icons/example.com";
     const service = createService(
       repository,
       createLedgerAccessService(),
@@ -362,7 +370,8 @@ describe("createMerchantService", () => {
     const repository = createRepository({
       findActiveMerchantData: vi.fn().mockResolvedValue({
         ...activeMerchant,
-        icon_url: "https://t2.gstatic.com/cached",
+        icon_url:
+          "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
         website_url: "https://example.com",
       }),
     });
@@ -387,7 +396,48 @@ describe("createMerchantService", () => {
 
     expect(fetchIcon).not.toHaveBeenCalled();
     expect(repository.updateMerchant).toHaveBeenCalledWith(
-      expect.objectContaining({ iconUrl: "https://t2.gstatic.com/cached" }),
+      expect.objectContaining({
+        iconUrl:
+          "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
+      }),
+    );
+  });
+
+  it("网址未变化但头像仍是旧版 Google 地址时换成 Storage 地址", async () => {
+    const repository = createRepository({
+      findActiveMerchantData: vi.fn().mockResolvedValue({
+        ...activeMerchant,
+        icon_url: "https://t2.gstatic.com/faviconV2?url=https://example.com",
+        website_url: "https://example.com",
+      }),
+    });
+    const fetchIcon = vi.fn().mockResolvedValue({
+      url: "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
+    });
+    const service = createService(
+      repository,
+      createLedgerAccessService(),
+      userId,
+      { fetchIcon },
+    );
+
+    await service.updateMerchant({
+      addedAliases: [],
+      archivedAliasIds: [],
+      preferredAlias: null,
+      ledgerId,
+      merchantId,
+      name: "LIFE",
+      note: null,
+      siteUrl: "https://example.com",
+    });
+
+    expect(fetchIcon).toHaveBeenCalledWith("https://example.com");
+    expect(repository.updateMerchant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        iconUrl:
+          "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
+      }),
     );
   });
 
@@ -401,7 +451,7 @@ describe("createMerchantService", () => {
     });
     const fetchIcon = vi.fn();
     const previewIconUrl =
-      "https://t2.gstatic.com/faviconV2?url=https://new.example.com&size=128";
+      "https://project.supabase.co/storage/v1/object/public/website-icons/new.example.com";
     const service = createService(
       repository,
       createLedgerAccessService(),

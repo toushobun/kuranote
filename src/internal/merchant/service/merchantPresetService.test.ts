@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getLedgerSetupTemplate } from "internal/ledger";
 import { buildMerchantChecklist } from "utils/merchantPresets";
 import { createMerchantPresetService } from "./merchantPresetService";
@@ -38,6 +38,14 @@ const input = {
 };
 
 describe("merchantPresetService", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("中国地区可添加中国独有商家和共用商家，与账本币种无关", async () => {
     const { service, repository } = setup("cn");
     await service.add("ledger", {
@@ -118,7 +126,9 @@ describe("merchantPresetService", () => {
       websiteUrl: preset.websiteUrl,
       aliases: preset.aliases,
       tagKeys: preset.tagKeys,
-      iconUrl: expect.stringContaining("https://www.google.com/s2/favicons?"),
+      iconUrl: expect.stringContaining(
+        "/storage/v1/object/public/website-icons/",
+      ),
     });
     expect(
       payload.merchantTags.map((tag: { key: string }) => tag.key).sort(),

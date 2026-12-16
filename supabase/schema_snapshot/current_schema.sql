@@ -1006,29 +1006,6 @@ COMMENT ON FUNCTION "public"."assign_ledger_member_default_display_color"() IS '
 
 
 
-CREATE OR REPLACE FUNCTION "public"."backfill_merchant_favicon_urls"() RETURNS integer
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $$
-declare
-    v_count integer;
-begin
-    update public.merchant m
-       set icon_url = public.merchant_favicon_url(m.website_url)
-     where m.website_url is not null
-       and m.icon_url is null
-       and m.icon_fetch_status = 'none'
-       and public.merchant_favicon_url(m.website_url) is not null;
-
-    get diagnostics v_count = row_count;
-    return v_count;
-end;
-$$;
-
-
-ALTER FUNCTION "public"."backfill_merchant_favicon_urls"() OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."bootstrap_ledger_owner_member"("p_ledger_id" "uuid", "p_user_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -4359,6 +4336,22 @@ COMMENT ON FUNCTION "public"."is_email_registered"("p_email" "text") IS '供服�
 
 
 
+CREATE OR REPLACE FUNCTION "public"."is_stored_website_icon_url"("p_icon_url" "text", "p_website_url" "text") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE PARALLEL SAFE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select coalesce(
+        p_icon_url = substring(p_icon_url from '^https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?')
+            || '/storage/v1/object/public/website-icons/'
+            || public.website_icon_object_key(p_website_url),
+        false
+    );
+$$;
+
+
+ALTER FUNCTION "public"."is_stored_website_icon_url"("p_icon_url" "text", "p_website_url" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) RETURNS boolean
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5769,36 +5762,6 @@ $$;
 
 
 ALTER FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") OWNER TO "postgres";
-
-
-CREATE OR REPLACE FUNCTION "public"."merchant_favicon_url"("p_website_url" "text") RETURNS "text"
-    LANGUAGE "sql" IMMUTABLE PARALLEL SAFE
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $_$
-    select 'https://www.google.com/s2/favicons?domain_url='
-        || replace(
-               replace(
-                   regexp_replace(
-                       lower(origin_match[1]),
-                       '^(https://[^:]+):443$|^(http://[^:]+):80$',
-                       '\1\2'
-                   ),
-                   ':',
-                   '%3A'
-               ),
-               '/',
-               '%2F'
-           )
-        || '&sz=128'
-    from regexp_match(
-        btrim(p_website_url),
-        '^(https?://[A-Za-z0-9.-]+(?::[0-9]{1,5})?)(?:[/?#]|$)',
-        'i'
-    ) origin_match;
-$_$;
-
-
-ALTER FUNCTION "public"."merchant_favicon_url"("p_website_url" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."normalize_ledger_placeholder_name"("p_display_name" "text") RETURNS "text"
@@ -9841,9 +9804,9 @@ begin
     end if;
 
     -- 商家：名称长度、官网 URL（https、长度）、头像地址、别名与标签引用；名称（忽略大小写）不重复。
-    -- 头像地址（iconUrl）为 null，或必须等于按该商家 websiteUrl 生成的 Google favicon 地址：
-    -- 即以 https://www.google.com/s2/favicons? 开头、domain_url 为官网 origin，
-    -- 与 getReusableMerchantIconUrl 认可的地址格式一致；无官网时只能为 null。
+    -- 头像地址（iconUrl）为 null，或必须是本项目 Storage 中该官网的头像公开地址：
+    -- https://<Supabase 主机>/storage/v1/object/public/website-icons/<website_icon_object_key>，
+    -- 与 buildStoredWebsiteIconUrl 一致（主机由部署环境决定，只校验路径）；无官网时只能为 null。
     if exists (
            select 1
            from jsonb_array_elements(p_payload -> 'merchants') m(v)
@@ -9861,7 +9824,7 @@ begin
               or jsonb_typeof(m.v -> 'iconUrl') not in ('string', 'null')
               or (
                   jsonb_typeof(m.v -> 'iconUrl') = 'string'
-                  and (m.v ->> 'iconUrl') is distinct from public.merchant_favicon_url(m.v ->> 'websiteUrl')
+                  and not public.is_stored_website_icon_url(m.v ->> 'iconUrl', m.v ->> 'websiteUrl')
               )
               or jsonb_typeof(m.v -> 'tagKeys') is distinct from 'array'
               or jsonb_typeof(m.v -> 'aliases') is distinct from 'array'
@@ -10814,6 +10777,28 @@ $$;
 
 
 ALTER FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."website_icon_object_key"("p_website_url" "text") RETURNS "text"
+    LANGUAGE "sql" IMMUTABLE PARALLEL SAFE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $_$
+    select lower(url_match[2])
+        || case
+               when url_match[3] is null then ''
+               when lower(url_match[1]) = 'https' and url_match[3]::integer = 443 then ''
+               when lower(url_match[1]) = 'http' and url_match[3]::integer = 80 then ''
+               else '_' || url_match[3]::integer::text
+           end
+    from regexp_match(
+        btrim(p_website_url),
+        '^(https?)://([A-Za-z0-9.-]+)(?::([0-9]{1,5}))?(?:[/?#]|$)',
+        'i'
+    ) url_match;
+$_$;
+
+
+ALTER FUNCTION "public"."website_icon_object_key"("p_website_url" "text") OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."account_holder" (
@@ -13107,10 +13092,6 @@ REVOKE ALL ON FUNCTION "public"."assign_ledger_member_default_display_color"() F
 
 
 
-REVOKE ALL ON FUNCTION "public"."backfill_merchant_favicon_urls"() FROM PUBLIC;
-
-
-
 REVOKE ALL ON FUNCTION "public"."bootstrap_ledger_owner_member"("p_ledger_id" "uuid", "p_user_id" "uuid") FROM PUBLIC;
 
 
@@ -13387,6 +13368,10 @@ GRANT ALL ON FUNCTION "public"."is_email_registered"("p_email" "text") TO "servi
 
 
 
+REVOKE ALL ON FUNCTION "public"."is_stored_website_icon_url"("p_icon_url" "text", "p_website_url" "text") FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) FROM PUBLIC;
 
 
@@ -13465,10 +13450,6 @@ REVOKE ALL ON FUNCTION "public"."lock_current_user_setup_ledger"("p_ledger_id" "
 
 
 REVOKE ALL ON FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") FROM PUBLIC;
-
-
-
-REVOKE ALL ON FUNCTION "public"."merchant_favicon_url"("p_website_url" "text") FROM PUBLIC;
 
 
 
@@ -13724,6 +13705,10 @@ GRANT ALL ON FUNCTION "public"."void_transaction"("p_ledger_id" "uuid", "p_trans
 
 
 REVOKE ALL ON FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."website_icon_object_key"("p_website_url" "text") FROM PUBLIC;
 
 
 

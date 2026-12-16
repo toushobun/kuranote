@@ -1,78 +1,194 @@
 // @vitest-environment node
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import { websiteIconErrorMessages } from "./errors";
 import {
   createWebsiteIconService,
   getReusableWebsiteIconUrl,
 } from "./websiteIconService";
+import type { WebsiteIconStorage } from "./websiteIconStorage";
 import {
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
-import { buildWebsiteFaviconUrl } from "utils/websiteIcons";
 
 const publicLookup = vi.fn(async () => [
   { address: "142.250.196.36", family: 4 },
 ]);
+const supabaseUrl = "https://project.supabase.co";
+const storedIconUrl = (objectKey: string) =>
+  `${supabaseUrl}/storage/v1/object/public/website-icons/${objectKey}`;
+
+function createMemoryStorage(initialKeys: string[] = []) {
+  const objects = new Map<string, { bytes: Uint8Array; contentType: string }>(
+    initialKeys.map((key) => [
+      key,
+      { bytes: new Uint8Array([9]), contentType: "image/png" },
+    ]),
+  );
+  const storage = {
+    exists: vi.fn(async (key: string) => objects.has(key)),
+    listObjectKeys: vi.fn(async () => new Set(objects.keys())),
+    upload: vi.fn(
+      async (key: string, icon: { bytes: Uint8Array; contentType: string }) => {
+        objects.set(key, icon);
+      },
+    ),
+  } satisfies WebsiteIconStorage;
+  return { objects, storage };
+}
+
+function pngResponse(bytes = [1, 2, 3]) {
+  return new Response(new Uint8Array(bytes), {
+    headers: { "content-type": "image/png" },
+  });
+}
+
+function createService(
+  dependencies: Parameters<typeof createWebsiteIconService>[0] = {},
+) {
+  return createWebsiteIconService({
+    lookup: publicLookup,
+    storage: createMemoryStorage().storage,
+    ...dependencies,
+  });
+}
 
 describe("createWebsiteIconService", () => {
-  it("只复用与当前网址同源的 Google 图标预览地址", () => {
-    const previewUrl =
-      "https://t2.gstatic.com/faviconV2?url=https://example.com&size=128";
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", supabaseUrl);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("只复用与当前网址对应的本项目 Storage 头像地址", () => {
+    const iconUrl = storedIconUrl("example.com");
 
     expect(
-      getReusableWebsiteIconUrl("https://example.com/products", previewUrl),
-    ).toBe(previewUrl);
+      getReusableWebsiteIconUrl("https://example.com/products", iconUrl),
+    ).toBe(iconUrl);
+    expect(getReusableWebsiteIconUrl("https://other.example", iconUrl)).toBe(
+      null,
+    );
     expect(
-      getReusableWebsiteIconUrl("https://other.example", previewUrl),
+      getReusableWebsiteIconUrl(
+        "https://example.com",
+        "https://evil.example/storage/v1/object/public/website-icons/example.com",
+      ),
     ).toBeNull();
     expect(
       getReusableWebsiteIconUrl(
         "https://example.com",
-        "https://evil.example/faviconV2?url=https://example.com",
+        "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com&sz=128",
       ),
     ).toBeNull();
   });
 
-  it("只向固定 favicon 提供方请求公开网站的图标", async () => {
-    const fetchImpl = vi.fn(
-      async () =>
-        new Response(new Uint8Array([1, 2, 3]), {
-          headers: { "content-type": "image/png" },
-        }),
-    ) as unknown as typeof fetch;
-    const service = createWebsiteIconService({
-      fetchImpl,
-      lookup: publicLookup,
-    });
+  it("已存进 Storage 的官网直接返回地址，不再请求 Google", async () => {
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const { storage } = createMemoryStorage(["example.com"]);
+    const service = createService({ fetchImpl, storage });
 
     await expect(
       service.fetchIcon("https://example.com/path"),
-    ).resolves.toMatchObject({
-      url: expect.stringContaining("https://www.google.com/s2/favicons"),
-    });
-    const requestedUrl = String(vi.mocked(fetchImpl).mock.calls[0]?.[0]);
-    expect(requestedUrl).toBe(
-      buildWebsiteFaviconUrl("https://example.com/path"),
+    ).resolves.toEqual({ url: storedIconUrl("example.com") });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(storage.upload).not.toHaveBeenCalled();
+  });
+
+  it("未存过时只向固定 favicon 提供方请求一次并存进 Storage", async () => {
+    const fetchImpl = vi.fn(async () =>
+      pngResponse(),
+    ) as unknown as typeof fetch;
+    const { objects, storage } = createMemoryStorage();
+    const service = createService({ fetchImpl, storage });
+
+    await expect(
+      service.fetchIcon("https://Example.com:8443/path"),
+    ).resolves.toEqual({ url: storedIconUrl("example.com_8443") });
+    expect(String(vi.mocked(fetchImpl).mock.calls[0]?.[0])).toBe(
+      "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com%3A8443&sz=128",
     );
+    expect(objects.get("example.com_8443")).toEqual({
+      bytes: new Uint8Array([1, 2, 3]),
+      contentType: "image/png",
+    });
   });
 
-  it("共用规则生成的头像地址可通过可复用头像地址校验", () => {
-    for (const websiteUrl of [
-      "https://example.com",
-      "https://www.example.co.jp/shop/path?q=1",
-      "http://example.com:8080/",
-    ]) {
-      const iconUrl = buildWebsiteFaviconUrl(websiteUrl);
+  it("Supabase 地址不是 https（本地开发）时不抓取并返回安全错误", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const service = createService({ fetchImpl });
 
-      expect(iconUrl).not.toBeNull();
-      expect(getReusableWebsiteIconUrl(websiteUrl, iconUrl)).toBe(iconUrl);
-    }
+    await expect(
+      service.fetchIcon("https://example.com"),
+    ).rejects.toMatchObject({ code: "website_icon_storage_failed" });
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("允许跳转到 Google favicon 静态资源域并返回最终地址", async () => {
+  it("不保存 svg 等 bucket 不允许的图片类型", async () => {
+    const { storage } = createMemoryStorage();
+    const service = createService({
+      fetchImpl: vi.fn(
+        async () =>
+          new Response("<svg/>", {
+            headers: { "content-type": "image/svg+xml" },
+          }),
+      ) as unknown as typeof fetch,
+      storage,
+    });
+
+    await expect(
+      service.fetchIcon("https://example.com"),
+    ).rejects.toMatchObject({ code: "website_icon_fetch_failed" });
+    expect(storage.upload).not.toHaveBeenCalled();
+  });
+
+  it("批量补齐只抓缺失的官网，同主机去重，单个失败不中断", async () => {
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes("broken.example")
+        ? new Response(null, { status: 404 })
+        : pngResponse(),
+    ) as unknown as typeof fetch;
+    const { objects, storage } = createMemoryStorage(["stored.example"]);
+    const service = createService({ fetchImpl, storage });
+
+    await expect(
+      service.storeMissingIcons(
+        [
+          "https://stored.example/",
+          "https://new.example/a",
+          "https://new.example/b",
+          "https://broken.example/",
+        ],
+        { concurrency: 2 },
+      ),
+    ).resolves.toEqual({ existing: 1, failed: 1, skipped: 0, stored: 1 });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect([...objects.keys()].sort()).toEqual([
+      "new.example",
+      "stored.example",
+    ]);
+  });
+
+  it("批量补齐超过截止时间后剩余官网留到下次", async () => {
+    const fetchImpl = vi.fn() as unknown as typeof fetch;
+    const service = createService({ fetchImpl });
+
+    await expect(
+      service.storeMissingIcons(["https://a.example/", "https://b.example/"], {
+        deadline: 0,
+      }),
+    ).resolves.toEqual({ existing: 0, failed: 0, skipped: 2, stored: 0 });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("允许跳转到 Google favicon 静态资源域并保存最终图片", async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(
@@ -89,13 +205,10 @@ describe("createWebsiteIconService", () => {
           headers: { "content-type": "image/png" },
         }),
       ) as unknown as typeof fetch;
-    const service = createWebsiteIconService({
-      fetchImpl,
-      lookup: publicLookup,
-    });
+    const service = createService({ fetchImpl });
 
     await expect(service.fetchIcon("https://example.com")).resolves.toEqual({
-      url: "https://t2.gstatic.com/faviconV2?url=https://example.com&size=128",
+      url: storedIconUrl("example.com"),
     });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
@@ -128,9 +241,8 @@ describe("createWebsiteIconService", () => {
       ),
     },
   ])("拒绝$name", async ({ response }) => {
-    const service = createWebsiteIconService({
+    const service = createService({
       fetchImpl: vi.fn(async () => response) as unknown as typeof fetch,
-      lookup: publicLookup,
     });
 
     await expect(
@@ -153,14 +265,13 @@ describe("createWebsiteIconService", () => {
         else controller.close();
       },
     });
-    const service = createWebsiteIconService({
+    const service = createService({
       fetchImpl: vi.fn(
         async () =>
           new Response(body, {
             headers: { "content-type": "image/png" },
           }),
       ) as unknown as typeof fetch,
-      lookup: publicLookup,
     });
 
     await expect(
@@ -178,9 +289,8 @@ describe("createWebsiteIconService", () => {
     "https://user:password@example.com",
   ])("拒绝本机、metadata、内网或含凭据的网址：%s", async (websiteUrl) => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
-    const service = createWebsiteIconService({
+    const service = createService({
       fetchImpl,
-      lookup: publicLookup,
     });
 
     await expect(service.fetchIcon(websiteUrl)).rejects.toBeInstanceOf(
@@ -191,7 +301,7 @@ describe("createWebsiteIconService", () => {
 
   it("DNS 解析到私网地址时拒绝请求", async () => {
     const fetchImpl = vi.fn() as unknown as typeof fetch;
-    const service = createWebsiteIconService({
+    const service = createService({
       fetchImpl,
       lookup: async () => [{ address: "10.0.0.8", family: 4 }],
     });
@@ -206,7 +316,7 @@ describe("createWebsiteIconService", () => {
     "DNS 解析到 IPv4-mapped IPv6 私网地址时拒绝请求：%s",
     async (address) => {
       const fetchImpl = vi.fn() as unknown as typeof fetch;
-      const service = createWebsiteIconService({
+      const service = createService({
         fetchImpl,
         lookup: async () => [{ address, family: 6 }],
       });
@@ -222,7 +332,7 @@ describe("createWebsiteIconService", () => {
     "DNS 解析到 IPv4-compatible IPv6 私网地址时拒绝请求：%s",
     async (address) => {
       const fetchImpl = vi.fn() as unknown as typeof fetch;
-      const service = createWebsiteIconService({
+      const service = createService({
         fetchImpl,
         lookup: async () => [{ address, family: 6 }],
       });
@@ -242,9 +352,8 @@ describe("createWebsiteIconService", () => {
           status: 302,
         }),
     ) as unknown as typeof fetch;
-    const service = createWebsiteIconService({
+    const service = createService({
       fetchImpl,
-      lookup: publicLookup,
     });
 
     await expect(
@@ -263,7 +372,7 @@ describe("createWebsiteIconService", () => {
           });
         }),
     ) as unknown as typeof fetch;
-    const service = createWebsiteIconService({
+    const service = createService({
       fetchImpl,
       lookup: publicLookup,
       timeoutMs: 5,

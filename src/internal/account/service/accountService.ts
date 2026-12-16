@@ -2,6 +2,7 @@ import {
   createWebsiteIconService,
   getReusableWebsiteIconUrl,
   type WebsiteIcon,
+  type WebsiteIconService,
 } from "internal/shared/websiteIcon/websiteIconService";
 import type { CurrentLedgerRole } from "internal/ledger";
 import {
@@ -142,7 +143,7 @@ export type AccountServiceDependencies = {
   /** 经 ledger 根入口的窄接口读取未认领占位，不直接访问占位表。 */
   ledgerPlaceholderMemberQueryService: LedgerPlaceholderMemberQueryService;
   now?: () => Date;
-  websiteIconService?: ReturnType<typeof createWebsiteIconService>;
+  websiteIconService?: Pick<WebsiteIconService, "fetchIcon">;
 };
 
 const accountTypeValues = new Set<AccountType>(accountTypes);
