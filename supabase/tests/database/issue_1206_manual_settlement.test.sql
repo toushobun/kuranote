@@ -152,8 +152,8 @@ select throws_ok(
     $$select pg_temp.save_expense_manual_settlement(
     '12060000-0000-4000-8000-000000000011', '12061000-0000-4000-8000-000000000011', true
     )$$,
-    '22023',
-    'manual_settlement_requires_offset',
+    'P0001',
+    'linked_transaction_edit_forbidden',
     '没有抵消金额时不能启用手动结清'
 );
 
@@ -347,8 +347,8 @@ select throws_ok(
     $$select pg_temp.save_expense_manual_settlement(
     '12060000-0000-4000-8000-000000000010', '12061000-0000-4000-8000-000000000010', true
     )$$,
-    '22023',
-    'manual_settlement_invalid',
+    'P0001',
+    'linked_transaction_edit_forbidden',
     '没有关联原支出的收入明细不能设置手动结清'
 );
 select throws_ok(

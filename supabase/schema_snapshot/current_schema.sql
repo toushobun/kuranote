@@ -7110,81 +7110,6 @@ $$;
 ALTER FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."set_transaction_item_manually_settled"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_item_id" "uuid", "p_manually_settled" boolean) RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $$
-declare
-    v_user_id uuid := auth.uid();
-    v_amount numeric;
-    v_remaining numeric;
-begin
-    if v_user_id is null then
-        raise exception 'authentication_required'
-            using errcode = '42501', detail = 'authentication_required';
-    end if;
-
-    if p_manually_settled is null then
-        raise exception 'manual_settlement_invalid'
-            using errcode = '22023', detail = 'manual_settlement_invalid';
-    end if;
-
-    if not public.current_user_can_mutate_transaction(
-        p_ledger_id,
-        p_transaction_record_id
-    ) then
-        raise exception 'transaction_forbidden'
-            using errcode = '42501', detail = 'transaction_forbidden';
-    end if;
-
-    perform 1 from public.ledger where id = p_ledger_id for update;
-
-    select target_item.amount
-    into v_amount
-    from public.transaction_item as target_item
-    join public.transaction_record as target_record
-      on target_record.id = target_item.transaction_record_id
-     and target_record.ledger_id = target_item.ledger_id
-    join public.category as target_category
-      on target_category.id = target_item.category_id
-     and target_category.ledger_id = target_item.ledger_id
-    where target_item.id = p_transaction_item_id
-      and target_item.transaction_record_id = p_transaction_record_id
-      and target_item.ledger_id = p_ledger_id
-      and target_record.status = 'active'
-      and target_category.type = 'expense'
-    for update of target_item, target_record;
-
-    if not found then
-        raise exception 'transaction_item_not_found'
-            using errcode = 'P0002', detail = 'transaction_item_not_found';
-    end if;
-
-    v_remaining :=
-        public.calculate_transaction_item_remaining_offset_amount(
-            p_ledger_id,
-            p_transaction_item_id
-        );
-
-    if p_manually_settled and v_remaining >= v_amount then
-        raise exception 'manual_settlement_requires_offset'
-            using errcode = '22023', detail = 'manual_settlement_requires_offset';
-    end if;
-
-    perform public.apply_manual_settlement_to_expense(
-        p_ledger_id, p_transaction_item_id, p_manually_settled, v_user_id
-    );
-end;
-$$;
-
-
-ALTER FUNCTION "public"."set_transaction_item_manually_settled"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_item_id" "uuid", "p_manually_settled" boolean) OWNER TO "postgres";
-
-
-COMMENT ON FUNCTION "public"."set_transaction_item_manually_settled"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_item_id" "uuid", "p_manually_settled" boolean) IS '手动结清原支出明细；不修改退款 / 报销抵消金额。';
-
-
-
 CREATE OR REPLACE FUNCTION "public"."set_updated_at"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     AS $$
@@ -8431,14 +8356,28 @@ begin
             raise exception 'manual_settlement_invalid' using errcode = '22023', detail = 'manual_settlement_invalid';
         end if;
         v_transaction_item_id := (v_item ->> 'transactionItemId')::uuid;
+        -- 退款 / 报销收入明细作用于其原支出；本记录的支出明细作用于自身。
         select coalesce(
             (select refunded_item_id from public.transaction_item_refund_link
              where ledger_id = p_ledger_id and refund_income_item_id = v_transaction_item_id),
             (select target_expense_item_id from public.transaction_item_reimbursement_link
-             where ledger_id = p_ledger_id and reimbursement_income_item_id = v_transaction_item_id)
+             where ledger_id = p_ledger_id and reimbursement_income_item_id = v_transaction_item_id),
+            (select ti.id from public.transaction_item ti
+             join public.category c on c.id = ti.category_id and c.ledger_id = ti.ledger_id
+             where ti.ledger_id = p_ledger_id and ti.id = v_transaction_item_id
+               and ti.transaction_record_id = p_transaction_record_id and c.type = 'expense')
         ) into v_manual_target;
         if v_manual_target is null then
             raise exception 'manual_settlement_invalid' using errcode = '22023', detail = 'manual_settlement_invalid';
+        end if;
+        -- 没有任何退款 / 报销抵消时不能手动结清。
+        if (v_item ->> 'manuallySettled')::boolean and coalesce((
+            select public.calculate_transaction_item_remaining_offset_amount(p_ledger_id, v_manual_target) >= ti.amount
+            from public.transaction_item ti
+            where ti.ledger_id = p_ledger_id and ti.id = v_manual_target
+        ), true) then
+            raise exception 'manual_settlement_requires_offset'
+                using errcode = '22023', detail = 'manual_settlement_requires_offset';
         end if;
         perform public.apply_manual_settlement_to_expense(
             p_ledger_id, v_manual_target, (v_item ->> 'manuallySettled')::boolean, v_user_id
@@ -13491,11 +13430,6 @@ GRANT ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_i
 
 REVOKE ALL ON FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid") TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "public"."set_transaction_item_manually_settled"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_item_id" "uuid", "p_manually_settled" boolean) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."set_transaction_item_manually_settled"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_item_id" "uuid", "p_manually_settled" boolean) TO "authenticated";
 
 
 
