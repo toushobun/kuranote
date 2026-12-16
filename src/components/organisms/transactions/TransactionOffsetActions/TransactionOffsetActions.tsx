@@ -145,6 +145,7 @@ export function TransactionOffsetActions({
   initialValues,
   canWriteTransactions,
   transactionItemSpecialStatusEnabled,
+  canManuallySettle = canWriteTransactions,
   manualSettlementAction,
   currency,
 }: {
@@ -155,6 +156,7 @@ export function TransactionOffsetActions({
       | "balance_adjustment";
   };
   canWriteTransactions: boolean;
+  canManuallySettle?: boolean;
   transactionItemSpecialStatusEnabled: boolean;
   manualSettlementAction?: TransactionStateAction;
   currency?: string;
@@ -184,7 +186,7 @@ export function TransactionOffsetActions({
           key={row.item.id}
           row={row}
           currency={currency}
-          canWriteTransactions={canWriteTransactions}
+          canWriteTransactions={canManuallySettle}
           action={manualSettlementAction}
           transactionRecordId={initialValues.transactionRecordId!}
         />

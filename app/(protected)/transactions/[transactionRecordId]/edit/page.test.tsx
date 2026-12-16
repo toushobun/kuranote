@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   loadReimbursementPickerPage: vi.fn(),
   NewTransactionVisualFrame: vi.fn(() => null),
   saveEditTransaction: vi.fn(),
+  setTransactionItemManualSettlement: vi.fn(),
   updateTransaction: vi.fn(),
   voidTransaction: vi.fn(),
 }));
@@ -22,6 +23,7 @@ vi.mock("templates/ledgers/loadNoLedgerPage", () => ({
 
 vi.mock("internal/transaction/adapter/next/actions", () => ({
   saveEditTransaction: mocks.saveEditTransaction,
+  setTransactionItemManualSettlement: mocks.setTransactionItemManualSettlement,
   updateTransaction: mocks.updateTransaction,
   voidTransaction: mocks.voidTransaction,
 }));
@@ -192,6 +194,7 @@ describe("TransactionEditPage", () => {
       merchantOptions: view.merchantOptions,
       merchantTags: view.merchantTags,
       multiAccountPaymentEnabled: false,
+      manualSettlementAction: mocks.setTransactionItemManualSettlement,
       transactionItemSpecialStatusEnabled: false,
     });
   });

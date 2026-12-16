@@ -177,7 +177,9 @@ describe("TransactionItemPickerDrawer", () => {
     });
     expect(screen.getByText("¥0")).toBeVisible();
     expect(
-      screen.getByText("这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入"),
+      screen.getByText(
+        "这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入",
+      ),
     ).toBeVisible();
     const row = screen.getByRole("button", { name: /报销金额 这笔已结清/ });
     expect(row).toBeEnabled();
@@ -215,7 +217,9 @@ describe("TransactionItemPickerDrawer", () => {
     );
     expect(screen.getByText("¥0")).toBeVisible();
     expect(
-      screen.getByText("这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入"),
+      screen.getByText(
+        "这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入",
+      ),
     ).toBeVisible();
     expect(
       document.querySelector("svg[data-testid='EditRoundedIcon']"),

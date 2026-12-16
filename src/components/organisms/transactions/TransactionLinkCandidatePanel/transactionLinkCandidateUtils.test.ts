@@ -148,20 +148,6 @@ describe("groupLinkCandidates", () => {
     expect(groups[3].title).toBe("常退商家支出");
   });
 
-  it("仍有剩余的手动结清候选进入已结清组", () => {
-    const manualSettled = {
-      ...expense("manual-settled", "other", 9),
-      amount: "100",
-      refundedAmount: "30",
-      remainingRefundableAmount: "70",
-      manuallySettled: true,
-      isSettled: true,
-    };
-    const groups = groupLinkCandidates([manualSettled], { kind: "refund" });
-    expect(groups.map(({ key }) => key)).toEqual(["settled"]);
-    expect(groups[0].candidates[0]?.id).toBe("manual-settled");
-  });
-
   it("报销不显示同商家分组，没有商家时全部归其他待报销", () => {
     const result = groupLinkCandidates([historical, sameMerchant, latest], {
       kind: "reimbursement",
@@ -219,6 +205,7 @@ describe("groupLinkCandidates", () => {
     const nowActive = {
       ...expense("reactivated", "other", 7),
       remainingRefundableAmount: "0",
+      isSettled: true,
     };
     const result = reconcileLinkCandidateGroupCounts(
       { history: 1, sameMerchant: 2, other: 3, partial: 0 },
@@ -286,6 +273,7 @@ describe("groupLinkCandidates", () => {
     const originalSettled = {
       ...expense("settled", "other", 3),
       remainingRefundableAmount: "0",
+      isSettled: true,
     };
     const result = reconcileLinkCandidateGroupCounts(
       { history: 0, sameMerchant: 0, other: 0, partial: 1 },

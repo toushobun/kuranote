@@ -317,6 +317,7 @@ describe("Issue #1202 记录退款入口的预览", () => {
                 amount: "980",
                 refundedAmount: "980",
                 remainingRefundableAmount: "0",
+                isSettled: true,
               },
               businessNetAmount: "939.39",
               savedLinkAllocation,

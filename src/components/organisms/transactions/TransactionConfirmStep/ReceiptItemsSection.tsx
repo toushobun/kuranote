@@ -131,170 +131,171 @@ export function ReceiptItemsSection({
       />
     );
     return (
-      <Box key={item.id} sx={receiptItemStackSx}>
-        <ReceiptLine
-          label={item.category?.name ?? m.missingCategory}
-          truncateLabel
-          compact={!!item.category}
-          error={invalid}
-          errorLabel={invalid && !!item.amount.trim()}
-          subline={
-            (businessStatus ||
-              missingLinkKind ||
-              isLinkedIncome ||
-              (invalid && excessDecimals)) && (
-              <>
-                {missingLinkKind ? (
-                  <TransactionBusinessBadge
-                    currency={currency}
-                    status={{
-                      incomeLinkRole: missingLinkKind,
-                      offsetComposition: {
-                        refundAmount: "0",
-                        reimbursementAmount: "0",
-                      },
-                      settlementStatus: null,
-                    }}
-                  />
-                ) : businessStatus ? (
-                  <TransactionBusinessBadge
-                    currency={currency}
-                    status={{ ...businessStatus, surplusAmount: undefined }}
-                  />
-                ) : null}
-                {missingLinkKind && (
-                  <Typography
-                    variant="caption"
-                    sx={{ color: invalid ? "error.main" : "text.secondary" }}
-                  >
-                    {m.originalExpenseNotSelected}
+      <ReceiptLine
+        key={item.id}
+        label={item.category?.name ?? m.missingCategory}
+        truncateLabel
+        compact={!!item.category}
+        error={invalid}
+        errorLabel={invalid && !!item.amount.trim()}
+        subline={
+          (businessStatus ||
+            missingLinkKind ||
+            isLinkedIncome ||
+            (invalid && excessDecimals)) && (
+            <>
+              {missingLinkKind ? (
+                <TransactionBusinessBadge
+                  currency={currency}
+                  status={{
+                    incomeLinkRole: missingLinkKind,
+                    offsetComposition: {
+                      refundAmount: "0",
+                      reimbursementAmount: "0",
+                    },
+                    settlementStatus: null,
+                  }}
+                />
+              ) : businessStatus ? (
+                <TransactionBusinessBadge
+                  currency={currency}
+                  status={{ ...businessStatus, surplusAmount: undefined }}
+                />
+              ) : null}
+              {missingLinkKind && (
+                <Typography
+                  variant="caption"
+                  sx={{ color: invalid ? "error.main" : "text.secondary" }}
+                >
+                  {m.originalExpenseNotSelected}
+                </Typography>
+              )}
+              {isLinkedIncome &&
+                (item.linkRateLoading || Number(item.amount) > 0) &&
+                (item.linkRateLoading ? (
+                  <Typography variant="caption" color="textSecondary">
+                    {linkMessages.exchangeRateLoading}
                   </Typography>
-                )}
-                {isLinkedIncome &&
-                  (item.linkRateLoading || Number(item.amount) > 0) &&
-                  (item.linkRateLoading ? (
+                ) : item.linkPreview ? (
+                  <>
                     <Typography variant="caption" color="textSecondary">
-                      {linkMessages.exchangeRateLoading}
-                    </Typography>
-                  ) : item.linkPreview ? (
-                    <>
-                      <Typography variant="caption" color="textSecondary">
-                        {m.receiptCrossCurrencyOffset(
-                          formatStepCurrencyAmount(
-                            item.linkPreview.actualTargetAmount,
-                            item.linkPreview.targetCurrency,
-                          ),
-                          Number(item.linkPreview.foldedBackAmount) ===
-                            Number(item.amount)
-                            ? undefined
-                            : formatStepCurrencyAmount(
-                                item.linkPreview.foldedBackAmount,
-                                item.linkPreview.incomeCurrency,
-                              ),
-                        )}
-                      </Typography>
-                      {(() => {
-                        const preview = item.linkPreview;
-                        if (!preview) return null;
-                        const rate = formatCrossCurrencyRate(
-                          preview.rate,
-                          preview.incomeCurrency,
-                          preview.targetCurrency,
-                          preview.rateDate,
-                        );
-                        return rate ? (
-                          <Typography variant="caption" color="textSecondary">
-                            {m.receiptCrossCurrencyRate(
-                              rate.date,
-                              rate.base,
-                              rate.value,
-                              rate.quote,
-                            )}
-                          </Typography>
-                        ) : null;
-                      })()}
-                    </>
-                  ) : (
-                    <Typography variant="caption" color="textSecondary">
-                      {offsetAmount > 0
-                        ? m.receiptOffset(
-                            formatStepCurrencyAmount(
-                              String(offsetAmount),
-                              currency,
+                      {m.receiptCrossCurrencyOffset(
+                        formatStepCurrencyAmount(
+                          item.linkPreview.actualTargetAmount,
+                          item.linkPreview.targetCurrency,
+                        ),
+                        Number(item.linkPreview.foldedBackAmount) ===
+                          Number(item.amount)
+                          ? undefined
+                          : formatStepCurrencyAmount(
+                              item.linkPreview.foldedBackAmount,
+                              item.linkPreview.incomeCurrency,
                             ),
-                          )
-                        : m.receiptSettled}
-                    </Typography>
-                  ))}
-                {item.category?.type === "expense" &&
-                  item.crossCurrencyOffsets?.map((offset, i) => (
-                    <Typography variant="caption" color="textSecondary" key={i}>
-                      {m.receiptCrossCurrencyExpense(
-                        offset.kind,
-                        formatStepCurrencyAmount(
-                          offset.incomeAmount,
-                          offset.incomeCurrency,
-                        ),
-                        formatStepCurrencyAmount(
-                          offset.convertedAmount,
-                          offset.targetCurrency,
-                        ),
                       )}
                     </Typography>
-                  ))}
-                {invalid && excessDecimals && (
-                  <Typography variant="caption" sx={{ color: "error.main" }}>
-                    {m.excessDecimalsHint}
+                    {(() => {
+                      const preview = item.linkPreview;
+                      if (!preview) return null;
+                      const rate = formatCrossCurrencyRate(
+                        preview.rate,
+                        preview.incomeCurrency,
+                        preview.targetCurrency,
+                        preview.rateDate,
+                      );
+                      return rate ? (
+                        <Typography variant="caption" color="textSecondary">
+                          {m.receiptCrossCurrencyRate(
+                            rate.date,
+                            rate.base,
+                            rate.value,
+                            rate.quote,
+                          )}
+                        </Typography>
+                      ) : null;
+                    })()}
+                  </>
+                ) : (
+                  <Typography variant="caption" color="textSecondary">
+                    {offsetAmount > 0
+                      ? m.receiptOffset(
+                          formatStepCurrencyAmount(
+                            String(offsetAmount),
+                            currency,
+                          ),
+                        )
+                      : m.receiptSettled}
                   </Typography>
-                )}
-              </>
-            )
-          }
-          sublineEnd={
-            surplusAmount > 0 && (
-              <TransactionBusinessBadge
-                currency={currency}
-                status={{
-                  incomeLinkRole: null,
-                  offsetComposition: {
-                    refundAmount: "0",
-                    reimbursementAmount: "0",
-                  },
-                  settlementStatus: null,
-                  surplusAmount: String(surplusAmount),
-                }}
-              />
-            )
-          }
-          amount={amountNode}
-          {...(!readOnly && {
-            editLabel: m.editItem(index + 1),
-            onEdit: () => form.openItemSheet(item.id),
-            removeLabel: m.removeItem(index + 1),
-            onRemove: () => form.removeItem(item.id),
-          })}
-        />
-        {showManualSettlementSwitch && (
-          <FormControlLabel
-            label={
-              <Typography variant="caption" color="textSecondary">
-                {offsetEntryMessages.manualSettle}
-              </Typography>
-            }
-            labelPlacement="start"
-            control={
-              <Switch
-                size="small"
-                checked={item.manuallySettled === true}
-                onChange={(_, checked) =>
-                  form.setManuallySettled(item.id, checked)
-                }
-              />
-            }
-            sx={manualSettlementSwitchSx}
-          />
-        )}
-      </Box>
+                ))}
+              {item.category?.type === "expense" &&
+                item.crossCurrencyOffsets?.map((offset, i) => (
+                  <Typography variant="caption" color="textSecondary" key={i}>
+                    {m.receiptCrossCurrencyExpense(
+                      offset.kind,
+                      formatStepCurrencyAmount(
+                        offset.incomeAmount,
+                        offset.incomeCurrency,
+                      ),
+                      formatStepCurrencyAmount(
+                        offset.convertedAmount,
+                        offset.targetCurrency,
+                      ),
+                    )}
+                  </Typography>
+                ))}
+              {invalid && excessDecimals && (
+                <Typography variant="caption" sx={{ color: "error.main" }}>
+                  {m.excessDecimalsHint}
+                </Typography>
+              )}
+            </>
+          )
+        }
+        sublineEnd={
+          surplusAmount > 0 && (
+            <TransactionBusinessBadge
+              currency={currency}
+              status={{
+                incomeLinkRole: null,
+                offsetComposition: {
+                  refundAmount: "0",
+                  reimbursementAmount: "0",
+                },
+                settlementStatus: null,
+                surplusAmount: String(surplusAmount),
+              }}
+            />
+          )
+        }
+        amount={amountNode}
+        {...(!readOnly && {
+          editLabel: m.editItem(index + 1),
+          onEdit: () => form.openItemSheet(item.id),
+          removeLabel: m.removeItem(index + 1),
+          onRemove: () => form.removeItem(item.id),
+        })}
+        footer={
+          showManualSettlementSwitch && (
+            <FormControlLabel
+              label={
+                <Typography variant="caption" color="textSecondary">
+                  {offsetEntryMessages.manualSettle}
+                </Typography>
+              }
+              labelPlacement="start"
+              control={
+                <Switch
+                  size="small"
+                  checked={item.manuallySettled === true}
+                  onChange={(_, checked) =>
+                    form.setManuallySettled(item.id, checked)
+                  }
+                />
+              }
+              sx={manualSettlementSwitchSx}
+            />
+          )
+        }
+      />
     );
   }
 
@@ -354,12 +355,6 @@ export function ReceiptItemsSection({
  * 下面的数值是扣除这些已占空间后的补足量。未选分类的明细保留 40px 行盒（上方约 13px），
  * 所以组后接未选分类时只需补 8px 就是 C。
  */
-const receiptItemStackSx = {
-  display: "flex",
-  flexDirection: "column",
-  gap: 0.5,
-};
-
 const manualSettlementSwitchSx = {
   m: 0,
   width: "100%",

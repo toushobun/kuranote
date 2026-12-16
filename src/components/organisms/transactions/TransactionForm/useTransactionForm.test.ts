@@ -323,6 +323,7 @@ describe("useTransactionForm", () => {
         ...refundCandidate,
         refundedAmount: "1200",
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     );
     expect(result.current.pickerAmount).toBe("");

@@ -32,12 +32,14 @@ describe("transactionLinkCandidates", () => {
       isLinkCandidatePartiallySettled({
         ...base,
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     ).toBe(false);
     expect(
       isLinkCandidatePartiallySettled({
         ...base,
         remainingRefundableAmount: "-10",
+        isSettled: true,
       }),
     ).toBe(false);
   });
@@ -82,6 +84,7 @@ describe("transactionLinkCandidates", () => {
         id: "expense",
         amount: "100",
         remainingRefundableAmount: "-20",
+        isSettled: true,
         refundedAmount: "50",
         reimbursementAmount: "70",
         merchantName: record.merchant_name,
@@ -136,6 +139,7 @@ describe("transactionLinkCandidates", () => {
       isLinkCandidateSettled({
         ...candidate,
         remainingRefundableAmount: "0",
+        isSettled: true,
       }),
     ).toBe(true);
     expect(
@@ -225,6 +229,7 @@ describe("transactionLinkCandidates", () => {
           refundedAmount: "60",
           reimbursementAmount: "60",
           remainingRefundableAmount: "-20",
+          isSettled: true,
         },
         [],
         [{ amount: "30", refundCandidate: refund }],

@@ -33,7 +33,10 @@ import {
 } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { transactionItemPickerMessages } from "config/transactionStepFlowMessages";
-import type { TransactionSpecialStatus } from "internal/transaction";
+import {
+  isLinkCandidateSettled,
+  type TransactionSpecialStatus,
+} from "internal/transaction";
 import { designTokens } from "theme/theme";
 import { transactionPaymentFieldsMessages } from "utils/transactionMessages";
 import {
@@ -208,7 +211,7 @@ export function TransactionItemPickerDrawer({
     : null;
   const selectedIsSettled =
     adjustedSelectedCandidate !== null &&
-    Number(adjustedSelectedCandidate.remainingRefundableAmount) <= 0;
+    isLinkCandidateSettled(adjustedSelectedCandidate);
   const remainingAmount = Number(
     adjustedSelectedCandidate?.remainingRefundableAmount ?? "0",
   );

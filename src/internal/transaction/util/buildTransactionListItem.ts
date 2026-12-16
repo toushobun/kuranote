@@ -250,7 +250,10 @@ export function buildTransactionListItem({
 }
 
 function getRemainingRefundableAmount(item: TransactionItemDbRow) {
-  if (item.remaining_offset_amount !== undefined && item.remaining_offset_amount !== null) {
+  if (
+    item.remaining_offset_amount !== undefined &&
+    item.remaining_offset_amount !== null
+  ) {
     return item.remaining_offset_amount;
   }
   const remainingUnits = calculateRemainingOffsetMinorUnits(

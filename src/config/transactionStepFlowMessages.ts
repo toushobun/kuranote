@@ -293,8 +293,7 @@ export const transactionLinkCandidateMessages = {
     surplus: string,
   ) =>
     `剩余未${kind === "refund" ? "退" : "报"} ${remaining}，超出的 ${surplus} 算作收入`,
-  settledLabel: (_hasRefund: boolean, _hasReimbursement: boolean) =>
-    "已结清",
+  settledLabel: (_hasRefund: boolean, _hasReimbursement: boolean) => "已结清",
   unselectedAmount: "—",
   selectCandidate: (kind: "refund" | "reimbursement", name: string) =>
     `选择${kind === "refund" ? "退款" : "报销"}明细 ${name}`,

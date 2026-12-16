@@ -198,8 +198,10 @@ function EditTransactionReceipt({
         footer={
           <TransactionOffsetActions
             initialValues={props.initialValues}
-            canWriteTransactions={
-              props.canWriteTransactions && props.editRestriction === null
+            canWriteTransactions={props.canWriteTransactions}
+            canManuallySettle={
+              props.canWriteTransactions &&
+              props.editRestriction !== "permission"
             }
             transactionItemSpecialStatusEnabled={
               props.transactionItemSpecialStatusEnabled

@@ -23,6 +23,7 @@ export function ReceiptLine({
   tags,
   subline,
   sublineEnd,
+  footer,
   amount,
   error = false,
   errorLabel = error,
@@ -42,6 +43,7 @@ export function ReceiptLine({
   tags?: ReactNode;
   subline?: ReactNode;
   sublineEnd?: ReactNode;
+  footer?: ReactNode;
   amount?: ReactNode;
   error?: boolean;
   /** 名称是否标红；默认与 `error` 一致，只缺金额时由金额的「待输入」提示。 */
@@ -116,6 +118,7 @@ export function ReceiptLine({
           {sublineEnd && <Box sx={sublineEndSx}>{sublineEnd}</Box>}
         </Box>
       )}
+      {footer}
     </Box>
   );
 }

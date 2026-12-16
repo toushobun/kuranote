@@ -73,7 +73,9 @@ function renderSection(
 describe("ReceiptItemsSection 手动结清开关", () => {
   it("跨币种预览后仍剩余 ¥22 时显示开关", () => {
     renderSection("22");
-    expect(screen.getByRole("switch", { name: "手动结清" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "手动结清" }),
+    ).toBeInTheDocument();
     expect(screen.getByText(/抵消原支出 ¥3,258/)).toBeInTheDocument();
   });
 

@@ -39,8 +39,7 @@ export function hasTransactionItemOffset(
   const refundedUnits = toRefundMinorUnits(refundedAmount);
   const reimbursementUnits = toRefundMinorUnits(reimbursementAmount);
   return (
-    (refundedUnits ?? BigInt(0)) + (reimbursementUnits ?? BigInt(0)) >
-    BigInt(0)
+    (refundedUnits ?? BigInt(0)) + (reimbursementUnits ?? BigInt(0)) > BigInt(0)
   );
 }
 

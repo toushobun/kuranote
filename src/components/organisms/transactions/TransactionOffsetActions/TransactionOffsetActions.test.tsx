@@ -114,7 +114,9 @@ describe("TransactionOffsetActions", () => {
     );
 
     expect(screen.getByText("还剩 ¥70 没退完")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "手动结清" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "手动结清" }),
+    ).toBeInTheDocument();
   });
 
   it("手动结清生效时显示状态和取消入口", () => {
@@ -142,7 +144,9 @@ describe("TransactionOffsetActions", () => {
     );
 
     expect(screen.getByText("已手动结清")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "取消结清" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "取消结清" }),
+    ).toBeInTheDocument();
   });
 
   it("自然抵完或没有抵消时不显示手动结清行", () => {
@@ -178,7 +182,9 @@ describe("TransactionOffsetActions", () => {
 
     expect(screen.queryByText("已手动结清")).not.toBeInTheDocument();
     expect(screen.queryByText(/还剩/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "手动结清" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "手动结清" }),
+    ).not.toBeInTheDocument();
   });
 
   it("只读时保留结清状态文字但不显示操作按钮", () => {
@@ -205,6 +211,8 @@ describe("TransactionOffsetActions", () => {
     );
 
     expect(screen.getByText("已手动结清")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "取消结清" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "取消结清" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -365,7 +365,10 @@ export function useTransactionForm({
         ? remaining
         : crossCurrency
           ? preview
-            ? getRemainingAfterLinkPreview(remaining, preview.actualTargetAmount)
+            ? getRemainingAfterLinkPreview(
+                remaining,
+                preview.actualTargetAmount,
+              )
             : null
           : getRemainingAfterLinkPreview(remaining, item.amount);
 
@@ -1172,8 +1175,21 @@ export function useTransactionForm({
     transactionDate,
     transactionTime,
     updateItem,
-    setManuallySettled: (itemId: number, value: boolean) =>
-      updateItem(itemId, { manuallySettled: value }),
+    setManuallySettled: (itemId: number, value: boolean) => {
+      const item = allDisplayItems.find((entry) => entry.id === itemId);
+      const targetId = (item?.refundCandidate ?? item?.reimbursementCandidate)
+        ?.id;
+      if (!targetId) return;
+      setItemsByType((current) => ({
+        ...current,
+        income: current.income.map((entry) =>
+          (entry.refundCandidate ?? entry.reimbursementCandidate)?.id ===
+          targetId
+            ? { ...entry, manuallySettled: value }
+            : entry,
+        ),
+      }));
+    },
   };
 }
 

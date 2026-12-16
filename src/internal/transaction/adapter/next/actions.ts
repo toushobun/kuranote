@@ -151,7 +151,9 @@ export async function setTransactionItemManualSettlement(
   }
 
   try {
-    await (await getTransactionService()).setManualSettlement({
+    await (
+      await getTransactionService()
+    ).setManualSettlement({
       ledgerId: currentLedger.id,
       transactionRecordId,
       transactionItemId,
