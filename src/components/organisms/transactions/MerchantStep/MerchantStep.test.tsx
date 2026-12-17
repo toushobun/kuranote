@@ -59,16 +59,13 @@ describe("MerchantStep", () => {
   });
   it("常用商家按传入顺序排列，不足八个不补占位", () => {
     setup();
-    const buttons = within(screen.getByRole("group", { name: "常用" }))
+    const labels = within(screen.getByRole("group", { name: "常用" }))
       .getAllByRole("button")
-      .filter((item) =>
-        ["7-Eleven", "LIFE超市", "星巴克"].includes(item.textContent ?? ""),
+      .map((item) => item.querySelector(".MuiTypography-body2")?.textContent)
+      .filter((label) =>
+        ["7-Eleven", "LIFE超市", "星巴克"].includes(label ?? ""),
       );
-    expect(buttons.map((item) => item.textContent)).toEqual([
-      "7-Eleven",
-      "LIFE超市",
-      "星巴克",
-    ]);
+    expect(labels).toEqual(["7-Eleven", "LIFE超市", "星巴克"]);
   });
 
   it("分类联动和搜索隐藏常用商家，只显示匹配列表", () => {

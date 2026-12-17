@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 import { Fragment, useRef, type FormEvent } from "react";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
-import { MerchantAvatar } from "organisms/merchants/MerchantAvatar/MerchantAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { AccountStep } from "organisms/transactions/AccountStep/AccountStep";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
 import { ReceiptHeaderButton } from "organisms/transactions/ReceiptParts/ReceiptHeaderButton";
@@ -154,10 +154,12 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
               <ReceiptHeaderButton
                 above={
                   f.selectedMerchant ? (
-                    <MerchantAvatar
+                    <EntityAvatar
+                      kind="merchant"
+                      name={f.selectedMerchant.name}
                       size={48}
                       toneKey={f.selectedMerchant.id}
-                      src={f.selectedMerchant.icon_url ?? undefined}
+                      iconUrl={f.selectedMerchant.icon_url}
                     />
                   ) : !readOnly ? (
                     <Avatar

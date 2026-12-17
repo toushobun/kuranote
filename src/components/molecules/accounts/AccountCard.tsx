@@ -4,7 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
-import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { placeholderMemberText } from "config/placeholderMemberText";
@@ -47,7 +47,13 @@ export function AccountCard({
     <DataItemCard>
       <Stack spacing={1.25}>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
-          <AccountAvatar id={id} iconUrl={iconUrl} name={name} size={38} />
+          <EntityAvatar
+            kind="account"
+            toneKey={id}
+            iconUrl={iconUrl}
+            name={name}
+            size={38}
+          />
 
           <Stack spacing={0.65} sx={{ flex: 1, minWidth: 0 }}>
             <Stack

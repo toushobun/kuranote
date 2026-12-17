@@ -2,7 +2,7 @@ import { cleanup, render, within } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { designTokens, theme } from "theme/theme";
+import { theme } from "theme/theme";
 
 import { createPlaceholderAccountHolder } from "test/mocks/accountHolders";
 
@@ -30,9 +30,7 @@ describe("AccountCard", () => {
     );
 
     const icon = within(container).getByText("三菱");
-    expect(getComputedStyle(icon).borderRadius).toBe(
-      `${designTokens.radius.sm}px`,
-    );
+    expect(getComputedStyle(icon).borderRadius).toBe("24%");
   });
 
   it("显示账户名称", () => {

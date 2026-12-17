@@ -73,7 +73,7 @@ describe("AccountForm", () => {
       website.compareDocumentPosition(type) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "默认显示账户名的文字图标",
+      "没有图标时显示名称文字",
     );
     expect(screen.getByRole("button", { name: "获取图标" })).toBeDisabled();
   });
@@ -94,7 +94,7 @@ describe("AccountForm", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "改用文字图标" }));
     expect(screen.getByRole("status")).toHaveTextContent(
-      "默认显示账户名的文字图标",
+      "没有图标时显示名称文字",
     );
     fireEvent.click(screen.getByRole("button", { name: "保存账户" }));
     await waitFor(() => expect(action).toHaveBeenCalledOnce());

@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { FormEvent } from "react";
 
-import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import {
   flowMessages as m,
   transferReceiptMessages as t,
@@ -432,9 +432,10 @@ function TransferAccountSide({
   const content = (
     <>
       {account ? (
-        <AccountAvatar
+        <EntityAvatar
+          kind="account"
           iconUrl={account.icon_url}
-          id={account.id}
+          toneKey={account.id}
           name={account.name}
           size={48}
         />

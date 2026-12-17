@@ -1,13 +1,14 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import Avatar from "@mui/material/Avatar";
 import ButtonBase from "@mui/material/ButtonBase";
 import Checkbox from "@mui/material/Checkbox";
 import Chip from "@mui/material/Chip";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Typography from "@mui/material/Typography";
 import { memo, useId, type ReactNode } from "react";
+
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 
 import {
   PresetDisclosureChevron,
@@ -30,6 +31,7 @@ export type GroupedPresetChecklistItem = {
   name: string;
   /** 名称下方的副文字（例如商家的官网域名）。 */
   secondaryText?: string;
+  /** 商家头像（undefined 时不显示头像，null 时显示名称文字）。 */
   iconUrl?: string | null;
 };
 
@@ -290,19 +292,13 @@ const ChecklistItemRow = memo(function ChecklistItemRow({
       label={
         <Box component="span" sx={itemContentSx}>
           {item.iconUrl !== undefined ? (
-            <Avatar
-              aria-hidden
-              alt=""
-              src={item.iconUrl ?? undefined}
-              sx={{
-                bgcolor: "var(--user-theme-avatar-bg)",
-                color: "var(--user-theme-avatar-color)",
-                height: 34,
-                width: 34,
-              }}
-            >
-              {Array.from(item.name)[0]}
-            </Avatar>
+            <EntityAvatar
+              kind="merchant"
+              iconUrl={item.iconUrl}
+              name={item.name}
+              size={34}
+              toneKey={item.key}
+            />
           ) : null}
           <Box component="span" sx={itemLabelSx}>
             <Box component="span" sx={itemNameSx}>

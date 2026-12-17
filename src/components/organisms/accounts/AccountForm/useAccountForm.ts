@@ -1,7 +1,9 @@
 "use client";
 
 import type { WebsiteIconStateAction } from "types/actions";
-import { useRef, useState } from "react";
+import { useState } from "react";
+
+import { useWebsiteIconFetch } from "molecules/ui/EntityAvatarEditor/useWebsiteIconFetch";
 
 import type { AccountHolderSelection } from "molecules/accounts/accountHolderSelection";
 import type {
@@ -49,41 +51,15 @@ export function useAccountForm({
   const [websiteUrl, setWebsiteUrl] = useState(account?.website_url ?? "");
   const [iconUrl, setIconUrl] = useState(account?.icon_url ?? "");
   const [iconTouched, setIconTouched] = useState(false);
-  const [iconStatus, setIconStatus] = useState<
-    "idle" | "loading" | "success" | "error"
-  >(iconUrl ? "success" : "idle");
-  const [iconError, setIconError] = useState<string>();
-  const iconRequest = useRef(0);
-
-  function clearIcon() {
-    iconRequest.current += 1;
-    setIconTouched(true);
-    setIconUrl("");
-    setIconStatus("idle");
-    setIconError(undefined);
-  }
-
-  async function fetchIcon() {
-    if (!fetchIconAction) return;
-    const request = ++iconRequest.current;
-    setIconStatus("loading");
-    setIconError(undefined);
-    const data = new FormData();
-    data.set("websiteUrl", websiteUrl);
-    let result: Awaited<ReturnType<WebsiteIconStateAction>>;
-    try {
-      result = await fetchIconAction({}, data);
-    } catch {
-      result = {};
-    }
-    if (request !== iconRequest.current) return;
-
-    const nextIcon = result.error ? "" : (result.iconUrl ?? "");
-    if (nextIcon !== iconUrl) setIconTouched(true);
-    setIconUrl(nextIcon);
-    setIconStatus(nextIcon ? "success" : "error");
-    setIconError(result.error);
-  }
+  const icon = useWebsiteIconFetch({
+    fetchIconAction,
+    iconUrl,
+    onIconUrlChange: (nextIconUrl) => {
+      if (nextIconUrl !== iconUrl) setIconTouched(true);
+      setIconUrl(nextIconUrl);
+    },
+    websiteUrl,
+  });
 
   const [name, setName] = useState(account?.name ?? "");
   const [type, setType] = useState<AccountType | null>(account?.type ?? null);
@@ -116,13 +92,11 @@ export function useAccountForm({
   return {
     websiteUrl,
     iconUrl,
-    iconStatus,
-    clearIcon,
-    fetchIcon,
-    iconError,
+    icon,
     changeWebsiteUrl: (value: string) => {
       setWebsiteUrl(value);
-      clearIcon();
+      setIconTouched(true);
+      icon.clear();
     },
     balance,
     balanceAdjustment: account

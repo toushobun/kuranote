@@ -177,7 +177,7 @@ describe("TransactionConfirmStep", () => {
   it("点击已选商家的头像可打开商家选择", async () => {
     await renderConfirmFlow();
     const merchantButton = headerRow("商家");
-    const avatar = merchantButton.querySelector(".MuiAvatar-root");
+    const avatar = merchantButton.querySelector(".EntityAvatar-root");
     expect(avatar).toBeInTheDocument();
     expect(avatar?.closest("button")).toBe(merchantButton);
     fireEvent.click(avatar!);
@@ -1224,7 +1224,7 @@ describe("TransactionConfirmStep 只读", () => {
     expect(merchantName).toBeInTheDocument();
     const merchantAvatar =
       merchantName.parentElement?.parentElement?.querySelector(
-        ".MuiAvatar-root",
+        ".EntityAvatar-root",
       );
     expect(merchantAvatar).toBeInTheDocument();
     expect(merchantAvatar?.closest("button")).toBeNull();
