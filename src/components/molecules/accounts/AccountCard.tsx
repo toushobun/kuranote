@@ -52,7 +52,7 @@ export function AccountCard({
             toneKey={id}
             iconUrl={iconUrl}
             name={name}
-            size={38}
+            size={44}
           />
 
           <Stack spacing={0.65} sx={{ flex: 1, minWidth: 0 }}>
