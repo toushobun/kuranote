@@ -42,12 +42,8 @@ export function EntityAvatarEditor({
   status: WebsiteIconStatus;
   toneKey: string;
 }) {
-  const helper =
-    status === "success"
-      ? m.successHelper
-      : status === "error"
-        ? (error ?? m.errorHelper)
-        : null;
+  // 只在失败时补一行原因；已获取时只留状态和「改用文字图标」（用户 2026-12-17）。
+  const helper = status === "error" ? (error ?? m.errorHelper) : null;
 
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
@@ -58,7 +54,7 @@ export function EntityAvatarEditor({
         loading={status === "loading"}
         loadingLabel={m.loading}
         name={name}
-        size={72}
+        size={56}
         toneKey={toneKey}
       />
       <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
@@ -90,7 +86,13 @@ export function EntityAvatarEditor({
           <Button
             onClick={onClear}
             size="small"
-            sx={{ alignSelf: "start", p: 0 }}
+            sx={{
+              alignSelf: "start",
+              lineHeight: 1.5,
+              minHeight: 0,
+              minWidth: 0,
+              p: 0,
+            }}
             type="button"
           >
             {m.clear}

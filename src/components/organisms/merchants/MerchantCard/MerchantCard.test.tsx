@@ -53,16 +53,19 @@ describe("MerchantCard", () => {
     expect(within(container).queryByRole("textbox")).not.toBeInTheDocument();
   });
 
-  it("没有网址时显示安全占位提示", () => {
+  it("不显示网址；没有图标时头像显示名称文字", () => {
     const { container } = render(
       <MerchantCard
         editHref="/merchants/merchant-1/edit"
         ledgerId="ledger-1"
-        merchant={createMerchantRow({ website_url: null })}
+        merchant={createMerchantRow({
+          website_url: "https://www.lifecorp.jp",
+        })}
       />,
     );
 
-    expect(within(container).getByText("网址未设置")).toBeInTheDocument();
+    expect(within(container).queryByText(/lifecorp/)).not.toBeInTheDocument();
+    expect(within(container).queryByText("网址未设置")).not.toBeInTheDocument();
     expect(container.querySelector(".EntityAvatar-root img")).toBeNull();
   });
 

@@ -7,5 +7,4 @@ export const entityAvatarMessages = {
   idle: "没有图标时显示名称文字。",
   loading: "正在获取网站图标…",
   success: "已获取图标",
-  successHelper: "保存后，列表和记账界面会显示这个图标。",
 } as const;

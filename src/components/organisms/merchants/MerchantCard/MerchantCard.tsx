@@ -4,7 +4,6 @@ import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import { alpha, type Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
@@ -108,57 +107,36 @@ export function MerchantCard({
 }: MerchantCardProps) {
   return (
     <DataItemCard sx={navigationFeedbackCardSx}>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
+      <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
         <EntityAvatar
           kind="merchant"
           name={merchant.name}
-          size={{ xs: 64, sm: 72 }}
+          size={44}
           iconUrl={merchant.icon_url}
           toneKey={merchant.id}
         />
 
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        {/* 排版与账户卡片一致：头像垂直居中，名称下方紧跟名称标签（#1149）。 */}
+        <Stack spacing={0.65} sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             component="h2"
-            variant="subtitle1"
-            sx={{ fontWeight: 900 }}
+            sx={{ fontSize: { xs: 16, sm: 17 }, fontWeight: 800 }}
           >
             {merchant.name}
           </Typography>
-          {merchant.website_url ? (
-            <Link
-              color="text.secondary"
-              href={merchant.website_url}
-              rel="noreferrer"
-              target="_blank"
-              sx={{ display: "block", overflowWrap: "anywhere" }}
-              underline="none"
-              variant="body2"
-            >
-              {merchant.website_url}
-            </Link>
-          ) : (
-            <Typography color="textSecondary" sx={{ mt: 0.5 }} variant="body2">
-              网址未设置
-            </Typography>
-          )}
-
           {merchant.note ? (
-            <Typography color="textSecondary" sx={{ mt: 0.35 }} variant="body2">
+            <Typography color="textSecondary" variant="body2">
               {merchant.note}
             </Typography>
           ) : null}
-
-          <Box sx={{ mt: 1 }}>
-            <MerchantNameOptions
-              merchant={merchant}
-              pending={pending}
-              setPreferredAliasAction={
-                canManageMerchants ? setPreferredAliasAction : undefined
-              }
-            />
-          </Box>
-        </Box>
+          <MerchantNameOptions
+            merchant={merchant}
+            pending={pending}
+            setPreferredAliasAction={
+              canManageMerchants ? setPreferredAliasAction : undefined
+            }
+          />
+        </Stack>
 
         {canManageMerchants ? (
           <>
