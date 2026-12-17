@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { transactionEntryPageBackground } from "templates/layout/pageBackground";
+import { theme } from "theme/theme";
+
 const globalCss = readFileSync(
   join(process.cwd(), "app", "globals.css"),
   "utf8",
@@ -19,6 +22,20 @@ describe("globals.css", () => {
   it("明细和搜索页的浅色画布覆盖整个文档", () => {
     expect(globalCss).toMatch(
       /html:has\(\[data-page-background="transactions"\]\)\s*\{[^}]*background:\s*var\(--user-theme-tx-page-bg\)/,
+    );
+  });
+
+  it("记一笔在手机上整个文档画布与全屏层纸面同色，状态栏一带不透出页面渐变", () => {
+    const mobileBlock = globalCss.match(
+      /@media \(max-width: 599\.95px\)\s*\{([\s\S]*?)\n\}/,
+    )?.[1];
+
+    expect(theme.breakpoints.down("sm")).toBe("@media (max-width:599.95px)");
+    expect(mobileBlock).toContain(
+      `html:has([data-page-background="${transactionEntryPageBackground}"])`,
+    );
+    expect(mobileBlock?.toLowerCase()).toContain(
+      `background: ${theme.palette.background.paper.toLowerCase()};`,
     );
   });
 

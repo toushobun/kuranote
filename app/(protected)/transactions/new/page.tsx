@@ -67,7 +67,7 @@ export default async function TransactionsNewPage({
   };
 
   return (
-    <NewTransactionVisualFrame>
+    <NewTransactionVisualFrame fullScreenEntry>
       <TransactionIncomeLinksProvider value={incomeLinksValue}>
         <ReceiptCreationProvider data={receiptCreation}>
           <NewTransactionStepFlow
