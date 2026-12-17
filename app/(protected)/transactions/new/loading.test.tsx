@@ -3,6 +3,10 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { coverBottomNavigationAttribute } from "organisms/navigation/bottomNavigationLayout";
+import {
+  pageBackgroundAttribute,
+  transactionEntryPageBackground,
+} from "templates/layout/pageBackground";
 import { theme } from "theme/theme";
 
 import TransactionsNewLoadingPage from "./loading";
@@ -41,6 +45,10 @@ describe("TransactionsNewLoadingPage", () => {
 
     expect(overlay).toHaveClass("MuiBackdrop-root");
     expect(overlay).toHaveAttribute(coverBottomNavigationAttribute);
+    expect(overlay).toHaveAttribute(
+      pageBackgroundAttribute,
+      transactionEntryPageBackground,
+    );
     expect(overlay.style.opacity).toBe("1");
     expect(
       within(overlay).getByRole("status", { name: "页面数据加载中" }),

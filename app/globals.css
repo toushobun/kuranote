@@ -24,6 +24,13 @@ html:has([data-page-background="transactions"]) {
   background: var(--user-theme-tx-page-bg);
 }
 
+@media (max-width: 599.95px) {
+  html:has([data-page-background="transaction-entry"]) {
+    /* 记一笔在手机上是全屏层：状态栏一带与全屏层纸面同色，不透出页面渐变（#1204）。 */
+    background: #fffdf8;
+  }
+}
+
 body {
   background: transparent;
 }

@@ -137,6 +137,7 @@ describe("TransactionsNewPage", () => {
     const child = result.props.children as ReactElement;
 
     expect(result.type).toBe(mocks.NewTransactionVisualFrame);
+    expect(result.props.fullScreenEntry).toBeUndefined();
     expect(child.type).toBe(mocks.TransactionPermissionDenied);
   });
 
@@ -144,6 +145,7 @@ describe("TransactionsNewPage", () => {
     const { element, template } = await renderPage();
 
     expect(element.type).toBe(mocks.NewTransactionVisualFrame);
+    expect(element.props).toMatchObject({ fullScreenEntry: true });
     expect(template.type).toBe(mocks.NewTransactionStepFlow);
     expect(template.props).toMatchObject({
       accountOptions: baseView.accountOptions,

@@ -15,6 +15,10 @@ import {
   wizardDialogTitleSx,
 } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { coverBottomNavigationAttribute } from "organisms/navigation/bottomNavigationLayout";
+import {
+  pageBackgroundAttribute,
+  transactionEntryPageBackground,
+} from "templates/layout/pageBackground";
 import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
 import { theme } from "theme/theme";
 
@@ -32,7 +36,10 @@ export function TransactionStepFlowSkeleton() {
       transitionDuration={0}
       slotProps={{ transition: { appear: false } }}
       sx={backdropSx}
-      {...{ [coverBottomNavigationAttribute]: true }}
+      {...{
+        [coverBottomNavigationAttribute]: true,
+        [pageBackgroundAttribute]: transactionEntryPageBackground,
+      }}
     >
       <Box
         role="status"

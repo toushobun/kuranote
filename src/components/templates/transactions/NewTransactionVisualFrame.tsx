@@ -5,20 +5,41 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 
 import { fullViewportPageBackgroundSx } from "templates/layout/fullViewportPageBackgroundSx";
-import { designTokens } from "theme/theme";
+import {
+  pageBackgroundAttribute,
+  transactionEntryPageBackground,
+} from "templates/layout/pageBackground";
+import { designTokens, theme } from "theme/theme";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 
 export function NewTransactionVisualFrame({
   children,
+  fullScreenEntry = false,
 }: {
   children: ReactNode;
+  /** 记一笔：手机上被全屏层盖住，页面底色与全屏层纸面一致（#1204）。 */
+  fullScreenEntry?: boolean;
 }) {
   return (
-    <Box data-testid="transaction-page-frame" sx={transactionPageFrameSx}>
+    <Box
+      data-testid="transaction-page-frame"
+      sx={[transactionPageFrameSx, fullScreenEntry && fullScreenEntrySx]}
+      {...(fullScreenEntry && {
+        [pageBackgroundAttribute]: transactionEntryPageBackground,
+      })}
+    >
       {children}
     </Box>
   );
 }
+
+const fullScreenEntrySx = {
+  "&::before": {
+    [theme.breakpoints.down("sm")]: {
+      background: theme.palette.background.paper,
+    },
+  },
+};
 
 const transactionPageFrameSx = {
   color: "text.primary",
