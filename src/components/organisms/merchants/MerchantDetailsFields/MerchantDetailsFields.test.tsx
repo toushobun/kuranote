@@ -53,13 +53,9 @@ describe("MerchantDetailsFields", () => {
       "https://www.amazon.co.jp",
     );
     expect(screen.getByLabelText("备注（可选）")).toHaveValue("网购");
-    expect(
-      screen.getByText("填写网址后，可按需获取网站图标"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("没有图标时显示名称文字。")).toBeInTheDocument();
     expect(fetchIconAction).not.toHaveBeenCalled();
-    expect(
-      container.querySelector('img[src="/assets/kura-icons/merchant.png"]'),
-    ).toBeInTheDocument();
+    expect(container.querySelector(".EntityAvatar-root img")).toBeNull();
   });
 
   it("输入变化时分别通知上层状态且不抓取图标", () => {
@@ -103,7 +99,6 @@ describe("MerchantDetailsFields", () => {
       async (_previous: unknown, _formData: FormData) => ({
         iconUrl:
           "https://t2.gstatic.com/faviconV2?url=https://www.amazon.co.jp",
-        success: "网站图标已获取，保存后会缓存",
       }),
     );
     const { container } = render(
@@ -116,10 +111,8 @@ describe("MerchantDetailsFields", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "获取图标" }));
 
-    expect(screen.getByText("正在获取并验证网站图标")).toBeInTheDocument();
-    expect(
-      await screen.findByText("网站图标已获取，保存后会缓存"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("正在获取网站图标…")).toBeInTheDocument();
+    expect(await screen.findByText("已获取图标")).toBeInTheDocument();
     expect(fetchIconAction).toHaveBeenCalledTimes(1);
     const formData = fetchIconAction.mock.calls[0]?.[1];
     expect(formData?.get("websiteUrl")).toBe("https://www.amazon.co.jp");
@@ -127,7 +120,7 @@ describe("MerchantDetailsFields", () => {
     expect(container.querySelector('input[name="previewIconUrl"]')).toHaveValue(
       "https://t2.gstatic.com/faviconV2?url=https://www.amazon.co.jp",
     );
-    expect(container.querySelector(".MerchantAvatar-image")).toHaveAttribute(
+    expect(container.querySelector(".EntityAvatar-image")).toHaveAttribute(
       "src",
       expect.stringContaining("t2.gstatic.com"),
     );
@@ -159,8 +152,8 @@ describe("MerchantDetailsFields", () => {
       />,
     );
 
-    expect(screen.getByText("网站图标已缓存")).toBeInTheDocument();
-    expect(container.querySelector(".MerchantAvatar-image")).toHaveAttribute(
+    expect(screen.getByText("已获取图标")).toBeInTheDocument();
+    expect(container.querySelector(".EntityAvatar-image")).toHaveAttribute(
       "src",
       "https://t2.gstatic.com/faviconV2?url=https://example.com",
     );
@@ -181,9 +174,7 @@ describe("MerchantDetailsFields", () => {
     expect(container.querySelector('input[name="previewIconUrl"]')).toHaveValue(
       "",
     );
-    expect(
-      container.querySelector('img[src="/assets/kura-icons/merchant.png"]'),
-    ).toBeInTheDocument();
+    expect(container.querySelector(".EntityAvatar-root img")).toBeNull();
   });
 
   it("网址为空时禁用获取按钮", () => {

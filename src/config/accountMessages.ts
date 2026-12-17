@@ -44,12 +44,4 @@ export const accountFormMessages = {
 export const accountIconMessages = {
   websiteLabel: "网址（可选）",
   websiteHelper: "填写银行、钱包或卡的官网，可获取网站图标。",
-  fetch: "获取图标",
-  clear: "改用文字图标",
-  idle: "默认显示账户名的文字图标。",
-  loading: "正在获取网站图标…",
-  success: "已获取图标",
-  successHelper: "保存后，账户列表和记账界面会显示这个图标。",
-  error: "没有获取到图标",
-  errorHelper: "请检查网址，或继续使用文字图标。",
 } as const;

@@ -1,19 +1,17 @@
 "use client";
 
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
-import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
+import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
+import { useWebsiteIconFetch } from "molecules/ui/EntityAvatarEditor/useWebsiteIconFetch";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
+import { entityAvatarMessages } from "config/entityAvatarMessages";
 import { merchantNoteMaxLength } from "config/merchantLimits";
 import { merchantText } from "config/merchantText";
 import type { MerchantIconStateAction } from "types/merchants";
-
-import { MerchantAvatar } from "../MerchantAvatar/MerchantAvatar";
 
 type MerchantDetailsFieldsProps = {
   displayNameField?: ReactNode;
@@ -30,8 +28,6 @@ type MerchantDetailsFieldsProps = {
   websiteUrl: string;
 };
 
-type IconPreviewStatus = "error" | "idle" | "loading" | "success";
-
 export function MerchantDetailsFields({
   displayNameField,
   fetchIconAction,
@@ -46,68 +42,24 @@ export function MerchantDetailsFields({
   onWebsiteUrlChange,
   websiteUrl,
 }: MerchantDetailsFieldsProps) {
-  const [previewStatus, setPreviewStatus] = useState<IconPreviewStatus>(
-    previewIconUrl ? "success" : "idle",
-  );
-  const [feedbackText, setFeedbackText] = useState<string | null>(null);
-  const statusContent = {
-    error: {
-      color: "warning.main",
-      icon: <ErrorOutlineRoundedIcon fontSize="small" />,
-      text: feedbackText ?? merchantText.iconError,
-    },
-    idle: {
-      color: "text.secondary",
-      icon: null,
-      text: merchantText.iconIdle,
-    },
-    loading: {
-      color: "text.secondary",
-      icon: <CircularProgress aria-hidden size={18} />,
-      text: merchantText.iconLoading,
-    },
-    success: {
-      color: "success.main",
-      icon: <CheckCircleRoundedIcon fontSize="small" />,
-      text: feedbackText ?? merchantText.iconSuccess,
-    },
-  }[previewStatus];
+  const icon = useWebsiteIconFetch({
+    fetchIconAction,
+    iconUrl: previewIconUrl,
+    onIconUrlChange: onPreviewIconChange,
+    websiteUrl,
+  });
 
   return (
     <Stack spacing={2} useFlexGap>
-      <input name="previewIconUrl" type="hidden" value={previewIconUrl} />
-      <Stack direction="row" spacing={2} sx={{ alignItems: "center", px: 0.5 }}>
-        <MerchantAvatar
-          loading={previewStatus === "loading"}
-          onError={() => {
-            setFeedbackText(merchantText.iconError);
-            setPreviewStatus("error");
-          }}
-          padding={1}
-          size={{ xs: 84, sm: 96 }}
-          src={previewIconUrl || undefined}
-          toneKey={merchantId ?? `new-merchant:${ledgerId}`}
-        />
-        <Stack spacing={0.5} sx={{ flex: 1 }}>
-          <Stack
-            direction="row"
-            spacing={0.75}
-            sx={{ alignItems: "center", color: statusContent.color }}
-          >
-            {statusContent.icon}
-            <Typography
-              color="inherit"
-              sx={{ fontWeight: 800 }}
-              variant="body2"
-            >
-              {statusContent.text}
-            </Typography>
-          </Stack>
-          <Typography color="textSecondary" variant="body2">
-            {merchantText.websiteHelper}
-          </Typography>
-        </Stack>
-      </Stack>
+      <EntityAvatarEditor
+        error={icon.error}
+        iconUrl={previewIconUrl}
+        kind="merchant"
+        name={name}
+        onClear={icon.clear}
+        status={icon.status}
+        toneKey={merchantId ?? `new-merchant:${ledgerId}`}
+      />
 
       <TextField
         autoComplete="organization"
@@ -124,40 +76,23 @@ export function MerchantDetailsFields({
 
       {displayNameField}
 
-      <WebsiteIconField
-        label={merchantText.websiteLabel}
-        placeholder={merchantText.websitePlaceholder}
-        buttonLabel={merchantText.iconRefresh}
-        websiteUrl={websiteUrl}
-        loading={previewStatus === "loading"}
-        onWebsiteUrlChange={(value) => {
-          onWebsiteUrlChange(value);
-          onPreviewIconChange("");
-          setFeedbackText(null);
-          setPreviewStatus("idle");
-        }}
-        onClick={async () => {
-          setFeedbackText(null);
-          setPreviewStatus("loading");
-          const formData = new FormData();
-          formData.set("websiteUrl", websiteUrl);
-
-          try {
-            const state = await fetchIconAction({}, formData);
-            if (state.error || !state.iconUrl) {
-              setFeedbackText(state.error ?? merchantText.iconError);
-              setPreviewStatus("error");
-              return;
-            }
-            onPreviewIconChange(state.iconUrl ?? "");
-            setFeedbackText(state.success ?? merchantText.iconSuccess);
-            setPreviewStatus("success");
-          } catch {
-            setFeedbackText(merchantText.iconError);
-            setPreviewStatus("error");
-          }
-        }}
-      />
+      <Stack spacing={0.5}>
+        <WebsiteIconField
+          label={merchantText.websiteLabel}
+          placeholder={merchantText.websitePlaceholder}
+          buttonLabel={entityAvatarMessages.fetch}
+          websiteUrl={websiteUrl}
+          loading={icon.status === "loading"}
+          onWebsiteUrlChange={(value) => {
+            onWebsiteUrlChange(value);
+            icon.clear();
+          }}
+          onClick={icon.fetchIcon}
+        />
+        <Typography color="textSecondary" variant="body2">
+          {merchantText.websiteHelper}
+        </Typography>
+      </Stack>
 
       <TextField
         fullWidth

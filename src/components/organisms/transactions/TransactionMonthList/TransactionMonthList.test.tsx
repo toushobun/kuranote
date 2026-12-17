@@ -7,6 +7,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ignoreEntityAvatarText } from "test/entityAvatar";
+
 import type {
   TransactionDateGroup,
   TransactionGroupPage,
@@ -322,7 +324,9 @@ describe("TransactionMonthList", () => {
 
     fireEvent.click(screen.getByText("2026年5月"));
 
-    expect(await screen.findByText("超市")).toBeInTheDocument();
+    expect(
+      await screen.findByText("超市", ignoreEntityAvatarText),
+    ).toBeInTheDocument();
     expect(screen.getByText("便利店")).toBeInTheDocument();
     expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-05", 0);
   });

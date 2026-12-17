@@ -3,7 +3,7 @@ import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceW
 import { ReceiptAddButton } from "./ReceiptAddButton";
 import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
-import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { TransactionAccountOption } from "types/transactions";
 import { transactionPaymentFieldsMessages } from "utils/transactionMessages";
@@ -72,9 +72,10 @@ export function ReceiptPaymentSection({
             key={payment.key}
             icon={
               account ? (
-                <AccountAvatar
+                <EntityAvatar
+                  kind="account"
                   iconUrl={account.icon_url}
-                  id={account.id}
+                  toneKey={account.id}
                   name={account.name}
                   size={24}
                 />

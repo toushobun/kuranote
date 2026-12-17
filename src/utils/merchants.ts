@@ -1,16 +1,6 @@
 import type { MerchantSearchText } from "internal/merchant";
 import type { Merchant } from "types/merchants";
 
-export function getMerchantInitial(name: string | null, fallback = "?") {
-  const trimmedName = name?.trim() ?? "";
-
-  if (trimmedName.length === 0) {
-    return fallback;
-  }
-
-  return Array.from(trimmedName)[0]?.toUpperCase() ?? fallback;
-}
-
 export function normalizeSearchText(value: string) {
   return value.trim().toLowerCase();
 }

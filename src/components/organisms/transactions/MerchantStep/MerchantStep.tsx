@@ -10,7 +10,7 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
-import { MerchantAvatar } from "organisms/merchants/MerchantAvatar/MerchantAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { publicAssetUrl } from "utils/publicAssetUrl";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { useMerchantStep } from "./useMerchantStep";
@@ -32,10 +32,12 @@ export function MerchantStep(props: MerchantStepProps) {
         label={merchant.name}
         subtitle={subtitle}
         icon={
-          <MerchantAvatar
+          <EntityAvatar
+            kind="merchant"
+            name={merchant.name}
             size={columns === 4 ? 40 : 48}
             toneKey={merchant.id}
-            src={merchant.icon_url ?? undefined}
+            iconUrl={merchant.icon_url}
           />
         }
         selected={merchant.id === props.selectedMerchantId}

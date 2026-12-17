@@ -7,6 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
 import { TransactionOriginalAmount } from "atoms/transactions/TransactionOriginalAmount";
 import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionSharedPaymentNote";
@@ -17,7 +18,6 @@ import {
   transactionFallbackLabels,
   type TransactionBusinessStatus,
 } from "internal/transaction";
-import { designTokens } from "theme/theme";
 import { themeColorTokens } from "theme/themeColorTokens";
 import {
   transactionCategorySummaryMessages,
@@ -29,7 +29,6 @@ import type {
   TransactionCategoryType,
   TransactionRowItem,
 } from "types/transactions";
-import { getMerchantInitial } from "utils/merchants";
 import {
   formatTransactionRowAmount,
   formatTransactionTime,
@@ -61,6 +60,8 @@ export function TransactionRow({
 }: TransactionRowProps) {
   const isAdjustment = item.type === "balance_adjustment";
   const isTransfer = item.type === "transfer";
+  const isAccountMovement = isTransfer || isAdjustment;
+  const avatarSize = receiptCard ? 44 : 38;
   const merchantName = isAdjustment
     ? balanceAdjustmentText.title
     : isTransfer
@@ -155,23 +156,29 @@ export function TransactionRow({
       }}
     >
       <Stack direction="row" spacing={1.2} sx={{ alignItems: "flex-start" }}>
-        <Avatar
-          alt={merchantName}
-          src={isTransfer ? undefined : (item.merchant_icon_url ?? undefined)}
-          variant="rounded"
-          sx={{
-            bgcolor: getAvatarBackground(item.type),
-            borderRadius: `${designTokens.radius.item}px`,
-            color: getAvatarColor(item.type),
-            flexShrink: 0,
-            fontSize: 15,
-            fontWeight: 900,
-            height: receiptCard ? 44 : 38,
-            width: receiptCard ? 44 : 38,
-          }}
-        >
-          {getAvatarFallback(item, merchantName)}
-        </Avatar>
+        {isAccountMovement ? (
+          <Avatar
+            variant="rounded"
+            sx={{
+              bgcolor: "var(--user-theme-transfer-bg)",
+              borderRadius: "24%",
+              color: themeDotColor,
+              flexShrink: 0,
+              height: avatarSize,
+              width: avatarSize,
+            }}
+          >
+            <SyncAltIcon fontSize="small" />
+          </Avatar>
+        ) : (
+          <EntityAvatar
+            kind="merchant"
+            iconUrl={item.merchant_icon_url}
+            name={item.merchant_name ?? "?"}
+            size={avatarSize}
+            toneKey={item.merchant_id ?? merchantName}
+          />
+        )}
 
         <Stack spacing={0.55} sx={{ flex: 1, minWidth: 0 }}>
           <Stack
@@ -562,27 +569,6 @@ function compareCategoryAmountDesc(
   if (!Number.isFinite(amountB)) return -1;
 
   return amountB - amountA;
-}
-
-function getAvatarBackground(type: TransactionRowItem["type"]) {
-  if (type === "income") return "var(--user-theme-income-bg)";
-  if (type === "transfer" || type === "balance_adjustment")
-    return "var(--user-theme-transfer-bg)";
-  return "var(--user-theme-negative-bg)";
-}
-
-function getAvatarColor(type: TransactionRowItem["type"]) {
-  if (type === "income") return incomeColor;
-  if (type === "transfer" || type === "balance_adjustment")
-    return themeDotColor;
-  return expenseColor;
-}
-
-function getAvatarFallback(item: TransactionRowItem, merchantName: string) {
-  if (item.type === "transfer" || item.type === "balance_adjustment")
-    return <SyncAltIcon fontSize="small" />;
-  if (item.merchant_name === null) return "?";
-  return getMerchantInitial(merchantName, "?");
 }
 
 function getMemberColor(colorKey: TransactionRowItem["account_color"]) {

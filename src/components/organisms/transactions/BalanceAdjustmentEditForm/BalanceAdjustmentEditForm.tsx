@@ -13,7 +13,7 @@ import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { balanceAdjustmentText as text } from "config/balanceAdjustmentText";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import {
@@ -153,9 +153,10 @@ export function BalanceAdjustmentEditForm({
           <Stack spacing={2}>
             <ReceiptPaper>
               <Stack spacing={0.5} sx={{ alignItems: "center", pb: 1.5 }}>
-                <AccountAvatar
+                <EntityAvatar
+                  kind="account"
                   iconUrl={initialValues.accountIconUrl}
-                  id={initialValues.accountId}
+                  toneKey={initialValues.accountId}
                   name={initialValues.accountName}
                   size={48}
                 />

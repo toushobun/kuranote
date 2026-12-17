@@ -5,7 +5,7 @@ import Radio from "@mui/material/Radio";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { alpha, type Theme } from "@mui/material/styles";
-import { MerchantAvatar } from "organisms/merchants/MerchantAvatar/MerchantAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { designTokens } from "theme/theme";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
 import { isLinkCandidateSettled } from "internal/transaction";
@@ -84,10 +84,12 @@ export function TransactionLinkCandidateCards({
                 : "background.paper",
             }}
           >
-            <MerchantAvatar
+            <EntityAvatar
+              kind="merchant"
+              name={candidate.merchantName ?? "?"}
               size={40}
               toneKey={candidate.merchantName ?? candidate.id}
-              src={candidate.merchantIconUrl ?? undefined}
+              iconUrl={candidate.merchantIconUrl}
             />
             <Stack sx={{ flex: 1, minWidth: 0, textAlign: "left" }}>
               <Typography sx={{ fontWeight: 700 }} variant="body2" noWrap>

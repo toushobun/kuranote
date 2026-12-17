@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { accountAvatarText } from "./accountAvatarText";
+import { entityAvatarText } from "./entityAvatarText";
 
-describe("accountAvatarText", () => {
+describe("entityAvatarText", () => {
   it.each([
     ["三井住友银行", "三井"],
     ["现金", "现金"],
@@ -17,6 +17,6 @@ describe("accountAvatarText", () => {
     ["", ""],
     ["   ", ""],
   ])("%s → %s", (name, expected) => {
-    expect(accountAvatarText(name)).toBe(expected);
+    expect(entityAvatarText(name)).toBe(expected);
   });
 });

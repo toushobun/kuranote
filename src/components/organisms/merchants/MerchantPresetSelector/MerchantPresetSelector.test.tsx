@@ -6,6 +6,8 @@ import {
   within,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+
+import { ignoreEntityAvatarText } from "test/entityAvatar";
 import { toggleChecklistGroup } from "molecules/ui/GroupedPresetChecklist/groupedPresetChecklistTestUtils";
 import {
   merchantRegionButtonName,
@@ -36,7 +38,9 @@ describe("MerchantPresetSelector", () => {
     render(<MerchantPresetSelectorExample onChange={changed} />);
     const shopping = expand("购物订阅");
     const living = expand("生活缴费");
-    expect(shopping.getByText("乐天")).toBeInTheDocument();
+    expect(
+      shopping.getByText("乐天", ignoreEntityAvatarText),
+    ).toBeInTheDocument();
     expect(shopping.getByText(/楽天 ·/)).toBeInTheDocument();
     expect(shopping.getByText("也在：生活缴费")).toBeInTheDocument();
     expect(living.getByText("也在：购物订阅")).toBeInTheDocument();

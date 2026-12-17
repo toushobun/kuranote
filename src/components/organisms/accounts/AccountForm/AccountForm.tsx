@@ -1,9 +1,7 @@
 "use client";
 
-import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
-import Box from "@mui/material/Box";
-import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
+import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
+import { entityAvatarMessages } from "config/entityAvatarMessages";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
@@ -122,76 +120,15 @@ export function AccountForm({
 
       <AccountFormSection title={accountFormMessages.basicSection}>
         {fetchIconAction ? (
-          <>
-            <input
-              name="previewIconUrl"
-              readOnly
-              type="hidden"
-              value={form.iconUrl}
-            />
-            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-              <Box sx={{ display: "inline-flex", position: "relative" }}>
-                <AccountAvatar
-                  key={form.iconStatus === "loading" ? "loading" : form.iconUrl}
-                  id={account?.id ?? "new-account"}
-                  name={form.name}
-                  size={64}
-                  iconUrl={
-                    form.iconStatus === "loading" ? undefined : form.iconUrl
-                  }
-                />
-                {form.iconStatus === "loading" ? (
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      inset: 0,
-                      display: "grid",
-                      placeItems: "center",
-                      bgcolor: "action.hover",
-                      borderRadius: "inherit",
-                    }}
-                  >
-                    <CircularProgress size={24} aria-hidden />
-                  </Box>
-                ) : null}
-              </Box>
-              <Stack spacing={0.5} sx={{ flex: 1 }}>
-                <Typography
-                  role="status"
-                  variant="body2"
-                  sx={{
-                    fontWeight: 800,
-                    color: {
-                      idle: "text.secondary",
-                      loading: "text.secondary",
-                      success: "success.main",
-                      error: "error.main",
-                    }[form.iconStatus],
-                  }}
-                >
-                  {accountIconMessages[form.iconStatus]}
-                </Typography>
-                {form.iconStatus === "success" ||
-                form.iconStatus === "error" ? (
-                  <Typography color="textSecondary" variant="body2">
-                    {form.iconStatus === "success"
-                      ? accountIconMessages.successHelper
-                      : (form.iconError ?? accountIconMessages.errorHelper)}
-                  </Typography>
-                ) : null}
-                {form.iconUrl ? (
-                  <Button
-                    onClick={form.clearIcon}
-                    size="small"
-                    sx={{ alignSelf: "start", p: 0 }}
-                    type="button"
-                  >
-                    {accountIconMessages.clear}
-                  </Button>
-                ) : null}
-              </Stack>
-            </Stack>
-          </>
+          <EntityAvatarEditor
+            error={form.icon.error}
+            iconUrl={form.iconUrl}
+            kind="account"
+            name={form.name}
+            onClear={form.icon.clear}
+            status={form.icon.status}
+            toneKey={account?.id ?? "new-account"}
+          />
         ) : null}
         <TextField
           autoComplete="off"
@@ -207,9 +144,9 @@ export function AccountForm({
           <Stack spacing={0.5}>
             <WebsiteIconField
               label={accountIconMessages.websiteLabel}
-              buttonLabel={accountIconMessages.fetch}
-              loading={form.iconStatus === "loading"}
-              onClick={form.fetchIcon}
+              buttonLabel={entityAvatarMessages.fetch}
+              loading={form.icon.status === "loading"}
+              onClick={form.icon.fetchIcon}
               onWebsiteUrlChange={form.changeWebsiteUrl}
               websiteUrl={form.websiteUrl}
             />

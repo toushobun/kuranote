@@ -10,7 +10,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { AccountAvatar } from "atoms/accounts/AccountAvatar/AccountAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { publicAssetUrl } from "utils/publicAssetUrl";
 import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
@@ -53,9 +53,10 @@ export function AccountStep(props: AccountStepProps) {
           aria-checked={props.selectedAccount?.id === account.id}
           aria-label={`${account.name} ${account.currency}`}
         >
-          <AccountAvatar
+          <EntityAvatar
+            kind="account"
             iconUrl={account.icon_url}
-            id={account.id}
+            toneKey={account.id}
             name={account.name}
             size={36}
           />

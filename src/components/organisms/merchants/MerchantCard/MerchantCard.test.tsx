@@ -63,9 +63,7 @@ describe("MerchantCard", () => {
     );
 
     expect(within(container).getByText("网址未设置")).toBeInTheDocument();
-    expect(
-      container.querySelector('img[src="/assets/kura-icons/merchant.png"]'),
-    ).toBeInTheDocument();
+    expect(container.querySelector(".EntityAvatar-root img")).toBeNull();
   });
 
   it("直接使用数据库中缓存的图标地址", () => {
@@ -79,7 +77,7 @@ describe("MerchantCard", () => {
       />,
     );
 
-    expect(container.querySelector(".MerchantAvatar-image")).toHaveAttribute(
+    expect(container.querySelector(".EntityAvatar-image")).toHaveAttribute(
       "src",
       "https://t2.gstatic.com/faviconV2?url=https://example.com",
     );

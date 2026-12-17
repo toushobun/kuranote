@@ -27,7 +27,7 @@ import type { Merchant, MerchantTag } from "types/merchants";
 
 import { MerchantNameOptions } from "../MerchantNameOptions/MerchantNameOptions";
 
-import { MerchantAvatar } from "../MerchantAvatar/MerchantAvatar";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 
 type MerchantCardProps = {
   canManageMerchants?: boolean;
@@ -109,10 +109,11 @@ export function MerchantCard({
   return (
     <DataItemCard sx={navigationFeedbackCardSx}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start" }}>
-        <MerchantAvatar
-          padding={0.75}
+        <EntityAvatar
+          kind="merchant"
+          name={merchant.name}
           size={{ xs: 64, sm: 72 }}
-          src={merchant.icon_url ?? undefined}
+          iconUrl={merchant.icon_url}
           toneKey={merchant.id}
         />
 
