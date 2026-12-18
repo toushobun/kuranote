@@ -5,6 +5,7 @@ import { defaultCategoryEmoji } from "config/categoryEmojis";
 import type { Category } from "types/categories";
 
 import { CategoryChip } from "./CategoryChip";
+import { findEmojiIconImage } from "test/emojiIcon";
 
 const category: Category = {
   created_at: "2026-01-01T00:00:00.000Z",
@@ -31,7 +32,7 @@ describe("CategoryChip", () => {
       />,
     );
 
-    expect(screen.getByText("🍜")).toBeInTheDocument();
+    expect(findEmojiIconImage(document.body, "🍜")).toBeInTheDocument();
     expect(screen.getByText("外食")).toBeInTheDocument();
     expect(
       container.querySelector(`[data-category-chip-id="${category.id}"]`),
@@ -70,7 +71,9 @@ describe("CategoryChip", () => {
       />,
     );
 
-    expect(screen.getByText(defaultCategoryEmoji)).toBeInTheDocument();
+    expect(
+      findEmojiIconImage(document.body, defaultCategoryEmoji),
+    ).toBeInTheDocument();
     expect(screen.getByText("其他")).toBeInTheDocument();
   });
 });

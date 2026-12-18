@@ -1,9 +1,15 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { categoryEmojiGroups } from "config/categoryEmojis";
+import {
+  defaultMerchantTagEmoji,
+  merchantTagEmojiOptions,
+} from "config/merchantTagEmojis";
 import { findEmojiIconImage } from "test/emojiIcon";
 
 import { EmojiIcon } from "./EmojiIcon";
+import { resolveKuraItemIcon } from "./kuraItemIconRegistry";
 
 describe("EmojiIcon", () => {
   it("有 KuraNote 图标的 emoji 显示图片", () => {
@@ -16,10 +22,25 @@ describe("EmojiIcon", () => {
   });
 
   it("没有对应图标的 emoji 原样显示文本", () => {
-    const { container } = render(<EmojiIcon emoji="📦" />);
+    const { container } = render(<EmojiIcon emoji="🦄" />);
 
     expect(container.querySelector("img")).toBeNull();
-    expect(container).toHaveTextContent("📦");
+    expect(container).toHaveTextContent("🦄");
+  });
+
+  it("分类与商家分类可选的 emoji 全部有对应图标", () => {
+    const emojis = [
+      ...categoryEmojiGroups.flatMap((group) => [
+        group.groupIcon,
+        ...group.options.map((option) => option.emoji),
+      ]),
+      ...merchantTagEmojiOptions.map((option) => option.emoji),
+      defaultMerchantTagEmoji,
+    ];
+
+    for (const emoji of emojis) {
+      expect(resolveKuraItemIcon({ emoji }), emoji).not.toBeNull();
+    }
   });
 
   it("系统分类按 system_key 优先使用专用图标", () => {

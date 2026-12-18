@@ -7,7 +7,7 @@ export type { EmojiIconProps } from "./EmojiIcon";
 export {
   KURA_ITEM_ICON_NAMES,
   kuraItemIconByAccountType,
-  kuraItemIconSrc,
+  getKuraItemIconSrc,
   resolveKuraItemIcon,
 } from "./kuraItemIconRegistry";
 export type { KuraItemIconName } from "./kuraItemIconRegistry";
