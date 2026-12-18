@@ -25,7 +25,8 @@ import { typographyStyles } from "theme/typographyTokens";
 
 import { LedgerSetupSummaryCard } from "./LedgerSetupSummaryCard";
 import { useLedgerSetupConfirmStep } from "./useLedgerSetupConfirmStep";
-import { KuraItemIcon } from "atoms/icons";
+import { KuraItemIcon, KuraItemLabel } from "atoms/icons";
+import type { LedgerDefaultRootCategory } from "types/ledgers";
 
 const messages = ledgerSetupConfirmMessages;
 
@@ -44,7 +45,7 @@ const collapsedCategoryCount = 6;
  * 向导第 5 步「确认一览」：汇总将创建的内容，「完成创建」时写入默认数据并切换为当前账本。
  */
 export function LedgerSetupConfirmStep({
-  defaultRootCategoryNames,
+  defaultRootCategories,
   onGoToStep,
   onPrevious,
   ...props
@@ -183,7 +184,7 @@ export function LedgerSetupConfirmStep({
           icon={<CategoryRoundedIcon />}
           title={messages.categories.title}
         >
-          <CategorySummary names={defaultRootCategoryNames} />
+          <CategorySummary categories={defaultRootCategories} />
         </LedgerSetupSummaryCard>
 
         <LedgerSetupSummaryCard
@@ -227,18 +228,24 @@ function ChipList({ children }: { children: ReactNode }) {
 }
 
 /** 默认大分类：先显示前几个，「等 N 个」展开全部。 */
-function CategorySummary({ names }: { names: readonly string[] }) {
+function CategorySummary({
+  categories,
+}: {
+  categories: readonly LedgerDefaultRootCategory[];
+}) {
   const [expanded, setExpanded] = useState(false);
-  const collapsible = names.length > collapsedCategoryCount;
-  const visibleNames =
-    collapsible && !expanded ? names.slice(0, collapsedCategoryCount) : names;
+  const collapsible = categories.length > collapsedCategoryCount;
+  const visibleCategories =
+    collapsible && !expanded
+      ? categories.slice(0, collapsedCategoryCount)
+      : categories;
 
   return (
     <ChipList>
-      {visibleNames.map((name) => (
+      {visibleCategories.map(({ iconName, name }) => (
         <Chip
           key={name}
-          label={name}
+          label={<KuraItemLabel icon={iconName}>{name}</KuraItemLabel>}
           size="small"
           sx={chipSx}
           variant="outlined"
@@ -246,9 +253,9 @@ function CategorySummary({ names }: { names: readonly string[] }) {
       ))}
       {collapsible && !expanded ? (
         <Chip
-          aria-label={messages.categories.showAllLabel(names.length)}
+          aria-label={messages.categories.showAllLabel(categories.length)}
           clickable
-          label={messages.categories.more(names.length)}
+          label={messages.categories.more(categories.length)}
           onClick={() => setExpanded(true)}
           size="small"
           sx={moreChipSx}

@@ -29,6 +29,7 @@ export function toTransactionLinkCandidates(
           merchantId: record.merchant_id,
           merchantIconUrl: record.merchant_icon_url,
           amount: item.amount,
+          categoryIconName: item.categoryIconName ?? null,
           categoryName: item.categoryName,
           id: item.id,
           parentCategoryName: item.parentCategoryName,

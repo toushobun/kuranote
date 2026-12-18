@@ -75,6 +75,8 @@ export type CategorySummaryItem = {
   amount: string;
   businessNetAmount?: string;
   businessStatus?: TransactionBusinessStatus | null;
+  /** 分类的图标 key（列表行分类摘要显示图标） */
+  categoryIconName?: string | null;
   categoryName: string;
   categoryType?: TransactionCategoryType;
   id?: string;

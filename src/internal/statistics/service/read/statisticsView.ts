@@ -14,6 +14,8 @@ import {
 
 export type StatisticsRankItem = {
   amount: string;
+  /** 分类排行的分类图标 key（商家排行没有） */
+  iconName?: string | null;
   id: string;
   name: string;
   transactionCount: number;
@@ -60,6 +62,7 @@ type StatisticsMerchantInput = {
 };
 
 type StatisticsCategoryInput = {
+  icon_name?: string | null;
   id: string;
   name: string;
   parent_id: string | null;
@@ -78,6 +81,7 @@ type BuildStatisticsViewDataParams = {
 
 type RankingAccumulator = {
   amount: number;
+  iconName?: string | null;
   id: string;
   name: string;
   transactionIds: Set<string>;
@@ -171,6 +175,7 @@ export function buildStatisticsViewData({
       getCategoryDisplayName(category, categoryById),
       String(converted),
       recordId,
+      category.icon_name ?? null,
     );
   }
 
@@ -192,6 +197,7 @@ function addRankingAmount(
   name: string,
   amount: string,
   transactionId: string,
+  iconName?: string | null,
 ) {
   const value = Number(amount);
 
@@ -199,6 +205,7 @@ function addRankingAmount(
 
   const ranking = rankingById.get(id) ?? {
     amount: 0,
+    ...(iconName !== undefined ? { iconName } : {}),
     id,
     name,
     transactionIds: new Set<string>(),
@@ -228,6 +235,7 @@ function toSortedRanking(
   return [...rankingById.values()]
     .map((ranking) => ({
       amount: String(ranking.amount),
+      ...(ranking.iconName !== undefined ? { iconName: ranking.iconName } : {}),
       id: ranking.id,
       name: ranking.name,
       transactionCount: ranking.transactionIds.size,

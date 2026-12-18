@@ -33,7 +33,7 @@ import {
   formatTransactionTime,
   formatUnsignedCurrencyAmount,
 } from "utils/transactions";
-import { getKuraItemIconSrc } from "atoms/icons";
+import { getKuraItemIconSrc, KuraItemLabel } from "atoms/icons";
 
 export type TransactionRowProps = {
   item: TransactionRowItem;
@@ -106,10 +106,9 @@ export function TransactionRow({
           item.transferTargetCurrency,
         )} ${item.transferTargetCurrency}`
       : signedAmount;
-  const categorySummaryText = getTransactionCategorySummaryText(item);
-  const detailText = categorySummaryText ?? "";
+  const categorySummary = getTransactionCategorySummary(item);
   const hasDetailRow = Boolean(
-    detailText || item.note || businessStatuses.length > 0,
+    categorySummary || item.note || businessStatuses.length > 0,
   );
   const adjustmentNode =
     item.originalAmount !== undefined ? (
@@ -303,7 +302,7 @@ export function TransactionRow({
             minWidth: 0,
           }}
         >
-          {detailText || item.note ? (
+          {categorySummary || item.note ? (
             <Stack
               direction="row"
               sx={{
@@ -313,7 +312,7 @@ export function TransactionRow({
                 overflow: "hidden",
               }}
             >
-              {detailText ? (
+              {categorySummary ? (
                 <Typography
                   noWrap
                   sx={{
@@ -324,10 +323,22 @@ export function TransactionRow({
                     maxWidth: "100%",
                   }}
                 >
-                  {detailText}
+                  {categorySummary.categories.map((category, index) => (
+                    <Fragment key={`${category.id ?? ""}-${index}`}>
+                      {index > 0
+                        ? transactionCategorySummaryMessages.separator
+                        : null}
+                      <KuraItemLabel icon={category.categoryIconName}>
+                        {category.categoryName}
+                      </KuraItemLabel>
+                    </Fragment>
+                  ))}
+                  {categorySummary.hasMore
+                    ? transactionCategorySummaryMessages.more
+                    : null}
                 </Typography>
               ) : null}
-              {detailText && item.note ? <RowSeparator /> : null}
+              {categorySummary && item.note ? <RowSeparator /> : null}
               {item.note ? (
                 <Typography
                   noWrap
@@ -520,17 +531,19 @@ function formatRowAmount(item: TransactionRowItem) {
   );
 }
 
-function getTransactionCategorySummaryText(item: TransactionRowItem) {
-  if (item.type === "transfer" || item.categoryItems.length === 0) return null;
-
-  if (item.categoryItems.length === 1) {
-    return item.categoryItems[0]?.categoryName ?? null;
+/** 列表行的分类摘要：最多 3 个分类（超过时按金额取同方向的前 3 个并加「等」）。 */
+function getTransactionCategorySummary(
+  item: TransactionRowItem,
+): { categories: CategorySummaryItem[]; hasMore: boolean } | null {
+  if (
+    item.type === "transfer" ||
+    item.categoryItems.every((category) => !category.categoryName)
+  ) {
+    return null;
   }
 
   if (item.categoryItems.length <= 3) {
-    return item.categoryItems
-      .map((category) => category.categoryName)
-      .join("、");
+    return { categories: item.categoryItems, hasMore: false };
   }
 
   const targetTone = getCategoryTargetTone(item);
@@ -544,9 +557,7 @@ function getTransactionCategorySummaryText(item: TransactionRowItem) {
 
   if (topCategories.length === 0) return null;
 
-  return `${topCategories
-    .map((category) => category.categoryName)
-    .join("、")}${transactionCategorySummaryMessages.more}`;
+  return { categories: topCategories, hasMore: true };
 }
 
 function getCategoryTargetTone(item: TransactionRowItem): "income" | "expense" {

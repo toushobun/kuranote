@@ -1229,7 +1229,12 @@ describe("TransactionConfirmStep 只读", () => {
     expect(merchantAvatar).toBeInTheDocument();
     expect(merchantAvatar?.closest("button")).toBeNull();
     expect(screen.getByText("午餐")).toBeInTheDocument();
-    expect(screen.getByText("餐饮")).toHaveClass("MuiTypography-caption");
+    const groupHeader = screen
+      .getByText("餐饮")
+      .closest(".MuiTypography-caption");
+    expect(groupHeader).not.toBeNull();
+    // 分组标题与明细行的分类名前都显示 KuraNote 图标
+    expect(groupHeader?.querySelector("img[data-icon]")).not.toBeNull();
     expect(screen.getByText("PayPay")).toBeInTheDocument();
     expect(screen.queryAllByRole("button")).toHaveLength(0);
     expect(screen.queryByTestId("EditOutlinedIcon")).not.toBeInTheDocument();

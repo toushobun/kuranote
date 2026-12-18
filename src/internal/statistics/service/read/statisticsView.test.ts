@@ -71,12 +71,14 @@ const categories = [
     type: "expense" as const,
   },
   {
+    icon_name: "dining",
     id: "category-food",
     name: "外食",
     parent_id: "category-parent-food",
     type: "expense" as const,
   },
   {
+    icon_name: "toiletries",
     id: "category-daily",
     name: "日用品",
     parent_id: null,
@@ -162,12 +164,14 @@ describe("buildStatisticsViewData", () => {
     expect(view.categoryExpenseRanking).toEqual([
       {
         amount: "2500",
+        iconName: "dining",
         id: "category-food",
         name: "食费 / 外食",
         transactionCount: 2,
       },
       {
         amount: "600",
+        iconName: "toiletries",
         id: "category-daily",
         name: "日用品",
         transactionCount: 1,
@@ -210,7 +214,13 @@ describe("buildStatisticsViewData", () => {
   it("转账本金不计收支，手续费以转出币种汇率折算到支出与分类", () => {
     const view = buildStatisticsViewData({
       categories: [
-        { id: "fee", name: "🏧 手续费", parent_id: null, type: "expense" },
+        {
+          icon_name: "transfer-fee",
+          id: "fee",
+          name: "手续费",
+          parent_id: null,
+          type: "expense",
+        },
       ],
       currency: "JPY",
       items: [
@@ -242,8 +252,9 @@ describe("buildStatisticsViewData", () => {
     expect(view.categoryExpenseRanking).toEqual([
       {
         amount: "60",
+        iconName: "transfer-fee",
         id: "fee",
-        name: "🏧 手续费",
+        name: "手续费",
         transactionCount: 1,
       },
     ]);
@@ -336,12 +347,14 @@ describe("buildStatisticsViewData", () => {
       expect.arrayContaining([
         {
           amount: "300",
+          iconName: "toiletries",
           id: "category-daily",
           name: categories[2].name,
           transactionCount: 1,
         },
         {
           amount: "300",
+          iconName: "dining",
           id: "category-food",
           name: `${categories[0].name} / ${categories[1].name}`,
           transactionCount: 1,
@@ -512,6 +525,7 @@ describe("buildStatisticsViewData", () => {
       expect(view.categoryExpenseRanking).toEqual([
         {
           amount: "30",
+          iconName: null,
           id: "expense-category",
           name: "餐饮",
           transactionCount: 1,

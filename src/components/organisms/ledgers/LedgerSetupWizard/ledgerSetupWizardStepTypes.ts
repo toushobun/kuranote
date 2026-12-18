@@ -4,6 +4,7 @@ import type {
   LedgerSetupProgress,
   LedgerSetupWizardActions,
 } from "types/ledgers";
+import type { LedgerDefaultRootCategory } from "types/ledgers";
 
 // 入口页（服务端）组装 Action 时也需要该类型，定义放在 types/ledgers。
 export type { LedgerSetupWizardActions };
@@ -22,7 +23,7 @@ export type LedgerSetupCompletion = {
 export type LedgerSetupWizardStepProps = {
   actions: LedgerSetupWizardActions;
   /** 完成创建时将自动创建的大分类名称（按排序），确认一览展示用。 */
-  defaultRootCategoryNames: readonly string[];
+  defaultRootCategories: readonly LedgerDefaultRootCategory[];
   validationError?: string | null;
   onBusyChange: (busy: boolean) => void;
   /** 跳到指定步骤（确认一览的「修改」）。只允许跳到账本完成前可编辑的步骤，其他值忽略。 */

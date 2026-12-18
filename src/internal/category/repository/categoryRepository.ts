@@ -60,6 +60,7 @@ export type CategoryData = {
 
 export type CategorySummary = {
   system_key?: CategorySystemKey | null;
+  icon_name?: string | null;
   id: string;
   name: string;
   parent_id: string | null;
@@ -135,6 +136,7 @@ type CategoryRow = {
 
 type CategorySummaryRow = {
   system_key?: CategorySystemKey | null;
+  icon_name: string | null;
   id: string;
   name: string;
   parent_id: string | null;
@@ -188,6 +190,7 @@ function toCategoryData(row: CategoryRow): CategoryData {
 function toCategorySummary(row: CategorySummaryRow): CategorySummary {
   return {
     ...(row.system_key ? { system_key: row.system_key } : {}),
+    icon_name: row.icon_name,
     id: row.id,
     name: row.name,
     parent_id: row.parent_id,
@@ -386,7 +389,7 @@ export function createSupabaseCategoryRepository(
 
       const { data, error } = await supabase
         .from("category")
-        .select("id, name, parent_id, type, system_key")
+        .select("id, name, icon_name, parent_id, type, system_key")
         .eq("ledger_id", ledgerId)
         .in("id", uniqueCategoryIds);
       if (error) {
@@ -410,7 +413,7 @@ export function createSupabaseCategoryRepository(
 
       const { data: parentData, error: parentError } = await supabase
         .from("category")
-        .select("id, name, parent_id, type, system_key")
+        .select("id, name, icon_name, parent_id, type, system_key")
         .eq("ledger_id", ledgerId)
         .in("id", parentIds);
       if (parentError) {

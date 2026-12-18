@@ -39,6 +39,7 @@ export type TransactionRefundCandidate = {
   note?: string | null;
   reimbursementAmount?: string;
   amount: string;
+  categoryIconName?: string | null;
   categoryName: string;
   id: string;
   parentCategoryName: string | null;

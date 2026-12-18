@@ -58,7 +58,10 @@ export {
   ledgerSettingsErrorMessages,
   type LedgerSettingsErrorCode,
 } from "internal/ledger/errors/ledgerSettings";
-export type { LedgerCreateDefaults } from "internal/ledger/entity/ledgerCreateDefaults";
+export type {
+  LedgerCreateDefaults,
+  LedgerDefaultRootCategory,
+} from "internal/ledger/entity/ledgerCreateDefaults";
 export {
   ledgerCurrencies,
   isLedgerCurrency,

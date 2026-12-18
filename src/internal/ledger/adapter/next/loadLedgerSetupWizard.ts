@@ -36,17 +36,17 @@ export async function loadLedgerSetupWizard(): Promise<LedgerSetupWizardView> {
     createServerRequestDependencies(),
   ]);
   const container = createRequestContainer(dependencies);
-  const [{ defaults }, progress, defaultRootCategoryNames] = await Promise.all([
+  const [{ defaults }, progress, defaultRootCategories] = await Promise.all([
     container.ledger.service.getCreateDefaults({
       email,
       inheritedCurrency: currentLedger?.baseCurrency,
       userId,
     }),
     readLedgerSetupProgress(container.ledger.setupService),
-    container.ledger.setupService.listDefaultRootCategoryNames(),
+    container.ledger.setupService.listDefaultRootCategories(),
   ]);
 
-  return { defaultRootCategoryNames, defaults, progress };
+  return { defaultRootCategories, defaults, progress };
 }
 
 /**

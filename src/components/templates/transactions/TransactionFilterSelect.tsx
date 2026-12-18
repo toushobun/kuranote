@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 
+import { KuraItemLabel } from "atoms/icons";
+
 import { normalizeDraftValue } from "./transactionFilterUtils";
 
 export function TransactionFilterSelect({
@@ -12,7 +14,8 @@ export function TransactionFilterSelect({
   onChange,
 }: {
   label: string;
-  options: { label: string; value: string }[];
+  /** iconName 有值时在选项名称前显示分类图标 */
+  options: { iconName?: string | null; label: string; value: string }[];
   value?: string;
   onChange: (value: string | undefined) => void;
 }) {
@@ -35,7 +38,11 @@ export function TransactionFilterSelect({
       <MenuItem value="">全部</MenuItem>
       {options.map((option) => (
         <MenuItem key={option.value} value={option.value}>
-          {option.label}
+          {option.iconName !== undefined ? (
+            <KuraItemLabel icon={option.iconName}>{option.label}</KuraItemLabel>
+          ) : (
+            option.label
+          )}
         </MenuItem>
       ))}
     </TextField>

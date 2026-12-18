@@ -3,7 +3,7 @@ import type { Decorator } from "@storybook/nextjs-vite";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import {
   createLedgerSetupConfirmProgressFixture,
-  ledgerSetupDefaultRootCategoryNamesFixture,
+  ledgerSetupDefaultRootCategoriesFixture,
 } from "test/mocks/ledgerSetup";
 import type {
   LedgerSetupInviteMembers,
@@ -55,7 +55,7 @@ export function createLedgerSetupWizardStoryActions(
 
 /** 创建账本向导各 Story 共用的 args（Server Action 与进度由各 Story 指定）。 */
 export const ledgerSetupWizardStoryArgs = {
-  defaultRootCategoryNames: ledgerSetupDefaultRootCategoryNamesFixture,
+  defaultRootCategories: ledgerSetupDefaultRootCategoriesFixture,
   defaults: {
     baseCurrency: "JPY",
     displayColor: "amber" as const,
@@ -76,8 +76,8 @@ export function createLedgerSetupWizardLauncherStoryActions(
   return {
     loadWizard: async () => ({
       view: {
-        defaultRootCategoryNames: [
-          ...ledgerSetupWizardStoryArgs.defaultRootCategoryNames,
+        defaultRootCategories: [
+          ...ledgerSetupWizardStoryArgs.defaultRootCategories,
         ],
         defaults: ledgerSetupWizardStoryArgs.defaults,
         progress,

@@ -221,6 +221,7 @@ export function buildFilterCategoryOptions(
       .map((row) => [row.id, row.name]),
   );
   return rows.map((row) => ({
+    iconName: row.icon_name ?? null,
     id: row.id,
     name: row.name,
     parentId: row.parent_id,

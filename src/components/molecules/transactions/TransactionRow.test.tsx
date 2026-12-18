@@ -11,6 +11,21 @@ import {
   sharedPaymentWithOriginalAmountRowItem,
 } from "./transactionRowSharedPayment.testUtils";
 import { themeColorTokens } from "theme/themeColorTokens";
+import { findKuraItemIcon } from "test/kuraItemIcon";
+
+/** 分类摘要由图标与文字拼成，按整段文字找摘要所在的 Typography。 */
+function categorySummaryMatcher(text: string) {
+  return (_: string, element: Element | null) =>
+    element?.tagName === "P" && element.textContent === text;
+}
+
+function getCategorySummary(text: string) {
+  return screen.getByText(categorySummaryMatcher(text));
+}
+
+function getAllCategorySummaries(text: string) {
+  return screen.getAllByText(categorySummaryMatcher(text));
+}
 
 function incomeBusinessStatus(role: "refund" | "reimbursement") {
   return {
@@ -257,7 +272,7 @@ describe("TransactionRow", () => {
       />,
     );
     const metaRow = screen.getByText("日元现金").parentElement;
-    const detailGroup = screen.getByText("餐饮").parentElement;
+    const detailGroup = getCategorySummary("餐饮").parentElement;
     const note = screen.getByText("测试备注");
 
     expect(metaRow).not.toContainElement(note);
@@ -330,7 +345,7 @@ describe("TransactionRow", () => {
         showTime
       />,
     );
-    const detail = screen.getByText("餐饮");
+    const detail = getCategorySummary("餐饮");
     const note = screen.getByText("需要在月底交给公司办理费用报销的长备注");
     const badgeText = screen.getByText("待报销");
     const badge = badgeText.closest<HTMLElement>(".MuiChip-root");
@@ -396,7 +411,7 @@ describe("TransactionRow", () => {
         })}
       />,
     );
-    expect(screen.getByText("餐饮、日用品")).toBeInTheDocument();
+    expect(getCategorySummary("餐饮、日用品")).toBeInTheDocument();
   });
   it("三项小分类摘要显示全部小分类名", () => {
     render(
@@ -425,7 +440,35 @@ describe("TransactionRow", () => {
         })}
       />,
     );
-    expect(screen.getByText("餐饮、日用品、交通")).toBeInTheDocument();
+    expect(getCategorySummary("餐饮、日用品、交通")).toBeInTheDocument();
+  });
+  it("分类摘要的每个分类名前显示对应图标，未知图标显示默认图标", () => {
+    const { container } = render(
+      <TransactionRow
+        item={createItem({
+          categoryItems: [
+            {
+              amount: "800",
+              categoryIconName: "dining",
+              categoryName: "餐饮",
+              parentCategoryName: "饮食",
+              categoryType: "expense",
+            },
+            {
+              amount: "500",
+              categoryIconName: null,
+              categoryName: "交通",
+              parentCategoryName: "出行",
+              categoryType: "expense",
+            },
+          ],
+        })}
+      />,
+    );
+    const summary = getCategorySummary("餐饮、交通");
+    expect(findKuraItemIcon(summary, "dining")).not.toBeNull();
+    expect(findKuraItemIcon(summary, "default")).not.toBeNull();
+    expect(container.querySelectorAll("img[data-icon]")).toHaveLength(2);
   });
   it("超过三项支出小分类时显示最高三项支出并追加等字", () => {
     render(
@@ -460,7 +503,7 @@ describe("TransactionRow", () => {
         })}
       />,
     );
-    expect(screen.getByText("药品、日用品、餐饮等")).toBeInTheDocument();
+    expect(getCategorySummary("药品、日用品、餐饮等")).toBeInTheDocument();
   });
   it("超过三项收入小分类时显示最高三项收入并追加等字", () => {
     render(
@@ -503,7 +546,7 @@ describe("TransactionRow", () => {
         })}
       />,
     );
-    expect(screen.getByText("工资、奖金、副业等")).toBeInTheDocument();
+    expect(getCategorySummary("工资、奖金、副业等")).toBeInTheDocument();
   });
   it("超过三项净收入但收入分类不足三项时只显示收入分类", () => {
     render(
@@ -540,11 +583,11 @@ describe("TransactionRow", () => {
         })}
       />,
     );
-    expect(screen.getByText("工资等")).toBeInTheDocument();
+    expect(getCategorySummary("工资等")).toBeInTheDocument();
   });
   it("单条小分类摘要只显示小分类名", () => {
     render(<TransactionRow item={createItem()} />);
-    expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(getCategorySummary("餐饮")).toBeInTheDocument();
     expect(screen.queryByText("饮食 > 餐饮")).toBeNull();
     expect(screen.queryByText("餐饮等")).toBeNull();
   });
@@ -855,7 +898,7 @@ describe("TransactionRow", () => {
         </div>,
       );
 
-      const summaries = screen.getAllByText(detailText);
+      const summaries = getAllCategorySummaries(detailText);
       const plainRow = screen.getByTestId("category-only-row").children[0];
       const badgeRow = screen.getByTestId("business-badge-row").children[0];
       const plainGroup = summaries[0]?.parentElement?.parentElement;
@@ -952,7 +995,7 @@ describe("TransactionRow", () => {
         />,
       );
 
-      const category = screen.getByText(categoryName);
+      const category = getCategorySummary(categoryName);
       const badges = category.parentElement?.parentElement?.children[1];
       expect(category).toHaveClass("MuiTypography-noWrap");
       expect(category).toHaveStyle({ flexShrink: "0", maxWidth: "100%" });
@@ -1037,8 +1080,13 @@ describe("TransactionRow", () => {
         />,
       );
 
-      expect(screen.getByText("退款收入")).toBeInTheDocument();
-      expect(screen.getByText("报销收入")).toBeInTheDocument();
+      const badgeTexts = Array.from(
+        document.querySelectorAll(".MuiChip-root"),
+        (badge) => badge.textContent,
+      );
+      expect(badgeTexts).toEqual(
+        expect.arrayContaining(["退款收入", "报销收入"]),
+      );
     });
 
     it("多条支出按维度汇总核销金额且结算状态只显示一次", () => {
@@ -1465,7 +1513,7 @@ describe("TransactionRow \u4E0D\u5C55\u793A\u8BB0\u8D26\u4EBA", () => {
     const account = screen.getByText("日元现金");
     const note = screen.getByText("买菜");
     const metaRow = account.parentElement;
-    const detailGroup = screen.getByText("餐饮").parentElement;
+    const detailGroup = getCategorySummary("餐饮").parentElement;
 
     expect(metaRow?.textContent).toContain("日元现金");
     expect(metaRow?.textContent).toMatch(/日元现金\|\d{2}:\d{2}/);

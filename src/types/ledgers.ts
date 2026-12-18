@@ -1,6 +1,7 @@
 import type {
   CurrentLedgerRole,
   LedgerCreateDefaults,
+  LedgerDefaultRootCategory,
   LedgerDeletionImpact,
   LedgerPlaceholderMemberSummary,
   LedgerSetup,
@@ -75,7 +76,7 @@ export type PendingLedgerInvite = {
   token: string | null;
 };
 
-export type { LedgerPlaceholderMemberSummary };
+export type { LedgerDefaultRootCategory, LedgerPlaceholderMemberSummary };
 
 export { isLedgerInviteRole, ledgerInviteRoles, type LedgerInviteRole };
 
@@ -108,8 +109,8 @@ export type LedgerSetupProgress = {
 
 /** 打开创建账本向导所需的数据。尚未创建账本时 progress 为 null。 */
 export type LedgerSetupWizardView = LedgerCreateDefaults & {
-  /** 完成创建时将自动创建的大分类名称（按排序），确认一览展示用。 */
-  defaultRootCategoryNames: string[];
+  /** 完成创建时将自动创建的大分类（按排序），确认一览展示用。 */
+  defaultRootCategories: LedgerDefaultRootCategory[];
   progress: LedgerSetupProgress | null;
 };
 
