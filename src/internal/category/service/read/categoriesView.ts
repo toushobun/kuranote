@@ -35,6 +35,7 @@ export function buildCategoriesView({
     parentOptions: roots
       .filter((category) => !category.system_key)
       .map((category) => ({
+        iconName: category.icon_name,
         id: category.id,
         name: category.name,
         type: category.type,

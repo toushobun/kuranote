@@ -95,7 +95,7 @@ describe("category router", () => {
       `https://kuranote.example/ledgers/${ledgerId}/categories`,
       {
         body: JSON.stringify({
-          iconName: "🍽️",
+          iconName: "dining",
           name: "  餐饮  ",
           parentId: null,
           type: "expense",
@@ -107,7 +107,7 @@ describe("category router", () => {
 
     expect(response.status).toBe(201);
     expect(create).toHaveBeenCalledWith({
-      iconName: "🍽️",
+      iconName: "dining",
       ledgerId,
       name: "餐饮",
       parentId: null,
@@ -152,7 +152,7 @@ describe("category router", () => {
       `https://kuranote.example/ledgers/${ledgerId}/categories`,
       {
         body: JSON.stringify({
-          iconName: "🍽️",
+          iconName: "dining",
           name: "餐饮",
           parentId: null,
           type: "expense",
@@ -175,7 +175,7 @@ describe("category router", () => {
       `https://kuranote.example/ledgers/${ledgerId}/categories`,
       {
         body: JSON.stringify({
-          iconName: "🍽️",
+          iconName: "dining",
           name: "餐饮",
           parentId: null,
           type: "expense",
@@ -199,7 +199,7 @@ describe("category router", () => {
     const updateResponse = await app.request(
       `https://kuranote.example/ledgers/${ledgerId}/categories/${categoryId}`,
       {
-        body: JSON.stringify({ iconName: "🍜", name: "外食" }),
+        body: JSON.stringify({ iconName: "noodles", name: "外食" }),
         headers,
         method: "PATCH",
       },
@@ -226,7 +226,7 @@ describe("category router", () => {
     expect(reorderResponse.status).toBe(200);
     expect(update).toHaveBeenCalledWith({
       categoryId,
-      iconName: "🍜",
+      iconName: "noodles",
       ledgerId,
       name: "外食",
       userId,
@@ -258,7 +258,7 @@ describe("category router", () => {
       `https://kuranote.example/ledgers/${ledgerId}/categories`,
       {
         body: JSON.stringify({
-          iconName: "🍽️",
+          iconName: "dining",
           name: "餐饮",
           parentId: null,
           type: "expense",

@@ -1,14 +1,10 @@
 import { z } from "@hono/zod-openapi";
 
-import { categoryEmojiValues } from "config/categoryEmojis";
+import { categoryIconValues } from "config/categoryIcons";
 import {
   categoryErrorCodes,
   type CategoryValidationErrorCode,
 } from "internal/category/errors";
-import {
-  getCategoryStoredName,
-  getUnicodeCharacterCount,
-} from "utils/categoryNames";
 
 export const categoryNameMaxLength = 100;
 export const maxReorderCategoryCount = 200;
@@ -23,7 +19,7 @@ const parentIdSchema = z
 const categoryTypeSchema = z.enum(["expense", "income"]);
 const categoryIconSchema = z
   .string()
-  .refine((value) => categoryEmojiValues.has(value), {
+  .refine((value) => categoryIconValues.has(value), {
     message: categoryErrorCodes.iconInvalid,
   });
 const categoryNameSchema = z
@@ -34,23 +30,6 @@ const categoryNameSchema = z
     message: categoryErrorCodes.nameTooLong,
   });
 
-function validateStoredNameLength(
-  value: { iconName: string; name: string },
-  context: z.RefinementCtx,
-) {
-  if (
-    getUnicodeCharacterCount(
-      getCategoryStoredName(value.name, value.iconName),
-    ) > categoryNameMaxLength
-  ) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: categoryErrorCodes.nameTooLong,
-      path: ["name"],
-    });
-  }
-}
-
 export const categoryLedgerParamsSchema = z.object({
   ledgerId: uuidSchema,
 });
@@ -59,21 +38,17 @@ export const categoryParamsSchema = z.object({
   ledgerId: uuidSchema,
 });
 
-export const createCategoryRequestSchema = z
-  .object({
-    iconName: categoryIconSchema,
-    name: categoryNameSchema,
-    parentId: parentIdSchema,
-    type: categoryTypeSchema,
-  })
-  .superRefine(validateStoredNameLength);
+export const createCategoryRequestSchema = z.object({
+  iconName: categoryIconSchema,
+  name: categoryNameSchema,
+  parentId: parentIdSchema,
+  type: categoryTypeSchema,
+});
 
-export const updateCategoryRequestSchema = z
-  .object({
-    iconName: categoryIconSchema,
-    name: categoryNameSchema,
-  })
-  .superRefine(validateStoredNameLength);
+export const updateCategoryRequestSchema = z.object({
+  iconName: categoryIconSchema,
+  name: categoryNameSchema,
+});
 
 export const reorderCategoriesRequestSchema = z.object({
   categoryIds: z

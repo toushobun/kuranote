@@ -9,14 +9,14 @@ const meta = {
     initialTagIds: ["tag-1"],
     tags: [
       {
-        icon: "🛒",
+        icon: "supermarket",
         id: "tag-1",
         merchant_count: 2,
         name: "超市",
         sort_order: 0,
       },
       {
-        icon: "📦",
+        icon: "parcel",
         id: "tag-2",
         merchant_count: 1,
         name: "电商",

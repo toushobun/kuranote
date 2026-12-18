@@ -43,7 +43,7 @@ import type {
 } from "types/merchants";
 
 import { useMerchantDisplayNameListAction } from "./useMerchantDisplayNameListAction";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
 export type MerchantsTemplateProps = {
   loadPresetsAction?: MerchantPresetLoadAction;
@@ -251,8 +251,11 @@ export function MerchantsTemplate({
                 {selectedTag ? (
                   <Typography variant="body2">
                     当前筛选：
-                    <EmojiIcon emoji={selectedTag.icon} /> {selectedTag.name} ·{" "}
-                    {merchants.length} 个商家
+                    <KuraItemIcon
+                      fallback="tag-default"
+                      name={selectedTag.icon}
+                    />{" "}
+                    {selectedTag.name} · {merchants.length} 个商家
                   </Typography>
                 ) : tags.length > 0 ? (
                   <InlineHint variant="plain">

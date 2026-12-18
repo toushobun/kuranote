@@ -31,7 +31,9 @@ describe("categoriesView", () => {
     ).toEqual({
       canManageCategories: true,
       categories: [{ ...categories[0], children: [categories[1]] }],
-      parentOptions: [{ id: parentId, name: "餐饮", type: "expense" }],
+      parentOptions: [
+        { iconName: null, id: parentId, name: "餐饮", type: "expense" },
+      ],
     });
   });
 

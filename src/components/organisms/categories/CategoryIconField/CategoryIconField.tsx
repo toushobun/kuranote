@@ -1,13 +1,10 @@
 "use client";
 
-import {
-  categoryEmojiGroups,
-  categoryEmojiOptions,
-} from "config/categoryEmojis";
+import { categoryIconGroups, categoryIconOptions } from "config/categoryIcons";
 import { GroupedIconPicker } from "molecules/ui/GroupedIconPicker/GroupedIconPicker";
 
 type CategoryIconFieldProps = {
-  onChange: (emoji: string) => void;
+  onChange: (icon: string) => void;
   value: string;
 };
 
@@ -15,11 +12,11 @@ export function CategoryIconField({ onChange, value }: CategoryIconFieldProps) {
   return (
     <GroupedIconPicker
       fieldLabel="分类图标"
-      groups={categoryEmojiGroups}
+      groups={categoryIconGroups}
       helperText="从内置图标库中选择，方便在记账时快速识别分类。"
       inputName="iconName"
       onChange={onChange}
-      options={categoryEmojiOptions}
+      options={categoryIconOptions}
       value={value}
     />
   );

@@ -28,7 +28,6 @@ import {
   categorySearchMessages,
   categorySystemMessages,
 } from "config/categoryMessages";
-import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -47,7 +46,6 @@ import type {
   CategoryTreeItem,
 } from "types/categories";
 import type { TransactionType } from "types/transactions";
-import { getCategoryDisplayName } from "utils/categoryNames";
 
 import {
   CategoryChip,
@@ -57,7 +55,7 @@ import { CategoryDialogActions } from "../CategoryDialogActions/CategoryDialogAc
 import { CategoryIconField } from "../CategoryIconField/CategoryIconField";
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
 import { useCategoryList } from "./useCategoryList";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
@@ -94,8 +92,7 @@ function CategoryRowItem({
   onEdit,
   onToggle,
 }: CategoryRowItemProps) {
-  const displayName = getCategoryDisplayName(category.name, category.icon_name);
-  const iconName = category.icon_name ?? defaultCategoryEmoji;
+  const displayName = category.name;
 
   return (
     <Box data-category-row-id={category.id}>
@@ -128,7 +125,7 @@ function CategoryRowItem({
               width: 38,
             }}
           >
-            <EmojiIcon emoji={iconName} systemKey={category.system_key} />
+            <KuraItemIcon name={category.icon_name} />
           </Box>
 
           <Box sx={{ flex: 1, minWidth: 0, pl: { xs: 0.75, sm: 0.25 } }}>

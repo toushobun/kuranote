@@ -27,21 +27,21 @@ const merchant = createMerchantRow({
   note: "常去的超市",
   tags: [
     {
-      icon: "🛒",
+      icon: "supermarket",
       id: "tag-supermarket",
       merchant_count: 1,
       name: "超市",
       sort_order: 1,
     },
     {
-      icon: "🧴",
+      icon: "toiletries",
       id: "tag-daily",
       merchant_count: 1,
       name: "日用",
       sort_order: 2,
     },
     {
-      icon: "🛋️",
+      icon: "furniture",
       id: "tag-home",
       merchant_count: 1,
       name: "家居",

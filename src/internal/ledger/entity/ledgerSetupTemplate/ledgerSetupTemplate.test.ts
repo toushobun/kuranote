@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { merchantTagEmojiValues } from "config/merchantTagEmojis";
+import { merchantTagIconValues } from "config/merchantTagIcons";
 import { ledgerSetupLimits } from "internal/ledger/entity/ledgerSetup";
 import { getLedgerSetupTemplate } from "./getLedgerSetupTemplate";
 import {
@@ -202,7 +202,7 @@ describe.each(ledgerSetupRegions)("%s 模板约束", (region) => {
       expect(charLength(icon)).toBeLessThanOrEqual(
         ledgerSetupLimits.merchantTagIconMaxLength,
       );
-      expect(merchantTagEmojiValues.has(icon), icon).toBe(true);
+      expect(merchantTagIconValues.has(icon), icon).toBe(true);
     }
   });
 

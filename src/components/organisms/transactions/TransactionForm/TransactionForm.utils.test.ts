@@ -54,11 +54,13 @@ describe("buildCategoryPickerGroups", () => {
 
     expect(result).toHaveLength(2);
     expect(result[0]).toEqual({
+      iconName: null,
       id: "p1",
       name: "食品",
       categories: [categories[0], categories[1]],
     });
     expect(result[1]).toEqual({
+      iconName: null,
       id: "p2",
       name: "交通",
       categories: [categories[2]],
@@ -75,7 +77,12 @@ describe("buildCategoryPickerGroups", () => {
     const result = buildCategoryPickerGroups([category]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toEqual({ id: "", name: "其他", categories: [category] });
+    expect(result[0]).toEqual({
+      iconName: null,
+      id: "",
+      name: "其他",
+      categories: [category],
+    });
   });
 
   it("空数组时返回空组", () => {

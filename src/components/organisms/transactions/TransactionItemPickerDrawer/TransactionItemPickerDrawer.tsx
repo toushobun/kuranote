@@ -17,8 +17,6 @@ import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
 import { categoryCreateMessages } from "config/categoryMessages";
 import type { CategoryParentOption } from "types/categories";
-import { getCategoryDisplayName } from "utils/categoryNames";
-import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
@@ -64,7 +62,7 @@ import type {
 import { matchesCategorySearch } from "./TransactionCategorySearch";
 
 import type { TransactionIncomeLinksContextValue } from "../TransactionForm/TransactionIncomeLinksContext";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
@@ -258,6 +256,7 @@ export function TransactionItemPickerDrawer({
       ...parents.map(
         (parent) =>
           existingGroups.find((group) => group.id === parent.id) ?? {
+            iconName: parent.iconName,
             id: parent.id,
             name: parent.name,
             categories: [],
@@ -486,25 +485,20 @@ export function TransactionItemPickerDrawer({
                 sections={displayedGroups.map((group) => {
                   return {
                     key: group.id,
-                    label: getCategoryDisplayName(group.name, undefined),
-                    title: group.name,
+                    label: group.name,
+                    title: (
+                      <>
+                        <KuraItemIcon name={group.iconName} /> {group.name}
+                      </>
+                    ),
                     content: (
                       <>
                         {group.categories.map((category) => (
                           <PickerGridCell
                             key={category.id}
                             columns={columns}
-                            label={getCategoryDisplayName(
-                              category.name,
-                              category.iconName,
-                            )}
-                            icon={
-                              <EmojiIcon
-                                emoji={
-                                  category.iconName || defaultCategoryEmoji
-                                }
-                              />
-                            }
+                            label={category.name}
+                            icon={<KuraItemIcon name={category.iconName} />}
                             selected={pickerCategoryId === category.id}
                             disabled={isCategoryDisabled(category)}
                             onClick={() =>

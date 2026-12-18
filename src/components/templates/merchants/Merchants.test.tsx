@@ -181,7 +181,7 @@ describe("MerchantsTemplate", () => {
       <MerchantsTemplate
         {...baseProps}
         selectedTag={{
-          icon: "🛒",
+          icon: "supermarket",
           id: "tag-1",
           merchant_count: 1,
           name: "超市",
@@ -210,7 +210,7 @@ describe("MerchantsTemplate", () => {
         {...baseProps}
         tags={[
           {
-            icon: "🛒",
+            icon: "supermarket",
             id: "tag-1",
             merchant_count: 1,
             name: "超市",
@@ -273,7 +273,7 @@ describe("MerchantsTemplate", () => {
         {...baseProps}
         tags={[
           {
-            icon: "🛒",
+            icon: "supermarket",
             id: "tag-1",
             merchant_count: 1,
             name: "超市",
@@ -307,7 +307,7 @@ describe("MerchantsTemplate", () => {
   it("展开后权限被移除时隐藏管理区并恢复筛选区", async () => {
     const tags = [
       {
-        icon: "🛒",
+        icon: "supermarket",
         id: "tag-1",
         merchant_count: 1,
         name: "超市",
@@ -363,7 +363,7 @@ describe("MerchantsTemplate", () => {
         canManageMerchants={false}
         tags={[
           {
-            icon: "🛒",
+            icon: "supermarket",
             id: "tag-1",
             merchant_count: 1,
             name: "超市",
@@ -384,7 +384,7 @@ describe("MerchantsTemplate", () => {
   it("权限移除后关闭并清除旧的新增弹窗", async () => {
     const tags = [
       {
-        icon: "🛒",
+        icon: "supermarket",
         id: "tag-1",
         merchant_count: 1,
         name: "超市",
@@ -429,7 +429,7 @@ describe("MerchantsTemplate", () => {
   it("权限移除后关闭并清除旧的编辑弹窗", async () => {
     const tags = [
       {
-        icon: "🛒",
+        icon: "supermarket",
         id: "tag-1",
         merchant_count: 1,
         name: "超市",
@@ -483,14 +483,14 @@ describe("MerchantsTemplate", () => {
         reorderAction={pendingReorderAction}
         tags={[
           {
-            icon: "🛒",
+            icon: "supermarket",
             id: "tag-1",
             merchant_count: 1,
             name: "超市",
             sort_order: 0,
           },
           {
-            icon: "🍽️",
+            icon: "dining",
             id: "tag-2",
             merchant_count: 2,
             name: "餐饮",
@@ -523,14 +523,14 @@ describe("MerchantsTemplate", () => {
       });
     const tags = [
       {
-        icon: "🛒",
+        icon: "supermarket",
         id: "tag-1",
         merchant_count: 1,
         name: "超市",
         sort_order: 0,
       },
       {
-        icon: "🍽️",
+        icon: "dining",
         id: "tag-2",
         merchant_count: 2,
         name: "餐饮",

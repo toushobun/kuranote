@@ -1,8 +1,20 @@
 import type { TransactionStepFlowProps } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow.types";
 import { getMerchantSearchTexts } from "utils/merchants";
 const tags = [
-  { id: "food", name: "餐饮", icon: "🍴", merchant_count: 1, sort_order: 0 },
-  { id: "shop", name: "超市", icon: "🛒", merchant_count: 2, sort_order: 1 },
+  {
+    id: "food",
+    name: "餐饮",
+    icon: "dining",
+    merchant_count: 1,
+    sort_order: 0,
+  },
+  {
+    id: "shop",
+    name: "超市",
+    icon: "supermarket",
+    merchant_count: 2,
+    sort_order: 1,
+  },
 ];
 export const flowFixture: TransactionStepFlowProps = {
   open: true,

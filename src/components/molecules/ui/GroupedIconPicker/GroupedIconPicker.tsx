@@ -15,19 +15,20 @@ import { useId, useState } from "react";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { designTokens } from "theme/theme";
-import type {
-  EmojiIconGroup,
-  EmojiIconOption,
-} from "../EmojiIconField/EmojiIconField";
-import { EmojiIcon } from "atoms/icons";
+import {
+  getItemIconLabel,
+  type ItemIconGroup,
+  type ItemIconOption,
+} from "../ItemIconField/ItemIconField";
+import { KuraItemIcon } from "atoms/icons";
 
 export type GroupedIconPickerProps = {
   fieldLabel: string;
-  groups: readonly EmojiIconGroup[];
+  groups: readonly ItemIconGroup[];
   helperText: string;
   inputName: string;
-  onChange: (emoji: string) => void;
-  options: readonly EmojiIconOption[];
+  onChange: (icon: string) => void;
+  options: readonly ItemIconOption[];
   value: string;
 };
 
@@ -47,7 +48,7 @@ export function GroupedIconPicker({
     options: options.filter((option) => option.groupId === group.id),
   }));
   const canConfirm = sections.some((group) =>
-    group.options.some((option) => option.emoji === draftValue),
+    group.options.some((option) => option.icon === draftValue),
   );
   const closePicker = () => setDraftValue(null);
   useBackLayer(draftValue !== null, closePicker, 1);
@@ -61,7 +62,7 @@ export function GroupedIconPicker({
         </Typography>
         <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
           <Box
-            aria-label={`当前${fieldLabel}：${value}`}
+            aria-label={`当前${fieldLabel}：${getItemIconLabel(options, value)}`}
             sx={{
               bgcolor: "primary.light",
               borderRadius: `${designTokens.radius.sm}px`,
@@ -70,7 +71,7 @@ export function GroupedIconPicker({
               flexShrink: 0,
             }}
           >
-            <EmojiIcon emoji={value} />
+            <KuraItemIcon name={value} />
           </Box>
           <Typography
             id={`${id}-helper`}
@@ -122,7 +123,7 @@ export function GroupedIconPicker({
                 >
                   {group.groupIcon && (
                     <Box component="span" aria-hidden="true" sx={{ mr: 1 }}>
-                      <EmojiIcon emoji={group.groupIcon} />
+                      <KuraItemIcon name={group.groupIcon} />
                     </Box>
                   )}
                   {group.label}{" "}
@@ -139,20 +140,20 @@ export function GroupedIconPicker({
                 >
                   {group.options.map((option) => (
                     <ButtonBase
-                      key={option.emoji}
+                      key={option.icon}
                       type="button"
                       aria-label={`选择${option.label}图标`}
-                      aria-pressed={draftValue === option.emoji}
-                      onClick={() => setDraftValue(option.emoji)}
+                      aria-pressed={draftValue === option.icon}
+                      onClick={() => setDraftValue(option.icon)}
                       sx={{
                         aspectRatio: "1",
                         border: 2,
                         borderColor:
-                          draftValue === option.emoji
+                          draftValue === option.icon
                             ? "primary.main"
                             : "divider",
                         bgcolor:
-                          draftValue === option.emoji
+                          draftValue === option.icon
                             ? "primary.light"
                             : "background.paper",
                         borderRadius: `${designTokens.radius.item}px`,
@@ -165,8 +166,8 @@ export function GroupedIconPicker({
                         },
                       }}
                     >
-                      <EmojiIcon emoji={option.emoji} />
-                      {draftValue === option.emoji && (
+                      <KuraItemIcon name={option.icon} />
+                      {draftValue === option.icon && (
                         <CheckRoundedIcon
                           color="primary"
                           fontSize="small"

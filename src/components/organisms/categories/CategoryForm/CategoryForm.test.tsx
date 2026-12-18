@@ -137,7 +137,7 @@ describe("CategoryForm", () => {
     await waitFor(() => expect(createCategoryAction).toHaveBeenCalledOnce());
     const data = createCategoryAction.mock.calls[0][0] as FormData;
     expect(data.get("name")).toBe("验收分类");
-    expect(data.get("iconName")).toBe("🍜");
+    expect(data.get("iconName")).toBe("noodles");
     expect(data.get("type")).toBe("expense");
     expect(data.get("parentId")).toBe("");
   });
@@ -153,7 +153,7 @@ describe("CategoryForm", () => {
     expect(
       screen.getByPlaceholderText("例如：餐饮、工资、交通"),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("当前分类图标：📁")).toBeInTheDocument();
+    expect(screen.getByLabelText("当前分类图标：默认")).toBeInTheDocument();
   });
 
   it("新增弹窗的取消与提交按钮横向铺满并保持取消行为", async () => {

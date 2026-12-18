@@ -1,10 +1,10 @@
-import { defaultCategoryEmoji } from "config/categoryEmojis";
+import { categoryIconOptions, defaultCategoryIcon } from "config/categoryIcons";
+import { matchKuraItemIconByName } from "utils/kuraItemIconMatch";
 import type { CategoryType } from "internal/category/entity/categoryType";
 import type {
   ActiveCategorySummary,
   CategoryService,
 } from "internal/category/service/categoryService";
-import { getCategoryDisplayName } from "utils/categoryNames";
 
 export type CategoryImportEntry = {
   id: string;
@@ -40,7 +40,7 @@ export function createCategoryImportService(
       await service.listActiveSummaries({ ...input, includeSystem: true })
     ).map((category) => ({
       id: category.id,
-      name: getCategoryDisplayName(category.name, null),
+      name: category.name,
       parentId: category.parent_id,
       type: category.type,
       ...(category.system_key ? { systemKey: category.system_key } : {}),
@@ -50,7 +50,11 @@ export function createCategoryImportService(
   return {
     async createCategory({ ledgerId, name, parentId, type, userId }) {
       const categoryId = await service.create({
-        iconName: defaultCategoryEmoji,
+        iconName: matchKuraItemIconByName(
+          name,
+          categoryIconOptions,
+          defaultCategoryIcon,
+        ),
         ledgerId,
         name,
         parentId,

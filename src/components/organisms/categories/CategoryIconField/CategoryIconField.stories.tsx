@@ -19,7 +19,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  name: "Emoji 图标选择器",
+  name: "分类图标选择器",
 };
 
 export const Grouped: Story = {

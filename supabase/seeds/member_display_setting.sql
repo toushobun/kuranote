@@ -36,14 +36,14 @@ select
     '00000000-0000-4000-8000-000000000031'::uuid
 from (
     values
-        ('超市', '🛒', 0),
-        ('便利店', '🏪', 1),
-        ('餐饮', '🍽️', 2),
-        ('百货店', '🏬', 3),
-        ('电商', '📦', 4),
-        ('旅行', '✈️', 5),
-        ('通讯', '📶', 6),
-        ('生活', '🏠', 7)
+        ('超市', 'supermarket', 0),
+        ('便利店', 'convenience-store', 1),
+        ('餐饮', 'dining', 2),
+        ('百货店', 'department-store', 3),
+        ('电商', 'parcel', 4),
+        ('旅行', 'airplane', 5),
+        ('通讯', 'telecom', 6),
+        ('生活', 'home', 7)
 ) defaults(name, icon, sort_order)
 where exists (
     select 1

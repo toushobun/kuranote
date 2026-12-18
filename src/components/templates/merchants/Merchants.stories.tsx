@@ -16,35 +16,35 @@ const reorderAction = async () => ({});
 
 const tags = [
   {
-    icon: "🛒",
+    icon: "supermarket",
     id: "00000000-0000-4000-8000-000000002001",
     merchant_count: 1,
     name: "超市",
     sort_order: 0,
   },
   {
-    icon: "📦",
+    icon: "parcel",
     id: "00000000-0000-4000-8000-000000002002",
     merchant_count: 1,
     name: "电商",
     sort_order: 1,
   },
   {
-    icon: "🍽️",
+    icon: "dining",
     id: "00000000-0000-4000-8000-000000002003",
     merchant_count: 4,
     name: "餐饮",
     sort_order: 2,
   },
   {
-    icon: "🛋️",
+    icon: "furniture",
     id: "00000000-0000-4000-8000-000000002004",
     merchant_count: 3,
     name: "家居",
     sort_order: 3,
   },
   {
-    icon: "🧴",
+    icon: "toiletries",
     id: "00000000-0000-4000-8000-000000002005",
     merchant_count: 5,
     name: "日用",

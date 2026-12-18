@@ -37,7 +37,7 @@ const categories = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🍽️",
+    icon_name: "dining",
     id: rootId,
     name: "餐饮",
     parent_id: null,
@@ -47,7 +47,7 @@ const categories = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🛒",
+    icon_name: "supermarket",
     id: secondRootId,
     name: "日常购物",
     parent_id: null,

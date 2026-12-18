@@ -51,6 +51,7 @@ export type CategoryTreeItem = Category & {
 };
 
 export type CategoryParentOption = {
+  iconName?: string | null;
   id: string;
   name: string;
   type: CategoryType;

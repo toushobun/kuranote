@@ -36,18 +36,18 @@ const categories = [
     children: [
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "🍜",
+        icon_name: "noodles",
         id: expenseChildId,
-        name: "🍜 外食",
+        name: "外食",
         parent_id: expenseRootId,
         sort_order: 10,
         type: "expense" as const,
       },
     ],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🍽️",
+    icon_name: "dining",
     id: expenseRootId,
-    name: "🍽️ 餐饮",
+    name: "餐饮",
     parent_id: null,
     sort_order: 10,
     type: "expense" as const,
@@ -55,7 +55,7 @@ const categories = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🛒",
+    icon_name: "supermarket",
     id: expenseSecondRootId,
     name: "日常购物",
     parent_id: null,
@@ -65,9 +65,9 @@ const categories = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "💰",
+    icon_name: "income",
     id: incomeRootId,
-    name: "💰 工资",
+    name: "工资",
     parent_id: null,
     sort_order: 10,
     type: "income" as const,
@@ -174,7 +174,7 @@ describe("CategoryList", () => {
     const data = updateCategoryAction.mock.calls[0][0];
     expect(data.get("categoryId")).toBe(expenseChildId);
     expect(data.get("name")).toBe("新的外食");
-    expect(data.get("iconName")).toBe("☕");
+    expect(data.get("iconName")).toBe("coffee");
     expect(archiveCategoryAction).not.toHaveBeenCalled();
   });
 
@@ -195,7 +195,7 @@ describe("CategoryList", () => {
       within(confirmDialog).getByText("修正的内容尚未保存，是否保存？"),
     ).toBeInTheDocument();
     expect(screen.getByDisplayValue("新的外食")).toBeInTheDocument();
-    expect(screen.getByLabelText("当前分类图标：☕")).toBeInTheDocument();
+    expect(screen.getByLabelText("当前分类图标：咖啡")).toBeInTheDocument();
 
     fireEvent.click(
       within(confirmDialog).getByRole("button", { name: "继续编辑" }),
@@ -209,7 +209,7 @@ describe("CategoryList", () => {
       screen.getByRole("heading", { name: "编辑分类" }),
     ).toBeInTheDocument();
     expect(screen.getByDisplayValue("新的外食")).toBeInTheDocument();
-    expect(screen.getByLabelText("当前分类图标：☕")).toBeInTheDocument();
+    expect(screen.getByLabelText("当前分类图标：咖啡")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
     const secondConfirmDialog = await screen.findByRole("dialog", {
@@ -459,7 +459,7 @@ describe("CategoryList", () => {
     expect(screen.queryByRole("button", { name: /^编辑/ })).toBeNull();
   });
 
-  it("编辑分类时显示名称与当前 Emoji", () => {
+  it("编辑分类时显示名称与当前图标", () => {
     renderList();
 
     fireEvent.click(screen.getByRole("button", { name: "编辑餐饮" }));
@@ -473,7 +473,7 @@ describe("CategoryList", () => {
     expect(screen.getByRole("textbox", { name: "分类名称" })).toHaveValue(
       "餐饮",
     );
-    expect(screen.getByLabelText("当前分类图标：🍽️")).toBeInTheDocument();
+    expect(screen.getByLabelText("当前分类图标：餐饮")).toBeInTheDocument();
   });
 
   it("归档操作先确认，取消不提交，确认后提交分类 ID", async () => {

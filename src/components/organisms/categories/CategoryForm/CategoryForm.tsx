@@ -17,7 +17,7 @@ import {
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { categoryCreateMessages } from "config/categoryMessages";
-import { defaultCategoryEmoji } from "config/categoryEmojis";
+import { defaultCategoryIcon } from "config/categoryIcons";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
 import {
@@ -104,7 +104,7 @@ function CategoryFormContent({
   const [selectedParentId, setSelectedParentId] = useState(
     initialParent?.id ?? "",
   );
-  const [iconName, setIconName] = useState(defaultCategoryEmoji);
+  const [iconName, setIconName] = useState<string>(defaultCategoryIcon);
   const filteredParentOptions = parentOptions.filter(
     (option) => option.type === selectedType,
   );
@@ -114,7 +114,7 @@ function CategoryFormContent({
     setCategoryName("");
     setSelectedType(initialParent?.type ?? "expense");
     setSelectedParentId(initialParent?.id ?? "");
-    setIconName(defaultCategoryEmoji);
+    setIconName(defaultCategoryIcon);
   }
 
   const typeMenu = useSelectBackLayer(1);
@@ -126,7 +126,7 @@ function CategoryFormContent({
       categoryName !== "" ||
       selectedType !== (initialParent?.type ?? "expense") ||
       selectedParentId !== (initialParent?.id ?? "") ||
-      iconName !== defaultCategoryEmoji,
+      iconName !== defaultCategoryIcon,
     layer,
     onClose: closeDialog,
     saveFormId: formId,

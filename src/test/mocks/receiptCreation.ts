@@ -1,6 +1,5 @@
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import type { CategoryParentOption } from "types/categories";
-import { getCategoryStoredName } from "utils/categoryNames";
 import { getMerchantSearchTexts } from "utils/merchants";
 import { flowFixture } from "./transactionStepFlow";
 import {
@@ -83,7 +82,7 @@ export function receiptCategoryCreationData(
           success: "新增成功",
           createdCategory: {
             id: "new-category",
-            name: getCategoryStoredName(String(data.get("name")), iconName),
+            name: String(data.get("name")),
             iconName,
             parentId: String(data.get("parentId")),
             type: data.get("type") === "income" ? "income" : "expense",

@@ -6,7 +6,7 @@ import { CategoryChip } from "./CategoryChip";
 
 const category: Category = {
   created_at: "2026-01-01T00:00:00.000Z",
-  icon_name: "🍜",
+  icon_name: "noodles",
   id: "00000000-0000-4000-8000-000000000103",
   name: "外食",
   parent_id: "00000000-0000-4000-8000-000000000101",

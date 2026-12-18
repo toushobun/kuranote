@@ -69,7 +69,14 @@ export function buildCategoryPickerGroups(
       return groups;
     }
 
-    groups.push({ categories: [category], id: groupId, name: groupName });
+    groups.push({
+      categories: [category],
+      iconName: category.parentId
+        ? (category.parentIconName ?? null)
+        : (category.iconName ?? null),
+      id: groupId,
+      name: groupName,
+    });
     return groups;
   }, []);
 }

@@ -80,4 +80,32 @@ describe("CategoryImportService", () => {
     expect(result).toEqual({ categoryId: "category-new" });
     expect(listActiveSummaries).not.toHaveBeenCalled();
   });
+
+  it("createCategory 按分类名称匹配图标，找不到时用默认图标", async () => {
+    const { create, importService } = createService();
+
+    await importService.createCategory({
+      ledgerId: "ledger-1",
+      name: "外食",
+      parentId: "category-1",
+      type: "expense",
+      userId: "user-1",
+    });
+    await importService.createCategory({
+      ledgerId: "ledger-1",
+      name: "没有对应图标的分类",
+      parentId: null,
+      type: "expense",
+      userId: "user-1",
+    });
+
+    expect(create).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ iconName: "noodles" }),
+    );
+    expect(create).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ iconName: "default" }),
+    );
+  });
 });

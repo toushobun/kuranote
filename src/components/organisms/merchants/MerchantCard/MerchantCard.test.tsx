@@ -11,7 +11,7 @@ import { theme } from "theme/theme";
 import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
 
 import { MerchantCard } from "./MerchantCard";
-import { findEmojiIconImage } from "test/emojiIcon";
+import { findKuraItemIcon } from "test/kuraItemIcon";
 
 afterEach(cleanup);
 
@@ -220,14 +220,14 @@ describe("MerchantCard", () => {
     const merchant = createMerchantRow({
       tags: [
         {
-          icon: "🛒",
+          icon: "supermarket",
           id: "tag-supermarket",
           merchant_count: 3,
           name: "超市",
           sort_order: 0,
         },
         {
-          icon: "🏪",
+          icon: "convenience-store",
           id: "tag-convenience",
           merchant_count: 2,
           name: "便利店",
@@ -256,11 +256,13 @@ describe("MerchantCard", () => {
     const supermarketChipLabel =
       supermarketChip?.querySelector(".MuiChip-label");
 
-    expect(findEmojiIconImage(supermarketIcon as Element, "🛒")).not.toBeNull();
     expect(
-      findEmojiIconImage(
+      findKuraItemIcon(supermarketIcon as Element, "supermarket"),
+    ).not.toBeNull();
+    expect(
+      findKuraItemIcon(
         convenienceChip?.querySelector(".MuiChip-icon") as Element,
-        "🏪",
+        "convenience-store",
       ),
     ).not.toBeNull();
     expect(getComputedStyle(supermarketChip as Element).borderRadius).toBe(

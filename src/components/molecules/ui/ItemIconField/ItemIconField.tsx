@@ -18,29 +18,38 @@ import { useState } from "react";
 
 import { designTokens } from "theme/theme";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
-export type EmojiIconOption = {
-  emoji: string;
+export type ItemIconOption = {
+  /** KuraNote 图标 key */
+  icon: string;
   groupId: string;
   keywords: readonly string[];
   label: string;
 };
 
-export type EmojiIconGroup = { id: string; label: string; groupIcon?: string };
+export type ItemIconGroup = { id: string; label: string; groupIcon?: string };
 
-type EmojiIconFieldProps = {
+/** 图标 key 对应的选项名称（用于读屏）；不在选项里时原样返回 key。 */
+export function getItemIconLabel(
+  options: readonly ItemIconOption[],
+  icon: string,
+) {
+  return options.find((option) => option.icon === icon)?.label ?? icon;
+}
+
+type ItemIconFieldProps = {
   fieldLabel: string;
-  groups: readonly EmojiIconGroup[];
+  groups: readonly ItemIconGroup[];
   helperText: string;
   inputName: string;
-  onChange: (emoji: string) => void;
-  options: readonly EmojiIconOption[];
+  onChange: (icon: string) => void;
+  options: readonly ItemIconOption[];
   searchPlaceholder: string;
   value: string;
 };
 
-export function EmojiIconField({
+export function ItemIconField({
   fieldLabel,
   groups,
   helperText,
@@ -49,7 +58,7 @@ export function EmojiIconField({
   options,
   searchPlaceholder,
   value,
-}: EmojiIconFieldProps) {
+}: ItemIconFieldProps) {
   const [open, setOpen] = useState(false);
   const [draftValue, setDraftValue] = useState(value);
   const [groupFilter, setGroupFilter] = useState("all");
@@ -88,7 +97,7 @@ export function EmojiIconField({
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
           <Box
-            aria-label={`当前${fieldLabel}：${value}`}
+            aria-label={`当前${fieldLabel}：${getItemIconLabel(options, value)}`}
             sx={{
               alignItems: "center",
               bgcolor: "var(--user-theme-icon-badge-bg)",
@@ -101,10 +110,10 @@ export function EmojiIconField({
               width: 88,
             }}
           >
-            <EmojiIcon emoji={value} />
+            <KuraItemIcon name={value} />
           </Box>
           <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700 }}>选择一个 Emoji</Typography>
+            <Typography sx={{ fontWeight: 700 }}>选择一个图标</Typography>
             <Typography color="textSecondary" variant="body2">
               {helperText}
             </Typography>
@@ -177,13 +186,13 @@ export function EmojiIconField({
                 }}
               >
                 {visibleOptions.map((option) => {
-                  const selected = draftValue === option.emoji;
+                  const selected = draftValue === option.icon;
                   return (
                     <ButtonBase
                       aria-label={`选择${option.label}图标`}
                       aria-pressed={selected}
-                      key={`${option.groupId}-${option.emoji}`}
-                      onClick={() => setDraftValue(option.emoji)}
+                      key={`${option.groupId}-${option.icon}`}
+                      onClick={() => setDraftValue(option.icon)}
                       sx={{
                         aspectRatio: "1 / 1",
                         bgcolor: selected
@@ -198,7 +207,7 @@ export function EmojiIconField({
                         position: "relative",
                       }}
                     >
-                      <EmojiIcon emoji={option.emoji} />
+                      <KuraItemIcon name={option.icon} />
                       {selected ? (
                         <Box
                           sx={{

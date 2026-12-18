@@ -24,7 +24,6 @@ import {
 } from "internal/dataImport";
 import { themeColorTokens } from "theme/themeColorTokens";
 import { getAccountTypeLabel } from "utils/accounts";
-import { getCategoryDisplayName } from "utils/categoryNames";
 import { formatDateTimeLocalInputValue } from "utils/transactions";
 
 const photoRowHeight = 90;
@@ -223,13 +222,8 @@ export async function buildDataExportWorkbook(
           商家分类: merchant?.tagNames.join("、") ?? "",
           商家: merchant?.name ?? "",
           交易类型: category.type === "income" ? "收入" : "支出",
-          一级分类: getCategoryDisplayName(
-            parent?.name ?? category.name,
-            undefined,
-          ),
-          二级分类: category.parent_id
-            ? getCategoryDisplayName(category.name, undefined)
-            : "",
+          一级分类: parent?.name ?? category.name,
+          二级分类: category.parent_id ? category.name : "",
           金额: Number(item.amount),
           待报销: item.pendingReimbursement ? "是" : "",
           原支出行: item.originalExpenseItemId

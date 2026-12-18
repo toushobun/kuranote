@@ -6,14 +6,12 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import { defaultCategoryEmoji } from "config/categoryEmojis";
 import { categorySystemMessages } from "config/categoryMessages";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import { designTokens } from "theme/theme";
 import type { Category } from "types/categories";
-import { getCategoryDisplayName } from "utils/categoryNames";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
 type CategoryItemActionsProps = {
   canManageCategories: boolean;
@@ -30,7 +28,7 @@ export function CategoryItemActions({
 }: CategoryItemActionsProps) {
   if (!canManageCategories) return null;
 
-  const displayName = getCategoryDisplayName(category.name, category.icon_name);
+  const displayName = category.name;
 
   return (
     <>
@@ -59,8 +57,7 @@ export function CategoryChip({
   handleProps,
   onEdit,
 }: CategoryChipProps) {
-  const displayName = getCategoryDisplayName(category.name, category.icon_name);
-  const iconName = category.icon_name ?? defaultCategoryEmoji;
+  const displayName = category.name;
 
   return (
     <Box
@@ -81,7 +78,7 @@ export function CategoryChip({
       }}
     >
       <Typography aria-hidden="true" component="span" sx={{ lineHeight: 1 }}>
-        <EmojiIcon emoji={iconName} systemKey={category.system_key} />
+        <KuraItemIcon name={category.icon_name} />
       </Typography>
       <Typography noWrap sx={{ fontWeight: 700, minWidth: 0 }} variant="body2">
         {displayName}

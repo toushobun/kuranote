@@ -193,8 +193,13 @@ describe("createSupabaseMerchantRepository", () => {
         },
         {
           data: [
-            { icon: "🛒", id: tagId, name: "超市", sort_order: 0 },
-            { icon: "🏪", id: secondTagId, name: "便利店", sort_order: 1 },
+            { icon: "supermarket", id: tagId, name: "超市", sort_order: 0 },
+            {
+              icon: "convenience-store",
+              id: secondTagId,
+              name: "便利店",
+              sort_order: 1,
+            },
           ],
         },
         {
@@ -487,7 +492,7 @@ describe("createSupabaseMerchantRepository", () => {
       );
 
       const operation = repository.createTag({
-        icon: "🛒",
+        icon: "supermarket",
         ledgerId,
         name: "超市",
       });
@@ -509,7 +514,7 @@ describe("createSupabaseMerchantRepository", () => {
     );
 
     const operation = repository.updateTag({
-      icon: "🛒",
+      icon: "supermarket",
       ledgerId,
       name: "超市",
       tagId: merchantId,
@@ -546,7 +551,11 @@ describe("createSupabaseMerchantRepository", () => {
     const secondMerchantId = "00000000-0000-4000-8000-000000001002";
     const supabase = createSupabaseMock({
       queryResponses: [
-        { data: [{ icon: "🛒", id: tagId, name: "超市", sort_order: 0 }] },
+        {
+          data: [
+            { icon: "supermarket", id: tagId, name: "超市", sort_order: 0 },
+          ],
+        },
         { data: [{ id: merchantId }, { id: secondMerchantId }] },
         {
           data: [
@@ -568,7 +577,13 @@ describe("createSupabaseMerchantRepository", () => {
       "merchant",
     ]);
     await expect(operation).resolves.toEqual([
-      { icon: "🛒", id: tagId, merchant_count: 2, name: "超市", sort_order: 0 },
+      {
+        icon: "supermarket",
+        id: tagId,
+        merchant_count: 2,
+        name: "超市",
+        sort_order: 0,
+      },
     ]);
     expect(supabase.queries[0].calls).toEqual(
       expect.arrayContaining([
@@ -611,7 +626,11 @@ describe("createSupabaseMerchantRepository", () => {
             },
           ],
         },
-        { data: [{ icon: "🛒", id: tagId, name: "超市", sort_order: 0 }] },
+        {
+          data: [
+            { icon: "supermarket", id: tagId, name: "超市", sort_order: 0 },
+          ],
+        },
         {
           data: [
             { merchant_id: merchantId, alias: "来福", is_preferred: true },
@@ -627,7 +646,7 @@ describe("createSupabaseMerchantRepository", () => {
     );
 
     const tag = {
-      icon: "🛒",
+      icon: "supermarket",
       id: tagId,
       merchant_count: 1,
       name: "超市",
@@ -695,7 +714,11 @@ describe("createSupabaseMerchantRepository", () => {
     const tagId = "00000000-0000-4000-8000-000000002001";
     const supabase = createSupabaseMock({
       queryResponses: [
-        { data: [{ icon: "🛒", id: tagId, name: "超市", sort_order: 0 }] },
+        {
+          data: [
+            { icon: "supermarket", id: tagId, name: "超市", sort_order: 0 },
+          ],
+        },
         { error: { code: "XX000", message: "private detail" } },
       ],
     });
@@ -747,11 +770,11 @@ describe("createSupabaseMerchantRepository", () => {
     );
 
     await expect(
-      repository.createTag({ icon: "🛒", ledgerId, name: "超市" }),
+      repository.createTag({ icon: "supermarket", ledgerId, name: "超市" }),
     ).resolves.toBe(tagId);
 
     expect(supabase.rpc).toHaveBeenCalledWith("create_merchant_tag", {
-      p_icon: "🛒",
+      p_icon: "supermarket",
       p_ledger_id: ledgerId,
       p_name: "超市",
     });
@@ -774,7 +797,11 @@ describe("createSupabaseMerchantRepository", () => {
         },
         { data: [] },
         { data: [{ merchant_id: merchantId, tag_id: tagId }] },
-        { data: [{ icon: "🛒", id: tagId, name: "超市", sort_order: 0 }] },
+        {
+          data: [
+            { icon: "supermarket", id: tagId, name: "超市", sort_order: 0 },
+          ],
+        },
       ],
     });
     const repository = createSupabaseMerchantRepository(

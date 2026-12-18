@@ -1,6 +1,6 @@
 import { z } from "@hono/zod-openapi";
 
-import { merchantTagEmojiValues } from "config/merchantTagEmojis";
+import { merchantTagIconValues } from "config/merchantTagIcons";
 import {
   merchantAliasMaxLength,
   merchantNoteMaxLength,
@@ -281,7 +281,7 @@ function parseMerchantTagValues(
     requiredError: merchantErrorCodes.merchantTagIconInvalid,
   });
   if (!iconResult.ok) return iconResult;
-  if (!merchantTagEmojiValues.has(iconResult.value)) {
+  if (!merchantTagIconValues.has(iconResult.value)) {
     return invalid(merchantErrorCodes.merchantTagIconInvalid);
   }
   return valid({ icon: iconResult.value, name: nameResult.value });

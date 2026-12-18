@@ -77,7 +77,12 @@ describe("useReceiptCreationState", () => {
     expect(result.current.editor).toBeNull();
   });
   it("新增分类后追加选项并自动选中", async () => {
-    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+    const parent = {
+      iconName: "dining",
+      id: "food",
+      name: "餐饮",
+      type: "expense" as const,
+    };
     const selected = vi.fn();
     const { result } = renderHook(() =>
       useReceiptCreationState({
@@ -95,14 +100,15 @@ describe("useReceiptCreationState", () => {
       name: "早餐",
       parentId: parent.id,
       type: parent.type,
-      iconName: "🍞",
+      iconName: "bread",
     };
     await act(() => result.current.categoryCreated(created));
     expect(result.current.categories).toEqual([
-      { ...created, parentName: parent.name },
+      { ...created, parentIconName: "dining", parentName: parent.name },
     ]);
     expect(selected).toHaveBeenCalledExactlyOnceWith({
       ...created,
+      parentIconName: "dining",
       parentName: parent.name,
     });
     expect(result.current.editor).toBeNull();

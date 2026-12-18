@@ -535,14 +535,14 @@ describe("createMerchantService", () => {
 
     await expect(
       createService(repository).createTag({
-        icon: "🛒",
+        icon: "supermarket",
         ledgerId,
         name: "超市",
       }),
     ).resolves.toBe(tagId);
 
     expect(repository.createTag).toHaveBeenCalledWith({
-      icon: "🛒",
+      icon: "supermarket",
       ledgerId,
       name: "超市",
     });
@@ -606,7 +606,7 @@ describe("createMerchantService", () => {
 
   it("标签筛选与关键词按 AND 生效且徽标计数不受筛选影响", async () => {
     const tag = {
-      icon: "🛒",
+      icon: "supermarket",
       id: tagId,
       merchant_count: 1,
       name: "超市",
@@ -690,7 +690,7 @@ describe("createMerchantService", () => {
       service.archiveTag({ ledgerId, tagId }),
     ).rejects.toBeInstanceOf(ValidationError);
     await expect(
-      service.updateTag({ icon: "🛒", ledgerId, name: "超市", tagId }),
+      service.updateTag({ icon: "supermarket", ledgerId, name: "超市", tagId }),
     ).rejects.toBeInstanceOf(ValidationError);
     expect(repository.archiveTag).not.toHaveBeenCalled();
     expect(repository.updateTag).not.toHaveBeenCalled();

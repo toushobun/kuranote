@@ -68,7 +68,7 @@ describe("MerchantEditForm", () => {
           {
             id: "tag-1",
             name: "常去",
-            icon: "🏪",
+            icon: "convenience-store",
             sort_order: 0,
             merchant_count: 0,
           },
