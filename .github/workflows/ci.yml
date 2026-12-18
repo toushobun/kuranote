@@ -248,12 +248,40 @@ jobs:
         if: steps.scope.outputs.run == 'true'
         shell: bash
         run: |
-          changed_migrations="$(git diff --name-only --diff-filter=MDR \
-            "${{ github.event.pull_request.base.sha }}...HEAD" -- supabase/migrations/)"
-          if [[ -n "${changed_migrations}" ]]; then
+          base_sha="${{ github.event.pull_request.base.sha }}"
+          violations=""
+          while IFS=$'\t' read -r status old_path new_path; do
+            [[ -z "${status}" ]] && continue
+            # 例外：版本号与另一个 migration 撞号时，允许内容不变地改名到新版本号
+            # （撞号的文件无法应用到任何环境，见 #1227 / #1230）。
+            if [[ "${status}" == "R100" ]]; then
+              old_version="$(basename "${old_path}")"
+              old_version="${old_version%%_*}"
+              same_version_count="$(git ls-tree --name-only "${base_sha}" supabase/migrations/ \
+                | grep -c "^supabase/migrations/${old_version}_" || true)"
+              if (( same_version_count > 1 )); then
+                continue
+              fi
+            fi
+            violations+="${old_path}${new_path:+ -> ${new_path}}"$'\n'
+          done < <(git diff --name-status -M --diff-filter=MDR \
+            "${base_sha}...HEAD" -- supabase/migrations/)
+          if [[ -n "${violations}" ]]; then
             echo "已经合入 main 的 migration 不允许修改、删除或重命名：" >&2
-            echo "${changed_migrations}" >&2
+            echo "${violations}" >&2
             echo "请新增向前 migration 表达数据库变更。" >&2
+            exit 1
+          fi
+
+      - name: Check migration versions are unique
+        if: steps.scope.outputs.run == 'true'
+        shell: bash
+        run: |
+          duplicated_versions="$(find supabase/migrations -maxdepth 1 -name '*.sql' -printf '%f\n' \
+            | cut -d_ -f1 | sort | uniq -d)"
+          if [[ -n "${duplicated_versions}" ]]; then
+            echo "migration 版本号重复（合并后生产 db push 会失败），请改用不重复的时间戳：" >&2
+            echo "${duplicated_versions}" >&2
             exit 1
           fi
 
