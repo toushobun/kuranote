@@ -53,6 +53,7 @@ function createRepository(
   overrides: Partial<TransactionFormRepository> = {},
 ): TransactionFormRepository {
   return {
+    countAttachments: vi.fn().mockResolvedValue(0),
     findActiveRecord: vi.fn().mockResolvedValue(null),
     listItems: vi.fn().mockResolvedValue([]),
     listPayments: vi.fn().mockResolvedValue([]),
@@ -146,6 +147,7 @@ function createLinkedDependencies({
   itemOverrides: Partial<TransactionItemDbRow>;
 }) {
   const repository: TransactionFormRepository = {
+    countAttachments: vi.fn().mockResolvedValue(0),
     findActiveRecord: vi.fn().mockResolvedValue({
       created_at: "2026-08-03T01:00:00.000Z",
       created_by: userId,
@@ -403,7 +405,9 @@ describe("getEditTransactionView", () => {
 
   it("付款账户已归档时仍按账户实际币种还原金额，不用账本默认币种", async () => {
     const usdAccount = { currency: "USD", id: accountId, name: "美元卡" };
+    const countAttachments = vi.fn().mockResolvedValue(2);
     const repository = createRepository({
+      countAttachments,
       findActiveRecord: vi.fn().mockResolvedValue({
         created_at: "2026-06-04T01:00:00.000Z",
         created_by: userId,
@@ -455,8 +459,14 @@ describe("getEditTransactionView", () => {
       ledgerId,
       userId,
     });
+    // 照片张数与记录并行读取，供编辑页判断是否需要读取照片。
+    expect(countAttachments).toHaveBeenCalledWith(
+      ledgerId,
+      transactionRecordId,
+    );
     expect(view).toMatchObject({
       archivedAccountOptions: [usdAccount],
+      attachmentCount: 2,
       editRestriction: "archivedAccount",
       initialValues: {
         items: [{ amount: "12.5" }],

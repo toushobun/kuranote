@@ -1,5 +1,6 @@
 import { expectEditTransactionActionButton } from "test/editTransactionActionButton";
 import { saveAndLeaveField } from "config/unsavedChanges";
+import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { routerMock } from "test/mocks/navigation";
 import { setupGuardHistoryMock, backFromGuard } from "test/mockGuardHistory";
 const guardHistory = setupGuardHistoryMock();
@@ -81,6 +82,7 @@ function renderReceipt(
     <EditTransactionReceiptTemplate
       accountOptions={flowFixture.accounts}
       action={vi.fn(async () => ({}))}
+      attachmentCount={0}
       canDelete
       canWriteTransactions
       categoryOptions={receiptItemsOptions.categoryOptions}
@@ -195,6 +197,7 @@ describe("EditTransactionReceiptTemplate", () => {
       <EditTransactionReceiptTemplate
         accountOptions={flowFixture.accounts}
         action={vi.fn(async () => ({}))}
+        attachmentCount={0}
         canDelete
         canWriteTransactions
         categoryOptions={receiptItemsOptions.categoryOptions}
@@ -215,6 +218,24 @@ describe("EditTransactionReceiptTemplate", () => {
     );
     expect(await screen.findByText("第二笔备注")).toBeInTheDocument();
     expect(screen.queryByText("第一笔未保存备注")).not.toBeInTheDocument();
+  });
+
+  it("没有已保存照片时不读取照片，也不显示照片读取中", () => {
+    renderReceipt({ attachmentCount: 0 });
+    expect(loadReceiptPhotos).not.toHaveBeenCalled();
+    expect(screen.queryByText(m.photoLoading)).not.toBeInTheDocument();
+  });
+
+  it("有已保存照片时读取照片，读取期间显示照片读取中", async () => {
+    renderReceipt({ attachmentCount: 1 });
+    expect(screen.getByText(m.photoLoading)).toBeInTheDocument();
+    expect(loadReceiptPhotos).toHaveBeenCalledWith(
+      "ledger-1",
+      transactionRecordId,
+    );
+    await waitFor(() =>
+      expect(screen.queryByText(m.photoLoading)).not.toBeInTheDocument(),
+    );
   });
 
   it("编辑小票保存与删除复用相同的底部按钮尺寸", () => {

@@ -29,6 +29,7 @@ export default function Receipt({
       <EditTransactionReceiptTemplate
         accountOptions={flowFixture.accounts}
         action={save}
+        attachmentCount={0}
         canDelete
         canWriteTransactions
         categoryOptions={receiptItemsOptions.categoryOptions}

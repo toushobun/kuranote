@@ -39,6 +39,7 @@ export function useReceiptPhotos({
   readOnly = false,
 }: {
   ledgerId: string;
+  /** 有已保存照片的记录 ID；不传时不读取照片（新增记账、没有照片的旧记录）。 */
   recordId?: string;
   readOnly?: boolean;
 }): ReceiptPhotoController {

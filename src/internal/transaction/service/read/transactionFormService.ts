@@ -89,15 +89,23 @@ export async function getEditTransactionEntryView(
   currentLedger: CurrentLedger,
   transactionRecordId: string,
 ): Promise<EditTransactionEntryView | null> {
-  const view = await buildEditTransactionView(
-    dependencies,
-    currentLedger,
-    transactionRecordId,
-    loadTransactionEntryOptions,
-  );
+  const [view, attachmentCount] = await Promise.all([
+    buildEditTransactionView(
+      dependencies,
+      currentLedger,
+      transactionRecordId,
+      loadTransactionEntryOptions,
+    ),
+    // 与记录一起并行读取张数：没有照片时编辑页不再请求照片、也不显示读取中。
+    dependencies.transactionRepository.countAttachments(
+      currentLedger.id,
+      transactionRecordId,
+    ),
+  ]);
   return (
     view && {
       ...view,
+      attachmentCount,
       ledgerId: currentLedger.id,
       canWriteTransactions: canWriteTransaction(currentLedger.currentUserRole),
     }
