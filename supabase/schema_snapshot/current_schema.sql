@@ -8031,7 +8031,7 @@ $$;
 ALTER FUNCTION "public"."update_ledger_member_settings"("p_ledger_id" "uuid", "p_member_user_id" "uuid", "p_display_name" "text", "p_display_color" "text", "p_role" "text") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone DEFAULT NULL::timestamp with time zone) RETURNS "void"
+CREATE OR REPLACE FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_sibling_items" "jsonb" DEFAULT NULL::"jsonb") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -8054,6 +8054,12 @@ declare
     v_target_status public.transaction_item_special_status;
     v_lock_item_ids uuid[];
     v_manual_target uuid;
+    v_sibling_ids uuid[] := array[]::uuid[];
+    v_sibling_payloads jsonb[] := array[]::jsonb[];
+    v_sibling_index integer;
+    v_sort_order integer;
+    v_special_status public.transaction_item_special_status;
+    v_category_type text;
 begin
     if v_user_id is null then
         raise exception 'not_authenticated'
@@ -8078,7 +8084,9 @@ begin
             using errcode = '22023', detail = 'note_too_long';
     end if;
 
-    if jsonb_typeof(p_item_updates) is distinct from 'array' then
+    if jsonb_typeof(p_item_updates) is distinct from 'array'
+       or (p_sibling_items is not null
+           and jsonb_typeof(p_sibling_items) is distinct from 'array') then
         raise exception 'linked_edit_items_invalid'
             using errcode = '22023', detail = 'linked_edit_items_invalid';
     end if;
@@ -8315,6 +8323,182 @@ begin
         end if;
     end loop;
 
+    -- 未关联明细（#1227）：提交 p_sibling_items 时按整组替换本记录全部未关联明细（新增 / 修改 / 删除）。
+    -- 关联明细（退款 / 报销收入，以及被抵消的原支出）只能经上面的受控更新，不能出现在这里，也不会被删除。
+    if p_sibling_items is not null then
+        for v_item in
+            select value from pg_catalog.jsonb_array_elements(p_sibling_items)
+        loop
+            if jsonb_typeof(v_item) is distinct from 'object' then
+                raise exception 'linked_edit_items_invalid'
+                    using errcode = '22023', detail = 'linked_edit_items_invalid';
+            end if;
+
+            begin
+                v_transaction_item_id := nullif(v_item ->> 'id', '')::uuid;
+                v_amount := nullif(v_item ->> 'amount', '')::numeric;
+                v_category_id := nullif(v_item ->> 'categoryId', '')::uuid;
+                v_sort_order := nullif(v_item ->> 'sortOrder', '')::integer;
+                v_special_status := nullif(
+                    v_item ->> 'specialStatus', ''
+                )::public.transaction_item_special_status;
+            exception
+                when invalid_text_representation or numeric_value_out_of_range then
+                    raise exception 'linked_edit_items_invalid'
+                        using errcode = '22023', detail = 'linked_edit_items_invalid';
+            end;
+
+            if v_category_id is null or v_sort_order is null then
+                raise exception 'linked_edit_items_invalid'
+                    using errcode = '22023', detail = 'linked_edit_items_invalid';
+            end if;
+
+            if v_amount is null or v_amount < 0
+               or v_amount <> round(v_amount, 2) then
+                raise exception 'amount_invalid'
+                    using errcode = '22023', detail = 'amount_invalid';
+            end if;
+
+            if v_transaction_item_id is not null and (
+                v_transaction_item_id = any(v_sibling_ids)
+                or exists (
+                    select 1
+                    from pg_catalog.jsonb_array_elements(p_item_updates) entry
+                    where entry.value ->> 'transactionItemId' = v_transaction_item_id::text
+                )
+                or not exists (
+                    select 1
+                    from public.transaction_item ti
+                    where ti.id = v_transaction_item_id
+                      and ti.ledger_id = p_ledger_id
+                      and ti.transaction_record_id = p_transaction_record_id
+                )
+                or exists (
+                    select 1 from public.transaction_item_refund_link link
+                    where link.ledger_id = p_ledger_id
+                      and v_transaction_item_id in (link.refund_income_item_id, link.refunded_item_id)
+                )
+                or exists (
+                    select 1 from public.transaction_item_reimbursement_link link
+                    where link.ledger_id = p_ledger_id
+                      and v_transaction_item_id in (
+                          link.reimbursement_income_item_id, link.target_expense_item_id
+                      )
+                )
+            ) then
+                raise exception 'linked_edit_items_invalid'
+                    using errcode = '22023', detail = 'linked_edit_items_invalid';
+            end if;
+
+            -- 已归档分类只允许原样保留在已有明细上。
+            v_category_type := null;
+            select c.type
+            into v_category_type
+            from public.category c
+            where c.id = v_category_id
+              and c.ledger_id = p_ledger_id
+              and c.parent_id is not null
+              and c.type in ('expense', 'income')
+              and (
+                  c.is_archived = false
+                  or exists (
+                      select 1
+                      from public.transaction_item ti
+                      where ti.id = v_transaction_item_id
+                        and ti.ledger_id = p_ledger_id
+                        and ti.category_id = v_category_id
+                  )
+              );
+
+            if v_category_type is null then
+                raise exception 'category_invalid'
+                    using errcode = '22023', detail = 'category_invalid';
+            end if;
+
+            -- 结清类状态由关联计算派生，未关联明细只能新设「待报销」或原样保留。
+            if v_special_status is not null and (
+                v_category_type <> 'expense'
+                or (
+                    v_special_status <> 'pending_reimbursement'
+                    and v_special_status is distinct from (
+                        select ti.special_status
+                        from public.transaction_item ti
+                        where ti.id = v_transaction_item_id
+                          and ti.ledger_id = p_ledger_id
+                    )
+                )
+            ) then
+                raise exception 'special_status_invalid'
+                    using errcode = '22023', detail = 'special_status_invalid';
+            end if;
+
+            if v_transaction_item_id is null then
+                insert into public.transaction_item (
+                    ledger_id,
+                    transaction_record_id,
+                    category_id,
+                    amount,
+                    discount_amount,
+                    balance_delta,
+                    note,
+                    sort_order,
+                    special_status,
+                    created_by,
+                    updated_by
+                ) values (
+                    p_ledger_id,
+                    p_transaction_record_id,
+                    v_category_id,
+                    v_amount,
+                    0,
+                    null,
+                    null,
+                    v_sort_order,
+                    v_special_status,
+                    v_user_id,
+                    v_user_id
+                ) returning id into v_transaction_item_id;
+            else
+                update public.transaction_item ti
+                set category_id = v_category_id,
+                    amount = v_amount,
+                    discount_amount = 0,
+                    balance_delta = null,
+                    note = null,
+                    sort_order = v_sort_order,
+                    special_status = v_special_status,
+                    updated_by = v_user_id,
+                    updated_at = now()
+                where ti.id = v_transaction_item_id
+                  and ti.ledger_id = p_ledger_id
+                  and ti.transaction_record_id = p_transaction_record_id;
+            end if;
+
+            v_sibling_ids := array_append(v_sibling_ids, v_transaction_item_id);
+            v_sibling_payloads := array_append(v_sibling_payloads, v_item);
+        end loop;
+
+        delete from public.transaction_item ti
+        where ti.ledger_id = p_ledger_id
+          and ti.transaction_record_id = p_transaction_record_id
+          and not (ti.id = any(v_sibling_ids))
+          and not exists (
+              select 1
+              from pg_catalog.jsonb_array_elements(p_item_updates) entry
+              where entry.value ->> 'transactionItemId' = ti.id::text
+          )
+          and not exists (
+              select 1 from public.transaction_item_refund_link link
+              where link.ledger_id = p_ledger_id
+                and ti.id in (link.refund_income_item_id, link.refunded_item_id)
+          )
+          and not exists (
+              select 1 from public.transaction_item_reimbursement_link link
+              where link.ledger_id = p_ledger_id
+                and ti.id in (link.reimbursement_income_item_id, link.target_expense_item_id)
+          );
+    end if;
+
     -- 明细金额变化会改变 Σ明细，付款明细必须在同一事务内整组替换。
     perform public.replace_transaction_payments(
         p_ledger_id,
@@ -8339,6 +8523,17 @@ begin
         raise exception 'transaction_not_found'
             using errcode = '22023', detail = 'transaction_not_found';
     end if;
+
+    -- 未关联明细上新增的退款 / 报销关联要读取付款账户币种，所以在付款替换之后建立。
+    for v_sibling_index in 1..coalesce(array_length(v_sibling_ids, 1), 0)
+    loop
+        perform public.apply_transaction_item_links(
+            p_ledger_id,
+            v_sibling_ids[v_sibling_index],
+            v_sibling_payloads[v_sibling_index],
+            v_user_id
+        );
+    end loop;
 
     -- 更新付款与日期之后再应用结清标记，以保存后的实际抵消金额为准。
     for v_item in
@@ -8384,10 +8579,10 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone) OWNER TO "postgres";
+ALTER FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_sibling_items" "jsonb") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[]) RETURNS "void"
+CREATE OR REPLACE FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[], "p_sibling_items" "jsonb") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -8395,7 +8590,7 @@ begin
     perform public.update_linked_transaction_edit(
         p_ledger_id, p_transaction_record_id, p_transaction_at,
         p_merchant_id, p_note, p_item_updates,
-        p_payments, p_expected_record_updated_at
+        p_payments, p_expected_record_updated_at, p_sibling_items
     );
     if p_attachment_ids is not null then
         perform public.sync_transaction_attachments(
@@ -8406,7 +8601,7 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[]) OWNER TO "postgres";
+ALTER FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[], "p_sibling_items" "jsonb") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."update_linked_transaction_item"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_item_id" "uuid", "p_expected_updated_at" timestamp with time zone, "p_amount" numeric, "p_category_id" "uuid") RETURNS "void"
@@ -13613,13 +13808,13 @@ GRANT ALL ON FUNCTION "public"."update_ledger_member_settings"("p_ledger_id" "uu
 
 
 
-REVOKE ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone) TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_sibling_items" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_sibling_items" "jsonb") TO "authenticated";
 
 
 
-REVOKE ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[]) TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[], "p_sibling_items" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."update_linked_transaction_edit"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_transaction_at" timestamp with time zone, "p_merchant_id" "uuid", "p_note" "text", "p_item_updates" "jsonb", "p_payments" "jsonb", "p_expected_record_updated_at" timestamp with time zone, "p_attachment_ids" "uuid"[], "p_sibling_items" "jsonb") TO "authenticated";
 
 
 

@@ -89,6 +89,7 @@ const updateEditInput: UpdateLinkedTransactionEditInput = {
   merchantId,
   note: "编辑备注",
   payments: [{ accountId, amount: null }],
+  siblingItems: null,
   transactionAt: "2026-08-21T01:30:00.000Z",
   transactionRecordId,
 };
@@ -139,9 +140,50 @@ describe("LinkedTransactionItemRepository", () => {
       p_merchant_id: merchantId,
       p_note: "编辑备注",
       p_payments: [{ accountId }],
+      p_sibling_items: null,
       p_transaction_at: "2026-08-21T01:30:00.000Z",
       p_transaction_record_id: transactionRecordId,
     });
+  });
+
+  it("未关联明细按 RPC 明细格式连同小票顺序提交", async () => {
+    const { repository, rpc } = createRepository();
+
+    await repository.updateEdit({
+      ...updateEditInput,
+      siblingItems: [
+        { amount: 9500, categoryId, sortOrder: 0 },
+        {
+          amount: 30,
+          categoryId,
+          id: transactionItemId,
+          sortOrder: 2,
+          specialStatus: "pendingReimbursement",
+        },
+      ],
+    });
+
+    expect(rpc).toHaveBeenCalledWith(
+      "update_linked_transaction_edit",
+      expect.objectContaining({
+        p_sibling_items: [
+          {
+            amount: 9500,
+            categoryId,
+            id: null,
+            sortOrder: 0,
+            specialStatus: null,
+          },
+          {
+            amount: 30,
+            categoryId,
+            id: transactionItemId,
+            sortOrder: 2,
+            specialStatus: "pending_reimbursement",
+          },
+        ],
+      }),
+    );
   });
 
   it("多账户付款明细透传金额并提交记录版本到 RPC", async () => {

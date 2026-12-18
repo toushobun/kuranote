@@ -41,6 +41,7 @@ import type {
 } from "internal/transaction/schema";
 import { balanceAdjustmentErrorMessages } from "internal/transaction/errors";
 import { findRpcErrorCode } from "internal/transaction/repository/rpcError";
+import { toTransactionItemRpcPayload } from "internal/transaction/util/transactionItemRpcPayload";
 import { toTransactionPaymentRpcPayload } from "internal/transaction/util/transactionPaymentRpcPayload";
 import { isThemeColorKey } from "theme/themeColorTokens";
 import { chunkArray } from "utils/collections";
@@ -669,7 +670,7 @@ export function createSupabaseTransactionRepository(
     async createNormal(input) {
       const { data, error } = await supabase.rpc("create_transaction", {
         p_attachment_ids: input.attachmentIds ?? [],
-        p_items: toTransactionRpcItems(input.items),
+        p_items: input.items.map(toTransactionItemRpcPayload),
         p_ledger_id: input.ledgerId,
         p_merchant_id: input.merchantId,
         p_note: input.note,
@@ -1301,7 +1302,7 @@ export function createSupabaseTransactionRepository(
     async updateNormal(input) {
       const { error } = await supabase.rpc("update_transaction", {
         p_attachment_ids: input.attachmentIds ?? null,
-        p_items: toTransactionRpcItems(input.items),
+        p_items: input.items.map(toTransactionItemRpcPayload),
         p_ledger_id: input.ledgerId,
         p_merchant_id: input.merchantId,
         p_note: input.note,
@@ -1381,24 +1382,6 @@ export function createSupabaseTransactionRepository(
       }
     },
   };
-}
-
-function toTransactionRpcItems(items: TransactionItemInput[]) {
-  return items.map((item) => ({
-    amount: item.amount,
-    categoryId: item.categoryId,
-    id: item.id ?? null,
-    ...(item.refundedItemId ? { refundedItemId: item.refundedItemId } : {}),
-    ...(item.reimbursementItemId
-      ? { reimbursementItemId: item.reimbursementItemId }
-      : {}),
-    ...(item.manuallySettled === undefined
-      ? {}
-      : { manuallySettled: item.manuallySettled }),
-    specialStatus: toTransactionSpecialStatusStorageValue(
-      item.specialStatus ?? null,
-    ),
-  }));
 }
 
 function toTransactionItemDbRow({

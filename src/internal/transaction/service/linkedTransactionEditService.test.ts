@@ -379,6 +379,7 @@ describe("LinkedTransactionEditService", () => {
       merchantId: otherMerchantId,
       note: "仅修改备注",
       payments: [{ accountId: oldAccountId, amount: null }],
+      siblingItems: null,
       transactionAt: "2026-08-21T01:30:00.000Z",
       transactionRecordId,
     });
@@ -799,6 +800,7 @@ describe("LinkedTransactionEditService", () => {
         merchantId,
         note: null,
         payments,
+        siblingItems: null,
         transactionAt,
         transactionRecordId,
       });
@@ -829,7 +831,7 @@ describe("LinkedTransactionEditService", () => {
       expect(updateNormal).not.toHaveBeenCalled();
     });
 
-    it("多账户支出母项含普通兄弟明细时仅修改付款明细要求先解除关联", async () => {
+    it("多账户支出母项含普通兄弟明细时仅修改付款明细，兄弟明细不重新提交", async () => {
       const view = createMultiAccountTargetView();
       const sibling = {
         amount: 50,
@@ -855,14 +857,14 @@ describe("LinkedTransactionEditService", () => {
         ],
       });
 
-      await expect(
-        service.updateNormal(currentLedger, input),
-      ).rejects.toMatchObject({
-        code: transactionErrorCodes.linkedEditRequiresUnlink,
-        message: transactionLinkedEditErrorMessages.unsupportedSiblingEdit,
-        name: ValidationError.name,
-      });
-      expect(updateEdit).not.toHaveBeenCalled();
+      await service.updateNormal(currentLedger, input);
+
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payments: input.payments,
+          siblingItems: null,
+        }),
+      );
       expect(updateNormal).not.toHaveBeenCalled();
     });
 
@@ -973,24 +975,79 @@ describe("LinkedTransactionEditService", () => {
 
   describe("边界校验", () => {
     it.each([
-      [{ specialStatus: "pendingReimbursement" as const }],
-      [{ reimbursementItemId: targetItemId }],
+      ["修改金额", { amount: 80 }],
+      ["改成待报销", { specialStatus: "pendingReimbursement" as const }],
+      ["新增报销关联", { reimbursementItemId: targetItemId }],
     ])(
-      "关联交易中的其他明细发生业务关系变化时拒绝静默丢弃",
-      async (overrides) => {
-        const { service, updateEdit } = createService(createViewWithSibling());
+      "关联交易中的其他明细%s时整组提交未关联明细",
+      async (_label, overrides) => {
+        const { service, updateEdit, updateNormal } = createService(
+          createViewWithSibling(),
+        );
 
-        await expect(
-          service.updateNormal(currentLedger, siblingInput(overrides)),
-        ).rejects.toMatchObject({
-          code: transactionErrorCodes.linkedEditRequiresUnlink,
-          name: ValidationError.name,
-        });
-        expect(updateEdit).not.toHaveBeenCalled();
+        await service.updateNormal(currentLedger, siblingInput(overrides));
+
+        expect(updateEdit).toHaveBeenCalledWith(
+          expect.objectContaining({
+            itemUpdates: [],
+            siblingItems: [
+              {
+                amount: 50,
+                categoryId: expenseCategoryId,
+                id: siblingItemId,
+                sortOrder: 1,
+                ...overrides,
+              },
+            ],
+          }),
+        );
+        expect(updateNormal).not.toHaveBeenCalled();
       },
     );
 
-    it("存在普通兄弟明细时，仅付款明细发生变化也要求先解除关联", async () => {
+    it("关联交易中新增普通明细时，新明细按小票顺序随关联编辑一起提交", async () => {
+      const { service, updateEdit, updateNormal } = createService(
+        createIncomeView("refund"),
+      );
+      const newItem = { amount: 9500, categoryId: expenseCategoryId };
+      const input = incomeInput({
+        items: [
+          newItem,
+          {
+            amount: 100,
+            categoryId: incomeCategoryId,
+            id: linkedItemId,
+            refundedItemId: targetItemId,
+          },
+        ],
+        type: "income",
+      });
+
+      await service.updateNormal(currentLedger, input);
+
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          itemUpdates: [],
+          siblingItems: [{ ...newItem, sortOrder: 0 }],
+        }),
+      );
+      expect(updateNormal).not.toHaveBeenCalled();
+    });
+
+    it("关联交易中删除普通明细时提交空的未关联明细组", async () => {
+      const { service, updateEdit } = createService(createViewWithSibling());
+      const input = incomeInput({
+        expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
+      });
+
+      await service.updateNormal(currentLedger, input);
+
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({ itemUpdates: [], siblingItems: [] }),
+      );
+    });
+
+    it("存在普通兄弟明细时，仅付款明细发生变化不重新提交兄弟明细", async () => {
       const { service, updateEdit, updateNormal } = createService(
         createViewWithSibling(),
       );
@@ -999,13 +1056,14 @@ describe("LinkedTransactionEditService", () => {
         { payments: [{ accountId: sameCurrencyAccountId, amount: null }] },
       );
 
-      await expect(
-        service.updateNormal(currentLedger, input),
-      ).rejects.toMatchObject({
-        code: transactionErrorCodes.linkedEditRequiresUnlink,
-        name: ValidationError.name,
-      });
-      expect(updateEdit).not.toHaveBeenCalled();
+      await service.updateNormal(currentLedger, input);
+
+      expect(updateEdit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          payments: [{ accountId: sameCurrencyAccountId, amount: null }],
+          siblingItems: null,
+        }),
+      );
       expect(updateNormal).not.toHaveBeenCalled();
     });
 

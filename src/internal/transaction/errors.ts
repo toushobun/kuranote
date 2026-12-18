@@ -265,8 +265,6 @@ export const transactionLinkedEditErrorMessages = {
   specialStatusLocked:
     "待报销及已结算状态不能直接修改；如需改变业务关系，请先解除关联。",
   unlinkRequired: "该修改会破坏现有退款 / 报销关联，请先解除关联后再修改。",
-  unsupportedSiblingEdit:
-    "包含关联明细的交易暂不能同时增删或修改其他未关联明细，请先解除关联后再调整。",
   versionInvalid: "关联明细版本信息缺失或已过期，请刷新页面后重试。",
 } as const;
 

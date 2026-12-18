@@ -12,6 +12,7 @@ import {
 } from "internal/transaction/errors";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
 import type { UpdateNormalTransactionInput } from "internal/transaction/repository/transactionRepository";
+import type { LinkedSiblingItem } from "internal/transaction/repository/linkedTransactionItemRepository";
 import type { LinkedTransactionItemService } from "internal/transaction/service/linkedTransactionItemService";
 import type { EditTransactionView } from "internal/transaction/service/read/transactionReadModels";
 import type { TransactionService } from "internal/transaction/service/transactionService";
@@ -230,39 +231,43 @@ function validateAssociationUnchanged(
   }
 }
 
-function hasSiblingItemMutation(
+/**
+ * 未关联明细（关联明细以外的明细）有任何新增、删除、修改时，返回整组未关联明细
+ * （带在整张小票中的顺序），交给关联编辑 RPC 整组替换；没有变化时返回 null。
+ */
+function collectSiblingItemsIfChanged(
   initial: NormalEditInitialValues,
   input: LinkedTransactionEditInput,
   linkedItemIds: Set<string>,
   submittedById: Map<string, SubmittedItem>,
-): boolean {
-  // 关联编辑 RPC 只更新关联明细；付款明细变化时不能把普通兄弟明细留在旧账户。
-  const paymentsChanged = !samePayments(initial.payments, input.payments);
+): LinkedSiblingItem[] | null {
+  const siblingItems = input.items.flatMap((item, sortOrder) =>
+    item.id && linkedItemIds.has(item.id) ? [] : [{ ...item, sortOrder }],
+  );
+  const currentSiblings = initial.items.filter(
+    (item) => !item.id || !linkedItemIds.has(item.id),
+  );
   const currentIds = new Set(
     initial.items.flatMap((item) => (item.id ? [item.id] : [])),
   );
-  if (input.items.some((item) => !item.id || !currentIds.has(item.id))) {
-    return true;
-  }
-
-  for (const current of initial.items) {
-    if (!current.id || linkedItemIds.has(current.id)) continue;
-    const submitted = submittedById.get(current.id);
-    if (!submitted) return true;
-    if (
-      submitted.categoryId !== current.categoryId ||
-      !sameAmount(submitted.amount, current.amount) ||
-      paymentsChanged ||
-      getSubmittedSpecialStatus(current, submitted) !== current.specialStatus ||
-      (submitted.refundedItemId ?? null) !==
-        (current.refundCandidate?.id ?? null) ||
-      (submitted.reimbursementItemId ?? null) !==
-        (current.reimbursementCandidate?.id ?? null)
-    ) {
-      return true;
-    }
-  }
-  return false;
+  const changed =
+    siblingItems.length !== currentSiblings.length ||
+    siblingItems.some((item) => !item.id || !currentIds.has(item.id)) ||
+    currentSiblings.some((current) => {
+      const submitted = current.id ? submittedById.get(current.id) : undefined;
+      return (
+        !submitted ||
+        submitted.categoryId !== current.categoryId ||
+        !sameAmount(submitted.amount, current.amount) ||
+        getSubmittedSpecialStatus(current, submitted) !==
+          current.specialStatus ||
+        (submitted.refundedItemId ?? null) !==
+          (current.refundCandidate?.id ?? null) ||
+        (submitted.reimbursementItemId ?? null) !==
+          (current.reimbursementCandidate?.id ?? null)
+      );
+    });
+  return changed ? siblingItems : null;
 }
 
 export function createLinkedTransactionEditService({
@@ -330,14 +335,12 @@ export function createLinkedTransactionEditService({
         }
       }
 
-      if (
-        hasSiblingItemMutation(initial, input, linkedItemIds, submittedById)
-      ) {
-        throw new ValidationError(
-          transactionErrorCodes.linkedEditRequiresUnlink,
-          transactionLinkedEditErrorMessages.unsupportedSiblingEdit,
-        );
-      }
+      const siblingItems = collectSiblingItemsIfChanged(
+        initial,
+        input,
+        linkedItemIds,
+        submittedById,
+      );
 
       const paymentsChanged = !samePayments(initial.payments, input.payments);
       const paymentsResult = validateTransactionPayments({
@@ -462,6 +465,7 @@ export function createLinkedTransactionEditService({
         input.transactionAt !== initial.transactionAt;
       if (
         itemUpdates.length === 0 &&
+        siblingItems === null &&
         !metadataChanged &&
         input.attachmentIds === undefined
       )
@@ -475,6 +479,7 @@ export function createLinkedTransactionEditService({
         merchantId: input.merchantId,
         note: input.note,
         payments: input.payments,
+        siblingItems,
         transactionAt: input.transactionAt,
         transactionRecordId: input.transactionRecordId,
       });

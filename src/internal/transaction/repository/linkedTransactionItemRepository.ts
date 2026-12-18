@@ -18,6 +18,8 @@ import {
 } from "internal/transaction/errors";
 import { findRpcErrorCode } from "internal/transaction/repository/rpcError";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
+import type { TransactionItemInput } from "internal/transaction/repository/transactionRepository";
+import { toTransactionItemRpcPayload } from "internal/transaction/util/transactionItemRpcPayload";
 import { toTransactionPaymentRpcPayload } from "internal/transaction/util/transactionPaymentRpcPayload";
 
 export type LinkedTransactionItemEditSnapshot = {
@@ -27,6 +29,9 @@ export type LinkedTransactionItemEditSnapshot = {
   transactionRecordId: string;
   updatedAt: string;
 };
+
+/** 关联记录中的未关联明细；sortOrder 为整张小票中的顺序。 */
+export type LinkedSiblingItem = TransactionItemInput & { sortOrder: number };
 
 export type UpdateLinkedTransactionEditInput = {
   attachmentIds?: string[];
@@ -44,6 +49,8 @@ export type UpdateLinkedTransactionEditInput = {
   merchantId: string;
   note: string | null;
   payments: TransactionPayment[];
+  /** 未关联明细有变化时整组提交；null 表示不变。 */
+  siblingItems: LinkedSiblingItem[] | null;
   transactionAt: string;
   transactionRecordId: string;
 };
@@ -301,6 +308,11 @@ export function createSupabaseLinkedTransactionItemRepository(
         p_merchant_id: input.merchantId,
         p_note: input.note,
         p_payments: toTransactionPaymentRpcPayload(input.payments),
+        p_sibling_items:
+          input.siblingItems?.map(({ sortOrder, ...item }) => ({
+            ...toTransactionItemRpcPayload(item),
+            sortOrder,
+          })) ?? null,
         p_transaction_at: input.transactionAt,
         p_transaction_record_id: input.transactionRecordId,
       });
