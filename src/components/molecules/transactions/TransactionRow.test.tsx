@@ -123,7 +123,10 @@ describe("TransactionRow", () => {
     expect(screen.getByText("账户周转")).toBeInTheDocument();
     expect(screen.queryByText(transactionFallbackLabels.merchant)).toBeNull();
     expect(screen.queryByText("转账")).toBeNull();
-    expect(screen.getByTestId("SyncAltIcon")).toBeInTheDocument();
+    expect(screen.getByTestId("transaction-row-movement-icon")).toHaveAttribute(
+      "src",
+      "/assets/kura-icons/items/transfer.webp",
+    );
   });
   it("跨币种无手续费时第一排并列转出与到账，第二排为空", () => {
     render(

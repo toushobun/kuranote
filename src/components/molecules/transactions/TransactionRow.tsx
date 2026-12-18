@@ -1,6 +1,5 @@
 "use client";
 
-import SyncAltIcon from "@mui/icons-material/SyncAlt";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -34,6 +33,7 @@ import {
   formatTransactionTime,
   formatUnsignedCurrencyAmount,
 } from "utils/transactions";
+import { getKuraItemIconSrc } from "atoms/icons";
 
 export type TransactionRowProps = {
   item: TransactionRowItem;
@@ -168,7 +168,16 @@ export function TransactionRow({
               width: avatarSize,
             }}
           >
-            <SyncAltIcon fontSize="small" />
+            <Box
+              alt=""
+              aria-hidden
+              component="img"
+              data-testid="transaction-row-movement-icon"
+              src={getKuraItemIconSrc(
+                isAdjustment ? "balance-adjustment" : "transfer",
+              )}
+              sx={{ height: "80%", objectFit: "contain", width: "80%" }}
+            />
           </Avatar>
         ) : (
           <EntityAvatar

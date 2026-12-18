@@ -1,6 +1,9 @@
 import Box from "@mui/material/Box";
 
-import { kuraItemIconSrc, resolveKuraItemIcon } from "./kuraItemIconRegistry";
+import {
+  getKuraItemIconSrc,
+  resolveKuraItemIcon,
+} from "./kuraItemIconRegistry";
 
 export type EmojiIconProps = {
   /** 分类 / 商家分类保存的 emoji */
@@ -27,7 +30,7 @@ export function EmojiIcon({ emoji, systemKey }: EmojiIconProps) {
       aria-hidden
       component="img"
       data-emoji={emoji}
-      src={kuraItemIconSrc[name]}
+      src={getKuraItemIconSrc(name)}
       sx={{
         display: "inline-block",
         flexShrink: 0,

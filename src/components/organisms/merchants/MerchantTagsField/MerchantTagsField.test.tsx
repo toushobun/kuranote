@@ -14,7 +14,7 @@ describe("MerchantTagsField", () => {
       <MerchantTagsField initialTagIds={["tag-1"]} tags={tags} />,
     );
     expect(screen.getByText("商家分类")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("📦 电商"));
+    fireEvent.click(screen.getByRole("button", { name: "电商" }));
     expect(
       [...container.querySelectorAll('input[name="tagIds"]')].map(
         (input) => (input as HTMLInputElement).value,
