@@ -43,6 +43,21 @@ describe("EmojiIcon", () => {
     }
   });
 
+  it("同一个图标选择列表里不出现重复图标", () => {
+    const optionLists = [
+      categoryEmojiGroups.flatMap((group) =>
+        group.options.map((option) => option.emoji),
+      ),
+      merchantTagEmojiOptions.map((option) => option.emoji),
+    ];
+
+    for (const emojis of optionLists) {
+      const icons = emojis.map((emoji) => resolveKuraItemIcon({ emoji }));
+
+      expect(new Set(icons).size).toBe(icons.length);
+    }
+  });
+
   it("系统分类按 system_key 优先使用专用图标", () => {
     const { container } = render(<EmojiIcon emoji="💴" systemKey="refund" />);
 
