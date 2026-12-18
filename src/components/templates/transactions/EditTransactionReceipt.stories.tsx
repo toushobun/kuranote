@@ -69,6 +69,7 @@ const meta = {
   args: {
     accountOptions: flowFixture.accounts,
     action: async () => ({}),
+    attachmentCount: 0,
     canDelete: true,
     canWriteTransactions: true,
     categoryOptions: receiptItemsOptions.categoryOptions,

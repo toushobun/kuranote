@@ -37,6 +37,8 @@ type EditTransactionReceiptTemplateProps = {
   action: TransactionStateAction;
   /** 已归档的付款账户（只读时用来显示账户名称与记录实际币种）。 */
   archivedAccountOptions?: TransactionAccountOption[];
+  /** 已保存的小票照片张数；为 0 时不读取照片、不显示「照片读取中」。 */
+  attachmentCount: number;
   canDelete: boolean;
   canWriteTransactions: boolean;
   categoryOptions: TransactionCategoryOption[];
@@ -117,7 +119,10 @@ function EditTransactionReceipt({
   const readOnly = props.editRestriction !== null;
   const photos = useReceiptPhotos({
     ledgerId: props.ledgerId,
-    recordId: props.initialValues.transactionRecordId,
+    recordId:
+      props.attachmentCount > 0
+        ? props.initialValues.transactionRecordId
+        : undefined,
     readOnly,
   });
   const reportDirty = useEditTransactionDirty();

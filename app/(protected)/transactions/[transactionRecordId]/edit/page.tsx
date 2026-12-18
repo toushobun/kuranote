@@ -80,6 +80,7 @@ export default async function TransactionEditPage({
             accountOptions={view.accountOptions}
             action={saveEditTransaction}
             archivedAccountOptions={view.archivedAccountOptions}
+            attachmentCount={view.attachmentCount}
             canDelete={canDelete}
             canWriteTransactions={view.canWriteTransactions}
             categoryOptions={view.categoryOptions}

@@ -276,6 +276,11 @@ export interface TransactionContextRepository {
 }
 
 export interface TransactionFormRepository {
+  /** 记录已保存的小票照片张数；编辑页据此决定是否读取照片。 */
+  countAttachments(
+    ledgerId: string,
+    transactionRecordId: string,
+  ): Promise<number>;
   findActiveRecord(
     ledgerId: string,
     transactionRecordId: string,
@@ -767,6 +772,28 @@ export function createSupabaseTransactionRepository(
         ledgerId,
         logMessage: "[transaction] failed to load special status setting",
       });
+    },
+
+    async countAttachments(ledgerId, transactionRecordId) {
+      // 与读取照片接口条件一致（只算已上传、已关联到该记录的照片）。
+      const { count, error } = await supabase
+        .from("transaction_attachment")
+        .select("id", { count: "exact", head: true })
+        .eq("ledger_id", ledgerId)
+        .eq("transaction_record_id", transactionRecordId)
+        .eq("status", "uploaded");
+      if (error) {
+        logger.error("[transaction] failed to count transaction attachments", {
+          databaseCode: error.code,
+          ledgerId,
+          transactionRecordId,
+        });
+        throw toRepositoryError(
+          "transaction_attachments_load_failed",
+          transactionLoadErrorMessages.recordLoadFailed,
+        );
+      }
+      return count ?? 0;
     },
 
     async findActiveRecord(ledgerId, transactionRecordId) {

@@ -123,6 +123,7 @@ function createView(side: "parent" | "child"): NormalEditView {
   const isParent = side === "parent";
   return {
     accountOptions,
+    attachmentCount: 0,
     canDelete: true,
     canWriteTransactions: true,
     categoryOptions,
