@@ -18,6 +18,7 @@ import { useState } from "react";
 
 import { designTokens } from "theme/theme";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
+import { EmojiIcon } from "atoms/icons";
 
 export type EmojiIconOption = {
   emoji: string;
@@ -100,7 +101,7 @@ export function EmojiIconField({
               width: 88,
             }}
           >
-            {value}
+            <EmojiIcon emoji={value} />
           </Box>
           <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
             <Typography sx={{ fontWeight: 700 }}>选择一个 Emoji</Typography>
@@ -197,7 +198,7 @@ export function EmojiIconField({
                         position: "relative",
                       }}
                     >
-                      {option.emoji}
+                      <EmojiIcon emoji={option.emoji} />
                       {selected ? (
                         <Box
                           sx={{

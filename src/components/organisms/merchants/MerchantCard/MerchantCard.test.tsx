@@ -11,6 +11,7 @@ import { theme } from "theme/theme";
 import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
 
 import { MerchantCard } from "./MerchantCard";
+import { findEmojiIconImage } from "test/emojiIcon";
 
 afterEach(cleanup);
 
@@ -255,12 +256,13 @@ describe("MerchantCard", () => {
     const supermarketChipLabel =
       supermarketChip?.querySelector(".MuiChip-label");
 
-    expect(supermarketChip?.querySelector(".MuiChip-icon")).toHaveTextContent(
-      "🛒",
-    );
-    expect(convenienceChip?.querySelector(".MuiChip-icon")).toHaveTextContent(
-      "🏪",
-    );
+    expect(findEmojiIconImage(supermarketIcon as Element, "🛒")).not.toBeNull();
+    expect(
+      findEmojiIconImage(
+        convenienceChip?.querySelector(".MuiChip-icon") as Element,
+        "🏪",
+      ),
+    ).not.toBeNull();
     expect(getComputedStyle(supermarketChip as Element).borderRadius).toBe(
       "8px",
     );

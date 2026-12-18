@@ -27,6 +27,7 @@ import type { Merchant, MerchantTag } from "types/merchants";
 import { MerchantNameOptions } from "../MerchantNameOptions/MerchantNameOptions";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
+import { EmojiIcon } from "atoms/icons";
 
 type MerchantCardProps = {
   canManageMerchants?: boolean;
@@ -165,7 +166,7 @@ export function MerchantCard({
               <Chip
                 icon={
                   <Box aria-hidden component="span">
-                    {tag.icon}
+                    <EmojiIcon emoji={tag.icon} />
                   </Box>
                 }
                 key={tag.id}

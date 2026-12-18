@@ -1,14 +1,23 @@
-import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
-import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
-import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
-import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
+import Box from "@mui/material/Box";
 
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 
+import { kuraItemIconByAccountType, kuraItemIconSrc } from "atoms/icons";
 import type { AccountType } from "types/accounts";
 
-/** 账户类型图标：账户卡片、创建账本向导的账户步骤与账户表单共用。 */
+/** 与 MUI SvgIcon fontSize 对应的图片尺寸，图片略大于线条图标以保持视觉大小一致。 */
+const imageSizeByFontSize: Record<
+  NonNullable<SvgIconProps["fontSize"]>,
+  string
+> = {
+  inherit: "1.25em",
+  large: "40px",
+  medium: "28px",
+  small: "24px",
+};
+
+/** 账户类型图标：账户卡片、首页账户余额、创建账本向导的账户步骤与账户表单共用。 */
 export function AccountTypeIcon({
   fontSize = "small",
   type,
@@ -16,18 +25,28 @@ export function AccountTypeIcon({
   fontSize?: SvgIconProps["fontSize"];
   type: AccountType;
 }) {
-  const iconProps = { fontSize };
+  const name = kuraItemIconByAccountType[type];
 
-  switch (type) {
-    case "cash":
-      return <PaymentsOutlinedIcon {...iconProps} />;
-    case "bank":
-      return <AccountBalanceOutlinedIcon {...iconProps} />;
-    case "credit_card":
-      return <CreditCardOutlinedIcon {...iconProps} />;
-    case "e_money":
-      return <AccountBalanceWalletOutlinedIcon {...iconProps} />;
-    default:
-      return <MoreHorizRoundedIcon {...iconProps} />;
+  if (!name) {
+    return <MoreHorizRoundedIcon fontSize={fontSize} />;
   }
+
+  const size = imageSizeByFontSize[fontSize];
+
+  return (
+    <Box
+      alt=""
+      aria-hidden
+      component="img"
+      data-account-type={type}
+      src={kuraItemIconSrc[name]}
+      sx={{
+        display: "block",
+        flexShrink: 0,
+        height: size,
+        objectFit: "contain",
+        width: size,
+      }}
+    />
+  );
 }

@@ -77,9 +77,9 @@ describe("MerchantEditForm", () => {
       />,
     );
     expect(dirty).toHaveBeenLastCalledWith(false);
-    fireEvent.click(screen.getByRole("button", { name: "🏪 常去" }));
+    fireEvent.click(screen.getByRole("button", { name: "常去" }));
     await waitFor(() => expect(dirty).toHaveBeenLastCalledWith(true));
-    fireEvent.click(screen.getByRole("button", { name: "🏪 常去" }));
+    fireEvent.click(screen.getByRole("button", { name: "常去" }));
     await waitFor(() => expect(dirty).toHaveBeenLastCalledWith(false));
     fireEvent.change(screen.getByLabelText(/商家名称/), {
       target: { value: "其他" },

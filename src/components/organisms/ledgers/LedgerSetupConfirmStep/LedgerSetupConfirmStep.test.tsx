@@ -7,6 +7,7 @@ import {
   renderLedgerSetupWizard,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardTestUtils";
 import { createLedgerSetupConfirmProgressFixture } from "test/mocks/ledgerSetup";
+import { findEmojiIconImage } from "test/emojiIcon";
 
 describe("LedgerSetupConfirmStep", () => {
   it("确认页从同一份草稿显示账户、商家和功能", () => {
@@ -21,7 +22,7 @@ describe("LedgerSetupConfirmStep", () => {
     expect(within(account).getByText("楽天銀行")).toBeInTheDocument();
     const merchant = screen.getByRole("region", { name: "商家（5 家）" });
     expect(merchant).toBeInTheDocument();
-    expect(within(merchant).getByText(/🍽️ 1/)).toBeInTheDocument();
+    expect(findEmojiIconImage(merchant, "🍽️")).toBeInTheDocument();
   });
 
   it("确认页跳回修改基本信息不提交服务端", () => {

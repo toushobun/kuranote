@@ -25,6 +25,7 @@ import { typographyStyles } from "theme/typographyTokens";
 
 import { LedgerSetupSummaryCard } from "./LedgerSetupSummaryCard";
 import { useLedgerSetupConfirmStep } from "./useLedgerSetupConfirmStep";
+import { EmojiIcon } from "atoms/icons";
 
 const messages = ledgerSetupConfirmMessages;
 
@@ -162,7 +163,11 @@ export function LedgerSetupConfirmStep({
                     tag.count,
                   )}
                   key={tag.key}
-                  label={`${tag.icon} ${tag.count}`}
+                  label={
+                    <>
+                      <EmojiIcon emoji={tag.icon} /> {tag.count}
+                    </>
+                  }
                   size="small"
                   sx={chipSx}
                   variant="outlined"

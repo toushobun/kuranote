@@ -1,26 +1,16 @@
-import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
-import CreditCardRoundedIcon from "@mui/icons-material/CreditCardRounded";
-import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
-import SmartphoneRoundedIcon from "@mui/icons-material/SmartphoneRounded";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { IconBadge } from "atoms/ui/IconBadge";
+import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
+import { accountTypes, type AccountType } from "types/accounts";
 import type { DashboardAccountSummary } from "types/dashboard";
 import { formatAmount } from "utils/accounts";
-
-const accountIconMap = {
-  bank: <AccountBalanceWalletRoundedIcon fontSize="small" />,
-  cash: <PaymentsRoundedIcon fontSize="small" />,
-  credit_card: <CreditCardRoundedIcon fontSize="small" />,
-  e_money: <SmartphoneRoundedIcon fontSize="small" />,
-} as const;
 
 type DashboardMonthSummaryCardProps = {
   accounts: DashboardAccountSummary[];
@@ -75,15 +65,10 @@ export function DashboardMonthSummaryCard({
                   py: 0.75,
                 }}
               >
-                <IconBadge
-                  size="sm"
-                  sx={{
-                    height: 28,
-                    width: 28,
-                  }}
-                >
-                  {getAccountIcon(account.type)}
-                </IconBadge>
+                <AccountTypeIcon
+                  fontSize="medium"
+                  type={toAccountType(account.type)}
+                />
                 <Typography
                   noWrap
                   sx={{
@@ -170,8 +155,6 @@ function DashboardNoLedgerAccountState({
   );
 }
 
-function getAccountIcon(type: string) {
-  return (
-    accountIconMap[type as keyof typeof accountIconMap] ?? accountIconMap.bank
-  );
+function toAccountType(type: string): AccountType {
+  return accountTypes.find((accountType) => accountType === type) ?? "other";
 }

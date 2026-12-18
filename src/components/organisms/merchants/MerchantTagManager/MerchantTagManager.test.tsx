@@ -14,6 +14,7 @@ import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacin
 import { designTokens } from "theme/theme";
 
 import { MerchantTagManager } from "./MerchantTagManager";
+import { findEmojiIconImage } from "test/emojiIcon";
 
 const tags = [
   { icon: "🛒", id: "tag-1", merchant_count: 2, name: "超市", sort_order: 0 },
@@ -125,7 +126,8 @@ describe("MerchantTagManager", () => {
     const row = container.querySelector('[data-merchant-tag-row-id="tag-1"]');
     expect(row).not.toBeNull();
     expect(row).toHaveStyle({ paddingLeft: "12px", paddingRight: "12px" });
-    expect(row).toHaveTextContent("🛒超市2编辑");
+    expect(findEmojiIconImage(row as HTMLElement, "🛒")).toBeInTheDocument();
+    expect(row).toHaveTextContent("超市2编辑");
     expect(row).not.toHaveTextContent("2 个商家");
     const countBadge = within(row as HTMLElement).getByRole("img", {
       name: "2 个商家",
@@ -138,7 +140,9 @@ describe("MerchantTagManager", () => {
       height: "24px",
       minWidth: "24px",
     });
-    expect(within(row as HTMLElement).getByText("🛒")).toHaveStyle({
+    expect(
+      findEmojiIconImage(row as HTMLElement, "🛒")?.parentElement,
+    ).toHaveStyle({
       borderRadius: `${designTokens.radius.sm}px`,
     });
     expect(

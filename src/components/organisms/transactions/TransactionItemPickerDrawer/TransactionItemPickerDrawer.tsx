@@ -64,6 +64,7 @@ import type {
 import { matchesCategorySearch } from "./TransactionCategorySearch";
 
 import type { TransactionIncomeLinksContextValue } from "../TransactionForm/TransactionIncomeLinksContext";
+import { EmojiIcon } from "atoms/icons";
 
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
@@ -497,7 +498,13 @@ export function TransactionItemPickerDrawer({
                               category.name,
                               category.iconName,
                             )}
-                            icon={category.iconName || defaultCategoryEmoji}
+                            icon={
+                              <EmojiIcon
+                                emoji={
+                                  category.iconName || defaultCategoryEmoji
+                                }
+                              />
+                            }
                             selected={pickerCategoryId === category.id}
                             disabled={isCategoryDisabled(category)}
                             onClick={() =>

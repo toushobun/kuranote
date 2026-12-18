@@ -57,6 +57,7 @@ import { CategoryDialogActions } from "../CategoryDialogActions/CategoryDialogAc
 import { CategoryIconField } from "../CategoryIconField/CategoryIconField";
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
 import { useCategoryList } from "./useCategoryList";
+import { EmojiIcon } from "atoms/icons";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
@@ -127,7 +128,7 @@ function CategoryRowItem({
               width: 38,
             }}
           >
-            {iconName}
+            <EmojiIcon emoji={iconName} systemKey={category.system_key} />
           </Box>
 
           <Box sx={{ flex: 1, minWidth: 0, pl: { xs: 0.75, sm: 0.25 } }}>
