@@ -56,7 +56,7 @@ select is(
     '交易类型转换及内部实现的全部签名均已删除'
 );
 select ok(
-    to_regprocedure('public.update_linked_transaction_edit(uuid,uuid,timestamptz,uuid,text,jsonb,jsonb,timestamptz)') is not null,
+    to_regprocedure('public.update_linked_transaction_edit(uuid,uuid,timestamptz,uuid,text,jsonb,jsonb,timestamptz,jsonb)') is not null,
     '关联交易编辑 RPC 使用付款明细与记录版本签名'
 );
 select ok(

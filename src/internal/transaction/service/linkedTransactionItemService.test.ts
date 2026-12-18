@@ -87,6 +87,7 @@ const updateEditInput = {
   merchantId: "00000000-0000-4000-8000-000000001001",
   note: null,
   payments: [{ accountId, amount: null }],
+  siblingItems: null,
   transactionAt: "2026-08-21T01:30:00.000Z",
   transactionRecordId,
 };

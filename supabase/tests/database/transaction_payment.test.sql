@@ -81,7 +81,7 @@ select ok(
 );
 select ok(
     not has_function_privilege('authenticated', 'public.update_linked_transaction_item(uuid,uuid,uuid,timestamptz,numeric,uuid)', 'execute')
-    and has_function_privilege('authenticated', 'public.update_linked_transaction_edit(uuid,uuid,timestamptz,uuid,text,jsonb,jsonb,timestamptz)', 'execute'),
+    and has_function_privilege('authenticated', 'public.update_linked_transaction_edit(uuid,uuid,timestamptz,uuid,text,jsonb,jsonb,timestamptz,jsonb)', 'execute'),
     '旧的已关联明细入口不再开放给客户端，只能经记录级 update_linked_transaction_edit 调用'
 );
 
