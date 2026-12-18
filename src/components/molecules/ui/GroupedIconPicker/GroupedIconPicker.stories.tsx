@@ -1,8 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import {
-  categoryEmojiGroups,
-  categoryEmojiOptions,
-} from "config/categoryEmojis";
+import { categoryIconGroups, categoryIconOptions } from "config/categoryIcons";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { GroupedIconPicker } from "./GroupedIconPicker";
@@ -17,13 +14,13 @@ const meta = {
     value: "☕",
     onChange: () => {},
     groups: [
-      { id: "food", label: "餐饮", groupIcon: "🍴" },
+      { id: "food", label: "餐饮", groupIcon: "dining" },
       { id: "travel", label: "出行" },
     ],
     options: [
-      { emoji: "☕", groupId: "food", label: "咖啡", keywords: [] },
-      { emoji: "🍜", groupId: "food", label: "面条", keywords: [] },
-      { emoji: "🚃", groupId: "travel", label: "电车", keywords: [] },
+      { icon: "coffee", groupId: "food", label: "咖啡", keywords: [] },
+      { icon: "noodles", groupId: "food", label: "面条", keywords: [] },
+      { icon: "train", groupId: "travel", label: "电车", keywords: [] },
     ],
   },
   render: function Picker(args) {
@@ -91,8 +88,8 @@ export const CategoryGroups: Story = {
   ...Grouped,
   name: "小弹窗完整分类图标库",
   args: {
-    groups: categoryEmojiGroups,
-    options: categoryEmojiOptions,
+    groups: categoryIconGroups,
+    options: categoryIconOptions,
     value: "🍜",
   },
   play: async ({ canvasElement }) => {

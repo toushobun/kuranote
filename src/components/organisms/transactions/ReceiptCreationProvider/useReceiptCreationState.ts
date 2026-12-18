@@ -3,7 +3,6 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
-import { getCategoryDisplayName } from "utils/categoryNames";
 import type {
   CategoryActionState,
   CategoryParentOption,
@@ -100,20 +99,19 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
       created: NonNullable<CategoryActionState["createdCategory"]>,
     ) => {
       if (editor?.type !== "category") return;
+      const parent = data?.category?.parentOptions.find(
+        (option) => option.id === created.parentId,
+      );
       const category: TransactionCategoryOption = {
         ...created,
-        parentName:
-          data?.category?.parentOptions.find(
-            (parent) => parent.id === created.parentId,
-          )?.name ?? null,
+        parentIconName: parent?.iconName ?? null,
+        parentName: parent?.name ?? null,
       };
       return completeCreation(
         category,
         setCategories,
         editor.onCreated,
-        m.categoryCreated(
-          getCategoryDisplayName(category.name, category.iconName),
-        ),
+        m.categoryCreated(category.name),
       );
     },
     merchantCreated: (merchant: FlowMerchant) => {

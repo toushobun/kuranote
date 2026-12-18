@@ -81,9 +81,9 @@ describe("createSupabaseCategoryRepository", () => {
         {
           data: [
             {
-              icon_name: "🍽️",
+              icon_name: "dining",
               id: categoryId,
-              name: "🍽️ 餐饮",
+              name: "餐饮",
               sort_order: 10,
             },
           ],
@@ -102,9 +102,9 @@ describe("createSupabaseCategoryRepository", () => {
       }),
     ).resolves.toEqual([
       {
-        iconName: "🍽️",
+        iconName: "dining",
         id: categoryId,
-        name: "🍽️ 餐饮",
+        name: "餐饮",
         sortOrder: 10,
       },
     ]);
@@ -113,7 +113,7 @@ describe("createSupabaseCategoryRepository", () => {
       method: "eq",
     });
   });
-  it("创建分类时写入名称、Emoji、排序和审计字段，并返回新分类 id", async () => {
+  it("创建分类时写入名称、图标、排序和审计字段，并返回新分类 id", async () => {
     const categoryId = "00000000-0000-4000-8000-000000003001";
     const supabase = createSupabaseMock({
       queryResponses: [{ data: { id: categoryId } }],
@@ -125,9 +125,9 @@ describe("createSupabaseCategoryRepository", () => {
     await expect(
       repository.insert({
         createdBy: userId,
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
-        name: "🍽️ 餐饮",
+        name: "餐饮",
         parentId: null,
         sortOrder: 20,
         type: "expense",
@@ -137,9 +137,9 @@ describe("createSupabaseCategoryRepository", () => {
       args: [
         {
           created_by: userId,
-          icon_name: "🍽️",
+          icon_name: "dining",
           ledger_id: ledgerId,
-          name: "🍽️ 餐饮",
+          name: "餐饮",
           parent_id: null,
           sort_order: 20,
           type: "expense",
@@ -420,7 +420,7 @@ describe("Issue #944：系统分类数据库错误映射", () => {
     await expect(
       repository.updateDetails({
         categoryId,
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
         name: "新分类",
         updatedBy: userId,

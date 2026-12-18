@@ -18,7 +18,6 @@ import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
-import { getCategoryStoredName } from "utils/categoryNames";
 import { AppError } from "internal/shared/errors/appError";
 import type { CategoryActionState } from "types/categories";
 
@@ -78,10 +77,6 @@ export async function createCategory(
     createdCategory: {
       id,
       ...validation.value,
-      name: getCategoryStoredName(
-        validation.value.name,
-        validation.value.iconName,
-      ),
     },
   };
 }

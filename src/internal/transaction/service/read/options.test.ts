@@ -21,7 +21,7 @@ function createCategory(
 }
 
 describe("buildFormCategoryOptions", () => {
-  it("按父分类的自定义顺序展开子分类并保留组内顺序", () => {
+  it("按父分类的自定义顺序展开子分类并保留组内顺序，带上父分类图标", () => {
     const rows = [
       createCategory({
         id: "food-lunch",
@@ -44,7 +44,7 @@ describe("buildFormCategoryOptions", () => {
         parent_id: "transport",
       }),
       createCategory({ id: "transport", name: "交通" }),
-      createCategory({ id: "food", name: "食品" }),
+      createCategory({ icon_name: "dining", id: "food", name: "食品" }),
     ];
 
     expect(buildFormCategoryOptions(rows)).toEqual([
@@ -52,6 +52,7 @@ describe("buildFormCategoryOptions", () => {
         iconName: null,
         id: "transport-train",
         name: "电车",
+        parentIconName: null,
         parentId: "transport",
         parentName: "交通",
         type: "expense",
@@ -60,6 +61,7 @@ describe("buildFormCategoryOptions", () => {
         iconName: null,
         id: "transport-taxi",
         name: "出租车",
+        parentIconName: null,
         parentId: "transport",
         parentName: "交通",
         type: "expense",
@@ -68,6 +70,7 @@ describe("buildFormCategoryOptions", () => {
         iconName: null,
         id: "food-lunch",
         name: "午饭",
+        parentIconName: "dining",
         parentId: "food",
         parentName: "食品",
         type: "expense",
@@ -76,6 +79,7 @@ describe("buildFormCategoryOptions", () => {
         iconName: null,
         id: "food-dinner",
         name: "晚饭",
+        parentIconName: "dining",
         parentId: "food",
         parentName: "食品",
         type: "expense",
@@ -86,7 +90,7 @@ describe("buildFormCategoryOptions", () => {
   it("父分类不存在时仍保留子分类，并带上分类图标", () => {
     const rows = [
       createCategory({
-        icon_name: "🧩",
+        icon_name: "group-other",
         id: "orphan-child",
         name: "孤立分类",
         parent_id: "missing-parent",
@@ -104,12 +108,13 @@ describe("buildFormCategoryOptions", () => {
         iconName: null,
         id: "food-lunch",
         name: "午饭",
+        parentIconName: null,
         parentId: "food",
         parentName: "食品",
         type: "expense",
       },
       {
-        iconName: "🧩",
+        iconName: "group-other",
         id: "orphan-child",
         name: "孤立分类",
         parentId: "missing-parent",

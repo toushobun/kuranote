@@ -13,9 +13,9 @@ describe("categorySiblings", () => {
       hasDuplicateCategoryName(
         [
           {
-            iconName: "🍔",
+            iconName: "burger",
             id: "category-1",
-            name: "🍔 Food",
+            name: "Food",
             sortOrder: 10,
           },
         ],
@@ -29,9 +29,9 @@ describe("categorySiblings", () => {
       hasDuplicateCategoryName(
         [
           {
-            iconName: "🍔",
+            iconName: "burger",
             id: "category-1",
-            name: "🍔 食费",
+            name: "食费",
             sortOrder: 10,
           },
         ],

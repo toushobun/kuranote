@@ -13,12 +13,12 @@ values ('87810000-0000-4000-8000-000000000001', '87800000-0000-4000-8000-0000000
 insert into public.merchant_alias (merchant_id, alias, is_preferred, created_by, updated_by)
 values ('87810000-0000-4000-8000-000000000001', 'Known_alias', true, '00000000-0000-4000-8000-000000000031', '00000000-0000-4000-8000-000000000031');
 insert into public.merchant_tags (id, ledger_id, name, icon, created_by)
-values ('87820000-0000-4000-8000-000000000001', '87800000-0000-4000-8000-000000000001', 'tAg', '🎯', '00000000-0000-4000-8000-000000000031');
+values ('87820000-0000-4000-8000-000000000001', '87800000-0000-4000-8000-000000000001', 'tAg', 'favorite', '00000000-0000-4000-8000-000000000031');
 
 create function pg_temp.payload(names text[], tag_name text default 'Tag') returns jsonb language sql as $$
   select jsonb_build_object(
     'accounts', '[]'::jsonb, 'multiAccountPaymentEnabled', false, 'specialStatusEnabled', false,
-    'merchantTags', jsonb_build_array(jsonb_build_object('key', 'tag', 'name', tag_name, 'icon', '🛒')),
+    'merchantTags', jsonb_build_array(jsonb_build_object('key', 'tag', 'name', tag_name, 'icon', 'supermarket')),
     'merchants', coalesce((select jsonb_agg(jsonb_build_object(
       'matchNames', jsonb_build_array(n, n || '_alias'), 'name', n, 'websiteUrl', 'https://example.com/',
       'iconUrl', 'https://project.supabase.co/storage/v1/object/public/website-icons/example.com',
@@ -55,14 +55,14 @@ select is((select website_url from public.merchant where id = '87810000-0000-400
 select is((select count(*) from public.merchant_tag_links where merchant_id = '87810000-0000-4000-8000-000000000001'), 0::bigint, '已存在商家不补标签');
 select is(pg_temp.add(array['New']), 1, '原子写入新商家');
 select is((select count(*) from public.merchant_tags where ledger_id = '87800000-0000-4000-8000-000000000001'), 1::bigint, '忽略大小写沿用未归档标签');
-select is((select icon from public.merchant_tags where id = '87820000-0000-4000-8000-000000000001'), '🎯', '沿用标签不修改已有图标');
+select is((select icon from public.merchant_tags where id = '87820000-0000-4000-8000-000000000001'), 'favorite', '沿用标签不修改已有图标');
 select is((select count(*) from public.merchant_tag_links l join public.merchant m on m.id = l.merchant_id where m.name = 'New' and m.ledger_id = '87800000-0000-4000-8000-000000000001'), 1::bigint, '写入商家标签关联');
 select is((select website_url from public.merchant where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'New'), 'https://example.com/', '写入模板官网');
 select is((select icon_url from public.merchant where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'New'), 'https://project.supabase.co/storage/v1/object/public/website-icons/example.com', '头像为该官网在 Storage 中的地址');
 select is((select a.locale from public.merchant_alias a join public.merchant m on m.id = a.merchant_id where m.ledger_id = '87800000-0000-4000-8000-000000000001' and m.name = 'New'), 'en', '写入模板别名与语言');
 select is(pg_temp.add(array['NEW']), 0, '重复提交在事务内再次判重');
 select is(pg_temp.add(array['Another'], 'Other'), 1, '缺少标签时与商家一并创建');
-select is((select icon from public.merchant_tags where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'Other'), '🛒', '新标签使用模板 emoji');
+select is((select icon from public.merchant_tags where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'Other'), 'supermarket', '新标签使用模板图标');
 
 reset role;
 update public.merchant_tags set is_archived = true, archived_at = now(), archived_by = '00000000-0000-4000-8000-000000000031' where ledger_id = '87800000-0000-4000-8000-000000000001' and name = 'Other';

@@ -3648,7 +3648,7 @@ declare v_id uuid;
 begin
   perform set_config('app.allow_system_category_write','true',true);
   insert into public.category(ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values(p_ledger_id,null,'expense','🏧 手续费','🏧','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
+  values(p_ledger_id,null,'expense','手续费','transfer-fee','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
   on conflict (ledger_id,system_key) where system_key is not null do nothing;
   select c.id into strict v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
   perform set_config('app.allow_system_category_write','false',true);
@@ -3802,14 +3802,9 @@ begin
         using errcode = '22023', detail = 'category_system_invalid';
     end if;
   else
-    -- 分类库在存储名称前加 emoji 前缀，保留名称按用户实际看到的名称判断。
-    v_normalized_name := btrim(
-      regexp_replace(btrim(new.name), '^[^[:space:]]+[[:space:]]+', '')
-    );
+    v_normalized_name := btrim(new.name);
     if v_normalized_name in ('特殊收入', '退款', '报销', '手续费')
-       and (tg_op = 'INSERT' or v_normalized_name is distinct from btrim(
-         regexp_replace(btrim(old.name), '^[^[:space:]]+[[:space:]]+', '')
-       )) then
+       and (tg_op = 'INSERT' or v_normalized_name is distinct from btrim(old.name)) then
       raise exception 'category_name_reserved'
         using errcode = '22023', detail = 'category_name_reserved';
     end if;
@@ -3977,14 +3972,14 @@ begin
     select p_ledger_id, defaults.name, defaults.icon, defaults.sort_order, p_user_id
     from (
         values
-            ('超市', '🛒', 0),
-            ('便利店', '🏪', 1),
-            ('餐饮', '🍽️', 2),
-            ('百货店', '🏬', 3),
-            ('电商', '📦', 4),
-            ('旅行', '✈️', 5),
-            ('通讯', '📶', 6),
-            ('生活', '🏠', 7)
+            ('超市', 'supermarket', 0),
+            ('便利店', 'convenience-store', 1),
+            ('餐饮', 'dining', 2),
+            ('百货店', 'department-store', 3),
+            ('电商', 'parcel', 4),
+            ('旅行', 'airplane', 5),
+            ('通讯', 'telecom', 6),
+            ('生活', 'home', 7)
     ) defaults(name, icon, sort_order)
     where not exists (
         select 1
@@ -4271,7 +4266,7 @@ begin
     system_key, sort_order, created_by, updated_by
   )
   values (
-    p_ledger_id, null, 'income', '💸 特殊收入', '💸', '#DBEAFE',
+    p_ledger_id, null, 'income', '特殊收入', 'special-income', '#DBEAFE',
     'special_income', 30, p_user_id, p_user_id
   )
   on conflict (ledger_id, system_key) where system_key is not null do nothing;
@@ -4285,14 +4280,14 @@ begin
     system_key, sort_order, created_by, updated_by
   )
   values
-    (p_ledger_id, v_root_id, 'income', '💴 退款', '💴', '#DBEAFE',
+    (p_ledger_id, v_root_id, 'income', '退款', 'refund', '#DBEAFE',
      'refund', 10, p_user_id, p_user_id),
-    (p_ledger_id, v_root_id, 'income', '📄 报销', '📄', '#DBEAFE',
+    (p_ledger_id, v_root_id, 'income', '报销', 'reimbursement', '#DBEAFE',
      'reimbursement', 20, p_user_id, p_user_id)
   on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
   insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','🏧 手续费','🏧','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
+  values (p_ledger_id,null,'expense','手续费','transfer-fee','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
   on conflict (ledger_id,system_key) where system_key is not null do nothing;
 
   perform set_config('app.allow_system_category_write', 'false', true);
@@ -4397,105 +4392,105 @@ CREATE OR REPLACE FUNCTION "public"."ledger_default_categories"() RETURNS TABLE(
     select *
     from (
         values
-        ('income', null, '💰 工资收入', '💰', '#D1FAE5', 10),
-        ('income', null, '💸 其他收入', '💸', '#DBEAFE', 20),
-        ('expense', null, '🍽️ 饮食', '🍽️', '#FEE2E2', 30),
-        ('expense', null, '🏠 住房', '🏠', '#FEF3C7', 40),
-        ('expense', null, '🚃 出行', '🚃', '#A5F3FC', 50),
-        ('expense', null, '👗 穿衣', '👗', '#E9D5FF', 60),
-        ('expense', null, '🎮 玩耍', '🎮', '#FCE7F3', 70),
-        ('expense', null, '💊 医疗', '💊', '#FED7AA', 80),
-        ('expense', null, '📚 教育', '📚', '#BFDBFE', 90),
-        ('expense', null, '📱 通讯', '📱', '#DDD6FE', 100),
-        ('expense', null, '🤝 人情', '🤝', '#BBF7D0', 110),
-        ('expense', null, '💴 金融', '💴', '#FDE68A', 120),
-        ('income', '💰 工资收入', '💴 工资', '💴', '#D1FAE5', 10),
-        ('income', '💰 工资收入', '🎁 奖金', '🎁', '#D1FAE5', 20),
-        ('income', '💰 工资收入', '💼 职务手当', '💼', '#D1FAE5', 30),
-        ('income', '💰 工资收入', '🏅 资格手当', '🏅', '#D1FAE5', 50),
-        ('income', '💰 工资收入', '🏠 住房手当', '🏠', '#D1FAE5', 60),
-        ('income', '💰 工资收入', '🚃 通勤手当', '🚃', '#D1FAE5', 70),
-        ('income', '💰 工资收入', '💒 结婚手当', '💒', '#D1FAE5', 80),
-        ('income', '💸 其他收入', '📈 理财收益', '📈', '#DBEAFE', 10),
-        ('income', '💸 其他收入', '💼 活动返现', '💼', '#DBEAFE', 20),
-        ('income', '💸 其他收入', '💰 其他收入', '💰', '#DBEAFE', 40),
-        ('income', '💸 其他收入', '🔑 退押金', '🔑', '#DBEAFE', 50),
-        ('income', '💸 其他收入', '💴 現金還元', '💴', '#DBEAFE', 60),
-        ('income', '💸 其他收入', '🏦 利息スーパーフウツ', '🏦', '#DBEAFE', 70),
-        ('income', '💸 其他收入', '🎁 デビットキャンペン', '🎁', '#DBEAFE', 80),
-        ('income', '💸 其他收入', '🏛️ 退税', '🏛️', '#DBEAFE', 90),
-        ('expense', '🍽️ 饮食', '🥬 做饭食材/调料', '🥬', '#FEE2E2', 10),
-        ('expense', '🍽️ 饮食', '🍱 便当', '🍱', '#FEE2E2', 20),
-        ('expense', '🍽️ 饮食', '🍜 外食', '🍜', '#FEE2E2', 30),
-        ('expense', '🍽️ 饮食', '🍎 水果', '🍎', '#FEE2E2', 40),
-        ('expense', '🍽️ 饮食', '🍿 零食', '🍿', '#FEE2E2', 50),
-        ('expense', '🍽️ 饮食', '🧃 饮料', '🧃', '#FEE2E2', 60),
-        ('expense', '🍽️ 饮食', '🛵 外卖', '🛵', '#FEE2E2', 70),
-        ('expense', '🏠 住房', '🏠 房租', '🏠', '#FEF3C7', 10),
-        ('expense', '🏠 住房', '🏢 物业费', '🏢', '#FEF3C7', 20),
-        ('expense', '🏠 住房', '💧 水', '💧', '#FEF3C7', 30),
-        ('expense', '🏠 住房', '⚡ 电', '⚡', '#FEF3C7', 40),
-        ('expense', '🏠 住房', '🔥 煤气', '🔥', '#FEF3C7', 50),
-        ('expense', '🏠 住房', '🧴 日常用品', '🧴', '#FEF3C7', 60),
-        ('expense', '🏠 住房', '🛋️ 家具', '🛋️', '#FEF3C7', 70),
-        ('expense', '🏠 住房', '📺 家电', '📺', '#FEF3C7', 80),
-        ('expense', '🏠 住房', '🔧 人工费', '🔧', '#FEF3C7', 90),
-        ('expense', '🏠 住房', '🏫 宿舍费', '🏫', '#FEF3C7', 100),
-        ('expense', '🚃 出行', '🚃 JR地铁公交', '🚃', '#A5F3FC', 10),
-        ('expense', '🚃 出行', '🚄 高铁大巴新干线', '🚄', '#A5F3FC', 20),
-        ('expense', '🚃 出行', '✈️ 飞机票', '✈️', '#A5F3FC', 30),
-        ('expense', '🚃 出行', '🚢 船票', '🚢', '#A5F3FC', 40),
-        ('expense', '🚃 出行', '🚕 打车', '🚕', '#A5F3FC', 50),
-        ('expense', '🚃 出行', '🚗 租车', '🚗', '#A5F3FC', 60),
-        ('expense', '🚃 出行', '⛽ 油费', '⛽', '#A5F3FC', 70),
-        ('expense', '🚃 出行', '🛣️ 过路费', '🛣️', '#A5F3FC', 80),
-        ('expense', '🚃 出行', '🅿️ 停车费', '🅿️', '#A5F3FC', 90),
-        ('expense', '🚃 出行', '🔩 保养', '🔩', '#A5F3FC', 100),
-        ('expense', '🚃 出行', '🚲 共享单车', '🚲', '#A5F3FC', 110),
-        ('expense', '🚃 出行', '🛠️ 自行车用品', '🛠️', '#A5F3FC', 120),
-        ('expense', '👗 穿衣', '👕 上衣', '👕', '#E9D5FF', 10),
-        ('expense', '👗 穿衣', '👖 下裤', '👖', '#E9D5FF', 20),
-        ('expense', '👗 穿衣', '👟 鞋子', '👟', '#E9D5FF', 30),
-        ('expense', '👗 穿衣', '🩲 内衣裤', '🩲', '#E9D5FF', 40),
-        ('expense', '👗 穿衣', '💍 饰品', '💍', '#E9D5FF', 50),
-        ('expense', '👗 穿衣', '💇 美容美发', '💇', '#E9D5FF', 60),
-        ('expense', '👗 穿衣', '💄 化妆品', '💄', '#E9D5FF', 70),
-        ('expense', '👗 穿衣', '🧴 护肤品', '🧴', '#E9D5FF', 80),
-        ('expense', '🎮 玩耍', '🎮 游戏', '🎮', '#FCE7F3', 10),
-        ('expense', '🎮 玩耍', '🎁 纪念品', '🎁', '#FCE7F3', 20),
-        ('expense', '🎮 玩耍', '🎣 钓鱼', '🎣', '#FCE7F3', 30),
-        ('expense', '🎮 玩耍', '🎫 门票', '🎫', '#FCE7F3', 40),
-        ('expense', '🎮 玩耍', '🎤 KTV', '🎤', '#FCE7F3', 50),
-        ('expense', '🎮 玩耍', '🗺️ 旅行服务费', '🗺️', '#FCE7F3', 60),
-        ('expense', '🎮 玩耍', '🏨 酒店费', '🏨', '#FCE7F3', 70),
-        ('expense', '🎮 玩耍', '💒 结婚', '💒', '#FCE7F3', 80),
-        ('expense', '🎮 玩耍', '💱 换汇手续费', '💱', '#FCE7F3', 90),
-        ('expense', '💊 医疗', '💊 药费', '💊', '#FED7AA', 10),
-        ('expense', '💊 医疗', '🏥 检查费', '🏥', '#FED7AA', 20),
-        ('expense', '💊 医疗', '💉 治疗费', '💉', '#FED7AA', 30),
-        ('expense', '💊 医疗', '🌿 保健品', '🌿', '#FED7AA', 40),
-        ('expense', '📚 教育', '💻 网课', '💻', '#BFDBFE', 10),
-        ('expense', '📚 教育', '📖 资料费', '📖', '#BFDBFE', 20),
-        ('expense', '📚 教育', '🖨️ 打印费', '🖨️', '#BFDBFE', 30),
-        ('expense', '📚 教育', '🎓 学费报名费', '🎓', '#BFDBFE', 40),
-        ('expense', '📱 通讯', '📲 APP订阅费', '📲', '#DDD6FE', 10),
-        ('expense', '📱 通讯', '☎️ 话费', '☎️', '#DDD6FE', 20),
-        ('expense', '📱 通讯', '🌐 网费', '🌐', '#DDD6FE', 30),
-        ('expense', '📱 通讯', '📦 快递费', '📦', '#DDD6FE', 40),
-        ('expense', '📱 通讯', '📱 电子数码', '📱', '#DDD6FE', 50),
-        ('expense', '🤝 人情', '🎁 份子钱', '🎁', '#BBF7D0', 10),
-        ('expense', '🤝 人情', '🎀 特产', '🎀', '#BBF7D0', 20),
-        ('expense', '🤝 人情', '🪙 小费', '🪙', '#BBF7D0', 30),
-        ('expense', '💴 金融', '💴 厚生年金', '💴', '#FDE68A', 10),
-        ('expense', '💴 金融', '💴 国民年金', '💴', '#FDE68A', 20),
-        ('expense', '💴 金融', '🏥 健康保险', '🏥', '#FDE68A', 30),
-        ('expense', '💴 金融', '📋 雇佣保险', '📋', '#FDE68A', 40),
-        ('expense', '💴 金融', '🏛️ 个人所得税', '🏛️', '#FDE68A', 50),
-        ('expense', '💴 金融', '👶 子育支援金', '👶', '#FDE68A', 60),
-        ('expense', '💴 金融', '🚲 自行车保险', '🚲', '#FDE68A', 70),
-        ('expense', '💴 金融', '⚠️ 罚款', '⚠️', '#FDE68A', 80),
-        ('expense', '💴 金融', '🗾 故乡纳税', '🗾', '#FDE68A', 90),
-        ('expense', '💴 金融', '🏦 办事手续费', '🏦', '#FDE68A', 100)
+        ('income', null, '工资收入', 'income', '#D1FAE5', 10),
+        ('income', null, '其他收入', 'expense', '#DBEAFE', 20),
+        ('expense', null, '饮食', 'dining', '#FEE2E2', 30),
+        ('expense', null, '住房', 'home', '#FEF3C7', 40),
+        ('expense', null, '出行', 'train', '#A5F3FC', 50),
+        ('expense', null, '穿衣', 'dress', '#E9D5FF', 60),
+        ('expense', null, '玩耍', 'game', '#FCE7F3', 70),
+        ('expense', null, '医疗', 'medicine', '#FED7AA', 80),
+        ('expense', null, '教育', 'books', '#BFDBFE', 90),
+        ('expense', null, '通讯', 'electronics', '#DDD6FE', 100),
+        ('expense', null, '人情', 'social-gift', '#BBF7D0', 110),
+        ('expense', null, '金融', 'cash', '#FDE68A', 120),
+        ('income', '工资收入', '工资', 'cash', '#D1FAE5', 10),
+        ('income', '工资收入', '奖金', 'gift', '#D1FAE5', 20),
+        ('income', '工资收入', '职务手当', 'work', '#D1FAE5', 30),
+        ('income', '工资收入', '资格手当', 'bonus', '#D1FAE5', 50),
+        ('income', '工资收入', '住房手当', 'home', '#D1FAE5', 60),
+        ('income', '工资收入', '通勤手当', 'train', '#D1FAE5', 70),
+        ('income', '工资收入', '结婚手当', 'wedding', '#D1FAE5', 80),
+        ('income', '其他收入', '理财收益', 'investment', '#DBEAFE', 10),
+        ('income', '其他收入', '活动返现', 'work', '#DBEAFE', 20),
+        ('income', '其他收入', '其他收入', 'income', '#DBEAFE', 40),
+        ('income', '其他收入', '退押金', 'deposit', '#DBEAFE', 50),
+        ('income', '其他收入', '現金還元', 'cash', '#DBEAFE', 60),
+        ('income', '其他收入', '利息スーパーフウツ', 'bank', '#DBEAFE', 70),
+        ('income', '其他收入', 'デビットキャンペン', 'gift', '#DBEAFE', 80),
+        ('income', '其他收入', '退税', 'tax', '#DBEAFE', 90),
+        ('expense', '饮食', '做饭食材/调料', 'groceries', '#FEE2E2', 10),
+        ('expense', '饮食', '便当', 'bento', '#FEE2E2', 20),
+        ('expense', '饮食', '外食', 'noodles', '#FEE2E2', 30),
+        ('expense', '饮食', '水果', 'fruit', '#FEE2E2', 40),
+        ('expense', '饮食', '零食', 'snack', '#FEE2E2', 50),
+        ('expense', '饮食', '饮料', 'juice', '#FEE2E2', 60),
+        ('expense', '饮食', '外卖', 'delivery', '#FEE2E2', 70),
+        ('expense', '住房', '房租', 'home', '#FEF3C7', 10),
+        ('expense', '住房', '物业费', 'apartment', '#FEF3C7', 20),
+        ('expense', '住房', '水', 'water', '#FEF3C7', 30),
+        ('expense', '住房', '电', 'electricity', '#FEF3C7', 40),
+        ('expense', '住房', '煤气', 'gas-fire', '#FEF3C7', 50),
+        ('expense', '住房', '日常用品', 'toiletries', '#FEF3C7', 60),
+        ('expense', '住房', '家具', 'furniture', '#FEF3C7', 70),
+        ('expense', '住房', '家电', 'appliance', '#FEF3C7', 80),
+        ('expense', '住房', '人工费', 'home-repair', '#FEF3C7', 90),
+        ('expense', '住房', '宿舍费', 'dormitory', '#FEF3C7', 100),
+        ('expense', '出行', 'JR地铁公交', 'train', '#A5F3FC', 10),
+        ('expense', '出行', '高铁大巴新干线', 'bullet-train', '#A5F3FC', 20),
+        ('expense', '出行', '飞机票', 'airplane', '#A5F3FC', 30),
+        ('expense', '出行', '船票', 'ship', '#A5F3FC', 40),
+        ('expense', '出行', '打车', 'taxi', '#A5F3FC', 50),
+        ('expense', '出行', '租车', 'car', '#A5F3FC', 60),
+        ('expense', '出行', '油费', 'gas', '#A5F3FC', 70),
+        ('expense', '出行', '过路费', 'road', '#A5F3FC', 80),
+        ('expense', '出行', '停车费', 'parking', '#A5F3FC', 90),
+        ('expense', '出行', '保养', 'car-maintenance', '#A5F3FC', 100),
+        ('expense', '出行', '共享单车', 'bicycle', '#A5F3FC', 110),
+        ('expense', '出行', '自行车用品', 'repair-tools', '#A5F3FC', 120),
+        ('expense', '穿衣', '上衣', 'shirt', '#E9D5FF', 10),
+        ('expense', '穿衣', '下裤', 'pants', '#E9D5FF', 20),
+        ('expense', '穿衣', '鞋子', 'shoes', '#E9D5FF', 30),
+        ('expense', '穿衣', '内衣裤', 'underwear', '#E9D5FF', 40),
+        ('expense', '穿衣', '饰品', 'jewelry', '#E9D5FF', 50),
+        ('expense', '穿衣', '美容美发', 'hair-salon', '#E9D5FF', 60),
+        ('expense', '穿衣', '化妆品', 'cosmetics', '#E9D5FF', 70),
+        ('expense', '穿衣', '护肤品', 'toiletries', '#E9D5FF', 80),
+        ('expense', '玩耍', '游戏', 'game', '#FCE7F3', 10),
+        ('expense', '玩耍', '纪念品', 'gift', '#FCE7F3', 20),
+        ('expense', '玩耍', '钓鱼', 'fishing', '#FCE7F3', 30),
+        ('expense', '玩耍', '门票', 'ticket', '#FCE7F3', 40),
+        ('expense', '玩耍', 'KTV', 'karaoke', '#FCE7F3', 50),
+        ('expense', '玩耍', '旅行服务费', 'travel', '#FCE7F3', 60),
+        ('expense', '玩耍', '酒店费', 'hotel', '#FCE7F3', 70),
+        ('expense', '玩耍', '结婚', 'wedding', '#FCE7F3', 80),
+        ('expense', '玩耍', '换汇手续费', 'exchange', '#FCE7F3', 90),
+        ('expense', '医疗', '药费', 'medicine', '#FED7AA', 10),
+        ('expense', '医疗', '检查费', 'hospital', '#FED7AA', 20),
+        ('expense', '医疗', '治疗费', 'treatment', '#FED7AA', 30),
+        ('expense', '医疗', '保健品', 'wellness', '#FED7AA', 40),
+        ('expense', '教育', '网课', 'online-course', '#BFDBFE', 10),
+        ('expense', '教育', '资料费', 'reading', '#BFDBFE', 20),
+        ('expense', '教育', '打印费', 'printing', '#BFDBFE', 30),
+        ('expense', '教育', '学费报名费', 'education', '#BFDBFE', 40),
+        ('expense', '通讯', 'APP订阅费', 'subscription', '#DDD6FE', 10),
+        ('expense', '通讯', '话费', 'phone', '#DDD6FE', 20),
+        ('expense', '通讯', '网费', 'internet', '#DDD6FE', 30),
+        ('expense', '通讯', '快递费', 'parcel', '#DDD6FE', 40),
+        ('expense', '通讯', '电子数码', 'electronics', '#DDD6FE', 50),
+        ('expense', '人情', '份子钱', 'gift', '#BBF7D0', 10),
+        ('expense', '人情', '特产', 'souvenir', '#BBF7D0', 20),
+        ('expense', '人情', '小费', 'coin', '#BBF7D0', 30),
+        ('expense', '金融', '厚生年金', 'cash', '#FDE68A', 10),
+        ('expense', '金融', '国民年金', 'cash', '#FDE68A', 20),
+        ('expense', '金融', '健康保险', 'hospital', '#FDE68A', 30),
+        ('expense', '金融', '雇佣保险', 'insurance', '#FDE68A', 40),
+        ('expense', '金融', '个人所得税', 'tax', '#FDE68A', 50),
+        ('expense', '金融', '子育支援金', 'baby', '#FDE68A', 60),
+        ('expense', '金融', '自行车保险', 'bicycle', '#FDE68A', 70),
+        ('expense', '金融', '罚款', 'fine', '#FDE68A', 80),
+        ('expense', '金融', '故乡纳税', 'furusato-tax', '#FDE68A', 90),
+        ('expense', '金融', '办事手续费', 'bank', '#FDE68A', 100)
     ) as default_category(category_type, parent_name, name, icon_name, color, sort_order);
 $$;
 
@@ -10949,7 +10944,7 @@ CREATE TABLE IF NOT EXISTS "public"."category" (
     "parent_id" "uuid",
     "type" "text" NOT NULL,
     "name" "text" NOT NULL,
-    "icon_name" "text",
+    "icon_name" "text" DEFAULT 'default'::"text" NOT NULL,
     "color" "text",
     "sort_order" integer DEFAULT 0 NOT NULL,
     "is_archived" boolean DEFAULT false NOT NULL,
@@ -10962,7 +10957,7 @@ CREATE TABLE IF NOT EXISTS "public"."category" (
     "system_key" "text",
     CONSTRAINT "category_archive_check" CHECK (((("is_archived" = false) AND ("archived_at" IS NULL) AND ("archived_by" IS NULL)) OR (("is_archived" = true) AND ("archived_at" IS NOT NULL)))),
     CONSTRAINT "category_color_check" CHECK ((("color" IS NULL) OR ("color" ~ '^#[0-9A-Fa-f]{6}$'::"text"))),
-    CONSTRAINT "category_icon_name_check" CHECK ((("icon_name" IS NULL) OR ("length"("icon_name") <= 100))),
+    CONSTRAINT "category_icon_name_check" CHECK ((("icon_name" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::"text") AND ("length"("icon_name") <= 100))),
     CONSTRAINT "category_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
     CONSTRAINT "category_parent_not_self_check" CHECK ((("parent_id" IS NULL) OR ("parent_id" <> "id"))),
     CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'transfer_fee'::"text"]))),
@@ -11139,7 +11134,7 @@ CREATE TABLE IF NOT EXISTS "public"."merchant_tags" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "created_by" "uuid",
     CONSTRAINT "merchant_tags_archive_check" CHECK (((("is_archived" = false) AND ("archived_at" IS NULL) AND ("archived_by" IS NULL)) OR (("is_archived" = true) AND ("archived_at" IS NOT NULL) AND ("archived_by" IS NOT NULL)))),
-    CONSTRAINT "merchant_tags_icon_check" CHECK ((("length"("icon") >= 1) AND ("length"("icon") <= 32))),
+    CONSTRAINT "merchant_tags_icon_check" CHECK ((("icon" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::"text") AND ("length"("icon") <= 32))),
     CONSTRAINT "merchant_tags_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100)))
 );
 

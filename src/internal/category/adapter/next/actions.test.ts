@@ -52,7 +52,7 @@ const categoryId = "00000000-0000-4000-8000-000000000101";
 
 function createCreateFormData(overrides: Record<string, string> = {}) {
   const formData = new FormData();
-  formData.set("iconName", "🍽️");
+  formData.set("iconName", "dining");
   formData.set("name", "餐饮");
   formData.set("parentId", "");
   formData.set("type", "expense");
@@ -67,7 +67,7 @@ function createCreateFormData(overrides: Record<string, string> = {}) {
 function createUpdateFormData() {
   const formData = new FormData();
   formData.set("categoryId", categoryId);
-  formData.set("iconName", "🍜");
+  formData.set("iconName", "noodles");
   formData.set("name", "外食");
   return formData;
 }
@@ -123,15 +123,15 @@ describe("Category Server Actions", () => {
       success: "新增成功",
       createdCategory: {
         id: categoryId,
-        name: "🍽️ 餐饮",
+        name: "餐饮",
         type: "expense",
         parentId: null,
-        iconName: "🍽️",
+        iconName: "dining",
       },
     });
 
     expect(mocks.create).toHaveBeenCalledWith({
-      iconName: "🍽️",
+      iconName: "dining",
       ledgerId,
       name: "餐饮",
       parentId: null,
@@ -252,7 +252,7 @@ describe("Category Server Actions", () => {
 
     expect(mocks.update).toHaveBeenCalledWith({
       categoryId,
-      iconName: "🍜",
+      iconName: "noodles",
       ledgerId,
       name: "外食",
       userId,

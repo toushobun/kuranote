@@ -1,4 +1,8 @@
-import { defaultMerchantTagEmoji } from "config/merchantTagEmojis";
+import {
+  defaultMerchantTagIcon,
+  merchantTagIconOptions,
+} from "config/merchantTagIcons";
+import { matchKuraItemIconByName } from "utils/kuraItemIconMatch";
 import type { MerchantService } from "internal/merchant/service/merchantService";
 
 export type MerchantImportEntry = {
@@ -99,7 +103,11 @@ export function createMerchantImportService(
 
     async createTag({ ledgerId, name }) {
       const tagId = await service.createTag({
-        icon: defaultMerchantTagEmoji,
+        icon: matchKuraItemIconByName(
+          name,
+          merchantTagIconOptions,
+          defaultMerchantTagIcon,
+        ),
         ledgerId,
         name,
       });

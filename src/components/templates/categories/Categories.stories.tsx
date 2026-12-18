@@ -7,7 +7,7 @@ const categories = [
     children: [
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "🍜",
+        icon_name: "noodles",
         id: "00000000-0000-4000-8000-000000000102",
         name: "外食",
         parent_id: "00000000-0000-4000-8000-000000000101",
@@ -16,7 +16,7 @@ const categories = [
       },
     ],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🍽️",
+    icon_name: "dining",
     id: "00000000-0000-4000-8000-000000000101",
     name: "餐饮",
     parent_id: null,
@@ -27,7 +27,7 @@ const categories = [
     children: [
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "💴",
+        icon_name: "cash",
         id: "00000000-0000-4000-8000-000000000104",
         name: "固定工资",
         parent_id: "00000000-0000-4000-8000-000000000103",
@@ -36,7 +36,7 @@ const categories = [
       },
     ],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "💰",
+    icon_name: "income",
     id: "00000000-0000-4000-8000-000000000103",
     name: "工资",
     parent_id: null,

@@ -82,6 +82,7 @@ export type TransactionFormItem = {
 
 export type CategoryPickerGroup = {
   categories: TransactionCategoryOption[];
+  iconName?: string | null;
   id: string;
   name: string;
 };

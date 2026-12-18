@@ -10,6 +10,7 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
+import { KuraItemIcon } from "atoms/icons";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { publicAssetUrl } from "utils/publicAssetUrl";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
@@ -129,7 +130,14 @@ export function MerchantStep(props: MerchantStepProps) {
           sections={w.sections.map((section) => ({
             key: section.key,
             label: section.label,
-            title: section.title,
+            title: section.icon ? (
+              <>
+                <KuraItemIcon fallback="tag-default" name={section.icon} />{" "}
+                {section.title}
+              </>
+            ) : (
+              section.title
+            ),
             content: section.merchants.map((merchant) =>
               merchantCell(merchant),
             ),

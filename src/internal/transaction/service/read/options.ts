@@ -186,6 +186,7 @@ export function buildFormCategoryOptions(
         iconName: row.icon_name ?? null,
         id: row.id,
         name: row.name,
+        parentIconName: parentRow.icon_name ?? null,
         parentId: parentRow.id,
         parentName: parentRow.name,
         ...(row.system_key ? { systemKey: row.system_key } : {}),

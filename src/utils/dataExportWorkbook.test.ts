@@ -1,7 +1,6 @@
 // @vitest-environment node
 import ExcelJS from "exceljs";
 import { execFileSync } from "node:child_process";
-import { getCategoryDisplayName } from "utils/categoryNames";
 import { dataExportErrorMessages, type DataExport } from "internal/dataExport";
 import { describe, expect, it } from "vitest";
 import {
@@ -678,8 +677,7 @@ describe.runIf(process.env.KURANOTE_DB_ROUNDTRIP === "1")(
             (category) =>
               category.type === item.transactionType &&
               category.parent_id !== null &&
-              getCategoryDisplayName(category.name, undefined) ===
-                item.childCategoryName,
+              category.name === item.childCategoryName,
           )?.id,
         }));
         expect(importedItems).toEqual(sourceItems);

@@ -61,7 +61,7 @@ function createRepository(
 }
 
 const merchantTag = {
-  icon: "🛒",
+  icon: "supermarket",
   id: "00000000-0000-4000-8000-000000000901",
   merchant_count: 1,
   name: "超市",
@@ -106,7 +106,7 @@ function createDependencies(repository: TransactionFormRepository) {
           type: "expense",
         },
         {
-          icon_name: "🍱",
+          icon_name: "bento",
           id: categoryId,
           name: "午餐",
           parent_id: parentCategoryId,
@@ -863,7 +863,7 @@ describe("getNewTransactionView", () => {
     expect(view.merchantTags).toEqual([merchantTag]);
     expect(view.ledgerId).toBe(currentLedger.id);
     expect(view.categoryOptions[0]).toMatchObject({
-      iconName: "🍱",
+      iconName: "bento",
       id: categoryId,
     });
     expect(

@@ -18,7 +18,7 @@ import Typography from "@mui/material/Typography";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
-import { defaultMerchantTagEmoji } from "config/merchantTagEmojis";
+import { defaultMerchantTagIcon } from "config/merchantTagIcons";
 import { merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
 import { SortableList } from "molecules/ui/SortableList/SortableList";
@@ -36,7 +36,7 @@ import type {
 } from "types/merchants";
 
 import { useMerchantTagManager } from "./useMerchantTagManager";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
 type MerchantTagFilterProps = {
   keyword: string;
@@ -142,7 +142,7 @@ function MerchantTagFilter({
             )}
             count={tag.merchant_count}
             href={filterHref(keyword, tag.id)}
-            icon={<EmojiIcon emoji={tag.icon} />}
+            icon={<KuraItemIcon fallback="tag-default" name={tag.icon} />}
             key={tag.id}
             label={tag.name}
             selected={selected}
@@ -165,7 +165,7 @@ function MerchantTagManagement({
   const [editingTag, setEditingTag] = useState<MerchantTag | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
-  const [icon, setIcon] = useState(defaultMerchantTagEmoji);
+  const [icon, setIcon] = useState<string>(defaultMerchantTagIcon);
   const [createState, dispatchCreate, createPending] = useActionState(
     async (previousState: MerchantTagActionState, formData: FormData) => {
       const nextState = await createAction(previousState, formData);
@@ -212,7 +212,7 @@ function MerchantTagManagement({
 
   function openCreate() {
     setName("");
-    setIcon(defaultMerchantTagEmoji);
+    setIcon(defaultMerchantTagIcon);
     setCreating(true);
   }
 
@@ -260,7 +260,7 @@ function MerchantTagManagement({
                       width: 42,
                     }}
                   >
-                    <EmojiIcon emoji={tag.icon} />
+                    <KuraItemIcon fallback="tag-default" name={tag.icon} />
                   </Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack

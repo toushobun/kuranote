@@ -6,7 +6,7 @@ import { createDynamicMuiTheme } from "providers/DynamicMuiThemeProvider";
 import { designTokens } from "theme/theme";
 import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
 
-import { EmojiIconField } from "./EmojiIconField";
+import { ItemIconField } from "./ItemIconField";
 
 function toComputedColor(color: string) {
   if (color === "#fff") {
@@ -16,26 +16,36 @@ function toComputedColor(color: string) {
   return color;
 }
 
-describe("EmojiIconField", () => {
+describe("ItemIconField", () => {
   it("按分组和关键词筛选并确认图标", () => {
     const onChange = vi.fn();
     render(
-      <EmojiIconField
+      <ItemIconField
         fieldLabel="标签图标"
         groups={[{ id: "shop", label: "零售" }]}
         helperText="选择图标"
         inputName="icon"
         onChange={onChange}
         options={[
-          { emoji: "🛒", groupId: "shop", keywords: ["采购"], label: "超市" },
-          { emoji: "✈️", groupId: "travel", keywords: ["出行"], label: "旅行" },
+          {
+            icon: "supermarket",
+            groupId: "shop",
+            keywords: ["采购"],
+            label: "超市",
+          },
+          {
+            icon: "airplane",
+            groupId: "travel",
+            keywords: ["出行"],
+            label: "旅行",
+          },
         ]}
         searchPlaceholder="搜索"
-        value="🛒"
+        value="supermarket"
       />,
     );
 
-    expect(screen.getByLabelText("当前标签图标：🛒")).toHaveStyle({
+    expect(screen.getByLabelText("当前标签图标：超市")).toHaveStyle({
       borderRadius: `${designTokens.radius.sm}px`,
     });
 
@@ -49,7 +59,7 @@ describe("EmojiIconField", () => {
     });
     fireEvent.click(travelOption);
     fireEvent.click(screen.getByRole("button", { name: "确定" }));
-    expect(onChange).toHaveBeenCalledWith("✈️");
+    expect(onChange).toHaveBeenCalledWith("airplane");
   });
 
   it("全部用户主题下选中态勾选图标使用可读的对比色", () => {
@@ -57,7 +67,7 @@ describe("EmojiIconField", () => {
       const dynamicTheme = createDynamicMuiTheme(themeKey);
       const { unmount } = render(
         <ThemeProvider theme={dynamicTheme}>
-          <EmojiIconField
+          <ItemIconField
             fieldLabel="标签图标"
             groups={[{ id: "shop", label: "零售" }]}
             helperText="选择图标"
@@ -65,14 +75,14 @@ describe("EmojiIconField", () => {
             onChange={() => {}}
             options={[
               {
-                emoji: "🛒",
+                icon: "supermarket",
                 groupId: "shop",
                 keywords: ["采购"],
                 label: "超市",
               },
             ]}
             searchPlaceholder="搜索"
-            value="🛒"
+            value="supermarket"
           />
         </ThemeProvider>,
       );

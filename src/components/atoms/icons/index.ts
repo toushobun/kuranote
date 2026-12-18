@@ -2,12 +2,10 @@ export { KuraIcon } from "./KuraIcon";
 export type { KuraIconProps, KuraIconSize } from "./KuraIcon";
 export { KURA_ICON_NAMES, kuraIconRegistry } from "./kuraIconRegistry";
 export type { KuraIconEntry, KuraIconName } from "./kuraIconRegistry";
-export { EmojiIcon } from "./EmojiIcon";
-export type { EmojiIconProps } from "./EmojiIcon";
+export { KuraItemIcon } from "./KuraItemIcon";
+export type { KuraItemIconProps } from "./KuraItemIcon";
 export {
-  KURA_ITEM_ICON_NAMES,
   kuraItemIconByAccountType,
   getKuraItemIconSrc,
-  resolveKuraItemIcon,
+  resolveKuraItemIconName,
 } from "./kuraItemIconRegistry";
-export type { KuraItemIconName } from "./kuraItemIconRegistry";

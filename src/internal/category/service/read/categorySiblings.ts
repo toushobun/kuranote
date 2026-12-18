@@ -1,8 +1,6 @@
 import type { CategorySibling } from "internal/category/repository/categoryRepository";
-import { getCategoryDisplayName } from "utils/categoryNames";
-
-function normalizeCategoryDisplayName(name: string, iconName?: string | null) {
-  return getCategoryDisplayName(name, iconName).trim().toLowerCase();
+function normalizeCategoryName(name: string) {
+  return name.trim().toLowerCase();
 }
 
 export function hasDuplicateCategoryName(
@@ -10,13 +8,12 @@ export function hasDuplicateCategoryName(
   name: string,
   excludeCategoryId?: string,
 ) {
-  const normalizedName = normalizeCategoryDisplayName(name);
+  const normalizedName = normalizeCategoryName(name);
 
   return siblings.some(
     (category) =>
       category.id !== excludeCategoryId &&
-      normalizeCategoryDisplayName(category.name, category.iconName) ===
-        normalizedName,
+      normalizeCategoryName(category.name) === normalizedName,
   );
 }
 

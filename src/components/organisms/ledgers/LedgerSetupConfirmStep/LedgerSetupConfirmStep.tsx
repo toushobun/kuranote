@@ -25,7 +25,7 @@ import { typographyStyles } from "theme/typographyTokens";
 
 import { LedgerSetupSummaryCard } from "./LedgerSetupSummaryCard";
 import { useLedgerSetupConfirmStep } from "./useLedgerSetupConfirmStep";
-import { EmojiIcon } from "atoms/icons";
+import { KuraItemIcon } from "atoms/icons";
 
 const messages = ledgerSetupConfirmMessages;
 
@@ -165,7 +165,8 @@ export function LedgerSetupConfirmStep({
                   key={tag.key}
                   label={
                     <>
-                      <EmojiIcon emoji={tag.icon} /> {tag.count}
+                      <KuraItemIcon fallback="tag-default" name={tag.icon} />{" "}
+                      {tag.count}
                     </>
                   }
                   size="small"

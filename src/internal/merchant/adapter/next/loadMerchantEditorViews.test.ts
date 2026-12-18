@@ -29,7 +29,13 @@ import {
 const ledgerId = "00000000-0000-4000-8000-000000000032";
 const merchantId = "00000000-0000-4000-8000-000000001001";
 const tags = [
-  { icon: "🛒", id: "tag-1", merchant_count: 2, name: "超市", sort_order: 0 },
+  {
+    icon: "supermarket",
+    id: "tag-1",
+    merchant_count: 2,
+    name: "超市",
+    sort_order: 0,
+  },
 ];
 
 describe("loadMerchantEditorViews", () => {

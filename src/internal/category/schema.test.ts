@@ -16,7 +16,7 @@ const secondCategoryId = "00000000-0000-4000-8000-000000000102";
 
 function createCategoryFormData() {
   const formData = new FormData();
-  formData.set("iconName", "🍽️");
+  formData.set("iconName", "dining");
   formData.set("name", "餐饮");
   formData.set("parentId", "");
   formData.set("type", "expense");
@@ -24,26 +24,26 @@ function createCategoryFormData() {
 }
 
 describe("category schema", () => {
-  it("创建请求会 trim 名称并接受图标库中的 Emoji", () => {
+  it("创建请求会 trim 名称并接受图标库中的图标", () => {
     expect(
       createCategoryRequestSchema.parse({
-        iconName: "🍽️",
+        iconName: "dining",
         name: "  餐饮  ",
         parentId: null,
         type: "expense",
       }),
     ).toEqual({
-      iconName: "🍽️",
+      iconName: "dining",
       name: "餐饮",
       parentId: null,
       type: "expense",
     });
   });
 
-  it("存储名称加上 Emoji 后超过 100 个 Unicode 字符时拒绝", () => {
+  it("名称超过 100 个字符时拒绝", () => {
     const result = createCategoryRequestSchema.safeParse({
-      iconName: "🍽️",
-      name: "食".repeat(99),
+      iconName: "dining",
+      name: "食".repeat(101),
       parentId: null,
       type: "expense",
     });
@@ -58,7 +58,7 @@ describe("category schema", () => {
 
   it("Server Action 创建表单复用同一 Schema 错误码", () => {
     const formData = createCategoryFormData();
-    formData.set("iconName", "not-an-emoji");
+    formData.set("iconName", "not-an-icon");
 
     expect(parseCreateCategoryForm(formData)).toEqual({
       error: categoryErrorCodes.iconInvalid,

@@ -3,19 +3,18 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { EmojiIcon } from "./EmojiIcon";
-import {
-  KURA_ITEM_ICON_NAMES,
-  getKuraItemIconSrc,
-} from "./kuraItemIconRegistry";
+import { KURA_ITEM_ICON_NAMES } from "config/kuraItemIcons";
+
+import { KuraItemIcon } from "./KuraItemIcon";
+import { getKuraItemIconSrc } from "./kuraItemIconRegistry";
 
 const meta = {
-  title: "Atoms/Icons/EmojiIcon",
-  component: EmojiIcon,
+  title: "Atoms/Icons/KuraItemIcon",
+  component: KuraItemIcon,
   args: {
-    emoji: "🛒",
+    name: "supermarket",
   },
-} satisfies Meta<typeof EmojiIcon>;
+} satisfies Meta<typeof KuraItemIcon>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -24,23 +23,23 @@ export const Default: Story = {
   name: "有图标（超市）",
 };
 
-export const FallbackEmoji: Story = {
-  name: "没有图标时显示 emoji",
-  args: { emoji: "🦄" },
+export const UnknownName: Story = {
+  name: "不在清单里的 key 显示默认图标",
+  args: { name: "unknown-icon" },
 };
 
-const sampleEmojis = [
-  "🍽️",
-  "🛒",
-  "🚃",
-  "🏠",
-  "💊",
-  "💰",
-  "💴",
-  "🏦",
-  "💳",
-  "🏪",
-  "📦",
+const sampleIcons = [
+  "dining",
+  "supermarket",
+  "train",
+  "home",
+  "medicine",
+  "income",
+  "cash",
+  "bank",
+  "credit-card",
+  "convenience-store",
+  "parcel",
 ];
 
 export const FontSizes: Story = {
@@ -49,8 +48,8 @@ export const FontSizes: Story = {
     <Stack spacing={1.5} sx={{ p: 2 }}>
       {["1rem", "1.5rem", "2rem"].map((fontSize) => (
         <Typography key={fontSize} sx={{ fontSize }}>
-          {sampleEmojis.map((emoji) => (
-            <EmojiIcon emoji={emoji} key={emoji} />
+          {sampleIcons.map((name) => (
+            <KuraItemIcon key={name} name={name} />
           ))}
         </Typography>
       ))}

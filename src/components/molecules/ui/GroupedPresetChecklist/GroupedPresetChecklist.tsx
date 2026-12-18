@@ -18,7 +18,7 @@ import {
 import { useGroupedPresetChecklist } from "./useGroupedPresetChecklist";
 
 export type GroupedPresetChecklistGroup = {
-  /** emoji 字符串或图标元素，直接显示于分类标题行。 */
+  /** 图标元素，直接显示于分类标题行。 */
   icon: ReactNode;
   /** 分组下的项目 key（显示顺序）。同一项目可以出现在多个分组中。 */
   itemKeys: readonly string[];

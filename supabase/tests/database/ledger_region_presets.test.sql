@@ -11,8 +11,8 @@ create function pg_temp.region_payload(n integer) returns jsonb language sql as 
     ),
     'specialStatusEnabled', false, 'multiAccountPaymentEnabled', false,
     'merchantTags', jsonb_build_array(
-      jsonb_build_object('key','shopping','name','购物','icon','🛍️'),
-      jsonb_build_object('key','online_subscription','name','网购·订阅','icon','🌐')
+      jsonb_build_object('key','shopping','name','购物','icon','shopping-bag'),
+      jsonb_build_object('key','online_subscription','name','网购·订阅','icon','internet')
     ),
     'merchants', (select jsonb_agg(jsonb_build_object(
       'name', case i when 1 then '苹果' else '测试商家' || i end,

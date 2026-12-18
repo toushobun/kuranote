@@ -40,7 +40,7 @@ select is(
 );
 
 select throws_ok(
-  $$update public.category set name = '📄 改名'
+  $$update public.category set name = '改名'
     where ledger_id = '00000000-0000-4000-8000-000000000032'
       and system_key = 'refund'$$,
   '22023', 'category_system_locked',
@@ -48,7 +48,7 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$update public.category set icon_name = '✨'
+  $$update public.category set icon_name = 'favorite'
     where ledger_id = '00000000-0000-4000-8000-000000000032'
       and system_key = 'reimbursement'$$,
   '22023', 'category_system_locked',
@@ -74,7 +74,7 @@ select throws_ok(
 
 select throws_ok(
   $$insert into public.category (ledger_id, parent_id, type, name)
-    select ledger_id, id, 'income', '📖 普通收入'
+    select ledger_id, id, 'income', '普通收入'
     from public.category
     where ledger_id = '00000000-0000-4000-8000-000000000032'
       and system_key = 'special_income'$$,
@@ -113,17 +113,17 @@ select throws_ok(
 );
 
 select throws_ok(
-  $$update public.category set name = '💴 报销'
+  $$update public.category set name = '报销'
     where id = '00000000-0000-4000-8000-000000005014'$$,
   '22023', 'category_name_reserved',
-  '带 emoji 的普通分类改名为保留名称也被拒'
+  '普通分类改名为保留名称也被拒'
 );
 
 select throws_ok(
   $$insert into public.category (ledger_id, parent_id, type, name, system_key)
     values (
       '00000000-0000-4000-8000-000000000032',
-      null, 'income', '🥺 退款', 'refund'
+      null, 'income', '退款', 'refund'
     )$$,
   '22023', 'category_system_locked',
   '客户端不能伪造系统分类标识'
@@ -152,8 +152,8 @@ select is(
     from public.category c
     where c.ledger_id = '00000000-0000-4000-8000-000000000032'
       and c.system_key is null
-      and (c.name = '📄 报销' or c.name = '📄 公司报销'
-           or c.name = '🚃 通勤报销')),
+      and (c.name = '报销' or c.name = '公司报销'
+           or c.name = '通勤报销')),
   0,
   'seed 不再建立旧的报销类别'
 );

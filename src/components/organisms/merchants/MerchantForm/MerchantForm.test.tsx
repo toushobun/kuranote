@@ -86,7 +86,7 @@ describe("MerchantForm", () => {
         tags={[
           {
             id: "market",
-            icon: "🛒",
+            icon: "supermarket",
             name: "超市",
             sort_order: 0,
             merchant_count: 0,

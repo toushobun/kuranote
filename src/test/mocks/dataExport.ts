@@ -32,7 +32,7 @@ export function createDataExportFixture(): DataExport {
       },
     ],
     categories: [
-      { id: "food", name: "🍚 饮食", parent_id: null, type: "expense" },
+      { id: "food", name: "饮食", parent_id: null, type: "expense" },
       { id: "lunch", name: "午餐", parent_id: "food", type: "expense" },
       { id: "salary", name: "工资", parent_id: null, type: "income" },
     ],

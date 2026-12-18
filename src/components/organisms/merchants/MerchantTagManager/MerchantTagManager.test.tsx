@@ -14,11 +14,23 @@ import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacin
 import { designTokens } from "theme/theme";
 
 import { MerchantTagManager } from "./MerchantTagManager";
-import { findEmojiIconImage } from "test/emojiIcon";
+import { findKuraItemIcon } from "test/kuraItemIcon";
 
 const tags = [
-  { icon: "🛒", id: "tag-1", merchant_count: 2, name: "超市", sort_order: 0 },
-  { icon: "📦", id: "tag-2", merchant_count: 1, name: "电商", sort_order: 1 },
+  {
+    icon: "supermarket",
+    id: "tag-1",
+    merchant_count: 2,
+    name: "超市",
+    sort_order: 0,
+  },
+  {
+    icon: "parcel",
+    id: "tag-2",
+    merchant_count: 1,
+    name: "电商",
+    sort_order: 1,
+  },
 ];
 const action = vi.fn(async () => ({}));
 
@@ -126,7 +138,9 @@ describe("MerchantTagManager", () => {
     const row = container.querySelector('[data-merchant-tag-row-id="tag-1"]');
     expect(row).not.toBeNull();
     expect(row).toHaveStyle({ paddingLeft: "12px", paddingRight: "12px" });
-    expect(findEmojiIconImage(row as HTMLElement, "🛒")).toBeInTheDocument();
+    expect(
+      findKuraItemIcon(row as HTMLElement, "supermarket"),
+    ).toBeInTheDocument();
     expect(row).toHaveTextContent("超市2编辑");
     expect(row).not.toHaveTextContent("2 个商家");
     const countBadge = within(row as HTMLElement).getByRole("img", {
@@ -141,7 +155,7 @@ describe("MerchantTagManager", () => {
       minWidth: "24px",
     });
     expect(
-      findEmojiIconImage(row as HTMLElement, "🛒")?.parentElement,
+      findKuraItemIcon(row as HTMLElement, "supermarket")?.parentElement,
     ).toHaveStyle({
       borderRadius: `${designTokens.radius.sm}px`,
     });
@@ -249,7 +263,7 @@ describe("MerchantTagManager", () => {
     expect(document.querySelector('input[name="name"]')).toHaveValue(
       "重复标签",
     );
-    expect(document.querySelector('input[name="icon"]')).toHaveValue("📦");
+    expect(document.querySelector('input[name="icon"]')).toHaveValue("parcel");
     expect(screen.getByText("分类新增失败")).toBeInTheDocument();
   });
 

@@ -1,17 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { defaultCategoryEmoji } from "config/categoryEmojis";
+import { defaultCategoryIcon } from "config/categoryIcons";
 import type { Category } from "types/categories";
 
 import { CategoryChip } from "./CategoryChip";
-import { findEmojiIconImage } from "test/emojiIcon";
+import { findKuraItemIcon } from "test/kuraItemIcon";
 
 const category: Category = {
   created_at: "2026-01-01T00:00:00.000Z",
-  icon_name: "🍜",
+  icon_name: "noodles",
   id: "00000000-0000-4000-8000-000000000103",
-  name: "🍜 外食",
+  name: "外食",
   parent_id: "00000000-0000-4000-8000-000000000101",
   sort_order: 10,
   type: "expense",
@@ -32,7 +32,7 @@ describe("CategoryChip", () => {
       />,
     );
 
-    expect(findEmojiIconImage(document.body, "🍜")).toBeInTheDocument();
+    expect(findKuraItemIcon(document.body, "noodles")).toBeInTheDocument();
     expect(screen.getByText("外食")).toBeInTheDocument();
     expect(
       container.querySelector(`[data-category-chip-id="${category.id}"]`),
@@ -72,7 +72,7 @@ describe("CategoryChip", () => {
     );
 
     expect(
-      findEmojiIconImage(document.body, defaultCategoryEmoji),
+      findKuraItemIcon(document.body, defaultCategoryIcon),
     ).toBeInTheDocument();
     expect(screen.getByText("其他")).toBeInTheDocument();
   });

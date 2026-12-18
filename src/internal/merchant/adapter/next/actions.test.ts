@@ -83,7 +83,7 @@ function merchantForm(overrides: Record<string, string> = {}) {
   formData.set("name", "LIFE");
   formData.set("websiteUrl", "https://example.com");
   formData.set("note", "常用超市");
-  formData.set("icon", "🛒");
+  formData.set("icon", "supermarket");
   formData.set("tagId", tagId);
   for (const [key, value] of Object.entries(overrides)) {
     formData.set(key, value);
@@ -443,12 +443,12 @@ describe("Merchant Server Actions", () => {
     await expect(reorderMerchantTags(reorderForm)).resolves.toEqual({});
 
     expect(mocks.createTag).toHaveBeenCalledWith({
-      icon: "🛒",
+      icon: "supermarket",
       ledgerId,
       name: "LIFE",
     });
     expect(mocks.updateTag).toHaveBeenCalledWith({
-      icon: "🛒",
+      icon: "supermarket",
       ledgerId,
       name: "LIFE",
       tagId,

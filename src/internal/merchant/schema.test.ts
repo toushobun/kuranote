@@ -31,7 +31,7 @@ function createFormData(overrides: Record<string, string> = {}) {
   formData.set("addedAliases", "[]");
   formData.set("archivedAliasIds", "[]");
   formData.set("preferredAlias", "");
-  formData.set("icon", "🛒");
+  formData.set("icon", "supermarket");
   formData.set("tagId", tagId);
   for (const [key, value] of Object.entries(overrides))
     formData.set(key, value);
@@ -239,7 +239,7 @@ describe("merchant schema", () => {
     const formData = createFormData({ name: "超市" });
     expect(validateCreateMerchantTagForm(formData)).toEqual({
       ok: true,
-      value: { icon: "🛒", name: "超市" },
+      value: { icon: "supermarket", name: "超市" },
     });
     expect(validateUpdateMerchantTagForm(formData)).toMatchObject({
       ok: true,

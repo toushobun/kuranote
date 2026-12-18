@@ -419,8 +419,8 @@ as $$
             {"type": "e_money", "name": "楽天銀行", "currency": "JPY"}
         ],
         "merchantTags": [
-            {"key": "ecommerce", "name": "电商", "icon": "📦"},
-            {"key": "subscription", "name": "订阅服务", "icon": "🎬"}
+            {"key": "ecommerce", "name": "电商", "icon": "parcel"},
+            {"key": "subscription", "name": "订阅服务", "icon": "movie"}
         ],
         "merchants": [
             {
@@ -682,7 +682,7 @@ begin
     if (select count(*) from public.merchant_tags where ledger_id = v_setup_ledger_id) <> 2
        or not exists (
            select 1 from public.merchant_tags
-           where ledger_id = v_setup_ledger_id and name = '订阅服务' and icon = '🎬' and sort_order = 1
+           where ledger_id = v_setup_ledger_id and name = '订阅服务' and icon = 'movie' and sort_order = 1
        ) then
         raise exception 'complete_ledger_setup merchant tags smoke test failed';
     end if;

@@ -9,7 +9,7 @@ const categories = [
     children: [
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "🍞",
+        icon_name: "bread",
         id: "00000000-0000-4000-8000-000000000103",
         name: "早餐",
         parent_id: "00000000-0000-4000-8000-000000000101",
@@ -18,7 +18,7 @@ const categories = [
       },
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "🍜",
+        icon_name: "noodles",
         id: "00000000-0000-4000-8000-000000000104",
         name: "外食",
         parent_id: "00000000-0000-4000-8000-000000000101",
@@ -27,7 +27,7 @@ const categories = [
       },
     ],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🍽️",
+    icon_name: "dining",
     id: "00000000-0000-4000-8000-000000000101",
     name: "餐饮",
     parent_id: null,
@@ -37,7 +37,7 @@ const categories = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🛒",
+    icon_name: "supermarket",
     id: "00000000-0000-4000-8000-000000000102",
     name: "日常购物",
     parent_id: null,
@@ -48,7 +48,7 @@ const categories = [
     children: [
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "💴",
+        icon_name: "cash",
         id: "00000000-0000-4000-8000-000000000106",
         name: "固定工资",
         parent_id: "00000000-0000-4000-8000-000000000105",
@@ -57,7 +57,7 @@ const categories = [
       },
     ],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "💰",
+    icon_name: "income",
     id: "00000000-0000-4000-8000-000000000105",
     name: "工资",
     parent_id: null,
@@ -252,9 +252,9 @@ export const SystemIncome: Story = {
       ...categories,
       {
         created_at: "2026-01-01T00:00:00.000Z",
-        icon_name: "💸",
+        icon_name: "expense",
         id: "00000000-0000-4000-8000-000000000201",
-        name: "💸 特殊收入",
+        name: "特殊收入",
         parent_id: null,
         sort_order: 30,
         system_key: "special_income" as const,
@@ -262,9 +262,9 @@ export const SystemIncome: Story = {
         children: [
           {
             created_at: "2026-01-01T00:00:00.000Z",
-            icon_name: "💴",
+            icon_name: "cash",
             id: "00000000-0000-4000-8000-000000000202",
-            name: "💴 退款",
+            name: "退款",
             parent_id: "00000000-0000-4000-8000-000000000201",
             sort_order: 10,
             system_key: "refund" as const,
@@ -272,9 +272,9 @@ export const SystemIncome: Story = {
           },
           {
             created_at: "2026-01-01T00:00:00.000Z",
-            icon_name: "📄",
+            icon_name: "reimbursement",
             id: "00000000-0000-4000-8000-000000000203",
-            name: "📄 报销",
+            name: "报销",
             parent_id: "00000000-0000-4000-8000-000000000201",
             sort_order: 20,
             system_key: "reimbursement" as const,

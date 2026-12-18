@@ -10,9 +10,9 @@ const categories: CategoryTreeItem[] = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🍽️",
+    icon_name: "dining",
     id: "00000000-0000-4000-8000-000000000101",
-    name: "🍽️ 餐饮",
+    name: "餐饮",
     parent_id: null,
     sort_order: 10,
     type: "expense",
@@ -20,9 +20,9 @@ const categories: CategoryTreeItem[] = [
   {
     children: [],
     created_at: "2026-01-01T00:00:00.000Z",
-    icon_name: "🚃",
+    icon_name: "train",
     id: "00000000-0000-4000-8000-000000000102",
-    name: "🚃 出行",
+    name: "出行",
     parent_id: null,
     sort_order: 20,
     type: "expense",
@@ -85,8 +85,8 @@ describe("useCategoryList", () => {
           ...categories[0],
           id: "child-1",
           parent_id: categories[0].id,
-          name: "🍜 外食 Cafe",
-          icon_name: "🍜",
+          name: "外食 Cafe",
+          icon_name: "noodles",
         },
         {
           ...categories[0],
@@ -108,7 +108,7 @@ describe("useCategoryList", () => {
     expect(result.current.searchQuery).toBe("");
     act(() => result.current.setSearchQuery("餐饮"));
     expect(result.current.visibleCategories).toEqual([searchCategories[0]]);
-    act(() => result.current.setSearchQuery("🍽️"));
+    act(() => result.current.setSearchQuery("dining"));
     expect(result.current.visibleCategories).toEqual([]);
   });
 
@@ -123,7 +123,7 @@ describe("useCategoryList", () => {
     ]);
     expect(result.current.renderedExpandedIds.has(categories[0].id)).toBe(true);
     expect(result.current.expandedIds.has(categories[0].id)).toBe(false);
-    act(() => result.current.setSearchQuery("🍜"));
+    act(() => result.current.setSearchQuery("noodles"));
     expect(result.current.visibleCategories).toEqual([]);
     act(() => {
       result.current.setSearchQuery("cafe");
@@ -179,13 +179,13 @@ describe("useCategoryList", () => {
     expect(action).not.toHaveBeenCalled();
   });
 
-  it("编辑分类时使用去除 Emoji 前缀后的名称", () => {
+  it("编辑分类时使用分类名称与图标 key", () => {
     const { result } = renderCategoryListHook(vi.fn(async () => ({})));
 
     act(() => result.current.openEditor(categories[0]));
 
     expect(result.current.editingName).toBe("餐饮");
-    expect(result.current.editingIconName).toBe("🍽️");
+    expect(result.current.editingIconName).toBe("dining");
   });
 
   it("移动分类时先更新当前列表并提交完整同级顺序", async () => {
@@ -305,9 +305,9 @@ describe("useCategoryList", () => {
     const incomeCategory: CategoryTreeItem = {
       children: [],
       created_at: "2026-01-01T00:00:00.000Z",
-      icon_name: "💰",
+      icon_name: "income",
       id: "00000000-0000-4000-8000-000000000103",
-      name: "💰 工资",
+      name: "工资",
       parent_id: null,
       sort_order: 10,
       type: "income",

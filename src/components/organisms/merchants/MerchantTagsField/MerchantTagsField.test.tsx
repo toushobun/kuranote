@@ -4,8 +4,20 @@ import { describe, expect, it } from "vitest";
 import { MerchantTagsField } from "./MerchantTagsField";
 
 const tags = [
-  { icon: "🛒", id: "tag-1", merchant_count: 2, name: "超市", sort_order: 0 },
-  { icon: "📦", id: "tag-2", merchant_count: 1, name: "电商", sort_order: 1 },
+  {
+    icon: "supermarket",
+    id: "tag-1",
+    merchant_count: 2,
+    name: "超市",
+    sort_order: 0,
+  },
+  {
+    icon: "parcel",
+    id: "tag-2",
+    merchant_count: 1,
+    name: "电商",
+    sort_order: 1,
+  },
 ];
 
 describe("MerchantTagsField", () => {

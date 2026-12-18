@@ -25,10 +25,6 @@ import {
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
-import {
-  getCategoryStoredName,
-  getCategoryDisplayName,
-} from "utils/categoryNames";
 
 const systemReservedNames = new Set(["特殊收入", "退款", "报销"]);
 
@@ -269,7 +265,7 @@ export function createCategoryService({
           createdBy: input.userId,
           iconName: input.iconName,
           ledgerId: input.ledgerId,
-          name: getCategoryStoredName(input.name, input.iconName),
+          name: input.name.trim(),
           parentId: input.parentId,
           sortOrder: getNextCategorySortOrder(siblings),
           type: input.type,
@@ -341,11 +337,7 @@ export function createCategoryService({
         categoryErrorCodes.updateFailed,
       );
       const previous = siblings.find((sibling) => sibling.id === categoryId);
-      if (
-        !previous ||
-        getCategoryDisplayName(previous.name, previous.iconName).trim() !==
-          name.trim()
-      ) {
+      if (!previous || previous.name.trim() !== name.trim()) {
         requireOrdinaryCategoryName(name);
       }
       if (hasDuplicateCategoryName(siblings, name, categoryId)) {
@@ -362,7 +354,7 @@ export function createCategoryService({
             categoryId,
             iconName,
             ledgerId,
-            name: getCategoryStoredName(name, iconName),
+            name: name.trim(),
             updatedBy: userId,
           }),
       );

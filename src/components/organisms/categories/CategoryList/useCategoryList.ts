@@ -6,7 +6,7 @@ import {
   orderItemsByIds,
   useOptimisticReorder,
 } from "molecules/ui/SortableList/useOptimisticReorder";
-import { defaultCategoryEmoji } from "config/categoryEmojis";
+import { defaultCategoryIcon } from "config/categoryIcons";
 import type {
   CategoryActionState,
   CategoryReorderAction,
@@ -14,7 +14,6 @@ import type {
   CategoryTreeItem,
 } from "types/categories";
 import type { TransactionType } from "types/transactions";
-import { getCategoryDisplayName } from "utils/categoryNames";
 
 type UseCategoryListParams = {
   categories: CategoryTreeItem[];
@@ -72,7 +71,8 @@ export function useCategoryList({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [editingName, setEditingName] = useState("");
-  const [editingIconName, setEditingIconName] = useState(defaultCategoryEmoji);
+  const [editingIconName, setEditingIconName] =
+    useState<string>(defaultCategoryIcon);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   const keyword = searchQuery.trim().toLowerCase();
@@ -80,9 +80,7 @@ export function useCategoryList({
   const renderedExpandedIds = new Set(expandedIds);
   const forcedExpandedIds = new Set<string>();
   const matchesName = (category: Category) =>
-    getCategoryDisplayName(category.name, category.icon_name)
-      .toLowerCase()
-      .includes(keyword);
+    category.name.toLowerCase().includes(keyword);
   const visibleCategories = orderedCategories
     .filter((category) => category.type === selectedType)
     .flatMap((category) => {
@@ -114,8 +112,8 @@ export function useCategoryList({
 
   function openEditor(category: Category) {
     setEditingCategory(category);
-    setEditingName(getCategoryDisplayName(category.name, category.icon_name));
-    setEditingIconName(category.icon_name ?? defaultCategoryEmoji);
+    setEditingName(category.name);
+    setEditingIconName(category.icon_name ?? defaultCategoryIcon);
     setIsEditorOpen(true);
   }
 
@@ -123,10 +121,8 @@ export function useCategoryList({
     setIsEditorOpen(false);
   }
 
-  const originalName = editingCategory
-    ? getCategoryDisplayName(editingCategory.name, editingCategory.icon_name)
-    : "";
-  const originalIconName = editingCategory?.icon_name ?? defaultCategoryEmoji;
+  const originalName = editingCategory ? editingCategory.name : "";
+  const originalIconName = editingCategory?.icon_name ?? defaultCategoryIcon;
   const editorDirty =
     editingCategory !== null &&
     (editingName !== originalName || editingIconName !== originalIconName);
@@ -134,7 +130,7 @@ export function useCategoryList({
   function resetEditor() {
     setEditingCategory(null);
     setEditingName("");
-    setEditingIconName(defaultCategoryEmoji);
+    setEditingIconName(defaultCategoryIcon);
   }
 
   function toggleCategory(categoryId: string) {

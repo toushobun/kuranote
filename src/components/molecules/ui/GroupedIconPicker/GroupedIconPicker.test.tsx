@@ -9,16 +9,16 @@ import {
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GroupedIconPicker } from "./GroupedIconPicker";
-import { findEmojiIconImage } from "test/emojiIcon";
+import { findKuraItemIcon } from "test/kuraItemIcon";
 
 const groups = [
-  { id: "food", label: "餐饮", groupIcon: "🍴" },
+  { id: "food", label: "餐饮", groupIcon: "dining" },
   { id: "travel", label: "出行" },
 ];
 const options = [
-  { emoji: "☕", groupId: "food", label: "咖啡", keywords: ["饮品"] },
-  { emoji: "🍜", groupId: "food", label: "面条", keywords: [] },
-  { emoji: "🚃", groupId: "travel", label: "电车", keywords: [] },
+  { icon: "coffee", groupId: "food", label: "咖啡", keywords: ["饮品"] },
+  { icon: "noodles", groupId: "food", label: "面条", keywords: [] },
+  { icon: "train", groupId: "travel", label: "电车", keywords: [] },
 ];
 const props = {
   groups,
@@ -26,7 +26,7 @@ const props = {
   fieldLabel: "记录图标",
   helperText: "请选择一个图标",
   inputName: "recordIcon",
-  value: "☕",
+  value: "coffee",
   onChange: () => {},
 };
 afterEach(cleanup);
@@ -43,7 +43,7 @@ describe("GroupedIconPicker", () => {
     );
     const sections = within(dialog).getAllByRole("region");
     expect(sections).toHaveLength(2);
-    expect(findEmojiIconImage(sections[0], "🍴")).toHaveAttribute(
+    expect(findKuraItemIcon(sections[0], "dining")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
@@ -64,7 +64,7 @@ describe("GroupedIconPicker", () => {
     const onChange = vi.fn();
     const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
     function Field() {
-      const [value, setValue] = useState("☕");
+      const [value, setValue] = useState("coffee");
       return (
         <form aria-label="记录" onSubmit={onSubmit}>
           <GroupedIconPicker
@@ -88,14 +88,14 @@ describe("GroupedIconPicker", () => {
     expect(
       screen.getByRole("button", { name: "选择咖啡图标" }),
     ).toHaveAttribute("aria-pressed", "false");
-    expect(new FormData(form).get("recordIcon")).toBe("☕");
+    expect(new FormData(form).get("recordIcon")).toBe("coffee");
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "确定" }));
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
-    expect(onChange).toHaveBeenCalledExactlyOnceWith("🚃");
-    expect(new FormData(form).get("recordIcon")).toBe("🚃");
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("train");
+    expect(new FormData(form).get("recordIcon")).toBe("train");
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -115,7 +115,9 @@ describe("GroupedIconPicker", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
       );
       expect(onChange).not.toHaveBeenCalled();
-      rerender(<GroupedIconPicker {...props} value="🍜" onChange={onChange} />);
+      rerender(
+        <GroupedIconPicker {...props} value="noodles" onChange={onChange} />,
+      );
       fireEvent.click(screen.getByRole("button", { name: "选择图标" }));
       expect(
         screen.getByRole("button", { name: "选择面条图标" }),

@@ -115,6 +115,22 @@ describe("MerchantImportService", () => {
     expect(list).not.toHaveBeenCalled();
   });
 
+  it("createTag 按商家分类名称匹配图标，找不到时用默认分类图标", async () => {
+    const { createTag, importService } = createService();
+
+    await importService.createTag({ ledgerId: "ledger-1", name: "便利店" });
+    await importService.createTag({ ledgerId: "ledger-1", name: "其他店铺" });
+
+    expect(createTag).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ icon: "convenience-store" }),
+    );
+    expect(createTag).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ icon: "tag-default" }),
+    );
+  });
+
   it("addTag 已挂载该标签时不重复写入", async () => {
     const { getMerchant, importService, updateMerchant } = createService();
 

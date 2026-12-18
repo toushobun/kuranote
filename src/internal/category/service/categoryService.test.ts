@@ -90,7 +90,9 @@ describe("createCategoryService", () => {
     ).resolves.toEqual({
       canManageCategories: false,
       categories: [{ ...rows[0], children: [rows[1]] }],
-      parentOptions: [{ id: categoryId, name: "餐饮", type: "expense" }],
+      parentOptions: [
+        { iconName: null, id: categoryId, name: "餐饮", type: "expense" },
+      ],
     });
   });
 
@@ -99,7 +101,7 @@ describe("createCategoryService", () => {
       findActiveByLedgerId: vi.fn().mockResolvedValue([
         {
           ...baseRow,
-          icon_name: "🍜",
+          icon_name: "noodles",
           id: categoryId,
           name: "餐饮",
           parent_id: null,
@@ -114,7 +116,7 @@ describe("createCategoryService", () => {
       }),
     ).resolves.toEqual([
       {
-        icon_name: "🍜",
+        icon_name: "noodles",
         id: categoryId,
         name: "餐饮",
         parent_id: null,
@@ -139,7 +141,7 @@ describe("createCategoryService", () => {
 
     await expect(
       service.create({
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
         name: "餐饮",
         parentId: null,
@@ -159,7 +161,7 @@ describe("createCategoryService", () => {
 
     await expect(
       service.create({
-        iconName: "🛒",
+        iconName: "supermarket",
         ledgerId,
         name: "超市",
         parentId,
@@ -176,9 +178,9 @@ describe("createCategoryService", () => {
     const repository = createRepository({
       listActiveSiblings: vi.fn().mockResolvedValue([
         {
-          iconName: "🍔",
+          iconName: "burger",
           id: secondCategoryId,
-          name: "🍔 食费",
+          name: "食费",
           sortOrder: 10,
         },
       ]),
@@ -187,7 +189,7 @@ describe("createCategoryService", () => {
 
     await expect(
       service.create({
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
         name: " 食费 ",
         parentId: null,
@@ -198,13 +200,13 @@ describe("createCategoryService", () => {
     expect(repository.insert).not.toHaveBeenCalled();
   });
 
-  it("创建分类时保存 Emoji 名称并按同级最大值加 10", async () => {
+  it("创建分类时保存名称与图标并按同级最大值加 10", async () => {
     const repository = createRepository({
       listActiveSiblings: vi.fn().mockResolvedValue([
         {
-          iconName: "🍚",
+          iconName: "food",
           id: secondCategoryId,
-          name: "🍚 主食",
+          name: "主食",
           sortOrder: 20,
         },
       ]),
@@ -213,7 +215,7 @@ describe("createCategoryService", () => {
 
     await expect(
       service.create({
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
         name: "餐饮",
         parentId: null,
@@ -224,9 +226,9 @@ describe("createCategoryService", () => {
 
     expect(repository.insert).toHaveBeenCalledWith({
       createdBy: userId,
-      iconName: "🍽️",
+      iconName: "dining",
       ledgerId,
-      name: "🍽️ 餐饮",
+      name: "餐饮",
       parentId: null,
       sortOrder: 30,
       type: "expense",
@@ -235,21 +237,24 @@ describe("createCategoryService", () => {
 
   it("旧同名普通报销分类改图标时不按新增保留名称拦截", async () => {
     const repository = createRepository({
-      listActiveSiblings: vi
-        .fn()
-        .mockResolvedValue([
-          { id: categoryId, name: "📄 报销", iconName: "📄", sortOrder: 0 },
-        ]),
+      listActiveSiblings: vi.fn().mockResolvedValue([
+        {
+          id: categoryId,
+          name: "报销",
+          iconName: "reimbursement",
+          sortOrder: 0,
+        },
+      ]),
     });
     await createService(repository).update({
       categoryId,
       ledgerId,
       userId,
       name: "报销",
-      iconName: "✨",
+      iconName: "favorite",
     });
     expect(repository.updateDetails).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "✨ 报销", iconName: "✨" }),
+      expect.objectContaining({ name: "报销", iconName: "favorite" }),
     );
   });
 
@@ -265,7 +270,7 @@ describe("createCategoryService", () => {
 
     await service.update({
       categoryId,
-      iconName: "🍜",
+      iconName: "noodles",
       ledgerId,
       name: "外食",
       userId,
@@ -278,9 +283,9 @@ describe("createCategoryService", () => {
     });
     expect(repository.updateDetails).toHaveBeenCalledWith({
       categoryId,
-      iconName: "🍜",
+      iconName: "noodles",
       ledgerId,
-      name: "🍜 外食",
+      name: "外食",
       updatedBy: userId,
     });
   });
@@ -381,7 +386,7 @@ describe("createCategoryService", () => {
     await expect(
       createService(updateRepository).update({
         categoryId,
-        iconName: "🍜",
+        iconName: "noodles",
         ledgerId,
         name: "外食",
         userId,
@@ -446,7 +451,7 @@ describe("Issue #944：系统分类 Service 防线", () => {
     });
     expect(management.categories[1].children[0].system_key).toBe("refund");
     expect(management.parentOptions).toEqual([
-      { id: categoryId, name: "工资", type: "income" },
+      { iconName: null, id: categoryId, name: "工资", type: "income" },
     ]);
   });
 
@@ -457,7 +462,7 @@ describe("Issue #944：系统分类 Service 防线", () => {
       const service = createService(repository);
       await expect(
         service.create({
-          iconName: "🍽️",
+          iconName: "dining",
           ledgerId,
           name,
           parentId: null,
@@ -468,7 +473,7 @@ describe("Issue #944：系统分类 Service 防线", () => {
       await expect(
         service.update({
           categoryId,
-          iconName: "🍽️",
+          iconName: "dining",
           ledgerId,
           name,
           userId,
@@ -490,7 +495,7 @@ describe("Issue #944：系统分类 Service 防线", () => {
     });
     await expect(
       createService(repository).create({
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
         name: "临时分类",
         parentId: rootId,
@@ -514,7 +519,7 @@ describe("Issue #944：系统分类 Service 防线", () => {
     await expect(
       service.update({
         categoryId: refundId,
-        iconName: "🍽️",
+        iconName: "dining",
         ledgerId,
         name: "退款修改",
         userId,
