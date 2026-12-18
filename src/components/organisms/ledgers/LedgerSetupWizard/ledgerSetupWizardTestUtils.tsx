@@ -10,7 +10,7 @@ import { expect, vi, type Mock } from "vitest";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import {
   createLedgerSetupConfirmProgressFixture,
-  ledgerSetupDefaultRootCategoryNamesFixture,
+  ledgerSetupDefaultRootCategoriesFixture,
 } from "test/mocks/ledgerSetup";
 import type {
   LedgerInviteStateAction,
@@ -74,9 +74,7 @@ export function createLedgerSetupWizardLauncherActionMocks(
   return {
     loadWizard: vi.fn<LedgerSetupWizardViewLoadAction>(async () => ({
       view: {
-        defaultRootCategoryNames: [
-          ...ledgerSetupDefaultRootCategoryNamesFixture,
-        ],
+        defaultRootCategories: [...ledgerSetupDefaultRootCategoriesFixture],
         defaults: ledgerSetupWizardTestDefaults,
         progress,
       },
@@ -103,7 +101,7 @@ export function renderLedgerSetupWizard(options: RenderOptions = {}) {
       <LedgerSetupWizard
         actions={actions}
         completeHref={completeHref}
-        defaultRootCategoryNames={ledgerSetupDefaultRootCategoryNamesFixture}
+        defaultRootCategories={ledgerSetupDefaultRootCategoriesFixture}
         defaults={ledgerSetupWizardTestDefaults}
         onClose={onClose}
         open

@@ -180,6 +180,7 @@ export function TransactionFilterDialog({
             <TransactionFilterSelect
               label="分类"
               options={filterOptions.categories.map((category) => ({
+                iconName: category.iconName ?? null,
                 label: category.parentName
                   ? `${category.parentName} / ${category.name}`
                   : category.name,

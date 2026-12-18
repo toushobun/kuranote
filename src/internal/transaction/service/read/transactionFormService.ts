@@ -583,6 +583,7 @@ function buildIncomeLinkCandidate(
     merchantId: linkedItem.merchantId ?? null,
     merchantIconUrl: merchant?.icon_url ?? null,
     amount: linkedItem.amount,
+    categoryIconName: category?.iconName ?? null,
     categoryName: category?.name ?? transactionFallbackLabels.category,
     id: linkedItem.id,
     parentCategoryName: category?.parentName ?? null,

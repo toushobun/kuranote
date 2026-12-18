@@ -35,7 +35,7 @@ export function LedgerSetupWizardLauncher({
         <LedgerSetupWizard
           actions={wizardActions}
           completeHref={completeHref}
-          defaultRootCategoryNames={state.view.defaultRootCategoryNames}
+          defaultRootCategories={state.view.defaultRootCategories}
           defaults={state.view.defaults}
           initialNotice={
             state.intent === "create" && state.view.progress ? "draft" : null

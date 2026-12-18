@@ -17,6 +17,7 @@ import {
 } from "theme/userThemeCardSx";
 import type { StatisticsRankItem, StatisticsViewData } from "types/statistics";
 import { formatPlainAmount } from "utils/transactions";
+import { KuraItemLabel } from "atoms/icons";
 
 type StatisticsTemplateProps = StatisticsViewData;
 
@@ -239,7 +240,11 @@ function RankingRow({
           </Box>
           <Stack spacing={0.4} sx={{ minWidth: 0 }}>
             <Typography noWrap sx={{ fontWeight: 800 }}>
-              {item.name}
+              {item.iconName !== undefined ? (
+                <KuraItemLabel icon={item.iconName}>{item.name}</KuraItemLabel>
+              ) : (
+                item.name
+              )}
             </Typography>
             <Typography color="textSecondary" variant="body2">
               {item.transactionCount} 笔 · 占比 {percentage}%

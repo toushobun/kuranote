@@ -9,3 +9,5 @@ export {
   getKuraItemIconSrc,
   resolveKuraItemIconName,
 } from "./kuraItemIconRegistry";
+export { KuraItemLabel } from "./KuraItemLabel";
+export type { KuraItemLabelProps } from "./KuraItemLabel";

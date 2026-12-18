@@ -180,6 +180,7 @@ export function buildTransactionListItem({
           ? { businessNetAmount: item.business_net_amount }
           : {}),
         ...(businessStatus ? { businessStatus } : {}),
+        categoryIconName: category?.icon_name ?? null,
         categoryName: category?.name ?? "",
         categoryType: category?.type,
         parentCategoryName: parent?.name ?? null,

@@ -90,12 +90,14 @@ const baseRecord = {
 const accountA = { currency: "JPY", id: "acct-a", name: "日元现金" };
 const accountB = { currency: "JPY", id: "acct-b", name: "储蓄账户" };
 const categoryA = {
+  icon_name: "dining",
   id: "cat-a",
   name: "餐饮",
   parent_id: null,
   type: "expense" as const,
 };
 const categoryB = {
+  icon_name: "work",
   id: "cat-b",
   name: "工资",
   parent_id: null,
@@ -629,12 +631,14 @@ describe("buildTransactionListItem", () => {
     expect(item.categoryItems).toEqual([
       {
         amount: "1200",
+        categoryIconName: "dining",
         categoryName: "餐饮",
         categoryType: "expense",
         parentCategoryName: null,
       },
       {
         amount: "260000",
+        categoryIconName: "work",
         categoryName: "工资",
         categoryType: "income",
         parentCategoryName: null,

@@ -31,6 +31,7 @@ import {
   NotFoundError,
   ValidationError,
 } from "internal/shared/errors/appError";
+import type { LedgerDefaultRootCategory } from "internal/ledger/entity/ledgerCreateDefaults";
 
 type LedgerSetupServiceDependencies = {
   currentUserId: string | null;
@@ -41,7 +42,7 @@ export type LedgerSetupService = {
   abandon(ledgerId: string): Promise<void>;
   getCurrentUserSetup(): Promise<LedgerSetup | null>;
   getTemplate(region: unknown): LedgerSetupTemplate | null;
-  listDefaultRootCategoryNames(): Promise<string[]>;
+  listDefaultRootCategories(): Promise<LedgerDefaultRootCategory[]>;
   persist(
     input: Omit<PersistLedgerSetupCommand, "draft" | "payload"> & {
       draft: unknown;
@@ -136,8 +137,8 @@ export function createLedgerSetupService({
       return getLedgerSetupTemplate(region);
     },
 
-    listDefaultRootCategoryNames() {
-      return ledgerSetupRepository.listDefaultRootCategoryNames();
+    listDefaultRootCategories() {
+      return ledgerSetupRepository.listDefaultRootCategories();
     },
 
     async persist(input) {

@@ -196,7 +196,7 @@ export function createSupabaseStatisticsRepository(
         categoryIds.length > 0
           ? await supabase
               .from("category")
-              .select("id, name, parent_id, type")
+              .select("id, name, icon_name, parent_id, type")
               .eq("ledger_id", ledgerId)
               .in("id", categoryIds)
           : { data: [], error: null };
@@ -223,7 +223,7 @@ export function createSupabaseStatisticsRepository(
       if (parentCategoryIds.length > 0) {
         const { data, error } = await supabase
           .from("category")
-          .select("id, name, parent_id, type")
+          .select("id, name, icon_name, parent_id, type")
           .eq("ledger_id", ledgerId)
           .in("id", parentCategoryIds);
 

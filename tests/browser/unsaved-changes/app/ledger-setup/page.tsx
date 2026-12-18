@@ -30,7 +30,7 @@ export default function Page() {
           setupWizardActions={{
             loadWizard: async () => ({
               view: {
-                defaultRootCategoryNames: [],
+                defaultRootCategories: [],
                 defaults: {
                   baseCurrency: progress.setup.baseCurrency,
                   displayColor: progress.setup.displayColor,

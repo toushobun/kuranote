@@ -20,6 +20,7 @@ const amountSummarySchema = z.object({
 
 const categoryItemSchema = z.object({
   amount: z.string(),
+  categoryIconName: z.string().nullable().optional(),
   categoryName: z.string(),
   categoryType: z.enum(["expense", "income"]).optional(),
   parentCategoryName: z.string().nullable(),
@@ -61,6 +62,7 @@ export const dashboardResponseSchema = z.object({
 
 const rankingItemSchema = z.object({
   amount: z.string(),
+  iconName: z.string().nullable().optional(),
   id: z.string(),
   name: z.string(),
   transactionCount: z.number().int().nonnegative(),

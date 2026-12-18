@@ -3511,11 +3511,11 @@ $$;
 ALTER FUNCTION "public"."get_current_user_setup_ledger"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."get_ledger_default_root_categories"() RETURNS TABLE("name" "text", "sort_order" integer)
+CREATE OR REPLACE FUNCTION "public"."get_ledger_default_root_categories"() RETURNS TABLE("name" "text", "icon_name" "text", "sort_order" integer)
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select d.name, d.sort_order
+    select d.name, d.icon_name, d.sort_order
     from public.ledger_default_categories() d
     where d.parent_name is null
     order by d.sort_order;

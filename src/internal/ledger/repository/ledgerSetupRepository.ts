@@ -23,6 +23,7 @@ import {
   isLedgerSetupRegion,
   type LedgerSetupRegion,
 } from "internal/ledger/entity/ledgerSetupTemplate/ledgerSetupTemplate";
+import type { LedgerDefaultRootCategory } from "internal/ledger/entity/ledgerCreateDefaults";
 
 export type LedgerSetupRpcErrorCode =
   | LedgerCreateErrorCode
@@ -56,6 +57,7 @@ export type LedgerSetupRecord = Omit<LedgerSetup, "draft"> & {
 };
 
 type LedgerDefaultRootCategoryRow = {
+  icon_name: string;
   name: string;
   sort_order: number;
 };
@@ -94,7 +96,7 @@ export interface LedgerSetupRepository {
   persist(input: PersistLedgerSetupCommand): Promise<PersistLedgerSetupResult>;
   /** userId 为当前登录用户，用于读取其在该账本中的显示名与个性色。 */
   findCurrentUserSetupLedger(userId: string): Promise<LedgerSetupRecord | null>;
-  listDefaultRootCategoryNames(): Promise<string[]>;
+  listDefaultRootCategories(): Promise<LedgerDefaultRootCategory[]>;
 }
 
 export function createSupabaseLedgerSetupRepository(
@@ -259,7 +261,7 @@ export function createSupabaseLedgerSetupRepository(
       };
     },
 
-    async listDefaultRootCategoryNames() {
+    async listDefaultRootCategories() {
       const { data, error } = await supabase.rpc(
         "get_ledger_default_root_categories",
       );
@@ -280,7 +282,7 @@ export function createSupabaseLedgerSetupRepository(
 
       return [...rows]
         .sort((a, b) => a.sort_order - b.sort_order)
-        .map(({ name }) => name);
+        .map(({ icon_name, name }) => ({ iconName: icon_name, name }));
     },
   };
 }

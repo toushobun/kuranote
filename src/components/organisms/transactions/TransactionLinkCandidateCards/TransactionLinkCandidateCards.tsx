@@ -16,6 +16,7 @@ import {
   formatUnsignedCurrencyAmount,
   formatTransactionMonthDay,
 } from "utils/transactions";
+import { KuraItemLabel } from "atoms/icons";
 
 export function TransactionLinkCandidateCards({
   candidates,
@@ -93,7 +94,9 @@ export function TransactionLinkCandidateCards({
             />
             <Stack sx={{ flex: 1, minWidth: 0, textAlign: "left" }}>
               <Typography sx={{ fontWeight: 700 }} variant="body2" noWrap>
-                {candidate.categoryName}
+                <KuraItemLabel icon={candidate.categoryIconName}>
+                  {candidate.categoryName}
+                </KuraItemLabel>
               </Typography>
               <Typography
                 color="textSecondary"

@@ -16,6 +16,7 @@ export type TransactionCategorySummaryItem = {
   amount: string;
   businessNetAmount?: string;
   businessStatus?: TransactionBusinessStatus | null;
+  categoryIconName?: string | null;
   categoryName: string;
   categoryType?: CategoryType;
   id?: string;
@@ -166,6 +167,7 @@ type TransactionIncomeLinkCandidate = {
   accountCurrency: string;
   accountId: string;
   amount: string;
+  categoryIconName?: string | null;
   categoryName: string;
   id: string;
   parentCategoryName: string | null;

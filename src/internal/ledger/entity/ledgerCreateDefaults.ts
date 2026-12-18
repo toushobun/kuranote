@@ -14,3 +14,6 @@ export type LedgerCreateDefaults = {
     ledgerName: string;
   };
 };
+
+/** 创建账本时自动创建的大分类：名称与图标 key（确认一览展示用）。 */
+export type LedgerDefaultRootCategory = { iconName: string; name: string };

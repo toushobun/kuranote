@@ -38,7 +38,7 @@ function createRepository(
       updatedAt: "2026-11-07T03:00:00.000Z",
     })),
     findCurrentUserSetupLedger: vi.fn(async () => null),
-    listDefaultRootCategoryNames: vi.fn(async () => []),
+    listDefaultRootCategories: vi.fn(async () => []),
     ...overrides,
   };
 }

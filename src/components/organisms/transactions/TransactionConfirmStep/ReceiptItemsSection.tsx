@@ -34,10 +34,12 @@ import {
   ReceiptAmountText,
   ReceiptLine,
 } from "./ReceiptLine";
+import { KuraItemIcon, KuraItemLabel } from "atoms/icons";
 
 type IndexedItem = { item: TransactionItemSummary; index: number };
 type ItemGroup = {
   label: string;
+  iconName: string | null;
   category: NonNullable<TransactionItemSummary["category"]>;
   entries: IndexedItem[];
 };
@@ -79,6 +81,9 @@ export function ReceiptItemsSection({
     } else {
       groups.set(id, {
         label: category.parentName ?? category.name,
+        iconName: category.parentId
+          ? (category.parentIconName ?? null)
+          : (category.iconName ?? null),
         category,
         entries: [entry],
       });
@@ -136,6 +141,11 @@ export function ReceiptItemsSection({
       <ReceiptLine
         key={item.id}
         label={item.category?.name ?? m.missingCategory}
+        icon={
+          item.category ? (
+            <KuraItemIcon name={item.category.iconName} />
+          ) : undefined
+        }
         truncateLabel
         compact={!!item.category}
         error={invalid}
@@ -308,7 +318,7 @@ export function ReceiptItemsSection({
           {m.automaticNotice}
         </Typography>
       )}
-      {[...groups].map(([id, { label, category, entries }]) => (
+      {[...groups].map(([id, { label, iconName, category, entries }]) => (
         <Box key={id} role="group" aria-label={label} sx={groupSx}>
           <Box sx={groupHeaderSx}>
             <Typography
@@ -316,7 +326,7 @@ export function ReceiptItemsSection({
               noWrap
               sx={{ minWidth: 0, fontWeight: 700 }}
             >
-              {label}
+              <KuraItemLabel icon={iconName}>{label}</KuraItemLabel>
             </Typography>
             {groups.size > 1 && (
               <Typography variant="caption" sx={subtotalSx}>

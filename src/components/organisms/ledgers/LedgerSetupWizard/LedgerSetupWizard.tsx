@@ -35,6 +35,7 @@ import {
   useLedgerSetupWizard,
   type LedgerSetupWizardNotice,
 } from "./useLedgerSetupWizard";
+import type { LedgerDefaultRootCategory } from "types/ledgers";
 
 const wizardLayer = 0;
 
@@ -44,7 +45,7 @@ type LedgerSetupWizardProps = {
   actions: LedgerSetupWizardActions;
   completeHref?: string;
   /** 确认一览展示的默认大分类名称（按排序）。 */
-  defaultRootCategoryNames: readonly string[];
+  defaultRootCategories: readonly LedgerDefaultRootCategory[];
   defaults: LedgerBasicInfoValues;
   /** 打开时显示在顶部提示条的内容（例如已有创建中账本时的提示）。 */
   initialNotice?: LedgerSetupWizardNotice | null;
@@ -70,7 +71,7 @@ export function LedgerSetupWizard(props: LedgerSetupWizardProps) {
 function LedgerSetupWizardContent({
   actions,
   completeHref,
-  defaultRootCategoryNames,
+  defaultRootCategories,
   defaults,
   initialNotice,
   onClose,
@@ -241,7 +242,7 @@ function LedgerSetupWizardContent({
           >
             <StepComponent
               actions={actions}
-              defaultRootCategoryNames={defaultRootCategoryNames}
+              defaultRootCategories={defaultRootCategories}
               key={`${key}:${wizard.progressRevision}`}
               onBusyChange={wizard.setBusy}
               onFinish={wizard.finish}
