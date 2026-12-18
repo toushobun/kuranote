@@ -14,8 +14,8 @@ import { backFromGuard, setupGuardHistoryMock } from "test/mockGuardHistory";
 import { CategoryCreateDialog, CategoryForm } from "./CategoryForm";
 
 const parentOptions = [
-  { id: "expense-root", name: "🍽️ 餐饮", type: "expense" as const },
-  { id: "income-root", name: "💰 工资", type: "income" as const },
+  { id: "expense-root", name: "餐饮", type: "expense" as const },
+  { id: "income-root", name: "工资", type: "income" as const },
 ];
 
 const history = setupGuardHistoryMock();
@@ -60,7 +60,7 @@ describe("CategoryForm", () => {
     expect(parent).toHaveAttribute("aria-required", "true");
     fireEvent.mouseDown(parent);
     expect(screen.queryByRole("option", { name: "无上级分类" })).toBeNull();
-    expect(screen.queryByRole("option", { name: "💰 工资" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "工资" })).toBeNull();
     fireEvent.click(screen.getByRole("option", { name: "交通" }));
     expect(new FormData(form).get("parentId")).toBe("traffic");
   });
@@ -189,8 +189,8 @@ describe("CategoryForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "上级分类" }));
 
-    expect(screen.getByText("🍽️ 餐饮")).toBeInTheDocument();
-    expect(screen.queryByText("💰 工资")).toBeNull();
+    expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(screen.queryByText("工资")).toBeNull();
   });
 
   it("切换为收入类型后只显示收入分类选项", () => {
@@ -200,8 +200,8 @@ describe("CategoryForm", () => {
     fireEvent.click(screen.getByRole("option", { name: "收入" }));
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "上级分类" }));
 
-    expect(screen.getByText("💰 工资")).toBeInTheDocument();
-    expect(screen.queryByText("🍽️ 餐饮")).toBeNull();
+    expect(screen.getByText("工资")).toBeInTheDocument();
+    expect(screen.queryByText("餐饮")).toBeNull();
   });
 
   it("没有大分类候选时仍可创建大分类", () => {

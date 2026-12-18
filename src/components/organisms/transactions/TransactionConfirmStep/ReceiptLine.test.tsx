@@ -8,7 +8,7 @@ describe("ReceiptLine", () => {
     (subline) => {
       render(
         <ReceiptLine
-          label="🍽️ 饮食 · 🍙 早餐"
+          label="饮食 · 早餐"
           subline={<span>{subline}</span>}
           amount={
             <ReceiptAmountButton
@@ -23,7 +23,7 @@ describe("ReceiptLine", () => {
           onRemove={vi.fn()}
         />,
       );
-      const label = screen.getByText("🍽️ 饮食 · 🍙 早餐");
+      const label = screen.getByText("饮食 · 早餐");
       const edit = screen.getByRole("button", { name: "编辑明细" });
       expect(edit).toContainElement(label);
       expect(edit.querySelector("svg")).toHaveAttribute("aria-hidden", "true");

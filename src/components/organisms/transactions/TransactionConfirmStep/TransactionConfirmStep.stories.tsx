@@ -11,7 +11,7 @@ import { ReadOnlyReceipt } from "test/ReadOnlyReceipt";
 import {
   crossCurrencyReimbursementReceiptOptions,
   receiptFlowFixture,
-  receiptEmojiItemsOptions as receiptItemsOptions,
+  receiptIconItemsOptions as receiptItemsOptions,
   receiptSuggestions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
@@ -283,21 +283,26 @@ export const GroupedCategories: Story = {
         ...receiptItemsOptions.categoryOptions,
         {
           id: "personal-care",
-          name: "🧴 洗护用品",
+          iconName: "toiletries",
+          name: "洗护用品",
+          parentIconName: "groceries",
           parentId: "daily",
-          parentName: "🛒 日用杂货",
+          parentName: "日用杂货",
           type: "expense",
         },
         {
           id: "gifts",
-          name: "🎁 节日与人情往来礼品及伴手礼",
+          iconName: "social-gift",
+          name: "节日与人情往来礼品及伴手礼",
+          parentIconName: "gift",
           parentId: "social",
-          parentName: "🧧 人情往来",
+          parentName: "人情往来",
           type: "expense",
         },
         {
           id: "food",
-          name: "🍽️ 饮食",
+          iconName: "dining",
+          name: "饮食",
           parentId: null,
           parentName: null,
           type: "expense",
@@ -338,7 +343,7 @@ export const GroupedWithAutomaticNotice: Story = {
       ...receiptItemsOptions,
       categoryOptions: receiptItemsOptions.categoryOptions.map((category) =>
         category.id === "coffee"
-          ? { ...category, parentId: "food", parentName: "🍽️ 饮食" }
+          ? { ...category, parentId: "food", parentName: "饮食" }
           : category,
       ),
     },

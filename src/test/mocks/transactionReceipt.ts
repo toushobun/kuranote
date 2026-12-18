@@ -40,30 +40,37 @@ export const receiptItemsOptions: ItemsStepOptions = {
   multiAccountPaymentEnabled: true,
   transactionItemSpecialStatusEnabled: true,
 };
-/** 分类名包含 emoji 的真实小票场景，用于检查图标不会重复。 */
-export const receiptEmojiItemsOptions: ItemsStepOptions = {
+/** 分类带 KuraNote 图标 key 的真实小票场景（按大分类分组显示）。 */
+export const receiptIconItemsOptions: ItemsStepOptions = {
   ...receiptItemsOptions,
   categoryOptions: [
     {
       ...receiptItemsOptions.categoryOptions[0],
-      name: "🍙 午餐",
-      parentName: "🍽️ 饮食",
-      iconName: "🍙",
+      name: "午餐",
+      parentName: "饮食",
+      iconName: "bento",
+      parentIconName: "dining",
     },
     {
       ...receiptItemsOptions.categoryOptions[1],
-      name: "☕ 咖啡",
-      parentName: "🥤 饮料",
+      name: "咖啡",
+      parentName: "饮料",
+      iconName: "coffee",
+      parentIconName: "juice",
     },
     {
       ...receiptItemsOptions.categoryOptions[2],
-      name: "📦 收纳",
-      parentName: "🧻 日用品",
+      name: "收纳",
+      parentName: "日用品",
+      iconName: "home",
+      parentIconName: "toiletries",
     },
     {
       ...receiptItemsOptions.categoryOptions[3],
-      name: "🎁 积分返还",
-      parentName: "💰 其他收入",
+      name: "积分返还",
+      parentName: "其他收入",
+      iconName: "coin",
+      parentIconName: "income",
     },
   ],
 };
@@ -153,9 +160,9 @@ export function crossCurrencyReimbursementReceiptOptions(
   surplus = false,
 ): ItemsStepOptions {
   return {
-    ...receiptEmojiItemsOptions,
+    ...receiptIconItemsOptions,
     categoryOptions: [
-      ...receiptEmojiItemsOptions.categoryOptions,
+      ...receiptIconItemsOptions.categoryOptions,
       {
         id: "reimbursement-system",
         name: "报销",

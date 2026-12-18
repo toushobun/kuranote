@@ -6,9 +6,9 @@ import { MerchantTagIconField } from "./MerchantTagIconField";
 const meta = {
   title: "Organisms/Merchants/MerchantTagIconField",
   component: MerchantTagIconField,
-  args: { onChange: () => {}, value: "🛒" },
+  args: { onChange: () => {}, value: "supermarket" },
   render: function MerchantTagIconFieldStory() {
-    const [value, setValue] = useState("🛒");
+    const [value, setValue] = useState("supermarket");
     return <MerchantTagIconField onChange={setValue} value={value} />;
   },
 } satisfies Meta<typeof MerchantTagIconField>;

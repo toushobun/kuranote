@@ -28,7 +28,7 @@ import {
   crossCurrencyReimbursementReceiptOptions,
   filledItems,
   receiptItemsOptions,
-  receiptEmojiItemsOptions,
+  receiptIconItemsOptions,
   receiptSuggestions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
@@ -385,7 +385,7 @@ describe("TransactionConfirmStep", () => {
 
   it("自动明细使用固定提示，不显示单条自动标签", async () => {
     await renderConfirmFlow({
-      itemsOptions: receiptEmojiItemsOptions,
+      itemsOptions: receiptIconItemsOptions,
       suggestionsMerchantId: "seven",
       suggestions: receiptSuggestions,
     });
@@ -396,7 +396,7 @@ describe("TransactionConfirmStep", () => {
   it("按首次出现顺序分组，每组显示已填金额小计并保留原序号", async () => {
     await renderConfirmFlow({
       itemsOptions: {
-        ...receiptEmojiItemsOptions,
+        ...receiptIconItemsOptions,
         initialItems: [
           ...filledItems,
           { categoryId: "lunch", amount: "600" },
@@ -405,7 +405,7 @@ describe("TransactionConfirmStep", () => {
         ],
       },
     });
-    const groups = ["🍽️ 饮食", "🧻 日用品", "💰 其他收入"].map((name) =>
+    const groups = ["饮食", "日用品", "其他收入"].map((name) =>
       screen.getByRole("group", { name }),
     );
     expect(groups[0].nextElementSibling).toBe(groups[1]);
@@ -417,10 +417,8 @@ describe("TransactionConfirmStep", () => {
     expect(line("编辑明细 1").nextElementSibling).toBe(line("编辑明细 3"));
     expect(line("编辑明细 3").nextElementSibling).toBe(line("编辑明细 4"));
     const row = line("编辑明细 1");
-    expect(row).not.toHaveTextContent("🍽️ 饮食");
-    expect(within(row).getByText("🍙 午餐")).toHaveClass(
-      "MuiTypography-noWrap",
-    );
+    expect(row).not.toHaveTextContent("饮食");
+    expect(within(row).getByText("午餐")).toHaveClass("MuiTypography-noWrap");
   });
 
   it("单组无小计，仅选大分类的明细同组，未选分类的明细移到末尾", async () => {

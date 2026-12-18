@@ -7,9 +7,9 @@ import { CategoryIconField } from "./CategoryIconField";
 const meta = {
   title: "Organisms/Categories/CategoryIconField",
   component: CategoryIconField,
-  args: { onChange: () => {}, value: "🍜" },
+  args: { onChange: () => {}, value: "noodles" },
   render: function CategoryIconFieldStory() {
-    const [value, setValue] = useState("🍜");
+    const [value, setValue] = useState("noodles");
 
     return <CategoryIconField onChange={setValue} value={value} />;
   },
