@@ -296,7 +296,7 @@ describe("转账手续费在支出、分类和账户筛选中的口径", () => {
     categories: [
       {
         id: "fee",
-        name: "🏧 手续费",
+        name: "手续费",
         parent_id: null,
         type: "expense",
         system_key: "transfer_fee",

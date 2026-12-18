@@ -49,7 +49,10 @@ const defaults = {
 
 const progress = createLedgerSetupProgressFixture();
 const template = { currency: "JPY", version: 1 };
-const defaultRootCategories = ["💰 工资收入", "🍽️ 饮食"];
+const defaultRootCategories = [
+  { iconName: "income", name: "工资收入" },
+  { iconName: "dining", name: "饮食" },
+];
 
 beforeEach(() => {
   vi.clearAllMocks();

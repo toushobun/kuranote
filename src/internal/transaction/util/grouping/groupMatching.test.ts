@@ -183,7 +183,7 @@ describe("recordMatchesGroup", () => {
   it("手续费分类只匹配转出账户范围，不能归入到账账户", () => {
     const feeCategory: CategorySummaryDbRow = {
       id: "fee",
-      name: "🏧 手续费",
+      name: "手续费",
       parent_id: null,
       system_key: "transfer_fee",
       type: "expense",

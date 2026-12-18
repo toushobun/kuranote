@@ -862,7 +862,7 @@ describe("TransactionRow", () => {
 
   describe("业务标签", () => {
     it("有无业务标签时分类和标签共用详情行且底部间距一致", () => {
-      const detailText = "🥬 做饭食材/调料";
+      const detailText = "做饭食材/调料";
       render(
         <div>
           <div data-testid="category-only-row">

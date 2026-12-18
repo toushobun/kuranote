@@ -74,7 +74,7 @@ describe("transactionListGroups", () => {
     });
     const feeCategory: CategorySummaryDbRow = {
       id: "fee",
-      name: "🏧 手续费",
+      name: "手续费",
       parent_id: null,
       system_key: "transfer_fee",
       type: "expense",
@@ -166,7 +166,7 @@ describe("transactionListGroups", () => {
       categories: [
         {
           id: "fee",
-          name: "🏧 手续费",
+          name: "手续费",
           parent_id: null,
           system_key: "transfer_fee" as const,
           type: "expense" as const,

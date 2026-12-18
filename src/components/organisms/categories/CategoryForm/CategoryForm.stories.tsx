@@ -9,9 +9,9 @@ const meta = {
   args: {
     createCategoryAction: async () => {},
     parentOptions: [
-      { id: "expense-food", name: "🍽️ 餐饮", type: "expense" },
-      { id: "expense-transport", name: "🚃 交通", type: "expense" },
-      { id: "income-main", name: "💰 收入", type: "income" },
+      { id: "expense-food", name: "餐饮", type: "expense" },
+      { id: "expense-transport", name: "交通", type: "expense" },
+      { id: "income-main", name: "工资收入", type: "income" },
     ],
   },
 } satisfies Meta<typeof CategoryForm>;
@@ -34,9 +34,9 @@ export const IncomeChild: Story = {
     await userEvent.click(body.getByRole("option", { name: "收入" }));
     await userEvent.click(body.getByRole("combobox", { name: "上级分类" }));
     await expect(
-      body.queryByRole("option", { name: "🍽️ 餐饮" }),
+      body.queryByRole("option", { name: "餐饮" }),
     ).not.toBeInTheDocument();
-    await userEvent.click(body.getByRole("option", { name: "💰 收入" }));
+    await userEvent.click(body.getByRole("option", { name: "工资收入" }));
   },
 };
 
@@ -51,7 +51,7 @@ export const SelectedIcon: Story = {
     const picker = within(body.getByRole("dialog", { name: "选择图标" }));
     await userEvent.click(picker.getByRole("button", { name: "选择面条图标" }));
     await userEvent.click(picker.getByRole("button", { name: "确定" }));
-    await expect(body.getByLabelText("当前分类图标：🍜")).toBeVisible();
+    await expect(body.getByLabelText("当前分类图标：面条")).toBeVisible();
   },
 };
 

@@ -27,7 +27,7 @@ const itemIconFieldArgs = {
     },
   ],
   searchPlaceholder: "例如：超市",
-  value: "🛒",
+  value: "supermarket",
 };
 
 function ItemIconFieldThemePreview() {
