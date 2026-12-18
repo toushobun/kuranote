@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 
 import { merchantText } from "config/merchantText";
 import type { MerchantTag } from "types/merchants";
+import { EmojiIcon } from "atoms/icons";
 
 type MerchantTagsFieldProps = {
   initialTagIds?: string[];
@@ -51,7 +52,11 @@ export function MerchantTagsField({
                 aria-pressed={selected}
                 color={selected ? "primary" : "default"}
                 key={tag.id}
-                label={`${tag.icon} ${tag.name}`}
+                label={
+                  <>
+                    <EmojiIcon emoji={tag.icon} /> {tag.name}
+                  </>
+                }
                 onClick={() => toggleTag(tag.id)}
                 sx={
                   selected

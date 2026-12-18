@@ -19,6 +19,7 @@ import type {
   EmojiIconGroup,
   EmojiIconOption,
 } from "../EmojiIconField/EmojiIconField";
+import { EmojiIcon } from "atoms/icons";
 
 export type GroupedIconPickerProps = {
   fieldLabel: string;
@@ -69,7 +70,7 @@ export function GroupedIconPicker({
               flexShrink: 0,
             }}
           >
-            {value}
+            <EmojiIcon emoji={value} />
           </Box>
           <Typography
             id={`${id}-helper`}
@@ -121,7 +122,7 @@ export function GroupedIconPicker({
                 >
                   {group.groupIcon && (
                     <Box component="span" aria-hidden="true" sx={{ mr: 1 }}>
-                      {group.groupIcon}
+                      <EmojiIcon emoji={group.groupIcon} />
                     </Box>
                   )}
                   {group.label}{" "}
@@ -164,7 +165,7 @@ export function GroupedIconPicker({
                         },
                       }}
                     >
-                      {option.emoji}
+                      <EmojiIcon emoji={option.emoji} />
                       {draftValue === option.emoji && (
                         <CheckRoundedIcon
                           color="primary"

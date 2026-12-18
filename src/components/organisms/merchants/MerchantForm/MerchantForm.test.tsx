@@ -106,9 +106,9 @@ describe("MerchantForm", () => {
       fireEvent.change(field, { target: { value: initial } });
       expect(dirty).toHaveBeenLastCalledWith(false);
     }
-    fireEvent.click(screen.getByText("🛒 超市"));
+    fireEvent.click(screen.getByRole("button", { name: "超市" }));
     expect(dirty).toHaveBeenLastCalledWith(true);
-    fireEvent.click(screen.getByText("🛒 超市"));
+    fireEvent.click(screen.getByRole("button", { name: "超市" }));
     expect(dirty).toHaveBeenLastCalledWith(false);
     expect(screen.getByLabelText(/商家名称/).closest("form")).toHaveAttribute(
       "id",

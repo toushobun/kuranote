@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CategoryIconField } from "./CategoryIconField";
+import { findEmojiIconImage } from "test/emojiIcon";
 
 afterEach(() => {
   cleanup();
@@ -26,7 +27,7 @@ describe("CategoryIconField", () => {
       "MuiDialog-paperFullScreen",
     );
     expect(screen.getByRole("dialog")).toHaveClass("MuiDialog-paperWidthSm");
-    expect(screen.getByText("🍴")).toBeVisible();
+    expect(findEmojiIconImage(screen.getByRole("dialog"), "🍴")).toBeVisible();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "餐饮 15个图标" }),

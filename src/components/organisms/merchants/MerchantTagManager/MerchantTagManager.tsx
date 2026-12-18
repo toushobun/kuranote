@@ -36,6 +36,7 @@ import type {
 } from "types/merchants";
 
 import { useMerchantTagManager } from "./useMerchantTagManager";
+import { EmojiIcon } from "atoms/icons";
 
 type MerchantTagFilterProps = {
   keyword: string;
@@ -141,7 +142,7 @@ function MerchantTagFilter({
             )}
             count={tag.merchant_count}
             href={filterHref(keyword, tag.id)}
-            icon={tag.icon}
+            icon={<EmojiIcon emoji={tag.icon} />}
             key={tag.id}
             label={tag.name}
             selected={selected}
@@ -259,7 +260,7 @@ function MerchantTagManagement({
                       width: 42,
                     }}
                   >
-                    {tag.icon}
+                    <EmojiIcon emoji={tag.icon} />
                   </Box>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack

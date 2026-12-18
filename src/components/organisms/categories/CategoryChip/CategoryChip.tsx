@@ -13,6 +13,7 @@ import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle
 import { designTokens } from "theme/theme";
 import type { Category } from "types/categories";
 import { getCategoryDisplayName } from "utils/categoryNames";
+import { EmojiIcon } from "atoms/icons";
 
 type CategoryItemActionsProps = {
   canManageCategories: boolean;
@@ -80,7 +81,7 @@ export function CategoryChip({
       }}
     >
       <Typography aria-hidden="true" component="span" sx={{ lineHeight: 1 }}>
-        {iconName}
+        <EmojiIcon emoji={iconName} systemKey={category.system_key} />
       </Typography>
       <Typography noWrap sx={{ fontWeight: 700, minWidth: 0 }} variant="body2">
         {displayName}

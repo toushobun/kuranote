@@ -2,7 +2,7 @@ import type { AccountHolderRole, AccountType } from "internal/account";
 import type { ThemeColorKey } from "theme/themeColorTokens";
 import type { ActionState } from "types/actions";
 
-export { accountTypeOptions } from "internal/account";
+export { accountTypeOptions, accountTypes } from "internal/account";
 
 export type { AccountHolderRole, AccountType };
 

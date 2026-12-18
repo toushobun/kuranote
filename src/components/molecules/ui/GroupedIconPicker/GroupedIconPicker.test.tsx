@@ -9,6 +9,7 @@ import {
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GroupedIconPicker } from "./GroupedIconPicker";
+import { findEmojiIconImage } from "test/emojiIcon";
 
 const groups = [
   { id: "food", label: "餐饮", groupIcon: "🍴" },
@@ -42,7 +43,7 @@ describe("GroupedIconPicker", () => {
     );
     const sections = within(dialog).getAllByRole("region");
     expect(sections).toHaveLength(2);
-    expect(within(sections[0]).getByText("🍴")).toHaveAttribute(
+    expect(findEmojiIconImage(sections[0], "🍴")).toHaveAttribute(
       "aria-hidden",
       "true",
     );

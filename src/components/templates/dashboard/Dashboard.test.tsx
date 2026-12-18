@@ -43,19 +43,15 @@ function renderDashboard(
 }
 
 describe("DashboardTemplate", () => {
-  it("首页账户和快捷操作图标使用共通小圆角", () => {
+  it("首页账户显示账户类型图标，快捷操作图标使用共通小圆角", () => {
     renderDashboard();
 
     const accountIcon = screen.getByText("现金钱包").previousElementSibling;
     const quickActionIcon = screen.getByText("快速记账").previousElementSibling;
 
-    const expectedRadius = `${designTokens.radius.sm}px`;
-
-    expect(getComputedStyle(accountIcon as Element).borderRadius).toBe(
-      expectedRadius,
-    );
+    expect(accountIcon).toHaveAttribute("data-account-type");
     expect(getComputedStyle(quickActionIcon as Element).borderRadius).toBe(
-      expectedRadius,
+      `${designTokens.radius.sm}px`,
     );
   });
 
@@ -109,7 +105,10 @@ describe("DashboardTemplate", () => {
     expect(
       screen.getByTestId("dashboard-hero-illustration"),
     ).toBeInTheDocument();
-    expect(container.querySelectorAll("img")).toHaveLength(0);
+    // 头图是背景图层，页面里的图片只有账户类型图标
+    expect(
+      container.querySelectorAll("img:not([data-account-type])"),
+    ).toHaveLength(0);
   });
 
   it("按照指定顺序展示首页模块", () => {
