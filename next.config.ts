@@ -6,6 +6,20 @@ const nextConfig: NextConfig = {
     // revalidatePath 或客户端 router.refresh() 清空缓存，保存后的页面一定是最新的（#1171）。
     staleTimes: { dynamic: 30 },
   },
+  async headers() {
+    return [
+      {
+        // KuraNote 物件图标：路径带版本参数（kuraItemIconRegistry），浏览器长期缓存，不再每次向服务器确认（#1150）。
+        source: "/assets/kura-icons/items/:file*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
   turbopack: {
     // 本地开发时显式指定 root，减少自动探测带来的卡顿。
     root: process.cwd(),

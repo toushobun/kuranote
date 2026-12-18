@@ -125,7 +125,7 @@ describe("TransactionRow", () => {
     expect(screen.queryByText("转账")).toBeNull();
     expect(screen.getByTestId("transaction-row-movement-icon")).toHaveAttribute(
       "src",
-      "/assets/kura-icons/items/transfer.webp",
+      "/assets/kura-icons/items/transfer.webp?v=1",
     );
   });
   it("跨币种无手续费时第一排并列转出与到账，第二排为空", () => {

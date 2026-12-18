@@ -17,7 +17,7 @@ describe("EmojiIcon", () => {
 
     expect(findEmojiIconImage(container, "🛒")).toHaveAttribute(
       "src",
-      "/assets/kura-icons/items/supermarket.webp",
+      "/assets/kura-icons/items/supermarket.webp?v=1",
     );
   });
 
@@ -63,7 +63,7 @@ describe("EmojiIcon", () => {
 
     expect(findEmojiIconImage(container, "💴")).toHaveAttribute(
       "src",
-      "/assets/kura-icons/items/refund.webp",
+      "/assets/kura-icons/items/refund.webp?v=1",
     );
   });
 
