@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{$ as t,tt as n}from"./iframe-DqAc5U7P.js";function r(...e){let t=n();return function(){let n=new URL(window.location.href);for(let t of e)n.searchParams.delete(t);t.replace(`${n.pathname}${n.search}${n.hash}`,{scroll:!1})}}var i=e((()=>{t()}));export{r as n,i as t};
