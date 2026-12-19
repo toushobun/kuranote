@@ -136,4 +136,29 @@ describe("TemporaryMemoPanel", () => {
     expect(await screen.findByText("还没有文件")).toBeInTheDocument();
     expect(routerMock.refresh).toHaveBeenCalledOnce();
   });
+
+  it("删除失败时留在确认弹窗内显示错误，文件仍在列表", async () => {
+    vi.mocked(deleteTemporaryMemoFile).mockRejectedValue(
+      new Error("文件删除失败，请稍后重试。"),
+    );
+    renderPanel();
+
+    const row = screen.getByRole("listitem");
+    fireEvent.click(within(row).getByRole("button", { name: "删除" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "删除这个文件？",
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "文件删除失败，请稍后重试。",
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "删除这个文件？" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("listitem")).toBeInTheDocument();
+  });
 });

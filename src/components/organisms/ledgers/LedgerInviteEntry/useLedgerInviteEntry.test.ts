@@ -113,9 +113,9 @@ describe("useLedgerInviteEntry", () => {
       ({ errorKey }) =>
         useLedgerInviteEntry({
           actionState: {
-            error: "邀请撤销失败。",
+            error: "生成邀请链接失败。",
             errorKey,
-            operation: "revoke",
+            operation: "create",
           },
           initialToken: null,
         }),
@@ -123,8 +123,8 @@ describe("useLedgerInviteEntry", () => {
     );
 
     expect(result.current.managementError).toEqual({
-      message: "邀请撤销失败。",
-      operation: "revoke",
+      message: "生成邀请链接失败。",
+      operation: "create",
     });
 
     act(() => result.current.closeManagementError());
@@ -133,9 +133,24 @@ describe("useLedgerInviteEntry", () => {
 
     rerender({ errorKey: "error-2" });
     expect(result.current.managementError).toEqual({
-      message: "邀请撤销失败。",
-      operation: "revoke",
+      message: "生成邀请链接失败。",
+      operation: "create",
     });
+  });
+
+  it("撤销失败不作为页面管理错误，由撤销确认弹窗显示", () => {
+    const { result } = renderHook(() =>
+      useLedgerInviteEntry({
+        actionState: {
+          error: "邀请撤销失败。",
+          errorKey: "revoke-error-1",
+          operation: "revoke",
+        },
+        initialToken: null,
+      }),
+    );
+
+    expect(result.current.managementError).toBeNull();
   });
 
   it("Action 状态返回新链接时打开草稿显示链接，同一 successKey 只消费一次", () => {

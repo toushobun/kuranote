@@ -1,7 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
-
 import { DestructiveSubmitButton } from "./DestructiveSubmitButton";
 
 const meta = {
@@ -9,17 +7,18 @@ const meta = {
   component: DestructiveSubmitButton,
   decorators: [
     (Story) => (
-      <ConfirmDialogProvider>
-        <form onSubmit={(event) => event.preventDefault()}>
-          <Story />
-        </form>
-      </ConfirmDialogProvider>
+      <form onSubmit={(event) => event.preventDefault()}>
+        <Story />
+      </form>
     ),
   ],
   args: {
     confirmLabel: "归档",
     description: "归档后该分类不会在记账选择中显示，确定要归档吗？",
     label: "归档该分类",
+    pending: false,
+    pendingLabel: "归档中…",
+    state: {},
     title: "归档该分类？",
   },
 } satisfies Meta<typeof DestructiveSubmitButton>;

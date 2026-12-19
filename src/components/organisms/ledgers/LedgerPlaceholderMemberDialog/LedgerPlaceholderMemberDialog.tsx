@@ -18,7 +18,10 @@ import Typography from "@mui/material/Typography";
 
 import { placeholderMemberText as text } from "config/placeholderMemberText";
 import { LedgerPlaceholderNameField } from "molecules/ledgers/LedgerPlaceholderNameField";
-import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import {
+  DeleteConfirmationDialog,
+  OperationFeedback,
+} from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import {
   ledgerInviteRoleLabels,
@@ -60,6 +63,7 @@ export function LedgerPlaceholderMemberDialog({
 }: LedgerPlaceholderMemberDialogProps) {
   const {
     closeFeedback,
+    deleteConfirmDialogProps,
     deleting,
     feedback,
     renameAction,
@@ -181,7 +185,7 @@ export function LedgerPlaceholderMemberDialog({
                     pending={deleting}
                     pendingLabel={actionPendingMessages.remove}
                     fullWidth
-                    onClick={() => void requestDelete(row.placeholder)}
+                    onClick={() => requestDelete(row.placeholder)}
                     startIcon={<DeleteOutlineRoundedIcon />}
                     type="button"
                     variant="outlined"
@@ -195,6 +199,7 @@ export function LedgerPlaceholderMemberDialog({
         </DialogContent>
       </KeyboardAwareDialog>
 
+      <DeleteConfirmationDialog {...deleteConfirmDialogProps} />
       <OperationFeedback
         aboveModal
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}

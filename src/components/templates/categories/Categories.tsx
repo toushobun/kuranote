@@ -14,6 +14,7 @@ import type {
 
 type CategoriesTemplateProps = {
   archiveCategoryAction: CategoryAction;
+  archivePending?: boolean;
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
   categories: CategoryTreeItem[];
@@ -30,6 +31,7 @@ type CategoriesTemplateProps = {
 
 export function CategoriesTemplate({
   archiveCategoryAction,
+  archivePending,
   archiveState,
   canManageCategories = true,
   categories,
@@ -64,6 +66,7 @@ export function CategoriesTemplate({
     >
       <CategoryList
         archiveCategoryAction={archiveCategoryAction}
+        archivePending={archivePending}
         archiveState={archiveState}
         canManageCategories={canManageCategories}
         categories={categories}

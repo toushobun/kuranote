@@ -5,7 +5,6 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -13,8 +12,9 @@ import DialogTitle from "@mui/material/DialogTitle";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 
+import { actionPendingMessages } from "config/actionPendingMessages";
 import { placeholderMemberText } from "config/placeholderMemberText";
 import { LedgerInviteIdentityNotice } from "molecules/ledgers/LedgerInviteIdentityNotice";
 import { LedgerInviteLinkField } from "molecules/ledgers/LedgerInviteLinkField";
@@ -23,9 +23,11 @@ import { LedgerInviteRoleRow } from "molecules/ledgers/LedgerInviteRoleRow";
 import { LedgerPlaceholderNameField } from "molecules/ledgers/LedgerPlaceholderNameField";
 import { ListRowButton } from "molecules/ui/ListRowButton";
 import {
+  ConfirmationDialog,
   FailureFeedbackDialog,
   SuccessFeedbackDialog,
 } from "molecules/ui/OperationFeedbackDialogs";
+import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import { usePendingLedgerInvites } from "organisms/ledgers/LedgerInvitePendingContext/LedgerInvitePendingContext";
 import { LedgerPlaceholderMemberDialog } from "organisms/ledgers/LedgerPlaceholderMemberDialog/LedgerPlaceholderMemberDialog";
 import { LedgerPlaceholderMemberRow } from "organisms/ledgers/LedgerPlaceholderMemberRow/LedgerPlaceholderMemberRow";
@@ -80,10 +82,16 @@ export function LedgerInviteEntry({
     placeholderRows.find(
       (row) => row.placeholder.id === selectedPlaceholderId,
     ) ?? null;
-  const [actionState, formAction] = useActionState(
+  const [actionState, formAction, actionPending] = useActionState(
     action,
     initialLedgerInviteActionState,
   );
+  const revokeFormRef = useRef<HTMLFormElement>(null);
+  const revokeConfirmation = useActionConfirmDialog({
+    pending: actionPending,
+    state: actionState,
+    submit: () => revokeFormRef.current?.requestSubmit(),
+  });
   const {
     closeCopyFailedFeedback,
     closeCopyFeedback,
@@ -92,7 +100,6 @@ export function LedgerInviteEntry({
     closeInviteDetails,
     closeManagementError,
     closeRevokedFeedback,
-    closeRevokeConfirm,
     copied,
     copyFailed,
     copyLink,
@@ -105,9 +112,7 @@ export function LedgerInviteEntry({
     draftToken,
     managementError,
     openNewDraft,
-    openRevokeConfirm,
     revoked,
-    revokeConfirmOpen,
     selectedInvite,
     selectedLink,
     selectedToken,
@@ -265,7 +270,7 @@ export function LedgerInviteEntry({
         fullWidth
         maxWidth="xs"
         onClose={closeInviteDetails}
-        open={selectedInvite !== null && !revokeConfirmOpen}
+        open={selectedInvite !== null && !revokeConfirmation.open}
       >
         <DialogTitle sx={dialogTitleSx}>
           邀请详情
@@ -339,7 +344,7 @@ export function LedgerInviteEntry({
               <Button
                 color="error"
                 fullWidth
-                onClick={openRevokeConfirm}
+                onClick={revokeConfirmation.show}
                 type="button"
                 variant="outlined"
               >
@@ -350,36 +355,19 @@ export function LedgerInviteEntry({
         ) : null}
       </KeyboardAwareDialog>
 
-      <Dialog
-        fullWidth
-        maxWidth="xs"
-        onClose={closeRevokeConfirm}
-        open={revokeConfirmOpen}
-      >
-        <form action={formAction}>
-          <DialogTitle>确认撤销邀请？</DialogTitle>
-          <DialogContent>
-            <Typography color="textSecondary" variant="body2">
-              撤销后，已发送的邀请链接将立即失效，且无法恢复。
-            </Typography>
-            <input name="intent" type="hidden" value="revoke" />
-            <input name="ledgerId" type="hidden" value={ledgerId} />
-            <input
-              name="inviteId"
-              type="hidden"
-              value={selectedInvite?.id ?? ""}
-            />
-          </DialogContent>
-          <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button onClick={closeRevokeConfirm} type="button">
-              取消
-            </Button>
-            <Button color="error" type="submit" variant="contained">
-              确认撤销
-            </Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+      <form action={formAction} ref={revokeFormRef}>
+        <input name="intent" type="hidden" value="revoke" />
+        <input name="ledgerId" type="hidden" value={ledgerId} />
+        <input name="inviteId" type="hidden" value={selectedInvite?.id ?? ""} />
+      </form>
+      <ConfirmationDialog
+        {...revokeConfirmation.dialogProps}
+        confirmColor="error"
+        confirmLabel={placeholderMemberText.revokeConfirmLabel}
+        description={placeholderMemberText.revokeConfirmDescription}
+        pendingLabel={actionPendingMessages.revoke}
+        title={placeholderMemberText.revokeConfirmTitle}
+      />
 
       <SuccessFeedbackDialog
         aboveModal

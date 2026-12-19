@@ -59,6 +59,7 @@ import { KuraItemIcon } from "atoms/icons";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
+  archivePending?: boolean;
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
   categories: CategoryTreeItem[];
@@ -68,6 +69,9 @@ type CategoryListProps = {
   updatePending?: boolean;
   updateState?: CategoryActionState;
 };
+
+// 未传入归档结果时共用同一个对象，确认弹窗才能判断提交后是否有新结果。
+const initialArchiveState: CategoryActionState = {};
 
 type CategoryRowItemProps = {
   canManageCategories: boolean;
@@ -208,7 +212,8 @@ function CategorySection({ children }: { children: ReactNode }) {
 
 export function CategoryList({
   archiveCategoryAction,
-  archiveState,
+  archivePending = false,
+  archiveState = initialArchiveState,
   canManageCategories = true,
   categories,
   onReorderError,
@@ -508,7 +513,10 @@ export function CategoryList({
                 description={categoryArchiveConfirmMessages.description}
                 fullWidth
                 label={categoryArchiveMessages.action}
+                pending={archivePending}
+                pendingLabel={actionPendingMessages.archive}
                 startIcon={<ArchiveRoundedIcon />}
+                state={archiveState}
                 title={categoryArchiveConfirmMessages.title}
               />
             </Stack>

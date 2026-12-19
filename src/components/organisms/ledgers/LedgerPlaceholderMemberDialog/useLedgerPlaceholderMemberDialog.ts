@@ -10,7 +10,7 @@ import {
 
 import { placeholderMemberText } from "config/placeholderMemberText";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
-import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
+import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import type {
   LedgerPlaceholderMemberActionOperation,
   LedgerPlaceholderMemberActionState,
@@ -32,7 +32,7 @@ const successTitles: Record<LedgerPlaceholderMemberActionOperation, string> = {
 
 /**
  * 待邀请成员弹框的状态：改名、删除两个 Server Action 的结果转换为一次性反馈，
- * 删除成功后关闭弹框；删除前通过 useConfirmDialog 二次确认。
+ * 删除成功后关闭弹框；删除前二次确认，确认后在确认弹窗内等待结果，失败也显示在确认弹窗内。
  */
 export function useLedgerPlaceholderMemberDialog({
   actions,
@@ -55,7 +55,19 @@ export function useLedgerPlaceholderMemberDialog({
   const [, startTransition] = useTransition();
   const handledKeysRef = useRef(new Set<string>());
   const onCloseRef = useRef(onClose);
-  const confirm = useConfirmDialog();
+  const [deleteTarget, setDeleteTarget] =
+    useState<LedgerPlaceholderMemberSummary | null>(null);
+  const deleteConfirmation = useActionConfirmDialog({
+    pending: deleting,
+    state: deleteState,
+    submit: () => {
+      if (!deleteTarget) return;
+      const formData = new FormData();
+      formData.set("ledgerId", ledgerId);
+      formData.set("placeholderId", deleteTarget.id);
+      startTransition(() => deleteAction(formData));
+    },
+  });
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -67,13 +79,14 @@ export function useLedgerPlaceholderMemberDialog({
       if (!operation) continue;
 
       if (state.error && state.errorKey) {
+        // 删除失败显示在确认弹窗内。
+        if (operation === "delete") continue;
         if (handledKeysRef.current.has(state.errorKey)) continue;
         handledKeysRef.current.add(state.errorKey);
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- Server Action 返回新结果时展示本次反馈。
         setFeedback({
           kind: "failure",
           message: state.error,
-          title: placeholderMemberText.failureTitles[operation],
+          title: placeholderMemberText.renameFailureTitle,
         });
       } else if (state.successKey) {
         if (handledKeysRef.current.has(state.successKey)) continue;
@@ -84,25 +97,21 @@ export function useLedgerPlaceholderMemberDialog({
     }
   }, [deleteState, renameState]);
 
-  async function requestDelete(placeholder: LedgerPlaceholderMemberSummary) {
-    const confirmed = await confirm({
-      confirmLabel: placeholderMemberText.deleteConfirmLabel,
-      description: placeholderMemberText.deleteConfirmDescription(
-        placeholder.displayName,
-      ),
-      title: placeholderMemberText.deleteConfirmTitle,
-      tone: "delete",
-    });
-    if (!confirmed) return;
-
-    const formData = new FormData();
-    formData.set("ledgerId", ledgerId);
-    formData.set("placeholderId", placeholder.id);
-    startTransition(() => deleteAction(formData));
+  function requestDelete(placeholder: LedgerPlaceholderMemberSummary) {
+    setDeleteTarget(placeholder);
+    deleteConfirmation.show();
   }
 
   return {
     closeFeedback: () => setFeedback(null),
+    deleteConfirmDialogProps: {
+      ...deleteConfirmation.dialogProps,
+      confirmLabel: placeholderMemberText.deleteConfirmLabel,
+      description: placeholderMemberText.deleteConfirmDescription(
+        deleteTarget?.displayName ?? "",
+      ),
+      title: placeholderMemberText.deleteConfirmTitle,
+    },
     deleting,
     feedback,
     renameAction,

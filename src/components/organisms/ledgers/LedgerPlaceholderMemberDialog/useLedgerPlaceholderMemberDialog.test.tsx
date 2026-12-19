@@ -1,4 +1,4 @@
-import { act, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -31,17 +31,11 @@ describe("useLedgerPlaceholderMemberDialog", () => {
       { wrapper },
     );
 
-    let pending: Promise<void> | undefined;
-    act(() => {
-      pending = result.current.requestDelete(placeholder);
-    });
-    act(() => {
-      screen.getByRole("button", { name: "取消" }).click();
-    });
-    await act(async () => {
-      await pending;
-    });
+    act(() => result.current.requestDelete(placeholder));
+    expect(result.current.deleteConfirmDialogProps.open).toBe(true);
+    act(() => result.current.deleteConfirmDialogProps.onCancel());
 
+    expect(result.current.deleteConfirmDialogProps.open).toBe(false);
     expect(remove).not.toHaveBeenCalled();
     expect(result.current.feedback).toBeNull();
   });

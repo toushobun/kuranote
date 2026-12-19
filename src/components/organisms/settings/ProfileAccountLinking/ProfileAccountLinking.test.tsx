@@ -153,7 +153,7 @@ describe("ProfileAccountLinking", () => {
     expect(unlinkAction).toHaveBeenCalledTimes(1);
   });
 
-  it("解除绑定失败时显示失败反馈", async () => {
+  it("解除绑定失败时留在确认弹窗内显示错误", async () => {
     renderExpandedAccountLinking({
       googleIdentity: unlinkableGoogleIdentity,
       unlinkAction: async () => ({
@@ -166,9 +166,11 @@ describe("ProfileAccountLinking", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "解除绑定" }));
 
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("解除绑定失败");
+    const alert = await within(dialog).findByRole("alert");
     expect(alert).toHaveTextContent(googleIdentityUnlinkFailedMessage);
+    expect(
+      within(dialog).getByRole("button", { name: "解除绑定" }),
+    ).toBeEnabled();
   });
 
   it("从 Google 授权回跳成功时展开区域并显示成功反馈", () => {

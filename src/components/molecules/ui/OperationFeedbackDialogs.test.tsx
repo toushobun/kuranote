@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -275,6 +281,77 @@ describe("ConfirmationDialog", () => {
     expect(screen.getByTestId("custom-illustration")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "返回" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "继续" })).toBeInTheDocument();
+  });
+});
+
+describe("ConfirmationDialog 处理中与失败", () => {
+  it("处理中确认按钮显示处理中文案，取消禁用，Esc 不关闭", () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+
+    render(
+      <ConfirmationDialog
+        confirmLabel="继续"
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+        open
+        pending
+        pendingLabel="处理中…"
+        title="继续这个操作？"
+      />,
+    );
+
+    const dialog = screen.getByRole("dialog");
+    const confirm = within(dialog).getByRole("button", { name: "处理中…" });
+    expect(confirm).toHaveAttribute("aria-busy", "true");
+    expect(confirm).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: "取消" })).toBeDisabled();
+
+    fireEvent.click(confirm);
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("失败文案显示在弹窗内，仍可重试或取消", () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+
+    render(
+      <ConfirmationDialog
+        error="网络异常，请稍后重试。"
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+        open
+        title="继续这个操作？"
+      />,
+    );
+
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "网络异常，请稍后重试。",
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "确认" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "取消" }));
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it("删除确认默认显示「删除中…」", () => {
+    renderWithUserTheme(
+      <DeleteConfirmationDialog
+        onCancel={vi.fn()}
+        onConfirm={vi.fn()}
+        open
+        pending
+        title="确认删除这条记录？"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "删除中…" })).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
   });
 });
 

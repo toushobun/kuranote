@@ -241,13 +241,22 @@ describe("LedgerSetupWizardLauncher", () => {
           finish = () => resolve({});
         }),
     );
-    confirmLedgerSetupAbandon(await openRestartConfirm());
-    await waitFor(() => expect(restart).toBeDisabled());
+    const confirm = await openRestartConfirm();
+    confirmLedgerSetupAbandon(confirm);
+    // 处理中留在确认弹窗内显示「放弃中…」，向导的其他操作同时锁定。
+    await waitFor(() =>
+      expect(
+        within(confirm).getByRole("button", {
+          name: actionPendingMessages.abandon,
+        }),
+      ).toHaveAttribute("aria-busy", "true"),
+    );
     expect(
-      await within(restart).findByRole("progressbar", {
-        name: actionPendingMessages.abandon,
+      within(confirm).getByRole("button", {
+        name: ledgerSetupAbandonMessages.cancel,
       }),
-    ).toBeInTheDocument();
+    ).toBeDisabled();
+    expect(restart).toBeDisabled();
     expect(close).toBeDisabled();
     expect(next).toBeDisabled();
     expect(abandonSetup).toHaveBeenCalledWith({ ledgerId: progress.setup.id });
@@ -285,19 +294,29 @@ describe("LedgerSetupWizardLauncher", () => {
     ledgerSetupErrorMessages[ledgerSetupErrorCodes.hasMembers],
     ledgerSetupErrorMessages[ledgerSetupErrorCodes.hasTransactions],
     null,
-  ])("放弃失败后保留当前步骤与提示（%s）", async (error) => {
-    const { abandonSetup } = openDraft();
-    if (error) abandonSetup.mockResolvedValueOnce({ error });
-    else abandonSetup.mockRejectedValueOnce(new Error("network"));
-    confirmLedgerSetupAbandon(await openRestartConfirm());
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      error ?? ledgerSetupWriteErrorMessages.abandonFailed,
-    );
-    expect(getCurrentStepItem()).toHaveTextContent("商家");
-    expect(
-      screen.getByText(ledgerSetupEntryMessages.draftNotice),
-    ).toBeInTheDocument();
-  });
+  ])(
+    "放弃失败后确认弹窗内显示错误，取消后保留当前步骤与提示（%s）",
+    async (error) => {
+      const { abandonSetup } = openDraft();
+      if (error) abandonSetup.mockResolvedValueOnce({ error });
+      else abandonSetup.mockRejectedValueOnce(new Error("network"));
+      const confirm = await openRestartConfirm();
+      confirmLedgerSetupAbandon(confirm);
+      expect(await within(confirm).findByRole("alert")).toHaveTextContent(
+        error ?? ledgerSetupWriteErrorMessages.abandonFailed,
+      );
+      fireEvent.click(
+        within(confirm).getByRole("button", {
+          name: ledgerSetupAbandonMessages.cancel,
+        }),
+      );
+      await findWizardDialog();
+      expect(getCurrentStepItem()).toHaveTextContent("商家");
+      expect(
+        screen.getByText(ledgerSetupEntryMessages.draftNotice),
+      ).toBeInTheDocument();
+    },
+  );
 
   it("以继续意图打开时恢复到上次的步骤，不显示提示", async () => {
     const progress = createLedgerSetupProgressFixture({ step: 3 });

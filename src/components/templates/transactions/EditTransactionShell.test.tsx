@@ -303,37 +303,24 @@ describe("EditTransactionShell", () => {
     expect(screen.getByText(linkedDeleteForbiddenMessage)).toBeInTheDocument();
   });
 
-  it("关闭失败弹框后再次删除被拒绝时失败弹框再次弹出", async () => {
+  it("删除被拒绝后留在确认弹窗内，可直接再次删除", async () => {
     const deleteAction = vi.fn(async () => linkedDeleteForbiddenState());
     const { container } = renderShell({ deleteAction });
 
     await clickDelete(container);
-    const firstTitle = await screen.findByText(
-      transactionLinkedEditErrorTitles.deleteForbidden,
-    );
-    fireEvent.click(
-      within(firstTitle.closest('[role="alert"]') as HTMLElement).getByRole(
-        "button",
-        { name: "关闭" },
-      ),
-    );
-    await vi.waitFor(() =>
-      expect(
-        screen.queryByText(transactionLinkedEditErrorTitles.deleteForbidden),
-      ).not.toBeVisible(),
+    const dialog = screen.getByRole("dialog", { name: "删除记账？" });
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      linkedDeleteForbiddenMessage,
     );
 
-    await clickDelete(container);
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
     await vi.waitFor(() => expect(deleteAction).toHaveBeenCalledTimes(2));
-    // 第一次的弹框可能仍在退出动画中，等待再次进入可见状态。
-    await vi.waitFor(() =>
-      expect(
-        screen.getByText(transactionLinkedEditErrorTitles.deleteForbidden),
-      ).toBeVisible(),
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      transactionLinkedEditErrorTitles.deleteForbidden,
     );
   });
 
-  it("删除失败但没有 errorCode 时显示通用删除失败标题", async () => {
+  it("删除失败但没有 errorCode 时只在确认弹窗内显示错误文案", async () => {
     const deleteAction = vi.fn(async () => ({
       error: transactionActionErrorMessages.voidFailed,
       errorKey: transactionErrorCodes.linkedDeleteForbidden,
@@ -342,10 +329,40 @@ describe("EditTransactionShell", () => {
 
     await clickDelete(container);
 
-    expect(await screen.findByText("删除失败")).toBeInTheDocument();
+    const alert = await within(
+      screen.getByRole("dialog", { name: "删除记账？" }),
+    ).findByRole("alert");
+    expect(alert).toHaveTextContent(transactionActionErrorMessages.voidFailed);
     expect(
       screen.queryByText(transactionLinkedEditErrorTitles.deleteForbidden),
     ).not.toBeInTheDocument();
+  });
+
+  it("删除处理中确认弹窗不关闭，取消禁用", async () => {
+    let finish!: (state: TransactionActionState) => void;
+    const deleteAction = vi.fn(
+      () =>
+        new Promise<TransactionActionState>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const { container } = renderShell({ deleteAction });
+
+    await clickDelete(container);
+
+    const dialog = screen.getByRole("dialog", { name: "删除记账？" });
+    await vi.waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "删除中…" }),
+      ).toHaveAttribute("aria-busy", "true"),
+    );
+    expect(within(dialog).getByRole("button", { name: "取消" })).toBeDisabled();
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(screen.getByRole("dialog", { name: "删除记账？" })).toBeVisible();
+
+    // 结束处理，避免未完成的 Action 影响后续测试。
+    await vi.waitFor(() => expect(deleteAction).toHaveBeenCalledOnce());
+    await act(async () => finish({}));
   });
 
   it("未修改时返回直接回到明细", () => {

@@ -227,7 +227,7 @@ describe("CategoriesActionStateTemplate", () => {
     },
   );
 
-  it("归档失败时显示归档失败标题并保留编辑弹窗和输入", async () => {
+  it("归档失败时留在归档确认弹窗内显示错误，取消后保留编辑弹窗和输入", async () => {
     renderTemplate({
       archiveCategoryAction: async () => ({
         error: categoryWriteErrorMessages.archiveFailed,
@@ -241,10 +241,18 @@ describe("CategoriesActionStateTemplate", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "归档该分类" }));
     await confirmCategoryArchive();
 
-    const alert = await screen.findByRole("alert");
-    expect(within(alert).getByText("分类归档失败")).toBeInTheDocument();
-    expect(alert).toHaveTextContent(categoryWriteErrorMessages.archiveFailed);
-    expect(screen.queryByText("分类隐藏失败")).not.toBeInTheDocument();
+    const confirmDialog = screen.getByRole("dialog", { name: "归档该分类？" });
+    expect(await within(confirmDialog).findByRole("alert")).toHaveTextContent(
+      categoryWriteErrorMessages.archiveFailed,
+    );
+    fireEvent.click(
+      within(confirmDialog).getByRole("button", { name: "取消" }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "归档该分类？" }),
+      ).not.toBeInTheDocument(),
+    );
     expect(dialog).toBeInTheDocument();
     expect(nameInput).toHaveValue("外食");
     expect(

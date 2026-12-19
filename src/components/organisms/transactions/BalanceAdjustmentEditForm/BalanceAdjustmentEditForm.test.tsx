@@ -119,7 +119,7 @@ describe("BalanceAdjustmentEditForm", () => {
     );
     expect(deleteAction).not.toHaveBeenCalled();
   });
-  it("余额调整确认删除后按钮显示删除中", async () => {
+  it("余额调整确认删除后确认弹窗不关闭并显示删除中", async () => {
     let complete!: (state: TransactionActionState) => void;
     const deleteAction = vi.fn(
       () =>
@@ -135,13 +135,27 @@ describe("BalanceAdjustmentEditForm", () => {
       }),
     );
     await waitFor(() => expect(deleteAction).toHaveBeenCalledOnce());
-    const button = screen.getByRole("button", {
-      name: "删除中…",
-      hidden: true,
-    });
+    const dialog = screen.getByRole("dialog");
+    const button = within(dialog).getByRole("button", { name: "删除中…" });
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute("aria-busy", "true");
+    expect(within(dialog).getByRole("button", { name: "取消" })).toBeDisabled();
     await act(async () => complete({}));
+  });
+
+  it("余额调整删除失败时留在确认弹窗内显示错误", async () => {
+    const deleteAction = vi.fn(async () => ({
+      error: "该账户已归档，无法撤销余额调整",
+      errorKey: "delete-error-1",
+    }));
+    setup(false, { deleteAction });
+    fireEvent.click(screen.getByRole("button", { name: "删除" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "该账户已归档，无法撤销余额调整",
+    );
   });
 
   it("无修改权限时显示只读详情：提示原因，没有铅笔、保存和删除", () => {

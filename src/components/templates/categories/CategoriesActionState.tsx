@@ -35,6 +35,7 @@ function CategorySuccessFeedback({ state }: { state: CategoryActionState }) {
 type CategoriesActionStateTemplateProps = Omit<
   ComponentProps<typeof CategoriesTemplate>,
   | "archiveCategoryAction"
+  | "archivePending"
   | "archiveState"
   | "createCategoryAction"
   | "createState"
@@ -65,7 +66,7 @@ export function CategoriesActionStateTemplate({
     updateCategoryAction,
     initialCategoryActionState,
   );
-  const [archiveState, archiveAction] = useActionState(
+  const [archiveState, archiveAction, archivePending] = useActionState(
     archiveCategoryAction,
     initialCategoryActionState,
   );
@@ -78,6 +79,7 @@ export function CategoriesActionStateTemplate({
       <CategoriesTemplate
         {...templateProps}
         archiveCategoryAction={archiveAction}
+        archivePending={archivePending}
         archiveState={archiveState}
         createCategoryAction={createAction}
         createState={createState}
@@ -99,11 +101,6 @@ export function CategoriesActionStateTemplate({
         aboveModal
         state={updateState}
         title="分类更新失败"
-      />
-      <ActionFailureFeedback
-        aboveModal
-        state={archiveState}
-        title="分类归档失败"
       />
       <ActionFailureFeedback
         aboveModal

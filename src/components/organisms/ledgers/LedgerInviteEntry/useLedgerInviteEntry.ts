@@ -38,7 +38,6 @@ export function useLedgerInviteEntry({
     useState<LedgerInviteManagementError | null>(null);
   const [selectedInvite, setSelectedInvite] =
     useState<PendingLedgerInvite | null>(null);
-  const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [created, setCreated] = useState(false);
@@ -62,7 +61,6 @@ export function useLedgerInviteEntry({
       setDraftPlaceholderId(placeholderId);
       setDraftOpen(true);
       setSelectedInvite(null);
-      setRevokeConfirmOpen(false);
       setCreated(true);
       if (isLedgerInviteRole(role)) {
         setDraftRole(role);
@@ -74,7 +72,6 @@ export function useLedgerInviteEntry({
   const showRevoked = useCallback(() => {
     resetTransientFeedback();
     setSelectedInvite(null);
-    setRevokeConfirmOpen(false);
     setRevoked(true);
   }, [resetTransientFeedback]);
 
@@ -136,17 +133,18 @@ export function useLedgerInviteEntry({
     if (!actionState.error || !actionState.errorKey) return;
     if (consumedErrorKeysRef.current.has(actionState.errorKey)) return;
     consumedErrorKeysRef.current.add(actionState.errorKey);
-
-    resetTransientFeedback();
     const operation = actionState.operation ?? "create";
+    // 撤销失败显示在撤销确认弹窗内。
+    if (operation === "revoke") return;
+
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Server Action 返回新错误状态时同步关闭旧反馈并展示本次错误。
+    resetTransientFeedback();
     setManagementError({ message: actionState.error, operation });
 
     if (operation === "create" || operation === "invite") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Server Action 返回新错误状态时同步关闭旧反馈并展示本次错误。
       setDraftOpen(true);
       setSelectedInvite(null);
     }
-    setRevokeConfirmOpen(false);
   }, [actionState, resetTransientFeedback]);
 
   const draftLink = useInviteLink(draftToken);
@@ -182,7 +180,6 @@ export function useLedgerInviteEntry({
     closeInviteDetails: () => setSelectedInvite(null),
     closeManagementError: () => setManagementError(null),
     closeRevokedFeedback: () => setRevoked(false),
-    closeRevokeConfirm: () => setRevokeConfirmOpen(false),
     copied,
     copyFailed,
     copyLink,
@@ -195,9 +192,7 @@ export function useLedgerInviteEntry({
     draftToken,
     managementError,
     openNewDraft,
-    openRevokeConfirm: () => setRevokeConfirmOpen(true),
     revoked,
-    revokeConfirmOpen,
     selectedInvite,
     selectedLink,
     selectedToken,

@@ -2,6 +2,7 @@
 
 import { useActionState, useCallback, useState, type ReactNode } from "react";
 
+import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
 import { EditTransactionActionButton } from "molecules/transactions/EditTransactionActionButton/EditTransactionActionButton";
 import Stack from "@mui/material/Stack";
@@ -21,6 +22,7 @@ import {
   DeleteConfirmationDialog,
   FailureFeedbackDialog,
 } from "molecules/ui/OperationFeedbackDialogs";
+import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { EditTransactionDirtyProvider } from "organisms/transactions/EditTransactionDirtyContext/EditTransactionDirtyContext";
 import type {
@@ -95,16 +97,14 @@ export function EditTransactionShell({
       guard.runAction(() => deleteAction(state, data)),
     {},
   );
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [dismissedDeleteState, setDismissedDeleteState] = useState(deleteState);
-
-  function handleConfirmDelete() {
-    const form = document.getElementById(deleteTransactionFormId);
-    if (!(form instanceof HTMLFormElement)) return;
-
-    setIsDeleteDialogOpen(false);
-    form.requestSubmit();
-  }
+  const deleteConfirmation = useActionConfirmDialog({
+    pending: deleting,
+    state: deleteState,
+    submit: () => {
+      const form = document.getElementById(deleteTransactionFormId);
+      if (form instanceof HTMLFormElement) form.requestSubmit();
+    },
+  });
 
   return (
     <EditTransactionDirtyProvider onDirty={setHasUnsavedChanges}>
@@ -129,7 +129,7 @@ export function EditTransactionShell({
         {canDelete ? (
           <EditTransactionActionButton
             color="error"
-            onClick={() => setIsDeleteDialogOpen(true)}
+            onClick={deleteConfirmation.show}
             disabled={editAction.isPending}
             pending={deleting}
             pendingLabel={actionPendingMessages.remove}
@@ -150,14 +150,26 @@ export function EditTransactionShell({
       </form>
       <UnsavedChangesDialog {...guard.dialogProps} />
       <DeleteConfirmationDialog
+        {...deleteConfirmation.dialogProps}
+        error={
+          deleteConfirmation.dialogProps.error &&
+          deleteState.errorCode ===
+            transactionErrorCodes.linkedDeleteForbidden ? (
+            <>
+              <AlertTitle>
+                {transactionLinkedEditErrorTitles.deleteForbidden}
+              </AlertTitle>
+              {deleteConfirmation.dialogProps.error}
+            </>
+          ) : (
+            deleteConfirmation.dialogProps.error
+          )
+        }
         description={
           hasLinkedIncomeItems
             ? "删除后这笔记账会从明细页移除，并解除退款 / 报销关联，目标支出的核销净额会相应变化。是否继续？"
             : "删除后这笔记账会从明细页移除，是否继续？"
         }
-        onCancel={() => setIsDeleteDialogOpen(false)}
-        onConfirm={handleConfirmDelete}
-        open={isDeleteDialogOpen}
         title="删除记账？"
       />
       <FailureFeedbackDialog
@@ -168,19 +180,6 @@ export function EditTransactionShell({
         }}
         open={editAction.isFailureOpen}
         title="保存失败"
-      />
-      <FailureFeedbackDialog
-        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-        description={deleteState.error}
-        onClose={() => setDismissedDeleteState(deleteState)}
-        open={Boolean(
-          deleteState.error && deleteState !== dismissedDeleteState,
-        )}
-        title={
-          deleteState.errorCode === transactionErrorCodes.linkedDeleteForbidden
-            ? transactionLinkedEditErrorTitles.deleteForbidden
-            : "删除失败"
-        }
       />
     </EditTransactionDirtyProvider>
   );

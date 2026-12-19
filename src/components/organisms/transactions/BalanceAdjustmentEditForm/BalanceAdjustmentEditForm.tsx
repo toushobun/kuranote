@@ -23,14 +23,17 @@ import {
 } from "internal/transaction";
 import { EditTransactionActionButton } from "molecules/transactions/EditTransactionActionButton/EditTransactionActionButton";
 import { TransactionEditRestrictionAlert } from "molecules/transactions/TransactionEditRestrictionAlert";
-import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import {
+  ActionFailureFeedback,
+  DeleteConfirmationDialog,
+} from "molecules/ui/OperationFeedbackDialogs";
+import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
 import { ReceiptNoteSection } from "organisms/transactions/ReceiptParts/ReceiptNoteSection";
 import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
 import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/ReceiptSubmitButton";
 import { ReceiptTimeButton } from "organisms/transactions/ReceiptParts/ReceiptTimeButton";
 import { useLocalTransactionDateTime } from "organisms/transactions/ReceiptParts/useLocalTransactionDateTime";
-import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { TransactionPageTopBar } from "templates/transactions/TransactionPageTopBar";
 import type { TransactionStateAction } from "types/transactions";
 
@@ -64,7 +67,6 @@ export function BalanceAdjustmentEditForm({
   const [timeOpen, setTimeOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [, startTransition] = useTransition();
-  const confirm = useConfirmDialog();
   const dateTime = useLocalTransactionDateTime(initialValues.transactionAt);
   useDirtySnapshot(
     JSON.stringify([note, dateTime.transactionAtValue]),
@@ -85,21 +87,15 @@ export function BalanceAdjustmentEditForm({
       guard.runAction(() => deleteAction(previous, data)),
     {},
   );
-  const failure = deleteState.error ? deleteState : state;
-  async function requestDelete() {
-    if (
-      !(await confirm({
-        title: text.deleteTitle,
-        description: text.deleteDescription,
-        confirmLabel: text.remove,
-        tone: "delete",
-      }))
-    )
-      return;
-    const form = new FormData();
-    form.set("transactionRecordId", initialValues.transactionRecordId);
-    startTransition(() => remove(form));
-  }
+  const deleteConfirmation = useActionConfirmDialog({
+    pending: deleting,
+    state: deleteState,
+    submit: () => {
+      const form = new FormData();
+      form.set("transactionRecordId", initialValues.transactionRecordId);
+      startTransition(() => remove(form));
+    },
+  });
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // 本地时间还原前不提交。
     if (dateTime.transactionAtValue) return;
@@ -198,7 +194,7 @@ export function BalanceAdjustmentEditForm({
         {canDelete ? (
           <EditTransactionActionButton
             color="error"
-            onClick={requestDelete}
+            onClick={deleteConfirmation.show}
             disabled={initialValues.accountArchived || pending}
             pending={deleting}
             pendingLabel={actionPendingMessages.remove}
@@ -208,7 +204,13 @@ export function BalanceAdjustmentEditForm({
             {text.remove}
           </EditTransactionActionButton>
         ) : null}
-        <ActionFailureFeedback state={failure} title={text.failureTitle} />
+        <ActionFailureFeedback state={state} title={text.failureTitle} />
+        <DeleteConfirmationDialog
+          {...deleteConfirmation.dialogProps}
+          confirmLabel={text.remove}
+          description={text.deleteDescription}
+          title={text.deleteTitle}
+        />
         <UnsavedChangesDialog {...guard.dialogProps} />
       </Stack>
     </BackLayerScope>
