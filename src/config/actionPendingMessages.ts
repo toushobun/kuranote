@@ -14,6 +14,7 @@ export const actionPendingMessages = {
   export: "导出中…",
   link: "关联中…",
   unlink: "解除中…",
+  revoke: "撤销中…",
   apply: "应用中…",
   continue: "继续中…",
   abandon: "放弃中…",

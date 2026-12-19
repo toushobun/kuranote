@@ -10,7 +10,9 @@ type ArchiveAccountButtonProps = {
   disabled?: boolean;
   formId?: string;
   label?: ReactNode;
+  pending: boolean;
   size?: ButtonProps["size"];
+  state: { error?: string };
   sx?: ButtonProps["sx"];
   title?: ReactNode;
 };
@@ -20,7 +22,9 @@ export function ArchiveAccountButton({
   disabled,
   formId,
   label = "删除账户",
+  pending,
   size,
+  state,
   sx,
   title = "删除账户？",
 }: ArchiveAccountButtonProps) {
@@ -31,7 +35,9 @@ export function ArchiveAccountButton({
       disabled={disabled}
       formId={formId}
       label={label}
+      pending={pending}
       size={size}
+      state={state}
       sx={sx}
       title={title}
     />

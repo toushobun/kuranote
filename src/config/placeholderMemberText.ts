@@ -29,10 +29,7 @@ export const placeholderMemberText = {
   deleteConfirmLabel: "删除",
   renamedTitle: "名字已更新",
   deletedTitle: "已删除待邀请成员",
-  failureTitles: {
-    delete: "删除待邀请成员失败",
-    rename: "修改名字失败",
-  },
+  renameFailureTitle: "修改名字失败",
   // 「邀请成员」入口与弹框（#809：邀请成员 = 待邀请成员 + 专属链接）。
   inviteEntryTitle: "邀请成员",
   inviteEntrySubtitle: "填写名字，生成 TA 的专属邀请链接",
@@ -41,6 +38,9 @@ export const placeholderMemberText = {
   inviteDialogDescription:
     "填写对方的名字和加入后的权限，生成专属邀请链接后发给 TA。TA 加入前会显示为待邀请成员，也可以先作为账户持有人。",
   inviteSubmit: "生成邀请链接",
+  revokeConfirmTitle: "确认撤销邀请？",
+  revokeConfirmDescription: "撤销后，已发送的邀请链接将立即失效，且无法恢复。",
+  revokeConfirmLabel: "确认撤销",
   inviteFailureTitles: {
     create: "生成邀请链接失败",
     invite: "邀请成员失败",

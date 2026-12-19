@@ -1,12 +1,16 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { UserThemeProvider } from "theme/UserThemeProvider";
 
 import {
   ConfirmDialogProvider,
@@ -151,6 +155,79 @@ describe("ConfirmDialogProvider", () => {
         "false,true",
       );
     });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("传入 action 时在弹窗内等待结果：失败显示错误可重试，成功才关闭", async () => {
+    const finishes: ((failure: string | null) => void)[] = [];
+    const action = vi.fn(
+      () =>
+        new Promise<string | null>((resolve) => {
+          finishes.push(resolve);
+        }),
+    );
+
+    function ActionTrigger() {
+      const confirm = useConfirmDialog();
+      const [result, setResult] = useState<boolean | null>(null);
+      return (
+        <>
+          <button
+            onClick={async () =>
+              setResult(
+                await confirm({
+                  action,
+                  pendingLabel: "删除中…",
+                  title: "删除这个文件？",
+                  tone: "delete",
+                }),
+              )
+            }
+            type="button"
+          >
+            打开删除确认
+          </button>
+          <output data-testid="action-result">
+            {result === null ? "pending" : String(result)}
+          </output>
+        </>
+      );
+    }
+
+    render(
+      <UserThemeProvider>
+        <ConfirmDialogProvider>
+          <ActionTrigger />
+        </ConfirmDialogProvider>
+      </UserThemeProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "打开删除确认" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
+
+    const pendingButton = await within(dialog).findByRole("button", {
+      name: "删除中…",
+    });
+    expect(pendingButton).toHaveAttribute("aria-busy", "true");
+    expect(within(dialog).getByRole("button", { name: "取消" })).toBeDisabled();
+    // 处理中连点只执行一次。
+    fireEvent.click(pendingButton);
+    expect(action).toHaveBeenCalledOnce();
+
+    await act(async () => finishes[0]?.("删除失败，请稍后重试。"));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "删除失败，请稍后重试。",
+    );
+    expect(screen.getByTestId("action-result")).toHaveTextContent("pending");
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(2));
+    await act(async () => finishes[1]?.(null));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("action-result")).toHaveTextContent("true"),
+    );
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

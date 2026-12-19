@@ -17,6 +17,7 @@ import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacin
 import type {
   LedgerPlaceholderMemberActionState,
   LedgerPlaceholderMemberActions,
+  LedgerPlaceholderMemberStateAction,
 } from "types/ledgers";
 
 import { LedgerPlaceholderMemberDialog } from "./LedgerPlaceholderMemberDialog";
@@ -118,8 +119,8 @@ describe("LedgerPlaceholderMemberDialog 详情", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it("被账户引用时显示先更换持有人的提示", async () => {
-    const remove = vi.fn(async () => ({
+  it("被账户引用时在删除确认弹窗内显示先更换持有人的提示", async () => {
+    const remove = vi.fn<LedgerPlaceholderMemberStateAction>(async () => ({
       error:
         ledgerPlaceholderMemberErrorMessages[
           ledgerPlaceholderMemberErrorCodes.placeholderInUse
@@ -130,16 +131,17 @@ describe("LedgerPlaceholderMemberDialog 详情", () => {
     renderDialog({ actions: createActions({ delete: remove }) });
 
     fireEvent.click(screen.getByRole("button", { name: /删除待邀请成员/ }));
+    const confirmDialog = await screen.findByRole("dialog", {
+      name: "删除待邀请成员？",
+    });
     fireEvent.click(
-      within(
-        await screen.findByRole("dialog", { name: "删除待邀请成员？" }),
-      ).getByRole("button", { name: "删除" }),
+      within(confirmDialog).getByRole("button", { name: "删除" }),
     );
 
-    expect(await screen.findByText("删除待邀请成员失败")).toBeInTheDocument();
-    expect(
-      screen.getByText(/持有人改为其他人或无持有人后再删除/),
-    ).toBeInTheDocument();
+    expect(await within(confirmDialog).findByRole("alert")).toHaveTextContent(
+      /持有人改为其他人或无持有人后再删除/,
+    );
+    expect(remove.mock.calls[0]?.[1].get("placeholderId")).toBe(placeholder.id);
   });
 
   it("没有邀请时提供生成入口，有邀请时提供查看入口", () => {

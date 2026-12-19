@@ -9,13 +9,14 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import Button from "@mui/material/Button";
 import { useRef, useState } from "react";
 
+import { actionPendingMessages } from "config/actionPendingMessages";
 import { routePaths } from "config/paths";
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { DeleteConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import { MerchantDisplayNameFeedback } from "organisms/merchants/MerchantDisplayNameFeedback/MerchantDisplayNameFeedback";
 import { MerchantEditForm } from "organisms/merchants/MerchantEditForm/MerchantEditForm";
-import { MerchantFailureFeedback } from "organisms/merchants/MerchantFailureFeedback/MerchantFailureFeedback";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { designTokens } from "theme/theme";
 import type {
@@ -49,7 +50,6 @@ export function MerchantEditTemplate({
     isDirty: dirty,
     saveFormId: "merchant-edit-form",
   });
-  const [isArchiveConfirmOpen, setIsArchiveConfirmOpen] = useState(false);
   const archiveFormRef = useRef<HTMLFormElement>(null);
   const update = useMerchantsActionState(
     (state, data) =>
@@ -63,6 +63,11 @@ export function MerchantEditTemplate({
     operation: "archive",
     runAction: guard.runAction,
   });
+  const archiveConfirmation = useActionConfirmDialog({
+    pending: archive.pending,
+    state: archive.state,
+    submit: () => archiveFormRef.current?.requestSubmit(),
+  });
 
   return (
     <BackLayerScope level={transactionBackLayerLevels.pageOverlay}>
@@ -73,7 +78,7 @@ export function MerchantEditTemplate({
             <Button
               color="error"
               disabled={archive.pending}
-              onClick={() => setIsArchiveConfirmOpen(true)}
+              onClick={archiveConfirmation.show}
               size="small"
               sx={{ borderRadius: `${designTokens.radius.full}px` }}
               type="button"
@@ -108,23 +113,13 @@ export function MerchantEditTemplate({
           state={update.state}
           errorTitle={merchantText.editErrorTitle}
         />
-        <MerchantFailureFeedback
-          state={archive.state}
-          title={merchantText.archiveErrorTitle}
+        <DeleteConfirmationDialog
+          {...archiveConfirmation.dialogProps}
+          confirmLabel={merchantText.archive}
+          description={merchantText.archiveDescription}
+          pendingLabel={actionPendingMessages.archive}
+          title={merchantText.archiveConfirmTitle}
         />
-        {isArchiveConfirmOpen ? (
-          <DeleteConfirmationDialog
-            confirmLabel={merchantText.archive}
-            description={merchantText.archiveDescription}
-            onCancel={() => setIsArchiveConfirmOpen(false)}
-            onConfirm={() => {
-              setIsArchiveConfirmOpen(false);
-              archiveFormRef.current?.requestSubmit();
-            }}
-            open={isArchiveConfirmOpen}
-            title={merchantText.archiveConfirmTitle}
-          />
-        ) : null}
         <UnsavedChangesDialog {...guard.dialogProps} />
       </SettingsPageLayout>
     </BackLayerScope>

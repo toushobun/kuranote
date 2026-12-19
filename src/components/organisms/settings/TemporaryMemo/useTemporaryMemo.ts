@@ -96,24 +96,27 @@ export function useTemporaryMemo(initial: TemporaryMemoView) {
   }
 
   async function remove(file: TemporaryMemoFile) {
-    const confirmed = await confirm({
+    await confirm({
       cancelLabel: m.cancel,
       confirmLabel: m.deleteConfirm,
       description: m.deleteConfirmMessage(file.fileName),
       title: m.deleteConfirmTitle,
       tone: "delete",
+      // 确认弹窗内等待删除结果，失败留在弹窗显示。
+      action: async () => {
+        setFileAction({ fileId: file.id, kind: "delete" });
+        try {
+          await deleteTemporaryMemoFile(file.id);
+          setFiles((current) => current.filter(({ id }) => id !== file.id));
+          router.refresh();
+          return null;
+        } catch (error) {
+          return error instanceof Error ? error.message : m.deleteFailed;
+        } finally {
+          setFileAction(null);
+        }
+      },
     });
-    if (!confirmed) return;
-    setFileAction({ fileId: file.id, kind: "delete" });
-    try {
-      await deleteTemporaryMemoFile(file.id);
-      setFiles((current) => current.filter(({ id }) => id !== file.id));
-      router.refresh();
-    } catch (error) {
-      fail(error, m.deleteFailed);
-    } finally {
-      setFileAction(null);
-    }
   }
 
   return {

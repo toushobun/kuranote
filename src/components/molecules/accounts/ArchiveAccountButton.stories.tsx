@@ -1,19 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
-
 import { ArchiveAccountButton } from "./ArchiveAccountButton";
 
 const meta = {
   title: "Molecules/Accounts/ArchiveAccountButton",
   component: ArchiveAccountButton,
-  decorators: [
-    (Story) => (
-      <ConfirmDialogProvider>
-        <Story />
-      </ConfirmDialogProvider>
-    ),
-  ],
+  args: { pending: false, state: {} },
 } satisfies Meta<typeof ArchiveAccountButton>;
 
 export default meta;

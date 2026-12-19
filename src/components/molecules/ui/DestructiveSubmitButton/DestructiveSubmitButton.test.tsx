@@ -6,18 +6,21 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { UserThemeProvider } from "theme/UserThemeProvider";
 
 import { DestructiveSubmitButton } from "./DestructiveSubmitButton";
+
+const idleState = {};
 
 const buttonProps = {
   confirmLabel: "删除账户",
   description: "删除后该账户将从账户列表中隐藏，历史记录不会被删除。",
   label: "删除",
+  pending: false,
+  state: idleState,
   title: "删除账户？",
 } as const;
 
@@ -27,11 +30,7 @@ afterEach(() => {
 });
 
 function renderWithUserTheme(children: ReactNode) {
-  return render(
-    <UserThemeProvider>
-      <ConfirmDialogProvider>{children}</ConfirmDialogProvider>
-    </UserThemeProvider>,
-  );
+  return render(<UserThemeProvider>{children}</UserThemeProvider>);
 }
 
 describe("DestructiveSubmitButton", () => {
@@ -92,7 +91,46 @@ describe("DestructiveSubmitButton", () => {
     await waitFor(() => {
       expect(handleSubmit).toHaveBeenCalledTimes(1);
     });
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // 提交后等待表单 Action 的结果，处理中不关闭弹窗。
+    expect(
+      within(screen.getByRole("dialog")).getByRole("button", {
+        name: "删除中…",
+      }),
+    ).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("表单 Action 返回失败时在弹窗内显示错误，成功后关闭", async () => {
+    function Harness() {
+      const [state, setState] = useState<{ error?: string }>(idleState);
+      return (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setState(
+              state.error ? {} : { error: "该账户仍有余额，无法删除。" },
+            );
+          }}
+        >
+          <DestructiveSubmitButton
+            {...buttonProps}
+            pendingLabel="归档中…"
+            state={state}
+          />
+        </form>
+      );
+    }
+    renderWithUserTheme(<Harness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "删除" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除账户" }));
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "该账户仍有余额，无法删除。",
+    );
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除账户" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("取消时关闭弹窗且不提交", async () => {

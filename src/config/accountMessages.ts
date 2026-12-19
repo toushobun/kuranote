@@ -19,7 +19,6 @@ export const accountFormMessages = {
   editErrorTitle: "保存账户失败",
   editLoading: "编辑账户页面加载中",
   archive: "删除",
-  archiveErrorTitle: "删除账户失败",
   basicSection: "基本信息",
   nameLabel: "账户名称",
   namePlaceholder: "例如：钱包现金",

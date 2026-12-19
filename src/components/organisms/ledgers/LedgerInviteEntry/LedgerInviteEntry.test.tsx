@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -467,7 +468,7 @@ describe("LedgerInviteEntry 待邀请成员", () => {
     ).toBe(true);
   });
 
-  it("撤销失败时展示对应弹框且不打开邀请弹框", async () => {
+  it("撤销失败时留在撤销确认弹窗内显示错误，且不打开邀请弹框", async () => {
     const action = vi.fn(async () => ({
       error: "该邀请链接已经被使用，无法撤销。",
       errorKey: "revoke-error-1",
@@ -481,13 +482,59 @@ describe("LedgerInviteEntry 待邀请成员", () => {
 
     const details = openBoundInviteDetails();
     fireEvent.click(within(details).getByRole("button", { name: "撤销邀请" }));
-    fireEvent.click(screen.getByRole("button", { name: "确认撤销" }));
+    const confirmDialog = screen.getByRole("dialog", {
+      name: "确认撤销邀请？",
+    });
+    fireEvent.click(
+      within(confirmDialog).getByRole("button", { name: "确认撤销" }),
+    );
 
-    expect(await screen.findByText("撤销邀请失败")).toBeInTheDocument();
-    expect(
-      screen.getByText("该邀请链接已经被使用，无法撤销。"),
-    ).toBeInTheDocument();
+    expect(await within(confirmDialog).findByRole("alert")).toHaveTextContent(
+      "该邀请链接已经被使用，无法撤销。",
+    );
+    expect(screen.queryByText("撤销邀请失败")).toBeNull();
     expect(screen.queryByRole("dialog", { name: /邀请成员/ })).toBeNull();
+  });
+
+  it("撤销处理中确认弹窗显示撤销中且不能取消", async () => {
+    let finish!: (state: LedgerInviteActionState) => void;
+    const action = vi.fn(
+      () =>
+        new Promise<LedgerInviteActionState>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderEntry({
+      action,
+      pendingInvites: [boundInvite],
+      placeholderMembers: [grandma],
+    });
+
+    const details = openBoundInviteDetails();
+    fireEvent.click(within(details).getByRole("button", { name: "撤销邀请" }));
+    const confirmDialog = screen.getByRole("dialog", {
+      name: "确认撤销邀请？",
+    });
+    fireEvent.click(
+      within(confirmDialog).getByRole("button", { name: "确认撤销" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        within(confirmDialog).getByRole("button", { name: "撤销中…" }),
+      ).toHaveAttribute("aria-busy", "true"),
+    );
+    expect(
+      within(confirmDialog).getByRole("button", { name: "取消" }),
+    ).toBeDisabled();
+
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    await act(async () => finish({ operation: "revoke", successKey: "ok-1" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "确认撤销邀请？" }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it("同页撤销成功后关闭旧弹窗并清理结果参数", async () => {
@@ -498,6 +545,8 @@ describe("LedgerInviteEntry 待邀请成员", () => {
 
     const details = openBoundInviteDetails();
     fireEvent.click(within(details).getByRole("button", { name: "撤销邀请" }));
+    // 撤销成功的 Action 跳转回同一页面，不返回新状态。
+    fireEvent.click(screen.getByRole("button", { name: "确认撤销" }));
     window.history.pushState(
       null,
       "",

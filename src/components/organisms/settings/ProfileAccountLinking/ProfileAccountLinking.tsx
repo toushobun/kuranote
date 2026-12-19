@@ -16,7 +16,10 @@ import type {
   GoogleIdentityLinkFeedback,
   GoogleIdentityStatus,
 } from "internal/auth";
-import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import {
+  ConfirmationDialog,
+  OperationFeedback,
+} from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { SettingsExpandableEntry } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import type { GoogleIdentityLinkAction } from "types/auth";
@@ -110,6 +113,7 @@ export function ProfileAccountLinking({
         </Stack>
       </SettingsExpandableEntry>
 
+      <ConfirmationDialog {...linking.unlinkConfirmDialogProps} />
       <OperationFeedback
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         feedback={linking.feedback}

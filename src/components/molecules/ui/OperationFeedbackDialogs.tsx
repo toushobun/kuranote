@@ -16,6 +16,8 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import { useId, useState, type ReactNode } from "react";
 
+import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
+import { actionPendingMessages } from "config/actionPendingMessages";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { designTokens } from "theme/theme";
 import { confirmDialogZIndex } from "theme/zIndex";
@@ -183,10 +185,15 @@ export type ConfirmationDialogProps = {
   confirmColor?: ButtonProps["color"];
   confirmLabel?: ReactNode;
   description?: ReactNode;
+  /** 确认后的处理失败时留在弹窗内显示，可直接重试或取消。 */
+  error?: ReactNode;
   illustration?: ReactNode;
   onCancel: () => void;
   onConfirm: () => void;
   open: boolean;
+  /** 确认后等待服务器结果：弹窗不关闭、取消禁用、确认按钮显示处理中。 */
+  pending?: boolean;
+  pendingLabel?: string;
   title: ReactNode;
 };
 
@@ -195,10 +202,13 @@ export function ConfirmationDialog({
   confirmColor = "primary",
   confirmLabel = dialogText.confirm,
   description,
+  error,
   illustration,
   onCancel,
   onConfirm,
   open,
+  pending = false,
+  pendingLabel = actionPendingMessages.confirm,
   title,
 }: ConfirmationDialogProps) {
   const titleId = useId();
@@ -206,11 +216,13 @@ export function ConfirmationDialog({
 
   return (
     <Dialog
+      aria-busy={pending || undefined}
       aria-describedby={description ? descriptionId : undefined}
       aria-labelledby={titleId}
       fullWidth
       maxWidth="xs"
-      onClose={onCancel}
+      // 处理中点背景、按 Esc 都不关闭，结果出来前不能离开。
+      onClose={pending ? undefined : onCancel}
       open={open}
       slotProps={{ paper: { sx: dialogPaperSx } }}
       sx={confirmationDialogSx}
@@ -230,19 +242,31 @@ export function ConfirmationDialog({
             {description}
           </Typography>
         ) : null}
+        {error ? (
+          <Alert role="alert" severity="error" sx={confirmationErrorSx}>
+            {error}
+          </Alert>
+        ) : null}
       </DialogContent>
       <DialogActions sx={confirmationActionsSx}>
-        <Button fullWidth onClick={onCancel} variant="outlined">
+        <Button
+          disabled={pending}
+          fullWidth
+          onClick={onCancel}
+          variant="outlined"
+        >
           {cancelLabel}
         </Button>
-        <Button
+        <ActionButton
           color={confirmColor}
           fullWidth
           onClick={onConfirm}
+          pending={pending}
+          pendingLabel={pendingLabel}
           variant="contained"
         >
           {confirmLabel}
-        </Button>
+        </ActionButton>
       </DialogActions>
     </Dialog>
   );
@@ -261,6 +285,7 @@ export function DeleteConfirmationDialog({
   confirmColor = "error",
   confirmLabel = dialogText.delete,
   illustration,
+  pendingLabel = actionPendingMessages.remove,
   ...props
 }: DeleteConfirmationDialogProps) {
   const { themeKey } = useUserTheme();
@@ -271,6 +296,7 @@ export function DeleteConfirmationDialog({
       {...props}
       confirmColor={confirmColor}
       confirmLabel={confirmLabel}
+      pendingLabel={pendingLabel}
       illustration={
         illustration ?? (
           <Box
@@ -400,6 +426,12 @@ const confirmationDescriptionSx = {
   lineHeight: 1.8,
   mt: 1,
   textAlign: "center",
+};
+
+const confirmationErrorSx = {
+  mt: 2,
+  textAlign: "left",
+  width: "100%",
 };
 
 const confirmationActionsSx = {

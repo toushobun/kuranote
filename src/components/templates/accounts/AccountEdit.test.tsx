@@ -3,7 +3,13 @@ import { setupGuardHistoryMock, backFromGuard } from "test/mockGuardHistory";
 const guardHistory = setupGuardHistoryMock();
 
 vi.mock("next/navigation", () => import("test/mocks/navigation"));
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -94,7 +100,7 @@ describe("AccountEditTemplate", () => {
     expect(updateAccountAction).not.toHaveBeenCalled();
   });
 
-  it("删除失败时显示失败反馈", async () => {
+  it("删除失败时留在确认弹窗内显示错误", async () => {
     renderAccountEdit({
       archiveAccountAction: vi.fn<AccountStateAction>(async () => ({
         error: "账户删除失败。",
@@ -105,8 +111,13 @@ describe("AccountEditTemplate", () => {
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
     fireEvent.click(await screen.findByRole("button", { name: "删除账户" }));
 
-    expect(await screen.findByText("账户删除失败。")).toBeInTheDocument();
-    expect(screen.getByText("删除账户失败")).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "账户删除失败。",
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "删除账户" }),
+    ).toBeEnabled();
   });
 
   it("当前余额可以用金额键盘改成负数并随表单提交", async () => {
@@ -134,7 +145,7 @@ describe("AccountEditTemplate", () => {
     );
   });
 
-  it("删除处理中禁用删除按钮，避免重复提交", async () => {
+  it("删除处理中确认弹窗不关闭，显示删除中且不能取消", async () => {
     renderAccountEdit({
       archiveAccountAction: vi.fn<AccountStateAction>(
         () => new Promise(() => {}),
@@ -144,9 +155,13 @@ describe("AccountEditTemplate", () => {
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
     fireEvent.click(await screen.findByRole("button", { name: "删除账户" }));
 
+    const dialog = screen.getByRole("dialog");
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "删除" })).toBeDisabled(),
+      expect(
+        within(dialog).getByRole("button", { name: "删除中…" }),
+      ).toHaveAttribute("aria-busy", "true"),
     );
+    expect(within(dialog).getByRole("button", { name: "取消" })).toBeDisabled();
   });
 
   describe("未保存离开确认", () => {

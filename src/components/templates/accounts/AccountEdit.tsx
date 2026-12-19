@@ -83,7 +83,9 @@ export function AccountEditTemplate({
               disabled={archivePending}
               formId={archiveAccountFormId}
               label={accountFormMessages.archive}
+              pending={archivePending}
               size="small"
+              state={archiveState}
               sx={settingsPageActionButtonSx}
             />
           </form>
@@ -113,12 +115,6 @@ export function AccountEditTemplate({
           bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
           state={updateState}
           title={accountFormMessages.editErrorTitle}
-        />
-        <ActionFailureFeedback
-          aboveModal
-          bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-          state={archiveState}
-          title={accountFormMessages.archiveErrorTitle}
         />
         <UnsavedChangesDialog {...guard.dialogProps} />
       </SettingsPageLayout>

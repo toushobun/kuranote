@@ -90,7 +90,6 @@ export const profileAccountLinkingMessages = {
   linkSuccessTitle: "Google 账号已绑定",
   linkFailureTitle: "Google 账号绑定失败",
   unlinkSuccessTitle: "已解除 Google 绑定",
-  unlinkFailureTitle: "解除绑定失败",
 } as const;
 
 export const ledgerNicknameSyncDialogMessages = {

@@ -2,11 +2,12 @@
 
 import { useActionState, useCallback, useState, useTransition } from "react";
 
+import { actionPendingMessages } from "config/actionPendingMessages";
 import { profileAccountLinkingMessages as text } from "config/settingsMessages";
 import { googleIdentityLinkResultParam } from "lib/auth/googleOAuth";
 import type { GoogleIdentityLinkFeedback } from "internal/auth";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
-import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
+import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import type {
   GoogleIdentityLinkAction,
   GoogleIdentityLinkActionState,
@@ -29,7 +30,7 @@ function toInitialFeedback(
 }
 
 /**
- * 账号绑定区域：绑定跳转 Google 授权，解除绑定需二次确认。
+ * 账号绑定区域：绑定跳转 Google 授权，解除绑定需二次确认（确认弹窗内等待结果、显示失败）。
  * Google 授权回跳的结果（linkResult）在挂载时展示，关闭反馈后从 URL 中移除。
  */
 export function useProfileAccountLinking({
@@ -43,7 +44,6 @@ export function useProfileAccountLinking({
   linkFeedback: GoogleIdentityLinkFeedback | null;
   unlinkAction: GoogleIdentityLinkAction;
 }) {
-  const confirm = useConfirmDialog();
   const clearLinkResultParam = useClearQueryParam(
     googleIdentityLinkResultParam,
   );
@@ -83,13 +83,8 @@ export function useProfileAccountLinking({
     async (previousState) => {
       const nextState = await unlinkAction(previousState);
 
-      if (nextState.error) {
-        setFeedback({
-          kind: "failure",
-          message: nextState.error,
-          title: text.unlinkFailureTitle,
-        });
-      } else if (nextState.success) {
+      // 失败显示在确认弹窗内。
+      if (nextState.success && !nextState.error) {
         setFeedback({ kind: "success", title: text.unlinkSuccessTitle });
       }
 
@@ -97,7 +92,7 @@ export function useProfileAccountLinking({
     },
     [unlinkAction],
   );
-  const [, unlinkFormAction, isUnlinking] = useActionState(
+  const [unlinkState, unlinkFormAction, isUnlinking] = useActionState(
     trackedUnlinkAction,
     initialActionState,
   );
@@ -106,16 +101,11 @@ export function useProfileAccountLinking({
     startTransition(() => linkFormAction());
   }
 
-  async function unlink() {
-    const confirmed = await confirm({
-      confirmColor: "error",
-      confirmLabel: text.unlink,
-      description: text.unlinkConfirmDescription(googleEmail),
-      title: text.unlinkConfirmTitle,
-    });
-
-    if (confirmed) startTransition(() => unlinkFormAction());
-  }
+  const unlinkConfirmation = useActionConfirmDialog({
+    pending: isUnlinking,
+    state: unlinkState,
+    submit: () => startTransition(() => unlinkFormAction()),
+  });
 
   function closeFeedback() {
     setFeedback(null);
@@ -135,6 +125,14 @@ export function useProfileAccountLinking({
     link,
     pending: isLinking || isUnlinking,
     toggleExpanded: () => setExpanded((value) => !value),
-    unlink,
+    unlink: unlinkConfirmation.show,
+    unlinkConfirmDialogProps: {
+      ...unlinkConfirmation.dialogProps,
+      confirmColor: "error" as const,
+      confirmLabel: text.unlink,
+      description: text.unlinkConfirmDescription(googleEmail),
+      pendingLabel: actionPendingMessages.unlink,
+      title: text.unlinkConfirmTitle,
+    },
   };
 }

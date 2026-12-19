@@ -87,6 +87,34 @@ export const DeleteConfirmation: Story = {
   ),
 };
 
+export const DeleteConfirmationPending: Story = {
+  name: "删除确认（处理中）",
+  render: () => (
+    <DeleteConfirmationDialog
+      description="删除后无法恢复。"
+      onCancel={() => undefined}
+      onConfirm={() => undefined}
+      open
+      pending
+      title="确认删除这条记录？"
+    />
+  ),
+};
+
+export const DeleteConfirmationFailure: Story = {
+  name: "删除确认（失败留在弹窗内）",
+  render: () => (
+    <DeleteConfirmationDialog
+      description="删除后无法恢复。"
+      error="网络异常，删除失败，请稍后重试。"
+      onCancel={() => undefined}
+      onConfirm={() => undefined}
+      open
+      title="确认删除这条记录？"
+    />
+  ),
+};
+
 export const CustomConfirmation: Story = {
   name: "自定义确认内容",
   render: () => (
