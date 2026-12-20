@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import type {
   SuishoujiIncomeExpenseRow,
   SuishoujiNoteMerchantGroup,
+  SuishoujiTransferRow,
 } from "internal/dataImport";
 
 /** 随手记导出文件各表的真实表头（2026-12 样本）。 */
@@ -209,3 +210,27 @@ export function makeSuishoujiNoMerchantRows(
     type: "expense",
   }));
 }
+
+/** 跨币种转账示例（测试与 Story 共用）。 */
+export const suishoujiCrossCurrencyTransfers: SuishoujiTransferRow[] = [
+  {
+    amount: "64900",
+    dateText: "2026-08-04 13:51:51",
+    fromAccount: { currency: "JPY", name: "📗 Amazon" },
+    merchant: "",
+    note: "",
+    origin: { rowNumber: 31, sheet: "转账" },
+    project: "",
+    toAccount: { currency: "CNY", name: "🔵 微信" },
+  },
+  {
+    amount: "26430",
+    dateText: "2026-04-30 10:06:29",
+    fromAccount: { currency: "JPY", name: "📕 Debit" },
+    merchant: "",
+    note: "",
+    origin: { rowNumber: 64, sheet: "转账" },
+    project: "",
+    toAccount: { currency: "THB", name: "💴 泰铢现金" },
+  },
+];

@@ -60,11 +60,6 @@ export type SuishoujiBalanceAdjustmentRow = {
 
 export type SuishoujiWorkbook = {
   adjustments: SuishoujiBalanceAdjustmentRow[];
-  /**
-   * 转出、转入账户币种不同的转账。随手记只导出一个金额，缺少到账金额，无法导入，
-   * 只列出位置提醒用户导入后手动补记。
-   */
-  crossCurrencyTransfers: SuishoujiTransferRow[];
   /** 「成员」列有内容；本应用没有对应字段，不导入，只用于提醒。 */
   hasMemberColumn: boolean;
   incomeExpenses: SuishoujiIncomeExpenseRow[];
@@ -99,4 +94,9 @@ export type SuishoujiImportDecisions = {
   includePhotos: boolean;
   /** 「项目」列写进备注；否则不导入。 */
   projectToNote: boolean;
+  /**
+   * 跨币种转账的到账金额：「转账」表行号 → 金额。随手记只导出转出金额，
+   * 到账金额按当天汇率预填，用户可改。
+   */
+  transferTargetAmounts: ReadonlyMap<number, string>;
 };

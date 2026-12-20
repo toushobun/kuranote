@@ -33,7 +33,11 @@ async function selectSampleFile(canvasElement: HTMLElement) {
       { 备注: "" },
     ],
     收入: [{ 收入账户: "📘 Debit", 商家: "株式会社" }],
-    转账: [{ 转出账户: "📘 Debit", 转入账户: "🚙 ICOCA" }],
+    转账: [
+      { 转出账户: "📘 Debit", 转入账户: "🚙 ICOCA" },
+      { 转出账户: "📗 Amazon", 转入账户: "🔵 微信", 金额: 64900 },
+    ],
+    余额变更: [{ 账户1: "🔵 微信", 账户币种: "CNY", 金额: 12.5 }],
     负债变更: [{ 账户1: "📒 JCB" }],
   });
   await userEvent.upload(
@@ -49,6 +53,7 @@ const meta = {
   args: {
     executeBatchAction: (async () => ({})) as DataImportBatchStateAction,
     knownMerchantNames: ["肯德基"],
+    loadDailyRate: async () => ({ rate: 0.0465, rateDate: "2026-12-01" }),
   },
 } satisfies Meta<typeof SuishoujiImportTemplate>;
 

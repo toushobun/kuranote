@@ -31,6 +31,7 @@ function decisions(
     accountTypes: new Map(),
     includePhotos: true,
     projectToNote: false,
+    transferTargetAmounts: new Map(),
     ...values,
   };
 }
@@ -198,6 +199,35 @@ describe("负债变更与项目", () => {
       "项目：旅行",
     ]);
     expect(notes(false)).toEqual(["午饭", "", ""]);
+  });
+});
+
+describe("跨币种转账", () => {
+  it("带上到账金额，没填时校验报缺少到账金额", async () => {
+    const { sources, workbook } = await load({
+      支出: [{ 支出账户: "微信", 账户币种: "CNY" }],
+      转账: [
+        { 转出账户: "现金", 转入账户: "银行卡" },
+        { 转出账户: "现金", 转入账户: "微信", 金额: 64900 },
+      ],
+    });
+
+    const filled = analyzeSuishoujiImport(
+      workbook,
+      sources,
+      decisions({ transferTargetAmounts: new Map([[3, "3020.15"]]) }),
+    );
+    const empty = analyzeSuishoujiImport(workbook, sources, decisions());
+
+    expect(filled.result.ok).toBe(true);
+    expect(filled.units[2]).toMatchObject({
+      kind: "transfer",
+      row: { amount: 64900, targetAmount: 3020.15 },
+    });
+    expect(empty.result.ok).toBe(false);
+    expect(empty.result.ok ? [] : empty.result.issues).toMatchObject([
+      { column: "到账金额", rowNumber: 3, sheet: "transfer" },
+    ]);
   });
 });
 

@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { suishoujiFileErrorMessages } from "internal/dataImport/errors";
 import { buildSuishoujiXlsx } from "test/mocks/suishouji";
 
-import { parseSuishoujiWorkbook } from "./parseSuishoujiWorkbook";
+import {
+  isSuishoujiCrossCurrencyTransfer,
+  parseSuishoujiWorkbook,
+} from "./parseSuishoujiWorkbook";
 
 async function parseOk(sheets: Parameters<typeof buildSuishoujiXlsx>[0]) {
   const result = await parseSuishoujiWorkbook(await buildSuishoujiXlsx(sheets));
@@ -66,7 +69,7 @@ describe("parseSuishoujiWorkbook", () => {
     expect(workbook.transferPhotoCount).toBe(1);
   });
 
-  it("转账两端用账户自己的币种，币种不同的转账单独列出", async () => {
+  it("转账两端用账户自己的币种，区分跨币种转账", async () => {
     const workbook = await parseOk({
       支出: [{ 支出账户: "微信", 账户币种: "CNY" }],
       转账: [
@@ -75,14 +78,15 @@ describe("parseSuishoujiWorkbook", () => {
       ],
     });
 
-    expect(workbook.transfers).toHaveLength(1);
-    expect(workbook.crossCurrencyTransfers).toMatchObject([
-      {
-        fromAccount: { currency: "JPY" },
-        origin: { rowNumber: 3 },
-        toAccount: { currency: "CNY", name: "微信" },
-      },
+    expect(workbook.transfers.map(isSuishoujiCrossCurrencyTransfer)).toEqual([
+      false,
+      true,
     ]);
+    expect(workbook.transfers[1]).toMatchObject({
+      fromAccount: { currency: "JPY" },
+      origin: { rowNumber: 3 },
+      toAccount: { currency: "CNY", name: "微信" },
+    });
   });
 
   it("缺少必需列时报错", async () => {

@@ -33,11 +33,9 @@ import type {
 
 import { TransactionItemAmountDrawer } from "../TransactionItemAmountDrawer/TransactionItemAmountDrawer";
 import { formatStepCurrencyAmount } from "../transactionStepFlowFormat";
-import {
-  useTransferReceipt,
-  type LoadDailyTransferRate,
-  type TransferSide,
-} from "./useTransferReceipt";
+import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
+
+import { useTransferReceipt, type TransferSide } from "./useTransferReceipt";
 
 type TransferReceiptProps = {
   formId: string;

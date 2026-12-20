@@ -7,6 +7,7 @@ import {
   analyzeSuishoujiImport,
   dataImportErrorCodes,
   dataImportErrorMessages,
+  isSuishoujiCrossCurrencyTransfer,
   listSuishoujiAccounts,
   maxImportFileSizeBytes,
   parseSuishoujiWorkbook,
@@ -16,8 +17,14 @@ import {
   type ImportValidationIssue,
   type SuishoujiImportDecisions,
   type SuishoujiRowOrigin,
+  type SuishoujiTransferRow,
   type SuishoujiWorkbook,
 } from "internal/dataImport";
+import {
+  fetchDailyTransferRate,
+  type LoadDailyTransferRate,
+} from "lib/api/dailyExchangeRate";
+import { prefillTransferTargetAmount } from "organisms/transactions/TransferReceipt/transferCurrency";
 import type { DataImportBatchStateAction } from "types/dataImport";
 import { useDataImportExecution } from "templates/settings/useDataImportExecution";
 import type { ImportRowOriginResolver } from "utils/groupDataImportIssues";
@@ -29,28 +36,78 @@ type LoadedFile = {
   recognition: ReturnType<typeof recognizeNoteMerchants>;
 };
 
+const targetAmountColumn = "到账金额";
+
+const emptyDecisions: SuishoujiImportDecisions = {
+  acceptedNoteMerchants: new Map(),
+  accountTypes: new Map(),
+  includePhotos: true,
+  projectToNote: true,
+  transferTargetAmounts: new Map(),
+};
+
+/**
+ * 跨币种转账按转账当天的参考汇率预填到账金额（与记账页转账相同）；
+ * 查不到汇率时留空，由用户填写。
+ */
+async function prefillTransferTargetAmounts(
+  transfers: readonly SuishoujiTransferRow[],
+  loadDailyRate: LoadDailyTransferRate,
+) {
+  const crossCurrency = transfers.filter(isSuishoujiCrossCurrencyTransfer);
+  const controller = new AbortController();
+  const rates = new Map<string, Promise<number | null>>();
+  const rateOf = (row: SuishoujiTransferRow) => {
+    const query = {
+      date: row.dateText.slice(0, 10),
+      from: row.fromAccount.currency,
+      to: row.toAccount.currency,
+    };
+    const key = `${query.from}|${query.to}|${query.date}`;
+    if (!rates.has(key))
+      rates.set(
+        key,
+        loadDailyRate(query, controller.signal)
+          .then((result) => result?.rate ?? null)
+          .catch(() => null),
+      );
+    return rates.get(key)!;
+  };
+  const entries = await Promise.all(
+    crossCurrency.map(
+      async (row) =>
+        [
+          row.origin.rowNumber,
+          prefillTransferTargetAmount(
+            row.amount,
+            row.fromAccount.currency,
+            row.toAccount.currency,
+            await rateOf(row),
+          ),
+        ] as const,
+    ),
+  );
+  return new Map(entries);
+}
+
 /** 随手记导入页的状态：读文件、商家 / 账户类型 / 照片的选择、校验与执行（#876）。 */
 export function useSuishoujiImport({
   executeBatchAction,
   knownMerchantNames,
   ledgerId,
+  loadDailyRate = fetchDailyTransferRate,
 }: {
   executeBatchAction: DataImportBatchStateAction;
   knownMerchantNames: readonly string[];
   ledgerId?: string;
+  loadDailyRate?: LoadDailyTransferRate;
 }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [fileError, setFileError] = useState<string>();
   const [loaded, setLoaded] = useState<LoadedFile | null>(null);
-  const [acceptedNoteMerchants, setAcceptedNoteMerchants] = useState<
-    ReadonlyMap<string, string>
-  >(new Map());
-  const [accountTypes, setAccountTypes] = useState<
-    ReadonlyMap<string, AccountType>
-  >(new Map());
-  const [includePhotos, setIncludePhotos] = useState(true);
-  const [projectToNote, setProjectToNote] = useState(true);
+  const [decisions, setDecisions] =
+    useState<SuishoujiImportDecisions>(emptyDecisions);
   const [noMerchantMode, setNoMerchantMode] =
     useState<NoMerchantMode>("import");
   const [issues, setIssues] = useState<ImportValidationIssue[]>([]);
@@ -69,13 +126,6 @@ export function useSuishoujiImport({
     };
   }, []);
 
-  const decisions: SuishoujiImportDecisions = {
-    acceptedNoteMerchants,
-    accountTypes,
-    includePhotos,
-    projectToNote,
-  };
-
   function analyze(file: LoadedFile, nextDecisions: SuishoujiImportDecisions) {
     const analysis = analyzeSuishoujiImport(
       file.workbook,
@@ -85,6 +135,13 @@ export function useSuishoujiImport({
     setOrigins(analysis.origins);
     setIssues(analysis.result.ok ? [] : analysis.result.issues);
     return analysis;
+  }
+
+  /** 改了导入选择就重新转换并校验，问题列表随之更新。 */
+  function updateDecisions(patch: Partial<SuishoujiImportDecisions>) {
+    const next = { ...decisions, ...patch };
+    setDecisions(next);
+    if (loaded) analyze(loaded, next);
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -102,8 +159,7 @@ export function useSuishoujiImport({
     setLoaded(null);
     setIssues([]);
     setNoMerchantMode("import");
-    setIncludePhotos(true);
-    setProjectToNote(true);
+    setDecisions(emptyDecisions);
     if (file.size > maxImportFileSizeBytes) {
       setFileError(dataImportErrorMessages[dataImportErrorCodes.fileTooLarge]);
       return;
@@ -132,15 +188,20 @@ export function useSuishoujiImport({
           account.guessedType,
         ]),
       );
-      setLoaded(nextLoaded);
-      setAcceptedNoteMerchants(nextAccepted);
-      setAccountTypes(nextAccountTypes);
-      analyze(nextLoaded, {
+      const transferTargetAmounts = await prefillTransferTargetAmounts(
+        parsed.workbook.transfers,
+        loadDailyRate,
+      );
+      if (!isCurrentCheck()) return;
+      const nextDecisions = {
+        ...emptyDecisions,
         acceptedNoteMerchants: nextAccepted,
         accountTypes: nextAccountTypes,
-        includePhotos: true,
-        projectToNote: true,
-      });
+        transferTargetAmounts,
+      };
+      setLoaded(nextLoaded);
+      setDecisions(nextDecisions);
+      analyze(nextLoaded, nextDecisions);
     } catch {
       if (isCurrentCheck())
         setFileError(
@@ -163,7 +224,7 @@ export function useSuishoujiImport({
       if (source.kind === "column") columnCount += 1;
       else if (
         source.kind === "note" &&
-        acceptedNoteMerchants.has(source.groupKey)
+        decisions.acceptedNoteMerchants.has(source.groupKey)
       )
         noteCount += 1;
       else {
@@ -190,8 +251,8 @@ export function useSuishoujiImport({
         income: rows.filter((row) => row.type === "income").length,
         transfer: workbook.transfers.length,
       },
-      crossCurrencyTransferRows: workbook.crossCurrencyTransfers.map(
-        (row) => row.origin.rowNumber,
+      crossCurrencyTransfers: workbook.transfers.filter(
+        isSuishoujiCrossCurrencyTransfer,
       ),
       hasMemberColumn: workbook.hasMemberColumn,
       hasLiabilityRows: workbook.adjustments.some(
@@ -208,7 +269,7 @@ export function useSuishoujiImport({
       renamedCategories,
       transferPhotoCount: workbook.transferPhotoCount,
     };
-  }, [loaded, acceptedNoteMerchants]);
+  }, [loaded, decisions.acceptedNoteMerchants]);
 
   const rowOrigin: ImportRowOriginResolver = (sheet, rowNumber) => {
     const origin = origins.get(suishoujiOriginKey(sheet, rowNumber));
@@ -221,6 +282,15 @@ export function useSuishoujiImport({
     noMerchantMode === "fix" && (summary?.noMerchantRows.length ?? 0) > 0;
   const canStart =
     Boolean(loaded) && !isChecking && issues.length === 0 && !blockedByFix;
+  // 跨币种转账的到账金额问题在转账卡片里就地提示，不再列进问题清单。
+  const listedIssues = issues.filter(
+    (issue) =>
+      !(
+        issue.kind === "row" &&
+        issue.sheet === "transfer" &&
+        issue.column === targetAmountColumn
+      ),
+  );
 
   async function handleStartImport() {
     if (!loaded || !canStart) return;
@@ -233,13 +303,7 @@ export function useSuishoujiImport({
     });
   }
 
-  function setAccountType(key: string, type: AccountType) {
-    setAccountTypes((current) => new Map(current).set(key, type));
-  }
-
   return {
-    acceptedNoteMerchants,
-    accountTypes,
     blockedByFix,
     canStart,
     execution,
@@ -248,17 +312,30 @@ export function useSuishoujiImport({
     groups: loaded?.recognition.groups ?? [],
     handleFileChange,
     handleStartImport,
-    includePhotos,
+    decisions,
     isChecking,
-    issues,
+    issues: listedIssues,
     noMerchantMode,
-    projectToNote,
     rowOrigin,
-    setAcceptedNoteMerchants,
-    setAccountType,
-    setIncludePhotos,
+    setAcceptedNoteMerchants: (
+      acceptedNoteMerchants: ReadonlyMap<string, string>,
+    ) => updateDecisions({ acceptedNoteMerchants }),
+    setAccountType: (key: string, type: AccountType) =>
+      updateDecisions({
+        accountTypes: new Map(decisions.accountTypes).set(key, type),
+      }),
+    setIncludePhotos: (includePhotos: boolean) =>
+      updateDecisions({ includePhotos }),
     setNoMerchantMode,
-    setProjectToNote,
+    setProjectToNote: (projectToNote: boolean) =>
+      updateDecisions({ projectToNote }),
+    setTransferTargetAmount: (rowNumber: number, amount: string) =>
+      updateDecisions({
+        transferTargetAmounts: new Map(decisions.transferTargetAmounts).set(
+          rowNumber,
+          amount,
+        ),
+      }),
     summary,
   };
 }

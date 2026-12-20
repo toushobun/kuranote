@@ -92,7 +92,6 @@ export async function parseSuishoujiWorkbook(
 
   const result: SuishoujiWorkbook = {
     adjustments: [],
-    crossCurrencyTransfers: [],
     hasMemberColumn: false,
     incomeExpenses: [],
     transferPhotoCount: 0,
@@ -179,8 +178,7 @@ export async function parseSuishoujiWorkbook(
 
 /**
  * 随手记转账表只有一个「账户币种」（转出金额的币种）。转入、转出账户改用该账户在
- * 收支 / 余额变更里使用的币种（没有出现过时沿用转账行的币种）；两边币种不同的转账
- * 缺少到账金额，单独列出，不导入。
+ * 收支 / 余额变更里使用的币种（没有出现过时沿用转账行的币种）。
  */
 function normalizeTransferCurrencies(
   workbook: SuishoujiWorkbook,
@@ -197,17 +195,17 @@ function normalizeTransferCurrencies(
     ...account,
     currency: currencyByName.get(account.name) ?? account.currency,
   });
-  const transfers: SuishoujiTransferRow[] = [];
-  const crossCurrencyTransfers: SuishoujiTransferRow[] = [];
-  for (const row of workbook.transfers) {
-    const normalized = {
+  return {
+    ...workbook,
+    transfers: workbook.transfers.map((row) => ({
       ...row,
       fromAccount: withHomeCurrency(row.fromAccount),
       toAccount: withHomeCurrency(row.toAccount),
-    };
-    if (normalized.fromAccount.currency === normalized.toAccount.currency)
-      transfers.push(normalized);
-    else crossCurrencyTransfers.push(normalized);
-  }
-  return { ...workbook, crossCurrencyTransfers, transfers };
+    })),
+  };
+}
+
+/** 转出、转入账户币种不同的转账：需要到账金额。 */
+export function isSuishoujiCrossCurrencyTransfer(row: SuishoujiTransferRow) {
+  return row.fromAccount.currency !== row.toAccount.currency;
 }

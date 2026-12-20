@@ -161,8 +161,6 @@ export const suishoujiImportMessages = {
   memberColumnHint: "「成员」列不会导入",
   liabilityHint:
     "「负债变更」按余额变更导入；随手记里欠款为正数，本应用里欠款为负数，会反号导入",
-  crossCurrencyTransfersHint: (count: number, rows: number[]) =>
-    `${count} 笔跨币种转账缺少到账金额，不会导入，请导入后手动补记（转账 第 ${rows.join("、")} 行）`,
   transferPhotosHint: (count: number) => `转账的 ${count} 张照片不会导入`,
   renamedCategoriesHint: (names: string[]) =>
     `分类「${names.join("」「")}」与系统分类同名，会加上「（随手记）」导入`,
@@ -204,6 +202,17 @@ export const suishoujiImportMessages = {
     nameRequired: "商家名不能为空",
     cancel: "取消",
     confirm: "确定",
+  },
+  crossCurrencyTransfers: {
+    title: (count: number) => `跨币种转账 ${count} 笔`,
+    hint: "随手记只导出了转出金额，到账金额按转账当天的汇率算出，可以改成实际到账的金额",
+    rowLabel: (rowNumber: number) => `转账 第 ${rowNumber} 行`,
+    sourceAmount: "转出",
+    targetAmount: "到账金额",
+    targetAmountLabel: (rowNumber: number) =>
+      `转账 第 ${rowNumber} 行的到账金额`,
+    rateMissing: "查不到当天汇率，请填写",
+    invalidAmount: "请填写正确的金额",
   },
   project: {
     title: (count: number) => `有 ${count} 笔填了「项目」`,

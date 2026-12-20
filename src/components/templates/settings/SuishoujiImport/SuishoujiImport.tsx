@@ -19,10 +19,12 @@ import {
   suishoujiImportMessages as m,
 } from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
+import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
 import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
 import { DataImportIssueList } from "organisms/settings/DataImportIssueList/DataImportIssueList";
+import { SuishoujiCrossCurrencyTransferCard } from "organisms/settings/SuishoujiCrossCurrencyTransferCard/SuishoujiCrossCurrencyTransferCard";
 import { SuishoujiAccountTypeCard } from "organisms/settings/SuishoujiAccountTypeCard/SuishoujiAccountTypeCard";
 import { SuishoujiMerchantCard } from "organisms/settings/SuishoujiMerchantCard/SuishoujiMerchantCard";
 import { SuishoujiNoteMerchantDrawer } from "organisms/settings/SuishoujiNoteMerchantDrawer/SuishoujiNoteMerchantDrawer";
@@ -41,6 +43,8 @@ type SuishoujiImportTemplateProps = {
   /** 认得出的商家名（账本商家与预设商家），用于从备注识别商家。 */
   knownMerchantNames: readonly string[];
   ledgerId?: string;
+  /** 测试与 Story 注入参考汇率；默认请求服务端。 */
+  loadDailyRate?: LoadDailyTransferRate;
 };
 
 /** 从随手记导出的 Excel 导入当前账本（#876、#1144）。 */
@@ -48,11 +52,13 @@ export function SuishoujiImportTemplate({
   executeBatchAction,
   knownMerchantNames,
   ledgerId,
+  loadDailyRate,
 }: SuishoujiImportTemplateProps) {
   const state = useSuishoujiImport({
     executeBatchAction,
     knownMerchantNames,
     ledgerId,
+    loadDailyRate,
   });
   const { execution, summary } = state;
   const [drawerSession, setDrawerSession] = useState(0);
@@ -111,17 +117,25 @@ export function SuishoujiImportTemplate({
               }}
               onModeChange={state.setNoMerchantMode}
             />
+            {summary.crossCurrencyTransfers.length > 0 ? (
+              <SuishoujiCrossCurrencyTransferCard
+                amounts={state.decisions.transferTargetAmounts}
+                disabled={execution.isImporting}
+                onChange={state.setTransferTargetAmount}
+                rows={summary.crossCurrencyTransfers}
+              />
+            ) : null}
             {summary.projectRowCount > 0 ? (
               <ProjectCard
                 count={summary.projectRowCount}
                 disabled={execution.isImporting}
                 onChange={state.setProjectToNote}
-                toNote={state.projectToNote}
+                toNote={state.decisions.projectToNote}
               />
             ) : null}
             {summary.photoCount > 0 ? (
               <PhotoCard
-                checked={state.includePhotos}
+                checked={state.decisions.includePhotos}
                 count={summary.photoCount}
                 disabled={execution.isImporting}
                 onChange={state.setIncludePhotos}
@@ -131,7 +145,7 @@ export function SuishoujiImportTemplate({
               <SuishoujiAccountTypeCard
                 accounts={summary.accounts}
                 onChange={state.setAccountType}
-                types={state.accountTypes}
+                types={state.decisions.accountTypes}
               />
             ) : null}
             <Stack spacing={1}>
@@ -178,7 +192,7 @@ export function SuishoujiImportTemplate({
       </Stack>
 
       <SuishoujiNoteMerchantDrawer
-        accepted={state.acceptedNoteMerchants}
+        accepted={state.decisions.acceptedNoteMerchants}
         groups={state.groups}
         onClose={() => setDrawerOpen(false)}
         onConfirm={(accepted) => {
@@ -196,11 +210,6 @@ function summaryHints(summary: SuishoujiImportSummary) {
   return [
     summary.hasMemberColumn && m.memberColumnHint,
     summary.hasLiabilityRows && m.liabilityHint,
-    summary.crossCurrencyTransferRows.length > 0 &&
-      m.crossCurrencyTransfersHint(
-        summary.crossCurrencyTransferRows.length,
-        summary.crossCurrencyTransferRows,
-      ),
     summary.transferPhotoCount > 0 &&
       m.transferPhotosHint(summary.transferPhotoCount),
     summary.renamedCategories.length > 0 &&

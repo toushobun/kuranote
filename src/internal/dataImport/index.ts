@@ -55,9 +55,13 @@ export type {
   SuishoujiIncomeExpenseRow,
   SuishoujiNoteMerchantGroup,
   SuishoujiRowOrigin,
+  SuishoujiTransferRow,
   SuishoujiWorkbook,
 } from "internal/dataImport/entity/suishouji";
-export { parseSuishoujiWorkbook } from "internal/dataImport/util/suishouji/parseSuishoujiWorkbook";
+export {
+  isSuishoujiCrossCurrencyTransfer,
+  parseSuishoujiWorkbook,
+} from "internal/dataImport/util/suishouji/parseSuishoujiWorkbook";
 export { recognizeNoteMerchants } from "internal/dataImport/util/suishouji/recognizeNoteMerchants";
 export {
   analyzeSuishoujiImport,
