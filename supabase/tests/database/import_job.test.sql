@@ -94,6 +94,18 @@ select is(pg_temp.err(format(
     'update public.import_job set status = %L where id = %L', 'running', pg_temp.id(2))),
     'ok', '前一个导入结束后可以开始');
 
+select diag('重试失败的部分（失败单元改回待执行、任务回到进行中）');
+select pg_temp.act('00000000-0000-4000-8000-000000000031');
+update public.import_job_unit set status = 'failed', reason = '网络不稳定。', retryable = true, attempts = 2
+where job_id = pg_temp.id(1) and seq = 0;
+select is(pg_temp.affected(format(
+    'update public.import_job_unit set status = %L, attempts = 0, reason = null, retryable = false where job_id = %L and status = %L',
+    'pending', pg_temp.id(1), 'failed')),
+    1, '发起人可以把失败单元改回待执行');
+select is(pg_temp.err(format(
+    'update public.import_job set status = %L where id = %L', 'running', pg_temp.id(1))),
+    '23505', '账本上已有别的导入在进行时不能重试');
+
 select diag('导入内容只能放在本人目录');
 select pg_temp.act('00000000-0000-4000-8000-000000000031');
 select is(pg_temp.err(format(

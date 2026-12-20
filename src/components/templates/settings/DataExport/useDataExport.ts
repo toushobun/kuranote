@@ -9,6 +9,7 @@ import {
   AccountSeparatorDataExportError,
 } from "internal/dataExport";
 import type { DataExportAction } from "types/dataExport";
+import { saveFile, xlsxMimeType } from "utils/saveFile";
 
 export function useDataExport(exportAction: DataExportAction) {
   const busy = useRef(false);
@@ -65,23 +66,9 @@ export function useDataExport(exportAction: DataExportAction) {
             },
           })
         : await buildDataExportWorkbook(state.data);
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      try {
-        anchor.href = url;
-        const fileName = buildDataExportFileName(state.ledgerName);
-        anchor.download = fileName;
-        document.body.appendChild(anchor);
-        anchor.click();
-        setDownloadedFile(fileName);
-      } finally {
-        anchor.remove();
-        // 延后释放，给浏览器接管下载留出时间。
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
+      const fileName = buildDataExportFileName(state.ledgerName);
+      saveFile(new Blob([buffer], { type: xlsxMimeType }), fileName);
+      setDownloadedFile(fileName);
     } catch (error) {
       setError(
         error instanceof IncompleteDataExportError ||

@@ -24,6 +24,7 @@ import {
 } from "internal/dataImport/service/importJobService";
 import type { ImportJobPayload } from "internal/dataImport/util/parseImportJobPayload";
 import {
+  ConflictError,
   NotFoundError,
   ValidationError,
 } from "internal/shared/errors/appError";
@@ -86,9 +87,17 @@ function createFakeRepository(initialJob: ImportJobRecord | null) {
     }),
     insertJob: vi.fn(async () => jobId),
     insertUnits: vi.fn(
-      async (_id, entries: Omit<ImportJobUnitRecord, "seq">[]) => {
-        units = entries.map((entry, seq) => ({ ...entry, seq }));
+      async (_id, entries: Omit<ImportJobUnitRecord, "attempts" | "seq">[]) => {
+        units = entries.map((entry, seq) => ({ ...entry, attempts: 0, seq }));
       },
+    ),
+    listFailedUnits: vi.fn(async () =>
+      units
+        .filter((unit) => unit.result?.status === "failed")
+        .map((unit) => ({
+          reason: unit.result!.reason ?? "",
+          unit: unit.unit,
+        })),
     ),
     listIssueUnits: vi.fn(async () =>
       units
@@ -99,6 +108,7 @@ function createFakeRepository(initialJob: ImportJobRecord | null) {
         .map((unit) => ({
           kind: unit.unit.kind,
           reason: unit.result?.reason ?? null,
+          retryable: unit.result?.retryable ?? false,
           rowNumbers:
             unit.unit.kind === "incomeExpense"
               ? unit.unit.group.rowNumbers
@@ -109,10 +119,28 @@ function createFakeRepository(initialJob: ImportJobRecord | null) {
         })),
     ),
     listPendingUnits: vi.fn(async (_id, limit) =>
-      units.filter((unit) => !unit.result).slice(0, limit),
+      units
+        .filter((unit) => !unit.result || unit.result.status === "pending")
+        .slice(0, limit)
+        .map((unit) => ({
+          ...unit,
+          attempts: unit.result?.attempts ?? unit.attempts,
+        })),
     ),
     markRunning: vi.fn(async (_id, input) => {
       job = { ...job!, ...input, status: "running" };
+    }),
+    resetFailedUnits: vi.fn(async () => {
+      const failed = units.filter((unit) => unit.result?.status === "failed");
+      units = units.map((unit) =>
+        unit.result?.status === "failed"
+          ? { ...unit, attempts: 0, result: undefined }
+          : unit,
+      );
+      return failed.length;
+    }),
+    restartJob: vi.fn(async () => {
+      job = { ...job!, failureCount: 0, finishedAt: null, status: "running" };
     }),
     saveUnitResults: vi.fn(async (_id, results) => {
       for (const result of results) {
@@ -155,7 +183,12 @@ function succeeded(recordId: string, warning: string | null = null) {
   return { recordId, status: "succeeded", warning } as const;
 }
 
+function failed(reason: string, retryable = false) {
+  return { reason, retryable, status: "failed" } as const;
+}
+
 const executeBatch = vi.fn();
+const wait = vi.fn(async () => undefined);
 const uploadPhoto = vi.fn<ImportJobPhotoUploader>();
 const logger = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
 
@@ -172,6 +205,7 @@ function setup(
     specialStatusEnabled,
     uploadPhoto,
     userId,
+    wait,
   });
   return { fake, service };
 }
@@ -339,7 +373,9 @@ describe("runJob", () => {
       successCount: importBatchSize + 1,
     });
     expect(fake.units[0].result).toEqual({
+      attempts: 0,
       reason: null,
+      retryable: false,
       seq: 0,
       status: "succeeded",
       transactionRecordId: "record-0",
@@ -436,7 +472,7 @@ describe("runJob", () => {
 
   it("未知异常只记安全日志，原因用统一文案", async () => {
     const { fake, service } = await startWith([entry(makeTransferUnit())]);
-    executeBatch.mockRejectedValueOnce(new Error("database secret"));
+    executeBatch.mockRejectedValue(new Error("database secret"));
 
     await service.runJob({ deadline: far(), jobId });
 
@@ -489,7 +525,7 @@ describe("runJob", () => {
     });
   });
 
-  it("照片上传失败时跳过这一笔，其他照片照常", async () => {
+  it("照片上传失败时这一笔留到下一批自动重试，其他照片照常", async () => {
     const photo = {
       chunk: 0,
       full: [0, 1] as [number, number],
@@ -506,13 +542,18 @@ describe("runJob", () => {
     );
     fake.files.set(`${folder}/photos-0.bin`, new Uint8Array([1, 2]));
     uploadPhoto
-      .mockRejectedValueOnce(new Error("storage"))
-      .mockResolvedValueOnce("attachment-2");
+      .mockResolvedValue("attachment-2")
+      .mockRejectedValueOnce(new Error("storage"));
 
     await service.runJob({ deadline: far(), jobId });
 
-    expect(fake.units[0].result?.status).toBe("failed");
+    expect(executeBatch.mock.calls[0][0].units).toHaveLength(1);
+    expect(fake.units[0].result).toMatchObject({
+      attempts: 1,
+      status: "succeeded",
+    });
     expect(fake.units[1].result?.status).toBe("succeeded");
+    expect(fake.job).toMatchObject({ failureCount: 0, successCount: 2 });
   });
 
   it("持有人映射与新建的待邀请成员、支出明细 ID 带到下一批", async () => {
@@ -553,6 +594,143 @@ describe("runJob", () => {
   });
 });
 
+describe("自动重试", () => {
+  it("临时失败的单元等一会儿再试，最多重试 2 次后才记为失败", async () => {
+    const { fake, service } = await startWith([entry(makeTransferUnit())]);
+    executeBatch.mockImplementation(async () => ({
+      createdPlaceholderCount: 0,
+      details: [],
+      failureCount: 1,
+      holderMissingCount: 0,
+      resolvedHolderMapping: {},
+      successCount: 0,
+      unitResults: [failed("网络不稳定。", true)],
+    }));
+
+    await service.runJob({ deadline: far(), jobId });
+
+    expect(executeBatch).toHaveBeenCalledTimes(3);
+    expect(wait).toHaveBeenCalledTimes(2);
+    expect(fake.units[0].result).toMatchObject({
+      attempts: 2,
+      retryable: true,
+      status: "failed",
+    });
+    expect(fake.job).toMatchObject({ failureCount: 1, status: "completed" });
+  });
+
+  it("重试成功时不计入失败", async () => {
+    const { fake, service } = await startWith([entry(makeTransferUnit())]);
+    executeBatch.mockResolvedValueOnce({
+      createdPlaceholderCount: 0,
+      details: [],
+      failureCount: 1,
+      holderMissingCount: 0,
+      resolvedHolderMapping: {},
+      successCount: 0,
+      unitResults: [failed("网络不稳定。", true)],
+    });
+
+    await service.runJob({ deadline: far(), jobId });
+
+    expect(fake.units[0].result).toMatchObject({
+      attempts: 1,
+      status: "succeeded",
+    });
+    expect(fake.job).toMatchObject({ failureCount: 0, successCount: 1 });
+  });
+
+  it("数据问题不重试，直接记为失败", async () => {
+    const { fake, service } = await startWith([entry(makeTransferUnit())]);
+    executeBatch.mockResolvedValueOnce({
+      createdPlaceholderCount: 0,
+      details: [],
+      failureCount: 1,
+      holderMissingCount: 0,
+      resolvedHolderMapping: {},
+      successCount: 0,
+      unitResults: [failed("账户已归档。")],
+    });
+
+    await service.runJob({ deadline: far(), jobId });
+
+    expect(executeBatch).toHaveBeenCalledOnce();
+    expect(wait).not.toHaveBeenCalled();
+    expect(fake.units[0].result).toMatchObject({
+      attempts: 0,
+      retryable: false,
+      status: "failed",
+    });
+  });
+});
+
+describe("retryFailed 与 getFailedRows", () => {
+  async function finishWithOneFailure() {
+    const transfer = makeTransferUnit({ rowNumber: 3 });
+    const context = await startWith([
+      entry(makeTransferUnit()),
+      entry(transfer),
+    ]);
+    executeBatch.mockResolvedValueOnce({
+      createdPlaceholderCount: 0,
+      details: [],
+      failureCount: 1,
+      holderMissingCount: 0,
+      resolvedHolderMapping: {},
+      successCount: 1,
+      unitResults: [succeeded("r"), failed("账户已归档。")],
+    });
+    await context.service.runJob({ deadline: far(), jobId });
+    return { ...context, transfer };
+  }
+
+  it("下载失败的行时返回失败单元与原因", async () => {
+    const { service, transfer } = await finishWithOneFailure();
+
+    expect(await service.getFailedRows(jobId)).toEqual({
+      fileName: "随手记.xlsx",
+      rows: [{ reason: "账户已归档。", unit: transfer }],
+    });
+  });
+
+  it("只把失败的单元改回待执行，任务重新进行，再跑时只执行失败的部分", async () => {
+    const { fake, service } = await finishWithOneFailure();
+
+    await service.retryFailed(jobId);
+
+    expect(fake.job).toMatchObject({ failureCount: 0, status: "running" });
+    await service.runJob({ deadline: far(), jobId });
+    expect(executeBatch).toHaveBeenCalledTimes(2);
+    expect(executeBatch.mock.calls[1][0].units).toHaveLength(1);
+    expect(fake.job).toMatchObject({
+      failureCount: 0,
+      status: "completed",
+      successCount: 2,
+    });
+  });
+
+  it("账本上已有别的导入在进行时不重试", async () => {
+    const { fake, service } = await finishWithOneFailure();
+    vi.mocked(fake.repository.findRunningJob).mockResolvedValueOnce(
+      makeJob({ id: "00000000-0000-4000-8000-000000000072" }),
+    );
+
+    await expect(service.retryFailed(jobId)).rejects.toBeInstanceOf(
+      ConflictError,
+    );
+    expect(fake.repository.resetFailedUnits).not.toHaveBeenCalled();
+  });
+
+  it("没有失败或还没结束的任务不做任何事", async () => {
+    const { fake, service } = setup(makeJob({ status: "running" }));
+
+    await service.retryFailed(jobId);
+
+    expect(fake.repository.resetFailedUnits).not.toHaveBeenCalled();
+    expect(fake.repository.restartJob).not.toHaveBeenCalled();
+  });
+});
+
 describe("stopJob 与 getJobView", () => {
   it("只停止进行中的任务", async () => {
     const { fake, service } = setup(makeJob({ status: "completed" }));
@@ -576,16 +754,14 @@ describe("stopJob 与 getJobView", () => {
       holderMissingCount: 1,
       resolvedHolderMapping: {},
       successCount: 1,
-      unitResults: [
-        { reason: "账户已归档。", status: "failed" },
-        succeeded("r", "未匹配持有人"),
-      ],
+      unitResults: [failed("账户已归档。"), succeeded("r", "未匹配持有人")],
     });
     await service.runJob({ deadline: far(), jobId });
 
     expect((await service.getJobView(jobId)).details).toEqual([
       {
         reason: "账户已归档。",
+        retryable: false,
         rowNumbers: [9],
         sheet: "transfer",
         sheetLabel: "转账",

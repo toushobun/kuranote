@@ -1,4 +1,5 @@
 import type {
+  ImportJobFailedRow,
   ImportJobSource,
   ImportJobView,
   ImportMerchantMerge,
@@ -25,6 +26,14 @@ export type StopImportJobAction = (jobId: string) => Promise<ActionState>;
 export type LoadImportJobAction = (
   jobId: string,
 ) => Promise<ActionState & { job?: ImportJobView }>;
+
+/** 「重试失败的 N 笔」；成功返回空对象，之后由执行入口继续导入。 */
+export type RetryImportJobAction = (jobId: string) => Promise<ActionState>;
+
+/** 「下载失败的行」：失败的单元与原因，由浏览器生成 Excel。 */
+export type LoadImportJobFailedRowsAction = (
+  jobId: string,
+) => Promise<ActionState & { fileName?: string; rows?: ImportJobFailedRow[] }>;
 
 /** 随手记导入前准备合并的商家（#1238）；成功返回空对象。 */
 export type PrepareImportMerchantMergesAction = (

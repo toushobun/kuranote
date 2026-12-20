@@ -939,7 +939,7 @@ describe("DataImportExecutionService", () => {
     });
     // 后台导入（#1242）按单元记下结果与记录 ID，顺序与传入的单元一致。
     expect(result.unitResults).toEqual([
-      { reason: "交易写入失败。", status: "failed" },
+      { reason: "交易写入失败。", retryable: true, status: "failed" },
       { recordId: "record-2", status: "succeeded", warning: null },
     ]);
   });

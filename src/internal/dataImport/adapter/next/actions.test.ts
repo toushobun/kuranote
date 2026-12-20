@@ -10,7 +10,9 @@ const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   service: {
     createJob: vi.fn(),
+    getFailedRows: vi.fn(),
     getJobView: vi.fn(),
+    retryFailed: vi.fn(),
     startJob: vi.fn(),
     stopJob: vi.fn(),
   },
@@ -30,6 +32,8 @@ vi.mock("internal/container", () => ({
 import {
   createImportJob,
   loadImportJob,
+  loadImportJobFailedRows,
+  retryImportJob,
   startImportJob,
   stopImportJob,
 } from "internal/dataImport/adapter/next/actions";
@@ -182,6 +186,51 @@ describe("stopImportJob", () => {
 
     expect(await stopImportJob(jobId)).toEqual(
       errorState(importJobMessages.notFound),
+    );
+  });
+});
+
+describe("retryImportJob", () => {
+  it("改回待执行后失效数据导入导出页", async () => {
+    mocks.service.retryFailed.mockResolvedValue(undefined);
+
+    expect(await retryImportJob(jobId)).toEqual({});
+    expect(mocks.service.retryFailed).toHaveBeenCalledWith(jobId);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/settings/data");
+  });
+
+  it("账本上已有导入在进行时返回提示，不失效页面", async () => {
+    mocks.service.retryFailed.mockRejectedValue(
+      new ConflictError("import_job_running", importJobMessages.alreadyRunning),
+    );
+
+    expect(await retryImportJob(jobId)).toEqual(
+      errorState(importJobMessages.alreadyRunning),
+    );
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("任务 ID 不正确时不调用服务", async () => {
+    expect(await retryImportJob("x")).toEqual(
+      errorState(importJobMessages.notFound),
+    );
+    expect(mocks.service.retryFailed).not.toHaveBeenCalled();
+  });
+});
+
+describe("loadImportJobFailedRows", () => {
+  it("返回文件名与失败的行", async () => {
+    const result = { fileName: "随手记.xlsx", rows: [] };
+    mocks.service.getFailedRows.mockResolvedValue(result);
+
+    expect(await loadImportJobFailedRows(jobId)).toEqual(result);
+  });
+
+  it("读取失败时返回兜底提示", async () => {
+    mocks.service.getFailedRows.mockRejectedValue(new Error("timeout"));
+
+    expect(await loadImportJobFailedRows(jobId)).toEqual(
+      errorState(importJobMessages.failedRowsFailed),
     );
   });
 });

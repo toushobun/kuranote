@@ -12,7 +12,12 @@ export type ImportExecutionDetail = {
 /** 后台导入（#1242）按单元记录结果：与传入的执行单元一一对应。 */
 export type ImportUnitResult =
   | { recordId: string | null; status: "succeeded"; warning: string | null }
-  | { reason: string; status: "failed" };
+  | {
+      reason: string;
+      /** 网络、数据库等临时问题，重新执行可能成功（#1242 自动重试）。 */
+      retryable: boolean;
+      status: "failed";
+    };
 
 export type ImportBatchResult = {
   /** 仅返回后续退款或报销引用的支出明细 ID。 */
@@ -27,8 +32,14 @@ export type ImportBatchResult = {
 
 export type ImportExecutionResult = {
   createdPlaceholderCount: number;
-  /** 随手记的后台导入明细带原文件的表名（sheetLabel）。 */
-  details: (ImportExecutionDetail & { sheetLabel?: string })[];
+  /**
+   * 后台导入（#1242）的明细：随手记带原文件的表名（sheetLabel）；
+   * 失败明细区分临时问题（retryable）与数据本身的问题。
+   */
+  details: (ImportExecutionDetail & {
+    retryable?: boolean;
+    sheetLabel?: string;
+  })[];
   failureCount: number;
   holderMissingCount: number;
   successCount: number;

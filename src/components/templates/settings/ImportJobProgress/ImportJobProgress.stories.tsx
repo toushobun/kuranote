@@ -16,7 +16,12 @@ const meta = {
     initialJob: running,
     ledgerId: "00000000-0000-4000-8000-000000000032",
     // Story 里进度不变；停止后显示「已停止」。
+    loadFailedRowsAction: async () => ({
+      fileName: running.fileName,
+      rows: [],
+    }),
     loadJobAction: async () => ({ job: running }),
+    retryJobAction: async () => ({}),
     stopJobAction: async () => ({}),
   },
 } satisfies Meta<typeof ImportJobProgressTemplate>;

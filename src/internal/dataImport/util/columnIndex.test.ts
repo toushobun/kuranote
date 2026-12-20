@@ -26,6 +26,10 @@ describe("findUnknownColumns", () => {
     ]);
   });
 
+  it("「下载失败的行」带的失败原因列不算未知列", () => {
+    expect(findUnknownColumns(["账户", "失败原因"], columns)).toEqual([]);
+  });
+
   it("忽略空白列名和首尾空白", () => {
     expect(findUnknownColumns(["  ", " 账户 ", "备注"], columns)).toEqual([
       "备注",

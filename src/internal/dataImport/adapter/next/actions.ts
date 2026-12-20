@@ -19,7 +19,9 @@ import type { ActionState } from "types/actions";
 import type {
   CreateImportJobAction,
   LoadImportJobAction,
+  LoadImportJobFailedRowsAction,
   PrepareImportMerchantMergesAction,
+  RetryImportJobAction,
   StartImportJobAction,
   StopImportJobAction,
 } from "types/dataImport";
@@ -116,6 +118,35 @@ export const stopImportJob: StopImportJobAction = async function stopImportJob(
   revalidatePath(routePaths.settingsData);
   return state;
 };
+
+/** 「重试失败的 N 笔」：失败的部分改回待执行，执行由 run 路由触发。 */
+export const retryImportJob: RetryImportJobAction =
+  async function retryImportJob(jobId) {
+    const parsed = importJobIdSchema.safeParse(jobId);
+    if (!parsed.success) return createErrorState(importJobMessages.notFound);
+    const state = await withImportJobService(
+      "retry import job",
+      importJobMessages.retryFailed,
+      async (service): Promise<ActionState> => {
+        await service.retryFailed(parsed.data);
+        return {};
+      },
+    );
+    if (!("error" in state)) revalidatePath(routePaths.settingsData);
+    return state;
+  };
+
+/** 「下载失败的行」。 */
+export const loadImportJobFailedRows: LoadImportJobFailedRowsAction =
+  async function loadImportJobFailedRows(jobId) {
+    const parsed = importJobIdSchema.safeParse(jobId);
+    if (!parsed.success) return createErrorState(importJobMessages.notFound);
+    return withImportJobService(
+      "load import job failed rows",
+      importJobMessages.failedRowsFailed,
+      (service) => service.getFailedRows(parsed.data),
+    );
+  };
 
 /** 进度页轮询用。 */
 export const loadImportJob: LoadImportJobAction = async function loadImportJob(

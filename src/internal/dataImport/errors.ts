@@ -159,6 +159,8 @@ export const importJobMessages = {
   alreadyRunning: "这个账本有导入正在进行，请等它完成后再导入。",
   loadFailed: "导入进度读取失败，请稍后重试。",
   notFound: "找不到这次导入，可能已被删除。",
+  retryFailed: "重试没能开始，请稍后再试。",
+  failedRowsFailed: "失败的行读取失败，请稍后重试。",
   startFailed: "导入没能开始，请稍后重试。",
   stopFailed: "停止导入失败，请稍后重试。",
   uploadFailed: "上传导入内容失败，请检查网络后重新点「开始导入」。",
