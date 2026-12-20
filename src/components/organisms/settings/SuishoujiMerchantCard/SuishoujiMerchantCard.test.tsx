@@ -39,6 +39,22 @@ describe("SuishoujiMerchantCard", () => {
     expect(onAdjust).toHaveBeenCalled();
   });
 
+  it("有写法相近的商家时显示组数与合并进度，可打开调整", () => {
+    const onSimilarAdjust = vi.fn();
+    renderCard({
+      similar: { groupCount: 3, mergedCount: 2, onAdjust: onSimilarAdjust },
+    });
+
+    expect(screen.getByText("3 组")).toBeInTheDocument();
+    expect(
+      screen.getByText("已合并 2 组，还有 1 组没合并"),
+    ).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "写法相近的商家：调整" }),
+    );
+    expect(onSimilarAdjust).toHaveBeenCalled();
+  });
+
   it("备注里没有商家时不显示「调整」", () => {
     renderCard({ candidateCount: 0, noteCount: 0 });
 

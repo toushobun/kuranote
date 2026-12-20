@@ -103,7 +103,17 @@ export interface DataImportExecutionService {
   }): Promise<ImportHolderMappingOptions>;
   /** 账本商家的名称、显示名与别名；随手记导入识别备注里的商家用（#876）。 */
   loadMerchantNames(input: { ledgerId: string }): Promise<string[]>;
+  /**
+   * 随手记导入前准备合并的商家（#1238）：按合并后的名称找到或新建商家，
+   * 其他写法加为别名；已属于别的商家的写法跳过，避免导入时同名歧义。
+   */
+  prepareMerchantMerges(input: {
+    ledgerId: string;
+    merges: ImportMerchantMerge[];
+  }): Promise<void>;
 }
+
+export type ImportMerchantMerge = { aliases: string[]; name: string };
 
 /**
  * 名称匹配与数据库 `lower(name)` 唯一约束对齐，不区分大小写。
@@ -292,6 +302,54 @@ export function createDataImportExecutionService({
         ledgerId,
       });
       return [...new Set(merchants.flatMap((merchant) => merchant.matchNames))];
+    },
+
+    async prepareMerchantMerges({ ledgerId, merges }) {
+      const { merchants } = await merchantImportService.loadContext({
+        ledgerId,
+      });
+      for (const merge of merges) {
+        const matches = resolveUniqueByName(
+          merchants,
+          (merchant) => merchant.matchNames,
+          merge.name,
+        );
+        if (matches.length > 1) {
+          throw new ValidationError(
+            dataImportErrorCodes.referenceInvalid,
+            dataImportExecutionErrorMessages.merchantAmbiguous(merge.name),
+          );
+        }
+        let merchant = matches[0];
+        if (!merchant) {
+          const created = await merchantImportService.createMerchant({
+            ledgerId,
+            name: merge.name,
+            tagIds: [],
+          });
+          merchant = {
+            id: created.merchantId,
+            matchNames: [merge.name],
+            tagIds: [],
+          };
+          merchants.push(merchant);
+        }
+        const target = merchant;
+        const aliases = merge.aliases.filter((alias) =>
+          resolveUniqueByName(
+            merchants,
+            (candidate) => candidate.matchNames,
+            alias,
+          ).every((candidate) => candidate.id === target.id),
+        );
+        if (aliases.length === 0) continue;
+        await merchantImportService.addAliases({
+          aliases,
+          ledgerId,
+          merchantId: target.id,
+        });
+        target.matchNames.push(...aliases);
+      }
     },
 
     async executeBatch({

@@ -3,6 +3,7 @@ import {
   merchantTagIconOptions,
 } from "config/merchantTagIcons";
 import { matchKuraItemIconByName } from "utils/kuraItemIconMatch";
+import type { MerchantData } from "internal/merchant/repository/merchantRepository";
 import type { MerchantService } from "internal/merchant/service/merchantService";
 
 export type MerchantImportEntry = {
@@ -22,6 +23,12 @@ export type MerchantImportContext = {
 };
 
 export interface MerchantImportService {
+  /** 给商家追加别名（已有的写法由调用方排除）；其他资料不变。 */
+  addAliases(input: {
+    aliases: string[];
+    ledgerId: string;
+    merchantId: string;
+  }): Promise<void>;
   addTag(input: {
     ledgerId: string;
     merchantId: string;
@@ -39,9 +46,7 @@ export interface MerchantImportService {
   loadContext(input: { ledgerId: string }): Promise<MerchantImportContext>;
 }
 
-function toImportEntry(
-  merchant: Awaited<ReturnType<MerchantService["getMerchant"]>>,
-): MerchantImportEntry {
+function toImportEntry(merchant: MerchantData): MerchantImportEntry {
   return {
     id: merchant.id,
     matchNames: [
@@ -69,24 +74,58 @@ export function createMerchantImportService(
     };
   }
 
-  return {
-    async addTag({ ledgerId, merchantId, tagId }) {
-      const merchant = await service.getMerchant({ ledgerId, merchantId });
-      if (merchant.tags.some((tag) => tag.id === tagId)) return;
+  /** 保持商家现有资料，只追加别名或分类。 */
+  async function updateKeepingDetails(
+    ledgerId: string,
+    merchantId: string,
+    change: (merchant: MerchantData) => {
+      addedAliases?: string[];
+      tagIds?: string[];
+    } | null,
+  ) {
+    const merchant = await service.getMerchant({ ledgerId, merchantId });
+    const patch = change(merchant);
+    if (!patch) return;
+    await service.updateMerchant({
+      addedAliases: patch.addedAliases ?? [],
+      archivedAliasIds: [],
+      preferredAlias:
+        merchant.aliases.find((alias) => alias.is_preferred)?.alias ?? null,
+      ledgerId,
+      merchantId,
+      name: merchant.name,
+      note: merchant.note,
+      previewIconUrl: null,
+      siteUrl: merchant.website_url,
+      tagIds: patch.tagIds ?? merchant.tags.map((tag) => tag.id),
+    });
+  }
 
-      await service.updateMerchant({
-        addedAliases: [],
-        archivedAliasIds: [],
-        preferredAlias:
-          merchant.aliases.find((alias) => alias.is_preferred)?.alias ?? null,
-        ledgerId,
-        merchantId,
-        name: merchant.name,
-        note: merchant.note,
-        previewIconUrl: null,
-        siteUrl: merchant.website_url,
-        tagIds: [...merchant.tags.map((tag) => tag.id), tagId],
+  return {
+    async addAliases({ aliases, ledgerId, merchantId }) {
+      await updateKeepingDetails(ledgerId, merchantId, (merchant) => {
+        const known = new Set(
+          [merchant.name, ...merchant.aliases.map((alias) => alias.alias)].map(
+            (name) => name.toLowerCase(),
+          ),
+        );
+        const addedAliases = [
+          ...new Map(
+            aliases
+              .filter((alias) => !known.has(alias.toLowerCase()))
+              .map((alias) => [alias.toLowerCase(), alias]),
+          ).values(),
+        ];
+        return addedAliases.length > 0 ? { addedAliases } : null;
       });
+    },
+
+    async addTag({ ledgerId, merchantId, tagId }) {
+      await updateKeepingDetails(ledgerId, merchantId, (merchant) =>
+        merchant.tags.some((tag) => tag.id === tagId)
+          ? null
+          : { tagIds: [...merchant.tags.map((tag) => tag.id), tagId] },
+      );
     },
 
     async createMerchant({ ledgerId, name, tagIds }) {

@@ -28,8 +28,12 @@ import { SuishoujiCrossCurrencyTransferCard } from "organisms/settings/Suishouji
 import { SuishoujiAccountTypeCard } from "organisms/settings/SuishoujiAccountTypeCard/SuishoujiAccountTypeCard";
 import { SuishoujiMerchantCard } from "organisms/settings/SuishoujiMerchantCard/SuishoujiMerchantCard";
 import { SuishoujiNoteMerchantDrawer } from "organisms/settings/SuishoujiNoteMerchantDrawer/SuishoujiNoteMerchantDrawer";
+import { SuishoujiSimilarMerchantDrawer } from "organisms/settings/SuishoujiSimilarMerchantDrawer/SuishoujiSimilarMerchantDrawer";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
-import type { DataImportBatchStateAction } from "types/dataImport";
+import type {
+  DataImportBatchStateAction,
+  PrepareImportMerchantMergesAction,
+} from "types/dataImport";
 import { groupValidationIssues } from "utils/groupDataImportIssues";
 
 import { useSuishoujiImport } from "./useSuishoujiImport";
@@ -43,8 +47,11 @@ type SuishoujiImportTemplateProps = {
   /** 认得出的商家名（账本商家与预设商家），用于从备注识别商家。 */
   knownMerchantNames: readonly string[];
   ledgerId?: string;
+  /** 账本商家名（名称、显示名、别名），合并写法相近的商家时标出「账本里已有」。 */
+  ledgerMerchantNames: readonly string[];
   /** 测试与 Story 注入参考汇率；默认请求服务端。 */
   loadDailyRate?: LoadDailyTransferRate;
+  prepareMerchantMergesAction: PrepareImportMerchantMergesAction;
 };
 
 /** 从随手记导出的 Excel 导入当前账本（#876、#1144）。 */
@@ -52,17 +59,24 @@ export function SuishoujiImportTemplate({
   executeBatchAction,
   knownMerchantNames,
   ledgerId,
+  ledgerMerchantNames,
   loadDailyRate,
+  prepareMerchantMergesAction,
 }: SuishoujiImportTemplateProps) {
   const state = useSuishoujiImport({
     executeBatchAction,
     knownMerchantNames,
     ledgerId,
+    ledgerMerchantNames,
     loadDailyRate,
+    prepareMerchantMergesAction,
   });
   const { execution, summary } = state;
   const [drawerSession, setDrawerSession] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [similarSession, setSimilarSession] = useState(0);
+  const [similarOpen, setSimilarOpen] = useState(false);
+  const importing = execution.isImporting || state.isPreparing;
   const completed = execution.executionStatus === "completed";
   const showOptions = summary !== null && !completed;
   const groupedIssues = groupValidationIssues(state.issues, state.rowOrigin);
@@ -116,6 +130,16 @@ export function SuishoujiImportTemplate({
                 setDrawerOpen(true);
               }}
               onModeChange={state.setNoMerchantMode}
+              similar={{
+                groupCount: state.similarGroups.length,
+                mergedCount: state.similarGroups.filter((group) =>
+                  state.mergeSelections.has(group.key),
+                ).length,
+                onAdjust: () => {
+                  setSimilarSession((current) => current + 1);
+                  setSimilarOpen(true);
+                },
+              }}
             />
             {summary.crossCurrencyTransfers.length > 0 ? (
               <SuishoujiCrossCurrencyTransferCard
@@ -148,10 +172,10 @@ export function SuishoujiImportTemplate({
             ) : null}
             <Stack spacing={1}>
               <ActionButton
-                disabled={!state.canStart && !execution.isImporting}
+                disabled={!state.canStart && !importing}
                 fullWidth
                 onClick={state.handleStartImport}
-                pending={execution.isImporting}
+                pending={importing}
                 pendingLabel={executionMessages.importingButton}
                 variant="contained"
               >
@@ -177,6 +201,10 @@ export function SuishoujiImportTemplate({
           </>
         ) : null}
 
+        {state.prepareError ? (
+          <Alert severity="error">{state.prepareError}</Alert>
+        ) : null}
+
         {execution.executionError ? (
           <Alert severity="error">{execution.executionError}</Alert>
         ) : null}
@@ -199,6 +227,17 @@ export function SuishoujiImportTemplate({
         }}
         open={drawerOpen}
         sessionId={drawerSession}
+      />
+      <SuishoujiSimilarMerchantDrawer
+        groups={state.similarGroups}
+        onClose={() => setSimilarOpen(false)}
+        onConfirm={(selections) => {
+          state.setMergeSelections(selections);
+          setSimilarOpen(false);
+        }}
+        open={similarOpen}
+        selections={state.mergeSelections}
+        sessionId={similarSession}
       />
     </SettingsPageLayout>
   );

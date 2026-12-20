@@ -137,6 +137,7 @@ function createDependencies() {
     listCategories: vi.fn(async () => []),
   };
   const merchantImportService: MerchantImportService = {
+    addAliases: vi.fn(async () => undefined),
     addTag: vi.fn(async () => undefined),
     createMerchant: vi.fn(async ({ name }) => ({
       merchantId: `merchant-${name}`,
@@ -1396,6 +1397,45 @@ describe("持有人映射", () => {
         ledgerId: "ledger-1",
       }),
     ).resolves.toEqual(["永旺", "AEON", "肯德基"]);
+  });
+
+  it("prepareMerchantMerges 找到或新建合并后的商家，别名跳过属于别的商家的写法", async () => {
+    const dependencies = createDependencies();
+    vi.mocked(dependencies.merchantImportService.loadContext).mockResolvedValue(
+      {
+        merchants: [
+          { id: "m-1", matchNames: ["西松屋"], tagIds: [] },
+          { id: "m-2", matchNames: ["西松屋2"], tagIds: [] },
+        ],
+        tags: [],
+      },
+    );
+
+    await createDataImportExecutionService(dependencies).prepareMerchantMerges({
+      ledgerId: "ledger-1",
+      merges: [
+        { aliases: ["西松屋1", "西松屋2"], name: "西松屋" },
+        { aliases: ["鹤桥商店街"], name: "鹤桥商业街" },
+      ],
+    });
+
+    const { addAliases, createMerchant } = dependencies.merchantImportService;
+    expect(createMerchant).toHaveBeenCalledTimes(1);
+    expect(createMerchant).toHaveBeenCalledWith({
+      ledgerId: "ledger-1",
+      name: "鹤桥商业街",
+      tagIds: [],
+    });
+    expect(addAliases).toHaveBeenNthCalledWith(1, {
+      aliases: ["西松屋1"],
+      ledgerId: "ledger-1",
+      merchantId: "m-1",
+    });
+    expect(addAliases).toHaveBeenNthCalledWith(2, {
+      aliases: ["鹤桥商店街"],
+      ledgerId: "ledger-1",
+      merchantId: "merchant-鹤桥商业街",
+    });
   });
 });
 

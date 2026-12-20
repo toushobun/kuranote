@@ -30,6 +30,7 @@ function decisions(
     acceptedNoteMerchants: new Map(),
     accountTypes: new Map(),
     includePhotos: true,
+    mergedMerchantNames: new Map(),
     projectToNote: false,
     transferTargetAmounts: new Map(),
     ...values,
@@ -101,6 +102,30 @@ describe("buildSuishoujiImportTables", () => {
       ["新天地商场", "雪糕"],
       ["", "拉面，大碗"],
       ["", ""],
+    ]);
+  });
+
+  it("勾选合并的写法相近商家改用合并后的名称", async () => {
+    const { sources, workbook } = await load({
+      支出: [{ 商家: "西松屋1" }, { 商家: "西松屋" }, { 商家: "西友" }],
+    });
+
+    const { tables } = buildSuishoujiImportTables(
+      workbook,
+      sources,
+      decisions({
+        mergedMerchantNames: new Map([
+          ["西松屋1", "西松屋"],
+          ["西松屋", "西松屋"],
+        ]),
+      }),
+    );
+
+    const merchantColumn = tables[0]!.headerRow.indexOf("商家");
+    expect(tables[0]!.rows.map(({ cells }) => cells[merchantColumn])).toEqual([
+      "西松屋",
+      "西松屋",
+      "西友",
     ]);
   });
 

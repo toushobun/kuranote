@@ -182,6 +182,25 @@ export const suishoujiImportMessages = {
       `${sheet} 第 ${rowNumber} 行`,
     emptyNote: "（无备注）",
     showAll: (count: number) => `显示全部 ${count} 笔`,
+    similarTitle: "写法相近的商家",
+    similarCount: (count: number) => `${count} 组`,
+    similarStatus: (merged: number, rest: number) =>
+      merged === 0
+        ? "可以合并成一个商家导入"
+        : rest === 0
+          ? `已合并 ${merged} 组`
+          : `已合并 ${merged} 组，还有 ${rest} 组没合并`,
+  },
+  similarMerchantDrawer: {
+    title: "写法相近的商家",
+    close: "关闭",
+    hint: "勾选的会合并成一个商家，用选中的名称导入；其他写法存为别名。",
+    mergeLabel: "合并为一个商家",
+    mergeAriaLabel: (names: string) => `合并 ${names}`,
+    nameTitle: "合并后的名称",
+    count: (count: number) => `${count} 笔`,
+    existing: "账本里已有",
+    confirm: "确定",
   },
   noteMerchantDrawer: {
     title: "备注里的商家",

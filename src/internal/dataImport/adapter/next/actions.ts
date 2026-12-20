@@ -14,7 +14,13 @@ import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/curren
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
-import type { DataImportBatchActionState } from "types/dataImport";
+import type {
+  DataImportBatchActionState,
+  PrepareImportMerchantMergesAction,
+} from "types/dataImport";
+import { z } from "zod";
+
+import { merchantNameMaxLength } from "config/merchantLimits";
 
 /**
  * 「开始导入」的单批 Server Action。文件由浏览器端解析，这里每次只接收这一批
@@ -88,3 +94,54 @@ export async function executeDataImportBatch(
     );
   }
 }
+
+const merchantMergeNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(merchantNameMaxLength);
+const merchantMergesSchema = z
+  .array(
+    z.object({
+      aliases: z.array(merchantMergeNameSchema).min(1).max(100),
+      name: merchantMergeNameSchema,
+    }),
+  )
+  .max(1000);
+
+/**
+ * 随手记导入开始前：把用户勾选合并的写法相近商家准备好（#1238）。
+ * 之后导入的记录用合并后的名称，自然落到这个商家。
+ */
+export const prepareImportMerchantMerges: PrepareImportMerchantMergesAction =
+  async function prepareImportMerchantMerges(merges) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    const parsed = merchantMergesSchema.safeParse(merges);
+    if (!parsed.success) {
+      return createErrorState(
+        dataImportErrorMessages[dataImportErrorCodes.validationFailed],
+      );
+    }
+    try {
+      const dependencies = await createServerRequestDependencies();
+      await createRequestContainer(dependencies)
+        .dataImport.createExecutionService(currentLedger)
+        .prepareMerchantMerges({
+          ledgerId: currentLedger.id,
+          merges: parsed.data,
+        });
+      return {};
+    } catch (error) {
+      if (error instanceof AppError) return createErrorState(error.message);
+      console.error(
+        "[dataImport] prepare merchant merges failed unexpectedly",
+        {
+          errorName: error instanceof Error ? error.name : "unknown",
+          ledgerId: currentLedger.id,
+        },
+      );
+      return createErrorState(
+        dataImportErrorMessages[dataImportErrorCodes.executionFailed],
+      );
+    }
+  };
