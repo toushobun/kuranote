@@ -240,21 +240,28 @@ describe("parseIncomeExpenseSheet", () => {
     ]);
   });
 
-  it("商家 / 一级分类 / 账户为空时分别报告错误", () => {
+  it("一级分类 / 账户为空时分别报告错误", () => {
     const table = buildTable([
-      validRowCells({ 商家: "" }),
       validRowCells({ 一级分类: "" }),
       validRowCells({ 账户: "" }),
     ]);
     const result = parseIncomeExpenseSheet(table);
     expect(
       result.issues.map((issue) => issue.kind === "row" && issue.column),
-    ).toEqual(["商家", "一级分类", "账户"]);
+    ).toEqual(["一级分类", "账户"]);
+  });
+
+  it("商家留空时不报错（导入为无商家记录）", () => {
+    const result = parseIncomeExpenseSheet(
+      buildTable([validRowCells({ 商家: "" })]),
+    );
+    expect(result.issues).toEqual([]);
+    expect(result.rows[0].sharedTexts["商家"]).toBe("");
   });
 
   it("一行出现多个错误时全部报告", () => {
     const table = buildTable([
-      validRowCells({ 商家: "", 一级分类: "", 金额: "abc" }),
+      validRowCells({ 账户: "", 一级分类: "", 金额: "abc" }),
     ]);
     const result = parseIncomeExpenseSheet(table);
     expect(result.issues).toHaveLength(3);

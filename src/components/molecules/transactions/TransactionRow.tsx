@@ -14,7 +14,7 @@ import { balanceAdjustmentText } from "config/balanceAdjustmentText";
 import { transferReceiptMessages } from "config/transactionStepFlowMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
-  transactionFallbackLabels,
+  noMerchantLabel,
   type TransactionBusinessStatus,
 } from "internal/transaction";
 import { themeColorTokens } from "theme/themeColorTokens";
@@ -66,7 +66,8 @@ export function TransactionRow({
     ? balanceAdjustmentText.title
     : isTransfer
       ? "账户周转"
-      : (item.merchant_name ?? transactionFallbackLabels.merchant);
+      : // 商家名为空即没有商家的记录（#1143）。
+        (item.merchant_name ?? noMerchantLabel);
   const amountColor = isAdjustment
     ? Number(item.amount) > 0
       ? incomeColor

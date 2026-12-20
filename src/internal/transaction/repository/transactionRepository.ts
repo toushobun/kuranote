@@ -89,7 +89,7 @@ export type CreateNormalTransactionInput = {
   attachmentIds?: string[];
   items: TransactionItemInput[];
   ledgerId: string;
-  merchantId: string;
+  merchantId: string | null;
   note: string | null;
   payments: TransactionPayment[];
   transactionAt: string;

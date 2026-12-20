@@ -7,7 +7,10 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Fragment, useRef, type FormEvent } from "react";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import {
+  flowMessages as m,
+  transactionLinkCandidateMessages as linkMessages,
+} from "config/transactionStepFlowMessages";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { AccountStep } from "organisms/transactions/AccountStep/AccountStep";
@@ -46,6 +49,9 @@ import { useTransactionConfirmStep } from "./useTransactionConfirmStep";
 export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
   const creation = useReceiptCreation();
   const f = props.form;
+  const merchantLabel =
+    f.selectedMerchant?.name ??
+    (f.noMerchantAllowed ? linkMessages.unassignedMerchant : m.selectMerchant);
   const readOnly = !!props.readOnly;
   // 付款未对上时，点提示条定位到支付区。
   const paymentSectionRef = useRef<HTMLDivElement>(null);
@@ -177,13 +183,13 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                   ) : undefined
                 }
                 label={m.merchant}
-                value={f.selectedMerchant?.name ?? m.selectMerchant}
+                value={merchantLabel}
                 error={hasVisibleIssue("merchant")}
                 readOnly={readOnly}
                 onClick={props.onMerchantClick}
               >
                 <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
-                  {f.selectedMerchant?.name ?? m.selectMerchant}
+                  {merchantLabel}
                 </Typography>
               </ReceiptHeaderButton>
               <ReceiptTimeButton

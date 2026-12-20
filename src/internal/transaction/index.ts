@@ -63,7 +63,10 @@ export {
   toRefundMinorUnits,
   toSignedBusinessNetMinorUnits,
 } from "internal/transaction/util/refundAllocation";
-export { transactionFallbackLabels } from "internal/transaction/util/transactionFallbackLabels";
+export {
+  noMerchantLabel,
+  transactionFallbackLabels,
+} from "internal/transaction/util/transactionFallbackLabels";
 export {
   emptyTransactionSearchPage,
   normalizeTransactionSearchQuery,

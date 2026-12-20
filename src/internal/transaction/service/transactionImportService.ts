@@ -19,7 +19,7 @@ export type ImportNormalTransactionInput = {
   payments: TransactionPayment[];
   items: ImportTransactionItemInput[];
   ledgerId: string;
-  merchantId: string;
+  merchantId: string | null;
   note: string | null;
   timeZoneOffsetMinutes: number;
   transactionAt: string;

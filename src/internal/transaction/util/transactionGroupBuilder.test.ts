@@ -118,6 +118,26 @@ describe("buildTransactionGroupSummaryPage", () => {
     });
   });
 
+  it("按商家分组时没有商家的记录归入「无商家」组", () => {
+    const page = buildTransactionGroupSummaryPage({
+      accounts,
+      categories,
+      currency: "JPY",
+      holderIdsByAccountId: new Map(),
+      groupBy: "merchant",
+      items: [item("expense-1", expenseCategory.id, "1200")],
+      merchants,
+      offset: 0,
+      pageSize: 20,
+      payments: [],
+      filters: defaultTransactionFilters,
+      records: [record("expense-1", "2026-06-10T01:00:00.000Z")],
+      recorders,
+    });
+
+    expect(page.groups[0].label).toBe("无商家");
+  });
+
   it.each(["parentCategory", "category"] as const)(
     "按 %s 分组时不纳入转账与余额调整，普通记录缺分类时「未知」组保留",
     (groupBy) => {

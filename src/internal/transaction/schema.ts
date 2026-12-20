@@ -43,7 +43,7 @@ export type TransactionFormValues = {
   transactionAt: string;
   payments: TransactionPayment[];
   items: TransactionFormItemValues[];
-  merchantId: string;
+  merchantId: string | null;
   note: string | null;
 };
 
@@ -391,9 +391,9 @@ export function validateTransactionForm(
     return itemsResult;
   }
 
-  const merchantIdResult = parseRequiredUuidField(
-    formData,
-    "merchantId",
+  // 商家可以留空（#1143 无商家记录）。
+  const merchantIdResult = parseOptionalUuidText(
+    getFormText(formData, "merchantId"),
     transactionErrorCodes.merchantInvalid,
   );
 

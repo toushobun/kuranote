@@ -306,6 +306,7 @@ function FormatDescriptionCard() {
               ...incomeExpensePhotoColumns,
             ]}
             hints={[
+              m.merchantColumnHint,
               m.holderColumnHint,
               m.accountTypeColumnHint,
               m.recorderColumnHint,

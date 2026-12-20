@@ -143,13 +143,12 @@ describe("\u4EA4\u6613\u521B\u5EFA\u6821\u9A8C", () => {
         ok: false,
       });
     });
-    it("拒绝未指定商家", () => {
-      expect(
-        validateTransactionForm(createFormData({ merchantId: "" })),
-      ).toEqual({
-        error: "merchant_invalid",
-        ok: false,
-      });
+    it("商家留空时视为无商家", () => {
+      const result = validateTransactionForm(
+        createFormData({ merchantId: "" }),
+      );
+      expect(result.ok).toBe(true);
+      expect(result).toMatchObject({ value: { merchantId: null } });
     });
     it("允许备注为空", () => {
       const result = validateTransactionForm(createFormData({ note: "" }));
@@ -406,9 +405,9 @@ describe("\u4EA4\u6613\u8868\u5355\u8FB9\u754C\u6821\u9A8C", () => {
         },
       });
     });
-    it("商家为空时校验失败", () => {
+    it("商家不是合法 ID 时校验失败", () => {
       expect(
-        validateTransactionForm(createFormData({ merchantId: "" })),
+        validateTransactionForm(createFormData({ merchantId: "invalid" })),
       ).toEqual({
         error: transactionErrorCodes.merchantInvalid,
         ok: false,

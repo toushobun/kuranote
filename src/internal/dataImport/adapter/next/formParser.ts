@@ -62,7 +62,7 @@ const incomeExpenseRowSchema = z
     amount: amountSchema,
     billRef: z.string().max(200).nullable(),
     childCategoryName: nameSchema.nullable(),
-    merchantName: nameSchema,
+    merchantName: nameSchema.nullable(),
     merchantTag: nameSchema.nullable(),
     note: noteSchema,
     parentCategoryName: nameSchema,

@@ -209,6 +209,9 @@ export function useTransactionForm({
   const selectedMerchant = merchantOptions.find(
     (merchant) => merchant.id === selectedMerchantId,
   );
+  // 编辑原本就没有商家的记录（#1143）时，可以不选商家直接保存；新增记录仍必须选商家。
+  const noMerchantAllowed =
+    Boolean(initialValues.transactionRecordId) && !initialValues.merchantId;
   const linkRates = useLinkExchangeRates(
     selectedAccount?.currency,
     transactionDate,
@@ -1126,7 +1129,7 @@ export function useTransactionForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (
       !transactionAtValue ||
-      !selectedMerchantId ||
+      (!selectedMerchantId && !noMerchantAllowed) ||
       !hasValidItems ||
       getAccountFieldError()
     ) {
@@ -1212,6 +1215,7 @@ export function useTransactionForm({
     incomeTotal,
     selectedAccount,
     selectedCategoryGroup,
+    noMerchantAllowed,
     selectedMerchant,
     selectedMerchantId,
     selectedType,

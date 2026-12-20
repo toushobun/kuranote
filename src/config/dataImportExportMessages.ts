@@ -65,6 +65,7 @@ export const dataImportFormatDescriptionMessages = {
   unknownColumnHint: "列名要和下方列表完全一致，多出的列会报错。",
   holderColumnHint:
     "每个账户只能填写 0 个（留空）或 1 个持有人姓名；多账户的持有人按分号位置对应，可整格或部分位置留空。",
+  merchantColumnHint: "「商家」可以留空，留空的记录导入为「无商家」。",
   recorderColumnHint:
     "「记账人」列不会被读取，导入的记账人统一为当前登录账号。",
   billRefHint:

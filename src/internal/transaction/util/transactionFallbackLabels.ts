@@ -11,3 +11,6 @@ export const transactionFallbackLabels = {
   parentCategory: "未知大分类",
   subcategory: "未知小分类",
 } as const;
+
+// 没有商家的普通记录（#1143）显示的名称；与「未知商家」（商家缺失）不是同一含义。
+export const noMerchantLabel = "无商家";

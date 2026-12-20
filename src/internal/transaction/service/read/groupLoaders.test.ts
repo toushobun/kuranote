@@ -216,6 +216,38 @@ describe("groupLoaders", () => {
     });
   });
 
+  it("按商家分组时，没有商家的 unknown 组显示「无商家」", async () => {
+    const dependencies = createDependencies(vi.fn());
+    vi.mocked(
+      dependencies.transactionRepository.loadGroupSummaries,
+    ).mockResolvedValue([
+      {
+        group_id: "merchant:unknown",
+        group_key: "unknown",
+        group_label: "未知商家",
+        missing_rate_count: 0,
+        group_currency: "JPY",
+        income: "0",
+        expense: "100",
+        balance: "-100",
+        latest_transaction_at: "2026-07-15T01:00:00.000Z",
+        shared_payment_record_count: 0,
+        shared_payment_record_total_amount: 0,
+        transaction_count: 1,
+      },
+    ]);
+
+    const page = await loadStep4TransactionGroupPage(
+      dependencies,
+      currentLedger,
+      "merchant",
+      0,
+      defaultTransactionFilters,
+    );
+
+    expect(page.groups[0].label).toBe("无商家");
+  });
+
   it("分组日期边界与筛选日期边界取交集", async () => {
     const listRecords = vi.fn().mockResolvedValue([]);
 

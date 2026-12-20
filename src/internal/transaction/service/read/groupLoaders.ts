@@ -40,6 +40,7 @@ import {
 } from "internal/transaction/util/grouping/filters";
 import { recordMatchesGroup } from "internal/transaction/util/grouping/groupMatching";
 import { toSharedPaymentSummary } from "internal/transaction/util/grouping/recordContribution";
+import { noMerchantLabel } from "internal/transaction/util/transactionFallbackLabels";
 import {
   transactionPageSize,
   type TransactionGroupLoaderContext,
@@ -180,7 +181,11 @@ async function loadStep4NonTimeGroupedTransactionGroupPage(
     return {
       id: row.group_id,
       key: row.group_key,
-      label: row.group_label,
+      // 数据库分组函数把无商家的记录归入 unknown 组（#1143）。
+      label:
+        groupBy === "merchant" && row.group_key === "unknown"
+          ? noMerchantLabel
+          : row.group_label,
       ...(sharedPayment ? { sharedPayment } : {}),
       summary: {
         balance: normalizeRpcAmount(row.balance),

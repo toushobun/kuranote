@@ -73,9 +73,6 @@ describe("dataImport errors", () => {
     expect(incomeExpenseImportErrorMessages.amountInvalid).toBe(
       "金额必须是不超过两位小数的非负数字。",
     );
-    expect(incomeExpenseImportErrorMessages.merchantRequired).toBe(
-      "商家不能为空。",
-    );
     expect(incomeExpenseImportErrorMessages.parentCategoryRequired).toBe(
       "一级分类不能为空。",
     );
