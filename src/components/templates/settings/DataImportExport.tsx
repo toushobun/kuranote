@@ -3,6 +3,7 @@
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import CloudSyncOutlinedIcon from "@mui/icons-material/CloudSyncOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import Stack from "@mui/material/Stack";
@@ -52,6 +53,12 @@ export function DataImportExportTemplate({
           href={routePaths.settingsDataImportSuishouji}
           icon={SwapHorizRoundedIcon}
           title={dataImportExportEntryMessages.suishouji.title}
+        />
+        <DataTransferEntryCard
+          description={dataImportExportEntryMessages.history.description}
+          href={routePaths.settingsDataImportJobs}
+          icon={HistoryRoundedIcon}
+          title={dataImportExportEntryMessages.history.title}
         />
         <DataTransferEntryCard
           description={dataImportExportEntryMessages.export.description}

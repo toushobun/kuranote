@@ -25,6 +25,12 @@ export async function loadRunningImportJob() {
   return service.getRunningJob();
 }
 
+/** 导入记录页：最近 30 天本人在当前账本的导入。 */
+export async function loadImportJobHistory() {
+  const { service } = await createImportJobService();
+  return service.listJobs();
+}
+
 /** 导入进度页 SSR：不存在、不属于本人或不属于当前账本时显示 404。 */
 export async function loadImportJobPage(jobId: string) {
   if (!z.string().uuid().safeParse(jobId).success) notFound();

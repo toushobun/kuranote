@@ -17,7 +17,10 @@ import type {
   ImportJobUnitRecord,
   ImportJobUnitResult,
 } from "internal/dataImport/repository/importJobRepository";
-import { importBatchSize } from "internal/dataImport/schema";
+import {
+  importBatchSize,
+  importJobUndoBatchSize,
+} from "internal/dataImport/schema";
 import {
   createImportJobService,
   type ImportJobPhotoUploader,
@@ -56,6 +59,7 @@ function makeJob(overrides: Partial<ImportJobRecord> = {}): ImportJobRecord {
     successCount: 0,
     timeZoneOffsetMinutes: -540,
     totalCount: 0,
+    undoneAt: null,
     ...overrides,
   };
 }
@@ -118,6 +122,13 @@ function createFakeRepository(initialJob: ImportJobRecord | null) {
           warning: unit.result?.warning ?? null,
         })),
     ),
+    listJobs: vi.fn(async () => (job ? [{ ...job }] : [])),
+    getUndoSummary: vi.fn(async () => ({
+      editedCount: 0,
+      photoCount: 0,
+      recordCount: 0,
+    })),
+    undoBatch: vi.fn(async () => 0),
     listPendingUnits: vi.fn(async (_id, limit) =>
       units
         .filter((unit) => !unit.result || unit.result.status === "pending")
@@ -728,6 +739,76 @@ describe("retryFailed 与 getFailedRows", () => {
 
     expect(fake.repository.resetFailedUnits).not.toHaveBeenCalled();
     expect(fake.repository.restartJob).not.toHaveBeenCalled();
+  });
+});
+
+describe("导入记录与撤回", () => {
+  it("导入记录按最近 30 天读取", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(
+      Date.parse("2026-12-31T00:00:00.000Z"),
+    );
+    const { fake, service } = setup(makeJob({ status: "completed" }));
+
+    expect(await service.listJobs()).toEqual([
+      expect.objectContaining({ id: jobId, status: "completed" }),
+    ]);
+    expect(fake.repository.listJobs).toHaveBeenCalledWith(
+      ledgerId,
+      "2026-12-01T00:00:00.000Z",
+    );
+    vi.mocked(Date.now).mockRestore();
+  });
+
+  it("撤回时分批删除，删完为止", async () => {
+    const { fake, service } = setup(makeJob({ status: "completed" }));
+    vi.mocked(fake.repository.undoBatch)
+      .mockResolvedValueOnce(150)
+      .mockResolvedValueOnce(50)
+      .mockResolvedValueOnce(0);
+
+    expect(await service.undoJob({ deadline: far(), jobId })).toEqual({
+      remaining: 0,
+    });
+    expect(fake.repository.undoBatch).toHaveBeenCalledTimes(3);
+    expect(fake.repository.undoBatch).toHaveBeenCalledWith(
+      jobId,
+      importJobUndoBatchSize,
+    );
+  });
+
+  it("到截止时间还没删完时返回剩余笔数", async () => {
+    const { fake, service } = setup(makeJob({ status: "completed" }));
+    vi.mocked(fake.repository.undoBatch).mockResolvedValue(80);
+
+    expect(await service.undoJob({ deadline: 0, jobId })).toEqual({
+      remaining: 80,
+    });
+    expect(fake.repository.undoBatch).toHaveBeenCalledOnce();
+  });
+
+  it("别的账本的任务不能撤回", async () => {
+    const { fake, service } = setup(
+      makeJob({ ledgerId: "00000000-0000-4000-8000-000000000099" }),
+    );
+
+    await expect(
+      service.undoJob({ deadline: far(), jobId }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(fake.repository.undoBatch).not.toHaveBeenCalled();
+  });
+
+  it("已撤回的任务不再重试", async () => {
+    const { fake, service } = setup(
+      makeJob({
+        failureCount: 2,
+        status: "completed",
+        undoneAt: "2026-12-21T00:00:00.000Z",
+      }),
+    );
+
+    await service.retryFailed(jobId);
+
+    expect(fake.repository.resetFailedUnits).not.toHaveBeenCalled();
   });
 });
 

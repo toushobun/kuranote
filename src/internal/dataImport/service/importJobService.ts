@@ -3,6 +3,7 @@ import type {
   ImportJobFailedRow,
   ImportJobSource,
   ImportJobSummary,
+  ImportJobUndoSummary,
   ImportJobView,
 } from "internal/dataImport/entity/importJob";
 import type { ImportExecutionUnit } from "internal/dataImport/entity/importRow";
@@ -23,8 +24,10 @@ import {
 import {
   importBatchSize,
   importJobAutoRetryCount,
+  importJobHistoryDays,
   importJobPayloadFileName,
   importJobPhotoChunkFileName,
+  importJobUndoBatchSize,
 } from "internal/dataImport/schema";
 import type { DataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
 import { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
@@ -82,6 +85,16 @@ export interface ImportJobService {
   ): Promise<{ fileName: string; rows: ImportJobFailedRow[] }>;
   getJobView(jobId: string): Promise<ImportJobView>;
   getRunningJob(): Promise<ImportJobSummary | null>;
+  /** 导入记录：最近 30 天本人在当前账本的导入，新的在前。 */
+  listJobs(): Promise<ImportJobSummary[]>;
+  getUndoSummary(jobId: string): Promise<ImportJobUndoSummary>;
+  /**
+   * 撤回这次导入：分批删除本次导入的记录（余额随之恢复），到截止时间还没删完时
+   * 返回剩余笔数，再次调用会接着删。
+   */
+  undoJob(input: { deadline: number; jobId: string }): Promise<{
+    remaining: number;
+  }>;
 }
 
 type Dependencies = {
@@ -119,6 +132,7 @@ function toSummary(job: ImportJobRecord): ImportJobSummary {
     status: job.status,
     successCount: job.successCount,
     totalCount: job.totalCount,
+    undoneAt: job.undoneAt,
   };
 }
 
@@ -459,7 +473,12 @@ export function createImportJobService({
 
     async retryFailed(jobId) {
       const job = await requireJob(jobId);
-      if (job.status !== "completed" || job.failureCount === 0) return;
+      if (
+        job.status !== "completed" ||
+        job.failureCount === 0 ||
+        job.undoneAt !== null
+      )
+        return;
       // 先确认账本没有别的导入在进行，再改回失败的单元。
       if (await repository.findRunningJob(ledgerId)) {
         throw new ConflictError(
@@ -488,6 +507,31 @@ export function createImportJobService({
     async getRunningJob() {
       const job = await repository.findRunningJob(ledgerId);
       return job ? toSummary(job) : null;
+    },
+
+    async listJobs() {
+      const since = new Date(
+        Date.now() - importJobHistoryDays * 24 * 60 * 60 * 1000,
+      ).toISOString();
+      const jobs = await repository.listJobs(ledgerId, since);
+      return jobs.map(toSummary);
+    },
+
+    async getUndoSummary(jobId) {
+      const job = await requireJob(jobId);
+      return repository.getUndoSummary(job.id);
+    },
+
+    async undoJob({ deadline, jobId }) {
+      const job = await requireJob(jobId);
+      let remaining = await repository.undoBatch(
+        job.id,
+        importJobUndoBatchSize,
+      );
+      while (remaining > 0 && Date.now() < deadline) {
+        remaining = await repository.undoBatch(job.id, importJobUndoBatchSize);
+      }
+      return { remaining };
     },
   };
 }

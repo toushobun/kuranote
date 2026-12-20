@@ -2759,6 +2759,33 @@ $$;
 ALTER FUNCTION "public"."current_user_is_active_ledger_member"("p_ledger_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."delete_expired_import_jobs"("p_limit" integer) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_count integer;
+begin
+    with expired as (
+        select job_row.id
+        from public.import_job job_row
+        where (job_row.status <> 'running' and job_row.created_at < now() - interval '30 days')
+           or (job_row.status = 'preparing' and job_row.created_at < now() - interval '1 day')
+        order by job_row.created_at
+        limit p_limit
+    )
+    delete from public.import_job job_row
+    using expired
+    where job_row.id = expired.id;
+    get diagnostics v_count = row_count;
+    return v_count;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."delete_expired_import_jobs"("p_limit" integer) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."delete_ledger"("p_ledger_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -3847,6 +3874,53 @@ $$;
 ALTER FUNCTION "public"."handle_new_auth_user"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."import_job_active_records"("p_job_id" "uuid", "p_ledger_id" "uuid") RETURNS TABLE("transaction_record_id" "uuid", "seq" integer, "updated_at" timestamp with time zone)
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select record_row.id, unit_row.seq, record_row.updated_at
+    from public.import_job_unit unit_row
+    join public.transaction_record record_row
+      on record_row.id = unit_row.transaction_record_id
+     and record_row.ledger_id = p_ledger_id
+     and record_row.status = 'active'
+    where unit_row.job_id = p_job_id
+      and unit_row.status = 'succeeded';
+$$;
+
+
+ALTER FUNCTION "public"."import_job_active_records"("p_job_id" "uuid", "p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."import_job_undo_summary"("p_job_id" "uuid") RETURNS TABLE("record_count" integer, "photo_count" integer, "edited_count" integer)
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_job public.import_job;
+begin
+    v_job := public.require_own_import_job(p_job_id);
+    return query
+    select
+        count(*)::integer,
+        coalesce(sum((
+            select count(*)
+            from public.transaction_attachment attachment_row
+            where attachment_row.ledger_id = v_job.ledger_id
+              and attachment_row.transaction_record_id = active_row.transaction_record_id
+        )), 0)::integer,
+        count(*) filter (
+            where v_job.finished_at is not null
+              and active_row.updated_at > v_job.finished_at
+        )::integer
+    from public.import_job_active_records(p_job_id, v_job.ledger_id) active_row;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."import_job_undo_summary"("p_job_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."initialize_ledger_default_categories"("p_ledger_id" "uuid", "p_user_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -4626,6 +4700,27 @@ ALTER FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") OWNE
 
 COMMENT ON FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") IS '商家合并选择目标时显示的各商家有效记录笔数。';
 
+
+
+CREATE OR REPLACE FUNCTION "public"."list_orphan_import_job_files"("p_limit" integer) RETURNS TABLE("name" "text")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select object_row.name
+    from storage.objects object_row
+    where object_row.bucket_id = 'import-job-files'
+      and object_row.created_at < now() - interval '1 hour'
+      and not exists (
+          select 1
+          from public.import_job job_row
+          where job_row.id::text = (storage.foldername(object_row.name))[2]
+      )
+    order by object_row.created_at
+    limit p_limit;
+$$;
+
+
+ALTER FUNCTION "public"."list_orphan_import_job_files"("p_limit" integer) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."list_pending_ledger_invites"("p_ledger_id" "uuid") RETURNS TABLE("invite_id" "uuid", "invite_role" "text", "created_at" timestamp with time zone, "invite_token" "text", "placeholder_id" "uuid")
@@ -7097,6 +7192,75 @@ $$;
 ALTER FUNCTION "public"."request_transaction_attachment_upload"("p_ledger_id" "uuid", "p_byte_size" integer, "p_width" integer, "p_height" integer) OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."import_job" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "created_by" "uuid" NOT NULL,
+    "source" "text" NOT NULL,
+    "file_name" "text" NOT NULL,
+    "status" "text" DEFAULT 'preparing'::"text" NOT NULL,
+    "holder_mapping" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "expense_item_ids" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "time_zone_offset_minutes" integer DEFAULT 0 NOT NULL,
+    "photo_chunk_count" integer DEFAULT 0 NOT NULL,
+    "photo_total" integer DEFAULT 0 NOT NULL,
+    "photo_done_count" integer DEFAULT 0 NOT NULL,
+    "total_count" integer DEFAULT 0 NOT NULL,
+    "success_count" integer DEFAULT 0 NOT NULL,
+    "failure_count" integer DEFAULT 0 NOT NULL,
+    "holder_missing_count" integer DEFAULT 0 NOT NULL,
+    "created_placeholder_count" integer DEFAULT 0 NOT NULL,
+    "lease_until" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "finished_at" timestamp with time zone,
+    "undone_at" timestamp with time zone,
+    CONSTRAINT "import_job_created_placeholder_count_check" CHECK (("created_placeholder_count" >= 0)),
+    CONSTRAINT "import_job_failure_count_check" CHECK (("failure_count" >= 0)),
+    CONSTRAINT "import_job_file_name_check" CHECK ((("length"("file_name") >= 1) AND ("length"("file_name") <= 255))),
+    CONSTRAINT "import_job_holder_missing_count_check" CHECK (("holder_missing_count" >= 0)),
+    CONSTRAINT "import_job_photo_chunk_count_check" CHECK ((("photo_chunk_count" >= 0) AND ("photo_chunk_count" <= 100))),
+    CONSTRAINT "import_job_photo_done_count_check" CHECK (("photo_done_count" >= 0)),
+    CONSTRAINT "import_job_photo_total_check" CHECK (("photo_total" >= 0)),
+    CONSTRAINT "import_job_source_check" CHECK (("source" = ANY (ARRAY['excel'::"text", 'suishouji'::"text"]))),
+    CONSTRAINT "import_job_status_check" CHECK (("status" = ANY (ARRAY['preparing'::"text", 'running'::"text", 'completed'::"text", 'stopped'::"text"]))),
+    CONSTRAINT "import_job_success_count_check" CHECK (("success_count" >= 0)),
+    CONSTRAINT "import_job_time_zone_offset_minutes_check" CHECK ((("time_zone_offset_minutes" >= '-840'::integer) AND ("time_zone_offset_minutes" <= 840))),
+    CONSTRAINT "import_job_total_count_check" CHECK (("total_count" >= 0))
+);
+
+
+ALTER TABLE "public"."import_job" OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."require_own_import_job"("p_job_id" "uuid") RETURNS "public"."import_job"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_job public.import_job;
+begin
+    if auth.uid() is null then
+        raise exception 'not_authenticated'
+            using errcode = '28000', detail = 'not_authenticated';
+    end if;
+    select * into v_job
+    from public.import_job job_row
+    where job_row.id = p_job_id
+      and job_row.created_by = auth.uid()
+    for update;
+    if not found or not public.current_user_can_write_ledger(v_job.ledger_id) then
+        raise exception 'import_job_not_found'
+            using errcode = '22023', detail = 'import_job_not_found';
+    end if;
+    return v_job;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."require_own_import_job"("p_job_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -7665,6 +7829,121 @@ $$;
 
 
 ALTER FUNCTION "public"."transfer_items_consistent"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."undo_import_job"("p_job_id" "uuid", "p_limit" integer DEFAULT 100) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_job public.import_job;
+    v_record_id uuid;
+    v_remaining integer;
+begin
+    v_job := public.require_own_import_job(p_job_id);
+    if v_job.undone_at is not null then
+        return 0;
+    end if;
+    if v_job.status not in ('completed', 'stopped') then
+        raise exception 'import_job_not_finished'
+            using errcode = '22023', detail = 'import_job_not_finished';
+    end if;
+    if p_limit is null or p_limit < 1 or p_limit > 500 then
+        raise exception 'import_undo_limit_invalid'
+            using errcode = '22023', detail = 'import_undo_limit_invalid';
+    end if;
+
+    -- 导入的支出后来被不是这次导入的退款/报销关联：要先删掉那笔退款/报销。
+    if exists (
+        select 1
+        from public.import_job_active_records(p_job_id, v_job.ledger_id) active_row
+        join public.transaction_item target_item
+          on target_item.ledger_id = v_job.ledger_id
+         and target_item.transaction_record_id = active_row.transaction_record_id
+        join (
+            select refund_link.refunded_item_id as target_item_id,
+                   refund_link.refund_income_item_id as income_item_id
+            from public.transaction_item_refund_link refund_link
+            where refund_link.ledger_id = v_job.ledger_id
+            union all
+            select reimbursement_link.target_expense_item_id,
+                   reimbursement_link.reimbursement_income_item_id
+            from public.transaction_item_reimbursement_link reimbursement_link
+            where reimbursement_link.ledger_id = v_job.ledger_id
+        ) link_row
+          on link_row.target_item_id = target_item.id
+        join public.transaction_item income_item
+          on income_item.ledger_id = v_job.ledger_id
+         and income_item.id = link_row.income_item_id
+        where not exists (
+            select 1
+            from public.import_job_active_records(p_job_id, v_job.ledger_id) imported_row
+            where imported_row.transaction_record_id = income_item.transaction_record_id
+        )
+    ) then
+        raise exception 'import_undo_linked'
+            using errcode = 'P0001', detail = 'import_undo_linked';
+    end if;
+
+    -- 已归档账户的记录不能删除（与删除单笔记录的口径一致）。
+    if exists (
+        select 1
+        from public.import_job_active_records(p_job_id, v_job.ledger_id) active_row
+        join public.transaction_account_movement movement_row
+          on movement_row.ledger_id = v_job.ledger_id
+         and movement_row.transaction_record_id = active_row.transaction_record_id
+        join public.account account_row
+          on account_row.ledger_id = movement_row.ledger_id
+         and account_row.id = movement_row.account_id
+        where account_row.is_archived
+    ) then
+        raise exception 'import_undo_account_archived'
+            using errcode = 'P0001', detail = 'import_undo_account_archived';
+    end if;
+
+    -- 先删退款/报销（解除关联），再删被关联的原支出与其他记录。
+    for v_record_id in
+        select active_row.transaction_record_id
+        from public.import_job_active_records(p_job_id, v_job.ledger_id) active_row
+        order by
+            exists (
+                select 1
+                from public.transaction_item income_item
+                where income_item.ledger_id = v_job.ledger_id
+                  and income_item.transaction_record_id = active_row.transaction_record_id
+                  and (
+                      exists (
+                          select 1 from public.transaction_item_refund_link refund_link
+                          where refund_link.ledger_id = income_item.ledger_id
+                            and refund_link.refund_income_item_id = income_item.id
+                      )
+                      or exists (
+                          select 1 from public.transaction_item_reimbursement_link reimbursement_link
+                          where reimbursement_link.ledger_id = income_item.ledger_id
+                            and reimbursement_link.reimbursement_income_item_id = income_item.id
+                      )
+                  )
+            ) desc,
+            active_row.seq desc
+        limit p_limit
+    loop
+        perform public.void_transaction(v_job.ledger_id, v_record_id);
+    end loop;
+
+    select count(*)::integer into v_remaining
+    from public.import_job_active_records(p_job_id, v_job.ledger_id);
+
+    if v_remaining = 0 then
+        update public.import_job
+        set undone_at = now(), updated_at = now()
+        where id = p_job_id;
+    end if;
+    return v_remaining;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."undo_import_job"("p_job_id" "uuid", "p_limit" integer) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric DEFAULT NULL::numeric, "p_adjustment_note" "text" DEFAULT NULL::"text", "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text") RETURNS "uuid"
@@ -11337,46 +11616,6 @@ CREATE TABLE IF NOT EXISTS "public"."exchange_rate" (
 ALTER TABLE "public"."exchange_rate" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "public"."import_job" (
-    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
-    "ledger_id" "uuid" NOT NULL,
-    "created_by" "uuid" NOT NULL,
-    "source" "text" NOT NULL,
-    "file_name" "text" NOT NULL,
-    "status" "text" DEFAULT 'preparing'::"text" NOT NULL,
-    "holder_mapping" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
-    "expense_item_ids" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
-    "time_zone_offset_minutes" integer DEFAULT 0 NOT NULL,
-    "photo_chunk_count" integer DEFAULT 0 NOT NULL,
-    "photo_total" integer DEFAULT 0 NOT NULL,
-    "photo_done_count" integer DEFAULT 0 NOT NULL,
-    "total_count" integer DEFAULT 0 NOT NULL,
-    "success_count" integer DEFAULT 0 NOT NULL,
-    "failure_count" integer DEFAULT 0 NOT NULL,
-    "holder_missing_count" integer DEFAULT 0 NOT NULL,
-    "created_placeholder_count" integer DEFAULT 0 NOT NULL,
-    "lease_until" timestamp with time zone,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "finished_at" timestamp with time zone,
-    CONSTRAINT "import_job_created_placeholder_count_check" CHECK (("created_placeholder_count" >= 0)),
-    CONSTRAINT "import_job_failure_count_check" CHECK (("failure_count" >= 0)),
-    CONSTRAINT "import_job_file_name_check" CHECK ((("length"("file_name") >= 1) AND ("length"("file_name") <= 255))),
-    CONSTRAINT "import_job_holder_missing_count_check" CHECK (("holder_missing_count" >= 0)),
-    CONSTRAINT "import_job_photo_chunk_count_check" CHECK ((("photo_chunk_count" >= 0) AND ("photo_chunk_count" <= 100))),
-    CONSTRAINT "import_job_photo_done_count_check" CHECK (("photo_done_count" >= 0)),
-    CONSTRAINT "import_job_photo_total_check" CHECK (("photo_total" >= 0)),
-    CONSTRAINT "import_job_source_check" CHECK (("source" = ANY (ARRAY['excel'::"text", 'suishouji'::"text"]))),
-    CONSTRAINT "import_job_status_check" CHECK (("status" = ANY (ARRAY['preparing'::"text", 'running'::"text", 'completed'::"text", 'stopped'::"text"]))),
-    CONSTRAINT "import_job_success_count_check" CHECK (("success_count" >= 0)),
-    CONSTRAINT "import_job_time_zone_offset_minutes_check" CHECK ((("time_zone_offset_minutes" >= '-840'::integer) AND ("time_zone_offset_minutes" <= 840))),
-    CONSTRAINT "import_job_total_count_check" CHECK (("total_count" >= 0))
-);
-
-
-ALTER TABLE "public"."import_job" OWNER TO "postgres";
-
-
 CREATE TABLE IF NOT EXISTS "public"."import_job_unit" (
     "job_id" "uuid" NOT NULL,
     "seq" integer NOT NULL,
@@ -13721,6 +13960,11 @@ GRANT ALL ON FUNCTION "public"."current_user_is_active_ledger_member"("p_ledger_
 
 
 
+REVOKE ALL ON FUNCTION "public"."delete_expired_import_jobs"("p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."delete_expired_import_jobs"("p_limit" integer) TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."delete_ledger"("p_ledger_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."delete_ledger"("p_ledger_id" "uuid") TO "authenticated";
 
@@ -13821,6 +14065,15 @@ REVOKE ALL ON FUNCTION "public"."guard_system_category"() FROM PUBLIC;
 
 
 
+REVOKE ALL ON FUNCTION "public"."import_job_active_records"("p_job_id" "uuid", "p_ledger_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."import_job_undo_summary"("p_job_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."import_job_undo_summary"("p_job_id" "uuid") TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."initialize_ledger_default_categories"("p_ledger_id" "uuid", "p_user_id" "uuid") FROM PUBLIC;
 
 
@@ -13891,6 +14144,11 @@ GRANT ALL ON FUNCTION "public"."list_current_user_ledger_display_names"() TO "au
 
 REVOKE ALL ON FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."list_orphan_import_job_files"("p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."list_orphan_import_job_files"("p_limit" integer) TO "service_role";
 
 
 
@@ -14018,6 +14276,14 @@ GRANT ALL ON FUNCTION "public"."request_transaction_attachment_upload"("p_ledger
 
 
 
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."import_job" TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."require_own_import_job"("p_job_id" "uuid") FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") TO "authenticated";
 
@@ -14073,6 +14339,11 @@ GRANT ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp 
 
 
 REVOKE ALL ON FUNCTION "public"."transfer_items_consistent"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."undo_import_job"("p_job_id" "uuid", "p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."undo_import_job"("p_job_id" "uuid", "p_limit" integer) TO "authenticated";
 
 
 
@@ -14236,10 +14507,6 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."category" TO "serv
 
 GRANT SELECT ON TABLE "public"."exchange_rate" TO "authenticated";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."exchange_rate" TO "service_role";
-
-
-
-GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."import_job" TO "authenticated";
 
 
 

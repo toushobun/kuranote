@@ -17,6 +17,7 @@ export const routePaths = {
   settingsDataExport: "/settings/data/export",
   settingsDataImport: "/settings/data/import",
   settingsDataImportSuishouji: "/settings/data/import/suishouji",
+  settingsDataImportJobs: "/settings/data/import/jobs",
   settingsPreferences: "/settings/preferences",
   settingsProfile: "/settings/profile",
   settingsTemporaryMemo: "/settings/temporary-memo",
@@ -160,7 +161,7 @@ export function ledgersResultHref(result: LedgerSwitchResultValue) {
 
 /** 后台导入（#1242）的进度页。 */
 export function importJobHref(jobId: string) {
-  return `${routePaths.settingsDataImport}/jobs/${encodeURIComponent(jobId)}`;
+  return `${routePaths.settingsDataImportJobs}/${encodeURIComponent(jobId)}`;
 }
 
 /** 后台导入的执行入口（Route Handler）；开始导入与打开进度页时调用。 */

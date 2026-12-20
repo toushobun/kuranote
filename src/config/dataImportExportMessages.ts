@@ -23,6 +23,10 @@ export const dataImportExportEntryMessages = {
     title: "数据导出",
     description: "把当前账本导出为 Excel 文件备份",
   },
+  history: {
+    title: "导入记录",
+    description: "查看最近 30 天的导入结果，或撤回",
+  },
 } as const;
 
 export const dataExportPageMessages = {
@@ -55,6 +59,7 @@ export const dataExportPageMessages = {
 
 export const dataTransferBackMessages = {
   backToEntry: "返回数据导入导出",
+  backToHistory: "返回导入记录",
 } as const;
 
 export const dataImportPageMessages = {
@@ -139,6 +144,7 @@ export const importJobPageMessages = {
     preparing: "准备中",
     running: "导入中",
     stopped: "已停止",
+    undone: "已撤回",
   },
   progress: (done: number, total: number) => `${done} / ${total} 笔`,
   successCount: (count: number) => `成功 ${count}`,
@@ -165,6 +171,54 @@ export const importJobPageMessages = {
   failedRowsFileName: (fileName: string) =>
     `${fileName.replace(/\.xlsx$/i, "")}_失败的行.xlsx`,
   downloadFailed: "下载失败的行没有成功，请稍后重试。",
+  detailTitle: "导入详情",
+  undoButton: "撤回这次导入",
+  undoLoading: "读取中…",
+  undoConfirmTitle: "撤回这次导入？",
+  undoConfirmBody: ({
+    editedCount,
+    photoCount,
+    recordCount,
+  }: {
+    editedCount: number;
+    photoCount: number;
+    recordCount: number;
+  }) =>
+    [
+      photoCount > 0
+        ? `将删除这次导入的 ${recordCount} 笔记录和 ${photoCount} 张照片，账户余额会随之恢复。`
+        : `将删除这次导入的 ${recordCount} 笔记录，账户余额会随之恢复。`,
+      editedCount > 0 ? `其中 ${editedCount} 笔导入后改过，也会一起删除。` : "",
+      "导入时新建的账户、商家、分类会保留。此操作不能撤销。",
+    ].join(""),
+  undoConfirmButton: "撤回",
+  undoSecondTitle: "真的要撤回吗？",
+  undoSecondBody: (count: number) =>
+    `${count} 笔记录会被删除，删除后不能恢复。`,
+  undoSecondButton: "确定撤回",
+  undoPending: "撤回中…",
+  undoneTitle: "已撤回这次导入",
+  undoneHint: "这次导入的记录已删除，账户余额已恢复。",
+} as const;
+
+/** 导入记录页（#1242）：最近 30 天的导入。 */
+export const importJobHistoryMessages = {
+  title: "导入记录",
+  subtitle: "最近 30 天的导入",
+  loading: "导入记录加载中",
+  empty: "最近 30 天没有导入",
+  rowMeta: (source: string, time: string) => `${source} · ${time}`,
+  today: "今天",
+  yesterday: "昨天",
+  chip: {
+    completed: (success: number) => `全部成功 · ${success} 笔`,
+    failed: "没有导入",
+    partial: (failed: number) => `部分失败 · ${failed} 笔`,
+    preparing: "准备中",
+    running: (done: number, total: number) => `导入中 ${done}/${total}`,
+    stopped: (done: number, total: number) => `已停止 · ${done}/${total}`,
+    undone: "已撤回",
+  },
 } as const;
 
 export const dataImportHolderMappingMessages = {
