@@ -11,6 +11,7 @@ export {
 } from "internal/dataImport/errors";
 export type {
   ImportJobDetail,
+  ImportJobFailedRow,
   ImportJobPhotoRef,
   ImportJobRowOrigin,
   ImportJobSource,
@@ -46,6 +47,8 @@ export {
   transferColumns,
   balanceAdjustmentColumns,
   importBatchSize,
+  importFailureReasonColumnName,
+  importJobAutoRetryCount,
   importJobFileBucket,
   importJobPayloadFileName,
   importJobPhotoChunkFileName,

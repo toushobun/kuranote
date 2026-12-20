@@ -11389,6 +11389,7 @@ CREATE TABLE IF NOT EXISTS "public"."import_job_unit" (
     "warning" "text",
     "transaction_record_id" "uuid",
     "attempts" integer DEFAULT 0 NOT NULL,
+    "retryable" boolean DEFAULT false NOT NULL,
     CONSTRAINT "import_job_unit_attempts_check" CHECK (("attempts" >= 0)),
     CONSTRAINT "import_job_unit_reason_check" CHECK ((("reason" IS NULL) OR ("length"("reason") <= 1000))),
     CONSTRAINT "import_job_unit_seq_check" CHECK (("seq" >= 0)),

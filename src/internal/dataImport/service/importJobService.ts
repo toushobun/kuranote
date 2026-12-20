@@ -1,5 +1,6 @@
 import type {
   ImportJobDetail,
+  ImportJobFailedRow,
   ImportJobSource,
   ImportJobSummary,
   ImportJobView,
@@ -17,21 +18,28 @@ import {
   type ImportJobRecord,
   type ImportJobRepository,
   type ImportJobUnitRecord,
+  type ImportJobUnitResult,
 } from "internal/dataImport/repository/importJobRepository";
 import {
   importBatchSize,
+  importJobAutoRetryCount,
   importJobPayloadFileName,
   importJobPhotoChunkFileName,
 } from "internal/dataImport/schema";
 import type { DataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
 import { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
+import { isRetryableImportError } from "internal/dataImport/util/importRetry";
 import { parseImportJobPayload } from "internal/dataImport/util/parseImportJobPayload";
 import {
   AppError,
+  ConflictError,
   NotFoundError,
   ValidationError,
 } from "internal/shared/errors/appError";
 import type { Logger } from "internal/shared/logging/logger";
+
+/** 临时问题自动重试前稍等一下，避免在同一个故障里连续用完重试次数。 */
+const retryDelayMilliseconds = 3000;
 
 /** 执行者每批续租；超过这个时间没有进展就允许下一次请求接手。 */
 const leaseMilliseconds = 2 * 60 * 1000;
@@ -66,6 +74,12 @@ export interface ImportJobService {
     jobId: string;
   }): Promise<RunImportJobResult>;
   stopJob(jobId: string): Promise<void>;
+  /** 「重试失败的 N 笔」：失败单元改回待执行，任务回到「导入中」。 */
+  retryFailed(jobId: string): Promise<void>;
+  /** 「下载失败的行」。 */
+  getFailedRows(
+    jobId: string,
+  ): Promise<{ fileName: string; rows: ImportJobFailedRow[] }>;
   getJobView(jobId: string): Promise<ImportJobView>;
   getRunningJob(): Promise<ImportJobSummary | null>;
 }
@@ -78,7 +92,13 @@ type Dependencies = {
   specialStatusEnabled: boolean;
   uploadPhoto: ImportJobPhotoUploader;
   userId: string;
+  /** 测试里替换掉自动重试前的等待。 */
+  wait?: (milliseconds: number) => Promise<void>;
 };
+
+function sleep(milliseconds: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
+}
 
 export function importJobFolder(userId: string, jobId: string) {
   return `${userId}/${jobId}`;
@@ -104,9 +124,14 @@ function toSummary(job: ImportJobRecord): ImportJobSummary {
 
 /** 失败或带提示的单元换成进度页的明细；随手记按原文件的表名与行号显示。 */
 function toDetails(unit: ImportJobIssueUnit): ImportJobDetail[] {
-  const entries: { reason: string; status: ImportJobDetail["status"] }[] = [];
+  const entries: Pick<ImportJobDetail, "reason" | "retryable" | "status">[] =
+    [];
   if (unit.status === "failed" && unit.reason)
-    entries.push({ reason: unit.reason, status: "failed" });
+    entries.push({
+      reason: unit.reason,
+      retryable: unit.retryable,
+      status: "failed",
+    });
   if (unit.status === "succeeded" && unit.warning)
     entries.push({ reason: unit.warning, status: "holderMissing" });
   return entries.flatMap((entry) =>
@@ -121,8 +146,8 @@ function toDetails(unit: ImportJobIssueUnit): ImportJobDetail[] {
   );
 }
 
-function failedResult(reason: string): ImportUnitResult {
-  return { reason, status: "failed" };
+function failedResult(reason: string, retryable: boolean): ImportUnitResult {
+  return { reason, retryable, status: "failed" };
 }
 
 export function createImportJobService({
@@ -133,6 +158,7 @@ export function createImportJobService({
   specialStatusEnabled,
   uploadPhoto,
   userId,
+  wait = sleep,
 }: Dependencies): ImportJobService {
   async function requireJob(jobId: string) {
     const job = await repository.findJob(jobId);
@@ -182,7 +208,11 @@ export function createImportJobService({
       if (record.photoFailed) {
         photoFailures.set(
           record.seq,
-          failedResult(dataImportExecutionErrorMessages.photoUploadFailed),
+          // 浏览器压缩失败的照片重试也一样，需要换一张照片。
+          failedResult(
+            dataImportExecutionErrorMessages.photoUploadFailed,
+            false,
+          ),
         );
         continue;
       }
@@ -215,7 +245,10 @@ export function createImportJobService({
         // 一张失败就跳过整笔账单；已上传的草稿由现有定时清理回收。
         photoFailures.set(
           record.seq,
-          failedResult(dataImportExecutionErrorMessages.photoUploadFailed),
+          failedResult(
+            dataImportExecutionErrorMessages.photoUploadFailed,
+            true,
+          ),
         );
       }
     }
@@ -262,7 +295,8 @@ export function createImportJobService({
             ledgerId,
           });
         }
-        unitResults = prepared.map(() => failedResult(reason));
+        const retryable = isRetryableImportError(error);
+        unitResults = prepared.map(() => failedResult(reason, retryable));
       }
     }
     const resultBySeq = new Map(photoFailures);
@@ -270,37 +304,48 @@ export function createImportJobService({
       resultBySeq.set(
         record.seq,
         unitResults[index] ??
-          failedResult(dataImportExecutionErrorMessages.rowFailed),
+          failedResult(dataImportExecutionErrorMessages.rowFailed, true),
       );
     });
-    const results = units.map((record) => {
+    const results = units.map((record): ImportJobUnitResult => {
       const result =
         resultBySeq.get(record.seq) ??
-        failedResult(dataImportExecutionErrorMessages.rowFailed);
-      return result.status === "succeeded"
-        ? {
-            reason: null,
-            seq: record.seq,
-            status: "succeeded" as const,
-            transactionRecordId: result.recordId,
-            warning: result.warning,
-          }
-        : {
-            reason: result.reason,
-            seq: record.seq,
-            status: "failed" as const,
-            transactionRecordId: null,
-            warning: null,
-          };
+        failedResult(dataImportExecutionErrorMessages.rowFailed, true);
+      if (result.status === "succeeded") {
+        return {
+          attempts: record.attempts,
+          reason: null,
+          retryable: false,
+          seq: record.seq,
+          status: "succeeded",
+          transactionRecordId: result.recordId,
+          warning: result.warning,
+        };
+      }
+      // 临时问题留在待执行，下一批自动重试；次数用完才记为失败。
+      const retryLater =
+        result.retryable && record.attempts < importJobAutoRetryCount;
+      return {
+        attempts: retryLater ? record.attempts + 1 : record.attempts,
+        reason: result.reason,
+        retryable: result.retryable,
+        seq: record.seq,
+        status: retryLater ? "pending" : "failed",
+        transactionRecordId: null,
+        warning: null,
+      };
     });
     await repository.saveUnitResults(job.id, results);
     const successCount = results.filter(
       (result) => result.status === "succeeded",
     ).length;
+    const failureCount = results.filter(
+      (result) => result.status === "failed",
+    ).length;
     await repository.updateProgress(job, {
       createdPlaceholderCountDelta: createdPlaceholderCount,
       expenseItemIds: { ...job.expenseItemIds, ...createdExpenseItemIds },
-      failureCountDelta: results.length - successCount,
+      failureCountDelta: failureCount,
       holderMapping: resolvedHolderMapping,
       holderMissingCountDelta: results.filter((result) => result.warning)
         .length,
@@ -308,6 +353,7 @@ export function createImportJobService({
       photoDoneCountDelta: uploaded,
       successCountDelta: successCount,
     });
+    return results.some((result) => result.status === "pending");
   }
 
   return {
@@ -396,7 +442,8 @@ export function createImportJobService({
           await repository.finish(job.id, "completed");
           return { state: "finished" };
         }
-        await runBatch(job, units, readPhoto);
+        if (await runBatch(job, units, readPhoto))
+          await wait(retryDelayMilliseconds);
         job = await requireJob(jobId);
       }
       // 放开租约，让接力的请求立即接手。
@@ -408,6 +455,28 @@ export function createImportJobService({
       const job = await requireJob(jobId);
       if (job.status === "running" || job.status === "preparing")
         await repository.finish(job.id, "stopped");
+    },
+
+    async retryFailed(jobId) {
+      const job = await requireJob(jobId);
+      if (job.status !== "completed" || job.failureCount === 0) return;
+      // 先确认账本没有别的导入在进行，再改回失败的单元。
+      if (await repository.findRunningJob(ledgerId)) {
+        throw new ConflictError(
+          "import_job_running",
+          importJobMessages.alreadyRunning,
+        );
+      }
+      await repository.resetFailedUnits(job.id);
+      await repository.restartJob(job.id);
+    },
+
+    async getFailedRows(jobId) {
+      const job = await requireJob(jobId);
+      return {
+        fileName: job.fileName,
+        rows: await repository.listFailedUnits(job.id),
+      };
     },
 
     async getJobView(jobId) {

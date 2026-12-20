@@ -132,6 +132,14 @@ export const importBatchSize = 100;
 
 /** 一次导入最多的执行单元数。 */
 export const importJobMaxUnits = 50000;
+/**
+ * 「下载失败的行」文件（#1242）最后一列的失败原因。改好后直接导入这份文件，
+ * 导入时忽略这一列，不当作写错的列名。
+ */
+export const importFailureReasonColumnName = "失败原因";
+
+/** 临时问题失败的单元自动重试的次数（不含第一次执行）。 */
+export const importJobAutoRetryCount = 2;
 
 /** 压缩后的照片按块上传，每块不超过 Storage 单文件上限（50MiB）。 */
 export const importJobPhotoChunkMaxBytes = 45 * 1024 * 1024;

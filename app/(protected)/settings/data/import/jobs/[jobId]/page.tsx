@@ -1,5 +1,7 @@
 import {
   loadImportJob,
+  loadImportJobFailedRows,
+  retryImportJob,
   stopImportJob,
 } from "internal/dataImport/adapter/next/actions";
 import { loadImportJobPage } from "internal/dataImport/adapter/next/loadImportJobs";
@@ -17,7 +19,9 @@ export default async function ImportJobRoute({
     <ImportJobProgressTemplate
       initialJob={job}
       ledgerId={ledgerId}
+      loadFailedRowsAction={loadImportJobFailedRows}
       loadJobAction={loadImportJob}
+      retryJobAction={retryImportJob}
       stopJobAction={stopImportJob}
     />
   );

@@ -41,29 +41,37 @@ async function fetchPhoto(url: string): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+/** 导入格式的工作表：加粗绿底表头、冻结首行；导出与「下载失败的行」共用。 */
+export function addImportFormatSheet(
+  workbook: ExcelJS.Workbook,
+  name: string,
+  columns: { name: string }[],
+) {
+  const sheet = workbook.addWorksheet(name);
+  sheet.columns = columns.map(({ name }) => ({
+    header: name,
+    key: name,
+    width: name === "备注" ? 36 : 22,
+  }));
+  sheet.getRow(1).eachCell((cell) => {
+    cell.font = { bold: true };
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "FF92D050" },
+    };
+  });
+  sheet.views = [{ state: "frozen", ySplit: 1 }];
+  return sheet;
+}
+
 export async function buildDataExportWorkbook(
   data: DataExport,
   options?: PhotoWorkbookOptions,
 ): Promise<ArrayBuffer> {
   const workbook = new ExcelJS.Workbook();
-  function createSheet(name: string, columns: ImportColumnDef[]) {
-    const sheet = workbook.addWorksheet(name);
-    sheet.columns = columns.map(({ name }) => ({
-      header: name,
-      key: name,
-      width: name === "备注" ? 36 : 22,
-    }));
-    sheet.getRow(1).eachCell((cell) => {
-      cell.font = { bold: true };
-      cell.fill = {
-        type: "pattern",
-        pattern: "solid",
-        fgColor: { argb: "FF92D050" },
-      };
-    });
-    sheet.views = [{ state: "frozen", ySplit: 1 }];
-    return sheet;
-  }
+  const createSheet = (name: string, columns: ImportColumnDef[]) =>
+    addImportFormatSheet(workbook, name, columns);
   const withPhotos = Boolean(data.photos?.length);
   const incomeExpense = createSheet(importSheetKindLabels.incomeExpense, [
     ...incomeExpenseColumns.filter(

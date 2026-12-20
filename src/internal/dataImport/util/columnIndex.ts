@@ -5,7 +5,10 @@ import {
 import type { ImportStructuralIssue } from "internal/dataImport/entity/importValidationIssue";
 import type { ParsedTable } from "internal/dataImport/entity/parsedTable";
 import { importStructuralErrorMessages } from "internal/dataImport/errors";
-import type { ImportColumnDef } from "internal/dataImport/schema";
+import {
+  importFailureReasonColumnName,
+  type ImportColumnDef,
+} from "internal/dataImport/schema";
 
 /** 按列名建立「列名 → 列下标」映射；同名列取第一次出现的位置。 */
 export function buildColumnIndex(headerRow: string[]): Record<string, number> {
@@ -41,7 +44,10 @@ export function findUnknownColumns(
   headerRow: string[],
   columns: { name: string }[],
 ): string[] {
-  const knownNames = new Set(columns.map((column) => column.name));
+  const knownNames = new Set([
+    ...columns.map((column) => column.name),
+    importFailureReasonColumnName,
+  ]);
   const seen = new Set<string>();
   const unknown: string[] = [];
 

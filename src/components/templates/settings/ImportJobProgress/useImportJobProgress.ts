@@ -2,12 +2,16 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 
+import { importJobPageMessages } from "config/dataImportExportMessages";
 import { importJobRunApiPath } from "config/paths";
 import { importJobMessages, type ImportJobView } from "internal/dataImport";
 import type {
   LoadImportJobAction,
+  LoadImportJobFailedRowsAction,
+  RetryImportJobAction,
   StopImportJobAction,
 } from "types/dataImport";
+import { saveFile, xlsxMimeType } from "utils/saveFile";
 
 /** 导入中每隔这么久刷新一次进度。 */
 export const importJobPollMilliseconds = 2000;
@@ -23,18 +27,25 @@ export const importJobSettleMilliseconds = 2 * 60 * 1000;
 export function useImportJobProgress({
   initialJob,
   ledgerId,
+  loadFailedRowsAction,
   loadJobAction,
+  retryJobAction,
   stopJobAction,
 }: {
   initialJob: ImportJobView;
   ledgerId: string;
+  loadFailedRowsAction: LoadImportJobFailedRowsAction;
   loadJobAction: LoadImportJobAction;
+  retryJobAction: RetryImportJobAction;
   stopJobAction: StopImportJobAction;
 }) {
   const [job, setJob] = useState(initialJob);
   const [stopping, setStopping] = useState(false);
   const [stopError, setStopError] = useState<string | null>(null);
   const [stoppedHere, setStoppedHere] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [resultError, setResultError] = useState<string | null>(null);
   const running = job.status === "running";
   const settling = stoppedHere && job.status === "stopped";
 
@@ -104,5 +115,58 @@ export function useImportJobProgress({
     }
   }
 
-  return { job, stop, stopError, stopping };
+  /** 「重试失败的 N 笔」：任务回到导入中后，上面的轮询会接手执行。 */
+  async function retry() {
+    setRetrying(true);
+    setResultError(null);
+    try {
+      const state = await retryJobAction(job.id);
+      if (state.error) {
+        setResultError(state.error);
+        return;
+      }
+      setStoppedHere(false);
+      await loadLatest();
+    } catch {
+      setResultError(importJobMessages.retryFailed);
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  /** 「下载失败的行」：失败的行按导入格式写成 Excel，带失败原因。 */
+  async function downloadFailedRows() {
+    setDownloading(true);
+    setResultError(null);
+    try {
+      const state = await loadFailedRowsAction(job.id);
+      if (!state.rows || !state.fileName) {
+        setResultError(state.error ?? importJobPageMessages.downloadFailed);
+        return;
+      }
+      const { buildFailedImportRowsWorkbook } =
+        await import("utils/importFailedRowsWorkbook");
+      const buffer = await buildFailedImportRowsWorkbook(state.rows);
+      saveFile(
+        new Blob([buffer], { type: xlsxMimeType }),
+        importJobPageMessages.failedRowsFileName(state.fileName),
+      );
+    } catch {
+      setResultError(importJobPageMessages.downloadFailed);
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  return {
+    downloadFailedRows,
+    downloading,
+    job,
+    resultError,
+    retry,
+    retrying,
+    stop,
+    stopError,
+    stopping,
+  };
 }

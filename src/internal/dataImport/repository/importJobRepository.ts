@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   importJobSources,
   importJobStatuses,
+  type ImportJobFailedRow,
   type ImportJobPhotoRef,
   type ImportJobRowOrigin,
   type ImportJobSource,
@@ -59,6 +60,8 @@ export type ImportJobRecord = ImportJobSummary & {
 };
 
 export type ImportJobUnitRecord = {
+  /** 已自动重试的次数。 */
+  attempts: number;
   photoFailed: boolean;
   photos: ImportJobPhotoRef[];
   rowOrigins: ImportJobRowOrigin[] | null;
@@ -67,9 +70,12 @@ export type ImportJobUnitRecord = {
 };
 
 export type ImportJobUnitResult = {
+  attempts: number;
   reason: string | null;
+  retryable: boolean;
   seq: number;
-  status: "failed" | "succeeded";
+  /** pending：临时问题，留给下一批自动重试。 */
+  status: "failed" | "pending" | "succeeded";
   transactionRecordId: string | null;
   warning: string | null;
 };
@@ -78,6 +84,7 @@ export type ImportJobUnitResult = {
 export type ImportJobIssueUnit = {
   kind: ImportExecutionUnit["kind"];
   reason: string | null;
+  retryable: boolean;
   rowNumbers: number[];
   rowOrigins: ImportJobRowOrigin[] | null;
   status: "failed" | "pending" | "succeeded";
@@ -109,7 +116,7 @@ export interface ImportJobRepository {
   findRunningJob(ledgerId: string): Promise<ImportJobRecord | null>;
   insertUnits(
     jobId: string,
-    units: Omit<ImportJobUnitRecord, "seq">[],
+    units: Omit<ImportJobUnitRecord, "attempts" | "seq">[],
   ): Promise<void>;
   /** preparing → running；同一账本已有导入在进行时抛出 ConflictError。 */
   markRunning(
@@ -138,6 +145,12 @@ export interface ImportJobRepository {
     status: Extract<ImportJobStatus, "completed" | "stopped">,
   ): Promise<void>;
   listIssueUnits(jobId: string): Promise<ImportJobIssueUnit[]>;
+  /** 「下载失败的行」：失败单元的内容与原因。 */
+  listFailedUnits(jobId: string): Promise<ImportJobFailedRow[]>;
+  /** 「重试失败的 N 笔」：失败单元改回待执行，返回改回的笔数。 */
+  resetFailedUnits(jobId: string): Promise<number>;
+  /** completed → running，失败笔数清零；同一账本已有导入在进行时抛出 ConflictError。 */
+  restartJob(jobId: string): Promise<void>;
   downloadFile(path: string): Promise<Uint8Array>;
 }
 
@@ -145,6 +158,7 @@ const issueUnitRowSchema = z.object({
   kind: z.enum(["incomeExpense", "transfer", "balanceAdjustment"]),
   group_rows: z.array(z.number().int()).nullable(),
   reason: z.string().nullable(),
+  retryable: z.boolean(),
   row_number: z.number().int().nullable(),
   row_origins: z
     .array(z.object({ rowNumber: z.number().int(), sheetLabel: z.string() }))
@@ -154,6 +168,7 @@ const issueUnitRowSchema = z.object({
 });
 
 const unitRowSchema = z.object({
+  attempts: z.number().int(),
   photo_failed: z.boolean(),
   photos: z.array(
     z.object({
@@ -175,6 +190,15 @@ const unitRowSchema = z.object({
 });
 
 const insertChunkSize = 500;
+const selectPageSize = 1000;
+
+const failedUnitRowSchema = z.object({
+  reason: z.string().nullable(),
+  // 写入前已用执行单元 schema 校验，这里只确认是对象。
+  unit: z.custom<ImportExecutionUnit>(
+    (value) => typeof value === "object" && value !== null,
+  ),
+});
 
 function toJobRecord(row: z.infer<typeof jobRowSchema>): ImportJobRecord {
   return {
@@ -217,6 +241,23 @@ export function createSupabaseImportJobRepository(
     const parsed = jobRowSchema.safeParse(data);
     if (!parsed.success) throw fail(operation);
     return toJobRecord(parsed.data);
+  }
+
+  /** PostgREST 每次最多返回 1000 行，按页读完。 */
+  async function selectAllPages(
+    operation: string,
+    query: (
+      from: number,
+      to: number,
+    ) => PromiseLike<{ data: unknown[] | null; error: unknown }>,
+  ) {
+    const rows: unknown[] = [];
+    for (let from = 0; ; from += selectPageSize) {
+      const { data, error } = await query(from, from + selectPageSize - 1);
+      if (error) throw fail(operation);
+      rows.push(...(data ?? []));
+      if ((data?.length ?? 0) < selectPageSize) return rows;
+    }
   }
 
   return {
@@ -327,7 +368,7 @@ export function createSupabaseImportJobRepository(
     async listPendingUnits(jobId, limit) {
       const { data, error } = await supabase
         .from("import_job_unit")
-        .select("seq,unit,photos,photo_failed,row_origins")
+        .select("seq,unit,photos,photo_failed,row_origins,attempts")
         .eq("job_id", jobId)
         .eq("status", "pending")
         .order("seq")
@@ -336,6 +377,7 @@ export function createSupabaseImportJobRepository(
       const parsed = z.array(unitRowSchema).safeParse(data ?? []);
       if (!parsed.success) throw fail("listPendingUnits");
       return parsed.data.map((row) => ({
+        attempts: row.attempts,
         photoFailed: row.photo_failed,
         photos: row.photos,
         rowOrigins: row.row_origins,
@@ -349,8 +391,9 @@ export function createSupabaseImportJobRepository(
         const { error } = await supabase
           .from("import_job_unit")
           .update({
-            attempts: 1,
+            attempts: result.attempts,
             reason: result.reason,
+            retryable: result.retryable,
             status: result.status,
             transaction_record_id: result.transactionRecordId,
             warning: result.warning,
@@ -401,26 +444,86 @@ export function createSupabaseImportJobRepository(
     },
 
     async listIssueUnits(jobId) {
-      const { data, error } = await supabase
-        .from("import_job_unit")
-        .select(
-          "kind:unit->>kind,group_rows:unit->group->rowNumbers,row_number:unit->row->rowNumber,reason,warning,status,row_origins",
-        )
-        .eq("job_id", jobId)
-        .or("status.eq.failed,warning.not.is.null")
-        .order("seq");
-      if (error) throw fail("listIssueUnits");
-      const parsed = z.array(issueUnitRowSchema).safeParse(data ?? []);
+      const rows = await selectAllPages("listIssueUnits", (from, to) =>
+        supabase
+          .from("import_job_unit")
+          .select(
+            "kind:unit->>kind,group_rows:unit->group->rowNumbers,row_number:unit->row->rowNumber,reason,retryable,warning,status,row_origins",
+          )
+          .eq("job_id", jobId)
+          .or("status.eq.failed,warning.not.is.null")
+          .order("seq")
+          .range(from, to),
+      );
+      const parsed = z.array(issueUnitRowSchema).safeParse(rows);
       if (!parsed.success) throw fail("listIssueUnits");
       return parsed.data.map((row) => ({
         kind: row.kind,
         reason: row.reason,
+        retryable: row.retryable,
         rowNumbers:
           row.group_rows ?? (row.row_number === null ? [] : [row.row_number]),
         rowOrigins: row.row_origins,
         status: row.status,
         warning: row.warning,
       }));
+    },
+
+    async listFailedUnits(jobId) {
+      const rows = await selectAllPages("listFailedUnits", (from, to) =>
+        supabase
+          .from("import_job_unit")
+          .select("unit,reason")
+          .eq("job_id", jobId)
+          .eq("status", "failed")
+          .order("seq")
+          .range(from, to),
+      );
+      const parsed = z.array(failedUnitRowSchema).safeParse(rows);
+      if (!parsed.success) throw fail("listFailedUnits");
+      return parsed.data.map((row) => ({
+        reason: row.reason ?? "",
+        unit: row.unit,
+      }));
+    },
+
+    async resetFailedUnits(jobId) {
+      const { data, error } = await supabase
+        .from("import_job_unit")
+        .update({
+          attempts: 0,
+          reason: null,
+          retryable: false,
+          status: "pending",
+        })
+        .eq("job_id", jobId)
+        .eq("status", "failed")
+        .select("seq");
+      if (error) throw fail("resetFailedUnits", importJobMessages.retryFailed);
+      return data?.length ?? 0;
+    },
+
+    async restartJob(jobId) {
+      const { data, error } = await supabase
+        .from("import_job")
+        .update({
+          failure_count: 0,
+          finished_at: null,
+          lease_until: null,
+          status: "running",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", jobId)
+        .eq("status", "completed")
+        .select("id");
+      if (error?.code === "23505") {
+        throw new ConflictError(
+          "import_job_running",
+          importJobMessages.alreadyRunning,
+        );
+      }
+      if (error || !data?.length)
+        throw fail("restartJob", importJobMessages.retryFailed);
     },
 
     async downloadFile(path) {

@@ -40,6 +40,7 @@ import {
   ConflictError,
   ValidationError,
 } from "internal/shared/errors/appError";
+import { isRetryableImportError } from "internal/dataImport/util/importRetry";
 import type { Logger } from "internal/shared/logging/logger";
 import {
   balanceAdjustmentErrorMessages,
@@ -844,6 +845,7 @@ export function createDataImportExecutionService({
 
       const unitResults: ImportUnitResult[] = units.map(() => ({
         reason: dataImportExecutionErrorMessages.rowFailed,
+        retryable: true,
         status: "failed",
       }));
 
@@ -882,7 +884,11 @@ export function createDataImportExecutionService({
             });
           }
           details.push(detailForUnit(unit, "failed", reason));
-          unitResults[index] = { reason, status: "failed" };
+          unitResults[index] = {
+            reason,
+            retryable: isRetryableImportError(error),
+            status: "failed",
+          };
         }
       }
 

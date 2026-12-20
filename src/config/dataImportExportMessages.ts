@@ -152,6 +152,19 @@ export const importJobPageMessages = {
   stoppedTitle: (success: number, total: number) =>
     `已停止，导入了 ${success} / ${total} 笔`,
   runningCardTitle: "正在后台导入",
+  retryableTag: "可以直接重试",
+  retryableHint: (count: number) => `已自动重试 ${count} 次`,
+  needsFixTag: "需要先修改",
+  needsFixHint: "在 App 里补上，或改文件",
+  retryButton: (count: number) => `重试失败的 ${count} 笔`,
+  retryPending: "重试中…",
+  downloadFailedButton: "下载失败的行",
+  downloadFailedPending: "准备中…",
+  failedRowsHint:
+    "只会重新导入失败的部分，不会重复。下载的文件带「失败原因」列，改好后直接导入这份文件。",
+  failedRowsFileName: (fileName: string) =>
+    `${fileName.replace(/\.xlsx$/i, "")}_失败的行.xlsx`,
+  downloadFailed: "下载失败的行没有成功，请稍后重试。",
 } as const;
 
 export const dataImportHolderMappingMessages = {

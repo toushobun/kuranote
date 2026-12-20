@@ -31,6 +31,7 @@ export function makeFinishedImportJobView(
     details: [
       {
         reason: "找不到分类「宠物›猫粮」。",
+        retryable: false,
         rowNumbers: [12],
         sheet: "incomeExpense",
         sheetLabel: "支出",
@@ -38,6 +39,7 @@ export function makeFinishedImportJobView(
       },
       {
         reason: "找不到分类「宠物›猫粮」。",
+        retryable: false,
         rowNumbers: [48],
         sheet: "incomeExpense",
         sheetLabel: "支出",
@@ -45,6 +47,7 @@ export function makeFinishedImportJobView(
       },
       {
         reason: "该条记录的小票照片上传失败，未创建记录。",
+        retryable: true,
         rowNumbers: [77],
         sheet: "incomeExpense",
         sheetLabel: "支出",

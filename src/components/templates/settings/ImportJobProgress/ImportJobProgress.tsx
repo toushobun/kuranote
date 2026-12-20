@@ -1,5 +1,7 @@
 "use client";
 
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import Alert from "@mui/material/Alert";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -16,6 +18,8 @@ import { ImportJobProgressCard } from "organisms/settings/ImportJobProgressCard/
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
   LoadImportJobAction,
+  LoadImportJobFailedRowsAction,
+  RetryImportJobAction,
   StopImportJobAction,
 } from "types/dataImport";
 import { toImportExecutionResult } from "utils/importJobDisplay";
@@ -25,7 +29,9 @@ import { useImportJobProgress } from "./useImportJobProgress";
 export type ImportJobProgressTemplateProps = {
   initialJob: ImportJobView;
   ledgerId: string;
+  loadFailedRowsAction: LoadImportJobFailedRowsAction;
   loadJobAction: LoadImportJobAction;
+  retryJobAction: RetryImportJobAction;
   stopJobAction: StopImportJobAction;
 };
 
@@ -33,7 +39,18 @@ export type ImportJobProgressTemplateProps = {
 export function ImportJobProgressTemplate(
   props: ImportJobProgressTemplateProps,
 ) {
-  const { job, stop, stopError, stopping } = useImportJobProgress(props);
+  const {
+    downloadFailedRows,
+    downloading,
+    job,
+    resultError,
+    retry,
+    retrying,
+    stop,
+    stopError,
+    stopping,
+  } = useImportJobProgress(props);
+  const canRetry = job.status === "completed" && job.failureCount > 0;
 
   return (
     <SettingsPageLayout
@@ -72,7 +89,46 @@ export function ImportJobProgressTemplate(
         ) : null}
         {job.status === "completed" || job.status === "stopped" ? (
           <DataImportExecutionStatus
+            actions={
+              canRetry ? (
+                <Stack spacing={1}>
+                  {resultError ? (
+                    <Alert severity="error">{resultError}</Alert>
+                  ) : null}
+                  <ActionButton
+                    disabled={downloading}
+                    fullWidth
+                    onClick={retry}
+                    pending={retrying}
+                    pendingLabel={m.retryPending}
+                    startIcon={<ReplayRoundedIcon />}
+                    variant="contained"
+                  >
+                    {m.retryButton(job.failureCount)}
+                  </ActionButton>
+                  <ActionButton
+                    disabled={retrying}
+                    fullWidth
+                    onClick={downloadFailedRows}
+                    pending={downloading}
+                    pendingLabel={m.downloadFailedPending}
+                    startIcon={<DownloadRoundedIcon />}
+                    variant="outlined"
+                  >
+                    {m.downloadFailedButton}
+                  </ActionButton>
+                  <Typography
+                    color="textSecondary"
+                    sx={{ textAlign: "center" }}
+                    variant="body2"
+                  >
+                    {m.failedRowsHint}
+                  </Typography>
+                </Stack>
+              ) : null
+            }
             result={toImportExecutionResult(job)}
+            splitFailuresByRetry
             summary={
               job.status === "stopped"
                 ? {

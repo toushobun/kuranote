@@ -1,4 +1,5 @@
 import type { ImportExecutionDetail } from "internal/dataImport/entity/importExecution";
+import type { ImportExecutionUnit } from "internal/dataImport/entity/importRow";
 
 /** 后台导入（#1242）的来源：数据导入页或随手记导入页。 */
 export const importJobSources = ["excel", "suishouji"] as const;
@@ -41,6 +42,16 @@ export type ImportJobSummary = {
 };
 
 /** 进度页：失败与提示的明细（随手记已换算成原文件的表名与行号）。 */
-export type ImportJobDetail = ImportExecutionDetail & { sheetLabel?: string };
+export type ImportJobDetail = ImportExecutionDetail & {
+  /** 失败明细：临时问题（已自动重试）为 true，数据本身的问题为 false。 */
+  retryable?: boolean;
+  sheetLabel?: string;
+};
+
+/** 「下载失败的行」：失败的执行单元与原因。 */
+export type ImportJobFailedRow = {
+  reason: string;
+  unit: ImportExecutionUnit;
+};
 
 export type ImportJobView = ImportJobSummary & { details: ImportJobDetail[] };
