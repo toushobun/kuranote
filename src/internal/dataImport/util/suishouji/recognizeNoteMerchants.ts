@@ -3,6 +3,7 @@ import type {
   SuishoujiMerchantSource,
   SuishoujiNoteMerchantGroup,
 } from "internal/dataImport/entity/suishouji";
+import { isLikelyMerchantName } from "internal/dataImport/util/suishouji/isLikelyMerchantName";
 
 // 随手记备注里常见的「商家名 + 备注」写法：用中英文逗号、顿号或空格隔开。
 const noteSeparatorPattern = /[，,、\s]+/u;
@@ -22,7 +23,8 @@ const lower = (text: string) => text.toLowerCase();
  * 识别「商家」栏为空的收支记录备注里的商家（#876）：
  * - 整句或开头一段与认识的商家（文件商家栏、账本商家及别名、预设商家）同名 → 认识的商家，
  *   剩下的部分作为备注；
- * - 其余备注把开头一段当作「可能是商家」，由用户勾选后才采用；
+ * - 其余备注把开头一段当作「可能是商家」，由用户勾选后才采用；明显不像商家的
+ *   （数字、人名、称谓、商品等泛称、分类名）不列出，按没有商家处理；
  * - 备注也为空 → 没有商家。
  * 同样写法（不区分大小写）的行合为一组；`sources` 与 `rows` 一一对应。
  */
@@ -45,6 +47,9 @@ export function recognizeNoteMerchants(
       canonicalByLower.set(lower(trimmed), trimmed);
   }
 
+  const categoryNames = new Set(
+    rows.flatMap((row) => [row.parentCategoryName, row.childCategoryName]),
+  );
   const groupsByKey = new Map<string, SuishoujiNoteMerchantGroup>();
   const sources = rows.map((row): SuishoujiMerchantSource => {
     if (row.merchant) return { kind: "column", merchantName: row.merchant };
@@ -53,7 +58,11 @@ export function recognizeNoteMerchants(
     const { head, rest } = splitSuishoujiNote(row.note);
     const wholeKnown = canonicalByLower.get(lower(row.note));
     const headKnown = rest ? canonicalByLower.get(lower(head)) : undefined;
-    const merchantName = wholeKnown ?? headKnown ?? head;
+    const known = wholeKnown ?? headKnown;
+    // 不认识、又明显不像商家（数字、人名、泛称等）的不列为候选，备注原样保留。
+    if (!known && !isLikelyMerchantName(head, categoryNames))
+      return { kind: "none" };
+    const merchantName = known ?? head;
     const restNote = wholeKnown ? "" : rest;
     const key = lower(merchantName);
     const group = groupsByKey.get(key);
@@ -62,7 +71,7 @@ export function recognizeNoteMerchants(
       groupsByKey.set(key, {
         example: { note: row.note, restNote },
         key,
-        known: Boolean(wholeKnown ?? headKnown),
+        known: Boolean(known),
         merchantName,
         rowCount: 1,
       });

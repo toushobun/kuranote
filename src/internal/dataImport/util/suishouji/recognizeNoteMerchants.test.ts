@@ -106,4 +106,26 @@ describe("recognizeNoteMerchants", () => {
       { groupKey: "seven eleven", kind: "note", restNote: "" },
     ]);
   });
+
+  it("明显不像商家的备注不列为可能是商家，按没有商家处理", () => {
+    const { groups, sources } = recognizeNoteMerchants(
+      [
+        row({ note: "山竹" }),
+        row({ note: "李佳璐" }),
+        row({ note: "235*2" }),
+        row({ note: "打车 100泰铢" }),
+        row({ note: "海鲜市场" }),
+      ],
+      [],
+    );
+
+    expect(sources.map((source) => source.kind)).toEqual([
+      "none",
+      "none",
+      "none",
+      "none",
+      "note",
+    ]);
+    expect(groups.map((group) => group.merchantName)).toEqual(["海鲜市场"]);
+  });
 });
