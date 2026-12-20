@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -16,8 +17,10 @@ import {
 import type {
   LoadImportJobAction,
   LoadImportJobFailedRowsAction,
+  LoadImportJobUndoSummaryAction,
   RetryImportJobAction,
   StopImportJobAction,
+  UndoImportJobAction,
 } from "types/dataImport";
 
 import { ImportJobProgressTemplate } from "./ImportJobProgress";
@@ -42,13 +45,19 @@ function renderTemplate({
   loadFailedRowsAction = vi.fn<LoadImportJobFailedRowsAction>(async () => ({})),
   retryJobAction = vi.fn<RetryImportJobAction>(async () => ({})),
   loadJobAction = vi.fn<LoadImportJobAction>(async () => ({ job })),
+  loadUndoSummaryAction = vi.fn<LoadImportJobUndoSummaryAction>(async () => ({
+    summary: { editedCount: 5, photoCount: 40, recordCount: 119 },
+  })),
   stopJobAction = vi.fn<StopImportJobAction>(async () => ({})),
+  undoJobAction = vi.fn<UndoImportJobAction>(async () => ({})),
 }: {
   initialJob?: typeof job;
   loadFailedRowsAction?: LoadImportJobFailedRowsAction;
   retryJobAction?: RetryImportJobAction;
   loadJobAction?: LoadImportJobAction;
+  loadUndoSummaryAction?: LoadImportJobUndoSummaryAction;
   stopJobAction?: StopImportJobAction;
+  undoJobAction?: UndoImportJobAction;
 } = {}) {
   render(
     <ImportJobProgressTemplate
@@ -56,11 +65,20 @@ function renderTemplate({
       ledgerId={ledgerId}
       loadFailedRowsAction={loadFailedRowsAction}
       loadJobAction={loadJobAction}
+      loadUndoSummaryAction={loadUndoSummaryAction}
       retryJobAction={retryJobAction}
       stopJobAction={stopJobAction}
+      undoJobAction={undoJobAction}
     />,
   );
-  return { loadFailedRowsAction, loadJobAction, retryJobAction, stopJobAction };
+  return {
+    loadFailedRowsAction,
+    loadJobAction,
+    loadUndoSummaryAction,
+    retryJobAction,
+    stopJobAction,
+    undoJobAction,
+  };
 }
 
 beforeEach(() => {
@@ -261,5 +279,100 @@ describe("ImportJobProgressTemplate", () => {
       await screen.findByText(importJobMessages.failedRowsFailed),
     ).toBeVisible();
     expect(saveFileMock).not.toHaveBeenCalled();
+  });
+
+  it("导入中显示「导入进度」，结束后显示「导入详情」与撤回入口", () => {
+    renderTemplate();
+    expect(screen.getByRole("heading", { name: "导入进度" })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "撤回这次导入" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("撤回要确认两次，第二次确定按钮在左边", async () => {
+    const undoneJob = makeFinishedImportJobView({
+      undoneAt: "2026-12-20T17:10:00.000Z",
+    });
+    const { undoJobAction } = renderTemplate({
+      initialJob: makeFinishedImportJobView(),
+      loadJobAction: vi.fn(async () => ({ job: undoneJob })),
+    });
+    expect(screen.getByRole("heading", { name: "导入详情" })).toBeVisible();
+
+    fireEvent.click(screen.getByRole("button", { name: "撤回这次导入" }));
+    const first = await screen.findByRole("dialog", {
+      name: "撤回这次导入？",
+    });
+    expect(first).toHaveTextContent(
+      "将删除这次导入的 119 笔记录和 40 张照片，账户余额会随之恢复。其中 5 笔导入后改过，也会一起删除。",
+    );
+    fireEvent.click(within(first).getByRole("button", { name: "撤回" }));
+
+    const second = await screen.findByRole("dialog", {
+      name: "真的要撤回吗？",
+    });
+    expect(second).toHaveTextContent("119 笔记录会被删除，删除后不能恢复。");
+    const buttons = within(second).getAllByRole("button");
+    expect(buttons[0]).toBe(
+      within(second).getByRole("button", { name: "确定撤回" }),
+    );
+    expect(undoJobAction).not.toHaveBeenCalled();
+    fireEvent.click(buttons[0]);
+
+    expect(await screen.findByText("已撤回这次导入")).toBeVisible();
+    expect(undoJobAction).toHaveBeenCalledWith(job.id);
+    expect(screen.getByText("已撤回")).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "撤回这次导入" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /重试失败/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("撤回失败时留在第二次确认里显示原因", async () => {
+    renderTemplate({
+      initialJob: makeFinishedImportJobView(),
+      undoJobAction: vi.fn(async () => ({
+        error: importJobMessages.undoLinked,
+      })),
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "撤回这次导入" }));
+    fireEvent.click(
+      within(
+        await screen.findByRole("dialog", { name: "撤回这次导入？" }),
+      ).getByRole("button", { name: "撤回" }),
+    );
+    fireEvent.click(
+      within(
+        await screen.findByRole("dialog", { name: "真的要撤回吗？" }),
+      ).getByRole("button", { name: "确定撤回" }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      importJobMessages.undoLinked,
+    );
+    expect(
+      screen.getByRole("dialog", { name: "真的要撤回吗？" }),
+    ).toBeVisible();
+  });
+
+  it("取消时不撤回", async () => {
+    const { undoJobAction } = renderTemplate({
+      initialJob: makeFinishedImportJobView(),
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "撤回这次导入" }));
+    fireEvent.click(
+      within(
+        await screen.findByRole("dialog", { name: "撤回这次导入？" }),
+      ).getByRole("button", { name: "取消" }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(undoJobAction).not.toHaveBeenCalled();
   });
 });

@@ -146,6 +146,12 @@ export const importJobPhotoChunkMaxBytes = 45 * 1024 * 1024;
 export const importJobMaxPhotoChunks = 100;
 
 /** 浏览器上传导入内容的私有 bucket；路径为 `<user_id>/<job_id>/<文件名>`。 */
+/** 导入记录保留天数（之后由定时任务清理，记录本身不受影响）。 */
+export const importJobHistoryDays = 30;
+
+/** 撤回这次导入时每次请求删除的笔数（避免单次数据库语句超时）。 */
+export const importJobUndoBatchSize = 100;
+
 export const importJobFileBucket = "import-job-files";
 export const importJobPayloadFileName = "units.json";
 

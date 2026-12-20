@@ -11,6 +11,9 @@ import {
   importJobMessages,
 } from "internal/dataImport/errors";
 import { importJobMaxPhotoChunks } from "internal/dataImport/schema";
+
+/** 撤回在一次请求里最多删多久（页面 maxDuration 为 300 秒）。 */
+const importJobUndoBudgetMilliseconds = 240_000;
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
@@ -20,10 +23,12 @@ import type {
   CreateImportJobAction,
   LoadImportJobAction,
   LoadImportJobFailedRowsAction,
+  LoadImportJobUndoSummaryAction,
   PrepareImportMerchantMergesAction,
   RetryImportJobAction,
   StartImportJobAction,
   StopImportJobAction,
+  UndoImportJobAction,
 } from "types/dataImport";
 import { z } from "zod";
 
@@ -147,6 +152,49 @@ export const loadImportJobFailedRows: LoadImportJobFailedRowsAction =
       (service) => service.getFailedRows(parsed.data),
     );
   };
+
+/** 「撤回这次导入」确认弹窗的内容。 */
+export const loadImportJobUndoSummary: LoadImportJobUndoSummaryAction =
+  async function loadImportJobUndoSummary(jobId) {
+    const parsed = importJobIdSchema.safeParse(jobId);
+    if (!parsed.success) return createErrorState(importJobMessages.notFound);
+    return withImportJobService(
+      "load import job undo summary",
+      importJobMessages.undoFailed,
+      async (service) => ({
+        summary: await service.getUndoSummary(parsed.data),
+      }),
+    );
+  };
+
+/** 「撤回这次导入」：在页面的执行时间内分批删完，余额随之恢复。 */
+export const undoImportJob: UndoImportJobAction = async function undoImportJob(
+  jobId,
+) {
+  const parsed = importJobIdSchema.safeParse(jobId);
+  if (!parsed.success) return createErrorState(importJobMessages.notFound);
+  const state = await withImportJobService(
+    "undo import job",
+    importJobMessages.undoFailed,
+    async (service): Promise<ActionState> => {
+      const { remaining } = await service.undoJob({
+        deadline: Date.now() + importJobUndoBudgetMilliseconds,
+        jobId: parsed.data,
+      });
+      return remaining > 0
+        ? createErrorState(importJobMessages.undoFailed)
+        : {};
+    },
+  );
+  // 部分删除也要让记录、账户余额与导入记录刷新。
+  [
+    routePaths.accounts,
+    routePaths.transactions,
+    routePaths.settingsData,
+    routePaths.settingsDataImportJobs,
+  ].forEach((path) => revalidatePath(path));
+  return state;
+};
 
 /** 进度页轮询用。 */
 export const loadImportJob: LoadImportJobAction = async function loadImportJob(

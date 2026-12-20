@@ -163,5 +163,12 @@ export const importJobMessages = {
   failedRowsFailed: "失败的行读取失败，请稍后重试。",
   startFailed: "导入没能开始，请稍后重试。",
   stopFailed: "停止导入失败，请稍后重试。",
+  listFailed: "导入记录读取失败，请稍后重试。",
+  undoFailed:
+    "撤回没能完成，请稍后再试。已删除的记录不会恢复，再点一次撤回会接着删。",
+  undoNotFinished: "导入还没结束，结束后才能撤回。",
+  undoLinked:
+    "这次导入的支出后来被别的退款或报销关联了，请先删掉那笔退款或报销再撤回。",
+  undoAccountArchived: "这次导入的记录用到了已归档的账户，请先恢复账户再撤回。",
   uploadFailed: "上传导入内容失败，请检查网络后重新点「开始导入」。",
 } as const;

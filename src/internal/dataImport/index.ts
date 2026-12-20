@@ -17,6 +17,7 @@ export type {
   ImportJobSource,
   ImportJobStatus,
   ImportJobSummary,
+  ImportJobUndoSummary,
   ImportJobView,
 } from "internal/dataImport/entity/importJob";
 export type {
@@ -49,6 +50,7 @@ export {
   importBatchSize,
   importFailureReasonColumnName,
   importJobAutoRetryCount,
+  importJobHistoryDays,
   importJobFileBucket,
   importJobPayloadFileName,
   importJobPhotoChunkFileName,

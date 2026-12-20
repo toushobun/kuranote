@@ -1,6 +1,7 @@
 import type {
   ImportJobFailedRow,
   ImportJobSource,
+  ImportJobUndoSummary,
   ImportJobView,
   ImportMerchantMerge,
   ImportValidationResult,
@@ -39,3 +40,11 @@ export type LoadImportJobFailedRowsAction = (
 export type PrepareImportMerchantMergesAction = (
   merges: ImportMerchantMerge[],
 ) => Promise<ActionState>;
+
+/** 「撤回这次导入」确认弹窗的内容。 */
+export type LoadImportJobUndoSummaryAction = (
+  jobId: string,
+) => Promise<ActionState & { summary?: ImportJobUndoSummary }>;
+
+/** 「撤回这次导入」；成功返回空对象。 */
+export type UndoImportJobAction = (jobId: string) => Promise<ActionState>;

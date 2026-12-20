@@ -1,3 +1,4 @@
+import { importJobHistoryMessages } from "config/dataImportExportMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
 import type {
   ImportExecutionResult,
@@ -11,12 +12,17 @@ export type ImportJobDisplayStatus =
   | "partial"
   | "preparing"
   | "running"
-  | "stopped";
+  | "stopped"
+  | "undone";
 
-/** 已结束的导入按结果区分「全部成功 / 部分失败 / 没有导入」。 */
+/** 已结束的导入按结果区分「全部成功 / 部分失败 / 没有导入」；撤回后显示「已撤回」。 */
 export function getImportJobDisplayStatus(
-  job: Pick<ImportJobSummary, "failureCount" | "status" | "successCount">,
+  job: Pick<
+    ImportJobSummary,
+    "failureCount" | "status" | "successCount" | "undoneAt"
+  >,
 ): ImportJobDisplayStatus {
+  if (job.undoneAt) return "undone";
   if (job.status !== "completed") return job.status;
   if (job.failureCount === 0) return "completed";
   return job.successCount === 0 ? "failed" : "partial";
@@ -41,14 +47,49 @@ const timeFormat = new Intl.DateTimeFormat("zh-CN", {
   timeZone: serverFallbackTimeZone,
 });
 
+function getTimeParts(value: Date) {
+  return Object.fromEntries(
+    timeFormat.formatToParts(value).map((part) => [part.type, part.value]),
+  );
+}
+
 /** 例：12月21日 01:45。 */
 export function formatImportJobTime(value: string) {
-  const parts = Object.fromEntries(
-    timeFormat
-      .formatToParts(new Date(value))
-      .map((part) => [part.type, part.value]),
-  );
+  const parts = getTimeParts(new Date(value));
   return `${parts.month}月${parts.day}日 ${parts.hour}:${parts.minute}`;
+}
+
+/** 导入记录：今天、昨天只写时刻，例：今天 01:45、昨天 21:50、12月18日 10:12。 */
+export function formatImportJobListTime(value: string, now = new Date()) {
+  const parts = getTimeParts(new Date(value));
+  const sameDay = (other: Date) => {
+    const otherParts = getTimeParts(other);
+    return otherParts.month === parts.month && otherParts.day === parts.day;
+  };
+  const time = `${parts.hour}:${parts.minute}`;
+  if (sameDay(now)) return `${importJobHistoryMessages.today} ${time}`;
+  if (sameDay(new Date(now.getTime() - 24 * 60 * 60 * 1000)))
+    return `${importJobHistoryMessages.yesterday} ${time}`;
+  return formatImportJobTime(value);
+}
+
+/** 导入记录每一行的状态标签。 */
+export function getImportJobHistoryChipLabel(job: ImportJobSummary) {
+  const chip = importJobHistoryMessages.chip;
+  const status = getImportJobDisplayStatus(job);
+  const processed = getImportJobProcessedCount(job);
+  switch (status) {
+    case "completed":
+      return chip.completed(job.successCount);
+    case "partial":
+      return chip.partial(job.failureCount);
+    case "running":
+      return chip.running(processed, job.totalCount);
+    case "stopped":
+      return chip.stopped(processed, job.totalCount);
+    default:
+      return chip[status];
+  }
 }
 
 /** 进度页复用导入结果卡片：把任务的计数与明细换成导入结果。 */

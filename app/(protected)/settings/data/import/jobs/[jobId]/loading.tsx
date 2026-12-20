@@ -15,8 +15,8 @@ export default function ImportJobLoading() {
     <LoadingFade>
       <SettingsPageLayout
         back={{
-          href: routePaths.settingsData,
-          label: dataTransferBackMessages.backToEntry,
+          href: routePaths.settingsDataImportJobs,
+          label: dataTransferBackMessages.backToHistory,
         }}
         title={m.pageTitle}
       >

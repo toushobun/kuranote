@@ -25,7 +25,13 @@ export const importJobStatusChipColors: Record<
   preparing: "primary",
   running: "primary",
   stopped: "default",
+  undone: "default",
 };
+
+/** 已停止、已撤回用描边样式，与有结果的状态区分。 */
+export function importJobStatusChipVariant(status: ImportJobDisplayStatus) {
+  return status === "stopped" || status === "undone" ? "outlined" : "filled";
+}
 
 /** 进度页顶部：文件、来源与开始时间、进度条、成功失败笔数与照片张数（#1242）。 */
 export function ImportJobProgressCard({ job }: { job: ImportJobSummary }) {
@@ -52,7 +58,7 @@ export function ImportJobProgressCard({ job }: { job: ImportJobSummary }) {
             color={importJobStatusChipColors[status]}
             label={m.statusLabels[status]}
             size="small"
-            variant={status === "stopped" ? "outlined" : "filled"}
+            variant={importJobStatusChipVariant(status)}
           />
         </Stack>
         <ImportJobProgressBar

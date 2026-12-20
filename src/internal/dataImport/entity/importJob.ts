@@ -39,6 +39,15 @@ export type ImportJobSummary = {
   status: ImportJobStatus;
   successCount: number;
   totalCount: number;
+  /** 撤回完成的时间；撤回后不能再重试或撤回。 */
+  undoneAt: string | null;
+};
+
+/** 「撤回这次导入」确认弹窗：会删除的记录、照片，以及导入完成后又改过的笔数。 */
+export type ImportJobUndoSummary = {
+  editedCount: number;
+  photoCount: number;
+  recordCount: number;
 };
 
 /** 进度页：失败与提示的明细（随手记已换算成原文件的表名与行号）。 */

@@ -9,6 +9,7 @@ import {
   type ImportJobSource,
   type ImportJobStatus,
   type ImportJobSummary,
+  type ImportJobUndoSummary,
 } from "internal/dataImport/entity/importJob";
 import type { ImportExecutionUnit } from "internal/dataImport/entity/importRow";
 import { importJobMessages } from "internal/dataImport/errors";
@@ -17,13 +18,17 @@ import {
   importJobFileBucket,
   type ImportHolderMapping,
 } from "internal/dataImport/schema";
-import { ConflictError } from "internal/shared/errors/appError";
+import {
+  ConflictError,
+  NotFoundError,
+  ValidationError,
+} from "internal/shared/errors/appError";
 import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 
 const jobColumns =
-  "id,ledger_id,created_by,source,file_name,status,holder_mapping,expense_item_ids,time_zone_offset_minutes,photo_chunk_count,photo_total,photo_done_count,total_count,success_count,failure_count,holder_missing_count,created_placeholder_count,lease_until,created_at,finished_at";
+  "id,ledger_id,created_by,source,file_name,status,holder_mapping,expense_item_ids,time_zone_offset_minutes,photo_chunk_count,photo_total,photo_done_count,total_count,success_count,failure_count,holder_missing_count,created_placeholder_count,lease_until,created_at,finished_at,undone_at";
 
 const jobRowSchema = z.object({
   created_at: z.string(),
@@ -46,6 +51,7 @@ const jobRowSchema = z.object({
   success_count: z.number().int(),
   time_zone_offset_minutes: z.number().int(),
   total_count: z.number().int(),
+  undone_at: z.string().nullable(),
 });
 
 export type ImportJobRecord = ImportJobSummary & {
@@ -151,6 +157,11 @@ export interface ImportJobRepository {
   resetFailedUnits(jobId: string): Promise<number>;
   /** completed → running，失败笔数清零；同一账本已有导入在进行时抛出 ConflictError。 */
   restartJob(jobId: string): Promise<void>;
+  /** 导入记录：本人在该账本 since 之后开始的导入，新的在前（不含上传中的）。 */
+  listJobs(ledgerId: string, since: string): Promise<ImportJobRecord[]>;
+  getUndoSummary(jobId: string): Promise<ImportJobUndoSummary>;
+  /** 撤回这次导入：最多删 limit 笔，返回剩余笔数；删完时记下撤回时间。 */
+  undoBatch(jobId: string, limit: number): Promise<number>;
   downloadFile(path: string): Promise<Uint8Array>;
 }
 
@@ -190,6 +201,22 @@ const unitRowSchema = z.object({
 });
 
 const insertChunkSize = 500;
+/** 导入记录页最多显示的笔数（30 天内）。 */
+const importJobHistoryLimit = 100;
+
+const undoSummaryRowSchema = z.object({
+  edited_count: z.number().int(),
+  photo_count: z.number().int(),
+  record_count: z.number().int(),
+});
+
+const undoBusinessErrorMessages = {
+  import_job_not_finished: importJobMessages.undoNotFinished,
+  import_job_not_found: importJobMessages.notFound,
+  import_undo_account_archived: importJobMessages.undoAccountArchived,
+  import_undo_linked: importJobMessages.undoLinked,
+} as const;
+type UndoBusinessErrorCode = keyof typeof undoBusinessErrorMessages;
 const selectPageSize = 1000;
 
 const failedUnitRowSchema = z.object({
@@ -222,6 +249,7 @@ function toJobRecord(row: z.infer<typeof jobRowSchema>): ImportJobRecord {
     successCount: row.success_count,
     timeZoneOffsetMinutes: row.time_zone_offset_minutes,
     totalCount: row.total_count,
+    undoneAt: row.undone_at,
   };
 }
 
@@ -235,6 +263,21 @@ export function createSupabaseImportJobRepository(
   ) {
     logger.error("[dataImport] import job operation failed", { operation });
     return toRepositoryError("import_job_operation_failed", message);
+  }
+
+  /** 撤回的业务错误换成用户看得懂的提示，其他一律兜底。 */
+  function undoError(
+    operation: string,
+    error: { details?: string | null; message?: string | null } | null,
+  ) {
+    const code = [error?.details, error?.message].find(
+      (value): value is UndoBusinessErrorCode =>
+        typeof value === "string" && value in undoBusinessErrorMessages,
+    );
+    if (code === "import_job_not_found")
+      return new NotFoundError(code, undoBusinessErrorMessages[code]);
+    if (code) return new ValidationError(code, undoBusinessErrorMessages[code]);
+    return fail(operation, importJobMessages.undoFailed);
   }
 
   function parseJob(data: unknown, operation: string) {
@@ -524,6 +567,43 @@ export function createSupabaseImportJobRepository(
       }
       if (error || !data?.length)
         throw fail("restartJob", importJobMessages.retryFailed);
+    },
+
+    async listJobs(ledgerId, since) {
+      const { data, error } = await supabase
+        .from("import_job")
+        .select(jobColumns)
+        .eq("ledger_id", ledgerId)
+        .neq("status", "preparing")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(importJobHistoryLimit);
+      if (error) throw fail("listJobs", importJobMessages.listFailed);
+      return (data ?? []).map((row) => parseJob(row, "listJobs"));
+    },
+
+    async getUndoSummary(jobId) {
+      const { data, error } = await supabase
+        .rpc("import_job_undo_summary", { p_job_id: jobId })
+        .single();
+      const parsed = undoSummaryRowSchema.safeParse(data);
+      if (error || !parsed.success) throw undoError("getUndoSummary", error);
+      return {
+        editedCount: parsed.data.edited_count,
+        photoCount: parsed.data.photo_count,
+        recordCount: parsed.data.record_count,
+      };
+    },
+
+    async undoBatch(jobId, limit) {
+      const { data, error } = await supabase.rpc("undo_import_job", {
+        p_job_id: jobId,
+        p_limit: limit,
+      });
+      if (error || typeof data !== "number")
+        throw undoError("undoBatch", error);
+      return data;
     },
 
     async downloadFile(path) {

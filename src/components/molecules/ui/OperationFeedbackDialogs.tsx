@@ -183,6 +183,8 @@ export function ActionFailureFeedback({
 export type ConfirmationDialogProps = {
   cancelLabel?: ReactNode;
   confirmColor?: ButtonProps["color"];
+  /** 确认按钮放在左边（默认在右边）。连续两次确认时第二次换位置，防止顺手连点。 */
+  confirmFirst?: boolean;
   confirmLabel?: ReactNode;
   description?: ReactNode;
   /** 确认后的处理失败时留在弹窗内显示，可直接重试或取消。 */
@@ -200,6 +202,7 @@ export type ConfirmationDialogProps = {
 export function ConfirmationDialog({
   cancelLabel = dialogText.cancel,
   confirmColor = "primary",
+  confirmFirst = false,
   confirmLabel = dialogText.confirm,
   description,
   error,
@@ -213,6 +216,23 @@ export function ConfirmationDialog({
 }: ConfirmationDialogProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const cancelButton = (
+    <Button disabled={pending} fullWidth onClick={onCancel} variant="outlined">
+      {cancelLabel}
+    </Button>
+  );
+  const confirmButton = (
+    <ActionButton
+      color={confirmColor}
+      fullWidth
+      onClick={onConfirm}
+      pending={pending}
+      pendingLabel={pendingLabel}
+      variant="contained"
+    >
+      {confirmLabel}
+    </ActionButton>
+  );
 
   return (
     <Dialog
@@ -249,24 +269,8 @@ export function ConfirmationDialog({
         ) : null}
       </DialogContent>
       <DialogActions sx={confirmationActionsSx}>
-        <Button
-          disabled={pending}
-          fullWidth
-          onClick={onCancel}
-          variant="outlined"
-        >
-          {cancelLabel}
-        </Button>
-        <ActionButton
-          color={confirmColor}
-          fullWidth
-          onClick={onConfirm}
-          pending={pending}
-          pendingLabel={pendingLabel}
-          variant="contained"
-        >
-          {confirmLabel}
-        </ActionButton>
+        {confirmFirst ? confirmButton : cancelButton}
+        {confirmFirst ? cancelButton : confirmButton}
       </DialogActions>
     </Dialog>
   );

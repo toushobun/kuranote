@@ -252,6 +252,24 @@ describe("ConfirmationDialog", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
+  it("默认取消在左、确认在右；confirmFirst 时对调", () => {
+    const props = {
+      confirmLabel: "继续",
+      onCancel: vi.fn(),
+      onConfirm: vi.fn(),
+      open: true,
+      title: "继续这个操作？",
+    };
+    const { rerender } = render(<ConfirmationDialog {...props} />);
+    const confirmIsFirst = () =>
+      screen.getAllByRole("button")[0] ===
+      screen.getByRole("button", { name: "继续" });
+
+    expect(confirmIsFirst()).toBe(false);
+    rerender(<ConfirmationDialog {...props} confirmFirst />);
+    expect(confirmIsFirst()).toBe(true);
+  });
+
   it("通用确认弹框默认不显示删除插图", () => {
     render(
       <ConfirmationDialog

@@ -19,6 +19,7 @@ export function makeImportJobView(
     status: "running",
     successCount: 61,
     totalCount: 122,
+    undoneAt: null,
     ...overrides,
   };
 }

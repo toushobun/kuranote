@@ -21,8 +21,12 @@ const meta = {
       rows: [],
     }),
     loadJobAction: async () => ({ job: running }),
+    loadUndoSummaryAction: async () => ({
+      summary: { editedCount: 5, photoCount: 40, recordCount: 119 },
+    }),
     retryJobAction: async () => ({}),
     stopJobAction: async () => ({}),
+    undoJobAction: async () => ({}),
   },
 } satisfies Meta<typeof ImportJobProgressTemplate>;
 
@@ -53,6 +57,18 @@ export const Stopped: Story = {
     initialJob: makeImportJobView({
       finishedAt: "2026-12-20T16:50:00.000Z",
       status: "stopped",
+    }),
+  },
+};
+
+export const Undone: Story = {
+  name: "已撤回",
+  args: {
+    initialJob: makeFinishedImportJobView({
+      details: [],
+      failureCount: 0,
+      successCount: 122,
+      undoneAt: "2026-12-20T17:10:00.000Z",
     }),
   },
 };

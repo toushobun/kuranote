@@ -1,20 +1,33 @@
+import { makeImportJobView } from "test/mocks/importJob";
+
 import { describe, expect, it } from "vitest";
 
 import {
+  formatImportJobListTime,
   formatImportJobTime,
+  getImportJobHistoryChipLabel,
   getImportJobDisplayStatus,
   getImportJobProcessedCount,
   isImportJobActive,
   toImportExecutionResult,
 } from "./importJobDisplay";
 
+const base = { failureCount: 0, successCount: 2, undoneAt: null };
+
 describe("importJobDisplay", () => {
   it.each([
-    [{ failureCount: 0, status: "completed", successCount: 3 }, "completed"],
-    [{ failureCount: 1, status: "completed", successCount: 2 }, "partial"],
-    [{ failureCount: 3, status: "completed", successCount: 0 }, "failed"],
-    [{ failureCount: 1, status: "running", successCount: 2 }, "running"],
-    [{ failureCount: 0, status: "stopped", successCount: 2 }, "stopped"],
+    [{ ...base, failureCount: 0, status: "completed" }, "completed"],
+    [{ ...base, failureCount: 1, status: "completed" }, "partial"],
+    [
+      { ...base, failureCount: 3, successCount: 0, status: "completed" },
+      "failed",
+    ],
+    [{ ...base, failureCount: 1, status: "running" }, "running"],
+    [{ ...base, failureCount: 0, status: "stopped" }, "stopped"],
+    [
+      { ...base, status: "completed", undoneAt: "2026-12-21T00:00:00Z" },
+      "undone",
+    ],
   ] as const)("%j 显示为 %s", (job, expected) => {
     expect(getImportJobDisplayStatus(job)).toBe(expected);
   });
@@ -29,6 +42,32 @@ describe("importJobDisplay", () => {
     expect(
       getImportJobProcessedCount({ failureCount: 2, successCount: 61 }),
     ).toBe(63);
+  });
+
+  it.each([
+    ["2026-12-20T16:45:00.000Z", "今天 01:45"],
+    ["2026-12-20T12:50:00.000Z", "昨天 21:50"],
+    ["2026-12-18T01:12:00.000Z", "12月18日 10:12"],
+  ])("导入记录的开始时间 %s 显示为 %s", (value, expected) => {
+    expect(
+      formatImportJobListTime(value, new Date("2026-12-21T03:00:00.000Z")),
+    ).toBe(expected);
+  });
+
+  it.each([
+    [{ status: "running" }, "导入中 63/122"],
+    [
+      { status: "completed", failureCount: 0, successCount: 122 },
+      "全部成功 · 122 笔",
+    ],
+    [{ status: "completed" }, "部分失败 · 2 笔"],
+    [{ status: "completed", successCount: 0 }, "没有导入"],
+    [{ status: "stopped" }, "已停止 · 63/122"],
+    [{ status: "completed", undoneAt: "2026-12-21T00:00:00Z" }, "已撤回"],
+  ] as const)("导入记录的状态 %j 显示为 %s", (overrides, expected) => {
+    expect(getImportJobHistoryChipLabel(makeImportJobView(overrides))).toBe(
+      expected,
+    );
   });
 
   it("开始时间按日本时间显示到分钟", () => {
@@ -54,6 +93,7 @@ describe("importJobDisplay", () => {
         status: "completed",
         successCount: 4,
         totalCount: 6,
+        undoneAt: null,
       }),
     ).toEqual({
       createdPlaceholderCount: 1,

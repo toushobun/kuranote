@@ -159,6 +159,7 @@ export function useImportJobProgress({
   }
 
   return {
+    reload: loadLatest,
     downloadFailedRows,
     downloading,
     job,
