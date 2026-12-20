@@ -14,7 +14,11 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import {
+  merchantMergeText,
+  merchantPageMessages,
+  merchantText,
+} from "config/merchantText";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { MerchantAddSheet } from "organisms/merchants/MerchantAddSheet/MerchantAddSheet";
 import { MerchantPresetLauncher } from "organisms/merchants/MerchantPresetLauncher/MerchantPresetLauncher";
@@ -56,7 +60,13 @@ export type MerchantsTemplateProps = {
   ledgerId: string;
   merchants: Merchant[];
   setPreferredMerchantAliasAction: MerchantStateAction;
-  saveResult?: "archived" | "created" | "updated" | "presets-added" | null;
+  saveResult?:
+    | "archived"
+    | "created"
+    | "merged"
+    | "updated"
+    | "presets-added"
+    | null;
   selectedTag: MerchantTag | null;
   tagFilterError: string | null;
   tags: MerchantTag[];
@@ -365,7 +375,9 @@ export function MerchantsTemplate({
             ? merchantPresetMessages.success(presetAddedCount)
             : saveResult === "archived"
               ? merchantText.archiveSuccess
-              : merchantText.saveSuccess
+              : saveResult === "merged"
+                ? merchantMergeText.success
+                : merchantText.saveSuccess
         }
       />
     </>

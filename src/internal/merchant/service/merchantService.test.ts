@@ -58,6 +58,8 @@ function createRepository(
     listActiveSummariesWithTags: vi.fn(),
     listActiveTagIds: vi.fn().mockResolvedValue([]),
     listActiveTags: vi.fn().mockResolvedValue([]),
+    listRecordCounts: vi.fn().mockResolvedValue(new Map()),
+    mergeMerchants: vi.fn().mockResolvedValue(true),
     reorderTags: vi.fn(),
     reorder: vi.fn(),
     setPreferredAlias: vi.fn().mockResolvedValue(true),
@@ -760,6 +762,111 @@ describe("createMerchantService", () => {
         ledgerId,
       }),
     ).rejects.toMatchObject({ code: "ledger_member_load_failed" });
+  });
+});
+
+describe("merge merchants #1237", () => {
+  const targetId = "00000000-0000-4000-8000-000000001003";
+  const otherId = "00000000-0000-4000-8000-000000001004";
+
+  it("合并候选排除自己，写法相近的排前面并带记录笔数", async () => {
+    const repository = createRepository({
+      listActive: vi.fn().mockResolvedValue({
+        merchants: [
+          { ...activeMerchant, display_name: "西松屋1", name: "西松屋1" },
+          {
+            ...activeMerchant,
+            display_name: "西友",
+            id: otherId,
+            name: "西友",
+          },
+          {
+            ...activeMerchant,
+            aliases: [
+              {
+                alias: "にしまつや",
+                created_at: "2026-01-01T00:00:00.000Z",
+                id: aliasId,
+                is_preferred: true,
+                merchant_id: targetId,
+                sort_order: 0,
+              },
+            ],
+            display_name: "にしまつや",
+            id: targetId,
+            name: "西松屋",
+          },
+        ],
+        tags: [],
+      }),
+      listRecordCounts: vi.fn().mockResolvedValue(
+        new Map([
+          [merchantId, 12],
+          [targetId, 38],
+        ]),
+      ),
+    });
+
+    await expect(
+      createService(repository).listMergeOptions({ ledgerId, merchantId }),
+    ).resolves.toEqual({
+      options: [
+        expect.objectContaining({
+          displayName: "にしまつや",
+          id: targetId,
+          name: "西松屋",
+          recordCount: 38,
+          similar: true,
+        }),
+        expect.objectContaining({
+          id: otherId,
+          recordCount: 0,
+          similar: false,
+        }),
+      ],
+      sourceRecordCount: 12,
+    });
+  });
+
+  it("被合并商家已不存在时返回 404", async () => {
+    await expect(
+      createService().listMergeOptions({ ledgerId, merchantId }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("普通成员不能合并", async () => {
+    const repository = createRepository();
+    const service = createService(
+      repository,
+      createLedgerAccessService({
+        getActiveMemberRole: vi.fn().mockResolvedValue("member"),
+      }),
+    );
+    await expect(
+      service.mergeMerchants({
+        ledgerId,
+        name: "西松屋",
+        sourceMerchantId: merchantId,
+        targetMerchantId: targetId,
+      }),
+    ).rejects.toBeInstanceOf(AuthorizationError);
+    expect(repository.mergeMerchants).not.toHaveBeenCalled();
+  });
+
+  it("任一商家已归档或合并时返回 409", async () => {
+    const service = createService(
+      createRepository({ mergeMerchants: vi.fn().mockResolvedValue(false) }),
+    );
+    await expect(
+      service.mergeMerchants({
+        ledgerId,
+        name: "西松屋",
+        sourceMerchantId: merchantId,
+        targetMerchantId: targetId,
+      }),
+    ).rejects.toMatchObject({
+      code: merchantErrorCodes.merchantMergeFailed,
+    });
   });
 });
 

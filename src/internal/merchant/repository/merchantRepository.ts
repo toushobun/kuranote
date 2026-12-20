@@ -70,6 +70,8 @@ type MerchantTagRow = {
   sort_order: number;
 };
 
+type MerchantRecordCountRow = { merchant_id: string; record_count: number };
+
 type MerchantTagLinkRow = { merchant_id: string; tag_id: string };
 
 type RpcBusinessError = {
@@ -145,6 +147,25 @@ const merchantRpcBusinessErrors: Partial<
     message: getMerchantErrorMessage(merchantErrorCodes.merchantTagSetInvalid),
     type: "conflict",
   },
+  [merchantErrorCodes.merchantMergeInvalid]: {
+    code: merchantErrorCodes.merchantMergeInvalid,
+    message: getMerchantErrorMessage(merchantErrorCodes.merchantMergeInvalid),
+    type: "validation",
+  },
+  [merchantErrorCodes.merchantMergeNameInvalid]: {
+    code: merchantErrorCodes.merchantMergeNameInvalid,
+    message: getMerchantErrorMessage(
+      merchantErrorCodes.merchantMergeNameInvalid,
+    ),
+    type: "validation",
+  },
+  [merchantErrorCodes.merchantMergeNoteTooLong]: {
+    code: merchantErrorCodes.merchantMergeNoteTooLong,
+    message: getMerchantErrorMessage(
+      merchantErrorCodes.merchantMergeNoteTooLong,
+    ),
+    type: "validation",
+  },
   [merchantErrorCodes.permissionDenied]: {
     code: merchantErrorCodes.permissionDenied,
     message: getMerchantErrorMessage(merchantErrorCodes.permissionDenied),
@@ -175,6 +196,12 @@ const merchantReorderBusinessErrorCodes = {
   merchant_order_invalid: merchantErrorCodes.merchantOrderInvalid,
   merchant_set_invalid: merchantErrorCodes.merchantSetInvalid,
   merchant_write_failed: merchantErrorCodes.merchantReorderFailed,
+} as const;
+
+const merchantMergeBusinessErrorCodes = {
+  merchant_merge_invalid: merchantErrorCodes.merchantMergeInvalid,
+  merchant_merge_name_invalid: merchantErrorCodes.merchantMergeNameInvalid,
+  merchant_merge_note_too_long: merchantErrorCodes.merchantMergeNoteTooLong,
 } as const;
 
 const merchantTagReorderBusinessErrorCodes = {
@@ -240,6 +267,12 @@ export type ArchiveMerchantInput = {
   merchantId: string;
   userId: string;
 };
+export type MergeMerchantsInput = {
+  ledgerId: string;
+  name: string;
+  sourceMerchantId: string;
+  targetMerchantId: string;
+};
 export type SetPreferredMerchantAliasInput = {
   aliasId: string | null;
   ledgerId: string;
@@ -285,6 +318,9 @@ export interface MerchantRepository {
   listActiveSummariesWithTags(ledgerId: string): Promise<MerchantEntryOptions>;
   listActiveTagIds(ledgerId: string): Promise<string[]>;
   listActiveTags(ledgerId: string): Promise<MerchantTagData[]>;
+  /** 各商家的有效记录笔数（没有记录的商家不在结果中）。 */
+  listRecordCounts(ledgerId: string): Promise<Map<string, number>>;
+  mergeMerchants(input: MergeMerchantsInput): Promise<boolean>;
   reorder(ledgerId: string, merchantIds: string[]): Promise<void>;
   reorderTags(ledgerId: string, tagIds: string[]): Promise<void>;
   setPreferredAlias(input: SetPreferredMerchantAliasInput): Promise<boolean>;
@@ -1003,6 +1039,51 @@ export function createSupabaseMerchantRepository(
       ]);
       if (tags.length === 0) return tags;
       return attachMerchantCounts(tags, await loadTagLinks(merchantIds));
+    },
+
+    async listRecordCounts(ledgerId) {
+      const { data, error } = await supabase.rpc(
+        "list_merchant_record_counts",
+        { p_ledger_id: ledgerId },
+      );
+      if (error) {
+        fail(
+          "[merchant] failed to load merchant record counts",
+          merchantErrorCodes.merchantMergeOptionsLoadFailed,
+          getMerchantErrorMessage(
+            merchantErrorCodes.merchantMergeOptionsLoadFailed,
+          ),
+          { ledgerId },
+          error,
+        );
+      }
+      const rows = (data ?? []) as MerchantRecordCountRow[];
+      return new Map(rows.map((row) => [row.merchant_id, row.record_count]));
+    },
+
+    async mergeMerchants(input) {
+      const { data, error } = await supabase.rpc("merge_merchants", {
+        p_ledger_id: input.ledgerId,
+        p_name: input.name,
+        p_source_merchant_id: input.sourceMerchantId,
+        p_target_merchant_id: input.targetMerchantId,
+      });
+      if (error) {
+        fail(
+          "[merchant] failed to merge merchants",
+          merchantErrorCodes.merchantMergeFailed,
+          getMerchantErrorMessage(merchantErrorCodes.merchantMergeFailed),
+          {
+            ledgerId: input.ledgerId,
+            sourceMerchantId: input.sourceMerchantId,
+            targetMerchantId: input.targetMerchantId,
+          },
+          error,
+          merchantErrorCodes.merchantMergeFailed,
+          merchantMergeBusinessErrorCodes,
+        );
+      }
+      return data === true;
     },
 
     async reorder(ledgerId, merchantIds) {

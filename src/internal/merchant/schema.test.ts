@@ -9,6 +9,7 @@ import {
   validateCreateMerchantForm,
   validateCreateMerchantTagForm,
   validateFetchMerchantIconForm,
+  validateMergeMerchantsForm,
   validateReorderMerchantTagsForm,
   validateReorderMerchantsForm,
   validateSetPreferredMerchantAliasForm,
@@ -219,6 +220,26 @@ describe("merchant schema", () => {
       ok: true,
       value: { merchantId },
     });
+  });
+
+  it("合并商家需要另一个商家和合并后名称", () => {
+    const targetMerchantId = "00000000-0000-4000-8000-000000001003";
+    expect(
+      validateMergeMerchantsForm(createFormData({ targetMerchantId })),
+    ).toEqual({
+      ok: true,
+      value: { name: "LIFE", sourceMerchantId: merchantId, targetMerchantId },
+    });
+    expect(
+      validateMergeMerchantsForm(
+        createFormData({ targetMerchantId: merchantId }),
+      ),
+    ).toEqual({ error: "merchant_merge_invalid", ok: false });
+    expect(
+      validateMergeMerchantsForm(
+        createFormData({ name: " ", targetMerchantId }),
+      ),
+    ).toEqual({ error: "merchant_merge_name_invalid", ok: false });
   });
 
   it("商家表单读取去重且有效的标签 ID", () => {

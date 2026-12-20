@@ -37,7 +37,9 @@ function renderTemplate(updateMerchantAction: MerchantStateAction = action) {
         archiveMerchantAction={action}
         fetchIconAction={async () => ({})}
         ledgerId="ledger-1"
+        loadMergeOptionsAction={async () => ({})}
         merchant={merchant}
+        mergeMerchantsAction={action}
         tags={[]}
         updateMerchantAction={updateMerchantAction}
       />

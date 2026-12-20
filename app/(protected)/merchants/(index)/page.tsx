@@ -53,7 +53,8 @@ export default async function MerchantsPage({
         params.result === merchantResultValues.presetsAdded ||
         params.result === merchantResultValues.created ||
         params.result === merchantResultValues.updated ||
-        params.result === merchantResultValues.archived
+        params.result === merchantResultValues.archived ||
+        params.result === merchantResultValues.merged
           ? params.result
           : null
       }

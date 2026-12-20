@@ -45,6 +45,12 @@ export type ArchiveMerchantValues = {
   merchantId: string;
 };
 
+export type MergeMerchantsValues = {
+  name: string;
+  sourceMerchantId: string;
+  targetMerchantId: string;
+};
+
 export type SetPreferredMerchantAliasValues = {
   aliasId: string | null;
   merchantId: string;
@@ -238,6 +244,38 @@ export function validateArchiveMerchantForm(
   return merchantIdResult.ok
     ? valid({ merchantId: merchantIdResult.value })
     : merchantIdResult;
+}
+
+export function validateMergeMerchantsForm(
+  formData: FormData,
+): ValidationResult<
+  MergeMerchantsValues,
+  | typeof merchantErrorCodes.merchantInvalid
+  | typeof merchantErrorCodes.merchantMergeInvalid
+  | typeof merchantErrorCodes.merchantMergeNameInvalid
+> {
+  const source = parseRequiredUuidField(
+    formData,
+    "merchantId",
+    merchantErrorCodes.merchantInvalid,
+  );
+  if (!source.ok) return source;
+  const target = parseRequiredUuidField(
+    formData,
+    "targetMerchantId",
+    merchantErrorCodes.merchantMergeInvalid,
+  );
+  if (!target.ok) return target;
+  if (target.value === source.value) {
+    return invalid(merchantErrorCodes.merchantMergeInvalid);
+  }
+  const name = parseMerchantName(formData);
+  if (!name.ok) return invalid(merchantErrorCodes.merchantMergeNameInvalid);
+  return valid({
+    name: name.value,
+    sourceMerchantId: source.value,
+    targetMerchantId: target.value,
+  });
 }
 
 export function validateSetPreferredMerchantAliasForm(

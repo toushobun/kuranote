@@ -563,3 +563,19 @@ Storage 物理文件不能通过 SQL 删除，必须由具有服务端权限的 
 `search_path = pg_catalog, pg_temp`，只允许支出明细设置结清标记；
 不向 PUBLIC / anon / authenticated / service_role 授权。
 `transaction_item_with_refund_and_manual_settlement` 为 security_invoker 视图，沿用现有 RLS。
+
+## Issue #1237：合并两个已有商家
+
+`20261220020000_merge_merchants.sql` 新增 `merge_merchants(uuid,uuid,uuid,text)`：
+`SECURITY DEFINER`，固定 `search_path = pg_catalog, pg_temp`，只用 `auth.uid()` 取身份，
+以 `current_user_can_manage_ledger(p_ledger_id)` 校验商家维护权限；两边商家必须属于该账本且未归档，
+按 id 顺序 `FOR UPDATE` 锁住两行，避免相反方向的并发合并互相等待。合并后名称只能是两边正式名之一，
+备注合起来超过 1000 字时拒绝；任一检查失败都不落任何数据。
+
+同一事务内：被合并商家的有效记录改到目标商家（管理员本就可修改账本内全部有效记录，经原有记录权限触发器）；
+被合并商家及其别名归档；目标商家改名并接上备注；没选中的名称与被合并商家的别名存为目标商家别名
+（与有效别名只差大小写的跳过，与新名称相同的旧别名归档）。已删除的记录保留原商家，与归档商家一致。
+撤销 PUBLIC / anon / service_role 的 EXECUTE，仅授予 authenticated。
+
+`list_merchant_record_counts(uuid)` 为 STABLE SECURITY INVOKER，固定 search_path，
+受 `transaction_record` 原有 RLS 约束；撤销 PUBLIC / anon / service_role，仅授予 authenticated。

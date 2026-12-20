@@ -913,4 +913,69 @@ describe("reorder", () => {
     await expect(result).rejects.not.toHaveProperty("message", "private SQL");
     expect(logger.error).toHaveBeenCalled();
   });
+
+  it("合并商家调用 merge_merchants，并把业务错误转成可显示的校验错误", async () => {
+    const targetMerchantId = "00000000-0000-4000-8000-000000001003";
+    const supabase = createSupabaseMock({ rpcResponse: { data: true } });
+    const repository = createSupabaseMerchantRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+    await expect(
+      repository.mergeMerchants({
+        ledgerId,
+        name: "西松屋",
+        sourceMerchantId: merchantId,
+        targetMerchantId,
+      }),
+    ).resolves.toBe(true);
+    expect(supabase.rpc).toHaveBeenCalledWith("merge_merchants", {
+      p_ledger_id: ledgerId,
+      p_name: "西松屋",
+      p_source_merchant_id: merchantId,
+      p_target_merchant_id: targetMerchantId,
+    });
+
+    const failing = createSupabaseMerchantRepository(
+      createSupabaseMock({
+        rpcResponse: {
+          error: {
+            code: "22023",
+            details: "merchant_merge_note_too_long",
+            message: "merchant_merge_note_too_long",
+          },
+        },
+      }).client as never,
+      createLogger(),
+    );
+    await expect(
+      failing.mergeMerchants({
+        ledgerId,
+        name: "西松屋",
+        sourceMerchantId: merchantId,
+        targetMerchantId,
+      }),
+    ).rejects.toMatchObject({
+      code: merchantErrorCodes.merchantMergeNoteTooLong,
+      message: getMerchantErrorMessage(
+        merchantErrorCodes.merchantMergeNoteTooLong,
+      ),
+    });
+  });
+
+  it("记录笔数按商家 id 返回", async () => {
+    const supabase = createSupabaseMock({
+      rpcResponse: { data: [{ merchant_id: merchantId, record_count: 3 }] },
+    });
+    const repository = createSupabaseMerchantRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+    await expect(repository.listRecordCounts(ledgerId)).resolves.toEqual(
+      new Map([[merchantId, 3]]),
+    );
+    expect(supabase.rpc).toHaveBeenCalledWith("list_merchant_record_counts", {
+      p_ledger_id: ledgerId,
+    });
+  });
 });

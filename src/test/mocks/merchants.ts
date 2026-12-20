@@ -1,3 +1,7 @@
+import type {
+  MerchantMergeOption,
+  MerchantMergeOptions,
+} from "internal/merchant";
 import type { MerchantAlias, Merchant } from "types/merchants";
 
 export function createMerchantAliasRow(
@@ -27,5 +31,45 @@ export function createMerchantRow(overrides: Partial<Merchant> = {}): Merchant {
     tags: [],
     website_url: "https://www.lifecorp.jp",
     ...overrides,
+  };
+}
+
+export function createMerchantMergeOption(
+  overrides: Partial<MerchantMergeOption> = {},
+): MerchantMergeOption {
+  const name = overrides.name ?? "西松屋";
+  return {
+    displayName: name,
+    iconUrl: null,
+    id: "00000000-0000-4000-8000-000000001002",
+    name,
+    recordCount: 38,
+    searchTexts: [{ kind: "formal", text: name }],
+    similar: false,
+    ...overrides,
+  };
+}
+
+/** 合并商家抽屉的候选：写法相近的排在前面（与服务端一致）。 */
+export function createMerchantMergeOptions(): MerchantMergeOptions {
+  return {
+    options: [
+      createMerchantMergeOption({ similar: true }),
+      createMerchantMergeOption({
+        id: "00000000-0000-4000-8000-000000001003",
+        name: "西友",
+        recordCount: 12,
+      }),
+      createMerchantMergeOption({
+        id: "00000000-0000-4000-8000-000000001004",
+        name: "セブンイレブン",
+        recordCount: 54,
+        searchTexts: [
+          { kind: "formal", text: "セブンイレブン" },
+          { kind: "alias", text: "7-Eleven" },
+        ],
+      }),
+    ],
+    sourceRecordCount: 12,
   };
 }
