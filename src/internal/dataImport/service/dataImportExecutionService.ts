@@ -101,6 +101,8 @@ export interface DataImportExecutionService {
     ledgerId: string;
     userId: string;
   }): Promise<ImportHolderMappingOptions>;
+  /** 账本商家的名称、显示名与别名；随手记导入识别备注里的商家用（#876）。 */
+  loadMerchantNames(input: { ledgerId: string }): Promise<string[]>;
 }
 
 /**
@@ -283,6 +285,13 @@ export function createDataImportExecutionService({
         ledgerPlaceholderImportService.listUnclaimed({ ledgerId, userId }),
       ]);
       return { members: accountContext.holders, placeholders };
+    },
+
+    async loadMerchantNames({ ledgerId }) {
+      const { merchants } = await merchantImportService.loadContext({
+        ledgerId,
+      });
+      return [...new Set(merchants.flatMap((merchant) => merchant.matchNames))];
     },
 
     async executeBatch({

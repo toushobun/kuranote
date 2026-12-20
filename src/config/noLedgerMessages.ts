@@ -8,6 +8,7 @@ import {
   dataImportExportPageMessages,
   dataImportPageMessages,
   dataTransferBackMessages,
+  suishoujiImportMessages,
 } from "config/dataImportExportMessages";
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
@@ -119,6 +120,14 @@ export const noLedgerMessages = {
         label: dataTransferBackMessages.backToEntry,
       },
       description: "创建账本后，就可以导入记账数据。",
+    },
+    dataImportSuishouji: {
+      title: suishoujiImportMessages.title,
+      back: {
+        href: routePaths.settingsData,
+        label: dataTransferBackMessages.backToEntry,
+      },
+      description: "创建账本后，就可以导入随手记的数据。",
     },
     dataExport: {
       title: dataExportPageMessages.title,

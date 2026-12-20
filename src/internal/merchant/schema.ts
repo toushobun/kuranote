@@ -3,6 +3,7 @@ import { z } from "@hono/zod-openapi";
 import { merchantTagIconValues } from "config/merchantTagIcons";
 import {
   merchantAliasMaxLength,
+  merchantNameMaxLength,
   merchantNoteMaxLength,
 } from "config/merchantLimits";
 import {
@@ -21,7 +22,6 @@ import {
 import { getFormText } from "utils/formData";
 import { parseWebsiteUrl } from "utils/websiteIcons";
 
-export const merchantNameMaxLength = 100;
 export const merchantTagNameMaxLength = 100;
 export const merchantTagIconMaxLength = 32;
 export const maxMerchantReorderCount = 200;

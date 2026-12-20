@@ -50,3 +50,18 @@ export type {
 } from "internal/dataImport/service/dataImportExecutionService";
 export type { ImportHolderMappingCandidate } from "internal/dataImport/entity/importHolderMapping";
 export { collectHolderMappingCandidates } from "internal/dataImport/util/collectHolderMappingCandidates";
+export type {
+  SuishoujiImportDecisions,
+  SuishoujiIncomeExpenseRow,
+  SuishoujiNoteMerchantGroup,
+  SuishoujiRowOrigin,
+  SuishoujiWorkbook,
+} from "internal/dataImport/entity/suishouji";
+export { parseSuishoujiWorkbook } from "internal/dataImport/util/suishouji/parseSuishoujiWorkbook";
+export { recognizeNoteMerchants } from "internal/dataImport/util/suishouji/recognizeNoteMerchants";
+export {
+  analyzeSuishoujiImport,
+  listSuishoujiAccounts,
+  suishoujiCategoryName,
+  suishoujiOriginKey,
+} from "internal/dataImport/util/suishouji/buildSuishoujiImportTables";

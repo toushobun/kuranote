@@ -8,7 +8,7 @@ import { uploadReceiptPhoto } from "utils/transactionPhotoUpload";
 
 export async function prepareImportPhotoBatch(
   units: ImportExecutionUnit[],
-  photosByRow: Map<number, EmbeddedWorksheetPhoto[]>,
+  photosByRow: ReadonlyMap<number, EmbeddedWorksheetPhoto[]>,
   {
     ledgerId,
     upload = uploadReceiptPhoto,

@@ -8,18 +8,26 @@ import { dataImportExecutionMessages as messages } from "config/dataImportExport
 import type { ImportExecutionResult } from "internal/dataImport";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { DataImportIssueList } from "organisms/settings/DataImportIssueList/DataImportIssueList";
-import { groupExecutionIssues } from "utils/groupDataImportIssues";
+import {
+  groupExecutionIssues,
+  type ImportRowOriginResolver,
+} from "utils/groupDataImportIssues";
 
 export function DataImportExecutionStatus({
   result,
+  rowOrigin,
 }: {
   result: ImportExecutionResult;
+  /** 随手记导入：把行号换算成原文件的表名与行号。 */
+  rowOrigin?: ImportRowOriginResolver;
 }) {
   const failed = groupExecutionIssues(
     result.details.filter((detail) => detail.status === "failed"),
+    rowOrigin,
   );
   const holderMissing = groupExecutionIssues(
     result.details.filter((detail) => detail.status === "holderMissing"),
+    rowOrigin,
   );
   const severity =
     result.failureCount === 0

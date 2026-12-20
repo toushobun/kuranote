@@ -143,3 +143,13 @@ export const dataImportExecutionErrorMessages = {
   rowFailed: "该条记录导入失败，请稍后重试。",
   photoUploadFailed: "该条记录的小票照片上传失败，未创建记录。",
 } as const;
+
+/** 随手记导入（#876）文件层面的问题。 */
+export const suishoujiFileErrorMessages = {
+  fileUnreadable: "文件无法解析，请确认文件未损坏且是有效的 Excel 文件。",
+  missingColumns: (sheet: string, columns: string[]) =>
+    `「${sheet}」表缺少「${columns.join("」「")}」列，请使用随手记导出的原始文件。`,
+  renamedCategory: (name: string) => `${name}（随手记）`,
+  notSuishoujiFile:
+    "没有找到随手记导出的「支出」「收入」「转账」「余额变更」表，请确认是随手记导出的文件。",
+} as const;
