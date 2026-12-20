@@ -2,6 +2,7 @@
 
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import Stack from "@mui/material/Stack";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
@@ -34,6 +35,12 @@ export function DataImportExportTemplate() {
           href={routePaths.settingsDataImport}
           icon={UploadFileOutlinedIcon}
           title={dataImportExportEntryMessages.import.title}
+        />
+        <DataTransferEntryCard
+          description={dataImportExportEntryMessages.suishouji.description}
+          href={routePaths.settingsDataImportSuishouji}
+          icon={SwapHorizRoundedIcon}
+          title={dataImportExportEntryMessages.suishouji.title}
         />
         <DataTransferEntryCard
           description={dataImportExportEntryMessages.export.description}

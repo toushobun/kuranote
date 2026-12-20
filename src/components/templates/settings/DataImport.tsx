@@ -1,16 +1,12 @@
 "use client";
 
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
-import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
@@ -33,6 +29,7 @@ import {
   type ImportValidationResult,
 } from "internal/dataImport";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
 import { DataImportHolderMapping } from "organisms/settings/DataImportHolderMapping/DataImportHolderMapping";
 import { DataImportIssueList } from "organisms/settings/DataImportIssueList/DataImportIssueList";
 import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
@@ -101,70 +98,14 @@ export function DataImportTemplate({
       subtitle={dataImportPageMessages.subtitle}
     >
       <Stack spacing={2.5}>
-        <SectionCard>
-          <Stack spacing={1.5}>
-            {!selectedFileName ? (
-              <Typography color="textSecondary" variant="body2">
-                {fileMessages.description}
-              </Typography>
-            ) : null}
-            <Stack
-              direction={selectedFileName ? "row" : "column"}
-              spacing={1}
-              sx={{ alignItems: "center" }}
-            >
-              {selectedFileName ? (
-                <>
-                  {isChecking ? (
-                    <CircularProgress
-                      size={20}
-                      aria-label={fileMessages.checking}
-                    />
-                  ) : (
-                    <DescriptionOutlinedIcon color="action" />
-                  )}
-                  <Typography
-                    variant="body2"
-                    sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}
-                  >
-                    {selectedFileName}
-                  </Typography>
-                </>
-              ) : null}
-              <Button
-                component="label"
-                disabled={isImporting}
-                startIcon={
-                  selectedFileName ? undefined : <UploadFileOutlinedIcon />
-                }
-                variant="outlined"
-                fullWidth={!selectedFileName}
-                sx={{ flexShrink: 0 }}
-              >
-                {selectedFileName
-                  ? fileMessages.reselectButton
-                  : fileMessages.chooseFileButton}
-                <input
-                  accept=".xlsx"
-                  aria-label={fileMessages.chooseFileButton}
-                  disabled={isImporting}
-                  hidden
-                  name="file"
-                  onChange={handleFileChange}
-                  type="file"
-                />
-              </Button>
-              {!selectedFileName ? (
-                <Typography color="textSecondary" variant="body2">
-                  {fileMessages.noFileSelected}
-                </Typography>
-              ) : null}
-            </Stack>
-            {validationState.error ? (
-              <Alert severity="error">{validationState.error}</Alert>
-            ) : null}
-          </Stack>
-        </SectionCard>
+        <DataImportFileCard
+          description={fileMessages.description}
+          disabled={isImporting}
+          error={validationState.error}
+          fileName={selectedFileName}
+          isChecking={isChecking}
+          onFileChange={handleFileChange}
+        />
 
         {result && !result.ok ? <ValidationErrors result={result} /> : null}
 

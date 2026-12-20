@@ -5,7 +5,11 @@ import {
   flowMessages as m,
   transferReceiptMessages as t,
 } from "config/transactionStepFlowMessages";
-import { fetchClientJson } from "lib/api/clientQuery";
+import {
+  fetchDailyTransferRate,
+  type DailyTransferRate,
+  type LoadDailyTransferRate,
+} from "lib/api/dailyExchangeRate";
 import { useDirtySnapshot } from "molecules/ui/UnsavedChangesDialog/useDirtySnapshot";
 import type { ReceiptIssue } from "organisms/transactions/ReceiptParts/ReceiptIssueAlerts";
 import { useLocalTransactionDateTime } from "organisms/transactions/ReceiptParts/useLocalTransactionDateTime";
@@ -26,23 +30,6 @@ import {
 } from "./transferCurrency";
 
 export type TransferSide = "source" | "target";
-
-export type DailyTransferRate = {
-  rate: number | null;
-  rateDate: string | null;
-};
-export type LoadDailyTransferRate = (
-  query: { from: string; to: string; date: string },
-  signal: AbortSignal,
-) => Promise<DailyTransferRate | null>;
-
-const fetchDailyTransferRate: LoadDailyTransferRate = (query, signal) => {
-  const params = new URLSearchParams(query);
-  return fetchClientJson<DailyTransferRate>(
-    "/api/exchange-rates/daily?" + params.toString(),
-    signal,
-  );
-};
 
 /** 表单本地时间对应的东京日历日，和数据库交易日期口径一致。 */
 function transactionDateInTokyo(value: string) {

@@ -1378,6 +1378,25 @@ describe("持有人映射", () => {
       dependencies.ledgerPlaceholderImportService.listUnclaimed,
     ).toHaveBeenCalledWith({ ledgerId: "ledger-1", userId: "user-1" });
   });
+
+  it("loadMerchantNames 返回商家的全部匹配名称并去重", async () => {
+    const dependencies = createDependencies();
+    vi.mocked(dependencies.merchantImportService.loadContext).mockResolvedValue(
+      {
+        merchants: [
+          { id: "m-1", matchNames: ["永旺", "AEON"], tagIds: [] },
+          { id: "m-2", matchNames: ["AEON", "肯德基"], tagIds: [] },
+        ],
+        tags: [],
+      },
+    );
+
+    await expect(
+      createDataImportExecutionService(dependencies).loadMerchantNames({
+        ledgerId: "ledger-1",
+      }),
+    ).resolves.toEqual(["永旺", "AEON", "肯德基"]);
+  });
 });
 
 describe("待邀请成员映射", () => {

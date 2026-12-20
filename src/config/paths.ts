@@ -16,6 +16,7 @@ export const routePaths = {
   settingsData: "/settings/data",
   settingsDataExport: "/settings/data/export",
   settingsDataImport: "/settings/data/import",
+  settingsDataImportSuishouji: "/settings/data/import/suishouji",
   settingsPreferences: "/settings/preferences",
   settingsProfile: "/settings/profile",
   settingsTemporaryMemo: "/settings/temporary-memo",

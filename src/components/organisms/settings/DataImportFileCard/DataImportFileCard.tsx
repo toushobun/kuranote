@@ -1,0 +1,96 @@
+"use client";
+
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import type { ChangeEvent } from "react";
+
+import { dataImportFileFieldMessages as fileMessages } from "config/dataImportExportMessages";
+import { SectionCard } from "molecules/ui/SectionCard";
+
+type DataImportFileCardProps = {
+  /** 未选文件时显示的说明。 */
+  description: string;
+  disabled: boolean;
+  error?: string;
+  fileName: string | null;
+  isChecking: boolean;
+  onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
+};
+
+/** 导入页的选文件卡：选文件前显示说明与按钮，选完显示文件名行与「重新选择」。 */
+export function DataImportFileCard({
+  description,
+  disabled,
+  error,
+  fileName,
+  isChecking,
+  onFileChange,
+}: DataImportFileCardProps) {
+  return (
+    <SectionCard>
+      <Stack spacing={1.5}>
+        {!fileName ? (
+          <Typography color="textSecondary" variant="body2">
+            {description}
+          </Typography>
+        ) : null}
+        <Stack
+          direction={fileName ? "row" : "column"}
+          spacing={1}
+          sx={{ alignItems: "center" }}
+        >
+          {fileName ? (
+            <>
+              {isChecking ? (
+                <CircularProgress
+                  size={20}
+                  aria-label={fileMessages.checking}
+                />
+              ) : (
+                <DescriptionOutlinedIcon color="action" />
+              )}
+              <Typography
+                variant="body2"
+                sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}
+              >
+                {fileName}
+              </Typography>
+            </>
+          ) : null}
+          <Button
+            component="label"
+            disabled={disabled}
+            startIcon={fileName ? undefined : <UploadFileOutlinedIcon />}
+            variant="outlined"
+            fullWidth={!fileName}
+            sx={{ flexShrink: 0 }}
+          >
+            {fileName
+              ? fileMessages.reselectButton
+              : fileMessages.chooseFileButton}
+            <input
+              accept=".xlsx"
+              aria-label={fileMessages.chooseFileButton}
+              disabled={disabled}
+              hidden
+              name="file"
+              onChange={onFileChange}
+              type="file"
+            />
+          </Button>
+          {!fileName ? (
+            <Typography color="textSecondary" variant="body2">
+              {fileMessages.noFileSelected}
+            </Typography>
+          ) : null}
+        </Stack>
+        {error ? <Alert severity="error">{error}</Alert> : null}
+      </Stack>
+    </SectionCard>
+  );
+}

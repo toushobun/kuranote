@@ -16,7 +16,8 @@ type LinkFields = Pick<
   | "originalExpenseRow"
 >;
 
-const reservedNames = ["特殊收入", "退款", "报销"];
+/** 系统分类的保留名称，普通分类不能使用。 */
+export const importReservedCategoryNames = ["特殊收入", "退款", "报销"];
 
 export function getImportIncomeLinkRole(row: LinkFields) {
   if (row.transactionType !== "income") return null;
@@ -47,8 +48,8 @@ export function getImportIncomeLinkFieldIssue(row: LinkFields) {
   const role = getImportIncomeLinkRole(row);
   if (
     !role &&
-    (reservedNames.includes(row.parentCategoryName) ||
-      reservedNames.includes(row.childCategoryName ?? ""))
+    (importReservedCategoryNames.includes(row.parentCategoryName) ||
+      importReservedCategoryNames.includes(row.childCategoryName ?? ""))
   ) {
     return { column: "一级分类", message: messages.invalidCategory };
   }

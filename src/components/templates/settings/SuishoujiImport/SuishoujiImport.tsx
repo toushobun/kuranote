@@ -1,0 +1,339 @@
+"use client";
+
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import Alert from "@mui/material/Alert";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
+import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
+import Typography from "@mui/material/Typography";
+import { useId, useState } from "react";
+
+import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
+import {
+  dataImportExecutionMessages as executionMessages,
+  dataImportResultMessages as resultMessages,
+  dataTransferBackMessages,
+  suishoujiImportMessages as m,
+} from "config/dataImportExportMessages";
+import { routePaths } from "config/paths";
+import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
+import { SectionCard } from "molecules/ui/SectionCard";
+import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
+import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
+import { DataImportIssueList } from "organisms/settings/DataImportIssueList/DataImportIssueList";
+import { SuishoujiCrossCurrencyTransferCard } from "organisms/settings/SuishoujiCrossCurrencyTransferCard/SuishoujiCrossCurrencyTransferCard";
+import { SuishoujiAccountTypeCard } from "organisms/settings/SuishoujiAccountTypeCard/SuishoujiAccountTypeCard";
+import { SuishoujiMerchantCard } from "organisms/settings/SuishoujiMerchantCard/SuishoujiMerchantCard";
+import { SuishoujiNoteMerchantDrawer } from "organisms/settings/SuishoujiNoteMerchantDrawer/SuishoujiNoteMerchantDrawer";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import type { DataImportBatchStateAction } from "types/dataImport";
+import { groupValidationIssues } from "utils/groupDataImportIssues";
+
+import { useSuishoujiImport } from "./useSuishoujiImport";
+
+type SuishoujiImportSummary = NonNullable<
+  ReturnType<typeof useSuishoujiImport>["summary"]
+>;
+
+type SuishoujiImportTemplateProps = {
+  executeBatchAction: DataImportBatchStateAction;
+  /** 认得出的商家名（账本商家与预设商家），用于从备注识别商家。 */
+  knownMerchantNames: readonly string[];
+  ledgerId?: string;
+  /** 测试与 Story 注入参考汇率；默认请求服务端。 */
+  loadDailyRate?: LoadDailyTransferRate;
+};
+
+/** 从随手记导出的 Excel 导入当前账本（#876、#1144）。 */
+export function SuishoujiImportTemplate({
+  executeBatchAction,
+  knownMerchantNames,
+  ledgerId,
+  loadDailyRate,
+}: SuishoujiImportTemplateProps) {
+  const state = useSuishoujiImport({
+    executeBatchAction,
+    knownMerchantNames,
+    ledgerId,
+    loadDailyRate,
+  });
+  const { execution, summary } = state;
+  const [drawerSession, setDrawerSession] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const completed = execution.executionStatus === "completed";
+  const showOptions = summary !== null && !completed;
+  const groupedIssues = groupValidationIssues(state.issues, state.rowOrigin);
+
+  return (
+    <SettingsPageLayout
+      back={{
+        href: routePaths.settingsData,
+        label: dataTransferBackMessages.backToEntry,
+      }}
+      title={m.title}
+      subtitle={m.subtitle}
+    >
+      <Stack spacing={2.5}>
+        <DataImportFileCard
+          description={m.fileDescription}
+          disabled={execution.isImporting}
+          error={state.fileError}
+          fileName={state.fileName}
+          isChecking={state.isChecking}
+          onFileChange={state.handleFileChange}
+        />
+
+        {groupedIssues.length > 0 ? (
+          <SectionCard>
+            <Stack spacing={1.5}>
+              <Alert severity="error">
+                <Typography sx={{ fontWeight: 700 }}>
+                  {resultMessages.failureTitle(groupedIssues.length)}
+                </Typography>
+              </Alert>
+              <DataImportIssueList issues={groupedIssues} />
+            </Stack>
+          </SectionCard>
+        ) : null}
+
+        {showOptions && state.issues.length === 0 ? (
+          <SummaryCard summary={summary} />
+        ) : null}
+
+        {showOptions ? (
+          <>
+            <SuishoujiMerchantCard
+              candidateCount={summary.candidateCount}
+              columnCount={summary.columnCount}
+              mode={state.noMerchantMode}
+              noMerchantRows={summary.noMerchantRows}
+              noteCount={summary.noteCount}
+              onAdjust={() => {
+                setDrawerSession((current) => current + 1);
+                setDrawerOpen(true);
+              }}
+              onModeChange={state.setNoMerchantMode}
+            />
+            {summary.crossCurrencyTransfers.length > 0 ? (
+              <SuishoujiCrossCurrencyTransferCard
+                amounts={state.decisions.transferTargetAmounts}
+                rows={summary.crossCurrencyTransfers}
+              />
+            ) : null}
+            {summary.projectRowCount > 0 ? (
+              <ProjectCard
+                count={summary.projectRowCount}
+                disabled={execution.isImporting}
+                onChange={state.setProjectToNote}
+                toNote={state.decisions.projectToNote}
+              />
+            ) : null}
+            {summary.photoCount > 0 ? (
+              <PhotoCard
+                checked={state.decisions.includePhotos}
+                count={summary.photoCount}
+                disabled={execution.isImporting}
+                onChange={state.setIncludePhotos}
+              />
+            ) : null}
+            {summary.accounts.length > 0 ? (
+              <SuishoujiAccountTypeCard
+                accounts={summary.accounts}
+                onChange={state.setAccountType}
+                types={state.decisions.accountTypes}
+              />
+            ) : null}
+            <Stack spacing={1}>
+              <ActionButton
+                disabled={!state.canStart && !execution.isImporting}
+                fullWidth
+                onClick={state.handleStartImport}
+                pending={execution.isImporting}
+                pendingLabel={executionMessages.importingButton}
+                variant="contained"
+              >
+                {state.blockedByFix
+                  ? m.fixFileButton
+                  : executionMessages.startButton}
+              </ActionButton>
+              {execution.isImporting ? (
+                <Typography
+                  sx={{ textAlign: "center" }}
+                  color="textSecondary"
+                  variant="body2"
+                >
+                  {execution.photoUploadProgress
+                    ? executionMessages.photoUploadProgress(
+                        execution.photoUploadProgress.done,
+                        execution.photoUploadProgress.total,
+                      )
+                    : executionMessages.keepPageOpenHint}
+                </Typography>
+              ) : null}
+            </Stack>
+          </>
+        ) : null}
+
+        {execution.executionError ? (
+          <Alert severity="error">{execution.executionError}</Alert>
+        ) : null}
+
+        {execution.executionResult && completed ? (
+          <DataImportExecutionStatus
+            result={execution.executionResult}
+            rowOrigin={state.rowOrigin}
+          />
+        ) : null}
+      </Stack>
+
+      <SuishoujiNoteMerchantDrawer
+        accepted={state.decisions.acceptedNoteMerchants}
+        groups={state.groups}
+        onClose={() => setDrawerOpen(false)}
+        onConfirm={(accepted) => {
+          state.setAcceptedNoteMerchants(accepted);
+          setDrawerOpen(false);
+        }}
+        open={drawerOpen}
+        sessionId={drawerSession}
+      />
+    </SettingsPageLayout>
+  );
+}
+
+function summaryHints(summary: SuishoujiImportSummary) {
+  return [
+    summary.hasMemberColumn && m.memberColumnHint,
+    summary.hasLiabilityRows && m.liabilityHint,
+    summary.transferPhotoCount > 0 &&
+      m.transferPhotosHint(summary.transferPhotoCount),
+    summary.renamedCategories.length > 0 &&
+      m.renamedCategoriesHint(summary.renamedCategories),
+  ].filter((hint): hint is string => Boolean(hint));
+}
+
+function SummaryCard({ summary }: { summary: SuishoujiImportSummary }) {
+  const { balanceAdjustment, expense, income, transfer } = summary.counts;
+  const countText =
+    [
+      expense && m.sheetCounts.expense(expense),
+      income && m.sheetCounts.income(income),
+      transfer && resultMessages.transferCountLabel(transfer),
+      balanceAdjustment &&
+        resultMessages.balanceAdjustmentCountLabel(balanceAdjustment),
+    ]
+      .filter(Boolean)
+      .join(" · ") || resultMessages.emptySummary;
+
+  return (
+    <SectionCard>
+      <Stack spacing={1}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <CheckCircleRoundedIcon color="success" />
+          <Typography sx={{ fontWeight: 700 }}>
+            {resultMessages.successTitle}
+          </Typography>
+        </Stack>
+        <Typography variant="body2" color="textSecondary">
+          {countText}
+        </Typography>
+        {summaryHints(summary).map((hint) => (
+          <Stack
+            key={hint}
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: "flex-start" }}
+          >
+            <InfoOutlinedIcon
+              sx={{ color: "text.secondary", fontSize: 16, mt: "2px" }}
+            />
+            <Typography variant="caption" color="textSecondary">
+              {hint}
+            </Typography>
+          </Stack>
+        ))}
+      </Stack>
+    </SectionCard>
+  );
+}
+
+function ProjectCard({
+  count,
+  disabled,
+  onChange,
+  toNote,
+}: {
+  count: number;
+  disabled: boolean;
+  onChange: (toNote: boolean) => void;
+  toNote: boolean;
+}) {
+  const titleId = useId();
+  return (
+    <SectionCard>
+      <Stack spacing={0.5}>
+        <Typography id={titleId} sx={{ fontWeight: 700 }}>
+          {m.project.title(count)}
+        </Typography>
+        <Typography variant="body2" color="textSecondary">
+          {m.project.hint}
+        </Typography>
+        <RadioGroup
+          aria-labelledby={titleId}
+          value={toNote ? "note" : "discard"}
+          onChange={(event) => onChange(event.target.value === "note")}
+        >
+          <FormControlLabel
+            control={<Radio />}
+            disabled={disabled}
+            label={m.project.toNote}
+            value="note"
+          />
+          <FormControlLabel
+            control={<Radio />}
+            disabled={disabled}
+            label={m.project.discard}
+            value="discard"
+          />
+        </RadioGroup>
+      </Stack>
+    </SectionCard>
+  );
+}
+
+function PhotoCard({
+  checked,
+  count,
+  disabled,
+  onChange,
+}: {
+  checked: boolean;
+  count: number;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const titleId = useId();
+  return (
+    <SectionCard>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+        <Stack sx={{ flex: 1 }}>
+          <Typography id={titleId} sx={{ fontWeight: 700 }}>
+            {m.photos.title}
+          </Typography>
+          <Typography variant="body2" color="textSecondary">
+            {m.photos.hint(count)}
+          </Typography>
+        </Stack>
+        <Switch
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+          slotProps={{ input: { "aria-labelledby": titleId } }}
+        />
+      </Stack>
+    </SectionCard>
+  );
+}

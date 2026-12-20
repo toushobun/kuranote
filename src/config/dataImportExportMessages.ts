@@ -15,6 +15,10 @@ export const dataImportExportEntryMessages = {
     title: "数据导入",
     description: "从 Excel 文件导入记录和小票照片",
   },
+  suishouji: {
+    title: "从随手记导入",
+    description: "导入随手记导出的 Excel，自动识别商家",
+  },
   export: {
     title: "数据导出",
     description: "把当前账本导出为 Excel 文件备份",
@@ -141,4 +145,86 @@ export const dataImportAccountTypeMessages = {
     `${column}不能为空，请填写：${accountTypeLabelsText}。`,
   invalid: (column: string, value: string) =>
     `${column}「${value}」无法识别，请填写：${accountTypeLabelsText}。`,
+} as const;
+
+/** 随手记导入页（#876 #1144）。 */
+export const suishoujiImportMessages = {
+  title: "从随手记导入",
+  subtitle: "把随手记导出的 Excel 导入当前账本",
+  loading: "随手记导入页面加载中",
+  fileDescription:
+    "在随手记 App 里导出 Excel 文件（可以带图片），选择后会自动检查。",
+  sheetCounts: {
+    expense: (count: number) => `支出 ${count} 笔`,
+    income: (count: number) => `收入 ${count} 笔`,
+  },
+  memberColumnHint: "「成员」列不会导入",
+  liabilityHint:
+    "「负债变更」按余额变更导入；随手记里欠款为正数，本应用里欠款为负数，会反号导入",
+  transferPhotosHint: (count: number) => `转账的 ${count} 张照片不会导入`,
+  renamedCategoriesHint: (names: string[]) =>
+    `分类「${names.join("」「")}」与系统分类同名，会加上「（随手记）」导入`,
+  merchant: {
+    title: "商家",
+    columnCount: "商家栏已填写",
+    noteCount: "从备注识别出商家",
+    noneCount: "没有商家",
+    adjust: "调整",
+    count: (count: number) => `${count} 笔`,
+    candidateHint: (count: number) =>
+      `其中 ${count} 笔的备注里可能有商家，点「调整」确认`,
+    noMerchantTitle: (count: number) => `没有商家的 ${count} 笔`,
+    importAsNone: "记为「无商家」导入",
+    fixInFile: "先不导入，我去文件里补上商家",
+    fixHint:
+      "在随手记导出的文件里，给下面这些行的「商家」栏填上商家，然后点上方「重新选择」。",
+    rowLabel: (sheet: string, rowNumber: number) =>
+      `${sheet} 第 ${rowNumber} 行`,
+    emptyNote: "（无备注）",
+    showAll: (count: number) => `显示全部 ${count} 笔`,
+  },
+  noteMerchantDrawer: {
+    title: "备注里的商家",
+    close: "关闭",
+    knownTitle: "认识的商家",
+    knownHint: "和账本、文件里的商家或常见商家同名",
+    candidateTitle: (count: number) => `可能是商家（共 ${count} 笔）`,
+    candidateHint: "勾选的才当作商家；名字拆得不对可以点铅笔改",
+    selectAll: "全选",
+    selectNone: "全不选",
+    count: (count: number) => `${count} 笔`,
+    example: (note: string, restNote: string) =>
+      `「${note}」→ ${restNote ? `备注「${restNote}」` : "备注留空"}`,
+    checkboxLabel: (name: string) => `把「${name}」当作商家`,
+    editName: (name: string) => `修改商家名：${name}`,
+    editTitle: "修改商家名",
+    nameLabel: "商家名",
+    nameRequired: "商家名不能为空",
+    cancel: "取消",
+    confirm: "确定",
+  },
+  crossCurrencyTransfers: {
+    title: (count: number) => `跨币种转账 ${count} 笔`,
+    hint: "随手记只导出了转出金额，到账金额按转账当天的汇率算出后导入",
+    rowLabel: (rowNumber: number) => `转账 第 ${rowNumber} 行`,
+    sourceAmount: (amount: string) => `转出 ${amount}`,
+    targetAmount: (amount: string) => `到账 ${amount}`,
+    rateMissing: "查不到汇率，请重新选择文件再试",
+  },
+  project: {
+    title: (count: number) => `有 ${count} 笔填了「项目」`,
+    hint: "本应用没有「项目」，可以写进备注保留下来",
+    toNote: "写进备注（例：项目：旅行）",
+    discard: "不导入",
+  },
+  photos: {
+    title: "一起导入照片",
+    hint: (count: number) => `文件里有 ${count} 张照片，导入需要更久`,
+  },
+  accounts: {
+    title: "账户类型",
+    hint: "按账户名称自动判断，不对可以改",
+    typeLabel: (name: string) => `「${name}」的账户类型`,
+  },
+  fixFileButton: "补完商家后重新选择文件",
 } as const;

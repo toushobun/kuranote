@@ -33,4 +33,21 @@ describe("DataImportIssueList", () => {
     expect(screen.getByText("第 3 行：转出账户不能为空。")).toBeInTheDocument();
     expect(screen.queryByText(/还有 \d+ 处/)).not.toBeInTheDocument();
   });
+
+  it("有原文件表名时按原文件表名分组（随手记导入）", () => {
+    render(
+      <DataImportIssueList
+        issues={[
+          {
+            sheet: "incomeExpense",
+            sheetLabel: "支出",
+            reason: "金额格式不正确。",
+            rows: [7],
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText("支出")).toBeInTheDocument();
+    expect(screen.queryByText("收支")).not.toBeInTheDocument();
+  });
 });

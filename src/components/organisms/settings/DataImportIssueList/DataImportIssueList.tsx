@@ -16,7 +16,7 @@ export function DataImportIssueList({
   for (const issue of issues.slice(0, issueLimit)) {
     const title =
       issue.rows.length && issue.sheet
-        ? importSheetKindLabels[issue.sheet]
+        ? (issue.sheetLabel ?? importSheetKindLabels[issue.sheet])
         : messages.structuralTitle;
     const section = sections.get(title) ?? [];
     section.push(issue);
