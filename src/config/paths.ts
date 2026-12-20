@@ -48,6 +48,7 @@ export const merchantResultValues = {
   presetsAdded: "presets-added",
   archived: "archived",
   created: "created",
+  merged: "merged",
   updated: "updated",
 } as const;
 

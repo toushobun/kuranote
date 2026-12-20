@@ -34,7 +34,12 @@ import {
 } from "internal/shared/errors/appError";
 import type { CurrentLedgerRole } from "internal/ledger";
 import type { Logger } from "internal/shared/logging/logger";
-import { filterMerchantsByKeyword } from "utils/merchants";
+import {
+  filterMerchantsByKeyword,
+  getMerchantSearchTexts,
+  hasSimilarMerchantName,
+} from "utils/merchants";
+import type { MerchantMergeOptions } from "internal/merchant/entity/merchantMergeOptions";
 
 export type MerchantListResult = {
   canManageMerchants: boolean;
@@ -59,6 +64,11 @@ export type UpdateMerchantServiceInput = Omit<
 > & { previewIconUrl?: string | null };
 export type ArchiveMerchantServiceInput = MerchantLedgerInput & {
   merchantId: string;
+};
+export type MergeMerchantsServiceInput = MerchantLedgerInput & {
+  name: string;
+  sourceMerchantId: string;
+  targetMerchantId: string;
 };
 export type MerchantIconInput = MerchantLedgerInput & { websiteUrl: string };
 export type SetPreferredMerchantAliasServiceInput = MerchantLedgerInput & {
@@ -96,7 +106,11 @@ export interface MerchantService extends MerchantQueryService {
   fetchMerchantIcon(input: MerchantIconInput): Promise<WebsiteIcon>;
   getMerchant(input: ArchiveMerchantServiceInput): Promise<MerchantData>;
   list(input: MerchantListInput): Promise<MerchantListResult>;
+  listMergeOptions(
+    input: ArchiveMerchantServiceInput,
+  ): Promise<MerchantMergeOptions>;
   listTags(input: MerchantLedgerInput): Promise<MerchantTagData[]>;
+  mergeMerchants(input: MergeMerchantsServiceInput): Promise<void>;
   reorder(
     input: MerchantLedgerInput & { merchantIds: string[] },
   ): Promise<void>;
@@ -127,6 +141,7 @@ function conflictError(
   code:
     | typeof merchantErrorCodes.aliasPreferredUpdateFailed
     | typeof merchantErrorCodes.archiveFailed
+    | typeof merchantErrorCodes.merchantMergeFailed
     | typeof merchantErrorCodes.merchantTagArchiveFailed
     | typeof merchantErrorCodes.merchantTagUpdateFailed
     | typeof merchantErrorCodes.updateFailed,
@@ -345,9 +360,55 @@ export function createMerchantService({
       return merchantRepository.listActiveSummariesWithTags(ledgerId);
     },
 
+    async listMergeOptions({ ledgerId, merchantId }) {
+      await requireLedgerRole(ledgerId, true);
+      const [{ merchants }, recordCounts] = await Promise.all([
+        merchantRepository.listActive(ledgerId),
+        merchantRepository.listRecordCounts(ledgerId),
+      ]);
+      const source = merchants.find((merchant) => merchant.id === merchantId);
+      if (!source) {
+        throw new NotFoundError(
+          merchantErrorCodes.merchantInvalid,
+          getMerchantErrorMessage(merchantErrorCodes.merchantInvalid),
+        );
+      }
+      const namesOf = (merchant: MerchantData) => [
+        merchant.name,
+        ...merchant.aliases.map((alias) => alias.alias),
+      ];
+      const sourceNames = namesOf(source);
+      const options = merchants
+        .filter((merchant) => merchant.id !== merchantId)
+        .map((merchant) => ({
+          iconUrl: merchant.icon_url,
+          id: merchant.id,
+          name: merchant.name,
+          displayName: merchant.display_name,
+          recordCount: recordCounts.get(merchant.id) ?? 0,
+          searchTexts: getMerchantSearchTexts(merchant),
+          similar: hasSimilarMerchantName(sourceNames, namesOf(merchant)),
+        }));
+      // 写法相近的排在前面，其余保持商家管理页的顺序。
+      return {
+        options: [
+          ...options.filter((option) => option.similar),
+          ...options.filter((option) => !option.similar),
+        ],
+        sourceRecordCount: recordCounts.get(merchantId) ?? 0,
+      };
+    },
+
     async listTags({ ledgerId }) {
       await requireLedgerRole(ledgerId, false);
       return merchantRepository.listActiveTags(ledgerId);
+    },
+
+    async mergeMerchants(input) {
+      await requireLedgerRole(input.ledgerId, true);
+      if (!(await merchantRepository.mergeMerchants(input))) {
+        throw conflictError(merchantErrorCodes.merchantMergeFailed);
+      }
     },
 
     async reorder({ ledgerId, merchantIds }) {

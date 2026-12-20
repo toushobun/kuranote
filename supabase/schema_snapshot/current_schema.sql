@@ -4608,6 +4608,26 @@ $$;
 ALTER FUNCTION "public"."list_current_user_ledger_display_names"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") RETURNS TABLE("merchant_id" "uuid", "record_count" integer)
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select tr.merchant_id, count(*)::integer
+    from public.transaction_record tr
+    where tr.ledger_id = p_ledger_id
+      and tr.status = 'active'
+      and tr.merchant_id is not null
+    group by tr.merchant_id;
+$$;
+
+
+ALTER FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") IS '商家合并选择目标时显示的各商家有效记录笔数。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."list_pending_ledger_invites"("p_ledger_id" "uuid") RETURNS TABLE("invite_id" "uuid", "invite_role" "text", "created_at" timestamp with time zone, "invite_token" "text", "placeholder_id" "uuid")
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5762,6 +5782,146 @@ $$;
 
 
 ALTER FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_user_id uuid := auth.uid();
+    v_source public.merchant%rowtype;
+    v_target public.merchant%rowtype;
+    v_name text := btrim(coalesce(p_name, ''));
+    v_note text;
+    v_locked integer;
+    v_source_aliases text[];
+begin
+    if v_user_id is null then
+        raise exception 'auth_required'
+            using errcode = '42501', detail = 'auth_required';
+    end if;
+    if p_ledger_id is null or not public.current_user_can_manage_ledger(p_ledger_id) then
+        raise exception 'permission_denied'
+            using errcode = '42501', detail = 'permission_denied';
+    end if;
+    if p_source_merchant_id is null
+       or p_target_merchant_id is null
+       or p_source_merchant_id = p_target_merchant_id then
+        raise exception 'merchant_merge_invalid'
+            using errcode = '22023', detail = 'merchant_merge_invalid';
+    end if;
+
+    -- 按 id 顺序锁住两边商家，避免两个方向同时合并时互相等待。
+    select count(*) into v_locked
+    from (
+        select m.id from public.merchant m
+        where m.ledger_id = p_ledger_id
+          and m.is_archived = false
+          and m.id in (p_source_merchant_id, p_target_merchant_id)
+        order by m.id
+        for update
+    ) locked;
+    if v_locked <> 2 then return false; end if;
+
+    select * into v_source from public.merchant where id = p_source_merchant_id;
+    select * into v_target from public.merchant where id = p_target_merchant_id;
+
+    if v_name not in (v_source.name, v_target.name) then
+        raise exception 'merchant_merge_name_invalid'
+            using errcode = '22023', detail = 'merchant_merge_name_invalid';
+    end if;
+
+    v_note := case
+        when nullif(btrim(coalesce(v_source.note, '')), '') is null then v_target.note
+        when nullif(btrim(coalesce(v_target.note, '')), '') is null then v_source.note
+        else v_target.note || E'\n' || v_source.note
+    end;
+    if length(coalesce(v_note, '')) > 1000 then
+        raise exception 'merchant_merge_note_too_long'
+            using errcode = '22023', detail = 'merchant_merge_note_too_long';
+    end if;
+
+    select coalesce(array_agg(ma.alias order by ma.sort_order, ma.created_at, ma.id), '{}')
+    into v_source_aliases
+    from public.merchant_alias ma
+    where ma.merchant_id = p_source_merchant_id
+      and not ma.is_archived;
+
+    update public.transaction_record tr
+    set merchant_id = p_target_merchant_id
+    where tr.ledger_id = p_ledger_id
+      and tr.merchant_id = p_source_merchant_id
+      and tr.status = 'active';
+
+    -- 先归档被合并商家及其别名，释放「有效商家名称唯一」约束。
+    update public.merchant_alias ma
+    set is_archived = true,
+        archived_at = now(),
+        archived_by = v_user_id,
+        is_preferred = false,
+        updated_by = v_user_id
+    where ma.merchant_id = p_source_merchant_id
+      and not ma.is_archived;
+
+    update public.merchant m
+    set is_archived = true,
+        archived_at = now(),
+        archived_by = v_user_id,
+        updated_by = v_user_id
+    where m.id = p_source_merchant_id;
+
+    update public.merchant m
+    set name = v_name,
+        note = v_note,
+        updated_by = v_user_id
+    where m.id = p_target_merchant_id;
+
+    -- 与合并后名称相同的别名已无意义，归档。
+    update public.merchant_alias ma
+    set is_archived = true,
+        archived_at = now(),
+        archived_by = v_user_id,
+        is_preferred = false,
+        updated_by = v_user_id
+    where ma.merchant_id = p_target_merchant_id
+      and not ma.is_archived
+      and lower(ma.alias) = lower(v_name);
+
+    -- 没被选中的名称与被合并商家的别名都存为目标商家的别名（重复的跳过）。
+    insert into public.merchant_alias (merchant_id, alias, sort_order, created_by, updated_by)
+    select p_target_merchant_id, candidate.alias, 0, v_user_id, v_user_id
+    from (
+        select distinct on (lower(names.alias)) names.alias, names.ord
+        from (
+            select v_target.name as alias, 0 as ord
+            union all
+            select v_source.name, 1
+            union all
+            select aliases.alias, 1 + aliases.ord::integer
+            from unnest(v_source_aliases) with ordinality aliases(alias, ord)
+        ) names
+        where lower(names.alias) <> lower(v_name)
+        order by lower(names.alias), names.ord
+    ) candidate
+    where not exists (
+        select 1 from public.merchant_alias existing
+        where existing.merchant_id = p_target_merchant_id
+          and not existing.is_archived
+          and lower(existing.alias) = lower(candidate.alias)
+    )
+    order by candidate.ord;
+
+    return true;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") IS '同事务合并两个商家：有效记录改到目标商家，没选中的名称与别名存为目标商家别名，被合并商家归档。';
+
 
 
 CREATE OR REPLACE FUNCTION "public"."normalize_ledger_placeholder_name"("p_display_name" "text") RETURNS "text"
@@ -13605,6 +13765,11 @@ GRANT ALL ON FUNCTION "public"."list_current_user_ledger_display_names"() TO "au
 
 
 
+REVOKE ALL ON FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."list_pending_ledger_invites"("p_ledger_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."list_pending_ledger_invites"("p_ledger_id" "uuid") TO "authenticated";
 
@@ -13644,6 +13809,11 @@ REVOKE ALL ON FUNCTION "public"."lock_current_user_setup_ledger"("p_ledger_id" "
 
 
 REVOKE ALL ON FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") TO "authenticated";
 
 
 

@@ -82,3 +82,23 @@ export function getWebsiteDisplayDomain(websiteUrl: string | null) {
     return null;
   }
 }
+
+/**
+ * 判断「写法相近」用的商家名键：忽略全角半角、大小写、空格，去掉末尾数字
+ * （「西松屋」与「西松屋1」相同）。全是数字时保留数字。
+ */
+export function getMerchantNameSimilarityKey(name: string) {
+  const compact = name.normalize("NFKC").toLowerCase().replace(/\s+/gu, "");
+  return compact.replace(/\d+$/u, "") || compact;
+}
+
+/** 两组名称（正式名、别名等）中只要有一对写法相近，就视为写法相近的商家。 */
+export function hasSimilarMerchantName(
+  names: readonly string[],
+  otherNames: readonly string[],
+) {
+  const keys = new Set(names.map(getMerchantNameSimilarityKey));
+  return otherNames.some((name) =>
+    keys.has(getMerchantNameSimilarityKey(name)),
+  );
+}

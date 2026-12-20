@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import {
   createMerchantAliasRow,
+  createMerchantMergeOptions,
   createMerchantRow,
 } from "@/test/mocks/merchants";
 
@@ -18,6 +19,10 @@ const meta = {
       success: "网站图标已获取，保存后会缓存",
     }),
     ledgerId: "ledger-1",
+    loadMergeOptionsAction: async () => ({
+      mergeOptions: createMerchantMergeOptions(),
+    }),
+    mergeMerchantsAction: action,
     merchant: createMerchantRow({
       aliases: [createMerchantAliasRow({ is_preferred: true })],
       display_name: "来福",

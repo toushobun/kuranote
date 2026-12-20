@@ -10,7 +10,9 @@ export function MerchantEditor({ edit }: { edit: boolean }) {
       archiveMerchantAction={save}
       fetchIconAction={fetchMerchantIcon}
       ledgerId="ledger-1"
+      loadMergeOptionsAction={async () => ({})}
       merchant={merchant}
+      mergeMerchantsAction={save}
       tags={[]}
       updateMerchantAction={saveMerchantDetails}
     />

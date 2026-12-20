@@ -17,11 +17,13 @@ import { SectionCard } from "molecules/ui/SectionCard";
 import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import { MerchantDisplayNameFeedback } from "organisms/merchants/MerchantDisplayNameFeedback/MerchantDisplayNameFeedback";
 import { MerchantEditForm } from "organisms/merchants/MerchantEditForm/MerchantEditForm";
+import { MerchantMergeSection } from "organisms/merchants/MerchantMergeSection/MerchantMergeSection";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { designTokens } from "theme/theme";
 import type {
   Merchant,
   MerchantIconStateAction,
+  MerchantMergeOptionsLoadAction,
   MerchantStateAction,
   MerchantTag,
 } from "types/merchants";
@@ -32,7 +34,9 @@ type MerchantEditTemplateProps = {
   archiveMerchantAction: MerchantStateAction;
   fetchIconAction: MerchantIconStateAction;
   ledgerId: string;
+  loadMergeOptionsAction: MerchantMergeOptionsLoadAction;
   merchant: Merchant;
+  mergeMerchantsAction: MerchantStateAction;
   tags: MerchantTag[];
   updateMerchantAction: MerchantStateAction;
 };
@@ -41,7 +45,9 @@ export function MerchantEditTemplate({
   archiveMerchantAction,
   fetchIconAction,
   ledgerId,
+  loadMergeOptionsAction,
   merchant,
+  mergeMerchantsAction,
   tags,
   updateMerchantAction,
 }: MerchantEditTemplateProps) {
@@ -61,6 +67,11 @@ export function MerchantEditTemplate({
   const archive = useMerchantsActionState(archiveMerchantAction, {
     merchantId: merchant.id,
     operation: "archive",
+    runAction: guard.runAction,
+  });
+  const merge = useMerchantsActionState(mergeMerchantsAction, {
+    merchantId: merchant.id,
+    operation: "merge",
     runAction: guard.runAction,
   });
   const archiveConfirmation = useActionConfirmDialog({
@@ -108,6 +119,19 @@ export function MerchantEditTemplate({
             tags={tags}
           />
         </SectionCard>
+
+        <MerchantMergeSection
+          loadOptionsAction={loadMergeOptionsAction}
+          mergeAction={merge.action}
+          mergePending={merge.pending}
+          mergeState={merge.state}
+          source={{
+            displayName: merchant.display_name,
+            iconUrl: merchant.icon_url,
+            id: merchant.id,
+            name: merchant.name,
+          }}
+        />
 
         <MerchantDisplayNameFeedback
           state={update.state}

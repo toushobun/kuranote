@@ -75,3 +75,36 @@ export const merchantText = {
   websiteLabel: "商家网址",
   websitePlaceholder: "例如：https://www.example.com",
 } as const;
+
+/** 合并商家（#1237）。 */
+export const merchantMergeText = {
+  entryTitle: "合并到其他商家",
+  entryDescription: "同一个商家记成了两个时，把记录合在一起",
+  pickTitle: "合并到哪个商家",
+  pickDescription: (name: string) =>
+    `选一个商家，「${name}」的记录会和它合在一起。`,
+  searchPlaceholder: "搜索商家",
+  emptyOptions: "没有其他商家可以合并。",
+  emptySearch: (keyword: string) => `没有找到与“${keyword}”匹配的商家。`,
+  recordCount: (count: number) => `${count} 笔记录`,
+  similarHint: "写法相近",
+  confirmTitle: "合并商家",
+  sideCount: (count: number) => `${count} 笔`,
+  nameTitle: "合并后的名称",
+  recordsMoved: (
+    source: string,
+    target: string,
+    count: number,
+    total: number,
+  ) => `「${source}」的 ${count} 笔记录会改到「${target}」，合计 ${total} 笔`,
+  aliasKept: (name: string) =>
+    `「${name}」会作为别名保留，搜索和导入时还能认出`,
+  detailsKept: (target: string, source: string) =>
+    `图标、分类、网址沿用「${target}」；「${source}」的备注会接在后面`,
+  irreversible: "合并后不能撤销",
+  submit: "合并",
+  back: "重新选择",
+  close: "关闭",
+  errorTitle: "商家合并失败",
+  success: "合并成功",
+} as const;

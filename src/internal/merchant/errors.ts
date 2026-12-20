@@ -20,6 +20,11 @@ export const merchantErrorCodes = {
   merchantIconRedirectInvalid: websiteIconErrorCodes.redirectInvalid,
   merchantInvalid: "merchant_invalid",
   merchantListFailed: "merchant_list_failed",
+  merchantMergeFailed: "merchant_merge_failed",
+  merchantMergeInvalid: "merchant_merge_invalid",
+  merchantMergeNameInvalid: "merchant_merge_name_invalid",
+  merchantMergeNoteTooLong: "merchant_merge_note_too_long",
+  merchantMergeOptionsLoadFailed: "merchant_merge_options_load_failed",
   merchantReadFailed: "merchant_read_failed",
   merchantTagArchiveFailed: "merchant_tag_archive_failed",
   merchantTagCreateFailed: "merchant_tag_create_failed",
@@ -54,6 +59,8 @@ export type MerchantValidationErrorCode =
   | typeof merchantErrorCodes.aliasInvalid
   | typeof merchantErrorCodes.aliasTooLong
   | typeof merchantErrorCodes.merchantInvalid
+  | typeof merchantErrorCodes.merchantMergeInvalid
+  | typeof merchantErrorCodes.merchantMergeNameInvalid
   | typeof merchantErrorCodes.merchantTagIconInvalid
   | typeof merchantErrorCodes.merchantTagInvalid
   | typeof merchantErrorCodes.merchantTagNameRequired
@@ -77,6 +84,9 @@ export type MerchantActionErrorCode =
   | typeof merchantErrorCodes.ledgerInvalid
   | typeof merchantErrorCodes.merchantIconFetchFailed
   | typeof merchantErrorCodes.merchantIconRedirectInvalid
+  | typeof merchantErrorCodes.merchantMergeFailed
+  | typeof merchantErrorCodes.merchantMergeNoteTooLong
+  | typeof merchantErrorCodes.merchantMergeOptionsLoadFailed
   | typeof merchantErrorCodes.merchantTagArchiveFailed
   | typeof merchantErrorCodes.merchantTagCreateFailed
   | typeof merchantErrorCodes.merchantReorderFailed
@@ -102,6 +112,11 @@ const merchantActionErrorCodeSet = new Set<string>([
   merchantErrorCodes.merchantInvalid,
   merchantErrorCodes.merchantIconFetchFailed,
   merchantErrorCodes.merchantIconRedirectInvalid,
+  merchantErrorCodes.merchantMergeFailed,
+  merchantErrorCodes.merchantMergeInvalid,
+  merchantErrorCodes.merchantMergeNameInvalid,
+  merchantErrorCodes.merchantMergeNoteTooLong,
+  merchantErrorCodes.merchantMergeOptionsLoadFailed,
   merchantErrorCodes.merchantTagArchiveFailed,
   merchantErrorCodes.merchantTagCreateFailed,
   merchantErrorCodes.merchantTagIconInvalid,
@@ -150,6 +165,14 @@ export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
     websiteIconErrorMessages.redirectInvalid,
   [merchantErrorCodes.merchantInvalid]: "商家指定不正确。",
   [merchantErrorCodes.merchantListFailed]: "商家列表加载失败，请稍后重试。",
+  [merchantErrorCodes.merchantMergeFailed]:
+    "商家合并失败。其中一个商家可能已被归档或合并，请刷新后重试。",
+  [merchantErrorCodes.merchantMergeInvalid]: "请选择另一个商家来合并。",
+  [merchantErrorCodes.merchantMergeNameInvalid]:
+    "合并后的名称只能从两个商家的名称中选择。",
+  [merchantErrorCodes.merchantMergeNoteTooLong]: `两个商家的备注合起来超过 ${merchantNoteMaxLength} 个字，请先缩短备注再合并。`,
+  [merchantErrorCodes.merchantMergeOptionsLoadFailed]:
+    "商家列表读取失败，请稍后重试。",
   [merchantErrorCodes.merchantReadFailed]: "商家信息读取失败，请稍后重试。",
   [merchantErrorCodes.merchantTagArchiveFailed]: "分类归档失败，请稍后重试。",
   [merchantErrorCodes.merchantTagCreateFailed]:

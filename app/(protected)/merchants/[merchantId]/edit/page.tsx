@@ -2,6 +2,8 @@ import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   archiveMerchant,
   fetchMerchantIcon,
+  loadMerchantMergeOptions,
+  mergeMerchants,
   updateMerchant,
 } from "internal/merchant/adapter/next/actions";
 import { loadMerchantEditView } from "internal/merchant/adapter/next/loadMerchantEditorViews";
@@ -24,7 +26,9 @@ export default async function MerchantEditPage({
       archiveMerchantAction={archiveMerchant}
       fetchIconAction={fetchMerchantIcon}
       ledgerId={view.ledgerId}
+      loadMergeOptionsAction={loadMerchantMergeOptions}
       merchant={view.merchant}
+      mergeMerchantsAction={mergeMerchants}
       tags={view.tags}
       updateMerchantAction={updateMerchant}
     />

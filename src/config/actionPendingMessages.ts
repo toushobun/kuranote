@@ -21,4 +21,5 @@ export const actionPendingMessages = {
   archive: "归档中…",
   connect: "连接中…",
   confirm: "确认中…",
+  merge: "合并中…",
 } as const;

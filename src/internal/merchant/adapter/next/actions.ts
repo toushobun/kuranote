@@ -2,6 +2,7 @@
 
 import { parseMerchantPresetForm } from "internal/merchant/schema/merchantPreset";
 import type {
+  MerchantMergeOptionsLoadAction,
   MerchantPresetLoadAction,
   MerchantPresetStateAction,
 } from "types/merchants";
@@ -27,6 +28,7 @@ import {
   validateCreateMerchantForm,
   validateCreateMerchantTagForm,
   validateFetchMerchantIconForm,
+  validateMergeMerchantsForm,
   validateReorderMerchantTagsForm,
   validateReorderMerchantsForm,
   validateSetPreferredMerchantAliasForm,
@@ -192,6 +194,49 @@ export const archiveMerchant: MerchantStateAction =
 
     revalidateMerchantMutation();
     redirect(merchantsResultHref(merchantResultValues.archived));
+  };
+
+export const mergeMerchants: MerchantStateAction =
+  async function mergeMerchants(_previousState, formData) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    const validation = validateMergeMerchantsForm(formData);
+    if (!validation.ok) return validationErrorState(validation.error);
+
+    try {
+      await (
+        await getMerchantService()
+      ).mergeMerchants({
+        ledgerId: currentLedger.id,
+        ...validation.value,
+      });
+    } catch (error) {
+      return actionErrorState(
+        error,
+        merchantErrorCodes.merchantMergeFailed,
+        "merge",
+      );
+    }
+
+    revalidateMerchantMutation();
+    redirect(merchantsResultHref(merchantResultValues.merged));
+  };
+
+/** 打开「合并到哪个商家」抽屉时才读取候选与记录笔数。 */
+export const loadMerchantMergeOptions: MerchantMergeOptionsLoadAction =
+  async function loadMerchantMergeOptions(merchantId) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    try {
+      const mergeOptions = await (
+        await getMerchantService()
+      ).listMergeOptions({ ledgerId: currentLedger.id, merchantId });
+      return { mergeOptions };
+    } catch (error) {
+      return actionErrorState(
+        error,
+        merchantErrorCodes.merchantMergeOptionsLoadFailed,
+        "load merge options",
+      );
+    }
   };
 
 export const setPreferredMerchantAlias: MerchantStateAction =

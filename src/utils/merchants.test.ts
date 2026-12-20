@@ -8,8 +8,10 @@ import {
 import {
   filterMerchantsByKeyword,
   findMerchantKeywordMatch,
+  getMerchantNameSimilarityKey,
   getMerchantSearchTexts,
   getWebsiteDisplayDomain,
+  hasSimilarMerchantName,
   matchesMerchantKeyword,
   normalizeSearchText,
   resolveMerchantDisplayName,
@@ -140,5 +142,30 @@ describe("getWebsiteDisplayDomain", () => {
   it("没有 URL 或无法解析时返回 null", () => {
     expect(getWebsiteDisplayDomain(null)).toBeNull();
     expect(getWebsiteDisplayDomain("not a url")).toBeNull();
+  });
+});
+
+describe("getMerchantNameSimilarityKey", () => {
+  it.each([
+    ["西松屋1", "西松屋"],
+    ["西松屋 12", "西松屋"],
+    ["ＬＡＷＳＯＮ", "lawson"],
+    ["Lawson ", "lawson"],
+    ["セブン イレブン", "セブンイレブン"],
+    ["7", "7"],
+  ])("%s → %s", (name, key) => {
+    expect(getMerchantNameSimilarityKey(name)).toBe(key);
+  });
+});
+
+describe("hasSimilarMerchantName", () => {
+  it("任意一对名称写法相近即为相近", () => {
+    expect(
+      hasSimilarMerchantName(["西松屋1"], ["NISHIMATSUYA", "西松屋"]),
+    ).toBe(true);
+  });
+
+  it("写法完全不同时不算相近", () => {
+    expect(hasSimilarMerchantName(["LAWSON"], ["ローソン"])).toBe(false);
   });
 });
