@@ -24,7 +24,8 @@ import MerchantCreatePage from "./merchants/new/page";
 import SettingsRoute from "./settings/(index)/page";
 import SettingsDataRoute from "./settings/data/(index)/page";
 import SettingsDataExportRoute from "./settings/data/export/page";
-import SettingsDataImportRoute from "./settings/data/import/page";
+import SettingsDataImportRoute from "./settings/data/import/(index)/page";
+import SettingsDataImportSuishoujiRoute from "./settings/data/import/suishouji/page";
 import SettingsPreferencesRoute from "./settings/preferences/page";
 import StatisticsRoute from "./statistics/page";
 import TransactionsPage from "./transactions/(index)/page";
@@ -100,6 +101,9 @@ vi.mock("internal/merchant/adapter/next/loadMerchantEditorViews", () => ({
   loadMerchantCreateView: mocks.readLedgerData,
   loadMerchantEditView: mocks.readLedgerData,
 }));
+vi.mock("internal/dataImport/adapter/next/loadSuishoujiImportOptions", () => ({
+  loadSuishoujiImportOptions: mocks.readLedgerData,
+}));
 vi.mock(
   "internal/dataImport/adapter/next/loadDataImportHolderMappingOptions",
   () => ({
@@ -142,6 +146,7 @@ const pages = [
   ["categories", CategoriesRoute],
   ["data", SettingsDataRoute],
   ["dataImport", SettingsDataImportRoute],
+  ["dataImportSuishouji", SettingsDataImportSuishoujiRoute],
   ["dataExport", SettingsDataExportRoute],
 ] as const;
 
