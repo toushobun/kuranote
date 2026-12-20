@@ -218,11 +218,7 @@ describe("负债变更与项目", () => {
         return table.rows[0]!.cells[column];
       });
 
-    expect(notes(true)).toEqual([
-      "午饭 项目：旅行",
-      "项目：旅行",
-      "项目：旅行",
-    ]);
+    expect(notes(true)).toEqual(["午饭 旅行", "旅行", "旅行"]);
     expect(notes(false)).toEqual(["午饭", "", ""]);
   });
 });

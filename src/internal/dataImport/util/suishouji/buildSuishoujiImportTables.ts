@@ -140,9 +140,7 @@ export function buildSuishoujiImportTables(
     ) ?? "";
   const tables: ParsedTable[] = [];
   const projectNote = (project: string) =>
-    decisions.projectToNote && project
-      ? suishoujiFileErrorMessages.projectNote(project)
-      : "";
+    decisions.projectToNote ? project : "";
 
   const photos: EmbeddedWorksheetPhoto[] = [];
   const hasPhotos =
