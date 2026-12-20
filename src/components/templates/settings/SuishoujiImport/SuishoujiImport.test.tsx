@@ -11,6 +11,7 @@ import { buildSuishoujiXlsx } from "test/mocks/suishouji";
 import type {
   DataImportBatchActionState,
   DataImportBatchStateAction,
+  PrepareImportMerchantMergesAction,
 } from "types/dataImport";
 import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
 
@@ -29,6 +30,10 @@ const loadDailyRate = vi.fn<LoadDailyTransferRate>(async () => ({
   rateDate: "2026-12-01",
 }));
 
+const prepareMerges = vi.fn<PrepareImportMerchantMergesAction>(
+  async () => ({}),
+);
+
 function renderTemplate(
   executeBatchAction = vi.fn<DataImportBatchStateAction>(
     async (): Promise<DataImportBatchActionState> => ({
@@ -45,8 +50,10 @@ function renderTemplate(
   render(
     <SuishoujiImportTemplate
       executeBatchAction={executeBatchAction}
-      knownMerchantNames={["肯德基"]}
+      knownMerchantNames={["肯德基", "西松屋"]}
+      ledgerMerchantNames={["西松屋"]}
       loadDailyRate={loadDailyRate}
+      prepareMerchantMergesAction={prepareMerges}
     />,
   );
   return executeBatchAction;
@@ -218,5 +225,55 @@ describe("SuishoujiImportTemplate", () => {
     });
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+
+  it("写法相近的商家默认不合并；勾选后用选中的名称导入并先准备别名", async () => {
+    prepareMerges.mockClear();
+    const action = renderTemplate();
+    await selectFile({
+      支出: [{ 商家: "西松屋1" }, { 商家: "西松屋2" }, { 商家: "711" }],
+    });
+
+    expect(screen.getByText("可以合并成一个商家导入")).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "写法相近的商家：调整" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "合并 西松屋、西松屋1、西松屋2",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+    expect(await screen.findByText("已合并 1 组")).toBeInTheDocument();
+
+    fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
+    await waitFor(() => expect(action).toHaveBeenCalled());
+    expect(prepareMerges).toHaveBeenCalledWith([
+      { aliases: ["西松屋1", "西松屋2"], name: "西松屋" },
+    ]);
+    expect(
+      importedUnits(action).flatMap(
+        (unit) => unit.group?.items.map((item) => item.merchantName) ?? [],
+      ),
+    ).toEqual(["西松屋", "西松屋", "711"]);
+  });
+
+  it("准备合并商家失败时不开始导入", async () => {
+    prepareMerges.mockResolvedValueOnce({ error: "商家准备失败" });
+    const action = renderTemplate();
+    await selectFile({ 支出: [{ 商家: "西松屋1" }, { 商家: "西松屋2" }] });
+    fireEvent.click(
+      screen.getByRole("button", { name: "写法相近的商家：调整" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "合并 西松屋、西松屋1、西松屋2",
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+    fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
+
+    expect(await screen.findByText("商家准备失败")).toBeInTheDocument();
+    expect(action).not.toHaveBeenCalled();
   });
 });

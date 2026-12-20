@@ -5,13 +5,17 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { AccountType } from "internal/account";
 import {
   analyzeSuishoujiImport,
+  buildMergedMerchantNames,
   dataImportErrorCodes,
   dataImportErrorMessages,
+  groupSimilarSuishoujiMerchants,
   isSuishoujiCrossCurrencyTransfer,
   listSuishoujiAccounts,
+  listSuishoujiMerchantMerges,
   maxImportFileSizeBytes,
   parseSuishoujiWorkbook,
   recognizeNoteMerchants,
+  resolveSuishoujiMerchantNames,
   suishoujiCategoryName,
   suishoujiOriginKey,
   type ImportValidationIssue,
@@ -25,7 +29,10 @@ import {
   type LoadDailyTransferRate,
 } from "lib/api/dailyExchangeRate";
 import { prefillTransferTargetAmount } from "organisms/transactions/TransferReceipt/transferCurrency";
-import type { DataImportBatchStateAction } from "types/dataImport";
+import type {
+  DataImportBatchStateAction,
+  PrepareImportMerchantMergesAction,
+} from "types/dataImport";
 import { useDataImportExecution } from "templates/settings/useDataImportExecution";
 import type { ImportRowOriginResolver } from "utils/groupDataImportIssues";
 
@@ -38,10 +45,25 @@ type LoadedFile = {
 
 const targetAmountColumn = "到账金额";
 
+function similarGroupsOf(
+  file: LoadedFile,
+  acceptedNoteMerchants: SuishoujiImportDecisions["acceptedNoteMerchants"],
+  ledgerMerchantNames: readonly string[],
+) {
+  return groupSimilarSuishoujiMerchants(
+    resolveSuishoujiMerchantNames(
+      file.recognition.sources,
+      acceptedNoteMerchants,
+    ),
+    ledgerMerchantNames,
+  );
+}
+
 const emptyDecisions: SuishoujiImportDecisions = {
   acceptedNoteMerchants: new Map(),
   accountTypes: new Map(),
   includePhotos: true,
+  mergedMerchantNames: new Map(),
   projectToNote: true,
   transferTargetAmounts: new Map(),
 };
@@ -95,12 +117,16 @@ export function useSuishoujiImport({
   executeBatchAction,
   knownMerchantNames,
   ledgerId,
+  ledgerMerchantNames,
   loadDailyRate = fetchDailyTransferRate,
+  prepareMerchantMergesAction,
 }: {
   executeBatchAction: DataImportBatchStateAction;
   knownMerchantNames: readonly string[];
   ledgerId?: string;
+  ledgerMerchantNames: readonly string[];
   loadDailyRate?: LoadDailyTransferRate;
+  prepareMerchantMergesAction: PrepareImportMerchantMergesAction;
 }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
@@ -110,6 +136,12 @@ export function useSuishoujiImport({
     useState<SuishoujiImportDecisions>(emptyDecisions);
   const [noMerchantMode, setNoMerchantMode] =
     useState<NoMerchantMode>("import");
+  /** 勾选合并的写法相近商家：组键 → 合并后的名称（#1238，默认都不合并）。 */
+  const [mergeSelections, setMergeSelections] = useState<
+    ReadonlyMap<string, string>
+  >(new Map());
+  const [isPreparing, setIsPreparing] = useState(false);
+  const [prepareError, setPrepareError] = useState<string>();
   const [issues, setIssues] = useState<ImportValidationIssue[]>([]);
   const [origins, setOrigins] = useState<Map<string, SuishoujiRowOrigin>>(
     new Map(),
@@ -138,10 +170,23 @@ export function useSuishoujiImport({
   }
 
   /** 改了导入选择就重新转换并校验，问题列表随之更新。 */
-  function updateDecisions(patch: Partial<SuishoujiImportDecisions>) {
+  function updateDecisions(
+    patch: Partial<SuishoujiImportDecisions>,
+    selections: ReadonlyMap<string, string> = mergeSelections,
+  ) {
     const next = { ...decisions, ...patch };
+    if (loaded) {
+      next.mergedMerchantNames = buildMergedMerchantNames(
+        similarGroupsOf(
+          loaded,
+          next.acceptedNoteMerchants,
+          ledgerMerchantNames,
+        ),
+        selections,
+      );
+      analyze(loaded, next);
+    }
     setDecisions(next);
-    if (loaded) analyze(loaded, next);
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -159,6 +204,8 @@ export function useSuishoujiImport({
     setLoaded(null);
     setIssues([]);
     setNoMerchantMode("import");
+    setMergeSelections(new Map());
+    setPrepareError(undefined);
     setDecisions(emptyDecisions);
     if (file.size > maxImportFileSizeBytes) {
       setFileError(dataImportErrorMessages[dataImportErrorCodes.fileTooLarge]);
@@ -271,6 +318,18 @@ export function useSuishoujiImport({
     };
   }, [loaded, decisions.acceptedNoteMerchants]);
 
+  const similarGroups = useMemo(
+    () =>
+      loaded
+        ? similarGroupsOf(
+            loaded,
+            decisions.acceptedNoteMerchants,
+            ledgerMerchantNames,
+          )
+        : [],
+    [loaded, decisions.acceptedNoteMerchants, ledgerMerchantNames],
+  );
+
   const rowOrigin: ImportRowOriginResolver = (sheet, rowNumber) => {
     const origin = origins.get(suishoujiOriginKey(sheet, rowNumber));
     return origin
@@ -281,7 +340,11 @@ export function useSuishoujiImport({
   const blockedByFix =
     noMerchantMode === "fix" && (summary?.noMerchantRows.length ?? 0) > 0;
   const canStart =
-    Boolean(loaded) && !isChecking && issues.length === 0 && !blockedByFix;
+    Boolean(loaded) &&
+    !isChecking &&
+    !isPreparing &&
+    issues.length === 0 &&
+    !blockedByFix;
   // 跨币种转账的到账金额问题在转账卡片里就地提示，不再列进问题清单。
   const listedIssues = issues.filter(
     (issue) =>
@@ -293,9 +356,22 @@ export function useSuishoujiImport({
   );
 
   async function handleStartImport() {
-    if (!loaded || !canStart) return;
+    if (!loaded || !canStart || isPreparing) return;
     const analysis = analyze(loaded, decisions);
     if (!analysis.result.ok) return;
+    const merges = listSuishoujiMerchantMerges(similarGroups, mergeSelections);
+    if (merges.length > 0) {
+      setPrepareError(undefined);
+      setIsPreparing(true);
+      const prepared = await prepareMerchantMergesAction(merges).finally(
+        () => mountedRef.current && setIsPreparing(false),
+      );
+      if (!mountedRef.current) return;
+      if (prepared.error) {
+        setPrepareError(prepared.error);
+        return;
+      }
+    }
     await execution.startExecution({
       holderMapping: {},
       photosByRow: analysis.photosByRow ?? new Map(),
@@ -314,7 +390,10 @@ export function useSuishoujiImport({
     handleStartImport,
     decisions,
     isChecking,
+    isPreparing,
     issues: listedIssues,
+    mergeSelections,
+    prepareError,
     noMerchantMode,
     rowOrigin,
     setAcceptedNoteMerchants: (
@@ -326,9 +405,14 @@ export function useSuishoujiImport({
       }),
     setIncludePhotos: (includePhotos: boolean) =>
       updateDecisions({ includePhotos }),
+    setMergeSelections: (selections: ReadonlyMap<string, string>) => {
+      setMergeSelections(selections);
+      updateDecisions({}, selections);
+    },
     setNoMerchantMode,
     setProjectToNote: (projectToNote: boolean) =>
       updateDecisions({ projectToNote }),
+    similarGroups,
 
     summary,
   };

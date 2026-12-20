@@ -1,6 +1,7 @@
 import type {
   ImportBatchResult,
   ImportHolderMapping,
+  ImportMerchantMerge,
   ImportValidationResult,
 } from "internal/dataImport";
 import type { ActionState } from "types/actions";
@@ -22,3 +23,8 @@ export type DataImportBatchStateAction = (
   previousState: DataImportBatchActionState,
   formData: FormData,
 ) => Promise<DataImportBatchActionState>;
+
+/** 随手记导入前准备合并的商家（#1238）；成功返回空对象。 */
+export type PrepareImportMerchantMergesAction = (
+  merges: ImportMerchantMerge[],
+) => Promise<ActionState>;

@@ -87,10 +87,25 @@ export type SuishoujiMerchantSource =
   | { groupKey: string; kind: "note"; restNote: string }
   | { kind: "none" };
 
+/** 写法相近的一组商家名（#1238）。 */
+export type SuishoujiSimilarMerchantGroup = {
+  /** 写法相近判定键（见 `getMerchantNameSimilarityKey`）。 */
+  key: string;
+  names: {
+    /** 账本里已有这个商家名（名称、显示名或别名）。 */
+    existing: boolean;
+    name: string;
+    /** 文件里用这个写法的笔数；只在账本里有的写法为 0。 */
+    rowCount: number;
+  }[];
+};
+
 export type SuishoujiImportDecisions = {
   accountTypes: ReadonlyMap<string, AccountType>;
   /** 采用的备注商家：分组键 → 商家名（用户可能改过名字）；不在其中的分组不采用。 */
   acceptedNoteMerchants: ReadonlyMap<string, string>;
+  /** 合并写法相近的商家：小写写法 → 合并后的名称；不在其中的写法原样导入。 */
+  mergedMerchantNames: ReadonlyMap<string, string>;
   includePhotos: boolean;
   /** 「项目」列写进备注；否则不导入。 */
   projectToNote: boolean;

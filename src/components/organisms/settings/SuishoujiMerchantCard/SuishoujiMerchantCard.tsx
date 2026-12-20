@@ -36,6 +36,8 @@ type SuishoujiMerchantCardProps = {
   noteCount: number;
   onAdjust: () => void;
   onModeChange: (mode: "import" | "fix") => void;
+  /** 写法相近的商家（#1238）；没有相近的组时不显示。 */
+  similar?: { groupCount: number; mergedCount: number; onAdjust: () => void };
 };
 
 function CountRow({
@@ -78,6 +80,7 @@ export function SuishoujiMerchantCard({
   noteCount,
   onAdjust,
   onModeChange,
+  similar,
 }: SuishoujiMerchantCardProps) {
   const titleId = useId();
   const [showAll, setShowAll] = useState(false);
@@ -108,6 +111,33 @@ export function SuishoujiMerchantCard({
             </Typography>
           ) : null}
         </Box>
+        {similar && similar.groupCount > 0 ? (
+          <>
+            <Divider />
+            <Stack direction="row" sx={{ alignItems: "center", minHeight: 40 }}>
+              <Stack sx={{ flex: 1, minWidth: 0 }}>
+                <Typography variant="body2">{m.similarTitle}</Typography>
+                <Typography variant="caption" color="textSecondary">
+                  {m.similarStatus(
+                    similar.mergedCount,
+                    similar.groupCount - similar.mergedCount,
+                  )}
+                </Typography>
+              </Stack>
+              <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                {m.similarCount(similar.groupCount)}
+              </Typography>
+              <Button
+                size="small"
+                endIcon={<ChevronRightRoundedIcon />}
+                onClick={similar.onAdjust}
+                aria-label={`${m.similarTitle}：${m.adjust}`}
+              >
+                {m.adjust}
+              </Button>
+            </Stack>
+          </>
+        ) : null}
         {noMerchantCount > 0 ? (
           <>
             <Divider />

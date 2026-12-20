@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import type {
   SuishoujiIncomeExpenseRow,
   SuishoujiNoteMerchantGroup,
+  SuishoujiSimilarMerchantGroup,
   SuishoujiTransferRow,
 } from "internal/dataImport";
 
@@ -232,5 +233,23 @@ export const suishoujiCrossCurrencyTransfers: SuishoujiTransferRow[] = [
     origin: { rowNumber: 64, sheet: "转账" },
     project: "",
     toAccount: { currency: "THB", name: "💴 泰铢现金" },
+  },
+];
+
+/** 写法相近的商家组（#1238）。 */
+export const suishoujiSimilarMerchantGroups: SuishoujiSimilarMerchantGroup[] = [
+  {
+    key: "西松屋",
+    names: [
+      { existing: true, name: "西松屋", rowCount: 38 },
+      { existing: false, name: "西松屋1", rowCount: 12 },
+    ],
+  },
+  {
+    key: "鹤桥商店街",
+    names: [
+      { existing: false, name: "鹤桥商店街", rowCount: 2 },
+      { existing: false, name: "鹤桥商店街1", rowCount: 1 },
+    ],
   },
 ];

@@ -121,7 +121,8 @@ function negateAmount(amount: string) {
 /**
  * 把随手记文件转换成本应用导入格式的表格（#876），之后复用现有的校验与导入流程。
  * 表格行号从 2 起连续编号；`origins` 记录每行对应的随手记原表与行号，用于显示问题位置。
- * - 支出、收入合并为「收支」表；商家按 `sources` 与用户的选择决定；
+ * - 支出、收入合并为「收支」表；商家按 `sources` 与用户的选择决定，
+ *   勾选合并的写法相近商家改用合并后的名称；
  * - 转账表的商家没有对应字段，写在备注前面；跨币种转账带上用户确认的到账金额；
  * - 「余额变更」导入为余额变更；「负债变更」反号导入（随手记以欠款为正，本应用以欠款为负）；
  * - 「项目」按用户选择写进备注或不导入。
@@ -161,6 +162,8 @@ export function buildSuishoujiImportTables(
         note = source.restNote;
       }
     }
+    merchant =
+      decisions.mergedMerchantNames.get(merchant.toLowerCase()) ?? merchant;
     if (hasPhotos) {
       for (const photo of row.photos) {
         const position = (

@@ -196,4 +196,36 @@ describe("MerchantImportService", () => {
       }),
     );
   });
+
+  it("addAliases 只追加还没有的写法（不区分大小写），保留分类与显示名", async () => {
+    const { importService, updateMerchant } = createService({
+      getMerchant: vi.fn(async () =>
+        merchant({ aliases: [{ alias: "来福", is_preferred: true }] }),
+      ),
+    } as never);
+
+    await importService.addAliases({
+      aliases: ["业务超市", "来福", "業務スーパー", "業務スーパー"],
+      ledgerId: "ledger-1",
+      merchantId: "merchant-1",
+    });
+
+    expect(updateMerchant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        addedAliases: ["業務スーパー"],
+        preferredAlias: "来福",
+        tagIds: ["tag-1"],
+      }),
+    );
+  });
+
+  it("addAliases 没有新写法时不写入", async () => {
+    const { importService, updateMerchant } = createService();
+    await importService.addAliases({
+      aliases: ["业务超市"],
+      ledgerId: "ledger-1",
+      merchantId: "merchant-1",
+    });
+    expect(updateMerchant).not.toHaveBeenCalled();
+  });
 });

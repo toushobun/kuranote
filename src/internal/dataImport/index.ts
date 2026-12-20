@@ -47,6 +47,7 @@ export { summarizeIncomeExpenseImport } from "internal/dataImport/util/summarize
 export type {
   DataImportExecutionService,
   ExecuteImportBatchInput,
+  ImportMerchantMerge,
 } from "internal/dataImport/service/dataImportExecutionService";
 export type { ImportHolderMappingCandidate } from "internal/dataImport/entity/importHolderMapping";
 export { collectHolderMappingCandidates } from "internal/dataImport/util/collectHolderMappingCandidates";
@@ -55,6 +56,7 @@ export type {
   SuishoujiIncomeExpenseRow,
   SuishoujiNoteMerchantGroup,
   SuishoujiRowOrigin,
+  SuishoujiSimilarMerchantGroup,
   SuishoujiTransferRow,
   SuishoujiWorkbook,
 } from "internal/dataImport/entity/suishouji";
@@ -63,6 +65,12 @@ export {
   parseSuishoujiWorkbook,
 } from "internal/dataImport/util/suishouji/parseSuishoujiWorkbook";
 export { recognizeNoteMerchants } from "internal/dataImport/util/suishouji/recognizeNoteMerchants";
+export {
+  buildMergedMerchantNames,
+  groupSimilarSuishoujiMerchants,
+  listSuishoujiMerchantMerges,
+  resolveSuishoujiMerchantNames,
+} from "internal/dataImport/util/suishouji/groupSimilarMerchants";
 export {
   analyzeSuishoujiImport,
   listSuishoujiAccounts,

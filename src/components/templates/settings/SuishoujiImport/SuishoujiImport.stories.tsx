@@ -31,6 +31,9 @@ async function selectSampleFile(canvasElement: HTMLElement) {
       { 备注: "肯德基", 支出账户: "🚙 ICOCA" },
       { 备注: "新天地，雪糕", 成员: "🔵鄧", 项目: "旅行" },
       { 备注: "" },
+      { 商家: "西松屋1" },
+      { 商家: "ローソン" },
+      { 商家: "ローソン 2" },
     ],
     收入: [{ 收入账户: "📘 Debit", 商家: "株式会社" }],
     转账: [
@@ -52,8 +55,10 @@ const meta = {
   component: SuishoujiImportTemplate,
   args: {
     executeBatchAction: (async () => ({})) as DataImportBatchStateAction,
-    knownMerchantNames: ["肯德基"],
+    knownMerchantNames: ["肯德基", "西松屋"],
+    ledgerMerchantNames: ["西松屋"],
     loadDailyRate: async () => ({ rate: 0.0465, rateDate: "2026-12-01" }),
+    prepareMerchantMergesAction: async () => ({}),
   },
 } satisfies Meta<typeof SuishoujiImportTemplate>;
 
@@ -86,6 +91,18 @@ export const NoteMerchantDrawer: Story = {
     await userEvent.click(
       within(canvasElement).getByRole("button", {
         name: "从备注识别出商家：调整",
+      }),
+    );
+  },
+};
+
+export const SimilarMerchantDrawer: Story = {
+  name: "写法相近的商家（抽屉）",
+  play: async ({ canvasElement }) => {
+    await selectSampleFile(canvasElement);
+    await userEvent.click(
+      within(canvasElement).getByRole("button", {
+        name: "写法相近的商家：调整",
       }),
     );
   },
