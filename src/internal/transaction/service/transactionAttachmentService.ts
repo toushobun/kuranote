@@ -32,6 +32,17 @@ export interface TransactionAttachmentService {
     ledgerId: string;
   }): Promise<void>;
   deleteDraft(input: { attachmentId: string; ledgerId: string }): Promise<void>;
+  /**
+   * 服务端上传已压缩的照片并确认，返回草稿附件 ID（后台导入用，#1242）。
+   * 失败时删除草稿后抛出。
+   */
+  uploadPhoto(input: {
+    full: Uint8Array;
+    height: number;
+    ledgerId: string;
+    thumbnail: Uint8Array;
+    width: number;
+  }): Promise<string>;
   getRecordPhotos(input: {
     ledgerId: string;
     transactionRecordId: string;
@@ -72,38 +83,86 @@ export function createTransactionAttachmentService({
     }
   }
 
-  return {
-    async requestUpload(input) {
-      await requireWrite(input.ledgerId);
-      if (
-        !Number.isSafeInteger(input.byteSize) ||
-        input.byteSize < 1 ||
-        input.byteSize > transactionAttachmentLimits.maxBytes ||
-        !Number.isSafeInteger(input.width) ||
-        input.width < 1 ||
-        !Number.isSafeInteger(input.height) ||
-        input.height < 1
-      ) {
-        throw new ValidationError(
-          "transaction_attachment_invalid",
-          transactionAttachmentMessages.invalid,
-        );
-      }
-      return attachmentStorageRepository.requestUpload(input);
-    },
+  async function requestUpload(input: {
+    byteSize: number;
+    height: number;
+    ledgerId: string;
+    width: number;
+  }) {
+    await requireWrite(input.ledgerId);
+    if (
+      !Number.isSafeInteger(input.byteSize) ||
+      input.byteSize < 1 ||
+      input.byteSize > transactionAttachmentLimits.maxBytes ||
+      !Number.isSafeInteger(input.width) ||
+      input.width < 1 ||
+      !Number.isSafeInteger(input.height) ||
+      input.height < 1
+    ) {
+      throw new ValidationError(
+        "transaction_attachment_invalid",
+        transactionAttachmentMessages.invalid,
+      );
+    }
+    return attachmentStorageRepository.requestUpload(input);
+  }
 
-    async confirmUpload({ attachmentId, ledgerId }) {
-      await requireWrite(ledgerId);
-      await attachmentStorageRepository.confirmUpload({
-        attachmentId,
-        ledgerId,
-        userId: currentUserId!,
-      });
-    },
+  async function confirmUpload({
+    attachmentId,
+    ledgerId,
+  }: {
+    attachmentId: string;
+    ledgerId: string;
+  }) {
+    await requireWrite(ledgerId);
+    await attachmentStorageRepository.confirmUpload({
+      attachmentId,
+      ledgerId,
+      userId: currentUserId!,
+    });
+  }
+
+  return {
+    requestUpload,
+
+    confirmUpload,
 
     async deleteDraft({ attachmentId, ledgerId }) {
       await requireWrite(ledgerId);
       await attachmentStorageRepository.deleteDraft({ attachmentId, ledgerId });
+    },
+
+    async uploadPhoto({ full, height, ledgerId, thumbnail, width }) {
+      const signed = await requestUpload({
+        byteSize: full.byteLength,
+        height,
+        ledgerId,
+        width,
+      });
+      try {
+        if (thumbnail.byteLength > transactionAttachmentLimits.maxBytes) {
+          throw new ValidationError(
+            "transaction_attachment_invalid",
+            transactionAttachmentMessages.invalid,
+          );
+        }
+        await attachmentStorageRepository.uploadSigned({
+          ...signed.full,
+          bytes: full,
+        });
+        await attachmentStorageRepository.uploadSigned({
+          ...signed.thumbnail,
+          bytes: thumbnail,
+        });
+        await confirmUpload({ attachmentId: signed.attachmentId, ledgerId });
+        return signed.attachmentId;
+      } catch (error) {
+        // 草稿元数据删除后，物理文件由现有清理队列回收。
+        await attachmentStorageRepository
+          .deleteDraft({ attachmentId: signed.attachmentId, ledgerId })
+          .catch(() => {});
+        throw error;
+      }
     },
 
     async getRecordPhotos({ ledgerId, transactionRecordId }) {

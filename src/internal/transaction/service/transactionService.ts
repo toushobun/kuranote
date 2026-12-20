@@ -110,14 +110,16 @@ export type TransactionServiceDependencies = {
 };
 
 export interface TransactionService {
-  createBalanceAdjustment(input: CreateBalanceAdjustmentInput): Promise<void>;
+  createBalanceAdjustment(
+    input: CreateBalanceAdjustmentInput,
+  ): Promise<string | void>;
   updateBalanceAdjustment(input: UpdateBalanceAdjustmentInput): Promise<void>;
   canModify(input: {
     ledgerId: string;
     transactionRecordId: string;
   }): Promise<boolean>;
   createNormal(input: CreateNormalTransactionInput): Promise<string | void>;
-  createTransfer(input: CreateTransferTransactionInput): Promise<void>;
+  createTransfer(input: CreateTransferTransactionInput): Promise<string | void>;
   getEditView(
     currentLedger: CurrentLedger,
     transactionRecordId: string,
@@ -472,7 +474,7 @@ export function createTransactionService({
         throw new ValidationError(code, issue.message);
       }
       try {
-        await transactionRepository.createBalanceAdjustment(parsed.data);
+        return await transactionRepository.createBalanceAdjustment(parsed.data);
       } catch (error) {
         operationError(error, transactionErrorCodes.createFailed);
       }
@@ -481,7 +483,7 @@ export function createTransactionService({
     async createTransfer(input) {
       await requireWritePermission(input.ledgerId);
       try {
-        await transactionRepository.createTransfer(input);
+        return await transactionRepository.createTransfer(input);
       } catch (error) {
         operationError(error, transactionErrorCodes.createFailed);
       }

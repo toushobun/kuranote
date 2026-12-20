@@ -43,13 +43,20 @@ export type ImportBalanceAdjustmentInput = Omit<
   "transferAmount" | "transferTargetAmount" | "transferTargetAccountId"
 > & { signedDelta: number };
 
+/** 写入后的记录 ID（后台导入撤回用，#1242）；RPC 未返回时为 null。 */
+export type ImportedTransaction = { recordId: string | null };
+
 export interface TransactionImportService {
-  createBalanceAdjustment(input: ImportBalanceAdjustmentInput): Promise<void>;
+  createBalanceAdjustment(
+    input: ImportBalanceAdjustmentInput,
+  ): Promise<ImportedTransaction>;
   createNormal(
     input: ImportNormalTransactionInput,
     collectItemIds?: boolean,
-  ): Promise<string[] | void>;
-  createTransfer(input: ImportTransferTransactionInput): Promise<void>;
+  ): Promise<ImportedTransaction & { itemIds?: string[] }>;
+  createTransfer(
+    input: ImportTransferTransactionInput,
+  ): Promise<ImportedTransaction>;
 }
 
 function dateInvalid(): ValidationError {
@@ -86,8 +93,8 @@ export function createTransactionImportService({
           timeZoneOffsetMinutes,
         ),
       });
-      if (!collectItemIds) return;
-      if (!recordId) return;
+      if (!recordId) return { recordId: null };
+      if (!collectItemIds) return { recordId };
       // 正式 RPC 按传入明细顺序写 sort_order；读取使用相同顺序。
       // 写入已提交，读取失败时不抛出写入错误，避免把成功记录误报为失败。
       try {
@@ -98,32 +105,36 @@ export function createTransactionImportService({
           }),
         );
         const ids = items.flatMap((item) => (item.id ? [item.id] : []));
-        return ids.length === input.items.length ? ids : undefined;
+        return ids.length === input.items.length
+          ? { itemIds: ids, recordId }
+          : { recordId };
       } catch {
-        return;
+        return { recordId };
       }
     },
 
     async createBalanceAdjustment(input) {
       const { timeZoneOffsetMinutes, ...transaction } = input;
-      await service.createBalanceAdjustment({
+      const recordId = await service.createBalanceAdjustment({
         ...transaction,
         transactionAt: toImportTransactionTimestamp(
           input.transactionAt,
           timeZoneOffsetMinutes,
         ),
       });
+      return { recordId: recordId ?? null };
     },
 
     async createTransfer(input) {
       const { timeZoneOffsetMinutes, ...transaction } = input;
-      await service.createTransfer({
+      const recordId = await service.createTransfer({
         ...transaction,
         transactionAt: toImportTransactionTimestamp(
           input.transactionAt,
           timeZoneOffsetMinutes,
         ),
       });
+      return { recordId: recordId ?? null };
     },
   };
 }

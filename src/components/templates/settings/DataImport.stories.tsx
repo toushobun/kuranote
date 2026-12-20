@@ -3,7 +3,10 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import ExcelJS from "exceljs";
 import { userEvent, within } from "storybook/test";
 
-import type { DataImportBatchStateAction } from "types/dataImport";
+import type {
+  CreateImportJobAction,
+  StartImportJobAction,
+} from "types/dataImport";
 import { DataImportTemplate } from "./DataImport";
 
 const incomeExpenseHeader = [
@@ -76,14 +79,19 @@ async function selectImportFile(canvasElement: HTMLElement, file: File) {
   await userEvent.upload(canvas.getByLabelText("选择文件"), file);
 }
 
-const defaultBatchAction: DataImportBatchStateAction = async () => ({});
+// Story 里不真的上传：建任务一直停在「准备导入」。
+const pendingCreateJobAction: CreateImportJobAction = () =>
+  new Promise(() => {});
+const startJobAction: StartImportJobAction = async () => ({});
 
 const meta = {
   title: "Templates/Settings/DataImportTemplate",
   component: DataImportTemplate,
   args: {
-    executeBatchAction: defaultBatchAction,
+    createJobAction: pendingCreateJobAction,
     holderMembers: [],
+    ledgerId: "00000000-0000-4000-8000-000000000032",
+    startJobAction,
     transactionItemSpecialStatusEnabled: true,
   },
 } satisfies Meta<typeof DataImportTemplate>;
@@ -140,9 +148,8 @@ export const BalanceAdjustmentCheckPassed: Story = {
   },
 };
 
-export const Importing: Story = {
-  name: "导入中",
-  args: { executeBatchAction: () => new Promise(() => {}) },
+export const Starting: Story = {
+  name: "准备导入（上传中）",
   play: async ({ canvasElement }) => {
     await selectImportFile(canvasElement, await buildXlsxFile(["1200"]));
     const canvas = within(canvasElement);
@@ -151,45 +158,6 @@ export const Importing: Story = {
     );
   },
 };
-
-function completionStory(successCount: number, failureCount: number): Story {
-  return {
-    args: {
-      executeBatchAction: async () => ({
-        batch: {
-          successCount,
-          failureCount,
-          createdPlaceholderCount: 0,
-          holderMissingCount: 0,
-          details: failureCount
-            ? [
-                {
-                  sheet: "incomeExpense",
-                  status: "failed",
-                  rowNumbers: successCount ? [3] : [2, 3],
-                  reason: "账户已归档，无法导入。",
-                },
-              ]
-            : [],
-        },
-      }),
-    },
-    play: async ({ canvasElement }) => {
-      await selectImportFile(
-        canvasElement,
-        await buildXlsxFile(["1200", "35.5"]),
-      );
-      const canvas = within(canvasElement);
-      await userEvent.click(
-        await canvas.findByRole("button", { name: "开始导入" }),
-      );
-    },
-  };
-}
-
-export const Completed: Story = { ...completionStory(2, 0), name: "全部成功" };
-export const Partial: Story = { ...completionStory(1, 1), name: "部分失败" };
-export const AllFailed: Story = { ...completionStory(0, 2), name: "全部失败" };
 
 export const FormatDescription: Story = {
   name: "文件格式说明（含退款、报销关联）",

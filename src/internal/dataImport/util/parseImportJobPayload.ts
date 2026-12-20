@@ -2,14 +2,19 @@ import { z } from "@hono/zod-openapi";
 
 import { accountTypes } from "internal/account";
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
+import type {
+  ImportJobPhotoRef,
+  ImportJobRowOrigin,
+} from "internal/dataImport/entity/importJob";
 import type { ImportExecutionUnit } from "internal/dataImport/entity/importRow";
 import {
   dataImportErrorCodes,
   type DataImportErrorCode,
 } from "internal/dataImport/errors";
 import {
-  importBatchSize,
   importCurrencyPattern,
+  importJobMaxPhotoChunks,
+  importJobMaxUnits,
   importHolderMappingSchema,
   importNameMaxLength,
   importNoteMaxLength,
@@ -25,11 +30,19 @@ import {
   type ValidationResult,
 } from "internal/shared/schema/formValidation";
 
-export type DataImportBatchFormFields = {
+/** 浏览器上传的 `units.json`：后台导入（#1242）按这份内容逐批执行。 */
+export type ImportJobPayload = {
   holderMapping: ImportHolderMapping;
   timeZoneOffsetMinutes: number;
-  units: ImportExecutionUnit[];
-  previousExpenseItemIds?: Record<string, string>;
+  units: ImportJobPayloadUnit[];
+};
+
+export type ImportJobPayloadUnit = {
+  /** 浏览器压缩照片失败：这一笔不导入，记为失败。 */
+  photoFailed: boolean;
+  photos: ImportJobPhotoRef[];
+  rowOrigins: ImportJobRowOrigin[] | null;
+  unit: ImportExecutionUnit;
 };
 
 const nameSchema = z.string().min(1).max(importNameMaxLength);
@@ -132,11 +145,6 @@ const executionUnitSchema = z.discriminatedUnion("kind", [
       .object({
         items: z.array(incomeExpenseRowSchema).min(1),
         rowNumbers: z.array(rowNumberSchema).min(1),
-        attachmentIds: z
-          .array(z.string().uuid())
-          .max(transactionAttachmentLimits.maxCount)
-          .refine((ids) => new Set(ids).size === ids.length)
-          .optional(),
       })
       .refine(isConsistentGroup)
       .refine(
@@ -177,72 +185,64 @@ const executionUnitSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-const unitsSchema = z.array(executionUnitSchema).min(1).max(importBatchSize);
+const byteRangeSchema = z.tuple([
+  z.number().int().nonnegative(),
+  z.number().int().positive().max(transactionAttachmentLimits.maxBytes),
+]);
 
-function parseJsonField<T>(
-  value: FormDataEntryValue | null,
-  schema: z.ZodType<T>,
-) {
-  if (typeof value !== "string") return null;
+const photoRefSchema = z.object({
+  chunk: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(importJobMaxPhotoChunks - 1),
+  full: byteRangeSchema,
+  height: z.number().int().positive(),
+  thumbnail: byteRangeSchema,
+  width: z.number().int().positive(),
+});
 
-  let json: unknown;
-  try {
-    json = JSON.parse(value);
-  } catch {
-    return null;
-  }
+const payloadSchema = z.object({
+  holderMapping: importHolderMappingSchema,
+  timeZoneOffsetMinutes: z.number().int().min(-840).max(840),
+  units: z
+    .array(
+      z
+        .object({
+          photoFailed: z.boolean(),
+          photos: z
+            .array(photoRefSchema)
+            .max(transactionAttachmentLimits.maxCount),
+          rowOrigins: z
+            .array(
+              z.object({
+                rowNumber: rowNumberSchema,
+                sheetLabel: z.string().min(1).max(importNameMaxLength),
+              }),
+            )
+            .nullable(),
+          unit: executionUnitSchema,
+        })
+        // 照片只能挂在收支单元上。
+        .refine(
+          (entry) =>
+            (entry.photos.length === 0 && !entry.photoFailed) ||
+            entry.unit.kind === "incomeExpense",
+        ),
+    )
+    .min(1)
+    .max(importJobMaxUnits),
+});
 
-  const result = schema.safeParse(json);
-  return result.success ? result.data : null;
-}
-
-/** 解析「开始导入」单批请求：`units` 为这一批行数据的 JSON，不再包含文件。 */
-export function parseExecuteDataImportBatchForm(
-  formData: FormData,
-): ValidationResult<DataImportBatchFormFields, DataImportErrorCode> {
-  const units = parseJsonField(formData.get("units"), unitsSchema);
-  if (!units) {
-    return invalid(dataImportErrorCodes.executionInvalid);
-  }
-
-  // 没有需要映射的持有人时前端也会发送空对象；缺失视为空映射，格式错误则拒绝。
-  // 成员与待邀请成员是否属于当前账本、能否新建待邀请成员由 Service 校验。
-  const holderMappingText = formData.get("holderMapping");
-  const holderMapping =
-    holderMappingText === null
-      ? {}
-      : parseJsonField(holderMappingText, importHolderMappingSchema);
-  if (!holderMapping) {
-    return invalid(dataImportErrorCodes.executionInvalid);
-  }
-
-  const timeZoneOffsetText = formData.get("timeZoneOffsetMinutes");
-  const timeZoneOffsetMinutes =
-    typeof timeZoneOffsetText === "string" ? Number(timeZoneOffsetText) : NaN;
-  if (
-    !Number.isInteger(timeZoneOffsetMinutes) ||
-    timeZoneOffsetMinutes < -840 ||
-    timeZoneOffsetMinutes > 840
-  ) {
-    return invalid(dataImportErrorCodes.executionInvalid);
-  }
-
-  const previousExpenseText = formData.get("previousExpenseItemIds");
-  const previousExpenseItemIds =
-    previousExpenseText === null
-      ? undefined
-      : parseJsonField(
-          previousExpenseText,
-          z.record(z.string().regex(/^[1-9]\d*$/), z.string().uuid()),
-        );
-  if (previousExpenseItemIds === null) {
-    return invalid(dataImportErrorCodes.executionInvalid);
-  }
-
-  return valid({
-    holderMapping,
-    timeZoneOffsetMinutes,
-    units,
-    ...(previousExpenseItemIds ? { previousExpenseItemIds } : {}),
-  });
+/**
+ * 解析并复核浏览器上传的导入内容：结构、行号与交易组一致性都在服务端重新校验。
+ * 成员与待邀请成员是否属于当前账本、能否新建待邀请成员由执行 Service 校验。
+ */
+export function parseImportJobPayload(
+  json: unknown,
+): ValidationResult<ImportJobPayload, DataImportErrorCode> {
+  const parsed = payloadSchema.safeParse(json);
+  return parsed.success
+    ? valid(parsed.data)
+    : invalid(dataImportErrorCodes.executionInvalid);
 }

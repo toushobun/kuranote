@@ -110,4 +110,15 @@ describe("DataImportExecutionStatus", () => {
     expect(screen.getByText("未匹配持有人 1 笔")).toBeInTheDocument();
     expect(screen.getByText("第 6 行：已按无持有人导入。")).toBeInTheDocument();
   });
+
+  it("可以替换顶部提示（后台导入停止时）", () => {
+    render(
+      <DataImportExecutionStatus
+        result={baseResult}
+        summary={{ severity: "info", title: "已停止，导入了 2 / 5 笔" }}
+      />,
+    );
+    expect(screen.getByText("已停止，导入了 2 / 5 笔")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveClass("MuiAlert-colorInfo");
+  });
 });

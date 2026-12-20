@@ -13,6 +13,8 @@ import { createSupabaseAccountRepository } from "internal/account/repository/acc
 import { createAccountImportService } from "internal/account/service/accountImportService";
 import { createCategoryImportService } from "internal/category/service/categoryImportService";
 import { createDataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
+import { createSupabaseImportJobRepository } from "internal/dataImport/repository/importJobRepository";
+import { createImportJobService } from "internal/dataImport/service/importJobService";
 import type { CurrentLedger } from "internal/ledger";
 import { createMerchantImportService } from "internal/merchant/service/merchantImportService";
 import { createTransactionImportService } from "internal/transaction/service/transactionImportService";
@@ -113,6 +115,10 @@ export type RequestContainer = {
     createExecutionService(
       currentLedger: CurrentLedger,
     ): ReturnType<typeof createDataImportExecutionService>;
+    createImportJobService(
+      currentLedger: CurrentLedger,
+      userId: string,
+    ): ReturnType<typeof createImportJobService>;
   };
   readonly merchant: {
     readonly presetService: ReturnType<typeof createMerchantPresetService>;
@@ -400,6 +406,23 @@ export function createRequestContainer(
                   dependencies.logger,
                 ),
               }),
+            });
+          },
+          createImportJobService: (currentLedger, userId) => {
+            const attachmentService = this.transaction.attachmentService;
+            return createImportJobService({
+              executionService:
+                dataImportContainer!.createExecutionService(currentLedger),
+              importJobRepository: createSupabaseImportJobRepository(
+                dependencies.supabase,
+                dependencies.logger,
+              ),
+              ledgerId: currentLedger.id,
+              logger: dependencies.logger,
+              specialStatusEnabled:
+                currentLedger.transactionItemSpecialStatusEnabled === true,
+              uploadPhoto: (input) => attachmentService.uploadPhoto(input),
+              userId,
             });
           },
         };

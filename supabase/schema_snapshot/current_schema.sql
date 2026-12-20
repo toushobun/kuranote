@@ -11337,6 +11337,69 @@ CREATE TABLE IF NOT EXISTS "public"."exchange_rate" (
 ALTER TABLE "public"."exchange_rate" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."import_job" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "created_by" "uuid" NOT NULL,
+    "source" "text" NOT NULL,
+    "file_name" "text" NOT NULL,
+    "status" "text" DEFAULT 'preparing'::"text" NOT NULL,
+    "holder_mapping" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "expense_item_ids" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "time_zone_offset_minutes" integer DEFAULT 0 NOT NULL,
+    "photo_chunk_count" integer DEFAULT 0 NOT NULL,
+    "photo_total" integer DEFAULT 0 NOT NULL,
+    "photo_done_count" integer DEFAULT 0 NOT NULL,
+    "total_count" integer DEFAULT 0 NOT NULL,
+    "success_count" integer DEFAULT 0 NOT NULL,
+    "failure_count" integer DEFAULT 0 NOT NULL,
+    "holder_missing_count" integer DEFAULT 0 NOT NULL,
+    "created_placeholder_count" integer DEFAULT 0 NOT NULL,
+    "lease_until" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "finished_at" timestamp with time zone,
+    CONSTRAINT "import_job_created_placeholder_count_check" CHECK (("created_placeholder_count" >= 0)),
+    CONSTRAINT "import_job_failure_count_check" CHECK (("failure_count" >= 0)),
+    CONSTRAINT "import_job_file_name_check" CHECK ((("length"("file_name") >= 1) AND ("length"("file_name") <= 255))),
+    CONSTRAINT "import_job_holder_missing_count_check" CHECK (("holder_missing_count" >= 0)),
+    CONSTRAINT "import_job_photo_chunk_count_check" CHECK ((("photo_chunk_count" >= 0) AND ("photo_chunk_count" <= 100))),
+    CONSTRAINT "import_job_photo_done_count_check" CHECK (("photo_done_count" >= 0)),
+    CONSTRAINT "import_job_photo_total_check" CHECK (("photo_total" >= 0)),
+    CONSTRAINT "import_job_source_check" CHECK (("source" = ANY (ARRAY['excel'::"text", 'suishouji'::"text"]))),
+    CONSTRAINT "import_job_status_check" CHECK (("status" = ANY (ARRAY['preparing'::"text", 'running'::"text", 'completed'::"text", 'stopped'::"text"]))),
+    CONSTRAINT "import_job_success_count_check" CHECK (("success_count" >= 0)),
+    CONSTRAINT "import_job_time_zone_offset_minutes_check" CHECK ((("time_zone_offset_minutes" >= '-840'::integer) AND ("time_zone_offset_minutes" <= 840))),
+    CONSTRAINT "import_job_total_count_check" CHECK (("total_count" >= 0))
+);
+
+
+ALTER TABLE "public"."import_job" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."import_job_unit" (
+    "job_id" "uuid" NOT NULL,
+    "seq" integer NOT NULL,
+    "unit" "jsonb" NOT NULL,
+    "photos" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    "photo_failed" boolean DEFAULT false NOT NULL,
+    "row_origins" "jsonb",
+    "status" "text" DEFAULT 'pending'::"text" NOT NULL,
+    "reason" "text",
+    "warning" "text",
+    "transaction_record_id" "uuid",
+    "attempts" integer DEFAULT 0 NOT NULL,
+    CONSTRAINT "import_job_unit_attempts_check" CHECK (("attempts" >= 0)),
+    CONSTRAINT "import_job_unit_reason_check" CHECK ((("reason" IS NULL) OR ("length"("reason") <= 1000))),
+    CONSTRAINT "import_job_unit_seq_check" CHECK (("seq" >= 0)),
+    CONSTRAINT "import_job_unit_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'succeeded'::"text", 'failed'::"text"]))),
+    CONSTRAINT "import_job_unit_warning_check" CHECK ((("warning" IS NULL) OR ("length"("warning") <= 1000)))
+);
+
+
+ALTER TABLE "public"."import_job_unit" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."ledger_deletion_context" (
     "transaction_id" "xid8" NOT NULL,
     "ledger_id" "uuid" NOT NULL,
@@ -11927,6 +11990,16 @@ ALTER TABLE ONLY "public"."exchange_rate"
 
 
 
+ALTER TABLE ONLY "public"."import_job"
+    ADD CONSTRAINT "import_job_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."import_job_unit"
+    ADD CONSTRAINT "import_job_unit_pkey" PRIMARY KEY ("job_id", "seq");
+
+
+
 ALTER TABLE ONLY "public"."ledger_deletion_context"
     ADD CONSTRAINT "ledger_deletion_context_pkey" PRIMARY KEY ("transaction_id");
 
@@ -12172,6 +12245,18 @@ CREATE UNIQUE INDEX "category_ledger_system_key_unique" ON "public"."category" U
 
 
 CREATE INDEX "exchange_rate_currency_date_idx" ON "public"."exchange_rate" USING "btree" ("currency", "rate_date" DESC);
+
+
+
+CREATE INDEX "import_job_ledger_created_idx" ON "public"."import_job" USING "btree" ("ledger_id", "created_at" DESC, "id");
+
+
+
+CREATE UNIQUE INDEX "import_job_one_running_per_ledger" ON "public"."import_job" USING "btree" ("ledger_id") WHERE ("status" = 'running'::"text");
+
+
+
+CREATE INDEX "import_job_unit_status_idx" ON "public"."import_job_unit" USING "btree" ("job_id", "status", "seq");
 
 
 
@@ -12743,6 +12828,26 @@ ALTER TABLE ONLY "public"."category"
 
 
 
+ALTER TABLE ONLY "public"."import_job"
+    ADD CONSTRAINT "import_job_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."import_job"
+    ADD CONSTRAINT "import_job_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."import_job_unit"
+    ADD CONSTRAINT "import_job_unit_job_id_fkey" FOREIGN KEY ("job_id") REFERENCES "public"."import_job"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."import_job_unit"
+    ADD CONSTRAINT "import_job_unit_transaction_record_id_fkey" FOREIGN KEY ("transaction_record_id") REFERENCES "public"."transaction_record"("id") ON DELETE SET NULL;
+
+
+
 ALTER TABLE ONLY "public"."ledger"
     ADD CONSTRAINT "ledger_archived_by_fkey" FOREIGN KEY ("archived_by") REFERENCES "public"."app_user"("id");
 
@@ -13144,6 +13249,24 @@ ALTER TABLE "public"."exchange_rate" ENABLE ROW LEVEL SECURITY;
 
 
 CREATE POLICY "exchange_rate_authenticated_read" ON "public"."exchange_rate" FOR SELECT TO "authenticated" USING (true);
+
+
+
+ALTER TABLE "public"."import_job" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "import_job_own_writable_ledger" ON "public"."import_job" TO "authenticated" USING ((("created_by" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."current_user_can_write_ledger"("ledger_id"))) WITH CHECK ((("created_by" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."current_user_can_write_ledger"("ledger_id")));
+
+
+
+ALTER TABLE "public"."import_job_unit" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "import_job_unit_own_job" ON "public"."import_job_unit" TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM "public"."import_job" "job"
+  WHERE (("job"."id" = "import_job_unit"."job_id") AND ("job"."created_by" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."current_user_can_write_ledger"("job"."ledger_id"))))) WITH CHECK ((EXISTS ( SELECT 1
+   FROM "public"."import_job" "job"
+  WHERE (("job"."id" = "import_job_unit"."job_id") AND ("job"."created_by" = ( SELECT "auth"."uid"() AS "uid")) AND "public"."current_user_can_write_ledger"("job"."ledger_id")))));
 
 
 
@@ -14112,6 +14235,14 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."category" TO "serv
 
 GRANT SELECT ON TABLE "public"."exchange_rate" TO "authenticated";
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."exchange_rate" TO "service_role";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."import_job" TO "authenticated";
+
+
+
+GRANT SELECT,INSERT,UPDATE ON TABLE "public"."import_job_unit" TO "authenticated";
 
 
 

@@ -9,6 +9,11 @@ export type ImportExecutionDetail = {
   status: "failed" | "holderMissing";
 };
 
+/** 后台导入（#1242）按单元记录结果：与传入的执行单元一一对应。 */
+export type ImportUnitResult =
+  | { recordId: string | null; status: "succeeded"; warning: string | null }
+  | { reason: string; status: "failed" };
+
 export type ImportBatchResult = {
   /** 仅返回后续退款或报销引用的支出明细 ID。 */
   createdExpenseItemIds?: Record<string, string>;
@@ -22,7 +27,8 @@ export type ImportBatchResult = {
 
 export type ImportExecutionResult = {
   createdPlaceholderCount: number;
-  details: ImportExecutionDetail[];
+  /** 随手记的后台导入明细带原文件的表名（sheetLabel）。 */
+  details: (ImportExecutionDetail & { sheetLabel?: string })[];
   failureCount: number;
   holderMissingCount: number;
   successCount: number;

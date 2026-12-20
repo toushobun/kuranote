@@ -1,0 +1,46 @@
+import type { ImportExecutionDetail } from "internal/dataImport/entity/importExecution";
+
+/** 后台导入（#1242）的来源：数据导入页或随手记导入页。 */
+export const importJobSources = ["excel", "suishouji"] as const;
+export type ImportJobSource = (typeof importJobSources)[number];
+
+export const importJobStatuses = [
+  "preparing",
+  "running",
+  "completed",
+  "stopped",
+] as const;
+export type ImportJobStatus = (typeof importJobStatuses)[number];
+
+/** 照片在 `photos-<chunk>.bin` 中的位置；大图与缩略图都已在浏览器压缩为 JPEG。 */
+export type ImportJobPhotoRef = {
+  chunk: number;
+  full: [offset: number, length: number];
+  height: number;
+  thumbnail: [offset: number, length: number];
+  width: number;
+};
+
+/** 随手记导入：转换后的行对应原文件的表名与行号。 */
+export type ImportJobRowOrigin = { rowNumber: number; sheetLabel: string };
+
+export type ImportJobSummary = {
+  createdAt: string;
+  createdPlaceholderCount: number;
+  failureCount: number;
+  fileName: string;
+  finishedAt: string | null;
+  holderMissingCount: number;
+  id: string;
+  photoDoneCount: number;
+  photoTotal: number;
+  source: ImportJobSource;
+  status: ImportJobStatus;
+  successCount: number;
+  totalCount: number;
+};
+
+/** 进度页：失败与提示的明细（随手记已换算成原文件的表名与行号）。 */
+export type ImportJobDetail = ImportExecutionDetail & { sheetLabel?: string };
+
+export type ImportJobView = ImportJobSummary & { details: ImportJobDetail[] };

@@ -153,3 +153,13 @@ export const suishoujiFileErrorMessages = {
   notSuishoujiFile:
     "没有找到随手记导出的「支出」「收入」「转账」「余额变更」表，请确认是随手记导出的文件。",
 } as const;
+
+/** 后台导入（#1242）任务本身的问题。 */
+export const importJobMessages = {
+  alreadyRunning: "这个账本有导入正在进行，请等它完成后再导入。",
+  loadFailed: "导入进度读取失败，请稍后重试。",
+  notFound: "找不到这次导入，可能已被删除。",
+  startFailed: "导入没能开始，请稍后重试。",
+  stopFailed: "停止导入失败，请稍后重试。",
+  uploadFailed: "上传导入内容失败，请检查网络后重新点「开始导入」。",
+} as const;

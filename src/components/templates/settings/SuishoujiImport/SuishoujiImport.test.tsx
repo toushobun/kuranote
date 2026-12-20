@@ -5,14 +5,20 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => import("test/mocks/navigation"));
+vi.mock(
+  "lib/supabase/client",
+  () => import("test/mocks/importJobStorageClient"),
+);
+
+import {
+  createImportJobActionMocks,
+  importJobStorageUploadMock,
+} from "test/mocks/importJobStorageClient";
 import { buildSuishoujiXlsx } from "test/mocks/suishouji";
-import type {
-  DataImportBatchActionState,
-  DataImportBatchStateAction,
-  PrepareImportMerchantMergesAction,
-} from "types/dataImport";
+import type { PrepareImportMerchantMergesAction } from "types/dataImport";
 import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
 
 import { SuishoujiImportTemplate } from "./SuishoujiImport";
@@ -34,40 +40,51 @@ const prepareMerges = vi.fn<PrepareImportMerchantMergesAction>(
   async () => ({}),
 );
 
-function renderTemplate(
-  executeBatchAction = vi.fn<DataImportBatchStateAction>(
-    async (): Promise<DataImportBatchActionState> => ({
-      batch: {
-        createdPlaceholderCount: 0,
-        details: [],
-        failureCount: 0,
-        holderMissingCount: 0,
-        successCount: 1,
-      },
-    }),
-  ),
-) {
+function renderTemplate() {
+  const actions = createImportJobActionMocks();
   render(
     <SuishoujiImportTemplate
-      executeBatchAction={executeBatchAction}
+      {...actions}
       knownMerchantNames={["肯德基", "西松屋"]}
+      ledgerId="ledger-1"
       ledgerMerchantNames={["西松屋"]}
       loadDailyRate={loadDailyRate}
       prepareMerchantMergesAction={prepareMerges}
     />,
   );
-  return executeBatchAction;
+  return actions;
 }
 
-function importedUnits(action: ReturnType<typeof renderTemplate>) {
-  const formData = action.mock.calls[0]![1];
-  return JSON.parse(String(formData.get("units"))) as {
+type UploadedEntry = {
+  rowOrigins: { rowNumber: number; sheetLabel: string }[] | null;
+  unit: {
     group?: { items: { merchantName: string | null; note: string | null }[] };
     row?: { targetAmount?: number | null };
-  }[];
+  };
+};
+
+/** 等开始导入完成后，读出上传的 `units.json` 里的单元。 */
+async function importedEntries(actions: ReturnType<typeof renderTemplate>) {
+  await waitFor(() => expect(actions.startJobAction).toHaveBeenCalled());
+  const call = importJobStorageUploadMock.mock.calls.find((args: unknown[]) =>
+    String(args[0]).endsWith("/units.json"),
+  ) as unknown as [string, Blob];
+  return (JSON.parse(await call[1].text()) as { units: UploadedEntry[] }).units;
+}
+
+async function importedUnits(actions: ReturnType<typeof renderTemplate>) {
+  return (await importedEntries(actions)).map((entry) => entry.unit);
 }
 
 describe("SuishoujiImportTemplate", () => {
+  beforeEach(() => {
+    importJobStorageUploadMock.mockClear();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 202 })),
+    );
+  });
+
   it("检查后显示各表笔数、提醒与商家分类计数", async () => {
     renderTemplate();
     await selectFile({
@@ -114,9 +131,8 @@ describe("SuishoujiImportTemplate", () => {
     fireEvent.click(within(drawer).getByRole("button", { name: "确定" }));
     fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
 
-    await waitFor(() => expect(action).toHaveBeenCalled());
     expect(
-      importedUnits(action).map((unit) => [
+      (await importedUnits(action)).map((unit) => [
         unit.group?.items[0]?.merchantName,
         unit.group?.items[0]?.note,
       ]),
@@ -140,7 +156,7 @@ describe("SuishoujiImportTemplate", () => {
       name: "补完商家后重新选择文件",
     });
     expect(button).toBeDisabled();
-    expect(action).not.toHaveBeenCalled();
+    expect(action.createJobAction).not.toHaveBeenCalled();
   });
 
   it("有照片时可以选择不导入照片", async () => {
@@ -164,8 +180,9 @@ describe("SuishoujiImportTemplate", () => {
     fireEvent.click(screen.getByRole("radio", { name: "不导入" }));
     fireEvent.click(screen.getByRole("button", { name: "开始导入" }));
 
-    await waitFor(() => expect(action).toHaveBeenCalled());
-    expect(importedUnits(action)[0]?.group?.items[0]?.note).toBe("午饭");
+    expect((await importedUnits(action))[0]?.group?.items[0]?.note).toBe(
+      "午饭",
+    );
   });
 
   it("跨币种转账按当天汇率算出到账金额后导入", async () => {
@@ -189,8 +206,7 @@ describe("SuishoujiImportTemplate", () => {
     expect(screen.getByText(/到账 .*3,017\.85/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "开始导入" }));
 
-    await waitFor(() => expect(action).toHaveBeenCalled());
-    expect(importedUnits(action)[1]?.row?.targetAmount).toBe(3017.85);
+    expect((await importedUnits(action))[1]?.row?.targetAmount).toBe(3017.85);
   });
 
   it("查不到汇率时不能开始导入", async () => {
@@ -245,12 +261,12 @@ describe("SuishoujiImportTemplate", () => {
     expect(await screen.findByText("已合并 1 组")).toBeInTheDocument();
 
     fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
-    await waitFor(() => expect(action).toHaveBeenCalled());
+    const units = await importedUnits(action);
     expect(prepareMerges).toHaveBeenCalledWith([
       { aliases: ["西松屋1", "西松屋2"], name: "西松屋" },
     ]);
     expect(
-      importedUnits(action).flatMap(
+      units.flatMap(
         (unit) => unit.group?.items.map((item) => item.merchantName) ?? [],
       ),
     ).toEqual(["西松屋", "西松屋", "711"]);
@@ -272,6 +288,16 @@ describe("SuishoujiImportTemplate", () => {
     fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
 
     expect(await screen.findByText("商家准备失败")).toBeInTheDocument();
-    expect(action).not.toHaveBeenCalled();
+    expect(action.createJobAction).not.toHaveBeenCalled();
+  });
+
+  it("上传内容带上随手记原文件的表名与行号，失败时按原文件显示", async () => {
+    const action = renderTemplate();
+    await selectFile({ 支出: [{ 商家: "711" }] });
+    fireEvent.click(screen.getByRole("button", { name: "开始导入" }));
+
+    expect((await importedEntries(action))[0]?.rowOrigins).toEqual([
+      { rowNumber: 2, sheetLabel: "支出" },
+    ]);
   });
 });

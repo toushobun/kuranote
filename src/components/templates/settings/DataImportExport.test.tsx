@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { makeImportJobView } from "test/mocks/importJob";
+
 import { DataImportExportTemplate } from "./DataImportExport";
 
 describe("DataImportExportTemplate", () => {
@@ -48,5 +50,28 @@ describe("DataImportExportTemplate", () => {
     expect(
       within(exportEntry).getByText("把当前账本导出为 Excel 文件备份"),
     ).toBeInTheDocument();
+  });
+
+  it("有正在后台导入的任务时在最上方显示进度卡片，点进去看进度", () => {
+    const job = makeImportJobView();
+    render(<DataImportExportTemplate runningJob={job} />);
+
+    const links = screen.getAllByRole("link", { name: /./ });
+    const card = links.find((link) =>
+      link.textContent?.includes("正在后台导入"),
+    )!;
+    expect(card).toHaveAttribute(
+      "href",
+      `/settings/data/import/jobs/${job.id}`,
+    );
+    expect(within(card).getByText("63 / 122 笔")).toBeInTheDocument();
+    expect(within(card).getByText("随手记_2026.xlsx")).toBeInTheDocument();
+    expect(links.indexOf(card)).toBe(1);
+  });
+
+  it("没有进行中的导入时不显示进度卡片", () => {
+    render(<DataImportExportTemplate />);
+
+    expect(screen.queryByText("正在后台导入")).not.toBeInTheDocument();
   });
 });

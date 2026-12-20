@@ -1,6 +1,6 @@
 import type {
-  ImportBatchResult,
-  ImportHolderMapping,
+  ImportJobSource,
+  ImportJobView,
   ImportMerchantMerge,
   ImportValidationResult,
 } from "internal/dataImport";
@@ -10,19 +10,21 @@ export type DataImportActionState = ActionState & {
   result?: ImportValidationResult;
 };
 
-export type DataImportBatchActionState = ActionState & {
-  batch?: ImportBatchResult;
-  /**
-   * 本批实际使用的持有人映射：新建待邀请成员的意图已换成占位 ID。
-   * 浏览器端用它替换本地映射，后续批次不再重复提交新建意图。
-   */
-  resolvedHolderMapping?: ImportHolderMapping;
-};
+/** 后台导入（#1242）：建任务后浏览器把导入内容上传到 `folder`。 */
+export type CreateImportJobAction = (input: {
+  fileName: string;
+  photoChunkCount: number;
+  source: ImportJobSource;
+}) => Promise<ActionState & { folder?: string; jobId?: string }>;
 
-export type DataImportBatchStateAction = (
-  previousState: DataImportBatchActionState,
-  formData: FormData,
-) => Promise<DataImportBatchActionState>;
+/** 上传完成后开始导入；成功返回空对象。 */
+export type StartImportJobAction = (jobId: string) => Promise<ActionState>;
+
+export type StopImportJobAction = (jobId: string) => Promise<ActionState>;
+
+export type LoadImportJobAction = (
+  jobId: string,
+) => Promise<ActionState & { job?: ImportJobView }>;
 
 /** 随手记导入前准备合并的商家（#1238）；成功返回空对象。 */
 export type PrepareImportMerchantMergesAction = (

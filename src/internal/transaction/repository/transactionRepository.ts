@@ -180,8 +180,10 @@ export type TransactionGroupSummaryRow = {
 export interface TransactionCommandRepository {
   updateBalanceAdjustment(input: UpdateBalanceAdjustmentInput): Promise<void>;
   createNormal(input: CreateNormalTransactionInput): Promise<string | void>;
-  createTransfer(input: CreateTransferTransactionInput): Promise<void>;
-  createBalanceAdjustment(input: CreateBalanceAdjustmentInput): Promise<void>;
+  createTransfer(input: CreateTransferTransactionInput): Promise<string | void>;
+  createBalanceAdjustment(
+    input: CreateBalanceAdjustmentInput,
+  ): Promise<string | void>;
   isMultiAccountPaymentEnabled(ledgerId: string): Promise<boolean>;
   isSpecialStatusEnabled(ledgerId: string): Promise<boolean>;
   findActiveRecord(
@@ -695,7 +697,7 @@ export function createSupabaseTransactionRepository(
     },
 
     async createBalanceAdjustment(input) {
-      const { error } = await supabase.rpc(
+      const { data, error } = await supabase.rpc(
         "create_balance_adjustment_transaction",
         {
           p_ledger_id: input.ledgerId,
@@ -729,19 +731,23 @@ export function createSupabaseTransactionRepository(
           { ledgerId: input.ledgerId },
         );
       }
+      if (typeof data === "string") return data;
     },
 
     async createTransfer(input) {
-      const { error } = await supabase.rpc("create_transfer_transaction", {
-        p_amount: input.transferAmount,
-        p_to_amount: input.transferTargetAmount ?? null,
-        p_fee_amount: input.transferFeeAmount ?? null,
-        p_from_account_id: input.accountId,
-        p_ledger_id: input.ledgerId,
-        p_note: input.note,
-        p_to_account_id: input.transferTargetAccountId,
-        p_transaction_at: input.transactionAt,
-      });
+      const { data, error } = await supabase.rpc(
+        "create_transfer_transaction",
+        {
+          p_amount: input.transferAmount,
+          p_to_amount: input.transferTargetAmount ?? null,
+          p_fee_amount: input.transferFeeAmount ?? null,
+          p_from_account_id: input.accountId,
+          p_ledger_id: input.ledgerId,
+          p_note: input.note,
+          p_to_account_id: input.transferTargetAccountId,
+          p_transaction_at: input.transactionAt,
+        },
+      );
       if (error) {
         throwRpcError(
           "failed to create transfer transaction",
@@ -750,6 +756,7 @@ export function createSupabaseTransactionRepository(
           { ledgerId: input.ledgerId },
         );
       }
+      if (typeof data === "string") return data;
     },
 
     isMultiAccountPaymentEnabled(ledgerId) {
