@@ -150,7 +150,6 @@ export const suishoujiFileErrorMessages = {
   missingColumns: (sheet: string, columns: string[]) =>
     `「${sheet}」表缺少「${columns.join("」「")}」列，请使用随手记导出的原始文件。`,
   renamedCategory: (name: string) => `${name}（随手记）`,
-  projectNote: (project: string) => `项目：${project}`,
   notSuishoujiFile:
     "没有找到随手记导出的「支出」「收入」「转账」「余额变更」表，请确认是随手记导出的文件。",
 } as const;

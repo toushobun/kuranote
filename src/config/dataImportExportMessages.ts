@@ -233,7 +233,7 @@ export const suishoujiImportMessages = {
   project: {
     title: (count: number) => `有 ${count} 笔填了「项目」`,
     hint: "本应用没有「项目」，可以写进备注保留下来",
-    toNote: "写进备注（例：项目：旅行）",
+    toNote: "写进备注",
     discard: "不导入",
   },
   photos: {
