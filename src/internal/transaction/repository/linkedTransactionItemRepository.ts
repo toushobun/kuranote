@@ -46,7 +46,7 @@ export type UpdateLinkedTransactionEditInput = {
     manuallySettled?: boolean;
   }>;
   ledgerId: string;
-  merchantId: string;
+  merchantId: string | null;
   note: string | null;
   payments: TransactionPayment[];
   /** 未关联明细有变化时整组提交；null 表示不变。 */

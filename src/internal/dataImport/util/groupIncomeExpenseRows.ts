@@ -37,7 +37,7 @@ function resolveSharedFields(row: IncomeExpenseSheetRow) {
     ok: true as const,
     value: {
       payments: result.payments,
-      merchantName: row.sharedTexts["商家"],
+      merchantName: row.sharedTexts["商家"] || null,
       merchantTag: row.sharedTexts["商家分类"] || null,
       note: row.sharedTexts["备注"] || null,
       transactionAt: dateResult.ok ? dateResult.value : dateText,

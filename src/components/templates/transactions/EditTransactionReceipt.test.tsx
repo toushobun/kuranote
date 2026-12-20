@@ -372,6 +372,23 @@ describe("EditTransactionReceiptTemplate", () => {
     expect(screen.queryByRole("button", { name: "转账" })).toBeNull();
   });
 
+  it("原本没有商家的记录显示「无商家」，不选商家也能保存", async () => {
+    const action = vi.fn(async () => ({}));
+    renderReceipt({
+      action,
+      initialValues: { ...initialValues, merchantId: "" },
+    });
+
+    expect(
+      screen.getByRole("button", { name: "修改商家：无商家" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("请选择商家")).toBeNull();
+    fireEvent.submit(receiptForm());
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    const formData = (action.mock.calls[0] as unknown[])[1] as FormData;
+    expect(formData.get("merchantId")).toBe("");
+  });
+
   it("提交记录标识、记录版本与编辑前类型", () => {
     renderReceipt();
     const formData = new FormData(receiptForm());

@@ -103,6 +103,12 @@ describe("groupIncomeExpenseRows", () => {
     ]);
   });
 
+  it("商家为空时商家名为 null（无商家）", () => {
+    const result = groupIncomeExpenseRows([row({ sharedTexts: { 商家: "" } })]);
+    expect(result.issues).toEqual([]);
+    expect(result.groups[0].items[0].merchantName).toBeNull();
+  });
+
   it("账单关联为空的行各自独立成组", () => {
     const result = groupIncomeExpenseRows([
       row({ rowNumber: 2 }),

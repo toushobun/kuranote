@@ -611,6 +611,23 @@ describe("DataImportExecutionService", () => {
       }
     });
 
+    it("商家留空时导入为无商家记录，不创建商家和商家分类", async () => {
+      const { dependencies, result } = executeRows([
+        { 商家: "", 商家分类: "超市" },
+      ]);
+
+      expect((await result).successCount).toBe(1);
+      expect(
+        dependencies.merchantImportService.createMerchant,
+      ).not.toHaveBeenCalled();
+      expect(
+        dependencies.merchantImportService.createTag,
+      ).not.toHaveBeenCalled();
+      expect(createNormalInputs(dependencies)[0]).toMatchObject({
+        merchantId: null,
+      });
+    });
+
     describe("不同商家之间存在只差大小写的名称或别名", () => {
       const merchants: MerchantImportEntry[] = [
         { id: "merchant-a", matchNames: ["商家A", "abc"], tagIds: [] },

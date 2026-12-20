@@ -104,7 +104,7 @@ export function useTransactionConfirmStep(
     }
   }
   const issues = [
-    ...(!form.selectedMerchant
+    ...(!form.selectedMerchant && !form.noMerchantAllowed
       ? [
           {
             id: "merchant",

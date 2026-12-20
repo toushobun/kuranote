@@ -26,7 +26,7 @@ describe("TransactionLinkCandidateCards", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button")).toHaveAttribute("aria-pressed", "true");
   });
-  it("单一商家列表可隐藏重复商家名，未指定商家时显示集中定义的文案", () => {
+  it("单一商家列表可隐藏重复商家名，没有商家时显示「无商家」", () => {
     const { rerender } = render(
       <TransactionLinkCandidateCards
         candidates={[candidate]}
@@ -41,7 +41,7 @@ describe("TransactionLinkCandidateCards", () => {
         onSelect={vi.fn()}
       />,
     );
-    expect(screen.getByText("未指定商家 · 11/11 · 招行信用卡")).toBeVisible();
+    expect(screen.getByText("无商家 · 11/11 · 招行信用卡")).toBeVisible();
   });
   it("备注在商家日期账户下面显示单行，空备注不增加额外行，锁定时也显示", () => {
     const original = { ...candidate, note: "生日礼物，保留包装".repeat(8) };

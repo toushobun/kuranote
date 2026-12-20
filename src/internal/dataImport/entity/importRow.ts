@@ -13,7 +13,8 @@ export type IncomeExpenseImportRow = {
   amount: number;
   billRef: string | null;
   childCategoryName: string | null;
-  merchantName: string;
+  /** 留空表示无商家（#1143）。 */
+  merchantName: string | null;
   merchantTag: string | null;
   note: string | null;
   parentCategoryName: string;

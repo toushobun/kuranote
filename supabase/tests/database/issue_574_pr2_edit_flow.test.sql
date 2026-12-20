@@ -2,7 +2,7 @@ begin;
 
 set local search_path = public, extensions;
 
-select plan(10);
+select plan(9);
 
 set local role authenticated;
 select set_config(
@@ -82,24 +82,6 @@ select throws_ok(
     '22023',
     'merchant_invalid',
     '编排 RPC 拒绝账本内不存在的商家'
-);
-
-select throws_ok(
-    $$
-        select public.update_linked_transaction_edit(
-            '00000000-0000-4000-8000-000000000032',
-            '00000000-0000-4000-8000-000000009001',
-            '2099-03-01 00:00:00+00',
-            null::uuid,
-            null,
-            '[]'::jsonb,
-            tests.current_transaction_payments('00000000-0000-4000-8000-000000009001'),
-            null
-        )
-    $$,
-    '22023',
-    'merchant_invalid',
-    '交易商家为必填项且空值返回稳定业务错误'
 );
 
 select throws_ok(

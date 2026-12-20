@@ -27,7 +27,7 @@ export const incomeExpenseColumns: ImportColumnDef[] = [
   { name: "日期", required: true },
   { name: "记账人", required: false },
   { name: "商家分类", required: false },
-  { name: "商家", required: true },
+  { name: "商家", required: false },
   { name: "交易类型", required: true },
   { name: "一级分类", required: true },
   { name: "二级分类", required: false },

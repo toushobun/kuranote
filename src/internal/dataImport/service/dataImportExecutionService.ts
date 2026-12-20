@@ -572,7 +572,7 @@ export function createDataImportExecutionService({
           if (tag && !merchant.tagIds.includes(tag.id)) {
             await merchantImportService.addTag({
               ledgerId,
-              merchantId: merchant.id,
+              merchantId: merchant?.id ?? null,
               tagId: tag.id,
             });
             merchant.tagIds.push(tag.id);
@@ -608,10 +608,10 @@ export function createDataImportExecutionService({
           payments.push({ accountId: account.id, amount: source.amount });
           if (holderMissingName) holderMissingNames.push(holderMissingName);
         }
-        const merchant = await resolveMerchant(
-          first.merchantName,
-          first.merchantTag,
-        );
+        // 商家留空即无商家记录（#1143），此时忽略商家分类。
+        const merchant = first.merchantName
+          ? await resolveMerchant(first.merchantName, first.merchantTag)
+          : null;
         const items: ImportTransactionItemInput[] = [];
         for (const sourceItem of group.items) {
           const fieldIssue = getImportIncomeLinkFieldIssue(sourceItem);
@@ -670,7 +670,7 @@ export function createDataImportExecutionService({
             ? { attachmentIds: group.attachmentIds }
             : {}),
           ledgerId,
-          merchantId: merchant.id,
+          merchantId: merchant?.id ?? null,
           note: first.note,
           timeZoneOffsetMinutes,
           transactionAt: first.transactionAt,

@@ -50,7 +50,10 @@ import {
   getSignedTransactionItemAmount,
   normalizeSummary,
 } from "./transactionAmountHelpers";
-import { transactionFallbackLabels } from "./transactionFallbackLabels";
+import {
+  noMerchantLabel,
+  transactionFallbackLabels,
+} from "./transactionFallbackLabels";
 import { convertLedgerAmount } from "utils/exchangeRate";
 import {
   getTransactionTimeGroupInfo,
@@ -296,7 +299,7 @@ function getMerchantGroup({
     label: record.merchant_id
       ? (merchantById.get(record.merchant_id)?.name ??
         transactionFallbackLabels.merchant)
-      : transactionFallbackLabels.merchant,
+      : noMerchantLabel,
     transactionAt: record.transaction_at,
   });
 }

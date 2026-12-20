@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { transactionFallbackLabels } from "internal/transaction";
+import { noMerchantLabel } from "internal/transaction";
 import { type TransactionRowItem } from "types/transactions";
 import { TransactionRow } from "./TransactionRow";
 import {
@@ -86,9 +86,7 @@ describe("TransactionRow", () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
     expect(screen.getByText("日元现金")).toBeInTheDocument();
     expect(screen.getByText("盘点")).toBeInTheDocument();
-    expect(
-      screen.queryByText(transactionFallbackLabels.merchant),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(noMerchantLabel)).not.toBeInTheDocument();
   });
   it("显示商家名称", () => {
     render(<TransactionRow item={createItem()} />);
@@ -136,7 +134,7 @@ describe("TransactionRow", () => {
       />,
     );
     expect(screen.getByText("账户周转")).toBeInTheDocument();
-    expect(screen.queryByText(transactionFallbackLabels.merchant)).toBeNull();
+    expect(screen.queryByText(noMerchantLabel)).toBeNull();
     expect(screen.queryByText("转账")).toBeNull();
     expect(screen.getByTestId("transaction-row-movement-icon")).toHaveAttribute(
       "src",
@@ -383,11 +381,9 @@ describe("TransactionRow", () => {
     expect(screen.getByText(/日元现金/)).toBeInTheDocument();
     expect(screen.getByText(/11:20/)).toBeInTheDocument();
   });
-  it("merchant_name 为 null 时显示未知商家和问号头像", () => {
+  it("merchant_name 为 null 时显示无商家和问号头像", () => {
     render(<TransactionRow item={createItem({ merchant_name: null })} />);
-    expect(
-      screen.getByText(transactionFallbackLabels.merchant),
-    ).toBeInTheDocument();
+    expect(screen.getByText(noMerchantLabel)).toBeInTheDocument();
     expect(screen.getByText("?")).toBeInTheDocument();
   });
   it("两项小分类摘要显示全部小分类名", () => {

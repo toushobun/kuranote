@@ -8091,7 +8091,7 @@ begin
             using errcode = '22023', detail = 'linked_edit_items_invalid';
     end if;
 
-    if p_merchant_id is null or (
+    if p_merchant_id is not null and (
         not exists (
             select 1
             from public.merchant m
@@ -11439,7 +11439,6 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_record" (
     CONSTRAINT "transaction_record_deleted_check" CHECK (((("status" = 'active'::"text") AND ("deleted_at" IS NULL) AND ("deleted_by" IS NULL)) OR (("status" = 'deleted'::"text") AND ("deleted_at" IS NOT NULL)))),
     CONSTRAINT "transaction_record_discount_allocation_method_check" CHECK (("discount_allocation_method" = ANY (ARRAY['none'::"text", 'proportional'::"text", 'manual'::"text"]))),
     CONSTRAINT "transaction_record_discount_amount_check" CHECK (("discount_amount" >= (0)::numeric)),
-    CONSTRAINT "transaction_record_merchant_required_for_non_transfer" CHECK ((("type" = ANY (ARRAY['transfer'::"text", 'balance_adjustment'::"text"])) OR ("merchant_id" IS NOT NULL))),
     CONSTRAINT "transaction_record_note_check" CHECK ((("note" IS NULL) OR ("length"("note") <= 2000))),
     CONSTRAINT "transaction_record_status_check" CHECK (("status" = ANY (ARRAY['active'::"text", 'deleted'::"text"]))),
     CONSTRAINT "transaction_record_title_check" CHECK ((("title" IS NULL) OR (("length"(TRIM(BOTH FROM "title")) >= 1) AND ("length"(TRIM(BOTH FROM "title")) <= 200)))),

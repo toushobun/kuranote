@@ -445,8 +445,11 @@ export function createLinkedTransactionEditService({
         };
       });
 
+      // 初始值中无商家表示为空字符串（#1143）。
+      const merchantChanged = (input.merchantId ?? "") !== initial.merchantId;
       if (
-        input.merchantId !== initial.merchantId &&
+        input.merchantId !== null &&
+        merchantChanged &&
         !view.merchantOptions.some(
           (merchant) => merchant.id === input.merchantId,
         )
@@ -460,7 +463,7 @@ export function createLinkedTransactionEditService({
       }
 
       const metadataChanged =
-        input.merchantId !== initial.merchantId ||
+        merchantChanged ||
         (input.note || null) !== (initial.note || null) ||
         input.transactionAt !== initial.transactionAt;
       if (

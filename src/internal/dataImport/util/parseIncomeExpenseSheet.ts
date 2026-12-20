@@ -56,8 +56,6 @@ const billRefPlaceholder = "-";
 const sharedColumnValidators: Partial<
   Record<IncomeExpenseSharedColumn, (text: string) => string | null>
 > = {
-  商家: (text) =>
-    text ? null : incomeExpenseImportErrorMessages.merchantRequired,
   日期: (text) =>
     parseImportDate(text).ok ? null : importRowErrorMessages.dateInvalid,
   账户: (text) => (text ? null : importRowErrorMessages.accountRequired),

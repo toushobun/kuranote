@@ -24,9 +24,7 @@ const stableDateLabelTestTime = new Date("2026-06-20T03:00:00.000Z");
 
 vi.mock("molecules/transactions/TransactionRow", () => ({
   TransactionRow: ({ item }: TransactionRowProps): ReactNode => (
-    <div data-testid={`row-${item.id}`}>
-      {item.merchant_name ?? "未指定商家"}
-    </div>
+    <div data-testid={`row-${item.id}`}>{item.merchant_name ?? "无商家"}</div>
   ),
 }));
 
