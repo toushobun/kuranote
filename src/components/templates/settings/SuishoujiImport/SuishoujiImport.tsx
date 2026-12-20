@@ -120,8 +120,6 @@ export function SuishoujiImportTemplate({
             {summary.crossCurrencyTransfers.length > 0 ? (
               <SuishoujiCrossCurrencyTransferCard
                 amounts={state.decisions.transferTargetAmounts}
-                disabled={execution.isImporting}
-                onChange={state.setTransferTargetAmount}
                 rows={summary.crossCurrencyTransfers}
               />
             ) : null}

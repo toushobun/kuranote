@@ -12,8 +12,6 @@ const meta = {
       [31, "3017.85"],
       [64, "5893.89"],
     ]),
-    disabled: false,
-    onChange: () => {},
     rows: suishoujiCrossCurrencyTransfers,
   },
 } satisfies Meta<typeof SuishoujiCrossCurrencyTransferCard>;

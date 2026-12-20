@@ -96,7 +96,7 @@ export type SuishoujiImportDecisions = {
   projectToNote: boolean;
   /**
    * 跨币种转账的到账金额：「转账」表行号 → 金额。随手记只导出转出金额，
-   * 到账金额按当天汇率预填，用户可改。
+   * 到账金额按转账当天的汇率算出。
    */
   transferTargetAmounts: ReadonlyMap<number, string>;
 };

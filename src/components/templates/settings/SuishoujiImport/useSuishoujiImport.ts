@@ -47,8 +47,8 @@ const emptyDecisions: SuishoujiImportDecisions = {
 };
 
 /**
- * 跨币种转账按转账当天的参考汇率预填到账金额（与记账页转账相同）；
- * 查不到汇率时留空，由用户填写。
+ * 跨币种转账按转账当天的参考汇率算出到账金额（与记账页转账预填相同）；
+ * 查不到汇率时留空，校验会拦下，不能开始导入。
  */
 async function prefillTransferTargetAmounts(
   transfers: readonly SuishoujiTransferRow[],
@@ -329,13 +329,7 @@ export function useSuishoujiImport({
     setNoMerchantMode,
     setProjectToNote: (projectToNote: boolean) =>
       updateDecisions({ projectToNote }),
-    setTransferTargetAmount: (rowNumber: number, amount: string) =>
-      updateDecisions({
-        transferTargetAmounts: new Map(decisions.transferTargetAmounts).set(
-          rowNumber,
-          amount,
-        ),
-      }),
+
     summary,
   };
 }

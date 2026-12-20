@@ -205,14 +205,11 @@ export const suishoujiImportMessages = {
   },
   crossCurrencyTransfers: {
     title: (count: number) => `跨币种转账 ${count} 笔`,
-    hint: "随手记只导出了转出金额，到账金额按转账当天的汇率算出，可以改成实际到账的金额",
+    hint: "随手记只导出了转出金额，到账金额按转账当天的汇率算出后导入",
     rowLabel: (rowNumber: number) => `转账 第 ${rowNumber} 行`,
-    sourceAmount: "转出",
-    targetAmount: "到账金额",
-    targetAmountLabel: (rowNumber: number) =>
-      `转账 第 ${rowNumber} 行的到账金额`,
-    rateMissing: "查不到当天汇率，请填写",
-    invalidAmount: "请填写正确的金额",
+    sourceAmount: (amount: string) => `转出 ${amount}`,
+    targetAmount: (amount: string) => `到账 ${amount}`,
+    rateMissing: "查不到汇率，请重新选择文件再试",
   },
   project: {
     title: (count: number) => `有 ${count} 笔填了「项目」`,

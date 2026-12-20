@@ -1,41 +1,26 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import { suishoujiCrossCurrencyTransfers } from "test/mocks/suishouji";
 
 import { SuishoujiCrossCurrencyTransferCard } from "./SuishoujiCrossCurrencyTransferCard";
 
-function renderCard(amounts: Map<number, string>) {
-  const onChange = vi.fn();
-  render(
-    <SuishoujiCrossCurrencyTransferCard
-      amounts={amounts}
-      disabled={false}
-      onChange={onChange}
-      rows={suishoujiCrossCurrencyTransfers}
-    />,
-  );
-  return onChange;
-}
-
 describe("SuishoujiCrossCurrencyTransferCard", () => {
-  it("列出转出金额与预填的到账金额，可以修改", () => {
-    const onChange = renderCard(new Map([[31, "3017.85"]]));
+  it("列出转出金额与按汇率算出的到账金额，查不到汇率时提示", () => {
+    render(
+      <SuishoujiCrossCurrencyTransferCard
+        amounts={new Map([[31, "3017.85"]])}
+        rows={suishoujiCrossCurrencyTransfers}
+      />,
+    );
 
     expect(screen.getByText("跨币种转账 2 笔")).toBeInTheDocument();
     expect(screen.getByText("转账 第 31 行")).toBeInTheDocument();
-    const input = screen.getByRole("textbox", {
-      name: "转账 第 31 行的到账金额",
-    });
-    expect(input).toHaveValue("3017.85");
-    fireEvent.change(input, { target: { value: " 3000 " } });
-    expect(onChange).toHaveBeenCalledWith(31, "3000");
-  });
-
-  it("没有到账金额或金额不对时提示", () => {
-    renderCard(new Map([[31, "abc"]]));
-
-    expect(screen.getByText("请填写正确的金额")).toBeInTheDocument();
-    expect(screen.getByText("查不到当天汇率，请填写")).toBeInTheDocument();
+    expect(screen.getByText("转出 ¥64,900")).toBeInTheDocument();
+    expect(screen.getByText(/到账 .*3,017\.85/)).toBeInTheDocument();
+    expect(
+      screen.getByText("查不到汇率，请重新选择文件再试"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });

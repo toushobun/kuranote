@@ -163,7 +163,7 @@ describe("SuishoujiImportTemplate", () => {
     expect(importedUnits(action)[0]?.group?.items[0]?.note).toBe("午饭");
   });
 
-  it("跨币种转账按当天汇率预填到账金额，可修改后导入", async () => {
+  it("跨币种转账按当天汇率算出到账金额后导入", async () => {
     const action = renderTemplate();
     await selectFile({
       支出: [{ 商家: "711", 支出账户: "微信", 账户币种: "CNY" }],
@@ -181,18 +181,14 @@ describe("SuishoujiImportTemplate", () => {
       { date: "2026-08-04", from: "JPY", to: "CNY" },
       expect.anything(),
     );
-    const input = screen.getByRole("textbox", {
-      name: "转账 第 2 行的到账金额",
-    });
-    expect(input).toHaveValue("3017.85");
-    fireEvent.change(input, { target: { value: "3000" } });
+    expect(screen.getByText(/到账 .*3,017\.85/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "开始导入" }));
 
     await waitFor(() => expect(action).toHaveBeenCalled());
-    expect(importedUnits(action)[1]?.row?.targetAmount).toBe(3000);
+    expect(importedUnits(action)[1]?.row?.targetAmount).toBe(3017.85);
   });
 
-  it("查不到汇率时要先填到账金额才能导入", async () => {
+  it("查不到汇率时不能开始导入", async () => {
     loadDailyRate.mockResolvedValueOnce({ rate: null, rateDate: null });
     renderTemplate();
     await selectFile({
@@ -200,13 +196,10 @@ describe("SuishoujiImportTemplate", () => {
       转账: [{ 转出账户: "现金", 转入账户: "微信" }],
     });
 
-    expect(screen.getByText("查不到当天汇率，请填写")).toBeInTheDocument();
+    expect(
+      screen.getByText("查不到汇率，请重新选择文件再试"),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "开始导入" })).toBeDisabled();
-    fireEvent.change(
-      screen.getByRole("textbox", { name: "转账 第 2 行的到账金额" }),
-      { target: { value: "46.5" } },
-    );
-    expect(screen.getByRole("button", { name: "开始导入" })).toBeEnabled();
   });
 
   it("没有照片时不显示照片开关", async () => {
