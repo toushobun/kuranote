@@ -4,10 +4,20 @@ export {
   dataImportErrorCodes,
   dataImportErrorMessages,
   dataImportExecutionErrorMessages,
+  importJobMessages,
   importStructuralErrorMessages,
   incomeExpenseImportErrorMessages,
   importIncomeLinkErrorMessages,
 } from "internal/dataImport/errors";
+export type {
+  ImportJobDetail,
+  ImportJobPhotoRef,
+  ImportJobRowOrigin,
+  ImportJobSource,
+  ImportJobStatus,
+  ImportJobSummary,
+  ImportJobView,
+} from "internal/dataImport/entity/importJob";
 export type {
   ImportBatchResult,
   ImportExecutionDetail,
@@ -36,11 +46,19 @@ export {
   transferColumns,
   balanceAdjustmentColumns,
   importBatchSize,
+  importJobFileBucket,
+  importJobPayloadFileName,
+  importJobPhotoChunkFileName,
+  importJobPhotoChunkMaxBytes,
   maxImportFileSizeBytes,
   type ImportColumnDef,
   type ImportHolderMapping,
   type ImportHolderMappingValue,
 } from "internal/dataImport/schema";
+export type {
+  ImportJobPayload,
+  ImportJobPayloadUnit,
+} from "internal/dataImport/util/parseImportJobPayload";
 export { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
 export { analyzeImportFile } from "internal/dataImport/util/analyzeImportFile";
 export { summarizeIncomeExpenseImport } from "internal/dataImport/util/summarizeIncomeExpenseImport";

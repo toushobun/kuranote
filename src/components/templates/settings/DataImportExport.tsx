@@ -1,25 +1,35 @@
 "use client";
 
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import CloudSyncOutlinedIcon from "@mui/icons-material/CloudSyncOutlined";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
 import Stack from "@mui/material/Stack";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
-import type { ElementType } from "react";
+import type { ElementType, ReactNode } from "react";
 
 import {
   dataImportExportEntryMessages,
   dataImportExportPageMessages,
+  importJobPageMessages,
 } from "config/dataImportExportMessages";
-import { routePaths, type AppRoutePath } from "config/paths";
+import { importJobHref, routePaths } from "config/paths";
+import type { ImportJobSummary } from "internal/dataImport";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { ImportJobProgressBar } from "organisms/settings/ImportJobProgressCard/ImportJobProgressCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { actionHoverInteractionSx } from "theme/actionHoverSx";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { getImportJobProcessedCount } from "utils/importJobDisplay";
 
-export function DataImportExportTemplate() {
+export function DataImportExportTemplate({
+  runningJob = null,
+}: {
+  /** 当前账本正在后台导入的任务（#1242），显示在最上方。 */
+  runningJob?: ImportJobSummary | null;
+}) {
   return (
     <SettingsPageLayout
       back={{
@@ -30,6 +40,7 @@ export function DataImportExportTemplate() {
       subtitle={dataImportExportPageMessages.subtitle}
     >
       <Stack spacing={1.5}>
+        {runningJob ? <RunningImportJobCard job={runningJob} /> : null}
         <DataTransferEntryCard
           description={dataImportExportEntryMessages.import.description}
           href={routePaths.settingsDataImport}
@@ -53,9 +64,44 @@ export function DataImportExportTemplate() {
   );
 }
 
+function RunningImportJobCard({ job }: { job: ImportJobSummary }) {
+  const processed = getImportJobProcessedCount(job);
+  return (
+    <EntryCardFrame href={importJobHref(job.id)} icon={CloudSyncOutlinedIcon}>
+      <Stack spacing={0.75} sx={{ flex: 1, minWidth: 0 }}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "baseline", justifyContent: "space-between" }}
+        >
+          <Typography component="span" sx={{ fontWeight: 700 }}>
+            {importJobPageMessages.runningCardTitle}
+          </Typography>
+          <Typography
+            component="span"
+            sx={{ color: "text.secondary", flexShrink: 0 }}
+            variant="body2"
+          >
+            {importJobPageMessages.progress(processed, job.totalCount)}
+          </Typography>
+        </Stack>
+        <ImportJobProgressBar height={6} job={job} />
+        <Typography
+          component="span"
+          noWrap
+          sx={{ color: "text.secondary" }}
+          variant="body2"
+        >
+          {job.fileName}
+        </Typography>
+      </Stack>
+    </EntryCardFrame>
+  );
+}
+
 type DataTransferEntryCardProps = {
   description: string;
-  href: AppRoutePath;
+  href: string;
   icon: ElementType<SvgIconProps>;
   title: string;
 };
@@ -63,9 +109,36 @@ type DataTransferEntryCardProps = {
 function DataTransferEntryCard({
   description,
   href,
-  icon: Icon,
+  icon,
   title,
 }: DataTransferEntryCardProps) {
+  return (
+    <EntryCardFrame href={href} icon={icon}>
+      <Stack spacing={0.25} sx={{ flex: 1, minWidth: 0 }}>
+        <Typography component="span" sx={{ fontWeight: 700 }}>
+          {title}
+        </Typography>
+        <Typography
+          component="span"
+          variant="body2"
+          sx={{ color: "text.secondary" }}
+        >
+          {description}
+        </Typography>
+      </Stack>
+    </EntryCardFrame>
+  );
+}
+
+function EntryCardFrame({
+  children,
+  href,
+  icon: Icon,
+}: {
+  children: ReactNode;
+  href: string;
+  icon: ElementType<SvgIconProps>;
+}) {
   return (
     <DataItemCard disablePadding sx={{ overflow: "hidden" }}>
       <NavigationFeedbackLink
@@ -76,18 +149,7 @@ function DataTransferEntryCard({
           <Icon fontSize="medium" />
         </Stack>
 
-        <Stack spacing={0.25} sx={{ flex: 1, minWidth: 0 }}>
-          <Typography component="span" sx={{ fontWeight: 700 }}>
-            {title}
-          </Typography>
-          <Typography
-            component="span"
-            variant="body2"
-            sx={{ color: "text.secondary" }}
-          >
-            {description}
-          </Typography>
-        </Stack>
+        {children}
 
         <ChevronRightRoundedIcon
           sx={{ color: "text.secondary", flexShrink: 0, fontSize: 22 }}

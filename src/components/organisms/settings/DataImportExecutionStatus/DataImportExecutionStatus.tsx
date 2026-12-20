@@ -1,6 +1,6 @@
 "use client";
 
-import Alert from "@mui/material/Alert";
+import Alert, { type AlertColor } from "@mui/material/Alert";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
@@ -16,8 +16,11 @@ import {
 export function DataImportExecutionStatus({
   result,
   rowOrigin,
+  summary,
 }: {
   result: ImportExecutionResult;
+  /** 覆盖顶部提示（例：后台导入被停止时说明导入了多少笔）。 */
+  summary?: { severity: AlertColor; title: string };
   /** 随手记导入：把行号换算成原文件的表名与行号。 */
   rowOrigin?: ImportRowOriginResolver;
 }) {
@@ -29,18 +32,20 @@ export function DataImportExecutionStatus({
     result.details.filter((detail) => detail.status === "holderMissing"),
     rowOrigin,
   );
-  const severity =
+  const resultSeverity =
     result.failureCount === 0
       ? "success"
       : result.successCount === 0
         ? "error"
         : "warning";
+  const severity = summary?.severity ?? resultSeverity;
   const title =
-    severity === "success"
+    summary?.title ??
+    (resultSeverity === "success"
       ? messages.successTitle(result.successCount)
-      : severity === "error"
+      : resultSeverity === "error"
         ? messages.failureTitle
-        : messages.partialTitle(result.successCount, result.failureCount);
+        : messages.partialTitle(result.successCount, result.failureCount));
 
   return (
     <SectionCard>

@@ -21,7 +21,7 @@ import {
 import { routePaths } from "config/paths";
 import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
+import { ImportJobStartHint } from "organisms/settings/ImportJobStartHint/ImportJobStartHint";
 import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
 import { DataImportIssueList } from "organisms/settings/DataImportIssueList/DataImportIssueList";
 import { SuishoujiCrossCurrencyTransferCard } from "organisms/settings/SuishoujiCrossCurrencyTransferCard/SuishoujiCrossCurrencyTransferCard";
@@ -31,8 +31,9 @@ import { SuishoujiNoteMerchantDrawer } from "organisms/settings/SuishoujiNoteMer
 import { SuishoujiSimilarMerchantDrawer } from "organisms/settings/SuishoujiSimilarMerchantDrawer/SuishoujiSimilarMerchantDrawer";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
-  DataImportBatchStateAction,
+  CreateImportJobAction,
   PrepareImportMerchantMergesAction,
+  StartImportJobAction,
 } from "types/dataImport";
 import { groupValidationIssues } from "utils/groupDataImportIssues";
 
@@ -43,42 +44,44 @@ type SuishoujiImportSummary = NonNullable<
 >;
 
 type SuishoujiImportTemplateProps = {
-  executeBatchAction: DataImportBatchStateAction;
+  createJobAction: CreateImportJobAction;
   /** 认得出的商家名（账本商家与预设商家），用于从备注识别商家。 */
   knownMerchantNames: readonly string[];
-  ledgerId?: string;
+  ledgerId: string;
   /** 账本商家名（名称、显示名、别名），合并写法相近的商家时标出「账本里已有」。 */
   ledgerMerchantNames: readonly string[];
   /** 测试与 Story 注入参考汇率；默认请求服务端。 */
   loadDailyRate?: LoadDailyTransferRate;
   prepareMerchantMergesAction: PrepareImportMerchantMergesAction;
+  startJobAction: StartImportJobAction;
 };
 
 /** 从随手记导出的 Excel 导入当前账本（#876、#1144）。 */
 export function SuishoujiImportTemplate({
-  executeBatchAction,
+  createJobAction,
   knownMerchantNames,
   ledgerId,
   ledgerMerchantNames,
   loadDailyRate,
   prepareMerchantMergesAction,
+  startJobAction,
 }: SuishoujiImportTemplateProps) {
   const state = useSuishoujiImport({
-    executeBatchAction,
+    createJobAction,
     knownMerchantNames,
     ledgerId,
     ledgerMerchantNames,
     loadDailyRate,
     prepareMerchantMergesAction,
+    startJobAction,
   });
-  const { execution, summary } = state;
+  const { importStart, summary } = state;
   const [drawerSession, setDrawerSession] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [similarSession, setSimilarSession] = useState(0);
   const [similarOpen, setSimilarOpen] = useState(false);
-  const importing = execution.isImporting || state.isPreparing;
-  const completed = execution.executionStatus === "completed";
-  const showOptions = summary !== null && !completed;
+  const importing = importStart.isStarting || state.isPreparing;
+  const showOptions = summary !== null;
   const groupedIssues = groupValidationIssues(state.issues, state.rowOrigin);
 
   return (
@@ -93,7 +96,7 @@ export function SuishoujiImportTemplate({
       <Stack spacing={2.5}>
         <DataImportFileCard
           description={m.fileDescription}
-          disabled={execution.isImporting}
+          disabled={importStart.isStarting}
           error={state.fileError}
           fileName={state.fileName}
           isChecking={state.isChecking}
@@ -150,7 +153,7 @@ export function SuishoujiImportTemplate({
             {summary.projectRowCount > 0 ? (
               <ProjectCard
                 count={summary.projectRowCount}
-                disabled={execution.isImporting}
+                disabled={importStart.isStarting}
                 onChange={state.setProjectToNote}
                 toNote={state.decisions.projectToNote}
               />
@@ -159,7 +162,7 @@ export function SuishoujiImportTemplate({
               <PhotoCard
                 checked={state.decisions.includePhotos}
                 count={summary.photoCount}
-                disabled={execution.isImporting}
+                disabled={importStart.isStarting}
                 onChange={state.setIncludePhotos}
               />
             ) : null}
@@ -183,20 +186,7 @@ export function SuishoujiImportTemplate({
                   ? m.fixFileButton
                   : executionMessages.startButton}
               </ActionButton>
-              {execution.isImporting ? (
-                <Typography
-                  sx={{ textAlign: "center" }}
-                  color="textSecondary"
-                  variant="body2"
-                >
-                  {execution.photoUploadProgress
-                    ? executionMessages.photoUploadProgress(
-                        execution.photoUploadProgress.done,
-                        execution.photoUploadProgress.total,
-                      )
-                    : executionMessages.keepPageOpenHint}
-                </Typography>
-              ) : null}
+              <ImportJobStartHint phase={importStart.phase} />
             </Stack>
           </>
         ) : null}
@@ -205,15 +195,8 @@ export function SuishoujiImportTemplate({
           <Alert severity="error">{state.prepareError}</Alert>
         ) : null}
 
-        {execution.executionError ? (
-          <Alert severity="error">{execution.executionError}</Alert>
-        ) : null}
-
-        {execution.executionResult && completed ? (
-          <DataImportExecutionStatus
-            result={execution.executionResult}
-            rowOrigin={state.rowOrigin}
-          />
+        {importStart.error ? (
+          <Alert severity="error">{importStart.error}</Alert>
         ) : null}
       </Stack>
 

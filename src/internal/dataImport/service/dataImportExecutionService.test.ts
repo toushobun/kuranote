@@ -146,9 +146,9 @@ function createDependencies() {
     loadContext: vi.fn(async () => ({ merchants: [], tags: [] })),
   };
   const transactionImportService: TransactionImportService = {
-    createBalanceAdjustment: vi.fn(async () => undefined),
-    createNormal: vi.fn(async () => undefined),
-    createTransfer: vi.fn(async () => undefined),
+    createBalanceAdjustment: vi.fn(async () => ({ recordId: "record-1" })),
+    createNormal: vi.fn(async () => ({ recordId: "record-1" })),
+    createTransfer: vi.fn(async () => ({ recordId: "record-1" })),
   };
   const ledgerPlaceholderImportService: LedgerPlaceholderImportService = {
     ensureForImport: vi.fn(
@@ -917,7 +917,7 @@ describe("DataImportExecutionService", () => {
       .mockRejectedValueOnce(
         new RepositoryError("transaction_create_failed", "交易写入失败。"),
       )
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce({ recordId: "record-2" });
     const service = createDataImportExecutionService(dependencies);
 
     const result = await service.executeBatch({
@@ -937,6 +937,11 @@ describe("DataImportExecutionService", () => {
       rowNumbers: [2],
       status: "failed",
     });
+    // 后台导入（#1242）按单元记下结果与记录 ID，顺序与传入的单元一致。
+    expect(result.unitResults).toEqual([
+      { reason: "交易写入失败。", status: "failed" },
+      { recordId: "record-2", status: "succeeded", warning: null },
+    ]);
   });
 
   it("只执行传入的这一批单元并返回本批统计", async () => {
@@ -2280,7 +2285,7 @@ describe("退款报销分批导入", () => {
         "00000000-0000-4000-8000-000000000102",
       ];
       const create = vi.mocked(deps.transactionImportService.createNormal);
-      create.mockResolvedValueOnce(ids);
+      create.mockResolvedValueOnce({ itemIds: ids, recordId: "record-1" });
       const units = unitsOf([
         incomeTable([
           incomeRow({
@@ -2327,6 +2332,11 @@ describe("退款报销分批导入", () => {
           units: [...units.slice(1), units[0]],
         });
         expect(result.successCount).toBe(3);
+        // 先执行原支出，结果仍写回原支出在传入单元里的位置。
+        expect(result.unitResults[2]).toMatchObject({
+          recordId: "record-1",
+          status: "succeeded",
+        });
       }
       expect(create).toHaveBeenNthCalledWith(
         1,

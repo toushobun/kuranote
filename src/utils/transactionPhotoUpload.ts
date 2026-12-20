@@ -14,14 +14,8 @@ export type UploadedReceiptPhoto = {
   height: number;
 };
 
-/**
- * 小票画面无关的上传步骤：选照片 → 去 EXIF / JPEG 双尺寸压缩 → 申请签名 → 上传 → 确认。
- * 未来识图入口可直接复用，不依赖记账表单或图片列表组件。
- */
-export async function uploadReceiptPhoto(
-  file: File,
-  ledgerId: string,
-): Promise<UploadedReceiptPhoto> {
+/** 去 EXIF / JPEG 双尺寸压缩；后台导入（#1242）先压缩再整批上传也用它。 */
+export async function prepareReceiptPhoto(file: Blob) {
   const full = await compressReceiptPhoto(file, 1600, 0.75);
   const thumbnail = await compressReceiptPhoto(full.blob, 320, 0.7);
 
@@ -34,6 +28,18 @@ export async function uploadReceiptPhoto(
   if (!full.blob.size || !thumbnail.blob.size) {
     throw new Error(transactionAttachmentMessages.imageDecodeFailed);
   }
+  return { full, thumbnail };
+}
+
+/**
+ * 小票画面无关的上传步骤：选照片 → 去 EXIF / JPEG 双尺寸压缩 → 申请签名 → 上传 → 确认。
+ * 未来识图入口可直接复用，不依赖记账表单或图片列表组件。
+ */
+export async function uploadReceiptPhoto(
+  file: File,
+  ledgerId: string,
+): Promise<UploadedReceiptPhoto> {
+  const { full, thumbnail } = await prepareReceiptPhoto(file);
 
   const signed = await requestReceiptPhotoUpload({
     byteSize: full.blob.size,

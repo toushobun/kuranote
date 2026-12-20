@@ -32,17 +32,21 @@ import { SectionCard } from "molecules/ui/SectionCard";
 import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
 import { DataImportHolderMapping } from "organisms/settings/DataImportHolderMapping/DataImportHolderMapping";
 import { DataImportIssueList } from "organisms/settings/DataImportIssueList/DataImportIssueList";
-import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
+import { ImportJobStartHint } from "organisms/settings/ImportJobStartHint/ImportJobStartHint";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { useDataImportForm } from "templates/settings/useDataImportForm";
-import type { DataImportBatchStateAction } from "types/dataImport";
+import type {
+  CreateImportJobAction,
+  StartImportJobAction,
+} from "types/dataImport";
 import { groupValidationIssues } from "utils/groupDataImportIssues";
 
 type DataImportTemplateProps = {
   /** 当前用户是否为 owner/admin；只有这时映射步骤才提供「新建待邀请成员」。 */
   canCreatePlaceholders?: boolean;
-  executeBatchAction: DataImportBatchStateAction;
-  ledgerId?: string;
+  createJobAction: CreateImportJobAction;
+  ledgerId: string;
+  startJobAction: StartImportJobAction;
   transactionItemSpecialStatusEnabled: boolean;
   /** 当前账本的 active 成员，用于持有人映射步骤的下拉候选。 */
   holderMembers: AccountImportHolder[];
@@ -52,16 +56,14 @@ type DataImportTemplateProps = {
 
 export function DataImportTemplate({
   canCreatePlaceholders = false,
-  executeBatchAction,
+  createJobAction,
   holderMembers,
   ledgerId,
   holderPlaceholders = [],
+  startJobAction,
   transactionItemSpecialStatusEnabled,
 }: DataImportTemplateProps) {
   const {
-    executionError,
-    executionResult,
-    executionStatus,
     handleCancelHolderMapping,
     handleConfirmHolderMapping,
     handleFileChange,
@@ -71,14 +73,16 @@ export function DataImportTemplate({
     isImporting,
     selectedFileName,
     photoCount,
-    photoUploadProgress,
+    startError,
+    startPhase,
     validationState,
-  } = useDataImportForm(
-    executeBatchAction,
+  } = useDataImportForm({
+    createJobAction,
     holderMembers,
     ledgerId,
+    startJobAction,
     transactionItemSpecialStatusEnabled,
-  );
+  });
 
   const result = validationState.result;
   const mappingRequired = holderMappingCandidates.length > 0;
@@ -109,7 +113,7 @@ export function DataImportTemplate({
 
         {result && !result.ok ? <ValidationErrors result={result} /> : null}
 
-        {result?.ok && executionStatus !== "completed" ? (
+        {result?.ok ? (
           <SectionCard>
             <Stack spacing={1.5}>
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
@@ -132,28 +136,12 @@ export function DataImportTemplate({
                   {executionMessages.startButton}
                 </ActionButton>
               ) : null}
-              {isImporting ? (
-                <Typography
-                  sx={{ textAlign: "center" }}
-                  color="textSecondary"
-                  variant="body2"
-                >
-                  {executionMessages.keepPageOpenHint}
-                </Typography>
-              ) : null}
-              {isImporting && photoUploadProgress ? (
-                <Typography variant="body2" color="textSecondary">
-                  {executionMessages.photoUploadProgress(
-                    photoUploadProgress.done,
-                    photoUploadProgress.total,
-                  )}
-                </Typography>
-              ) : null}
+              <ImportJobStartHint phase={startPhase} />
             </Stack>
           </SectionCard>
         ) : null}
 
-        {result?.ok && executionStatus === null && mappingRequired ? (
+        {result?.ok && !isImporting && mappingRequired ? (
           <DataImportHolderMapping
             canCreatePlaceholders={canCreatePlaceholders}
             candidates={holderMappingCandidates}
@@ -164,13 +152,7 @@ export function DataImportTemplate({
           />
         ) : null}
 
-        {executionError ? (
-          <Alert severity="error">{executionError}</Alert>
-        ) : null}
-
-        {executionResult && executionStatus === "completed" ? (
-          <DataImportExecutionStatus result={executionResult} />
-        ) : null}
+        {startError ? <Alert severity="error">{startError}</Alert> : null}
 
         <FormatDescriptionCard />
       </Stack>

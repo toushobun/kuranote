@@ -50,6 +50,12 @@ export interface AttachmentStorageRepository {
     userId: string;
   }): Promise<void>;
   deleteDraft(input: { attachmentId: string; ledgerId: string }): Promise<void>;
+  /** 服务端直接把已压缩的 JPEG 传到签发的上传地址（后台导入用，#1242）。 */
+  uploadSigned(target: {
+    bytes: Uint8Array;
+    path: string;
+    token: string;
+  }): Promise<void>;
   listByRecord(
     ledgerId: string,
     recordId: string,
@@ -244,6 +250,17 @@ export function createSupabaseAttachmentStorageRepository(
           transactionAttachmentMessages.deleteFailed,
         );
       }
+    },
+
+    async uploadSigned({ bytes, path, token }) {
+      const { error } = await bucket().uploadToSignedUrl(path, token, bytes, {
+        contentType: "image/jpeg",
+      });
+      if (error)
+        throw repositoryError(
+          "uploadSigned",
+          transactionAttachmentMessages.uploadFailed,
+        );
     },
 
     async listByRecord(ledgerId, recordId) {

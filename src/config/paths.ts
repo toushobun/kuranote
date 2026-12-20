@@ -158,6 +158,16 @@ export function ledgersResultHref(result: LedgerSwitchResultValue) {
   return routeWithQuery(routePaths.ledgers, { result });
 }
 
+/** 后台导入（#1242）的进度页。 */
+export function importJobHref(jobId: string) {
+  return `${routePaths.settingsDataImport}/jobs/${encodeURIComponent(jobId)}`;
+}
+
+/** 后台导入的执行入口（Route Handler）；开始导入与打开进度页时调用。 */
+export function importJobRunApiPath(jobId: string, ledgerId: string) {
+  return `/api/import-jobs/${encodeURIComponent(jobId)}/run?ledgerId=${encodeURIComponent(ledgerId)}`;
+}
+
 export function ledgerSettingsHref(ledgerId: string) {
   return `${routePaths.ledgers}/${encodeURIComponent(ledgerId)}/settings`;
 }

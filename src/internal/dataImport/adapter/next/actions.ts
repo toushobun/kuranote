@@ -4,96 +4,142 @@ import { revalidatePath } from "next/cache";
 
 import { ledgerSettingsHref, routePaths } from "config/paths";
 import { createRequestContainer } from "internal/container";
-import { parseExecuteDataImportBatchForm } from "internal/dataImport/adapter/next/formParser";
+import { importJobSources } from "internal/dataImport/entity/importJob";
 import {
   dataImportErrorCodes,
   dataImportErrorMessages,
+  importJobMessages,
 } from "internal/dataImport/errors";
-import { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
+import { importJobMaxPhotoChunks } from "internal/dataImport/schema";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
+import type { ActionState } from "types/actions";
 import type {
-  DataImportBatchActionState,
+  CreateImportJobAction,
+  LoadImportJobAction,
   PrepareImportMerchantMergesAction,
+  StartImportJobAction,
+  StopImportJobAction,
 } from "types/dataImport";
 import { z } from "zod";
 
 import { merchantNameMaxLength } from "config/merchantLimits";
 
-/**
- * 「开始导入」的单批 Server Action。文件由浏览器端解析，这里每次只接收这一批
- * 的行数据（JSON），重新校验其结构，并重新确认当前用户与当前账本后执行。
- */
-export async function executeDataImportBatch(
-  _previousState: DataImportBatchActionState,
-  formData: FormData,
-): Promise<DataImportBatchActionState> {
+const importJobIdSchema = z.string().uuid();
+
+const createImportJobSchema = z.object({
+  fileName: z.string().trim().min(1).max(255),
+  photoChunkCount: z.number().int().min(0).max(importJobMaxPhotoChunks),
+  source: z.enum(importJobSources),
+});
+
+function logUnexpected(operation: string, error: unknown, ledgerId: string) {
+  console.error(`[dataImport] ${operation} failed unexpectedly`, {
+    errorName: error instanceof Error ? error.name : "unknown",
+    ledgerId,
+  });
+}
+
+async function withImportJobService<T extends object>(
+  operation: string,
+  fallbackMessage: string,
+  run: (
+    service: ReturnType<
+      ReturnType<
+        typeof createRequestContainer
+      >["dataImport"]["createImportJobService"]
+    >,
+    ledgerId: string,
+  ) => Promise<T>,
+): Promise<T | ActionState> {
   const { currentLedger, userId } = await requireCurrentUserAndLedger();
-  const parsed = parseExecuteDataImportBatchForm(formData);
-  if (!parsed.ok) {
-    return createErrorState(dataImportErrorMessages[parsed.error]);
-  }
-
-  const featureIssue = getImportIncomeLinkFeatureIssue(
-    parsed.value.units,
-    currentLedger.transactionItemSpecialStatusEnabled === true,
-  );
-  if (featureIssue) return createErrorState(featureIssue);
-
-  let dependencies:
-    | Awaited<ReturnType<typeof createServerRequestDependencies>>
-    | undefined;
-
   try {
-    dependencies = await createServerRequestDependencies();
-    const container = createRequestContainer(dependencies);
-    const service = container.dataImport.createExecutionService(currentLedger);
-    const { resolvedHolderMapping, ...batch } = await service.executeBatch({
-      holderMapping: parsed.value.holderMapping,
-      ledgerId: currentLedger.id,
-      timeZoneOffsetMinutes: parsed.value.timeZoneOffsetMinutes,
-      units: parsed.value.units,
-      ...(parsed.value.previousExpenseItemIds
-        ? { previousExpenseItemIds: parsed.value.previousExpenseItemIds }
-        : {}),
-      userId,
-    });
-    if (batch.createdPlaceholderCount > 0) {
-      // 新建的待邀请成员要出现在成员管理、账户持有人候选与下一次导入的候选里。
-      [
-        ledgerSettingsHref(currentLedger.id),
-        routePaths.accounts,
-        routePaths.settingsDataImport,
-      ].forEach((path) => revalidatePath(path));
-    }
-    return { batch, resolvedHolderMapping };
+    const dependencies = await createServerRequestDependencies();
+    const service = createRequestContainer(
+      dependencies,
+    ).dataImport.createImportJobService(currentLedger, userId);
+    return await run(service, currentLedger.id);
   } catch (error) {
-    if (error instanceof AppError) {
-      return createErrorState(error.message);
-    }
-
-    const logContext = {
-      errorName: error instanceof Error ? error.name : "unknown",
-      ledgerId: currentLedger.id,
-    };
-    if (dependencies) {
-      dependencies.logger.error(
-        "[dataImport] execute batch action failed unexpectedly",
-        logContext,
-      );
-    } else {
-      console.error(
-        "[dataImport] execute batch action failed unexpectedly",
-        logContext,
-      );
-    }
-    return createErrorState(
-      dataImportErrorMessages[dataImportErrorCodes.executionFailed],
-    );
+    if (error instanceof AppError) return createErrorState(error.message);
+    logUnexpected(operation, error, currentLedger.id);
+    return createErrorState(fallbackMessage);
   }
 }
+
+/** 后台导入（#1242）第 1 步：建任务，浏览器随后把导入内容上传到返回的目录。 */
+export const createImportJob: CreateImportJobAction =
+  async function createImportJob(input) {
+    const parsed = createImportJobSchema.safeParse(input);
+    if (!parsed.success) return createErrorState(importJobMessages.startFailed);
+    return withImportJobService(
+      "create import job",
+      importJobMessages.startFailed,
+      async (
+        service,
+      ): Promise<ActionState & { folder?: string; jobId?: string }> =>
+        service.createJob(parsed.data),
+    );
+  };
+
+/** 第 2 步：上传完成后校验导入内容，任务进入「导入中」。执行由 run 路由触发。 */
+export const startImportJob: StartImportJobAction =
+  async function startImportJob(jobId) {
+    const parsed = importJobIdSchema.safeParse(jobId);
+    if (!parsed.success) return createErrorState(importJobMessages.notFound);
+    const state = await withImportJobService(
+      "start import job",
+      importJobMessages.startFailed,
+      async (service): Promise<ActionState> => {
+        await service.startJob(parsed.data);
+        return {};
+      },
+    );
+    if (!("error" in state)) revalidatePath(routePaths.settingsData);
+    return state;
+  };
+
+export const stopImportJob: StopImportJobAction = async function stopImportJob(
+  jobId,
+) {
+  const parsed = importJobIdSchema.safeParse(jobId);
+  if (!parsed.success) return createErrorState(importJobMessages.notFound);
+  const state = await withImportJobService(
+    "stop import job",
+    importJobMessages.stopFailed,
+    async (service): Promise<ActionState> => {
+      await service.stopJob(parsed.data);
+      return {};
+    },
+  );
+  revalidatePath(routePaths.settingsData);
+  return state;
+};
+
+/** 进度页轮询用。 */
+export const loadImportJob: LoadImportJobAction = async function loadImportJob(
+  jobId,
+) {
+  const parsed = importJobIdSchema.safeParse(jobId);
+  if (!parsed.success) return createErrorState(importJobMessages.notFound);
+  return withImportJobService(
+    "load import job",
+    importJobMessages.loadFailed,
+    async (service, ledgerId) => {
+      const job = await service.getJobView(parsed.data);
+      if (job.status !== "running" && job.createdPlaceholderCount > 0) {
+        // 新建的待邀请成员要出现在成员管理、账户持有人候选与下一次导入的候选里。
+        [
+          ledgerSettingsHref(ledgerId),
+          routePaths.accounts,
+          routePaths.settingsDataImport,
+        ].forEach((path) => revalidatePath(path));
+      }
+      return { job };
+    },
+  );
+};
 
 const merchantMergeNameSchema = z
   .string()

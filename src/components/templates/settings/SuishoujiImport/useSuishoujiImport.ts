@@ -30,10 +30,11 @@ import {
 } from "lib/api/dailyExchangeRate";
 import { prefillTransferTargetAmount } from "organisms/transactions/TransferReceipt/transferCurrency";
 import type {
-  DataImportBatchStateAction,
+  CreateImportJobAction,
   PrepareImportMerchantMergesAction,
+  StartImportJobAction,
 } from "types/dataImport";
-import { useDataImportExecution } from "templates/settings/useDataImportExecution";
+import { useImportJobStart } from "templates/settings/useImportJobStart";
 import type { ImportRowOriginResolver } from "utils/groupDataImportIssues";
 
 export type NoMerchantMode = "import" | "fix";
@@ -114,19 +115,21 @@ async function prefillTransferTargetAmounts(
 
 /** 随手记导入页的状态：读文件、商家 / 账户类型 / 照片的选择、校验与执行（#876）。 */
 export function useSuishoujiImport({
-  executeBatchAction,
+  createJobAction,
   knownMerchantNames,
   ledgerId,
   ledgerMerchantNames,
   loadDailyRate = fetchDailyTransferRate,
   prepareMerchantMergesAction,
+  startJobAction,
 }: {
-  executeBatchAction: DataImportBatchStateAction;
+  createJobAction: CreateImportJobAction;
   knownMerchantNames: readonly string[];
-  ledgerId?: string;
+  ledgerId: string;
   ledgerMerchantNames: readonly string[];
   loadDailyRate?: LoadDailyTransferRate;
   prepareMerchantMergesAction: PrepareImportMerchantMergesAction;
+  startJobAction: StartImportJobAction;
 }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
@@ -146,7 +149,12 @@ export function useSuishoujiImport({
   const [origins, setOrigins] = useState<Map<string, SuishoujiRowOrigin>>(
     new Map(),
   );
-  const execution = useDataImportExecution(executeBatchAction, ledgerId);
+  const importStart = useImportJobStart({
+    createJobAction,
+    ledgerId,
+    source: "suishouji",
+    startJobAction,
+  });
   const mountedRef = useRef(true);
   const checkTokenRef = useRef(0);
 
@@ -190,7 +198,7 @@ export function useSuishoujiImport({
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    if (execution.isImporting) return;
+    if (importStart.isStarting) return;
     const file = event.target.files?.[0];
     if (!file) return;
     event.target.value = "";
@@ -198,7 +206,7 @@ export function useSuishoujiImport({
     const checkToken = checkTokenRef.current;
     const isCurrentCheck = () =>
       mountedRef.current && checkTokenRef.current === checkToken;
-    execution.resetExecution();
+    importStart.resetStart();
     setFileName(file.name);
     setFileError(undefined);
     setLoaded(null);
@@ -372,9 +380,11 @@ export function useSuishoujiImport({
         return;
       }
     }
-    await execution.startExecution({
+    await importStart.start({
+      fileName: fileName ?? "",
       holderMapping: {},
       photosByRow: analysis.photosByRow ?? new Map(),
+      rowOrigin,
       units: analysis.units,
     });
   }
@@ -382,7 +392,7 @@ export function useSuishoujiImport({
   return {
     blockedByFix,
     canStart,
-    execution,
+    importStart,
     fileError,
     fileName,
     groups: loaded?.recognition.groups ?? [],

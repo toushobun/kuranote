@@ -12,6 +12,7 @@ import type {
 import type {
   ImportBatchResult,
   ImportExecutionDetail,
+  ImportUnitResult,
 } from "internal/dataImport/entity/importExecution";
 import type {
   ImportExecutionUnit,
@@ -84,6 +85,8 @@ export type ResolvedImportHolderMapping = Record<
 
 export type ExecuteImportBatchOutput = ImportBatchResult & {
   resolvedHolderMapping: ResolvedImportHolderMapping;
+  /** 与 `units` 下标一一对应的结果。 */
+  unitResults: ImportUnitResult[];
 };
 
 export type ImportHolderMappingOptions = {
@@ -379,11 +382,20 @@ export function createDataImportExecutionService({
         ),
       );
       const createdExpenseItemIds: Record<string, string> = {};
-      const orderedUnits: ImportExecutionUnit[] = [
-        ...ordered.groups.map(
-          (group): ImportExecutionUnit => ({ kind: "incomeExpense", group }),
+      // 收支按退款/报销依赖排序，结果仍按传入下标写回。
+      const unitIndexByGroup = new Map<ImportTransactionGroup, number>();
+      units.forEach((unit, index) => {
+        if (unit.kind === "incomeExpense")
+          unitIndexByGroup.set(unit.group, index);
+      });
+      const orderedUnits: { index: number; unit: ImportExecutionUnit }[] = [
+        ...ordered.groups.map((group) => ({
+          index: unitIndexByGroup.get(group) ?? -1,
+          unit: { group, kind: "incomeExpense" } satisfies ImportExecutionUnit,
+        })),
+        ...units.flatMap((unit, index) =>
+          unit.kind === "incomeExpense" ? [] : [{ index, unit }],
         ),
-        ...units.filter((unit) => unit.kind !== "incomeExpense"),
       ];
 
       const [categoryEntries, merchantContext, accountContext, placeholders] =
@@ -743,24 +755,25 @@ export function createDataImportExecutionService({
           transactionAt: first.transactionAt,
           type,
         } as const;
-        if (group.items.some((item) => item.isLinkTarget)) {
-          const ids = await transactionImportService.createNormal(input, true);
-          // 记录已经提交；若随后读取明细失败，不能把已写入记录报告成失败。
-          // 依赖它的收入行会因缺少映射而失败，不会错误关联到其他记录。
-          if (ids?.length === group.items.length) {
-            group.items.forEach((item, index) => {
-              if (!item.isLinkTarget || item.transactionType !== "expense")
-                return;
-              const row = String(item.rowNumber);
-              expenseItemIds.set(row, ids[index]);
-              createdExpenseItemIds[row] = ids[index];
-            });
-          }
-        } else {
-          await transactionImportService.createNormal(input);
+        const { itemIds: ids, recordId } = group.items.some(
+          (item) => item.isLinkTarget,
+        )
+          ? await transactionImportService.createNormal(input, true)
+          : await transactionImportService.createNormal(input);
+        // 记录已经提交；若随后读取明细失败，不能把已写入记录报告成失败。
+        // 依赖它的收入行会因缺少映射而失败，不会错误关联到其他记录。
+        if (ids?.length === group.items.length) {
+          group.items.forEach((item, index) => {
+            if (!item.isLinkTarget || item.transactionType !== "expense")
+              return;
+            const row = String(item.rowNumber);
+            expenseItemIds.set(row, ids[index]);
+            createdExpenseItemIds[row] = ids[index];
+          });
         }
         return {
           holderMissingNames,
+          recordId,
         };
       }
 
@@ -780,9 +793,11 @@ export function createDataImportExecutionService({
           transactionAt: row.transactionAt,
           signedDelta: row.amount,
         };
-        await transactionImportService.createBalanceAdjustment(input);
+        const { recordId } =
+          await transactionImportService.createBalanceAdjustment(input);
         return {
           holderMissingNames: holderMissingName ? [holderMissingName] : [],
+          recordId,
         };
       }
 
@@ -812,11 +827,13 @@ export function createDataImportExecutionService({
           transferTargetAmount: row.targetAmount ?? row.amount,
           transferTargetAccountId: toAccount.id,
         };
-        await transactionImportService.createTransfer(input);
+        const { recordId } =
+          await transactionImportService.createTransfer(input);
         return {
           holderMissingNames: [fromHolderMissing, toHolderMissing].filter(
             (name): name is string => name !== null,
           ),
+          recordId,
         };
       }
 
@@ -825,24 +842,31 @@ export function createDataImportExecutionService({
       let failureCount = 0;
       let holderMissingCount = 0;
 
-      for (const unit of orderedUnits) {
+      const unitResults: ImportUnitResult[] = units.map(() => ({
+        reason: dataImportExecutionErrorMessages.rowFailed,
+        status: "failed",
+      }));
+
+      for (const { index, unit } of orderedUnits) {
         try {
-          const { holderMissingNames } =
+          const { holderMissingNames, recordId } =
             unit.kind === "incomeExpense"
               ? await executeIncomeExpense(unit.group)
               : unit.kind === "transfer"
                 ? await executeTransfer(unit.row)
                 : await executeBalanceAdjustment(unit.row);
           successCount += 1;
+          let warning: string | null = null;
           if (holderMissingNames.length > 0) {
             holderMissingCount += 1;
-            const reason = [...new Set(holderMissingNames)]
+            warning = [...new Set(holderMissingNames)]
               .map((name) =>
                 dataImportExecutionErrorMessages.holderMissingWarning(name),
               )
               .join("；");
-            details.push(detailForUnit(unit, "holderMissing", reason));
+            details.push(detailForUnit(unit, "holderMissing", warning));
           }
+          unitResults[index] = { recordId, status: "succeeded", warning };
         } catch (error) {
           failureCount += 1;
           const reason =
@@ -858,6 +882,7 @@ export function createDataImportExecutionService({
             });
           }
           details.push(detailForUnit(unit, "failed", reason));
+          unitResults[index] = { reason, status: "failed" };
         }
       }
 
@@ -871,6 +896,7 @@ export function createDataImportExecutionService({
         holderMissingCount,
         resolvedHolderMapping,
         successCount,
+        unitResults,
       };
     },
   };

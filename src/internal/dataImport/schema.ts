@@ -127,8 +127,23 @@ export const balanceAdjustmentTypeValue = "余额变更";
 
 export const importNoteMaxLength = 2000;
 
-/** 单次 Server Action 请求最多携带的执行单元数，客户端切批与服务端校验共用。 */
+/** 后台导入（#1242）每批执行的单元数；每批结束都会写入进度。 */
 export const importBatchSize = 100;
+
+/** 一次导入最多的执行单元数。 */
+export const importJobMaxUnits = 50000;
+
+/** 压缩后的照片按块上传，每块不超过 Storage 单文件上限（50MiB）。 */
+export const importJobPhotoChunkMaxBytes = 45 * 1024 * 1024;
+export const importJobMaxPhotoChunks = 100;
+
+/** 浏览器上传导入内容的私有 bucket；路径为 `<user_id>/<job_id>/<文件名>`。 */
+export const importJobFileBucket = "import-job-files";
+export const importJobPayloadFileName = "units.json";
+
+export function importJobPhotoChunkFileName(chunk: number) {
+  return `photos-${chunk}.bin`;
+}
 
 /** 浏览器端解析文件前的大小上限；文件不会上传到服务器，只受浏览器内存约束。 */
 export const maxImportFileSizeBytes = 300 * 1024 * 1024;

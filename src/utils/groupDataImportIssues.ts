@@ -89,12 +89,14 @@ export function groupValidationIssues(
 }
 
 export function groupExecutionIssues(
-  details: ImportExecutionDetail[],
+  details: (ImportExecutionDetail & { sheetLabel?: string })[],
   rowOrigin?: ImportRowOriginResolver,
 ) {
   return groupRows(
-    details.map(({ sheet, reason, rowNumbers }) => ({
+    // 后台导入（#1242）的明细已换算成原文件的表名与行号（sheetLabel）。
+    details.map(({ sheet, sheetLabel, reason, rowNumbers }) => ({
       sheet,
+      ...(sheetLabel ? { sheetLabel } : {}),
       reason,
       rows: rowNumbers,
     })),

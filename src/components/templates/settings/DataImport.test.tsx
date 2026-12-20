@@ -1,5 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => import("test/mocks/navigation"));
+vi.mock(
+  "lib/supabase/client",
+  () => import("test/mocks/importJobStorageClient"),
+);
 
 import {
   dataImportErrorCodes,
@@ -14,7 +20,11 @@ import {
   makeIncomeExpenseUnit,
   specialStatusImportRows,
 } from "test/mocks/dataImport";
-import type { DataImportBatchActionState } from "types/dataImport";
+import {
+  createImportJobActionMocks,
+  importJobStorageUploadMock,
+} from "test/mocks/importJobStorageClient";
+import { routerMock } from "test/mocks/navigation";
 import { DataImportTemplate } from "./DataImport";
 
 const analyzeImportFileMock = vi.hoisted(() => vi.fn());
@@ -39,33 +49,48 @@ function selectFile(name = "data.xlsx") {
 }
 
 function renderTemplate({
-  executeBatchAction = vi.fn(
-    async (): Promise<DataImportBatchActionState> => ({}),
-  ),
   holderMembers = [],
   ...props
 }: Partial<Parameters<typeof DataImportTemplate>[0]> = {}) {
   return render(
     <DataImportTemplate
-      executeBatchAction={executeBatchAction}
+      {...createImportJobActionMocks()}
       holderMembers={holderMembers}
+      ledgerId="ledger-1"
       transactionItemSpecialStatusEnabled={true}
       {...props}
     />,
   );
 }
 
+/** 上传的 `units.json` 内容。 */
+async function uploadedPayload() {
+  const call = importJobStorageUploadMock.mock.calls.find((args: unknown[]) =>
+    String(args[0]).endsWith("/units.json"),
+  ) as unknown as [string, Blob] | undefined;
+  return JSON.parse(await call![1].text());
+}
+
 describe("DataImportTemplate", () => {
+  beforeEach(() => {
+    importJobStorageUploadMock.mockClear();
+    routerMock.push.mockClear();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 202 })),
+    );
+  });
+
   it.each(specialStatusImportRows)(
     "功能关闭时阻止待报销或关联收入文件进入导入：%j",
     async (row) => {
-      const executeBatchAction = vi.fn();
+      const actions = createImportJobActionMocks();
       analyzeImportFileMock.mockResolvedValue({
         ...makeAnalyzeImportFileResult(1),
         units: [makeIncomeExpenseUnit(row)],
       });
       renderTemplate({
-        executeBatchAction,
+        ...actions,
         transactionItemSpecialStatusEnabled: false,
       });
       selectFile();
@@ -75,7 +100,7 @@ describe("DataImportTemplate", () => {
       expect(
         screen.queryByRole("button", { name: "开始导入" }),
       ).not.toBeInTheDocument();
-      expect(executeBatchAction).not.toHaveBeenCalled();
+      expect(actions.createJobAction).not.toHaveBeenCalled();
     },
   );
 
@@ -156,10 +181,8 @@ describe("DataImportTemplate", () => {
 
   it("检查格式在浏览器端解析文件，解析异常时展示错误提示", async () => {
     analyzeImportFileMock.mockRejectedValue(new Error("out of memory"));
-    const executeAction = vi.fn(
-      async (): Promise<DataImportBatchActionState> => ({}),
-    );
-    renderTemplate({ executeBatchAction: executeAction });
+    const actions = createImportJobActionMocks();
+    renderTemplate(actions);
     const file = selectFile();
 
     expect(
@@ -168,7 +191,7 @@ describe("DataImportTemplate", () => {
       ),
     ).toBeInTheDocument();
     expect(analyzeImportFileMock).toHaveBeenCalledWith(file);
-    expect(executeAction).not.toHaveBeenCalled();
+    expect(actions.createJobAction).not.toHaveBeenCalled();
     expect(screen.getByLabelText("选择文件")).not.toBeDisabled();
   });
 
@@ -211,7 +234,7 @@ describe("DataImportTemplate", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("开始导入后调用批处理 Action 并展示完成汇总", async () => {
+  it("开始导入后上传导入内容、开始后台任务并转到进度页", async () => {
     mockValidationResult({
       ok: true,
       summary: {
@@ -220,30 +243,35 @@ describe("DataImportTemplate", () => {
         transferCount: 0,
       },
     });
-    const executeAction = vi.fn(
-      async (): Promise<DataImportBatchActionState> => ({
-        batch: {
-          createdPlaceholderCount: 0,
-          details: [],
-          failureCount: 0,
-          holderMissingCount: 0,
-          successCount: 1,
-        },
-      }),
-    );
-    renderTemplate({ executeBatchAction: executeAction });
+    const actions = createImportJobActionMocks("job-9");
+    renderTemplate(actions);
     selectFile();
     fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
 
-    expect(await screen.findByText("已导入 1 笔")).toBeInTheDocument();
-    expect(screen.getByText("data.xlsx")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "开始导入" }),
-    ).not.toBeInTheDocument();
-    expect(executeAction).toHaveBeenCalledOnce();
+    await waitFor(() =>
+      expect(routerMock.push).toHaveBeenCalledWith(
+        "/settings/data/import/jobs/job-9",
+      ),
+    );
+    expect(actions.createJobAction).toHaveBeenCalledWith({
+      fileName: "data.xlsx",
+      photoChunkCount: 0,
+      source: "excel",
+    });
+    expect(importJobStorageUploadMock).toHaveBeenCalledWith(
+      "user-1/job-9/units.json",
+      expect.any(Blob),
+      { contentType: "application/json" },
+    );
+    expect(actions.startJobAction).toHaveBeenCalledWith("job-9");
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/import-jobs/job-9/run?ledgerId=ledger-1",
+      expect.objectContaining({ method: "POST" }),
+    );
+    expect((await uploadedPayload()).units).toHaveLength(1);
   });
 
-  it("批处理出错后重置导入状态，重新选择与开始导入按钮恢复可用", async () => {
+  it("开始失败后显示原因，重新选择与开始导入按钮恢复可用", async () => {
     mockValidationResult({
       ok: true,
       summary: {
@@ -252,20 +280,20 @@ describe("DataImportTemplate", () => {
         transferCount: 0,
       },
     });
-    const executeAction = vi.fn(
-      async (): Promise<DataImportBatchActionState> => ({
-        error: "登录状态已失效，请重新登录后再试。",
-      }),
-    );
-    renderTemplate({ executeBatchAction: executeAction });
+    renderTemplate({
+      startJobAction: vi.fn(async () => ({
+        error: "这个账本有导入正在进行，请等它完成后再导入。",
+      })),
+    });
     selectFile();
     fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
 
     expect(
-      await screen.findByText("登录状态已失效，请重新登录后再试。"),
+      await screen.findByText("这个账本有导入正在进行，请等它完成后再导入。"),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("选择文件")).not.toBeDisabled();
     expect(screen.getByRole("button", { name: "开始导入" })).not.toBeDisabled();
+    expect(routerMock.push).not.toHaveBeenCalled();
   });
 
   it("校验未通过时展示每一条错误", async () => {
@@ -326,43 +354,35 @@ describe("DataImportTemplate", () => {
     expect(screen.getByText("重新选择")).toBeInTheDocument();
   });
 
-  it("导入中保留文件名、禁止重新选择并展示按钮处理状态", async () => {
+  it("准备导入时保留文件名、禁止重新选择并提示需要停留", async () => {
     analyzeImportFileMock.mockResolvedValue(makeAnalyzeImportFileResult(1));
-    renderTemplate({ executeBatchAction: () => new Promise(() => {}) });
+    renderTemplate({ createJobAction: () => new Promise(() => {}) });
     selectFile();
     fireEvent.click(await screen.findByRole("button", { name: "开始导入" }));
     expect(screen.getByText("data.xlsx")).toBeInTheDocument();
     expect(screen.getByLabelText("选择文件")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "正在导入…" })).toBeDisabled();
-    expect(screen.getByText("请保持页面打开")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "准备导入…" }),
+    ).toBeDisabled();
+    expect(
+      screen.getByText("正在上传，完成后就可以离开这个页面"),
+    ).toBeInTheDocument();
   });
 
   describe("持有人映射步骤", () => {
-    function makeSingleBatch() {
-      return {
-        createdPlaceholderCount: 0,
-        details: [],
-        failureCount: 0,
-        holderMissingCount: 0,
-        successCount: 1,
-      };
-    }
-
     const holderMembers = [{ displayName: "张三", userId: "user-1" }];
 
     async function checkFormatWithHolder(
       fromAccountHolder: string,
-      executeBatchAction = vi.fn(
-        async (): Promise<DataImportBatchActionState> => ({}),
-      ),
       props: Partial<Parameters<typeof DataImportTemplate>[0]> = {},
     ) {
+      const actions = createImportJobActionMocks();
       const analyzed = makeAnalyzeImportFileResult(1, fromAccountHolder);
       analyzeImportFileMock.mockResolvedValue(analyzed);
-      renderTemplate({ executeBatchAction, holderMembers, ...props });
+      renderTemplate({ ...actions, holderMembers, ...props });
       selectFile();
       await screen.findByText("可以导入");
-      return executeBatchAction;
+      return actions;
     }
 
     it("存在未匹配持有人时展示映射步骤并替换开始导入按钮", async () => {
@@ -389,39 +409,19 @@ describe("DataImportTemplate", () => {
       ).toBeInTheDocument();
     });
 
-    it("继续导入时带着映射调用批处理 Action", async () => {
-      const executeAction = vi.fn(
-        async (): Promise<DataImportBatchActionState> => ({
-          batch: makeSingleBatch(),
-        }),
-      );
-      await checkFormatWithHolder("小明", executeAction);
+    it("继续导入时把映射写进上传内容", async () => {
+      await checkFormatWithHolder("小明");
 
       fireEvent.click(screen.getByRole("button", { name: "继续导入" }));
 
-      expect(await screen.findByText("已导入 1 笔")).toBeInTheDocument();
-      const formData = (
-        executeAction.mock.calls[0] as unknown as [unknown, FormData]
-      )[1];
-      expect(formData.get("holderMapping")).toBe(
-        JSON.stringify({ 小明: { kind: "none" } }),
-      );
-      expect(screen.queryByText(/新建了/)).not.toBeInTheDocument();
+      await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
+      expect((await uploadedPayload()).holderMapping).toEqual({
+        小明: { kind: "none" },
+      });
     });
 
-    it("管理员选择新建待邀请成员后继续导入，完成后提示新建人数", async () => {
-      const executeAction = vi.fn(
-        async (): Promise<DataImportBatchActionState> => ({
-          batch: { ...makeSingleBatch(), createdPlaceholderCount: 1 },
-          resolvedHolderMapping: {
-            小明: {
-              kind: "placeholder",
-              placeholderId: "00000000-0000-4000-8000-000000000051",
-            },
-          },
-        }),
-      );
-      await checkFormatWithHolder("小明", executeAction, {
+    it("管理员选择新建待邀请成员后继续导入，上传新建意图", async () => {
+      const actions = await checkFormatWithHolder("小明", {
         canCreatePlaceholders: true,
         holderPlaceholders: [
           { displayName: "奶奶", id: "00000000-0000-4000-8000-000000000052" },
@@ -432,24 +432,17 @@ describe("DataImportTemplate", () => {
       fireEvent.click(
         screen.getByRole("option", { name: "新建待邀请成员「小明」" }),
       );
-      expect(executeAction).not.toHaveBeenCalled();
+      expect(actions.createJobAction).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole("button", { name: "继续导入" }));
 
-      expect(
-        await screen.findByText("新建了 1 位待邀请成员"),
-      ).toBeInTheDocument();
-      const formData = (
-        executeAction.mock.calls[0] as unknown as [unknown, FormData]
-      )[1];
-      expect(formData.get("holderMapping")).toBe(
-        JSON.stringify({
-          小明: { displayName: "小明", kind: "newPlaceholder" },
-        }),
-      );
+      await waitFor(() => expect(routerMock.push).toHaveBeenCalled());
+      expect((await uploadedPayload()).holderMapping).toEqual({
+        小明: { displayName: "小明", kind: "newPlaceholder" },
+      });
     });
 
-    it("取消导入后回到选文件状态且不调用批处理 Action", async () => {
-      const executeAction = await checkFormatWithHolder("小明");
+    it("取消导入后回到选文件状态且不开始导入", async () => {
+      const actions = await checkFormatWithHolder("小明");
 
       fireEvent.click(screen.getByRole("button", { name: "取消导入" }));
 
@@ -457,7 +450,7 @@ describe("DataImportTemplate", () => {
       expect(screen.queryByText("可以导入")).not.toBeInTheDocument();
       expect(screen.getByText("data.xlsx")).toBeInTheDocument();
       expect(screen.getByLabelText("选择文件")).not.toBeDisabled();
-      expect(executeAction).not.toHaveBeenCalled();
+      expect(actions.createJobAction).not.toHaveBeenCalled();
     });
   });
 });

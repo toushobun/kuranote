@@ -114,16 +114,44 @@ export const dataImportResultMessages = {
 
 export const dataImportExecutionMessages = {
   startButton: "开始导入",
-  importingButton: "正在导入…",
-  photoUploadProgress: (done: number, total: number) =>
-    `正在上传照片 ${done}/${total}`,
-  keepPageOpenHint: "请保持页面打开",
+  importingButton: "准备导入…",
+  photoPrepareProgress: (done: number, total: number) =>
+    `正在压缩照片 ${done}/${total}，请稍候`,
+  uploadingHint: "正在上传，完成后就可以离开这个页面",
   successTitle: (count: number) => `已导入 ${count} 笔`,
   partialTitle: (success: number, failed: number) =>
     `已导入 ${success} 笔，${failed} 笔未导入`,
   failureTitle: "没有导入任何记录",
   holderMissingCount: (count: number) => `未匹配持有人 ${count} 笔`,
   createdPlaceholderCount: (count: number) => `新建了 ${count} 位待邀请成员`,
+} as const;
+
+/** 后台导入（#1242）的进度页与入口卡片。 */
+export const importJobPageMessages = {
+  pageTitle: "导入进度",
+  loading: "导入进度加载中",
+  sourceLabels: { excel: "Excel 导入", suishouji: "从随手记导入" },
+  startedAt: (source: string, time: string) => `${source} · ${time} 开始`,
+  statusLabels: {
+    completed: "全部成功",
+    failed: "没有导入",
+    partial: "部分失败",
+    preparing: "准备中",
+    running: "导入中",
+    stopped: "已停止",
+  },
+  progress: (done: number, total: number) => `${done} / ${total} 笔`,
+  successCount: (count: number) => `成功 ${count}`,
+  failureCount: (count: number) => `失败 ${count}`,
+  photoProgress: (done: number, total: number) => `照片 ${done} / ${total} 张`,
+  leaveHint:
+    "可以离开这个页面，或切到其他 App。导入会在后台继续，回来后在「数据导入导出」查看进度。",
+  stopButton: "停止导入",
+  stopPending: "停止中…",
+  stopHint: "停止后，已导入的记录会保留。",
+  stoppedTitle: (success: number, total: number) =>
+    `已停止，导入了 ${success} / ${total} 笔`,
+  runningCardTitle: "正在后台导入",
 } as const;
 
 export const dataImportHolderMappingMessages = {

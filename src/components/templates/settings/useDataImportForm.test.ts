@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ChangeEvent } from "react";
@@ -6,45 +6,39 @@ import type { ChangeEvent } from "react";
 import {
   dataImportErrorCodes,
   dataImportErrorMessages,
-  importBatchSize,
 } from "internal/dataImport";
 import {
   makeAnalyzeImportFileResult,
   makeIncomeExpenseUnit,
 } from "test/mocks/dataImport";
-import type {
-  DataImportBatchActionState,
-  DataImportBatchStateAction,
-} from "types/dataImport";
 
 import { useDataImportForm } from "./useDataImportForm";
 
 const analyzeImportFileMock = vi.hoisted(() => vi.fn());
-const uploadReceiptPhotoMock = vi.hoisted(() => vi.fn());
-
-vi.mock("utils/transactionPhotoUpload", () => ({
-  uploadReceiptPhoto: uploadReceiptPhotoMock,
-}));
+const startMock = vi.hoisted(() => vi.fn());
+const resetStartMock = vi.hoisted(() => vi.fn());
 
 vi.mock("internal/dataImport", async (importOriginal) => ({
   ...(await importOriginal<typeof import("internal/dataImport")>()),
   analyzeImportFile: analyzeImportFileMock,
 }));
 
+vi.mock("templates/settings/useImportJobStart", () => ({
+  useImportJobStart: () => ({
+    error: null,
+    isStarting: false,
+    phase: null,
+    resetStart: resetStartMock,
+    start: startMock,
+  }),
+}));
+
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  let reject!: (reason?: unknown) => void;
-  const promise = new Promise<T>((res, rej) => {
+  const promise = new Promise<T>((res) => {
     resolve = res;
-    reject = rej;
   });
-  return { promise, reject, resolve };
-}
-
-async function flushMicrotasks(times = 5) {
-  for (let i = 0; i < times; i += 1) {
-    await Promise.resolve();
-  }
+  return { promise, resolve };
 }
 
 function mockAnalyzeImportFile(totalCount: number) {
@@ -53,41 +47,17 @@ function mockAnalyzeImportFile(totalCount: number) {
   );
 }
 
-function mockAnalyzeImportFileWithPhotos() {
-  analyzeImportFileMock.mockResolvedValue({
-    result: {
-      ok: true,
-      summary: {
-        balanceAdjustmentCount: 0,
-        incomeExpenseCount: 1,
-        transferCount: 0,
-      },
-    },
-    units: [makeIncomeExpenseUnit()],
-    photosByRow: new Map([
-      [
-        2,
-        ["照片1", "照片2"].map((columnName) => ({
-          rowNumber: 2,
-          columnName,
-          mimeType: "image/jpeg",
-          bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
-        })),
-      ],
-    ]),
-  });
-}
-
-function makeDoneBatch(
-  totalCount: number,
-): DataImportBatchActionState["batch"] {
-  return {
-    createdPlaceholderCount: 0,
-    details: [],
-    failureCount: 0,
-    holderMissingCount: 0,
-    successCount: totalCount,
-  };
+function renderForm(
+  holderMembers: { displayName: string; userId: string }[] = [],
+) {
+  return renderHook(() =>
+    useDataImportForm({
+      createJobAction: vi.fn(),
+      holderMembers,
+      ledgerId: "ledger",
+      startJobAction: vi.fn(),
+    }),
+  );
 }
 
 async function selectFileAndCheckFormat(
@@ -102,89 +72,76 @@ async function selectFileAndCheckFormat(
   });
 }
 
-describe("useDataImportForm 浏览器端解析与分批发送", () => {
+describe("useDataImportForm 浏览器端解析与开始导入", () => {
   beforeEach(() => {
     analyzeImportFileMock.mockReset();
-    uploadReceiptPhotoMock.mockReset();
+    startMock.mockReset();
+    resetStartMock.mockReset();
   });
 
-  it("照片上传进度逐张增加，批次提交时不再显示上传提示", async () => {
-    const first = deferred<{ attachmentId: string }>();
-    const second = deferred<{ attachmentId: string }>();
-    const batch = deferred<DataImportBatchActionState>();
-    uploadReceiptPhotoMock
-      .mockImplementationOnce(() => first.promise)
-      .mockImplementationOnce(() => second.promise);
-    mockAnalyzeImportFileWithPhotos();
-    const executeBatchAction = vi.fn<DataImportBatchStateAction>(
-      async () => batch.promise,
-    );
-    const { result } = renderHook(() =>
-      useDataImportForm(executeBatchAction, [], "ledger"),
-    );
+  it("统计照片张数，开始导入时把文件名、全部单元与照片交给后台导入", async () => {
+    const units = [makeIncomeExpenseUnit()];
+    const photosByRow = new Map([
+      [
+        2,
+        ["照片1", "照片2"].map((columnName) => ({
+          bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
+          columnName,
+          mimeType: "image/jpeg",
+          rowNumber: 2,
+        })),
+      ],
+    ]);
+    analyzeImportFileMock.mockResolvedValue({
+      photosByRow,
+      result: {
+        ok: true,
+        summary: {
+          balanceAdjustmentCount: 0,
+          incomeExpenseCount: 1,
+          transferCount: 0,
+        },
+      },
+      units,
+    });
+    const { result } = renderForm();
     await selectFileAndCheckFormat(result);
     expect(result.current.photoCount).toBe(2);
 
-    let importPromise!: Promise<void>;
-    act(() => {
-      importPromise = result.current.handleStartImport();
-    });
-    await waitFor(() =>
-      expect(uploadReceiptPhotoMock).toHaveBeenCalledTimes(1),
-    );
-    expect(result.current.photoUploadProgress).toEqual({ done: 0, total: 2 });
     await act(async () => {
-      first.resolve({ attachmentId: "photo-1" });
-      await flushMicrotasks();
+      await result.current.handleStartImport();
     });
-    await waitFor(() =>
-      expect(uploadReceiptPhotoMock).toHaveBeenCalledTimes(2),
-    );
-    expect(result.current.photoUploadProgress).toEqual({ done: 1, total: 2 });
-    await act(async () => {
-      second.resolve({ attachmentId: "photo-2" });
-      await flushMicrotasks();
+
+    expect(startMock).toHaveBeenCalledWith({
+      fileName: "data.xlsx",
+      holderMapping: {},
+      photosByRow,
+      units,
     });
-    await waitFor(() => expect(executeBatchAction).toHaveBeenCalledOnce());
-    expect(result.current.photoUploadProgress).toBeNull();
-    await act(async () => {
-      batch.resolve({ batch: makeDoneBatch(1) });
-      await importPromise;
-    });
-    expect(result.current.executionStatus).toBe("completed");
-    expect(result.current.photoUploadProgress).toBeNull();
   });
 
-  it("照片上传期间离开页面不会在上传完成后再写入交易", async () => {
-    const uploading = deferred<{
-      attachmentId: string;
-      height: number;
-      width: number;
-    }>();
-    uploadReceiptPhotoMock.mockReturnValue(uploading.promise);
-    mockAnalyzeImportFileWithPhotos();
-    const executeBatchAction = vi.fn<DataImportBatchStateAction>();
-    const { result, unmount } = renderHook(() =>
-      useDataImportForm(executeBatchAction, [], "ledger"),
-    );
+  it("换文件时清掉上一次开始导入的错误", async () => {
+    mockAnalyzeImportFile(1);
+    const { result } = renderForm();
+
     await selectFileAndCheckFormat(result);
 
-    let importPromise!: Promise<void>;
-    act(() => {
-      importPromise = result.current.handleStartImport();
+    expect(resetStartMock).toHaveBeenCalled();
+  });
+
+  it("检查没通过时不开始导入", async () => {
+    analyzeImportFileMock.mockResolvedValue({
+      result: { issues: [], ok: false },
+      units: [],
     });
-    await waitFor(() => expect(uploadReceiptPhotoMock).toHaveBeenCalledOnce());
-    unmount();
+    const { result } = renderForm();
+    await selectFileAndCheckFormat(result);
 
     await act(async () => {
-      uploading.resolve({
-        attachmentId: "00000000-0000-4000-8000-000000000091",
-        height: 400,
-        width: 400,
-      });
-      await importPromise;
+      await result.current.handleStartImport();
     });
-    expect(executeBatchAction).not.toHaveBeenCalled();
+
+    expect(startMock).not.toHaveBeenCalled();
   });
 
   it("更换文件后忽略旧解析结果，且允许新文件立即重新检查", async () => {
@@ -193,7 +150,7 @@ describe("useDataImportForm 浏览器端解析与分批发送", () => {
     analyzeImportFileMock
       .mockImplementationOnce(() => oldCheck.promise)
       .mockImplementationOnce(() => newCheck.promise);
-    const { result } = renderHook(() => useDataImportForm(vi.fn()));
+    const { result } = renderForm();
     const pick = (name: string) => {
       return result.current.handleFileChange({
         target: { files: [new File(["bytes"], name)] },
@@ -229,7 +186,7 @@ describe("useDataImportForm 浏览器端解析与分批发送", () => {
 
   it("检查格式在浏览器端解析文件，解析结果写入校验状态", async () => {
     mockAnalyzeImportFile(3);
-    const { result } = renderHook(() => useDataImportForm(vi.fn()));
+    const { result } = renderForm();
 
     await selectFileAndCheckFormat(result);
 
@@ -240,7 +197,7 @@ describe("useDataImportForm 浏览器端解析与分批发送", () => {
 
   it("浏览器端解析抛出异常时展示错误提示而不是一直卡在检查中", async () => {
     analyzeImportFileMock.mockRejectedValue(new Error("out of memory"));
-    const { result } = renderHook(() => useDataImportForm(vi.fn()));
+    const { result } = renderForm();
 
     await selectFileAndCheckFormat(result);
 
@@ -249,83 +206,6 @@ describe("useDataImportForm 浏览器端解析与分批发送", () => {
     );
     expect(result.current.isChecking).toBe(false);
   });
-
-  it("开始导入按批切片，每批只发送这一批的行数据而不带文件", async () => {
-    const totalCount = importBatchSize + 3;
-    mockAnalyzeImportFile(totalCount);
-    const executeBatchAction = vi.fn<DataImportBatchStateAction>(
-      async (_previousState, formData) => {
-        const units = JSON.parse(String(formData.get("units"))) as unknown[];
-        return { batch: makeDoneBatch(units.length) };
-      },
-    );
-    const { result } = renderHook(() => useDataImportForm(executeBatchAction));
-    await selectFileAndCheckFormat(result);
-
-    await act(async () => {
-      await result.current.handleStartImport();
-    });
-
-    const sentBatches = executeBatchAction.mock.calls.map(([, formData]) => ({
-      hasFile: formData.has("file"),
-      units: JSON.parse(String(formData.get("units"))) as {
-        row: { rowNumber: number };
-      }[],
-    }));
-    expect(sentBatches.map((batch) => batch.units.length)).toEqual([
-      importBatchSize,
-      3,
-    ]);
-    expect(sentBatches.some((batch) => batch.hasFile)).toBe(false);
-    // 每批都是原始行序中连续的一段，且不重叠。
-    expect(sentBatches[0].units[0].row.rowNumber).toBe(2);
-    expect(sentBatches[1].units[0].row.rowNumber).toBe(importBatchSize + 2);
-    expect(result.current.executionStatus).toBe("completed");
-    expect(result.current.executionResult?.successCount).toBe(totalCount);
-  });
-
-  it.each([
-    ["第一批请求直接抛出", 0],
-    ["第二批请求直接抛出", 1],
-  ])("%s时退出导入中状态并给出错误提示", async (_name, failingBatchIndex) => {
-    mockAnalyzeImportFile(importBatchSize * 2);
-    const executeBatchAction = vi.fn<DataImportBatchStateAction>(async () => {
-      if (executeBatchAction.mock.calls.length - 1 === failingBatchIndex) {
-        throw new Error("network error");
-      }
-      return { batch: makeDoneBatch(importBatchSize) };
-    });
-    const { result } = renderHook(() => useDataImportForm(executeBatchAction));
-    await selectFileAndCheckFormat(result);
-
-    await act(async () => {
-      await result.current.handleStartImport();
-    });
-
-    expect(result.current.executionStatus).toBeNull();
-    expect(result.current.executionError).toBe(
-      dataImportErrorMessages[dataImportErrorCodes.executionFailed],
-    );
-    expect(result.current.isImporting).toBe(false);
-    expect(executeBatchAction).toHaveBeenCalledTimes(failingBatchIndex + 1);
-  });
-
-  it("只有表头没有数据行时不进入导入状态，也不请求服务端", async () => {
-    mockAnalyzeImportFile(0);
-    const executeBatchAction = vi.fn<DataImportBatchStateAction>();
-    const { result } = renderHook(() => useDataImportForm(executeBatchAction));
-    await selectFileAndCheckFormat(result);
-
-    await act(async () => {
-      await result.current.handleStartImport();
-    });
-
-    expect(executeBatchAction).not.toHaveBeenCalled();
-    expect(result.current.executionStatus).toBeNull();
-    expect(result.current.executionError).toBeNull();
-    expect(result.current.executionResult).toBeNull();
-    expect(result.current.isImporting).toBe(false);
-  });
 });
 
 describe("useDataImportForm 持有人映射", () => {
@@ -333,19 +213,14 @@ describe("useDataImportForm 持有人映射", () => {
 
   beforeEach(() => {
     analyzeImportFileMock.mockReset();
+    startMock.mockReset();
   });
 
   function setup(fromAccountHolder: string | null) {
     analyzeImportFileMock.mockResolvedValue(
       makeAnalyzeImportFileResult(2, fromAccountHolder),
     );
-    const executeBatchAction = vi.fn<DataImportBatchStateAction>(async () => ({
-      batch: makeDoneBatch(2),
-    }));
-    const { result } = renderHook(() =>
-      useDataImportForm(executeBatchAction, holderMembers),
-    );
-    return { executeBatchAction, result };
+    return renderForm(holderMembers);
   }
 
   it("存在未匹配持有人时汇总待映射姓名", async () => {
@@ -366,8 +241,8 @@ describe("useDataImportForm 持有人映射", () => {
     expect(result.current.holderMappingCandidates).toEqual([]);
   });
 
-  it("继续导入时每一批都带上持有人映射", async () => {
-    const { executeBatchAction, result } = setup("小明");
+  it("继续导入时带上持有人映射", async () => {
+    const { result } = setup("小明");
     await selectFileAndCheckFormat(result);
 
     await act(async () => {
@@ -376,111 +251,24 @@ describe("useDataImportForm 持有人映射", () => {
       });
     });
 
-    expect(
-      executeBatchAction.mock.calls.map(([, formData]) =>
-        formData.get("holderMapping"),
-      ),
-    ).toEqual([JSON.stringify({ 小明: { kind: "member", userId: "user-1" } })]);
-    expect(result.current.executionStatus).toBe("completed");
+    expect(startMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        holderMapping: { 小明: { kind: "member", userId: "user-1" } },
+      }),
+    );
   });
 
-  it("没有映射步骤时开始导入发送空映射", async () => {
-    const { executeBatchAction, result } = setup("张三");
-    await selectFileAndCheckFormat(result);
-
-    await act(async () => {
-      await result.current.handleStartImport();
-    });
-
-    expect(executeBatchAction.mock.calls[0][1].get("holderMapping")).toBe("{}");
-  });
-
-  it("取消映射放弃本次导入，保留文件、清空解析结果且不请求服务端", async () => {
-    const { executeBatchAction, result } = setup("小明");
+  it("取消映射放弃本次导入，保留文件、清空解析结果且不开始导入", async () => {
+    const { result } = setup("小明");
     await selectFileAndCheckFormat(result);
 
     act(() => {
       result.current.handleCancelHolderMapping();
     });
 
-    expect(executeBatchAction).not.toHaveBeenCalled();
+    expect(startMock).not.toHaveBeenCalled();
     expect(result.current.holderMappingCandidates).toEqual([]);
     expect(result.current.validationState).toEqual({});
-    expect(result.current.executionStatus).toBeNull();
     expect(result.current.selectedFileName).toBe("data.xlsx");
-  });
-
-  describe("新建待邀请成员", () => {
-    const placeholderId = "00000000-0000-4000-8000-000000000051";
-    const newPlaceholderMapping = {
-      小明: { displayName: "小明", kind: "newPlaceholder" },
-    } as const;
-    const resolvedHolderMapping = {
-      小明: { kind: "placeholder", placeholderId },
-    } as const;
-
-    function setupMultiBatch(
-      firstBatch: Awaited<ReturnType<DataImportBatchStateAction>>,
-    ) {
-      const totalCount = importBatchSize + 1;
-      analyzeImportFileMock.mockResolvedValue(
-        makeAnalyzeImportFileResult(totalCount, "小明"),
-      );
-      const executeBatchAction = vi
-        .fn<DataImportBatchStateAction>()
-        .mockResolvedValueOnce(firstBatch)
-        .mockResolvedValueOnce({ batch: makeDoneBatch(1) });
-      const { result } = renderHook(() =>
-        useDataImportForm(executeBatchAction, holderMembers),
-      );
-      return { executeBatchAction, result };
-    }
-
-    function submittedMappings(
-      executeBatchAction: ReturnType<typeof vi.fn<DataImportBatchStateAction>>,
-    ) {
-      return executeBatchAction.mock.calls.map(([, formData]) =>
-        JSON.parse(String(formData.get("holderMapping"))),
-      );
-    }
-
-    it("首批提交新建意图，之后改用服务端返回的已解析映射，并汇总新建人数", async () => {
-      const { executeBatchAction, result } = setupMultiBatch({
-        batch: {
-          ...makeDoneBatch(importBatchSize)!,
-          createdPlaceholderCount: 1,
-        },
-        resolvedHolderMapping,
-      });
-      await selectFileAndCheckFormat(result);
-
-      await act(async () => {
-        await result.current.handleConfirmHolderMapping(newPlaceholderMapping);
-      });
-
-      expect(submittedMappings(executeBatchAction)).toEqual([
-        newPlaceholderMapping,
-        resolvedHolderMapping,
-      ]);
-      expect(result.current.executionStatus).toBe("completed");
-      expect(result.current.executionResult?.createdPlaceholderCount).toBe(1);
-    });
-
-    it("首批失败时停止导入，不自动重试新建", async () => {
-      const { executeBatchAction, result } = setupMultiBatch({
-        error: "账本里已有同名的待邀请成员。",
-      });
-      await selectFileAndCheckFormat(result);
-
-      await act(async () => {
-        await result.current.handleConfirmHolderMapping(newPlaceholderMapping);
-      });
-
-      expect(executeBatchAction).toHaveBeenCalledTimes(1);
-      expect(result.current.executionError).toBe(
-        "账本里已有同名的待邀请成员。",
-      );
-      expect(result.current.executionStatus).toBeNull();
-    });
   });
 });

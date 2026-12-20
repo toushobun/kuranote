@@ -16,18 +16,26 @@ import {
   type ImportHolderMappingCandidate,
 } from "internal/dataImport";
 import type {
+  CreateImportJobAction,
   DataImportActionState,
-  DataImportBatchStateAction,
+  StartImportJobAction,
 } from "types/dataImport";
-import { useDataImportExecution } from "templates/settings/useDataImportExecution";
+import { useImportJobStart } from "templates/settings/useImportJobStart";
 const initialValidationState: DataImportActionState = {};
 
-export function useDataImportForm(
-  executeBatchAction: DataImportBatchStateAction,
-  holderMembers: AccountImportHolder[] = [],
-  ledgerId?: string,
+export function useDataImportForm({
+  createJobAction,
+  holderMembers = [],
+  ledgerId,
+  startJobAction,
   transactionItemSpecialStatusEnabled = false,
-) {
+}: {
+  createJobAction: CreateImportJobAction;
+  holderMembers?: AccountImportHolder[];
+  ledgerId: string;
+  startJobAction: StartImportJobAction;
+  transactionItemSpecialStatusEnabled?: boolean;
+}) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [validationState, setValidationState] = useState<DataImportActionState>(
     initialValidationState,
@@ -37,10 +45,15 @@ export function useDataImportForm(
   const [holderMappingCandidates, setHolderMappingCandidates] = useState<
     ImportHolderMappingCandidate[]
   >([]);
-  const execution = useDataImportExecution(executeBatchAction, ledgerId);
+  const importStart = useImportJobStart({
+    createJobAction,
+    ledgerId,
+    source: "excel",
+    startJobAction,
+  });
   const mountedRef = useRef(true);
   const checkTokenRef = useRef(0);
-  // 浏览器端「检查格式」解析出的全部执行单元，「开始导入」按批切片发给服务端。
+  // 浏览器端「检查格式」解析出的全部执行单元，「开始导入」时整体上传给后台任务。
   const unitsRef = useRef<ImportExecutionUnit[]>([]);
   const photosRef = useRef<Map<number, EmbeddedWorksheetPhoto[]>>(new Map());
   const [photoCount, setPhotoCount] = useState(0);
@@ -55,7 +68,7 @@ export function useDataImportForm(
 
   function resetAfterFileChange(file: File | null) {
     checkTokenRef.current += 1;
-    execution.resetExecution();
+    importStart.resetStart();
     unitsRef.current = [];
     photosRef.current.clear();
     setPhotoCount(0);
@@ -66,7 +79,7 @@ export function useDataImportForm(
   }
 
   async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    if (execution.isImporting) return;
+    if (importStart.isStarting) return;
     const file = event.target.files?.[0];
     if (!file) return;
     event.target.value = "";
@@ -124,7 +137,8 @@ export function useDataImportForm(
 
   async function startImport(holderMapping: ImportHolderMapping) {
     if (!selectedFile || !validationState.result?.ok || isChecking) return;
-    await execution.startExecution({
+    await importStart.start({
+      fileName: selectedFile.name,
       holderMapping,
       photosByRow: photosRef.current,
       units: unitsRef.current,
@@ -141,19 +155,17 @@ export function useDataImportForm(
   }
 
   return {
-    executionError: execution.executionError,
-    executionResult: execution.executionResult,
-    executionStatus: execution.executionStatus,
+    startError: importStart.error,
     handleCancelHolderMapping,
     handleConfirmHolderMapping: startImport,
     handleFileChange,
     handleStartImport,
     holderMappingCandidates,
     isChecking,
-    isImporting: execution.isImporting,
+    isImporting: importStart.isStarting,
     selectedFileName: selectedFile?.name ?? null,
     photoCount,
-    photoUploadProgress: execution.photoUploadProgress,
+    startPhase: importStart.phase,
     validationState,
   };
 }

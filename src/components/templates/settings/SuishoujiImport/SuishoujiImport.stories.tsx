@@ -2,26 +2,12 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
 
 import { buildSuishoujiXlsx } from "test/mocks/suishouji";
-import type { DataImportBatchStateAction } from "types/dataImport";
+import type {
+  CreateImportJobAction,
+  StartImportJobAction,
+} from "types/dataImport";
 
 import { SuishoujiImportTemplate } from "./SuishoujiImport";
-
-const completedAction: DataImportBatchStateAction = async () => ({
-  batch: {
-    createdPlaceholderCount: 0,
-    details: [
-      {
-        reason: "账户已归档，无法导入。",
-        rowNumbers: [3],
-        sheet: "incomeExpense",
-        status: "failed",
-      },
-    ],
-    failureCount: 1,
-    holderMissingCount: 0,
-    successCount: 4,
-  },
-});
 
 // 「检查」在浏览器端真实解析文件，因此 Story 现场生成随手记格式的 xlsx。
 async function selectSampleFile(canvasElement: HTMLElement) {
@@ -54,11 +40,14 @@ const meta = {
   title: "Templates/Settings/SuishoujiImportTemplate",
   component: SuishoujiImportTemplate,
   args: {
-    executeBatchAction: (async () => ({})) as DataImportBatchStateAction,
+    // Story 里不真的上传：建任务一直停在「准备导入」。
+    createJobAction: (() => new Promise(() => {})) as CreateImportJobAction,
     knownMerchantNames: ["肯德基", "西松屋"],
+    ledgerId: "00000000-0000-4000-8000-000000000032",
     ledgerMerchantNames: ["西松屋"],
     loadDailyRate: async () => ({ rate: 0.0465, rateDate: "2026-12-01" }),
     prepareMerchantMergesAction: async () => ({}),
+    startJobAction: (async () => ({})) as StartImportJobAction,
   },
 } satisfies Meta<typeof SuishoujiImportTemplate>;
 
@@ -108,9 +97,8 @@ export const SimilarMerchantDrawer: Story = {
   },
 };
 
-export const Completed: Story = {
-  name: "导入完成（部分失败按原表行号显示）",
-  args: { executeBatchAction: completedAction },
+export const Starting: Story = {
+  name: "准备导入（上传中）",
   play: async ({ canvasElement }) => {
     await selectSampleFile(canvasElement);
     await userEvent.click(

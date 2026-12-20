@@ -4,14 +4,15 @@ import ExcelJS from "exceljs";
 import { makeIncomeExpenseUnit } from "test/mocks/dataImport";
 import { describe, expect, it } from "vitest";
 
-import { parseExecuteDataImportBatchForm } from "internal/dataImport/adapter/next/formParser";
 import type { ImportExecutionUnit } from "internal/dataImport/entity/importRow";
 import { dataImportErrorCodes } from "internal/dataImport/errors";
 import {
-  importBatchSize,
   importHolderMappingMaxEntries,
+  importJobMaxPhotoChunks,
+  importJobMaxUnits,
 } from "internal/dataImport/schema";
 import { analyzeImportFile } from "internal/dataImport/util/analyzeImportFile";
+import { parseImportJobPayload } from "internal/dataImport/util/parseImportJobPayload";
 
 const incomeExpenseUnit = makeIncomeExpenseUnit() as Extract<
   ImportExecutionUnit,
@@ -50,30 +51,21 @@ const balanceAdjustmentUnit: ImportExecutionUnit = {
   },
 };
 
-function buildFormData(
+function entry(unit: unknown, extra: Record<string, unknown> = {}) {
+  return { photoFailed: false, photos: [], rowOrigins: null, unit, ...extra };
+}
+
+/** 组装浏览器上传的 `units.json`；units 是数组时把每个单元包成条目。 */
+function buildPayload(
   units?: unknown,
-  timeZoneOffsetMinutes?: string,
-  holderMapping?: unknown,
+  timeZoneOffsetMinutes?: unknown,
+  holderMapping: unknown = {},
 ) {
-  const formData = new FormData();
-  if (holderMapping !== undefined) {
-    formData.set(
-      "holderMapping",
-      typeof holderMapping === "string"
-        ? holderMapping
-        : JSON.stringify(holderMapping),
-    );
-  }
-  if (units !== undefined) {
-    formData.set(
-      "units",
-      typeof units === "string" ? units : JSON.stringify(units),
-    );
-  }
-  if (timeZoneOffsetMinutes !== undefined) {
-    formData.set("timeZoneOffsetMinutes", timeZoneOffsetMinutes);
-  }
-  return formData;
+  return {
+    holderMapping,
+    timeZoneOffsetMinutes,
+    units: Array.isArray(units) ? units.map((unit) => entry(unit)) : units,
+  };
 }
 
 const executionInvalid = {
@@ -81,36 +73,63 @@ const executionInvalid = {
   ok: false,
 };
 
-describe("parseExecuteDataImportBatchForm", () => {
-  it("照片 ID 在服务端要求 UUID、最多 5 张且不能重复", () => {
-    const one = "00000000-0000-4000-8000-000000000091";
-    const two = "00000000-0000-4000-8000-000000000092";
-    const unitWith = (ids: string[]) => ({
-      ...incomeExpenseUnit,
-      group: { ...incomeExpenseUnit.group, attachmentIds: ids },
+describe("parseImportJobPayload", () => {
+  describe("照片", () => {
+    const photo = {
+      chunk: 0,
+      full: [0, 1000],
+      height: 800,
+      thumbnail: [1000, 200],
+      width: 600,
+    };
+    const payloadWith = (unit: unknown, extra: Record<string, unknown>) => ({
+      holderMapping: {},
+      timeZoneOffsetMinutes: 0,
+      units: [entry(unit, extra)],
     });
-    expect(
-      parseExecuteDataImportBatchForm(
-        buildFormData([unitWith([one, two])], "0"),
-      ).ok,
-    ).toBe(true);
-    for (const ids of [
-      [one, one],
-      ["not-a-uuid"],
-      Array.from(
-        { length: 6 },
-        (_, i) => `00000000-0000-4000-8000-${String(91 + i).padStart(12, "0")}`,
-      ),
-    ]) {
+
+    it("收支单元可以带最多 5 张照片的位置", () => {
+      const photos = Array.from({ length: 5 }, () => photo);
       expect(
-        parseExecuteDataImportBatchForm(buildFormData([unitWith(ids)], "0")),
-      ).toEqual(executionInvalid);
-    }
+        parseImportJobPayload(payloadWith(incomeExpenseUnit, { photos })),
+      ).toEqual({
+        ok: true,
+        value: payloadWith(incomeExpenseUnit, { photos }),
+      });
+    });
+
+    it.each([
+      ["超过 5 张", incomeExpenseUnit, { photos: Array(6).fill(photo) }],
+      ["转账带照片", transferUnit, { photos: [photo] }],
+      ["余额变更标记照片失败", balanceAdjustmentUnit, { photoFailed: true }],
+      [
+        "块号超过上限",
+        incomeExpenseUnit,
+        { photos: [{ ...photo, chunk: importJobMaxPhotoChunks }] },
+      ],
+      ["长度为 0", incomeExpenseUnit, { photos: [{ ...photo, full: [0, 0] }] }],
+      [
+        "偏移为负数",
+        incomeExpenseUnit,
+        { photos: [{ ...photo, thumbnail: [-1, 10] }] },
+      ],
+    ])("%s时返回 executionInvalid", (_name, unit, extra) => {
+      expect(parseImportJobPayload(payloadWith(unit, extra))).toEqual(
+        executionInvalid,
+      );
+    });
+
+    it("随手记的原文件表名与行号一起解析", () => {
+      const rowOrigins = [{ rowNumber: 12, sheetLabel: "支出" }];
+      expect(
+        parseImportJobPayload(payloadWith(transferUnit, { rowOrigins })).ok,
+      ).toBe(true);
+    });
   });
 
   it("合法的收支与转账单元连同时区偏移一起解析", () => {
-    const result = parseExecuteDataImportBatchForm(
-      buildFormData([incomeExpenseUnit, transferUnit], "-540"),
+    const result = parseImportJobPayload(
+      buildPayload([incomeExpenseUnit, transferUnit], -540),
     );
 
     expect(result).toEqual({
@@ -118,22 +137,20 @@ describe("parseExecuteDataImportBatchForm", () => {
       value: {
         holderMapping: {},
         timeZoneOffsetMinutes: -540,
-        units: [incomeExpenseUnit, transferUnit],
+        units: [entry(incomeExpenseUnit), entry(transferUnit)],
       },
     });
   });
 
   it("余额变更单元保留带符号差值", () => {
     expect(
-      parseExecuteDataImportBatchForm(
-        buildFormData([balanceAdjustmentUnit], "-540"),
-      ),
+      parseImportJobPayload(buildPayload([balanceAdjustmentUnit], -540)),
     ).toEqual({
       ok: true,
       value: {
         holderMapping: {},
         timeZoneOffsetMinutes: -540,
-        units: [balanceAdjustmentUnit],
+        units: [entry(balanceAdjustmentUnit)],
       },
     });
   });
@@ -151,15 +168,15 @@ describe("parseExecuteDataImportBatchForm", () => {
       };
 
       expect(
-        parseExecuteDataImportBatchForm(
-          buildFormData([transferUnit], "-540", holderMapping),
+        parseImportJobPayload(
+          buildPayload([transferUnit], -540, holderMapping),
         ),
       ).toEqual({
         ok: true,
         value: {
           holderMapping,
           timeZoneOffsetMinutes: -540,
-          units: [transferUnit],
+          units: [entry(transferUnit)],
         },
       });
     });
@@ -173,17 +190,16 @@ describe("parseExecuteDataImportBatchForm", () => {
       );
 
       expect(
-        parseExecuteDataImportBatchForm(
-          buildFormData([transferUnit], "-540", holderMapping),
-        ).ok,
+        parseImportJobPayload(buildPayload([transferUnit], -540, holderMapping))
+          .ok,
       ).toBe(true);
     });
 
     it("新建待邀请成员的名字恰好 100 个字符时可以通过", () => {
       const name = "あ".repeat(100);
       expect(
-        parseExecuteDataImportBatchForm(
-          buildFormData([transferUnit], "-540", {
+        parseImportJobPayload(
+          buildPayload([transferUnit], -540, {
             [name]: { displayName: name, kind: "newPlaceholder" },
           }),
         ).ok,
@@ -248,8 +264,8 @@ describe("parseExecuteDataImportBatchForm", () => {
       ],
     ])("%s时返回 executionInvalid", (_name, holderMapping) => {
       expect(
-        parseExecuteDataImportBatchForm(
-          buildFormData([transferUnit], "-540", holderMapping),
+        parseImportJobPayload(
+          buildPayload([transferUnit], -540, holderMapping),
         ),
       ).toEqual(executionInvalid);
     });
@@ -260,7 +276,7 @@ describe("parseExecuteDataImportBatchForm", () => {
       ...balanceAdjustmentUnit,
       row: { ...balanceAdjustmentUnit.row, amount },
     };
-    expect(parseExecuteDataImportBatchForm(buildFormData([unit], "0"))).toEqual(
+    expect(parseImportJobPayload(buildPayload([unit], 0))).toEqual(
       executionInvalid,
     );
   });
@@ -271,8 +287,8 @@ describe("parseExecuteDataImportBatchForm", () => {
     ["units 不是数组", { kind: "transfer" }],
     ["units 为空数组", []],
     [
-      "units 超过单批上限",
-      Array.from({ length: importBatchSize + 1 }, () => transferUnit),
+      "units 超过上限",
+      Array.from({ length: importJobMaxUnits + 1 }, () => transferUnit),
     ],
     ["未知的单元类型", [{ kind: "other" }]],
     [
@@ -335,17 +351,17 @@ describe("parseExecuteDataImportBatchForm", () => {
       [{ group: { items: [], rowNumbers: [2] }, kind: "incomeExpense" }],
     ],
   ])("%s时返回 executionInvalid", (_name, units) => {
-    expect(
-      parseExecuteDataImportBatchForm(buildFormData(units, "-540")),
-    ).toEqual(executionInvalid);
+    expect(parseImportJobPayload(buildPayload(units, -540))).toEqual(
+      executionInvalid,
+    );
   });
 
-  it.each([undefined, "abc", "1.5", "841", "-841"])(
+  it.each([undefined, "abc", 1.5, 841, -841])(
     "非法时区偏移 %s 返回 executionInvalid",
     (timeZoneOffsetMinutes) => {
       expect(
-        parseExecuteDataImportBatchForm(
-          buildFormData([transferUnit], timeZoneOffsetMinutes),
+        parseImportJobPayload(
+          buildPayload([transferUnit], timeZoneOffsetMinutes),
         ),
       ).toEqual(executionInvalid);
     },
@@ -423,9 +439,7 @@ describe("parseExecuteDataImportBatchForm", () => {
     const buffer = await workbook.xlsx.writeBuffer();
 
     const { units } = await analyzeImportFile(new File([buffer], "bill.xlsx"));
-    const result = parseExecuteDataImportBatchForm(
-      buildFormData(units, "-540"),
-    );
+    const result = parseImportJobPayload(buildPayload(units, -540));
 
     expect(units).toHaveLength(1);
     expect(result.ok).toBe(true);
@@ -465,15 +479,15 @@ describe("parseExecuteDataImportBatchForm", () => {
       kind: "incomeExpense",
     };
 
-    expect(
-      parseExecuteDataImportBatchForm(buildFormData([unit], "-540")),
-    ).toEqual(executionInvalid);
+    expect(parseImportJobPayload(buildPayload([unit], -540))).toEqual(
+      executionInvalid,
+    );
   });
 
   it("账户类型不是合法值时拒绝", () => {
     expect(
-      parseExecuteDataImportBatchForm(
-        buildFormData(
+      parseImportJobPayload(
+        buildPayload(
           [
             {
               ...balanceAdjustmentUnit,

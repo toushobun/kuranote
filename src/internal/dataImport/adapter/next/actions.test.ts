@@ -3,17 +3,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  createExecutionService: vi.fn(),
+  createImportJobService: vi.fn(),
   createRequestContainer: vi.fn(),
   createServerRequestDependencies: vi.fn(),
-  executeBatch: vi.fn(),
-  loggerError: vi.fn(),
   requireCurrentUserAndLedger: vi.fn(),
   revalidatePath: vi.fn(),
+  service: {
+    createJob: vi.fn(),
+    getJobView: vi.fn(),
+    startJob: vi.fn(),
+    stopJob: vi.fn(),
+  },
 }));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
-
 vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
   requireCurrentUserAndLedger: mocks.requireCurrentUserAndLedger,
 }));
@@ -24,278 +27,193 @@ vi.mock("internal/container", () => ({
   createRequestContainer: mocks.createRequestContainer,
 }));
 
-import { executeDataImportBatch } from "internal/dataImport/adapter/next/actions";
 import {
-  dataImportErrorCodes,
-  dataImportErrorMessages,
-  dataImportExecutionErrorMessages,
-  importIncomeLinkErrorMessages,
-} from "internal/dataImport/errors";
+  createImportJob,
+  loadImportJob,
+  startImportJob,
+  stopImportJob,
+} from "internal/dataImport/adapter/next/actions";
+import { importJobMessages } from "internal/dataImport/errors";
 import {
   ConflictError,
   ValidationError,
 } from "internal/shared/errors/appError";
+import { makeImportJobView } from "test/mocks/importJob";
 
-import {
-  makeIncomeExpenseUnit,
-  specialStatusImportRows,
-} from "test/mocks/dataImport";
-
+const jobId = makeImportJobView().id;
 const ledgerId = "00000000-0000-4000-8000-000000000032";
 const userId = "00000000-0000-4000-8000-000000000031";
 const currentLedger = {
   baseCurrency: "JPY",
+  currentUserRole: "owner" as const,
   id: ledgerId,
   name: "家庭账本",
-  currentUserRole: "owner" as const,
 };
 
-const transferUnit = {
-  kind: "transfer",
-  row: {
-    amount: 100,
-    fromAccountCurrency: "JPY",
-    fromAccountHolder: null,
-    fromAccountName: "钱包",
-    fromAccountType: "cash",
-    note: null,
-    rowNumber: 2,
-    toAccountCurrency: "JPY",
-    toAccountHolder: null,
-    toAccountName: "银行卡",
-    toAccountType: "bank",
-    transactionAt: "2026-09-17 10:00:00",
-  },
-};
-
-const mappedUserId = "00000000-0000-4000-8000-000000000033";
-const placeholderId = "00000000-0000-4000-8000-000000000051";
-
-function createFormData(
-  units: unknown = [transferUnit],
-  holderMapping: unknown = { 小明: { kind: "member", userId: mappedUserId } },
-) {
-  const formData = new FormData();
-  formData.set("units", JSON.stringify(units));
-  formData.set("holderMapping", JSON.stringify(holderMapping));
-  formData.set("timeZoneOffsetMinutes", "-540");
-  return formData;
-}
-
-function createBatchOutput() {
-  return {
-    createdPlaceholderCount: 0,
-    details: [],
-    failureCount: 0,
-    holderMissingCount: 0,
-    resolvedHolderMapping: {},
-    successCount: 1,
-  };
-}
+const errorState = (error: string) => ({
+  error,
+  errorKey: expect.any(String),
+});
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
   mocks.requireCurrentUserAndLedger.mockResolvedValue({
     currentLedger,
     userId,
   });
-  mocks.createServerRequestDependencies.mockResolvedValue({
-    logger: { error: mocks.loggerError, info: vi.fn(), warn: vi.fn() },
-  });
+  mocks.createServerRequestDependencies.mockResolvedValue({});
   mocks.createRequestContainer.mockReturnValue({
-    dataImport: {
-      createExecutionService: mocks.createExecutionService,
-    },
+    dataImport: { createImportJobService: mocks.createImportJobService },
   });
-  mocks.createExecutionService.mockReturnValue({
-    executeBatch: mocks.executeBatch,
+  mocks.createImportJobService.mockReturnValue(mocks.service);
+});
+
+describe("createImportJob", () => {
+  it("用当前账本与用户建任务，返回上传目录", async () => {
+    mocks.service.createJob.mockResolvedValue({
+      folder: `${userId}/${jobId}`,
+      jobId,
+    });
+
+    const state = await createImportJob({
+      fileName: " 随手记.xlsx ",
+      photoChunkCount: 2,
+      source: "suishouji",
+    });
+
+    expect(state).toEqual({ folder: `${userId}/${jobId}`, jobId });
+    expect(mocks.createImportJobService).toHaveBeenCalledWith(
+      currentLedger,
+      userId,
+    );
+    expect(mocks.service.createJob).toHaveBeenCalledWith({
+      fileName: "随手记.xlsx",
+      photoChunkCount: 2,
+      source: "suishouji",
+    });
+  });
+
+  it.each([
+    ["文件名为空", { fileName: " ", photoChunkCount: 0, source: "excel" }],
+    ["来源未知", { fileName: "a.xlsx", photoChunkCount: 0, source: "other" }],
+    [
+      "照片块数超过上限",
+      { fileName: "a.xlsx", photoChunkCount: 101, source: "excel" },
+    ],
+  ])("%s时不建任务", async (_name, input) => {
+    const state = await createImportJob(
+      input as Parameters<typeof createImportJob>[0],
+    );
+
+    expect(state).toEqual(errorState(importJobMessages.startFailed));
+    expect(mocks.service.createJob).not.toHaveBeenCalled();
   });
 });
 
-describe("executeDataImportBatch", () => {
-  it.each(specialStatusImportRows)(
-    "服务端重新检查功能开关，禁止整批写入：%j",
-    async (row) => {
-      const state = await executeDataImportBatch(
-        {},
-        createFormData([transferUnit, makeIncomeExpenseUnit(row)], {}),
-      );
-      expect(state.error).toBe(importIncomeLinkErrorMessages.featureDisabled);
-      expect(mocks.createExecutionService).not.toHaveBeenCalled();
-      expect(mocks.executeBatch).not.toHaveBeenCalled();
-    },
-  );
+describe("startImportJob", () => {
+  it("开始后失效数据导入导出页，让入口页显示进度卡片", async () => {
+    mocks.service.startJob.mockResolvedValue(undefined);
 
-  it("目标账本已开启功能时交给执行 Service", async () => {
-    mocks.requireCurrentUserAndLedger.mockResolvedValue({
-      currentLedger: {
-        ...currentLedger,
-        transactionItemSpecialStatusEnabled: true,
-      },
-      userId,
-    });
-    mocks.executeBatch.mockResolvedValue(createBatchOutput());
-    const unit = makeIncomeExpenseUnit({ pendingReimbursement: true });
-    const state = await executeDataImportBatch({}, createFormData([unit], {}));
-    expect(state.batch?.successCount).toBe(1);
-    expect(mocks.executeBatch).toHaveBeenCalledOnce();
+    expect(await startImportJob(jobId)).toEqual({});
+    expect(mocks.service.startJob).toHaveBeenCalledWith(jobId);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/settings/data");
   });
 
-  it("每批重新确认当前账本，并将当前用户与这一批行数据交给执行 Service", async () => {
-    mocks.executeBatch.mockResolvedValue({
-      ...createBatchOutput(),
-      resolvedHolderMapping: { 小明: { kind: "member", userId: mappedUserId } },
-    });
+  it("同一账本已有导入在进行时返回 Service 的文案", async () => {
+    mocks.service.startJob.mockRejectedValue(
+      new ConflictError("import_job_running", importJobMessages.alreadyRunning),
+    );
 
-    const state = await executeDataImportBatch({}, createFormData());
-
-    expect(mocks.requireCurrentUserAndLedger).toHaveBeenCalledOnce();
-    expect(mocks.createExecutionService).toHaveBeenCalledWith(currentLedger);
-    expect(mocks.executeBatch).toHaveBeenCalledWith({
-      holderMapping: { 小明: { kind: "member", userId: mappedUserId } },
-      ledgerId,
-      timeZoneOffsetMinutes: -540,
-      units: [transferUnit],
-      userId,
-    });
-    expect(state.batch).toMatchObject({ successCount: 1 });
+    expect(await startImportJob(jobId)).toEqual(
+      errorState(importJobMessages.alreadyRunning),
+    );
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
-  it("返回已解析的持有人映射，并在新建待邀请成员后失效相关页面", async () => {
-    const resolvedHolderMapping = {
-      奶奶: { kind: "placeholder", placeholderId },
-    };
-    mocks.executeBatch.mockResolvedValue({
-      ...createBatchOutput(),
-      createdPlaceholderCount: 1,
-      resolvedHolderMapping,
-    });
+  it("未知异常只返回统一兜底提示", async () => {
+    mocks.service.startJob.mockRejectedValue(new Error("database secret"));
 
-    const state = await executeDataImportBatch(
-      {},
-      createFormData(undefined, {
-        奶奶: { displayName: "奶奶", kind: "newPlaceholder" },
-      }),
-    );
-
-    expect(mocks.executeBatch).toHaveBeenCalledWith(
-      expect.objectContaining({
-        holderMapping: {
-          奶奶: { displayName: "奶奶", kind: "newPlaceholder" },
-        },
-      }),
-    );
-    expect(state.resolvedHolderMapping).toEqual(resolvedHolderMapping);
-    expect(state.batch).toEqual(
-      expect.objectContaining({ createdPlaceholderCount: 1 }),
-    );
-    expect(state.batch).not.toHaveProperty("resolvedHolderMapping");
-    expect(mocks.revalidatePath).toHaveBeenCalledWith(
-      `/ledgers/${ledgerId}/settings`,
-    );
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/accounts");
-    expect(mocks.revalidatePath).toHaveBeenCalledWith("/settings/data/import");
-  });
-
-  it("非法持有人映射在调用执行 Service 前返回安全错误", async () => {
-    const state = await executeDataImportBatch(
-      {},
-      createFormData(undefined, { 小明: mappedUserId }),
-    );
-
-    expect(state).toEqual({
-      error: dataImportErrorMessages[dataImportErrorCodes.executionInvalid],
-      errorKey: expect.any(String),
-    });
-    expect(mocks.executeBatch).not.toHaveBeenCalled();
-  });
-
-  it("新建待邀请成员失败时返回执行 Service 的安全文案，不失效页面", async () => {
-    mocks.executeBatch.mockRejectedValue(
-      new ConflictError(
-        "holder_mapping_conflict",
-        dataImportExecutionErrorMessages.newPlaceholderMemberConflict(["奶奶"]),
-      ),
-    );
-
-    const state = await executeDataImportBatch(
-      {},
-      createFormData(undefined, {
-        奶奶: { displayName: "奶奶", kind: "newPlaceholder" },
-      }),
-    );
-
-    expect(state).toEqual({
-      error: dataImportExecutionErrorMessages.newPlaceholderMemberConflict([
-        "奶奶",
-      ]),
-      errorKey: expect.any(String),
-    });
-    expect(state.resolvedHolderMapping).toBeUndefined();
-    expect(mocks.revalidatePath).not.toHaveBeenCalled();
-  });
-
-  it("先校验登录状态与账本成员身份，再解析表单", async () => {
-    mocks.requireCurrentUserAndLedger.mockRejectedValueOnce(
-      new Error("NEXT_REDIRECT:/login"),
-    );
-
-    await expect(executeDataImportBatch({}, createFormData())).rejects.toThrow(
-      "NEXT_REDIRECT:/login",
-    );
-    expect(mocks.executeBatch).not.toHaveBeenCalled();
-  });
-
-  it("非法行数据在调用执行 Service 前返回安全错误", async () => {
-    const state = await executeDataImportBatch({}, createFormData([]));
-
-    expect(state).toEqual({
-      error: dataImportErrorMessages[dataImportErrorCodes.executionInvalid],
-      errorKey: expect.any(String),
-    });
-    expect(mocks.executeBatch).not.toHaveBeenCalled();
-  });
-
-  it("执行 Service 的应用错误安全返回给客户端", async () => {
-    mocks.executeBatch.mockRejectedValue(
-      new ValidationError("reference_invalid", "账户持有人不存在。"),
-    );
-
-    const state = await executeDataImportBatch({}, createFormData());
-
-    expect(state).toEqual({
-      error: "账户持有人不存在。",
-      errorKey: expect.any(String),
-    });
-  });
-
-  it("未知异常只记录安全日志并返回统一兜底提示", async () => {
-    mocks.executeBatch.mockRejectedValue(new Error("database secret"));
-
-    const state = await executeDataImportBatch({}, createFormData());
-
-    expect(state).toEqual({
-      error: dataImportErrorMessages[dataImportErrorCodes.executionFailed],
-      errorKey: expect.any(String),
-    });
-    expect(mocks.loggerError).toHaveBeenCalledWith(
-      "[dataImport] execute batch action failed unexpectedly",
-      expect.objectContaining({ errorName: "Error", ledgerId }),
+    expect(await startImportJob(jobId)).toEqual(
+      errorState(importJobMessages.startFailed),
     );
   });
 
-  it("依赖构造瞬时异常时返回安全兜底提示，而不是抛给客户端", async () => {
+  it("依赖构造瞬时异常时返回兜底提示，而不是抛给客户端", async () => {
     mocks.createServerRequestDependencies.mockRejectedValue(
       new Error("connection reset"),
     );
 
-    const state = await executeDataImportBatch({}, createFormData());
+    expect(await startImportJob(jobId)).toEqual(
+      errorState(importJobMessages.startFailed),
+    );
+  });
 
-    expect(state).toEqual({
-      error: dataImportErrorMessages[dataImportErrorCodes.executionFailed],
-      errorKey: expect.any(String),
-    });
-    expect(mocks.executeBatch).not.toHaveBeenCalled();
+  it("任务 ID 不是 UUID 时不调用 Service", async () => {
+    expect(await startImportJob("job-1")).toEqual(
+      errorState(importJobMessages.notFound),
+    );
+    expect(mocks.service.startJob).not.toHaveBeenCalled();
+  });
+
+  it("先校验登录状态与账本成员身份", async () => {
+    mocks.requireCurrentUserAndLedger.mockRejectedValueOnce(
+      new Error("NEXT_REDIRECT:/login"),
+    );
+
+    await expect(startImportJob(jobId)).rejects.toThrow("NEXT_REDIRECT:/login");
+    expect(mocks.service.startJob).not.toHaveBeenCalled();
+  });
+});
+
+describe("stopImportJob", () => {
+  it("停止后失效数据导入导出页", async () => {
+    mocks.service.stopJob.mockResolvedValue(undefined);
+
+    expect(await stopImportJob(jobId)).toEqual({});
+    expect(mocks.service.stopJob).toHaveBeenCalledWith(jobId);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/settings/data");
+  });
+
+  it("应用错误安全返回", async () => {
+    mocks.service.stopJob.mockRejectedValue(
+      new ValidationError("import_job_not_found", importJobMessages.notFound),
+    );
+
+    expect(await stopImportJob(jobId)).toEqual(
+      errorState(importJobMessages.notFound),
+    );
+  });
+});
+
+describe("loadImportJob", () => {
+  it("导入中只返回进度，不失效页面", async () => {
+    const job = makeImportJobView({ createdPlaceholderCount: 1 });
+    mocks.service.getJobView.mockResolvedValue(job);
+
+    expect(await loadImportJob(jobId)).toEqual({ job });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("结束且新建了待邀请成员时失效成员相关页面", async () => {
+    mocks.service.getJobView.mockResolvedValue(
+      makeImportJobView({ createdPlaceholderCount: 1, status: "completed" }),
+    );
+
+    await loadImportJob(jobId);
+
+    expect(mocks.revalidatePath.mock.calls.map(([path]) => path)).toEqual([
+      `/ledgers/${ledgerId}/settings`,
+      "/accounts",
+      "/settings/data/import",
+    ]);
+  });
+
+  it("读取失败时返回兜底提示", async () => {
+    mocks.service.getJobView.mockRejectedValue(new Error("timeout"));
+
+    expect(await loadImportJob(jobId)).toEqual(
+      errorState(importJobMessages.loadFailed),
+    );
   });
 });
