@@ -12,7 +12,7 @@ import { readWorksheetPhotos } from "internal/dataImport/util/readWorksheetPhoto
 
 export const suishoujiPhotoColumnNames = ["图片1", "图片2"] as const;
 
-/** 各表必须有的列；「项目」「成员」「记账人」等其他列不读取。 */
+/** 各表必须有的列；「项目」「成员」有就读取，「记账人」等其他列不读取。 */
 const requiredColumnsBySheet: Record<SuishoujiSheetName, readonly string[]> = {
   支出: [
     "日期",
@@ -38,8 +38,6 @@ const requiredColumnsBySheet: Record<SuishoujiSheetName, readonly string[]> = {
   余额变更: ["日期", "账户1", "账户币种", "金额", "备注"],
   负债变更: ["日期", "账户1", "账户币种", "金额", "备注"],
 };
-
-const ignoredColumns = ["成员", "项目"] as const;
 
 const suishoujiSheetNames = Object.keys(
   requiredColumnsBySheet,
@@ -95,7 +93,7 @@ export async function parseSuishoujiWorkbook(
   const result: SuishoujiWorkbook = {
     adjustments: [],
     crossCurrencyTransfers: [],
-    hasIgnoredColumns: false,
+    hasMemberColumn: false,
     incomeExpenses: [],
     transferPhotoCount: 0,
     transfers: [],
@@ -130,10 +128,9 @@ export async function parseSuishoujiWorkbook(
       dateText: row.get("日期"),
       note: row.get("备注"),
       origin: { rowNumber: row.rowNumber, sheet },
+      project: row.get("项目"),
     });
-    result.hasIgnoredColumns ||= dataRows.some((row) =>
-      ignoredColumns.some((column) => row.get(column)),
-    );
+    result.hasMemberColumn ||= dataRows.some((row) => row.get("成员"));
 
     if (sheet === "支出" || sheet === "收入") {
       const { photosByRow } = readWorksheetPhotos(

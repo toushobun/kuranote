@@ -20,6 +20,7 @@ function row(
     origin: { rowNumber: 2, sheet: "支出" },
     parentCategoryName: "饮食",
     photos: [],
+    project: "",
     type: "expense",
     ...values,
   };

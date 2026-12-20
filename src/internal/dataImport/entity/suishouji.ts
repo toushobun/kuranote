@@ -28,6 +28,8 @@ export type SuishoujiIncomeExpenseRow = {
   merchant: string;
   note: string;
   origin: SuishoujiRowOrigin;
+  /** 「项目」列；按用户选择不导入或写进备注。 */
+  project: string;
   parentCategoryName: string;
   photos: EmbeddedWorksheetPhoto[];
   type: "expense" | "income";
@@ -40,6 +42,8 @@ export type SuishoujiTransferRow = {
   merchant: string;
   note: string;
   origin: SuishoujiRowOrigin;
+  /** 「项目」列；按用户选择不导入或写进备注。 */
+  project: string;
   toAccount: SuishoujiAccount;
 };
 
@@ -50,6 +54,8 @@ export type SuishoujiBalanceAdjustmentRow = {
   dateText: string;
   note: string;
   origin: SuishoujiRowOrigin;
+  /** 「项目」列；按用户选择不导入或写进备注。 */
+  project: string;
 };
 
 export type SuishoujiWorkbook = {
@@ -59,8 +65,8 @@ export type SuishoujiWorkbook = {
    * 只列出位置提醒用户导入后手动补记。
    */
   crossCurrencyTransfers: SuishoujiTransferRow[];
-  /** 「成员」「项目」列有内容；这些列不会导入，只用于提醒。 */
-  hasIgnoredColumns: boolean;
+  /** 「成员」列有内容；本应用没有对应字段，不导入，只用于提醒。 */
+  hasMemberColumn: boolean;
   incomeExpenses: SuishoujiIncomeExpenseRow[];
   /** 转账表里的照片张数；本应用的转账没有照片，不导入。 */
   transferPhotoCount: number;
@@ -91,4 +97,6 @@ export type SuishoujiImportDecisions = {
   /** 采用的备注商家：分组键 → 商家名（用户可能改过名字）；不在其中的分组不采用。 */
   acceptedNoteMerchants: ReadonlyMap<string, string>;
   includePhotos: boolean;
+  /** 「项目」列写进备注；否则不导入。 */
+  projectToNote: boolean;
 };

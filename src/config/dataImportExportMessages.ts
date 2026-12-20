@@ -158,8 +158,9 @@ export const suishoujiImportMessages = {
     expense: (count: number) => `支出 ${count} 笔`,
     income: (count: number) => `收入 ${count} 笔`,
   },
-  ignoredColumnsHint: "「成员」「项目」列不会导入",
-  liabilityHint: "「负债变更」按余额变更导入，负数表示欠款增加",
+  memberColumnHint: "「成员」列不会导入",
+  liabilityHint:
+    "「负债变更」按余额变更导入；随手记里欠款为正数，本应用里欠款为负数，会反号导入",
   crossCurrencyTransfersHint: (count: number, rows: number[]) =>
     `${count} 笔跨币种转账缺少到账金额，不会导入，请导入后手动补记（转账 第 ${rows.join("、")} 行）`,
   transferPhotosHint: (count: number) => `转账的 ${count} 张照片不会导入`,
@@ -203,6 +204,12 @@ export const suishoujiImportMessages = {
     nameRequired: "商家名不能为空",
     cancel: "取消",
     confirm: "确定",
+  },
+  project: {
+    title: (count: number) => `有 ${count} 笔填了「项目」`,
+    hint: "本应用没有「项目」，可以写进备注保留下来",
+    toNote: "写进备注（例：项目：旅行）",
+    discard: "不导入",
   },
   photos: {
     title: "一起导入照片",

@@ -205,6 +205,7 @@ export function makeSuishoujiNoMerchantRows(
     origin: { rowNumber: index + 2, sheet: "支出" },
     parentCategoryName: "饮食",
     photos: [],
+    project: "",
     type: "expense",
   }));
 }

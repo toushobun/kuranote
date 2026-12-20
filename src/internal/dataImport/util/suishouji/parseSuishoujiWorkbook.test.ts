@@ -42,11 +42,14 @@ describe("parseSuishoujiWorkbook", () => {
     ]);
   });
 
-  it("「成员」「项目」有内容时标记为不导入的列", async () => {
-    expect((await parseOk({ 支出: [{}] })).hasIgnoredColumns).toBe(false);
-    expect(
-      (await parseOk({ 支出: [{ 项目: "旅行" }] })).hasIgnoredColumns,
-    ).toBe(true);
+  it("读取「项目」，「成员」有内容时标记出来", async () => {
+    const plain = await parseOk({ 支出: [{}] });
+    const filled = await parseOk({ 支出: [{ 成员: "🔵鄧", 项目: "旅行" }] });
+
+    expect(plain.hasMemberColumn).toBe(false);
+    expect(plain.incomeExpenses[0]!.project).toBe("");
+    expect(filled.hasMemberColumn).toBe(true);
+    expect(filled.incomeExpenses[0]!.project).toBe("旅行");
   });
 
   it("读取贴在「图片N」格子里的照片，转账照片只计数", async () => {

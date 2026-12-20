@@ -50,6 +50,7 @@ export function useSuishoujiImport({
     ReadonlyMap<string, AccountType>
   >(new Map());
   const [includePhotos, setIncludePhotos] = useState(true);
+  const [projectToNote, setProjectToNote] = useState(true);
   const [noMerchantMode, setNoMerchantMode] =
     useState<NoMerchantMode>("import");
   const [issues, setIssues] = useState<ImportValidationIssue[]>([]);
@@ -72,6 +73,7 @@ export function useSuishoujiImport({
     acceptedNoteMerchants,
     accountTypes,
     includePhotos,
+    projectToNote,
   };
 
   function analyze(file: LoadedFile, nextDecisions: SuishoujiImportDecisions) {
@@ -101,6 +103,7 @@ export function useSuishoujiImport({
     setIssues([]);
     setNoMerchantMode("import");
     setIncludePhotos(true);
+    setProjectToNote(true);
     if (file.size > maxImportFileSizeBytes) {
       setFileError(dataImportErrorMessages[dataImportErrorCodes.fileTooLarge]);
       return;
@@ -136,6 +139,7 @@ export function useSuishoujiImport({
         acceptedNoteMerchants: nextAccepted,
         accountTypes: nextAccountTypes,
         includePhotos: true,
+        projectToNote: true,
       });
     } catch {
       if (isCurrentCheck())
@@ -189,12 +193,17 @@ export function useSuishoujiImport({
       crossCurrencyTransferRows: workbook.crossCurrencyTransfers.map(
         (row) => row.origin.rowNumber,
       ),
-      hasIgnoredColumns: workbook.hasIgnoredColumns,
+      hasMemberColumn: workbook.hasMemberColumn,
       hasLiabilityRows: workbook.adjustments.some(
         (row) => row.origin.sheet === "负债变更",
       ),
       noMerchantRows,
       noteCount,
+      projectRowCount: [
+        ...rows,
+        ...workbook.transfers,
+        ...workbook.adjustments,
+      ].filter((row) => row.project).length,
       photoCount: rows.reduce((total, row) => total + row.photos.length, 0),
       renamedCategories,
       transferPhotoCount: workbook.transferPhotoCount,
@@ -243,11 +252,13 @@ export function useSuishoujiImport({
     isChecking,
     issues,
     noMerchantMode,
+    projectToNote,
     rowOrigin,
     setAcceptedNoteMerchants,
     setAccountType,
     setIncludePhotos,
     setNoMerchantMode,
+    setProjectToNote,
     summary,
   };
 }

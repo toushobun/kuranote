@@ -3,6 +3,9 @@
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Alert from "@mui/material/Alert";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Radio from "@mui/material/Radio";
+import RadioGroup from "@mui/material/RadioGroup";
 import Stack from "@mui/material/Stack";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
@@ -108,6 +111,14 @@ export function SuishoujiImportTemplate({
               }}
               onModeChange={state.setNoMerchantMode}
             />
+            {summary.projectRowCount > 0 ? (
+              <ProjectCard
+                count={summary.projectRowCount}
+                disabled={execution.isImporting}
+                onChange={state.setProjectToNote}
+                toNote={state.projectToNote}
+              />
+            ) : null}
             {summary.photoCount > 0 ? (
               <PhotoCard
                 checked={state.includePhotos}
@@ -183,7 +194,7 @@ export function SuishoujiImportTemplate({
 
 function summaryHints(summary: SuishoujiImportSummary) {
   return [
-    summary.hasIgnoredColumns && m.ignoredColumnsHint,
+    summary.hasMemberColumn && m.memberColumnHint,
     summary.hasLiabilityRows && m.liabilityHint,
     summary.crossCurrencyTransferRows.length > 0 &&
       m.crossCurrencyTransfersHint(
@@ -237,6 +248,50 @@ function SummaryCard({ summary }: { summary: SuishoujiImportSummary }) {
             </Typography>
           </Stack>
         ))}
+      </Stack>
+    </SectionCard>
+  );
+}
+
+function ProjectCard({
+  count,
+  disabled,
+  onChange,
+  toNote,
+}: {
+  count: number;
+  disabled: boolean;
+  onChange: (toNote: boolean) => void;
+  toNote: boolean;
+}) {
+  const titleId = useId();
+  return (
+    <SectionCard>
+      <Stack spacing={0.5}>
+        <Typography id={titleId} sx={{ fontWeight: 700 }}>
+          {m.project.title(count)}
+        </Typography>
+        <Typography variant="body2" color="textSecondary">
+          {m.project.hint}
+        </Typography>
+        <RadioGroup
+          aria-labelledby={titleId}
+          value={toNote ? "note" : "discard"}
+          onChange={(event) => onChange(event.target.value === "note")}
+        >
+          <FormControlLabel
+            control={<Radio />}
+            disabled={disabled}
+            label={m.project.toNote}
+            value="note"
+          />
+          <FormControlLabel
+            control={<Radio />}
+            disabled={disabled}
+            label={m.project.discard}
+            value="discard"
+          />
+        </RadioGroup>
       </Stack>
     </SectionCard>
   );

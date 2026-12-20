@@ -108,12 +108,19 @@ function joinNote(...parts: string[]) {
   return parts.filter(Boolean).join(" ");
 }
 
+/** 随手记信用账户的余额以欠款为正，本应用以欠款为负：负债变更反号导入。 */
+function negateAmount(amount: string) {
+  if (amount.startsWith("-")) return amount.slice(1);
+  return Number(amount) === 0 ? amount : `-${amount}`;
+}
+
 /**
  * 把随手记文件转换成本应用导入格式的表格（#876），之后复用现有的校验与导入流程。
  * 表格行号从 2 起连续编号；`origins` 记录每行对应的随手记原表与行号，用于显示问题位置。
  * - 支出、收入合并为「收支」表；商家按 `sources` 与用户的选择决定；
  * - 转账表的商家没有对应字段，写在备注前面；
- * - 「余额变更」「负债变更」按原符号导入为余额变更（负债变更的负数 = 欠款增加）。
+ * - 「余额变更」导入为余额变更；「负债变更」反号导入（随手记以欠款为正，本应用以欠款为负）；
+ * - 「项目」按用户选择写进备注或不导入。
  */
 export function buildSuishoujiImportTables(
   workbook: SuishoujiWorkbook,
@@ -127,6 +134,10 @@ export function buildSuishoujiImportTables(
         guessSuishoujiAccountType(account.name),
     ) ?? "";
   const tables: ParsedTable[] = [];
+  const projectNote = (project: string) =>
+    decisions.projectToNote && project
+      ? suishoujiFileErrorMessages.projectNote(project)
+      : "";
 
   const photos: EmbeddedWorksheetPhoto[] = [];
   const hasPhotos =
@@ -169,7 +180,7 @@ export function buildSuishoujiImportTables(
         row.account.currency,
         typeLabel(row.account),
         row.amount,
-        note,
+        joinNote(note, projectNote(row.project)),
       ],
       rowNumber,
     };
@@ -208,7 +219,7 @@ export function buildSuishoujiImportTables(
             row.toAccount.currency,
             typeLabel(row.toAccount),
             row.amount,
-            joinNote(row.merchant, row.note),
+            joinNote(row.merchant, row.note, projectNote(row.project)),
           ],
           rowNumber,
         };
@@ -233,8 +244,10 @@ export function buildSuishoujiImportTables(
             row.account.name,
             row.account.currency,
             typeLabel(row.account),
-            row.amount,
-            row.note,
+            row.origin.sheet === "负债变更"
+              ? negateAmount(row.amount)
+              : row.amount,
+            joinNote(row.note, projectNote(row.project)),
           ],
           rowNumber,
         };

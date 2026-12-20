@@ -30,6 +30,7 @@ function decisions(
     acceptedNoteMerchants: new Map(),
     accountTypes: new Map(),
     includePhotos: true,
+    projectToNote: false,
     ...values,
   };
 }
@@ -153,6 +154,50 @@ describe("buildSuishoujiImportTables", () => {
     expect(withPhotos.tables[0]!.photos).toHaveLength(2);
     expect(withoutPhotos.tables[0]!.headerRow).not.toContain("照片1");
     expect(withoutPhotos.tables[0]!.photos).toBeUndefined();
+  });
+});
+
+describe("负债变更与项目", () => {
+  it("负债变更反号导入，余额变更原样导入", async () => {
+    const { sources, workbook } = await load({
+      余额变更: [{ 金额: -485.51 }],
+      负债变更: [{ 金额: 343675 }, { 金额: -21000 }, { 金额: 0 }],
+    });
+
+    const { tables } = buildSuishoujiImportTables(
+      workbook,
+      sources,
+      decisions(),
+    );
+
+    const header = tables[0]!.headerRow;
+    expect(
+      tables[0]!.rows.map(({ cells }) => cells[header.indexOf("金额")]),
+    ).toEqual(["-485.51", "-343675", "21000", "0"]);
+  });
+
+  it("「项目」按选择写进备注或不导入", async () => {
+    const { sources, workbook } = await load({
+      支出: [{ 商家: "711", 备注: "午饭", 项目: "旅行" }],
+      转账: [{ 项目: "旅行" }],
+      余额变更: [{ 项目: "旅行" }],
+    });
+    const notes = (projectToNote: boolean) =>
+      buildSuishoujiImportTables(
+        workbook,
+        sources,
+        decisions({ projectToNote }),
+      ).tables.map((table) => {
+        const column = table.headerRow.indexOf("备注");
+        return table.rows[0]!.cells[column];
+      });
+
+    expect(notes(true)).toEqual([
+      "午饭 项目：旅行",
+      "项目：旅行",
+      "项目：旅行",
+    ]);
+    expect(notes(false)).toEqual(["午饭", "", ""]);
   });
 });
 

@@ -66,10 +66,14 @@ describe("SuishoujiImportTemplate", () => {
     });
 
     expect(screen.getByText("支出 4 笔 · 余额变更 1 笔")).toBeInTheDocument();
-    expect(screen.getByText("「成员」「项目」列不会导入")).toBeInTheDocument();
     expect(
-      screen.getByText("「负债变更」按余额变更导入，负数表示欠款增加"),
+      screen.getByText(
+        "「负债变更」按余额变更导入；随手记里欠款为正数，本应用里欠款为负数，会反号导入",
+      ),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "写进备注（例：项目：旅行）" }),
+    ).toBeChecked();
     expect(
       screen.getByText("其中 1 笔的备注里可能有商家，点「调整」确认"),
     ).toBeInTheDocument();
@@ -137,6 +141,18 @@ describe("SuishoujiImportTemplate", () => {
     ).toBeInTheDocument();
     fireEvent.click(photoSwitch);
     expect(photoSwitch).not.toBeChecked();
+  });
+
+  it("选择不导入「项目」时备注里不写项目", async () => {
+    const action = renderTemplate();
+    await selectFile({ 支出: [{ 商家: "711", 备注: "午饭", 项目: "旅行" }] });
+
+    expect(screen.getByText("有 1 笔填了「项目」")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "不导入" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始导入" }));
+
+    await waitFor(() => expect(action).toHaveBeenCalled());
+    expect(importedUnits(action)[0]?.group?.items[0]?.note).toBe("午饭");
   });
 
   it("没有照片时不显示照片开关", async () => {

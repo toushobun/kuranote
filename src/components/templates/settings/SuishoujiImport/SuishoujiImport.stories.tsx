@@ -29,7 +29,7 @@ async function selectSampleFile(canvasElement: HTMLElement) {
     支出: [
       { 商家: "711", 支出账户: "📙 Rakuten", photos: 1 },
       { 备注: "肯德基", 支出账户: "🚙 ICOCA" },
-      { 备注: "新天地，雪糕", 成员: "🔵鄧" },
+      { 备注: "新天地，雪糕", 成员: "🔵鄧", 项目: "旅行" },
       { 备注: "" },
     ],
     收入: [{ 收入账户: "📘 Debit", 商家: "株式会社" }],
