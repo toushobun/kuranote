@@ -17,11 +17,19 @@ import { ValidationError } from "internal/shared/errors/appError";
 import {
   buildMerchantChecklist,
   getAddedMerchantPresetKeys,
+  getMerchantPresetMatchNames,
 } from "utils/merchantPresets";
+import { normalizeSearchText } from "utils/merchants";
 
 export interface MerchantPresetService {
   load(ledgerId: string): Promise<MerchantPresetOptions>;
   add(ledgerId: string, input: MerchantPresetInput): Promise<number>;
+  /**
+   * 名称与某个预设商家的正式名或别名完全一致（不区分大小写）时，按预设添加这家商家
+   * （带图标、官网、别名与商家分类）。返回这家预设商家的全部名称；没有对上时返回 null。
+   * 账本里已有这家预设商家时不重复添加，同样返回名称，由调用方找到已有商家。
+   */
+  addByName(ledgerId: string, name: string): Promise<string[] | null>;
 }
 
 export function createMerchantPresetService({
@@ -91,6 +99,26 @@ export function createMerchantPresetService({
         ledgerId,
         payload: buildLedgerSetupMerchantPayload(keys, template),
       });
+    },
+    async addByName(ledgerId, name) {
+      await merchantService.assertCanManage({ ledgerId });
+      const region = await repository.getRegion(ledgerId);
+      const template = templateService.getTemplate(region ?? "jp");
+      if (!template) return null;
+      const normalized = normalizeSearchText(name);
+      // 只认唯一指向一家预设商家的名称，同一个别名属于多家时不猜。
+      const match = [...getMerchantPresetMatchNames(template)].find(
+        ([, names]) =>
+          names.some((value) => normalizeSearchText(value) === normalized),
+      );
+      if (!match) return null;
+      const [key, names] = match;
+      // 已有同名商家时 RPC 会跳过，不修改已有资料。
+      await repository.add({
+        ledgerId,
+        payload: buildLedgerSetupMerchantPayload([key], template),
+      });
+      return names;
     },
   };
 }

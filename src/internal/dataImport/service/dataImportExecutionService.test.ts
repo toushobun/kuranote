@@ -138,6 +138,7 @@ function createDependencies() {
   };
   const merchantImportService: MerchantImportService = {
     addAliases: vi.fn(async () => undefined),
+    addPresetMerchant: vi.fn(async () => null),
     addTag: vi.fn(async () => undefined),
     createMerchant: vi.fn(async ({ name }) => ({
       merchantId: `merchant-${name}`,
@@ -440,10 +441,16 @@ describe("DataImportExecutionService", () => {
       context: {
         categories?: CategoryImportEntry[];
         merchants?: MerchantImportEntry[];
+        /** 对上预设商家时 addPresetMerchant 返回的商家。 */
+        preset?: { merchant: MerchantImportEntry; tags: MerchantImportTag[] };
         tags?: MerchantImportTag[];
       } = {},
     ) {
       const dependencies = createDependencies();
+      if (context.preset)
+        vi.mocked(
+          dependencies.merchantImportService.addPresetMerchant,
+        ).mockResolvedValue(context.preset);
       vi.mocked(
         dependencies.categoryImportService.listCategories,
       ).mockResolvedValue(context.categories ?? []);
@@ -609,6 +616,35 @@ describe("DataImportExecutionService", () => {
       );
       for (const input of createNormalInputs(dependencies)) {
         expect(input).toMatchObject({ merchantId: "merchant-Costco" });
+      }
+    });
+
+    it("账本里没有、但对上预设商家时按预设添加，预设的其他写法也归到这家", async () => {
+      const { dependencies, result } = executeRows(
+        [{ 商家: "セブン" }, { 商家: "7-Eleven" }],
+        {
+          preset: {
+            merchant: {
+              id: "merchant-seven",
+              matchNames: ["セブン-イレブン", "セブン", "7-Eleven"],
+              tagIds: ["tag-convenience"],
+            },
+            tags: [{ id: "tag-convenience", name: "便利店" }],
+          },
+        },
+      );
+
+      expect((await result).successCount).toBe(2);
+      const { addPresetMerchant, createMerchant } =
+        dependencies.merchantImportService;
+      expect(addPresetMerchant).toHaveBeenCalledOnce();
+      expect(addPresetMerchant).toHaveBeenCalledWith({
+        ledgerId: "ledger-1",
+        name: "セブン",
+      });
+      expect(createMerchant).not.toHaveBeenCalled();
+      for (const input of createNormalInputs(dependencies)) {
+        expect(input).toMatchObject({ merchantId: "merchant-seven" });
       }
     });
 
@@ -1402,6 +1438,29 @@ describe("持有人映射", () => {
         ledgerId: "ledger-1",
       }),
     ).resolves.toEqual(["永旺", "AEON", "肯德基"]);
+  });
+
+  it("prepareMerchantMerges 合并后的名称对上预设商家时按预设添加", async () => {
+    const dependencies = createDependencies();
+    vi.mocked(
+      dependencies.merchantImportService.addPresetMerchant,
+    ).mockResolvedValue({
+      merchant: { id: "m-preset", matchNames: ["西松屋"], tagIds: [] },
+      tags: [],
+    });
+
+    await createDataImportExecutionService(dependencies).prepareMerchantMerges({
+      ledgerId: "ledger-1",
+      merges: [{ aliases: ["西松屋1"], name: "西松屋" }],
+    });
+
+    const { addAliases, createMerchant } = dependencies.merchantImportService;
+    expect(createMerchant).not.toHaveBeenCalled();
+    expect(addAliases).toHaveBeenCalledWith({
+      aliases: ["西松屋1"],
+      ledgerId: "ledger-1",
+      merchantId: "m-preset",
+    });
   });
 
   it("prepareMerchantMerges 找到或新建合并后的商家，别名跳过属于别的商家的写法", async () => {

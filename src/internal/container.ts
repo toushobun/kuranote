@@ -398,6 +398,7 @@ export function createRequestContainer(
               logger: dependencies.logger,
               merchantImportService: createMerchantImportService(
                 this.merchant.service,
+                this.merchant.presetService,
               ),
               transactionImportService: createTransactionImportService({
                 service: this.transaction.service,

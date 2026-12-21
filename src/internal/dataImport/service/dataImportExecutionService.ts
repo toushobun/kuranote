@@ -326,16 +326,25 @@ export function createDataImportExecutionService({
         }
         let merchant = matches[0];
         if (!merchant) {
-          const created = await merchantImportService.createMerchant({
+          // 名称对上预设商家时按预设添加（带图标、别名等），否则新建普通商家。
+          const preset = await merchantImportService.addPresetMerchant({
             ledgerId,
             name: merge.name,
-            tagIds: [],
           });
-          merchant = {
-            id: created.merchantId,
-            matchNames: [merge.name],
-            tagIds: [],
-          };
+          if (preset) {
+            merchant = preset.merchant;
+          } else {
+            const created = await merchantImportService.createMerchant({
+              ledgerId,
+              name: merge.name,
+              tagIds: [],
+            });
+            merchant = {
+              id: created.merchantId,
+              matchNames: [merge.name],
+              tagIds: [],
+            };
+          }
           merchants.push(merchant);
         }
         const target = merchant;
@@ -646,9 +655,27 @@ export function createDataImportExecutionService({
           );
         }
 
+        let matched = matches[0];
+        if (!matched) {
+          // 账本里没有、但名称对上预设商家（正式名或别名）时按预设添加，
+          // 之后预设的其他写法也都归到这家商家。
+          const preset = await merchantImportService.addPresetMerchant({
+            ledgerId,
+            name,
+          });
+          if (preset) {
+            matched = preset.merchant;
+            merchants.push(matched);
+            for (const tag of preset.tags) {
+              if (!merchantTags.some((known) => known.id === tag.id))
+                merchantTags.push(tag);
+            }
+          }
+        }
+
         const tag = await resolveMerchantTag(tagName);
-        if (matches.length === 1) {
-          const merchant = matches[0];
+        if (matched) {
+          const merchant = matched;
           if (tag && !merchant.tagIds.includes(tag.id)) {
             await merchantImportService.addTag({
               ledgerId,

@@ -185,4 +185,46 @@ describe("merchantPresetService", () => {
     expect(options.items).toHaveLength(194);
     expect(options.templateVersion).toBe(template.version);
   });
+
+  describe("addByName", () => {
+    const alias = preset.aliases[0].alias;
+
+    it("名称对上预设商家的别名（不区分大小写）时按预设添加，返回预设的全部名称", async () => {
+      const { service, repository } = setup();
+
+      const names = await service.addByName(
+        "ledger",
+        ` ${alias.toUpperCase()} `,
+      );
+
+      expect(names).toContain(preset.name);
+      expect(names).toContain(alias);
+      expect(repository.add).toHaveBeenCalledWith({
+        ledgerId: "ledger",
+        payload: expect.objectContaining({
+          merchants: [expect.objectContaining({ name: preset.name })],
+        }),
+      });
+    });
+
+    it("没对上预设商家时不写入，返回 null", async () => {
+      const { service, repository } = setup();
+
+      expect(await service.addByName("ledger", "街角的无名小店")).toBeNull();
+      expect(repository.add).not.toHaveBeenCalled();
+    });
+
+    it("没有管理权限时不读取模板，也不写入", async () => {
+      const { service, repository, merchantService } = setup();
+      merchantService.assertCanManage.mockRejectedValue(
+        new AuthorizationError("permission_denied", "denied"),
+      );
+
+      await expect(service.addByName("ledger", alias)).rejects.toBeInstanceOf(
+        AuthorizationError,
+      );
+      expect(repository.getRegion).not.toHaveBeenCalled();
+      expect(repository.add).not.toHaveBeenCalled();
+    });
+  });
 });
