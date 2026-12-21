@@ -1,7 +1,8 @@
 "use client";
 
-import EastRoundedIcon from "@mui/icons-material/EastRounded";
+import HeightRoundedIcon from "@mui/icons-material/HeightRounded";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import Chip from "@mui/material/Chip";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
@@ -22,6 +23,8 @@ export type MerchantMergeSide = {
 };
 
 type MerchantMergeConfirmProps = {
+  /** 合并到还没添加的预设商家（#1250）：标出会先添加到账本。 */
+  intoPreset?: boolean;
   name: string;
   onNameChange: (name: string) => void;
   source: MerchantMergeSide;
@@ -50,6 +53,7 @@ function MergeSide({ side }: { side: MerchantMergeSide }) {
 
 /** 确认合并：选择合并后名称，并说明合并会怎么处理。 */
 export function MerchantMergeConfirm({
+  intoPreset = false,
   name,
   onNameChange,
   source,
@@ -70,9 +74,19 @@ export function MerchantMergeConfirm({
 
   return (
     <Stack spacing={2}>
+      {intoPreset ? (
+        <Chip
+          color="primary"
+          label={merchantMergeText.presetBadge}
+          size="small"
+          sx={{ alignSelf: "flex-end" }}
+          variant="outlined"
+        />
+      ) : null}
       <Stack direction="row" sx={{ alignItems: "center" }}>
         <MergeSide side={source} />
-        <EastRoundedIcon color="action" />
+        {/* 两个商家合在一起，不分方向：横放的双向箭头 */}
+        <HeightRoundedIcon color="action" sx={{ transform: "rotate(90deg)" }} />
         <MergeSide side={target} />
       </Stack>
       <Stack spacing={0.5}>

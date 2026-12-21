@@ -9,6 +9,7 @@ import {
   validateCreateMerchantForm,
   validateCreateMerchantTagForm,
   validateFetchMerchantIconForm,
+  validateMergeMerchantIntoPresetForm,
   validateMergeMerchantsForm,
   validateReorderMerchantTagsForm,
   validateReorderMerchantsForm,
@@ -238,6 +239,35 @@ describe("merchant schema", () => {
     expect(
       validateMergeMerchantsForm(
         createFormData({ name: " ", targetMerchantId }),
+      ),
+    ).toEqual({ error: "merchant_merge_name_invalid", ok: false });
+  });
+
+  it("合并到预设商家读取预设 key 与合并后名称 #1250", () => {
+    expect(
+      validateMergeMerchantIntoPresetForm(
+        createFormData({ presetKey: "nishimatsuya" }),
+      ),
+    ).toEqual({
+      ok: true,
+      value: {
+        name: "LIFE",
+        presetKey: "nishimatsuya",
+        sourceMerchantId: merchantId,
+      },
+    });
+    expect(
+      validateMergeMerchantIntoPresetForm(
+        createFormData({ presetKey: "../x" }),
+      ),
+    ).toEqual({ error: "merchant_preset_invalid", ok: false });
+    expect(validateMergeMerchantIntoPresetForm(createFormData())).toEqual({
+      error: "merchant_preset_invalid",
+      ok: false,
+    });
+    expect(
+      validateMergeMerchantIntoPresetForm(
+        createFormData({ name: " ", presetKey: "nishimatsuya" }),
       ),
     ).toEqual({ error: "merchant_merge_name_invalid", ok: false });
   });

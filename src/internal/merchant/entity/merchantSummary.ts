@@ -26,3 +26,6 @@ export type MerchantEntryOptions = {
   })[];
   tags: MerchantTagSummary[];
 };
+
+/** 商家管理页筛选「其他」（没有任何商家分类的商家）时的 tagId（#1250）。 */
+export const merchantUntaggedFilterId = "none";

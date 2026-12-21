@@ -70,6 +70,32 @@ export function createMerchantMergeOptions(): MerchantMergeOptions {
         ],
       }),
     ],
+    presets: [
+      {
+        iconUrl: null,
+        key: "nishimatsuya",
+        name: "西松屋",
+        regions: ["jp"],
+        searchTexts: [
+          { kind: "formal", text: "西松屋" },
+          { kind: "alias", text: "Nishimatsuya" },
+        ],
+        similar: true,
+        tagNames: ["购物订阅"],
+      },
+      {
+        iconUrl: null,
+        key: "uniqlo",
+        name: "优衣库",
+        regions: ["jp", "cn"],
+        searchTexts: [
+          { kind: "formal", text: "优衣库" },
+          { kind: "alias", text: "ユニクロ" },
+        ],
+        similar: false,
+        tagNames: ["购物订阅"],
+      },
+    ],
     sourceRecordCount: 12,
   };
 }

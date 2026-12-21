@@ -4,6 +4,7 @@ import { createSupabaseMock } from "test/supabaseMock";
 import {
   AuthenticationError,
   AuthorizationError,
+  ConflictError,
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
@@ -99,6 +100,50 @@ describe("merchantPresetRepository", () => {
     await expect(repository.listExistingNames("ledger")).rejects.toMatchObject({
       code: "merchant_preset_load_failed",
       message: "预设商家读取失败，请稍后重试。",
+    });
+  });
+  describe("mergeIntoPreset #1250", () => {
+    const input = {
+      ledgerId: "ledger",
+      name: "西松屋",
+      payload,
+      sourceMerchantId: "source",
+    };
+
+    it("用同一个补齐后的 payload 调用同事务合并 RPC", async () => {
+      const { repository, supabase } = setup({ rpcResponse: { data: true } });
+      await expect(repository.mergeIntoPreset(input)).resolves.toBe(true);
+      expect(supabase.rpc).toHaveBeenCalledWith("merge_merchant_into_preset", {
+        p_ledger_id: "ledger",
+        p_name: "西松屋",
+        p_payload: {
+          accounts: [],
+          multiAccountPaymentEnabled: false,
+          specialStatusEnabled: false,
+          ...payload,
+        },
+        p_source_merchant_id: "source",
+      });
+    });
+
+    it("预设已被添加（RPC 返回 false）时返回 false", async () => {
+      const { repository } = setup({ rpcResponse: { data: false } });
+      await expect(repository.mergeIntoPreset(input)).resolves.toBe(false);
+    });
+
+    it.each([
+      ["merchant_merge_name_invalid", ValidationError],
+      ["merchant_merge_note_too_long", ValidationError],
+      ["merchant_merge_invalid", ValidationError],
+      ["merchant_merge_failed", ConflictError],
+      ["merchant_preset_invalid", ValidationError],
+    ])("合并的业务错误：%s", async (details, type) => {
+      const { repository } = setup({
+        rpcResponse: { error: { details, message: "private SQL" } },
+      });
+      await expect(repository.mergeIntoPreset(input)).rejects.toBeInstanceOf(
+        type,
+      );
     });
   });
 });

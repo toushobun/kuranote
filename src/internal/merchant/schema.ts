@@ -51,6 +51,11 @@ export type MergeMerchantsValues = {
   targetMerchantId: string;
 };
 
+export type MergeMerchantIntoPresetValues = Omit<
+  MergeMerchantsValues,
+  "targetMerchantId"
+> & { presetKey: string };
+
 export type SetPreferredMerchantAliasValues = {
   aliasId: string | null;
   merchantId: string;
@@ -246,6 +251,19 @@ export function validateArchiveMerchantForm(
     : merchantIdResult;
 }
 
+/** 合并的被合并商家与合并后名称：合并到账本商家 / 预设商家共用。 */
+function parseMergeSourceAndName(formData: FormData) {
+  const source = parseRequiredUuidField(
+    formData,
+    "merchantId",
+    merchantErrorCodes.merchantInvalid,
+  );
+  if (!source.ok) return source;
+  const name = parseMerchantName(formData);
+  if (!name.ok) return invalid(merchantErrorCodes.merchantMergeNameInvalid);
+  return valid({ name: name.value, sourceMerchantId: source.value });
+}
+
 export function validateMergeMerchantsForm(
   formData: FormData,
 ): ValidationResult<
@@ -254,28 +272,38 @@ export function validateMergeMerchantsForm(
   | typeof merchantErrorCodes.merchantMergeInvalid
   | typeof merchantErrorCodes.merchantMergeNameInvalid
 > {
-  const source = parseRequiredUuidField(
-    formData,
-    "merchantId",
-    merchantErrorCodes.merchantInvalid,
-  );
-  if (!source.ok) return source;
+  const base = parseMergeSourceAndName(formData);
+  if (!base.ok) return base;
   const target = parseRequiredUuidField(
     formData,
     "targetMerchantId",
     merchantErrorCodes.merchantMergeInvalid,
   );
   if (!target.ok) return target;
-  if (target.value === source.value) {
+  if (target.value === base.value.sourceMerchantId) {
     return invalid(merchantErrorCodes.merchantMergeInvalid);
   }
-  const name = parseMerchantName(formData);
-  if (!name.ok) return invalid(merchantErrorCodes.merchantMergeNameInvalid);
-  return valid({
-    name: name.value,
-    sourceMerchantId: source.value,
-    targetMerchantId: target.value,
-  });
+  return valid({ ...base.value, targetMerchantId: target.value });
+}
+
+const presetKeyPattern = /^[a-z0-9_]{1,100}$/;
+
+/** 合并到预设商家（#1250）：表单带 presetKey 而不是 targetMerchantId。 */
+export function validateMergeMerchantIntoPresetForm(
+  formData: FormData,
+): ValidationResult<
+  MergeMerchantIntoPresetValues,
+  | typeof merchantErrorCodes.merchantInvalid
+  | typeof merchantErrorCodes.merchantMergeNameInvalid
+  | typeof merchantErrorCodes.merchantPresetInvalid
+> {
+  const base = parseMergeSourceAndName(formData);
+  if (!base.ok) return base;
+  const presetKey = formData.get("presetKey");
+  if (typeof presetKey !== "string" || !presetKeyPattern.test(presetKey)) {
+    return invalid(merchantErrorCodes.merchantPresetInvalid);
+  }
+  return valid({ ...base.value, presetKey });
 }
 
 export function validateSetPreferredMerchantAliasForm(

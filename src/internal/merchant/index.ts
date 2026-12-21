@@ -3,6 +3,7 @@ export type {
   MerchantSearchText,
   MerchantSummary,
 } from "internal/merchant/entity/merchantSummary";
+export { merchantUntaggedFilterId } from "internal/merchant/entity/merchantSummary";
 export {
   isMerchantActionErrorCode,
   merchantErrorCodes,
@@ -25,4 +26,5 @@ export type { MerchantPresetOptions } from "internal/merchant/entity/merchantPre
 export type {
   MerchantMergeOption,
   MerchantMergeOptions,
+  MerchantMergePresetOption,
 } from "internal/merchant/entity/merchantMergeOptions";

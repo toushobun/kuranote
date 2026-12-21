@@ -57,4 +57,13 @@ describe("loadMerchantsView", () => {
       tagId: null,
     });
   });
+
+  it("「其他」筛选的 tagId 原样传给 Service #1250", async () => {
+    await loadMerchantsView({ tagId: "none" });
+    expect(mocks.list).toHaveBeenCalledWith({
+      keyword: "",
+      ledgerId,
+      tagId: "none",
+    });
+  });
 });

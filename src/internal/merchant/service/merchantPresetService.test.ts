@@ -5,8 +5,13 @@ import { buildMerchantChecklist } from "utils/merchantPresets";
 import { createMerchantPresetService } from "./merchantPresetService";
 import {
   AuthorizationError,
+  ConflictError,
   ValidationError,
 } from "internal/shared/errors/appError";
+import {
+  createMerchantAliasRow,
+  createMerchantRow,
+} from "test/mocks/merchants";
 
 function setup(
   region: "jp" | "cn" | null = "jp",
@@ -18,8 +23,22 @@ function setup(
       .fn()
       .mockResolvedValue({ names: existingNames, aliases: existingNames }),
     add: vi.fn().mockResolvedValue(1),
+    mergeIntoPreset: vi.fn().mockResolvedValue(true),
   };
-  const merchantService = { assertCanManage: vi.fn() };
+  const merchantService = {
+    assertCanManage: vi.fn(),
+    getMerchant: vi.fn().mockResolvedValue(
+      createMerchantRow({
+        aliases: [createMerchantAliasRow({ alias: "にしまつや" })],
+        id: "source",
+        name: "西松屋1",
+      }),
+    ),
+    listMergeOptions: vi.fn().mockResolvedValue({
+      options: [],
+      sourceRecordCount: 12,
+    }),
+  };
   const service = createMerchantPresetService({
     repository,
     merchantService,
@@ -225,6 +244,81 @@ describe("merchantPresetService", () => {
       );
       expect(repository.getRegion).not.toHaveBeenCalled();
       expect(repository.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("合并到预设商家 #1250", () => {
+    it("候选只列没添加的预设，写法相近的排前面，带分类名与地区", async () => {
+      const { service } = setup("jp", ["优衣库"]);
+
+      const result = await service.loadMergeOptions({
+        ledgerId: "ledger",
+        merchantId: "source",
+      });
+
+      expect(result.sourceRecordCount).toBe(12);
+      expect(result.presets[0]).toEqual(
+        expect.objectContaining({
+          key: "nishimatsuya",
+          name: "西松屋",
+          regions: ["jp"],
+          similar: true,
+          tagNames: ["购物订阅"],
+        }),
+      );
+      expect(result.presets.some(({ key }) => key === "uniqlo")).toBe(false);
+      expect(result.presets.filter(({ similar }) => similar)).toHaveLength(1);
+    });
+
+    it("按预设资料调用同事务的合并 RPC", async () => {
+      const { service, repository } = setup();
+
+      await service.mergeIntoPreset({
+        ledgerId: "ledger",
+        name: "西松屋",
+        presetKey: "nishimatsuya",
+        sourceMerchantId: "source",
+      });
+
+      expect(repository.mergeIntoPreset).toHaveBeenCalledWith({
+        ledgerId: "ledger",
+        name: "西松屋",
+        payload: expect.objectContaining({
+          merchants: [expect.objectContaining({ name: "西松屋" })],
+        }),
+        sourceMerchantId: "source",
+      });
+    });
+
+    it.each([
+      ["不存在的预设", "no_such_preset", []],
+      ["已添加到账本的预设", "nishimatsuya", ["西松屋"]],
+    ])("%s不能合并", async (_label, presetKey, existing) => {
+      const { service, repository } = setup("jp", existing);
+
+      await expect(
+        service.mergeIntoPreset({
+          ledgerId: "ledger",
+          name: "西松屋",
+          presetKey,
+          sourceMerchantId: "source",
+        }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(repository.mergeIntoPreset).not.toHaveBeenCalled();
+    });
+
+    it("RPC 发现预设已被添加（返回 false）时提示刷新后重试", async () => {
+      const { service, repository } = setup();
+      repository.mergeIntoPreset.mockResolvedValue(false);
+
+      await expect(
+        service.mergeIntoPreset({
+          ledgerId: "ledger",
+          name: "西松屋",
+          presetKey: "nishimatsuya",
+          sourceMerchantId: "source",
+        }),
+      ).rejects.toBeInstanceOf(ConflictError);
     });
   });
 });

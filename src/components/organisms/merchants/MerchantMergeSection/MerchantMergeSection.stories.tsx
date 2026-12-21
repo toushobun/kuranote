@@ -61,3 +61,32 @@ export const Confirm: Story = {
     await expect(await body.findByText("合并后的名称")).toBeInTheDocument();
   },
 };
+
+export const PickPreset: Story = {
+  name: "从预设选",
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: /合并到其他商家/ }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("tab", { name: "从预设选" }));
+    await expect(
+      await body.findByText(/购物订阅 · 日本 · 写法相近/),
+    ).toBeInTheDocument();
+  },
+};
+
+export const ConfirmPreset: Story = {
+  name: "确认合并到预设商家",
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: /合并到其他商家/ }),
+    );
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("tab", { name: "从预设选" }));
+    await userEvent.click(await body.findByRole("button", { name: /^西松屋/ }));
+    await expect(
+      await body.findByRole("button", { name: "添加并合并" }),
+    ).toBeInTheDocument();
+  },
+};

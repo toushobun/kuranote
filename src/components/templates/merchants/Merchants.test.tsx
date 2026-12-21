@@ -298,6 +298,43 @@ describe("MerchantsTemplate", () => {
     ).not.toBe("solid");
   });
 
+  it("分类筛选末尾固定显示「其他」，不出现在管理分类里 #1250", () => {
+    const tag = {
+      icon: "supermarket",
+      id: "tag-1",
+      merchant_count: 1,
+      name: "超市",
+      sort_order: 0,
+    };
+    render(<MerchantsTemplate {...baseProps} tags={[tag]} untaggedCount={3} />);
+
+    const filter = screen.getByTestId("merchant-tag-filter-list");
+    const links = within(filter).getAllByRole("link");
+    expect(links.at(-1)).toHaveAccessibleName(/其他/);
+    expect(links.at(-1)).toHaveAttribute("href", "/merchants?tagId=none");
+    expect(links.at(-1)).toHaveTextContent("3");
+
+    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
+    expect(
+      within(screen.getByTestId("merchant-tag-management-list")).queryByText(
+        "其他",
+      ),
+    ).toBeNull();
+  });
+
+  it("筛选「其他」时显示当前筛选并在搜索时保留 tagId #1250", () => {
+    render(
+      <MerchantsTemplate {...baseProps} untaggedCount={1} untaggedSelected />,
+    );
+
+    expect(screen.getByText(/其他 · 1 个商家/)).toBeInTheDocument();
+    expect(document.querySelector('input[name="tagId"]')).toHaveValue("none");
+    expect(screen.getByRole("link", { name: "清除筛选" })).toHaveAttribute(
+      "href",
+      "/merchants",
+    );
+  });
+
   it("没有分类时不显示分类筛选提示", () => {
     render(<MerchantsTemplate {...baseProps} />);
 

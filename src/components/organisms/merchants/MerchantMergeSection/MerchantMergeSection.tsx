@@ -16,6 +16,7 @@ import { MerchantFailureFeedback } from "organisms/merchants/MerchantFailureFeed
 import type {
   MerchantMergeOption,
   MerchantMergeOptions,
+  MerchantMergePresetOption,
 } from "internal/merchant";
 import { designTokens } from "theme/theme";
 import type {
@@ -31,6 +32,17 @@ import { MerchantMergePickList } from "./MerchantMergePickList";
 
 const mergeFormId = "merchant-merge-form";
 
+/** 合并目标：账本里的商家，或还没添加的预设商家（#1250）。 */
+type MergeTarget =
+  | { kind: "merchant"; option: MerchantMergeOption }
+  | { kind: "preset"; preset: MerchantMergePresetOption };
+
+function toMergeSide(target: MergeTarget): MerchantMergeSide {
+  if (target.kind === "merchant") return target.option;
+  const { iconUrl, key, name } = target.preset;
+  return { displayName: name, iconUrl, id: key, name, recordCount: 0 };
+}
+
 type MerchantMergeSectionProps = {
   loadOptionsAction: MerchantMergeOptionsLoadAction;
   mergeAction: (formData: FormData) => void;
@@ -39,7 +51,7 @@ type MerchantMergeSectionProps = {
   source: Omit<MerchantMergeSide, "recordCount">;
 };
 
-/** 编辑商家页底部的「合并到其他商家」入口与两层抽屉（#1237）。 */
+/** 编辑商家页底部的「合并到其他商家」入口与两层抽屉（#1237、#1250）。 */
 export function MerchantMergeSection({
   loadOptionsAction,
   mergeAction,
@@ -51,7 +63,7 @@ export function MerchantMergeSection({
   const [loaded, setLoaded] = useState<MerchantMergeOptions | null>(null);
   const [loadState, setLoadState] = useState<MerchantActionState>({});
   const [loading, startLoading] = useTransition();
-  const [target, setTarget] = useState<MerchantMergeOption | null>(null);
+  const [target, setTarget] = useState<MergeTarget | null>(null);
   const [name, setName] = useState("");
 
   const openPicker = () => {
@@ -67,10 +79,11 @@ export function MerchantMergeSection({
       setOpen(false);
     });
   };
-  const selectTarget = (option: MerchantMergeOption) => {
-    setTarget(option);
-    setName(option.name);
+  const selectTarget = (next: MergeTarget) => {
+    setTarget(next);
+    setName(toMergeSide(next).name);
   };
+  const intoPreset = target?.kind === "preset";
   const closeAll = () => {
     if (mergePending) return;
     setTarget(null);
@@ -115,8 +128,12 @@ export function MerchantMergeSection({
           <LoadingState />
         ) : (
           <MerchantMergePickList
-            onSelect={selectTarget}
+            onSelect={(option) => selectTarget({ kind: "merchant", option })}
+            onSelectPreset={(preset) =>
+              selectTarget({ kind: "preset", preset })
+            }
             options={loaded.options}
+            presets={loaded.presets}
             sourceName={source.displayName}
           />
         )}
@@ -136,7 +153,9 @@ export function MerchantMergeSection({
             type="submit"
             variant="contained"
           >
-            {merchantMergeText.submit}
+            {intoPreset
+              ? merchantMergeText.presetSubmit
+              : merchantMergeText.submit}
           </ActionButton>
         }
         onClose={() => {
@@ -148,13 +167,22 @@ export function MerchantMergeSection({
         {target && loaded ? (
           <form action={mergeAction} id={mergeFormId}>
             <input name="merchantId" type="hidden" value={source.id} />
-            <input name="targetMerchantId" type="hidden" value={target.id} />
+            {target.kind === "preset" ? (
+              <input name="presetKey" type="hidden" value={target.preset.key} />
+            ) : (
+              <input
+                name="targetMerchantId"
+                type="hidden"
+                value={target.option.id}
+              />
+            )}
             <input name="name" type="hidden" value={name} />
             <MerchantMergeConfirm
+              intoPreset={intoPreset}
               name={name}
               onNameChange={setName}
               source={{ ...source, recordCount: loaded.sourceRecordCount }}
-              target={target}
+              target={toMergeSide(target)}
             />
           </form>
         ) : null}

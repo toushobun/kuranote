@@ -116,6 +116,15 @@ export const CategorySelected: Story = {
   name: "已筛选分类",
 };
 
+export const UntaggedSelected: Story = {
+  args: {
+    merchants: [createMerchantRow({ tags: [] })],
+    untaggedCount: 1,
+    untaggedSelected: true,
+  },
+  name: "筛选「其他」（没有分类的商家）",
+};
+
 export const WithKeyword: Story = {
   name: "带搜索词",
   args: { keyword: "便利", ledgerId: "ledger-1" },

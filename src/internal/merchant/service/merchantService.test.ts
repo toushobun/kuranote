@@ -10,6 +10,7 @@ import {
 import type { MerchantRepository } from "internal/merchant/repository/merchantRepository";
 import type { WebsiteIconService } from "internal/shared/websiteIcon/websiteIconService";
 import { createMerchantService } from "internal/merchant/service/merchantService";
+import { merchantUntaggedFilterId } from "internal/merchant/entity/merchantSummary";
 import {
   AuthenticationError,
   AuthorizationError,
@@ -562,6 +563,8 @@ describe("createMerchantService", () => {
       selectedTag: null,
       tagFilterError: null,
       tags: [],
+      untaggedCount: 0,
+      untaggedSelected: false,
     });
     expect(repository.listActive).toHaveBeenCalledWith(ledgerId);
   });
@@ -650,6 +653,70 @@ describe("createMerchantService", () => {
       tags: [{ id: tagId, merchant_count: 1 }],
     });
     expect(repository.listActiveTags).not.toHaveBeenCalled();
+  });
+
+  it("筛选「其他」只返回没有任何分类的商家，并返回未分类商家数 #1250", async () => {
+    const tag = {
+      icon: "supermarket",
+      id: tagId,
+      merchant_count: 1,
+      name: "超市",
+      sort_order: 0,
+    };
+    const base = {
+      aliases: [],
+      created_at: "2026-01-01T00:00:00.000Z",
+      icon_url: null,
+      note: null,
+      sort_order: 0,
+      website_url: null,
+    };
+    const repository = createRepository({
+      listActive: vi.fn().mockResolvedValue({
+        merchants: [
+          {
+            ...base,
+            display_name: "LIFE",
+            id: merchantId,
+            name: "LIFE",
+            tags: [tag],
+          },
+          {
+            ...base,
+            display_name: "Amazon",
+            id: `${merchantId.slice(0, -1)}2`,
+            name: "Amazon",
+            tags: [],
+          },
+          {
+            ...base,
+            display_name: "Apple",
+            id: `${merchantId.slice(0, -1)}3`,
+            name: "Apple",
+            tags: [],
+          },
+        ],
+        tags: [tag],
+      }),
+    });
+    const service = createService(repository);
+
+    await expect(
+      service.list({
+        keyword: "Am",
+        ledgerId,
+        tagId: merchantUntaggedFilterId,
+      }),
+    ).resolves.toMatchObject({
+      merchants: [{ name: "Amazon" }],
+      selectedTag: null,
+      tagFilterError: null,
+      untaggedCount: 2,
+      untaggedSelected: true,
+    });
+    await expect(
+      service.list({ keyword: "", ledgerId }),
+    ).resolves.toMatchObject({ untaggedCount: 2, untaggedSelected: false });
   });
 
   it("已归档或不存在的标签返回空结果并说明筛选已失效", async () => {

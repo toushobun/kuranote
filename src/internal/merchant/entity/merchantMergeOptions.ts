@@ -1,3 +1,4 @@
+import type { LedgerSetupRegion } from "internal/ledger";
 import type { MerchantSearchText } from "internal/merchant/entity/merchantSummary";
 
 /** 合并商家时可选的目标商家（#1237）。 */
@@ -13,7 +14,19 @@ export type MerchantMergeOption = {
   similar: boolean;
 };
 
+/** 合并商家时可选的、还没添加到账本的预设商家（#1250）。 */
+export type MerchantMergePresetOption = {
+  iconUrl: string | null;
+  key: string;
+  name: string;
+  regions: LedgerSetupRegion[];
+  searchTexts: MerchantSearchText[];
+  similar: boolean;
+  tagNames: string[];
+};
+
 export type MerchantMergeOptions = {
   options: MerchantMergeOption[];
+  presets: MerchantMergePresetOption[];
   sourceRecordCount: number;
 };
