@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r=e((()=>{t={title:`小票明细`,backToTransactions:`返回明细页`},n={done:`完成`,close:e=>`关闭${e}编辑`}}));export{n,t as r,r as t};
