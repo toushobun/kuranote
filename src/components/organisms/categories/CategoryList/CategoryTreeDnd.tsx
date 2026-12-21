@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext } from "@dnd-kit/sortable";
 import Box from "@mui/material/Box";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import {
   SortableListContext,
@@ -77,8 +77,21 @@ export function CategoryTreeDnd({
   const sensors = useSortableSensors();
   const [draggingRoots, setDraggingRoots] = useState(false);
   const [draggingChildId, setDraggingChildId] = useState<string | null>(null);
-  const [preview, setPreview] = useState<ChildOrder | null>(null);
-  const [dropParentId, setDropParentId] = useState<string | null>(null);
+  const [preview, setPreviewState] = useState<ChildOrder | null>(null);
+  const [dropParentId, setDropParentIdState] = useState<string | null>(null);
+  // 松手可能紧跟在最后一次 dragOver 之后、重新渲染之前：松手时读 ref 里的最新值。
+  const latest = useRef<{
+    dropParentId: string | null;
+    preview: ChildOrder | null;
+  }>({ dropParentId: null, preview: null });
+  function setPreview(next: ChildOrder | null) {
+    latest.current.preview = next;
+    setPreviewState(next);
+  }
+  function setDropParentId(next: string | null) {
+    latest.current.dropParentId = next;
+    setDropParentIdState(next);
+  }
 
   const rootIds = roots.map((root) => root.id);
   const rootIdSet = new Set(rootIds);
@@ -158,8 +171,9 @@ export function CategoryTreeDnd({
     if (rootIdSet.has(activeId) || !over) return;
 
     const overId = String(over.id);
+    const currentOrder = latest.current.preview ?? originalOrder;
     const targetParentId =
-      parseParentDropId(overId) ?? findParentId(order, overId);
+      parseParentDropId(overId) ?? findParentId(currentOrder, overId);
     if (!targetParentId) return;
 
     const originParentId = findParentId(originalOrder, activeId);
@@ -173,10 +187,10 @@ export function CategoryTreeDnd({
     }
 
     setDropParentId(null);
-    if (findParentId(order, activeId) === targetParentId) return;
+    if (findParentId(currentOrder, activeId) === targetParentId) return;
     setPreview(
       moveChildAcross(
-        order,
+        currentOrder,
         activeId,
         targetParentId,
         parseParentDropId(overId) === null ? overId : null,
@@ -194,6 +208,8 @@ export function CategoryTreeDnd({
       onDragEnd={({ active, over }) => {
         const activeId = String(active.id);
         const overId = over ? String(over.id) : null;
+        const { dropParentId: collapsedTargetId, preview: finalPreview } =
+          latest.current;
         reset();
         if (disabled) return;
 
@@ -211,8 +227,8 @@ export function CategoryTreeDnd({
 
         const result = resolveChildDrop({
           childId: activeId,
-          collapsedTargetId: dropParentId,
-          order,
+          collapsedTargetId,
+          order: finalPreview ?? originalOrder,
           originalOrder,
           overId: overId && parseParentDropId(overId) === null ? overId : null,
         });
