@@ -27,12 +27,14 @@ import {
 
 import {
   buildTransactionListItemsFromContext,
+  createRecordOnlyTransactionGroupLoaderContext,
   loadTransactionGroupLoaderContextForRecords,
   type TransactionReadDependencies,
 } from "internal/transaction/service/read/transactionContext";
 import { resolveAccountScope } from "internal/transaction/util/grouping/accountScope";
 import { getTransactionGroupContextLookups } from "internal/transaction/util/grouping/contextLookups";
 import {
+  canFilterByRecordFieldsOnly,
   filterTransactionRecords,
   filterTransactionItems,
   filterTransactionItemsForDisplay,
@@ -47,6 +49,10 @@ import {
 } from "internal/transaction/util/grouping/types";
 
 const transactionRecordScanPageSize = 100;
+// 时间分组列表只读记录本身判断分组，一批多读一些以减少往返（不超过 PostgREST max_rows 1000）。
+const timeGroupRecordScanPageSize = 500;
+// 组内命中只由记录字段（商家、记录人）决定的非时间分组。
+const recordFieldGroupByValues = new Set<string>(["merchant", "member"]);
 const nonTimeTransactionGroupByValues = new Set<string>([
   "merchant",
   "account",
@@ -218,63 +224,78 @@ async function loadStep4TimeGroupedTransactionGroupPage(
   filters: TransactionFilters,
 ): Promise<TransactionGroupPage> {
   const safeOffset = Math.max(0, offset);
-  const targetGroupCount = safeOffset + transactionPageSize + 1;
+  const pageEndGroupIndex = safeOffset + transactionPageSize;
   const dateBounds = getFilterDateBounds(filters);
 
   if (dateBounds?.isEmpty) {
     return { groupBy, groups: [], nextOffset: null };
   }
 
-  const scannedRecords: TransactionRecordDbRow[] = [];
+  const recordFieldsOnly = canFilterByRecordFieldsOnly(filters);
+  const groupIndexByKey = new Map<string, number>();
+  const pageRecords: TransactionRecordDbRow[] = [];
   let scanOffset = 0;
-  let filteredGroupKeyCount = 0;
-  let context = await loadTransactionGroupLoaderContextForRecords(
-    dependencies,
-    currentLedger,
-    scannedRecords,
-  );
 
-  while (filteredGroupKeyCount < targetGroupCount) {
+  // 按 transaction_at 倒序扫描时，时间分组按出现顺序排列且互不交叉：
+  // 只保留本页分组的记录，多看到 1 个分组即可确定还有下一页。
+  // 每批只判断这一批记录，不对已扫描的全部记录重复读取明细。
+  while (groupIndexByKey.size <= pageEndGroupIndex) {
     const candidateRecords =
       await dependencies.transactionRepository.listRecords({
-        includeAttachmentCount: true,
         dateEnd: dateBounds?.endIso,
         dateStart: dateBounds?.startIso,
         ledgerId: currentLedger.id,
-        limit: transactionRecordScanPageSize,
+        limit: timeGroupRecordScanPageSize,
         memberId: filters.memberId,
         merchantId: filters.merchantId,
         offset: scanOffset,
         recordType: filters.recordType,
       });
     if (candidateRecords.length === 0) break;
-
-    scannedRecords.push(...candidateRecords);
     scanOffset += candidateRecords.length;
 
-    context = await loadTransactionGroupLoaderContextForRecords(
-      dependencies,
-      currentLedger,
-      scannedRecords,
-    );
-    const filteredRecords = filterTransactionRecords(context, filters);
-    const filteredGroupKeys = new Set(
-      filteredRecords.map(
-        (record) =>
-          getTransactionTimeGroupInfo(groupBy, record.transaction_at).key,
-      ),
-    );
-    filteredGroupKeyCount = filteredGroupKeys.size;
+    const candidateContext = recordFieldsOnly
+      ? createRecordOnlyTransactionGroupLoaderContext(
+          currentLedger,
+          candidateRecords,
+        )
+      : await loadTransactionGroupLoaderContextForRecords(
+          dependencies,
+          currentLedger,
+          candidateRecords,
+        );
+    for (const record of filterTransactionRecords(candidateContext, filters)) {
+      const key = getTransactionTimeGroupInfo(
+        groupBy,
+        record.transaction_at,
+      ).key;
+      const groupIndex = groupIndexByKey.get(key) ?? groupIndexByKey.size;
+      groupIndexByKey.set(key, groupIndex);
+      if (groupIndex >= safeOffset && groupIndex < pageEndGroupIndex) {
+        pageRecords.push(record);
+      }
+    }
 
-    if (candidateRecords.length < transactionRecordScanPageSize) break;
+    if (candidateRecords.length < timeGroupRecordScanPageSize) break;
   }
 
-  return buildStep4TransactionGroupPageFromContext(
-    context,
+  // 合计需要本页分组的全部明细，只为本页分组的记录读取一次。
+  const pageContext = await loadTransactionGroupLoaderContextForRecords(
+    dependencies,
+    currentLedger,
+    pageRecords,
+  );
+  const page = buildStep4TransactionGroupPageFromContext(
+    pageContext,
     groupBy,
-    offset,
     filters,
   );
+
+  return {
+    ...page,
+    nextOffset:
+      groupIndexByKey.size > pageEndGroupIndex ? pageEndGroupIndex : null,
+  };
 }
 
 export async function loadStep4TransactionGroupItems(
@@ -298,7 +319,6 @@ export async function loadStep4TransactionGroupItems(
 function buildStep4TransactionGroupPageFromContext(
   context: TransactionGroupLoaderContext,
   groupBy: TransactionGroupBy,
-  offset: number,
   filters: TransactionFilters,
 ): TransactionGroupPage {
   const filteredRecords = filterTransactionRecords(context, filters);
@@ -316,7 +336,7 @@ function buildStep4TransactionGroupPageFromContext(
     holderIdsByAccountId: context.holderIdsByAccountId,
     items: filteredItems,
     merchants: context.merchants,
-    offset,
+    offset: 0,
     pageSize: transactionPageSize,
     payments: context.payments.filter((payment) =>
       filteredRecordIds.has(payment.transaction_record_id),
@@ -341,7 +361,6 @@ async function loadStep4TransactionGroupItemsPage(
   filters: TransactionFilters,
 ): Promise<TransactionMonthPage> {
   const safeOffset = Math.max(0, offset);
-  const targetCount = safeOffset + transactionPageSize + 1;
   const recordDateBounds = mergeDateBounds(
     getTimeGroupDateBounds(groupBy, groupKey),
     getFilterDateBounds(filters),
@@ -354,6 +373,93 @@ async function loadStep4TransactionGroupItemsPage(
     return { groups: [], nextOffset: null };
   }
 
+  const fetchedRecords = canMatchGroupByRecordFieldsOnly(groupBy, filters)
+    ? await dependencies.transactionRepository.listRecords({
+        includeAttachmentCount: true,
+        dateEnd: recordDateBounds?.endIso,
+        dateStart: recordDateBounds?.startIso,
+        groupKeyPushDown: { groupBy, groupKey },
+        ledgerId: currentLedger.id,
+        limit: transactionPageSize + 1,
+        memberId: filters.memberId,
+        merchantId: filters.merchantId,
+        offset: safeOffset,
+        recordType: filters.recordType,
+      })
+    : await scanGroupRecordsMatchingDetails(
+        dependencies,
+        currentLedger,
+        groupBy,
+        groupKey,
+        safeOffset,
+        filters,
+        recordDateBounds,
+      );
+  const pageRecords = fetchedRecords.slice(0, transactionPageSize);
+  const pageContext = await loadTransactionGroupLoaderContextForRecords(
+    dependencies,
+    currentLedger,
+    pageRecords,
+  );
+  const filteredPageContext = {
+    ...pageContext,
+    items: filterTransactionItemsForDisplay(pageContext, filters, pageRecords),
+  };
+  const items = buildTransactionListItemsFromContext(
+    pageRecords,
+    filteredPageContext,
+    filters,
+    { groupBy, groupKey },
+  );
+
+  // 账户分组展开项的每日小计同样保留账户原币，不能显示账本币种。
+  const isAccountGroup = groupBy === "account";
+  const dateGroupCurrency = isAccountGroup
+    ? (pageContext.accounts.find((account) => account.id === groupKey)
+        ?.currency ?? currentLedger.baseCurrency)
+    : currentLedger.baseCurrency;
+  const dateItems = isAccountGroup
+    ? items.map((item) =>
+        item.type === "transfer"
+          ? item
+          : { ...item, converted_amount: item.amount },
+      )
+    : items;
+
+  return {
+    groups: groupTransactionItemsByDate(dateItems, dateGroupCurrency),
+    nextOffset:
+      fetchedRecords.length > transactionPageSize
+        ? safeOffset + transactionPageSize
+        : null,
+  };
+}
+
+/**
+ * 分组与筛选都只看记录字段时，数据库按条件过滤后的排序即为组内顺序，
+ * 可以直接按 offset 读取一页，不需要从头扫描。
+ */
+function canMatchGroupByRecordFieldsOnly(
+  groupBy: TransactionGroupBy,
+  filters: TransactionFilters,
+) {
+  return (
+    canFilterByRecordFieldsOnly(filters) &&
+    (isTransactionTimeGroupBy(groupBy) || recordFieldGroupByValues.has(groupBy))
+  );
+}
+
+/** 需要明细才能判断命中时，从头逐批扫描组内记录，返回本页及下一页的第 1 条。 */
+async function scanGroupRecordsMatchingDetails(
+  dependencies: TransactionReadDependencies<TransactionGroupRepository>,
+  currentLedger: CurrentLedger,
+  groupBy: TransactionGroupBy,
+  groupKey: string,
+  safeOffset: number,
+  filters: TransactionFilters,
+  recordDateBounds: DateBounds | undefined,
+) {
+  const targetCount = safeOffset + transactionPageSize + 1;
   const matchingRecords: TransactionRecordDbRow[] = [];
   let scanOffset = 0;
 
@@ -393,48 +499,7 @@ async function loadStep4TransactionGroupItemsPage(
     if (candidateRecords.length < transactionRecordScanPageSize) break;
   }
 
-  const fetchedRecords = matchingRecords.slice(
-    safeOffset,
-    safeOffset + transactionPageSize + 1,
-  );
-  const pageRecords = fetchedRecords.slice(0, transactionPageSize);
-  const pageContext = await loadTransactionGroupLoaderContextForRecords(
-    dependencies,
-    currentLedger,
-    pageRecords,
-  );
-  const filteredPageContext = {
-    ...pageContext,
-    items: filterTransactionItemsForDisplay(pageContext, filters, pageRecords),
-  };
-  const items = buildTransactionListItemsFromContext(
-    pageRecords,
-    filteredPageContext,
-    filters,
-    { groupBy, groupKey },
-  );
-
-  // 账户分组展开项的每日小计同样保留账户原币，不能显示账本币种。
-  const isAccountGroup = groupBy === "account";
-  const dateGroupCurrency = isAccountGroup
-    ? (pageContext.accounts.find((account) => account.id === groupKey)
-        ?.currency ?? currentLedger.baseCurrency)
-    : currentLedger.baseCurrency;
-  const dateItems = isAccountGroup
-    ? items.map((item) =>
-        item.type === "transfer"
-          ? item
-          : { ...item, converted_amount: item.amount },
-      )
-    : items;
-
-  return {
-    groups: groupTransactionItemsByDate(dateItems, dateGroupCurrency),
-    nextOffset:
-      fetchedRecords.length > transactionPageSize
-        ? safeOffset + transactionPageSize
-        : null,
-  };
+  return matchingRecords.slice(safeOffset, targetCount);
 }
 
 function filterRecordsByGroup(

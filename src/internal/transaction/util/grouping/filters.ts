@@ -154,6 +154,22 @@ function normalizeSpecialStatuses(
 }
 
 /**
+ * 只靠记录本身的字段（日期、类型、商家、记录人）就能判断是否命中的筛选：
+ * 不需要先读取明细、付款与汇率，可以直接按数据库排序分页。
+ */
+export function canFilterByRecordFieldsOnly(filters: TransactionFilters) {
+  const normalizedFilters = normalizeTransactionFilters(filters);
+
+  return (
+    !normalizedFilters.accountId &&
+    !normalizedFilters.holderId &&
+    !hasNonAccountItemFilters(normalizedFilters) &&
+    (normalizedFilters.recordType === "all" ||
+      normalizedFilters.recordType === "transfer")
+  );
+}
+
+/**
  * 账户以外的明细级筛选。账户 / 持有人筛选是记录级（付款明细 / 转账明细包含账户集合内的账户即命中），
  * 不剔除明细；这些筛选存在时，命中部分由明细决定。
  */
