@@ -39,6 +39,9 @@ export function CategoryEditor() {
         createCategoryAction={saveCategory}
         updateCategoryAction={saveCategory}
         archiveCategoryAction={saveCategory}
+        loadRecordCountsAction={async () => ({ recordCounts: {} })}
+        mergeCategoryAction={saveCategory}
+        moveCategoryAction={reorderCategory}
         reorderCategoryAction={reorderCategory}
       />
     </div>

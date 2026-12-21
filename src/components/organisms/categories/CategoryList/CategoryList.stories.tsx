@@ -79,6 +79,10 @@ const meta = {
   args: {
     archiveCategoryAction: async () => {},
     categories,
+    loadRecordCountsAction: async () => ({ recordCounts: {} }),
+    mergeCategoryAction: async () => {},
+    moveCategoryAction: async () => ({}),
+    onMoveFeedback: () => {},
     onReorderError: () => {},
     reorderCategoryAction: async () => ({}),
     updateCategoryAction: async () => {},
@@ -165,7 +169,7 @@ export const DragSorting: Story = {
     docs: {
       description: {
         story:
-          "拖动大分类时临时收起全部小分类，松手或按 Escape 后恢复原展开状态。小分类仅在原大分类内排序；支持鼠标与触屏拖动。",
+          "拖动大分类时临时收起全部小分类，松手或按 Escape 后恢复原展开状态。小分类可在大分类内排序，也可拖到同类型的其他大分类下（收起的放到最后，展开的插到指定位置）；支持鼠标与触屏拖动。",
       },
     },
   },

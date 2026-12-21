@@ -18,6 +18,9 @@ const mocks = vi.hoisted(() => ({
   create: vi.fn(),
   createRequestContainer: vi.fn(),
   createServerRequestDependencies: vi.fn(),
+  listRecordCounts: vi.fn(),
+  merge: vi.fn(),
+  moveToParent: vi.fn(),
   redirect: vi.fn(),
   reorder: vi.fn(),
   requireCurrentUserAndLedger: vi.fn(),
@@ -42,6 +45,9 @@ vi.mock("internal/container", () => ({
 import {
   archiveCategory,
   createCategory,
+  loadCategoryRecordCounts,
+  mergeCategories,
+  moveCategory,
   reorderCategories,
   updateCategory,
 } from "internal/category/adapter/next/actions";
@@ -110,6 +116,9 @@ beforeEach(() => {
         archive: mocks.archive,
         create: mocks.create,
         getCategoriesView: vi.fn(),
+        listRecordCounts: mocks.listRecordCounts,
+        merge: mocks.merge,
+        moveToParent: mocks.moveToParent,
         reorder: mocks.reorder,
         update: mocks.update,
       },
@@ -346,5 +355,85 @@ describe("Category Server Actions", () => {
       "NEXT_REDIRECT:/login",
     );
     expect(mocks.createServerRequestDependencies).not.toHaveBeenCalled();
+  });
+});
+
+describe("小分类移动与合并 Server Actions（#1257）", () => {
+  const parentId = "00000000-0000-4000-8000-000000000102";
+  const otherId = "00000000-0000-4000-8000-000000000103";
+
+  function moveForm() {
+    const formData = new FormData();
+    formData.set("categoryId", categoryId);
+    formData.set("categoryIds", JSON.stringify([otherId, categoryId]));
+    formData.set("parentId", parentId);
+    return formData;
+  }
+
+  function mergeForm(removeId = otherId) {
+    const formData = new FormData();
+    formData.set("keepCategoryId", categoryId);
+    formData.set("removeCategoryId", removeId);
+    return formData;
+  }
+
+  it("移动成功后失效缓存", async () => {
+    await expect(moveCategory(moveForm())).resolves.toEqual({});
+    expect(mocks.moveToParent).toHaveBeenCalledWith({
+      categoryId,
+      categoryIds: [otherId, categoryId],
+      ledgerId,
+      parentId,
+      userId,
+    });
+    expect(mocks.revalidateCategoryMutation).toHaveBeenCalledOnce();
+  });
+
+  it("移动失败时返回 Service 的安全文案且不失效缓存", async () => {
+    mocks.moveToParent.mockRejectedValue(
+      new ConflictError(
+        categoryErrorCodes.nameConflict,
+        categoryErrorMessages[categoryErrorCodes.nameConflict],
+      ),
+    );
+    expectErrorState(
+      await moveCategory(moveForm()),
+      categoryErrorMessages[categoryErrorCodes.nameConflict],
+    );
+    expect(mocks.revalidateCategoryMutation).not.toHaveBeenCalled();
+  });
+
+  it("合并成功后返回成功提示并失效缓存", async () => {
+    await expect(mergeCategories({}, mergeForm())).resolves.toEqual({
+      success: "合并成功",
+    });
+    expect(mocks.merge).toHaveBeenCalledWith({
+      keepCategoryId: categoryId,
+      ledgerId,
+      removeCategoryId: otherId,
+      userId,
+    });
+    expect(mocks.revalidateCategoryMutation).toHaveBeenCalledOnce();
+  });
+
+  it("合并的两边相同时不调用 Service", async () => {
+    expectErrorState(
+      await mergeCategories({}, mergeForm(categoryId)),
+      categoryErrorMessages[categoryErrorCodes.mergeInvalid],
+    );
+    expect(mocks.merge).not.toHaveBeenCalled();
+  });
+
+  it("读取记录笔数，失败时返回安全文案", async () => {
+    mocks.listRecordCounts.mockResolvedValueOnce({ [categoryId]: 2 });
+    await expect(loadCategoryRecordCounts()).resolves.toEqual({
+      recordCounts: { [categoryId]: 2 },
+    });
+
+    mocks.listRecordCounts.mockRejectedValueOnce(new Error("boom"));
+    expectErrorState(
+      await loadCategoryRecordCounts(),
+      categoryErrorMessages[categoryErrorCodes.recordCountsLoadFailed],
+    );
   });
 });

@@ -39,7 +39,22 @@ export function useOptimisticReorder<T>({
   const orderedItems =
     order && (isPending || order.source === items) ? order.apply(items) : items;
 
-  function submitOrder(formData: FormData, apply: (items: T) => T) {
+  /**
+   * 默认提交到 action；同一列表里另一种排序写入（如分类跨大分类移动）可用
+   * options 换成自己的 action 与结果回调，共用乐观更新与防连发。
+   */
+  function submitOrder(
+    formData: FormData,
+    apply: (items: T) => T,
+    options: {
+      action?: (formData: FormData) => Promise<ActionState>;
+      fallbackMessage?: string;
+      onError?: (state: ActionState) => void;
+      onSuccess?: () => void;
+    } = {},
+  ) {
+    const submitAction = options.action ?? action;
+    const handleError = options.onError ?? onError;
     if (submitting.current) return;
     submitting.current = true;
     const previous = order;
@@ -51,16 +66,19 @@ export function useOptimisticReorder<T>({
     setOrder({ source, apply: applyOrder });
     startTransition(async () => {
       try {
-        const result = await action(formData);
+        const result = await submitAction(formData);
         if (result.error) {
           setOrder(latestItems.current === source ? previous : null);
-          onError(result);
+          handleError(result);
         } else {
           setOrder({ source: latestItems.current, apply: applyOrder });
+          options.onSuccess?.();
         }
       } catch {
         setOrder(latestItems.current === source ? previous : null);
-        onError(createErrorState(fallbackMessage));
+        handleError(
+          createErrorState(options.fallbackMessage ?? fallbackMessage),
+        );
       } finally {
         submitting.current = false;
       }

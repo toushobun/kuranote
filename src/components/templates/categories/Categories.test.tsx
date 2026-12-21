@@ -40,6 +40,10 @@ const baseProps = {
       type: "expense" as const,
     },
   ],
+  loadRecordCountsAction: vi.fn(async () => ({ recordCounts: {} })),
+  mergeCategoryAction: vi.fn(async () => {}),
+  moveCategoryAction: vi.fn(async () => ({})),
+  onMoveFeedback: vi.fn(),
   reorderCategoryAction: vi.fn(async () => ({})),
   updateCategoryAction: vi.fn(async () => {}),
 };

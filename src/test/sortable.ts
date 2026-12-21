@@ -1,20 +1,26 @@
 import { act, fireEvent, waitFor } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
-// jsdom 没有布局；保留真实 dnd-kit 传感器，只提供列表项的测量值。
-export function mockSortableRects(positions: Record<string, number>) {
+// jsdom 没有布局；保留真实 dnd-kit 传感器，只提供列表项（data-sortable-id）
+// 与放置区域（data-drop-id）的测量值。默认高 80，需要时可指定高度。
+export function mockSortableRects(
+  positions: Record<string, number | { height: number; top: number }>,
+) {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     function (this: HTMLElement) {
-      const top = positions[this.dataset.sortableId ?? ""] ?? 0;
+      const position =
+        positions[this.dataset.sortableId ?? this.dataset.dropId ?? ""] ?? 0;
+      const { height, top } =
+        typeof position === "number" ? { height: 80, top: position } : position;
       return {
         x: 0,
         y: top,
         left: 0,
         right: 320,
         top,
-        bottom: top + 80,
+        bottom: top + height,
         width: 320,
-        height: 80,
+        height,
         toJSON: () => ({}),
       };
     },

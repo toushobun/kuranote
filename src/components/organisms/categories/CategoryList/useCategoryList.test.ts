@@ -1,10 +1,11 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { categoryMoveMessages } from "config/categoryMessages";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
 import type { CategoryReorderAction, CategoryTreeItem } from "types/categories";
 
-import { useCategoryList } from "./useCategoryList";
+import { applyCategoryMove, useCategoryList } from "./useCategoryList";
 
 const categories: CategoryTreeItem[] = [
   {
@@ -39,6 +40,8 @@ function renderCategoryListHook(
       ({ categoryItems }: { categoryItems: CategoryTreeItem[] }) =>
         useCategoryList({
           categories: categoryItems,
+          moveCategoryAction: vi.fn(async () => ({})),
+          onMoveFeedback: vi.fn(),
           onReorderError,
           reorderCategoryAction,
         }),
@@ -354,5 +357,73 @@ describe("useCategoryList", () => {
     );
     expect(action).toHaveBeenCalledOnce();
     await act(async () => finish?.());
+  });
+
+  describe("跨大分类移动", () => {
+    const child = {
+      ...categories[0],
+      id: "child-1",
+      name: "咖啡",
+      parent_id: categories[0].id,
+    };
+    const withChild: CategoryTreeItem[] = [
+      { ...categories[0], children: [child] },
+      {
+        ...categories[1],
+        children: [
+          {
+            ...child,
+            id: "child-2",
+            name: "电车",
+            parent_id: categories[1].id,
+          },
+        ],
+      },
+    ];
+
+    it("从原大分类拿出，按顺序排进目标大分类", () => {
+      const moved = applyCategoryMove(withChild, "child-1", categories[1].id, [
+        "child-1",
+        "child-2",
+      ]);
+      expect(moved[0].children).toEqual([]);
+      expect(moved[1].children.map(({ id }) => id)).toEqual([
+        "child-1",
+        "child-2",
+      ]);
+      expect(moved[1].children[0].parent_id).toBe(categories[1].id);
+    });
+
+    it("提交移动表单，成功后给出移动提示", async () => {
+      const moveCategoryAction = vi.fn<CategoryReorderAction>(async () => ({}));
+      const onMoveFeedback = vi.fn();
+      const { result } = renderHook(() =>
+        useCategoryList({
+          categories: withChild,
+          moveCategoryAction,
+          onMoveFeedback,
+          onReorderError: vi.fn(),
+          reorderCategoryAction: vi.fn(async () => ({})),
+        }),
+      );
+
+      act(() =>
+        result.current.submitCategoryMove("child-1", categories[1].id, [
+          "child-2",
+          "child-1",
+        ]),
+      );
+      await waitFor(() =>
+        expect(onMoveFeedback).toHaveBeenCalledWith({
+          success: categoryMoveMessages.moved("咖啡", "出行"),
+        }),
+      );
+      const data = moveCategoryAction.mock.calls[0][0];
+      expect(data.get("categoryId")).toBe("child-1");
+      expect(data.get("parentId")).toBe(categories[1].id);
+      expect(data.get("categoryIds")).toBe(
+        JSON.stringify(["child-2", "child-1"]),
+      );
+    });
   });
 });

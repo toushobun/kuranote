@@ -7,6 +7,8 @@ import {
   useOptimisticReorder,
 } from "molecules/ui/SortableList/useOptimisticReorder";
 import { defaultCategoryIcon } from "config/categoryIcons";
+import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
+import { categoryMoveMessages } from "config/categoryMessages";
 import type {
   CategoryActionState,
   CategoryReorderAction,
@@ -17,9 +19,43 @@ import type { TransactionType } from "types/transactions";
 
 type UseCategoryListParams = {
   categories: CategoryTreeItem[];
+  moveCategoryAction: CategoryReorderAction;
+  /** 跨大分类移动的结果（成功提示或失败原因）。 */
+  onMoveFeedback: (state: CategoryActionState) => void;
   onReorderError: (state: CategoryActionState) => void;
   reorderCategoryAction: CategoryReorderAction;
 };
+
+/** 小分类移到其他大分类：从原大分类拿出，按 orderedIds 排进目标大分类。 */
+export function applyCategoryMove(
+  categories: CategoryTreeItem[],
+  childId: string,
+  parentId: string,
+  orderedIds: string[],
+) {
+  const child = categories
+    .flatMap((category) => category.children)
+    .find((category) => category.id === childId);
+  if (!child) return categories;
+
+  return categories.map((category) => {
+    if (category.id === parentId) {
+      return {
+        ...category,
+        children: orderItemsByIds(
+          [...category.children, { ...child, parent_id: parentId }],
+          orderedIds,
+        ),
+      };
+    }
+    return category.id === child.parent_id
+      ? {
+          ...category,
+          children: category.children.filter(({ id }) => id !== childId),
+        }
+      : category;
+  });
+}
 
 function applyCategoryOrder(
   categories: CategoryTreeItem[],
@@ -53,6 +89,8 @@ function applyCategoryOrder(
 
 export function useCategoryList({
   categories,
+  moveCategoryAction,
+  onMoveFeedback,
   onReorderError,
   reorderCategoryAction,
 }: UseCategoryListParams) {
@@ -107,6 +145,38 @@ export function useCategoryList({
 
     reorder(formData, (items) =>
       applyCategoryOrder(items, orderedIds, parentId, type),
+    );
+  }
+
+  function submitCategoryMove(
+    childId: string,
+    parentId: string,
+    orderedIds: string[],
+  ) {
+    if (isPending || isSearching) return;
+    const child = orderedCategories
+      .flatMap((category) => category.children)
+      .find((category) => category.id === childId);
+    const parent = orderedCategories.find(({ id }) => id === parentId);
+    if (!child || !parent) return;
+
+    const formData = new FormData();
+    formData.set("categoryId", childId);
+    formData.set("categoryIds", JSON.stringify(orderedIds));
+    formData.set("parentId", parentId);
+
+    reorder(
+      formData,
+      (items) => applyCategoryMove(items, childId, parentId, orderedIds),
+      {
+        action: moveCategoryAction,
+        fallbackMessage: categoryErrorMessages[categoryErrorCodes.moveFailed],
+        onError: onMoveFeedback,
+        onSuccess: () =>
+          onMoveFeedback({
+            success: categoryMoveMessages.moved(child.name, parent.name),
+          }),
+      },
     );
   }
 
@@ -165,6 +235,7 @@ export function useCategoryList({
     setEditingIconName,
     setEditingName,
     setSelectedType,
+    submitCategoryMove,
     submitCategoryOrder,
     toggleCategory,
     visibleCategories,

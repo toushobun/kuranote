@@ -52,6 +52,10 @@ const meta = {
     archiveCategoryAction: async () => {},
     categories,
     createCategoryAction: async () => {},
+    loadRecordCountsAction: async () => ({ recordCounts: {} }),
+    mergeCategoryAction: async () => {},
+    moveCategoryAction: async () => ({}),
+    onMoveFeedback: () => {},
     onReorderError: () => {},
     parentOptions: categories.map((category) => ({
       id: category.id,

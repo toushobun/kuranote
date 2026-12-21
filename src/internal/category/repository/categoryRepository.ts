@@ -78,6 +78,20 @@ export type ReorderCategoriesInput = CategoryScope & {
   categoryIds: string[];
 };
 
+export type MoveCategoryToParentInput = {
+  /** 移动后目标大分类下全部小分类的顺序（含被移动的小分类）。 */
+  categoryIds: string[];
+  categoryId: string;
+  ledgerId: string;
+  parentId: string;
+};
+
+export type MergeCategoriesInput = {
+  keepCategoryId: string;
+  ledgerId: string;
+  removeCategoryId: string;
+};
+
 export type UpdateCategoryDetailsInput = {
   categoryId: string;
   iconName: string;
@@ -112,6 +126,11 @@ export interface CategoryRepository {
   }): Promise<CategoryRecord | null>;
   insert(input: InsertCategoryInput): Promise<string>;
   listActiveSiblings(scope: CategoryScope): Promise<CategorySibling[]>;
+  /** 各小分类的有效记录笔数（没有记录的不出现）。 */
+  listRecordCounts(ledgerId: string): Promise<Record<string, number>>;
+  /** 两边都是有效小分类时返回 true；有一边已不存在时返回 false。 */
+  merge(input: MergeCategoriesInput): Promise<boolean>;
+  moveToParent(input: MoveCategoryToParentInput): Promise<void>;
   reorder(input: ReorderCategoriesInput): Promise<void>;
   updateDetails(input: UpdateCategoryDetailsInput): Promise<boolean>;
 }
@@ -134,6 +153,11 @@ type CategoryRow = {
   type: CategoryType;
 };
 
+type CategoryRecordCountRow = {
+  category_id: string;
+  record_count: number;
+};
+
 type CategorySummaryRow = {
   system_key?: CategorySystemKey | null;
   icon_name: string | null;
@@ -150,8 +174,14 @@ const categoryWriteRpcErrorMap = {
   category_system_parent_locked: categoryErrorCodes.systemParentLocked,
 } as const;
 
+/** 排序、移动、合并 RPC 共用的业务错误 detail。 */
 const categoryReorderRpcErrorMap = {
   auth_required: "auth_required",
+  category_invalid: "category_invalid",
+  category_merge_invalid: "category_merge_invalid",
+  category_name_conflict: "category_name_conflict",
+  category_system_locked: "category_system_locked",
+  category_system_parent_locked: "category_system_parent_locked",
   category_order_invalid: "category_order_invalid",
   category_parent_invalid: "category_parent_invalid",
   category_set_invalid: "category_set_invalid",
@@ -224,21 +254,29 @@ export function createSupabaseCategoryRepository(
     throw toRepositoryError(code, message);
   }
 
-  function throwReorderRpcError(
+  function throwCategoryRpcError(
     error: RpcErrorLike,
-    input: ReorderCategoriesInput,
+    {
+      fallbackCode,
+      logMessage,
+      metadata,
+    }: {
+      fallbackCode:
+        | typeof categoryErrorCodes.mergeFailed
+        | typeof categoryErrorCodes.moveFailed
+        | typeof categoryErrorCodes.reorderFailed;
+      logMessage: string;
+      metadata: Record<string, unknown>;
+    },
   ): never {
     const rpcErrorCode: CategoryReorderRpcErrorCode | null =
       findRpcBusinessError(error, categoryReorderRpcErrorMap);
 
-    logger.error("[category] failed to reorder categories transactionally", {
-      categoryCount: input.categoryIds.length,
+    logger.error(logMessage, {
+      ...metadata,
       databaseCode: error.code,
       databaseDetails: error.details,
       databaseMessage: error.message,
-      ledgerId: input.ledgerId,
-      parentId: input.parentId,
-      type: input.type,
     });
 
     if (rpcErrorCode === "auth_required") {
@@ -293,10 +331,48 @@ export function createSupabaseCategoryRepository(
       );
     }
 
-    throw toRepositoryError(
-      categoryErrorCodes.reorderFailed,
-      categoryErrorMessages[categoryErrorCodes.reorderFailed],
-    );
+    if (rpcErrorCode === "category_name_conflict") {
+      throw new ConflictError(
+        categoryErrorCodes.nameConflict,
+        categoryErrorMessages[categoryErrorCodes.nameConflict],
+      );
+    }
+
+    if (rpcErrorCode === "category_invalid") {
+      throw new ValidationError(
+        categoryErrorCodes.categoryInvalid,
+        categoryErrorMessages[categoryErrorCodes.categoryInvalid],
+      );
+    }
+
+    if (rpcErrorCode === "category_merge_invalid") {
+      throw new ValidationError(
+        categoryErrorCodes.mergeInvalid,
+        categoryErrorMessages[categoryErrorCodes.mergeInvalid],
+      );
+    }
+
+    if (
+      rpcErrorCode === "category_system_locked" ||
+      rpcErrorCode === "category_system_parent_locked"
+    ) {
+      const code =
+        rpcErrorCode === "category_system_locked"
+          ? categoryErrorCodes.systemLocked
+          : categoryErrorCodes.systemParentLocked;
+      throw new ValidationError(code, categoryErrorMessages[code]);
+    }
+
+    throw toRepositoryError(fallbackCode, categoryErrorMessages[fallbackCode]);
+  }
+
+  function reorderLogMetadata(input: ReorderCategoriesInput) {
+    return {
+      categoryCount: input.categoryIds.length,
+      ledgerId: input.ledgerId,
+      parentId: input.parentId,
+      type: input.type,
+    };
   }
 
   return {
@@ -533,7 +609,11 @@ export function createSupabaseCategoryRepository(
       });
 
       if (error) {
-        throwReorderRpcError(error, input);
+        throwCategoryRpcError(error, {
+          fallbackCode: categoryErrorCodes.reorderFailed,
+          logMessage: "[category] failed to reorder categories transactionally",
+          metadata: reorderLogMetadata(input),
+        });
       }
 
       if (Number(data) !== input.categoryIds.length) {
@@ -548,6 +628,85 @@ export function createSupabaseCategoryRepository(
             ledgerId: input.ledgerId,
             parentId: input.parentId,
             type: input.type,
+          },
+        );
+      }
+    },
+
+    async listRecordCounts(ledgerId) {
+      const { data, error } = await supabase.rpc(
+        "list_category_record_counts",
+        { p_ledger_id: ledgerId },
+      );
+
+      if (error) {
+        logger.error("[category] failed to list category record counts", {
+          code: error.code,
+          ledgerId,
+          message: error.message,
+        });
+        throw toRepositoryError(
+          categoryErrorCodes.recordCountsLoadFailed,
+          categoryErrorMessages[categoryErrorCodes.recordCountsLoadFailed],
+        );
+      }
+
+      const rows = (data ?? []) as CategoryRecordCountRow[];
+      return Object.fromEntries(
+        rows.map((row) => [row.category_id, row.record_count]),
+      );
+    },
+
+    async merge(input) {
+      const { data, error } = await supabase.rpc("merge_categories", {
+        p_keep_category_id: input.keepCategoryId,
+        p_ledger_id: input.ledgerId,
+        p_remove_category_id: input.removeCategoryId,
+      });
+
+      if (error) {
+        throwCategoryRpcError(error, {
+          fallbackCode: categoryErrorCodes.mergeFailed,
+          logMessage: "[category] failed to merge categories",
+          metadata: input,
+        });
+      }
+
+      return data === true;
+    },
+
+    async moveToParent(input) {
+      const { data, error } = await supabase.rpc("move_category_to_parent", {
+        p_category_id: input.categoryId,
+        p_category_ids: input.categoryIds,
+        p_ledger_id: input.ledgerId,
+        p_parent_id: input.parentId,
+      });
+
+      if (error) {
+        throwCategoryRpcError(error, {
+          fallbackCode: categoryErrorCodes.moveFailed,
+          logMessage: "[category] failed to move category to another parent",
+          metadata: {
+            categoryCount: input.categoryIds.length,
+            categoryId: input.categoryId,
+            ledgerId: input.ledgerId,
+            parentId: input.parentId,
+          },
+        });
+      }
+
+      if (Number(data) !== input.categoryIds.length) {
+        throwRepositoryError(
+          "category_move_failed",
+          categoryErrorMessages[categoryErrorCodes.moveFailed],
+          "[category] category move RPC returned an unexpected count",
+          { message: "unexpected updated category count" },
+          {
+            actualCount: data,
+            categoryId: input.categoryId,
+            expectedCount: input.categoryIds.length,
+            ledgerId: input.ledgerId,
           },
         );
       }

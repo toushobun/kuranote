@@ -61,11 +61,15 @@ const successAction: CategoryStateAction = async () => ({});
 function renderTemplate({
   archiveCategoryAction = successAction,
   createCategoryAction = successAction,
+  mergeCategoryAction = successAction,
+  moveCategoryAction = async () => ({}),
   reorderCategoryAction = async () => ({}),
   updateCategoryAction = successAction,
 }: {
   archiveCategoryAction?: CategoryStateAction;
   createCategoryAction?: CategoryStateAction;
+  mergeCategoryAction?: CategoryStateAction;
+  moveCategoryAction?: (formData: FormData) => Promise<CategoryActionState>;
   reorderCategoryAction?: (formData: FormData) => Promise<CategoryActionState>;
   updateCategoryAction?: CategoryStateAction;
 } = {}) {
@@ -76,6 +80,9 @@ function renderTemplate({
         canManageCategories
         categories={categories}
         createCategoryAction={createCategoryAction}
+        loadRecordCountsAction={async () => ({ recordCounts: {} })}
+        mergeCategoryAction={mergeCategoryAction}
+        moveCategoryAction={moveCategoryAction}
         parentOptions={categories.map((category) => ({
           id: category.id,
           name: category.name,

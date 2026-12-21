@@ -8,6 +8,7 @@ import type {
   CategoryAction,
   CategoryActionState,
   CategoryParentOption,
+  CategoryRecordCountsLoadAction,
   CategoryReorderAction,
   CategoryTreeItem,
 } from "types/categories";
@@ -20,7 +21,13 @@ type CategoriesTemplateProps = {
   categories: CategoryTreeItem[];
   createCategoryAction: CategoryAction;
   createState?: CategoryActionState;
+  loadRecordCountsAction: CategoryRecordCountsLoadAction;
+  mergeCategoryAction: CategoryAction;
+  mergePending?: boolean;
+  mergeState?: CategoryActionState;
+  moveCategoryAction: CategoryReorderAction;
   onCreateFeedback?: (state: CategoryActionState) => void;
+  onMoveFeedback: (state: CategoryActionState) => void;
   onReorderError: (state: CategoryActionState) => void;
   parentOptions: CategoryParentOption[];
   reorderCategoryAction: CategoryReorderAction;
@@ -37,7 +44,13 @@ export function CategoriesTemplate({
   categories,
   createCategoryAction,
   createState,
+  loadRecordCountsAction,
+  mergeCategoryAction,
+  mergePending,
+  mergeState,
+  moveCategoryAction,
   onCreateFeedback,
+  onMoveFeedback,
   onReorderError,
   parentOptions,
   reorderCategoryAction,
@@ -70,6 +83,12 @@ export function CategoriesTemplate({
         archiveState={archiveState}
         canManageCategories={canManageCategories}
         categories={categories}
+        loadRecordCountsAction={loadRecordCountsAction}
+        mergeCategoryAction={mergeCategoryAction}
+        mergePending={mergePending}
+        mergeState={mergeState}
+        moveCategoryAction={moveCategoryAction}
+        onMoveFeedback={onMoveFeedback}
         onReorderError={onReorderError}
         reorderCategoryAction={reorderCategoryAction}
         updateCategoryAction={updateCategoryAction}

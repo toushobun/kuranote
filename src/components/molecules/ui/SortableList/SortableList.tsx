@@ -28,7 +28,7 @@ export const SortableListContext = createContext<{
 });
 
 // 只在本组列表范围内寻找目标，避免离开小分类后误提交到最近的兄弟项。
-const collisionDetection: CollisionDetection = (args) => {
+export const sortableListCollisionDetection: CollisionDetection = (args) => {
   const point = args.pointerCoordinates;
   const rects = [...args.droppableRects.values()];
   if (!point || !rects.length) return [];
@@ -53,6 +53,18 @@ const collisionDetection: CollisionDetection = (args) => {
   });
 };
 
+/** 排序拖动共用的传感器：按住移动 4px 后才开始，避免误触点击。 */
+export function useSortableSensors() {
+  return useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+  );
+}
+
+export const sortableAccessibility = {
+  screenReaderInstructions: { draggable: sortableText.instructions },
+  announcements: sortableText.announcements,
+};
+
 type SortableListProps = {
   children: ReactNode | ((dragging: boolean) => ReactNode);
   disabled?: boolean;
@@ -70,9 +82,7 @@ export function SortableList({
 }: SortableListProps) {
   const id = useId();
   const [dragging, setDragging] = useState(false);
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-  );
+  const sensors = useSortableSensors();
 
   function reorder(source: number, target: number) {
     if (
@@ -90,12 +100,9 @@ export function SortableList({
     <DndContext
       id={id}
       sensors={sensors}
-      collisionDetection={collisionDetection}
+      collisionDetection={sortableListCollisionDetection}
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
-      accessibility={{
-        screenReaderInstructions: { draggable: sortableText.instructions },
-        announcements: sortableText.announcements,
-      }}
+      accessibility={sortableAccessibility}
       onDragStart={() => setDragging(true)}
       onDragCancel={() => setDragging(false)}
       onDragEnd={({ active, over }) => {

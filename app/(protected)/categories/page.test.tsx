@@ -26,6 +26,9 @@ vi.mock("internal/container", () => ({
 vi.mock("internal/category/adapter/next/actions", () => ({
   archiveCategory: vi.fn(),
   createCategory: vi.fn(),
+  loadCategoryRecordCounts: vi.fn(),
+  mergeCategories: vi.fn(),
+  moveCategory: vi.fn(),
   reorderCategories: vi.fn(),
   updateCategory: vi.fn(),
 }));
