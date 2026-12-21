@@ -9,7 +9,10 @@ import type {
   TransactionGroupPage,
   TransactionMonthPage,
 } from "internal/transaction/entity/transactionReadModels";
-import type { TransactionGroupRepository } from "internal/transaction/repository/transactionRepository";
+import type {
+  TransactionGroupRepository,
+  TransactionGroupSummaryRow,
+} from "internal/transaction/repository/transactionRepository";
 import {
   buildTransactionGroupSummaryPage,
   isTransactionTimeGroupBy,
@@ -27,11 +30,13 @@ import {
 
 import {
   buildTransactionListItemsFromContext,
-  createRecordOnlyTransactionGroupLoaderContext,
   loadTransactionGroupLoaderContextForRecords,
   type TransactionReadDependencies,
 } from "internal/transaction/service/read/transactionContext";
-import { resolveAccountScope } from "internal/transaction/util/grouping/accountScope";
+import {
+  hasAccountScopeFilters,
+  resolveAccountScope,
+} from "internal/transaction/util/grouping/accountScope";
 import { getTransactionGroupContextLookups } from "internal/transaction/util/grouping/contextLookups";
 import {
   canFilterByRecordFieldsOnly,
@@ -49,7 +54,7 @@ import {
 } from "internal/transaction/util/grouping/types";
 
 const transactionRecordScanPageSize = 100;
-// 时间分组列表只读记录本身判断分组，一批多读一些以减少往返（不超过 PostgREST max_rows 1000）。
+// 有账户筛选的时间分组逐批读取明细判断命中，一批多读一些以减少往返（不超过 PostgREST max_rows 1000）。
 const timeGroupRecordScanPageSize = 500;
 // 组内命中只由记录字段（商家、记录人）决定的非时间分组。
 const recordFieldGroupByValues = new Set<string>(["merchant", "member"]);
@@ -116,9 +121,12 @@ export async function loadStep4TransactionGroupPage(
   offset: number,
   filters: TransactionFilters = defaultTransactionFilters,
 ): Promise<TransactionGroupPage> {
-  // 时间维度分组的分组边界与记录扫描顺序（按 transaction_at 倒序）严格单调，
-  // 可以增量分批扫描、只在拿到足够多"已闭合"分组后停止。
-  if (isTransactionTimeGroupBy(groupBy)) {
+  // 有账户 / 持有人筛选的时间分组按账户份额口径在 TS 汇总：按 transaction_at 倒序时
+  // 分组边界严格单调，可以增量分批扫描、只在拿到足够多"已闭合"分组后停止。
+  if (
+    isTransactionTimeGroupBy(groupBy) &&
+    hasAccountScopeFilters(normalizeTransactionFilters(filters))
+  ) {
     return loadStep4TimeGroupedTransactionGroupPage(
       dependencies,
       currentLedger,
@@ -128,9 +136,9 @@ export async function loadStep4TransactionGroupPage(
     );
   }
 
-  // 非时间维度分组的记录会分散在整个 ledger 历史中，必须由 SQL/RPC 聚合完整分组，
-  // 避免在 loader 中拉取全部交易记录与明细后再做内存聚合。
-  return loadStep4NonTimeGroupedTransactionGroupPage(
+  // 其余分组由 SQL/RPC 聚合完整分组（#1251：时间分组也是），
+  // 避免在 loader 中拉取大量交易记录与明细后再做内存聚合。
+  return loadStep4SqlGroupedTransactionGroupPage(
     dependencies,
     currentLedger,
     groupBy,
@@ -139,14 +147,17 @@ export async function loadStep4TransactionGroupPage(
   );
 }
 
-async function loadStep4NonTimeGroupedTransactionGroupPage(
+async function loadStep4SqlGroupedTransactionGroupPage(
   dependencies: TransactionReadDependencies<TransactionGroupRepository>,
   currentLedger: CurrentLedger,
   groupBy: TransactionGroupBy,
   offset: number,
   filters: TransactionFilters,
 ): Promise<TransactionGroupPage> {
-  if (!nonTimeTransactionGroupByValues.has(groupBy)) {
+  if (
+    !isTransactionTimeGroupBy(groupBy) &&
+    !nonTimeTransactionGroupByValues.has(groupBy)
+  ) {
     throw new Error(`Unsupported transaction group: ${groupBy}`);
   }
 
@@ -187,11 +198,7 @@ async function loadStep4NonTimeGroupedTransactionGroupPage(
     return {
       id: row.group_id,
       key: row.group_key,
-      // 数据库分组函数把无商家的记录归入 unknown 组（#1143）。
-      label:
-        groupBy === "merchant" && row.group_key === "unknown"
-          ? noMerchantLabel
-          : row.group_label,
+      label: getSqlGroupLabel(groupBy, row),
       ...(sharedPayment ? { sharedPayment } : {}),
       summary: {
         balance: normalizeRpcAmount(row.balance),
@@ -231,7 +238,6 @@ async function loadStep4TimeGroupedTransactionGroupPage(
     return { groupBy, groups: [], nextOffset: null };
   }
 
-  const recordFieldsOnly = canFilterByRecordFieldsOnly(filters);
   const groupIndexByKey = new Map<string, number>();
   const pageRecords: TransactionRecordDbRow[] = [];
   let scanOffset = 0;
@@ -254,16 +260,11 @@ async function loadStep4TimeGroupedTransactionGroupPage(
     if (candidateRecords.length === 0) break;
     scanOffset += candidateRecords.length;
 
-    const candidateContext = recordFieldsOnly
-      ? createRecordOnlyTransactionGroupLoaderContext(
-          currentLedger,
-          candidateRecords,
-        )
-      : await loadTransactionGroupLoaderContextForRecords(
-          dependencies,
-          currentLedger,
-          candidateRecords,
-        );
+    const candidateContext = await loadTransactionGroupLoaderContextForRecords(
+      dependencies,
+      currentLedger,
+      candidateRecords,
+    );
     for (const record of filterTransactionRecords(candidateContext, filters)) {
       const key = getTransactionTimeGroupInfo(
         groupBy,
@@ -344,6 +345,22 @@ function buildStep4TransactionGroupPageFromContext(
     records: filteredRecords,
     recorders: context.recorders,
   });
+}
+
+function getSqlGroupLabel(
+  groupBy: TransactionGroupBy,
+  row: TransactionGroupSummaryRow,
+) {
+  // 时间分组的名称与 TS 汇总同一函数生成；数据库只返回分组键。
+  if (isTransactionTimeGroupBy(groupBy)) {
+    return getTransactionTimeGroupInfo(groupBy, row.latest_transaction_at)
+      .label;
+  }
+  // 数据库分组函数把无商家的记录归入 unknown 组（#1143）。
+  if (groupBy === "merchant" && row.group_key === "unknown") {
+    return noMerchantLabel;
+  }
+  return row.group_label;
 }
 
 function normalizeRpcAmount(value: number | string | null | undefined) {
