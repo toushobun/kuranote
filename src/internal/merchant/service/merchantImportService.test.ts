@@ -16,7 +16,11 @@ function merchant(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function createService(overrides: Partial<MerchantService> = {}) {
+function createService(
+  overrides: Partial<MerchantService> = {},
+  presetNames: string[] | null = null,
+) {
+  const addByName = vi.fn(async () => presetNames);
   const list = vi.fn(async () => ({
     merchants: [merchant()],
     tags: [{ id: "tag-1", name: "超市" }],
@@ -35,10 +39,11 @@ function createService(overrides: Partial<MerchantService> = {}) {
   } as unknown as MerchantService;
 
   return {
+    addByName,
     createMerchant,
     createTag,
     getMerchant,
-    importService: createMerchantImportService(service),
+    importService: createMerchantImportService(service, { addByName }),
     list,
     updateMerchant,
   };
@@ -227,5 +232,52 @@ describe("MerchantImportService", () => {
       merchantId: "merchant-1",
     });
     expect(updateMerchant).not.toHaveBeenCalled();
+  });
+
+  it("addPresetMerchant 对上预设商家时返回账本里按预设添加的那家与最新商家分类", async () => {
+    const preset = merchant({
+      aliases: [{ alias: "業務スーパー" }],
+      id: "merchant-preset",
+      name: "業務スーパー",
+    });
+    const { addByName, importService } = createService(
+      {
+        list: vi.fn(async () => ({
+          merchants: [
+            merchant({
+              display_name: "其他",
+              id: "merchant-other",
+              name: "其他",
+            }),
+            preset,
+          ],
+          tags: [{ id: "tag-2", name: "超市" }],
+        })),
+      } as never,
+      ["業務スーパー", "业务超市"],
+    );
+
+    expect(
+      await importService.addPresetMerchant({
+        ledgerId: "ledger-1",
+        name: "业务超市",
+      }),
+    ).toEqual({
+      merchant: expect.objectContaining({ id: "merchant-preset" }),
+      tags: [{ id: "tag-2", name: "超市" }],
+    });
+    expect(addByName).toHaveBeenCalledWith("ledger-1", "业务超市");
+  });
+
+  it("addPresetMerchant 没对上预设商家时返回 null，不读取商家", async () => {
+    const { importService, list } = createService();
+
+    expect(
+      await importService.addPresetMerchant({
+        ledgerId: "ledger-1",
+        name: "街角小店",
+      }),
+    ).toBeNull();
+    expect(list).not.toHaveBeenCalled();
   });
 });

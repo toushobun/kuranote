@@ -4,7 +4,9 @@ import {
 } from "config/merchantTagIcons";
 import { matchKuraItemIconByName } from "utils/kuraItemIconMatch";
 import type { MerchantData } from "internal/merchant/repository/merchantRepository";
+import type { MerchantPresetService } from "internal/merchant/service/merchantPresetService";
 import type { MerchantService } from "internal/merchant/service/merchantService";
+import { normalizeSearchText } from "utils/merchants";
 
 export type MerchantImportEntry = {
   id: string;
@@ -34,6 +36,15 @@ export interface MerchantImportService {
     merchantId: string;
     tagId: string;
   }): Promise<void>;
+  /**
+   * 名称对上预设商家（正式名或别名完全一致）时按预设添加，返回这家商家；
+   * 账本里已有这家预设商家时返回已有的那家。没对上预设时返回 null。
+   * 预设可能顺带新建商家分类，一并返回最新的商家分类。
+   */
+  addPresetMerchant(input: { ledgerId: string; name: string }): Promise<{
+    merchant: MerchantImportEntry;
+    tags: MerchantImportTag[];
+  } | null>;
   createMerchant(input: {
     ledgerId: string;
     name: string;
@@ -61,6 +72,7 @@ function toImportEntry(merchant: MerchantData): MerchantImportEntry {
 /** 数据导入模块只依赖这一层窄接口，不直接接触 Merchant Repository。 */
 export function createMerchantImportService(
   service: MerchantService,
+  presetService: Pick<MerchantPresetService, "addByName">,
 ): MerchantImportService {
   async function loadContext({
     ledgerId,
@@ -126,6 +138,19 @@ export function createMerchantImportService(
           ? null
           : { tagIds: [...merchant.tags.map((tag) => tag.id), tagId] },
       );
+    },
+
+    async addPresetMerchant({ ledgerId, name }) {
+      const presetNames = await presetService.addByName(ledgerId, name);
+      if (!presetNames) return null;
+      const names = new Set(presetNames.map(normalizeSearchText));
+      const { merchants, tags } = await loadContext({ ledgerId });
+      const merchant = merchants.find((candidate) =>
+        candidate.matchNames.some((value) =>
+          names.has(normalizeSearchText(value)),
+        ),
+      );
+      return merchant ? { merchant, tags } : null;
     },
 
     async createMerchant({ ledgerId, name, tagIds }) {
