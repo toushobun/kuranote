@@ -11,6 +11,7 @@ import type {
   RetryImportJobAction,
   StopImportJobAction,
 } from "types/dataImport";
+import { useTwoStepConfirm } from "molecules/ui/TwoStepConfirmationDialog/TwoStepConfirmationDialog";
 import { saveFile, xlsxMimeType } from "utils/saveFile";
 
 /** 导入中每隔这么久刷新一次进度。 */
@@ -20,7 +21,7 @@ export const importJobPollMilliseconds = 2000;
  * 进度页接手。正在执行时服务端靠租约直接忽略，不会重复执行。
  */
 export const importJobResumeMilliseconds = 20_000;
-/** 停止时正在执行的那一批还会写完；停止后再刷新这么久，让成功失败笔数对上。 */
+/** 停止后等那一批写完最多刷新这么久（租约过期前执行者异常退出时不一直刷新）。 */
 export const importJobSettleMilliseconds = 2 * 60 * 1000;
 
 /** 进度页（#1242）：导入中轮询进度、接手中断的任务，以及停止导入。 */
@@ -40,14 +41,12 @@ export function useImportJobProgress({
   stopJobAction: StopImportJobAction;
 }) {
   const [job, setJob] = useState(initialJob);
-  const [stopping, setStopping] = useState(false);
-  const [stopError, setStopError] = useState<string | null>(null);
-  const [stoppedHere, setStoppedHere] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [resultError, setResultError] = useState<string | null>(null);
   const running = job.status === "running";
-  const settling = stoppedHere && job.status === "stopped";
+  // 停止前开始的那一批还在写：继续刷新，直到写完，成功失败笔数才对得上。
+  const settling = job.status === "stopped" && job.executing;
 
   async function loadLatest() {
     const state = await loadJobAction(job.id).catch(() => null);
@@ -97,23 +96,17 @@ export function useImportJobProgress({
     };
   }, [settling]);
 
-  async function stop() {
-    setStopping(true);
-    setStopError(null);
+  /** 「停止导入」：两次确认后停止；失败原因留在第二次确认弹窗里。 */
+  const stopConfirmation = useTwoStepConfirm(async () => {
     try {
       const state = await stopJobAction(job.id);
-      if (state.error) {
-        setStopError(state.error);
-        return;
-      }
-      setStoppedHere(true);
+      if (state.error) return state.error;
       await loadLatest();
+      return null;
     } catch {
-      setStopError(importJobMessages.stopFailed);
-    } finally {
-      setStopping(false);
+      return importJobMessages.stopFailed;
     }
-  }
+  });
 
   /** 「重试失败的 N 笔」：任务回到导入中后，上面的轮询会接手执行。 */
   async function retry() {
@@ -125,7 +118,6 @@ export function useImportJobProgress({
         setResultError(state.error);
         return;
       }
-      setStoppedHere(false);
       await loadLatest();
     } catch {
       setResultError(importJobMessages.retryFailed);
@@ -166,8 +158,6 @@ export function useImportJobProgress({
     resultError,
     retry,
     retrying,
-    stop,
-    stopError,
-    stopping,
+    stopConfirmation,
   };
 }

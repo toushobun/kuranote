@@ -12,11 +12,11 @@ import {
   importJobPageMessages as m,
 } from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
-import { ConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
 import {
   importJobUndoWindowMinutes,
   type ImportJobView,
 } from "internal/dataImport";
+import { TwoStepConfirmationDialog } from "molecules/ui/TwoStepConfirmationDialog/TwoStepConfirmationDialog";
 import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
 import { ImportJobProgressCard } from "organisms/settings/ImportJobProgressCard/ImportJobProgressCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -59,9 +59,7 @@ export function ImportJobProgressTemplate(
     resultError,
     retry,
     retrying,
-    stop,
-    stopError,
-    stopping,
+    stopConfirmation,
   } = useImportJobProgress(props);
   const undo = useImportJobUndo({
     deadline: getImportJobUndoDeadline(job),
@@ -90,14 +88,11 @@ export function ImportJobProgressTemplate(
         {job.status === "running" ? (
           <>
             <Alert severity="info">{m.leaveHint}</Alert>
-            {stopError ? <Alert severity="error">{stopError}</Alert> : null}
             <Stack spacing={1}>
               <ActionButton
                 color="error"
                 fullWidth
-                onClick={stop}
-                pending={stopping}
-                pendingLabel={m.stopPending}
+                onClick={stopConfirmation.open}
                 variant="outlined"
               >
                 {m.stopButton}
@@ -111,6 +106,9 @@ export function ImportJobProgressTemplate(
               </Typography>
             </Stack>
           </>
+        ) : null}
+        {job.status === "stopped" && job.executing ? (
+          <Alert severity="info">{m.stopSettlingHint}</Alert>
         ) : null}
         {undone ? (
           <Alert severity="info">
@@ -174,8 +172,8 @@ export function ImportJobProgressTemplate(
         ) : null}
         {undo.available ? (
           <Stack spacing={1}>
-            {undo.error && undo.step === "closed" ? (
-              <Alert severity="error">{undo.error}</Alert>
+            {undo.summaryError ? (
+              <Alert severity="error">{undo.summaryError}</Alert>
             ) : null}
             <ActionButton
               color="error"
@@ -198,27 +196,41 @@ export function ImportJobProgressTemplate(
           </Stack>
         ) : null}
       </Stack>
-      <ConfirmationDialog
-        confirmColor="error"
-        confirmLabel={m.undoConfirmButton}
-        description={undo.summary ? m.undoConfirmBody(undo.summary) : null}
-        onCancel={undo.close}
-        onConfirm={undo.confirm}
-        open={undo.step === "first"}
-        title={m.undoConfirmTitle}
+      <TwoStepConfirmationDialog
+        error={stopConfirmation.error}
+        first={{
+          confirmLabel: m.stopConfirmButton,
+          description: m.stopConfirmBody,
+          title: m.stopConfirmTitle,
+        }}
+        onCancel={stopConfirmation.close}
+        onConfirm={stopConfirmation.confirm}
+        pending={stopConfirmation.pending}
+        pendingLabel={m.stopPending}
+        second={{
+          confirmLabel: m.stopSecondButton,
+          description: m.stopSecondBody,
+          title: m.stopSecondTitle,
+        }}
+        step={stopConfirmation.step}
       />
-      <ConfirmationDialog
-        confirmColor="error"
-        confirmFirst
-        confirmLabel={m.undoSecondButton}
-        description={m.undoSecondBody(deleteCount)}
-        error={undo.step === "second" ? undo.error : null}
-        onCancel={undo.close}
-        onConfirm={undo.confirm}
-        open={undo.step === "second"}
-        pending={undo.undoing}
+      <TwoStepConfirmationDialog
+        error={undo.confirmation.error}
+        first={{
+          confirmLabel: m.undoConfirmButton,
+          description: undo.summary ? m.undoConfirmBody(undo.summary) : null,
+          title: m.undoConfirmTitle,
+        }}
+        onCancel={undo.confirmation.close}
+        onConfirm={undo.confirmation.confirm}
+        pending={undo.confirmation.pending}
         pendingLabel={m.undoPending}
-        title={m.undoSecondTitle}
+        second={{
+          confirmLabel: m.undoSecondButton,
+          description: m.undoSecondBody(deleteCount),
+          title: m.undoSecondTitle,
+        }}
+        step={undo.confirmation.step}
       />
     </SettingsPageLayout>
   );

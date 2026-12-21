@@ -175,32 +175,97 @@ describe("ImportJobProgressTemplate", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("停止后显示导入了多少笔", async () => {
+  /** 点「停止导入」并通过第一次确认，返回第二次确认弹窗。 */
+  async function openStopSecondConfirm() {
+    fireEvent.click(screen.getByRole("button", { name: "停止导入" }));
+    const first = await screen.findByRole("dialog", { name: "停止导入？" });
+    expect(first).toHaveTextContent(
+      "已导入的记录会保留，还没导入的部分不再导入。",
+    );
+    fireEvent.click(within(first).getByRole("button", { name: "停止" }));
+    return screen.findByRole("dialog", { name: "真的要停止吗？" });
+  }
+
+  it("停止要确认两次，第二次确定按钮在左边，停止后显示导入了多少笔", async () => {
     const stopped = makeImportJobView({ status: "stopped" });
     const { stopJobAction } = renderTemplate({
       loadJobAction: vi.fn(async () => ({ job: stopped })),
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "停止导入" }));
+    const second = await openStopSecondConfirm();
+    const buttons = within(second).getAllByRole("button");
+    expect(buttons[0]).toBe(
+      within(second).getByRole("button", { name: "确定停止" }),
+    );
+    expect(stopJobAction).not.toHaveBeenCalled();
+    fireEvent.click(buttons[0]);
 
     expect(await screen.findByText("已停止，导入了 61 / 122 笔")).toBeVisible();
     expect(stopJobAction).toHaveBeenCalledWith(job.id);
     expect(screen.getByText("已停止")).toBeVisible();
   });
 
-  it("停止失败时显示原因，可以再试", async () => {
+  it("取消时不停止", async () => {
+    const { stopJobAction } = renderTemplate();
+
+    fireEvent.click(screen.getByRole("button", { name: "停止导入" }));
+    fireEvent.click(
+      within(
+        await screen.findByRole("dialog", { name: "停止导入？" }),
+      ).getByRole("button", { name: "取消" }),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "停止导入？" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(stopJobAction).not.toHaveBeenCalled();
+  });
+
+  it("停止失败时留在第二次确认里显示原因", async () => {
     renderTemplate({
       stopJobAction: vi.fn(async () => ({
         error: importJobMessages.stopFailed,
       })),
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "停止导入" }));
+    fireEvent.click(
+      within(await openStopSecondConfirm()).getByRole("button", {
+        name: "确定停止",
+      }),
+    );
 
     expect(await screen.findByText(importJobMessages.stopFailed)).toBeVisible();
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "停止导入" })).toBeEnabled(),
-    );
+    expect(
+      screen.getByRole("dialog", { name: "真的要停止吗？" }),
+    ).toBeVisible();
+  });
+
+  it("停止前开始的那一批还在写时继续刷新，写完后不再刷新", async () => {
+    vi.useFakeTimers();
+    const settled = makeImportJobView({ status: "stopped" });
+    const loadJobAction = vi.fn(async () => ({ job: settled }));
+    renderTemplate({
+      initialJob: makeImportJobView({ executing: true, status: "stopped" }),
+      loadJobAction,
+    });
+    expect(
+      screen.getByText(importJobPageMessages.stopSettlingHint),
+    ).toBeVisible();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(loadJobAction).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByText(importJobPageMessages.stopSettlingHint),
+    ).not.toBeInTheDocument();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+    expect(loadJobAction).toHaveBeenCalledTimes(1);
   });
 
   it("部分失败时分开显示可以直接重试与需要先修改的行", () => {

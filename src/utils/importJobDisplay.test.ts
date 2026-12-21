@@ -122,6 +122,7 @@ describe("importJobDisplay", () => {
         status: "completed",
         successCount: 4,
         totalCount: 6,
+        executing: false,
         undoStartedAt: null,
         undoneAt: null,
       }),

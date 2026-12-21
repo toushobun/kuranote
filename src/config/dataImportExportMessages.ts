@@ -156,6 +156,14 @@ export const importJobPageMessages = {
   stopButton: "停止导入",
   stopPending: "停止中…",
   stopHint: "停止后，已导入的记录会保留。",
+  stopConfirmTitle: "停止导入？",
+  stopConfirmBody:
+    "已导入的记录会保留，还没导入的部分不再导入。正在写入的这一小批会写完再停。",
+  stopConfirmButton: "停止",
+  stopSecondTitle: "真的要停止吗？",
+  stopSecondBody: "停止后不能接着导入，剩下的部分需要重新导入文件。",
+  stopSecondButton: "确定停止",
+  stopSettlingHint: "正在写完停止前开始的这一小批，笔数稍后更新。",
   stoppedTitle: (success: number, total: number) =>
     `已停止，导入了 ${success} / ${total} 笔`,
   runningCardTitle: "正在后台导入",

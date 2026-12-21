@@ -6,12 +6,11 @@ import {
   importJobMessages,
   type ImportJobUndoSummary,
 } from "internal/dataImport";
+import { useTwoStepConfirm } from "molecules/ui/TwoStepConfirmationDialog/TwoStepConfirmationDialog";
 import type {
   LoadImportJobUndoSummaryAction,
   UndoImportJobAction,
 } from "types/dataImport";
-
-export type ImportJobUndoStep = "closed" | "first" | "second";
 
 /**
  * 「撤回这次导入」（#1242）：先读会删除的笔数，弹两次确认（第二次按钮对调），
@@ -31,13 +30,21 @@ export function useImportJobUndo({
   onUndone: () => Promise<void>;
   undoJobAction: UndoImportJobAction;
 }) {
-  const [step, setStep] = useState<ImportJobUndoStep>("closed");
   const [summary, setSummary] = useState<ImportJobUndoSummary | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
-  const [undoing, setUndoing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const available = deadline !== null && now < deadline;
+  const confirmation = useTwoStepConfirm(async () => {
+    try {
+      const state = await undoJobAction(jobId);
+      if (state.error) return state.error;
+      await onUndone();
+      return null;
+    } catch {
+      return importJobMessages.undoFailed;
+    }
+  });
 
   // 到了截止时间就收起撤回入口（服务端也会拒绝）。
   useEffect(() => {
@@ -51,58 +58,28 @@ export function useImportJobUndo({
 
   async function open() {
     setLoadingSummary(true);
-    setError(null);
+    setSummaryError(null);
     try {
       const state = await loadUndoSummaryAction(jobId);
       if (!state.summary) {
-        setError(state.error ?? importJobMessages.undoFailed);
+        setSummaryError(state.error ?? importJobMessages.undoFailed);
         return;
       }
       setSummary(state.summary);
-      setStep("first");
+      confirmation.open();
     } catch {
-      setError(importJobMessages.undoFailed);
+      setSummaryError(importJobMessages.undoFailed);
     } finally {
       setLoadingSummary(false);
     }
   }
 
-  function close() {
-    setStep("closed");
-    setError(null);
-  }
-
-  async function confirm() {
-    if (step === "first") {
-      setStep("second");
-      return;
-    }
-    setUndoing(true);
-    setError(null);
-    try {
-      const state = await undoJobAction(jobId);
-      if (state.error) {
-        setError(state.error);
-        return;
-      }
-      await onUndone();
-      setStep("closed");
-    } catch {
-      setError(importJobMessages.undoFailed);
-    } finally {
-      setUndoing(false);
-    }
-  }
-
   return {
     available,
-    close,
-    confirm,
-    error,
+    confirmation,
     loadingSummary,
     open,
-    step,
     summary,
-    undoing,
+    summaryError,
   };
 }
