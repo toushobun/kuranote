@@ -21,6 +21,7 @@ import type { SuishoujiNoteMerchantGroup } from "internal/dataImport";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import { designTokens } from "theme/theme";
+import { appZIndex } from "theme/zIndex";
 
 const m = suishoujiImportMessages.noteMerchantDrawer;
 
@@ -226,6 +227,7 @@ export function SuishoujiNoteMerchantDrawer({
   return (
     <>
       <BottomEditorDrawer
+        zIndex={appZIndex.bottomSheet}
         closeLabel={m.close}
         footer={
           <Button

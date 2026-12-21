@@ -14,6 +14,7 @@ import { suishoujiImportMessages } from "config/dataImportExportMessages";
 import type { SuishoujiSimilarMerchantGroup } from "internal/dataImport";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { designTokens } from "theme/theme";
+import { appZIndex } from "theme/zIndex";
 
 const m = suishoujiImportMessages.similarMerchantDrawer;
 
@@ -180,6 +181,7 @@ export function SuishoujiSimilarMerchantDrawer({
 
   return (
     <BottomEditorDrawer
+      zIndex={appZIndex.bottomSheet}
       closeLabel={m.close}
       footer={
         <Button

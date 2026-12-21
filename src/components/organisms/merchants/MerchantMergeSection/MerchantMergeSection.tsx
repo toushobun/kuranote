@@ -29,6 +29,7 @@ import {
   type MerchantMergeSide,
 } from "./MerchantMergeConfirm";
 import { MerchantMergePickList } from "./MerchantMergePickList";
+import { appZIndex } from "theme/zIndex";
 
 const mergeFormId = "merchant-merge-form";
 
@@ -118,6 +119,7 @@ export function MerchantMergeSection({
       </SectionCard>
 
       <BottomEditorDrawer
+        zIndex={appZIndex.bottomSheet}
         closeLabel={merchantMergeText.close}
         onClose={closeAll}
         open={open}
@@ -140,6 +142,7 @@ export function MerchantMergeSection({
       </BottomEditorDrawer>
 
       <BottomEditorDrawer
+        zIndex={appZIndex.bottomSheet}
         closeLabel={merchantMergeText.back}
         footer={
           <ActionButton
