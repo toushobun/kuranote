@@ -46,7 +46,12 @@ function renderTemplate({
   retryJobAction = vi.fn<RetryImportJobAction>(async () => ({})),
   loadJobAction = vi.fn<LoadImportJobAction>(async () => ({ job })),
   loadUndoSummaryAction = vi.fn<LoadImportJobUndoSummaryAction>(async () => ({
-    summary: { editedCount: 5, photoCount: 40, recordCount: 119 },
+    summary: {
+      editedCount: 5,
+      linkedCount: 1,
+      photoCount: 40,
+      recordCount: 119,
+    },
   })),
   stopJobAction = vi.fn<StopImportJobAction>(async () => ({})),
   undoJobAction = vi.fn<UndoImportJobAction>(async () => ({})),
@@ -90,6 +95,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
 });
+
+/** 撤回只在导入结束后 30 分钟内；把时钟放到导入结束（16:52）后 10 分钟。 */
+function withinUndoWindow() {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-20T17:02:00.000Z"));
+}
 
 describe("ImportJobProgressTemplate", () => {
   it("导入中显示文件、进度、照片张数、可以离开的提示与停止按钮", () => {
@@ -290,6 +301,7 @@ describe("ImportJobProgressTemplate", () => {
   });
 
   it("撤回要确认两次，第二次确定按钮在左边", async () => {
+    withinUndoWindow();
     const undoneJob = makeFinishedImportJobView({
       undoneAt: "2026-12-20T17:10:00.000Z",
     });
@@ -304,14 +316,14 @@ describe("ImportJobProgressTemplate", () => {
       name: "撤回这次导入？",
     });
     expect(first).toHaveTextContent(
-      "将删除这次导入的 119 笔记录和 40 张照片，账户余额会随之恢复。其中 5 笔导入后改过，也会一起删除。",
+      "将删除这次导入的 119 笔记录和 40 张照片，账户余额会随之恢复。其中 5 笔导入后改过，也会一起删除。另有 1 笔退款或报销关联着这些支出，也会一起删除。",
     );
     fireEvent.click(within(first).getByRole("button", { name: "撤回" }));
 
     const second = await screen.findByRole("dialog", {
       name: "真的要撤回吗？",
     });
-    expect(second).toHaveTextContent("119 笔记录会被删除，删除后不能恢复。");
+    expect(second).toHaveTextContent("120 笔记录会被删除，删除后不能恢复。");
     const buttons = within(second).getAllByRole("button");
     expect(buttons[0]).toBe(
       within(second).getByRole("button", { name: "确定撤回" }),
@@ -331,10 +343,11 @@ describe("ImportJobProgressTemplate", () => {
   });
 
   it("撤回失败时留在第二次确认里显示原因", async () => {
+    withinUndoWindow();
     renderTemplate({
       initialJob: makeFinishedImportJobView(),
       undoJobAction: vi.fn(async () => ({
-        error: importJobMessages.undoLinked,
+        error: importJobMessages.undoExpired,
       })),
     });
 
@@ -351,7 +364,7 @@ describe("ImportJobProgressTemplate", () => {
     );
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      importJobMessages.undoLinked,
+      importJobMessages.undoExpired,
     );
     expect(
       screen.getByRole("dialog", { name: "真的要撤回吗？" }),
@@ -359,6 +372,7 @@ describe("ImportJobProgressTemplate", () => {
   });
 
   it("取消时不撤回", async () => {
+    withinUndoWindow();
     const { undoJobAction } = renderTemplate({
       initialJob: makeFinishedImportJobView(),
     });
@@ -374,5 +388,22 @@ describe("ImportJobProgressTemplate", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(undoJobAction).not.toHaveBeenCalled();
+  });
+
+  it("导入结束超过 30 分钟后不显示撤回", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T17:23:00.000Z"));
+    renderTemplate({ initialJob: makeFinishedImportJobView() });
+
+    expect(
+      screen.queryByRole("button", { name: "撤回这次导入" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("撤回入口下写明可以撤回的时间", () => {
+    withinUndoWindow();
+    renderTemplate({ initialJob: makeFinishedImportJobView() });
+
+    expect(screen.getByText("导入结束后 30 分钟内可以撤回")).toBeVisible();
   });
 });

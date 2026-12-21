@@ -132,6 +132,7 @@ function toSummary(job: ImportJobRecord): ImportJobSummary {
     status: job.status,
     successCount: job.successCount,
     totalCount: job.totalCount,
+    undoStartedAt: job.undoStartedAt,
     undoneAt: job.undoneAt,
   };
 }

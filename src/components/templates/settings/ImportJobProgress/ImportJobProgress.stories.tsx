@@ -8,6 +8,8 @@ import {
 import { ImportJobProgressTemplate } from "./ImportJobProgress";
 
 const running = makeImportJobView();
+/** 刚导入完：撤回只在导入结束后 30 分钟内显示。 */
+const justFinishedAt = new Date().toISOString();
 
 const meta = {
   title: "Templates/Settings/ImportJobProgressTemplate",
@@ -22,7 +24,12 @@ const meta = {
     }),
     loadJobAction: async () => ({ job: running }),
     loadUndoSummaryAction: async () => ({
-      summary: { editedCount: 5, photoCount: 40, recordCount: 119 },
+      summary: {
+        editedCount: 5,
+        linkedCount: 1,
+        photoCount: 40,
+        recordCount: 119,
+      },
     }),
     retryJobAction: async () => ({}),
     stopJobAction: async () => ({}),
@@ -37,7 +44,9 @@ export const Running: Story = { name: "导入中" };
 
 export const Partial: Story = {
   name: "完成（部分失败）",
-  args: { initialJob: makeFinishedImportJobView() },
+  args: {
+    initialJob: makeFinishedImportJobView({ finishedAt: justFinishedAt }),
+  },
 };
 
 export const Completed: Story = {
@@ -46,6 +55,7 @@ export const Completed: Story = {
     initialJob: makeFinishedImportJobView({
       details: [],
       failureCount: 0,
+      finishedAt: justFinishedAt,
       successCount: 122,
     }),
   },

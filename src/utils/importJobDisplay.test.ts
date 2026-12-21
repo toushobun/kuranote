@@ -1,4 +1,7 @@
-import { makeImportJobView } from "test/mocks/importJob";
+import {
+  makeFinishedImportJobView,
+  makeImportJobView,
+} from "test/mocks/importJob";
 
 import { describe, expect, it } from "vitest";
 
@@ -6,6 +9,7 @@ import {
   formatImportJobListTime,
   formatImportJobTime,
   getImportJobHistoryChipLabel,
+  getImportJobUndoDeadline,
   getImportJobDisplayStatus,
   getImportJobProcessedCount,
   isImportJobActive,
@@ -70,6 +74,31 @@ describe("importJobDisplay", () => {
     );
   });
 
+  it("撤回截止时间：导入结束后 30 分钟；已开始撤回时不限；未结束、没导入或已撤回时为 null", () => {
+    const finished = makeFinishedImportJobView({
+      finishedAt: "2026-12-20T16:52:00.000Z",
+    });
+    expect(getImportJobUndoDeadline(finished)).toBe(
+      Date.parse("2026-12-20T17:22:00.000Z"),
+    );
+    expect(
+      getImportJobUndoDeadline({
+        ...finished,
+        undoStartedAt: "2026-12-20T17:20:00.000Z",
+      }),
+    ).toBe(Number.POSITIVE_INFINITY);
+    expect(getImportJobUndoDeadline(makeImportJobView())).toBeNull();
+    expect(
+      getImportJobUndoDeadline({ ...finished, successCount: 0 }),
+    ).toBeNull();
+    expect(
+      getImportJobUndoDeadline({
+        ...finished,
+        undoneAt: "2026-12-20T17:00:00.000Z",
+      }),
+    ).toBeNull();
+  });
+
   it("开始时间按日本时间显示到分钟", () => {
     expect(formatImportJobTime("2026-12-20T16:45:00.000Z")).toBe(
       "12月21日 01:45",
@@ -93,6 +122,7 @@ describe("importJobDisplay", () => {
         status: "completed",
         successCount: 4,
         totalCount: 6,
+        undoStartedAt: null,
         undoneAt: null,
       }),
     ).toEqual({

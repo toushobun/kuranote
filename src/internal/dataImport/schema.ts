@@ -149,6 +149,9 @@ export const importJobMaxPhotoChunks = 100;
 /** 导入记录保留天数（之后由定时任务清理，记录本身不受影响）。 */
 export const importJobHistoryDays = 30;
 
+/** 导入结束后多少分钟内可以撤回（与数据库 import_job_undo_available 一致）。 */
+export const importJobUndoWindowMinutes = 30;
+
 /** 撤回这次导入时每次请求删除的笔数（避免单次数据库语句超时）。 */
 export const importJobUndoBatchSize = 100;
 

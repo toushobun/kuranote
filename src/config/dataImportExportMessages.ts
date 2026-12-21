@@ -1,4 +1,5 @@
 import { accountTypeOptions } from "internal/account";
+import type { ImportJobUndoSummary } from "internal/dataImport";
 
 const accountTypeLabelsText = accountTypeOptions
   .map((option) => option.label)
@@ -177,18 +178,18 @@ export const importJobPageMessages = {
   undoConfirmTitle: "撤回这次导入？",
   undoConfirmBody: ({
     editedCount,
+    linkedCount,
     photoCount,
     recordCount,
-  }: {
-    editedCount: number;
-    photoCount: number;
-    recordCount: number;
-  }) =>
+  }: ImportJobUndoSummary) =>
     [
       photoCount > 0
         ? `将删除这次导入的 ${recordCount} 笔记录和 ${photoCount} 张照片，账户余额会随之恢复。`
         : `将删除这次导入的 ${recordCount} 笔记录，账户余额会随之恢复。`,
       editedCount > 0 ? `其中 ${editedCount} 笔导入后改过，也会一起删除。` : "",
+      linkedCount > 0
+        ? `另有 ${linkedCount} 笔退款或报销关联着这些支出，也会一起删除。`
+        : "",
       "导入时新建的账户、商家、分类会保留。此操作不能撤销。",
     ].join(""),
   undoConfirmButton: "撤回",
@@ -196,6 +197,7 @@ export const importJobPageMessages = {
   undoSecondBody: (count: number) =>
     `${count} 笔记录会被删除，删除后不能恢复。`,
   undoSecondButton: "确定撤回",
+  undoWindowHint: (minutes: number) => `导入结束后 ${minutes} 分钟内可以撤回`,
   undoPending: "撤回中…",
   undoneTitle: "已撤回这次导入",
   undoneHint: "这次导入的记录已删除，账户余额已恢复。",

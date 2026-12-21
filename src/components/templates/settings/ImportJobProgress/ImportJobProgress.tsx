@@ -13,7 +13,10 @@ import {
 } from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
 import { ConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
-import type { ImportJobView } from "internal/dataImport";
+import {
+  importJobUndoWindowMinutes,
+  type ImportJobView,
+} from "internal/dataImport";
 import { DataImportExecutionStatus } from "organisms/settings/DataImportExecutionStatus/DataImportExecutionStatus";
 import { ImportJobProgressCard } from "organisms/settings/ImportJobProgressCard/ImportJobProgressCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -25,7 +28,10 @@ import type {
   StopImportJobAction,
   UndoImportJobAction,
 } from "types/dataImport";
-import { toImportExecutionResult } from "utils/importJobDisplay";
+import {
+  getImportJobUndoDeadline,
+  toImportExecutionResult,
+} from "utils/importJobDisplay";
 
 import { useImportJobProgress } from "./useImportJobProgress";
 import { useImportJobUndo } from "./useImportJobUndo";
@@ -58,6 +64,7 @@ export function ImportJobProgressTemplate(
     stopping,
   } = useImportJobProgress(props);
   const undo = useImportJobUndo({
+    deadline: getImportJobUndoDeadline(job),
     jobId: job.id,
     loadUndoSummaryAction: props.loadUndoSummaryAction,
     onUndone: reload,
@@ -67,8 +74,8 @@ export function ImportJobProgressTemplate(
   const undone = job.undoneAt !== null;
   const canRetry =
     job.status === "completed" && job.failureCount > 0 && !undone;
-  const canUndo = finished && job.successCount > 0 && !undone;
-  const recordCount = undo.summary?.recordCount ?? 0;
+  const deleteCount =
+    (undo.summary?.recordCount ?? 0) + (undo.summary?.linkedCount ?? 0);
 
   return (
     <SettingsPageLayout
@@ -165,7 +172,7 @@ export function ImportJobProgressTemplate(
             }
           />
         ) : null}
-        {canUndo ? (
+        {undo.available ? (
           <Stack spacing={1}>
             {undo.error && undo.step === "closed" ? (
               <Alert severity="error">{undo.error}</Alert>
@@ -181,6 +188,13 @@ export function ImportJobProgressTemplate(
             >
               {m.undoButton}
             </ActionButton>
+            <Typography
+              color="textSecondary"
+              sx={{ textAlign: "center" }}
+              variant="body2"
+            >
+              {m.undoWindowHint(importJobUndoWindowMinutes)}
+            </Typography>
           </Stack>
         ) : null}
       </Stack>
@@ -197,7 +211,7 @@ export function ImportJobProgressTemplate(
         confirmColor="error"
         confirmFirst
         confirmLabel={m.undoSecondButton}
-        description={m.undoSecondBody(recordCount)}
+        description={m.undoSecondBody(deleteCount)}
         error={undo.step === "second" ? undo.error : null}
         onCancel={undo.close}
         onConfirm={undo.confirm}

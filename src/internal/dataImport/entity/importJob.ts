@@ -39,13 +39,17 @@ export type ImportJobSummary = {
   status: ImportJobStatus;
   successCount: number;
   totalCount: number;
+  /** 开始撤回的时间：限时内开始的撤回，过了限时也可以接着删完。 */
+  undoStartedAt: string | null;
   /** 撤回完成的时间；撤回后不能再重试或撤回。 */
   undoneAt: string | null;
 };
 
-/** 「撤回这次导入」确认弹窗：会删除的记录、照片，以及导入完成后又改过的笔数。 */
+/** 「撤回这次导入」确认弹窗：会删除的记录、照片、导入完成后又改过的笔数与一起删除的关联记录。 */
 export type ImportJobUndoSummary = {
   editedCount: number;
+  /** 关联着这次导入的支出、一起删除的退款/报销（不是这次导入的）。 */
+  linkedCount: number;
   photoCount: number;
   recordCount: number;
 };

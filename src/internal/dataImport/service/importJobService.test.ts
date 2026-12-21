@@ -59,6 +59,7 @@ function makeJob(overrides: Partial<ImportJobRecord> = {}): ImportJobRecord {
     successCount: 0,
     timeZoneOffsetMinutes: -540,
     totalCount: 0,
+    undoStartedAt: null,
     undoneAt: null,
     ...overrides,
   };
@@ -125,6 +126,7 @@ function createFakeRepository(initialJob: ImportJobRecord | null) {
     listJobs: vi.fn(async () => (job ? [{ ...job }] : [])),
     getUndoSummary: vi.fn(async () => ({
       editedCount: 0,
+      linkedCount: 0,
       photoCount: 0,
       recordCount: 0,
     })),
