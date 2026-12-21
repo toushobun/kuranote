@@ -11,6 +11,7 @@ import type { TransactionGroupLoaderContext } from "internal/transaction/util/gr
 
 const mocks = vi.hoisted(() => ({
   buildTransactionListItemsFromContext: vi.fn(),
+  createRecordOnlyTransactionGroupLoaderContext: vi.fn(),
   getTransactionGroupContextLookups: vi.fn(),
   loadTransactionGroupLoaderContextForRecords: vi.fn(),
 }));
@@ -18,6 +19,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock("internal/transaction/service/read/transactionContext", () => ({
   buildTransactionListItemsFromContext:
     mocks.buildTransactionListItemsFromContext,
+  createRecordOnlyTransactionGroupLoaderContext:
+    mocks.createRecordOnlyTransactionGroupLoaderContext,
   loadTransactionGroupLoaderContextForRecords:
     mocks.loadTransactionGroupLoaderContextForRecords,
 }));
@@ -96,6 +99,10 @@ describe("groupLoaders", () => {
         records: TransactionRecordDbRow[],
       ) => createContext(records),
     );
+    mocks.createRecordOnlyTransactionGroupLoaderContext.mockImplementation(
+      (_ledger: CurrentLedger, records: TransactionRecordDbRow[]) =>
+        createContext(records),
+    );
     mocks.getTransactionGroupContextLookups.mockReturnValue({
       categoryById: new Map(),
       itemsByRecordId: new Map(),
@@ -105,11 +112,11 @@ describe("groupLoaders", () => {
     mocks.buildTransactionListItemsFromContext.mockReturnValue([]);
   });
 
-  it("扫描到足够的时间分组后不再读取下一窗口", async () => {
+  it("扫描到足够的时间分组后不再读取下一窗口，只为本页分组读取明细", async () => {
     const monthDates = Array.from({ length: 21 }, (_, index) =>
       createMonthIso(index),
     );
-    const records = Array.from({ length: 100 }, (_, index) =>
+    const records = Array.from({ length: 500 }, (_, index) =>
       createRecord(`record-${index}`, monthDates[index % monthDates.length]),
     );
     const listRecords = vi.fn().mockResolvedValue(records);
@@ -124,17 +131,27 @@ describe("groupLoaders", () => {
 
     expect(listRecords).toHaveBeenCalledOnce();
     expect(listRecords).toHaveBeenCalledWith(
-      expect.objectContaining({ limit: 100, offset: 0 }),
+      expect.objectContaining({ limit: 500, offset: 0 }),
     );
     expect(result.groups).toHaveLength(20);
     expect(result.nextOffset).toBe(20);
+    // 只靠记录字段即可筛选时，扫描阶段不读明细；第 21 个分组只用来判断有下一页。
+    expect(
+      mocks.loadTransactionGroupLoaderContextForRecords,
+    ).toHaveBeenCalledOnce();
+    const [, , pageRecords] =
+      mocks.loadTransactionGroupLoaderContextForRecords.mock.calls[0];
+    expect(pageRecords).toHaveLength(
+      records.filter((record) => record.transaction_at !== monthDates[20])
+        .length,
+    );
   });
 
   it("完整窗口不足时继续扫描并在短窗口后停止", async () => {
-    const firstWindow = Array.from({ length: 100 }, (_, index) =>
+    const firstWindow = Array.from({ length: 500 }, (_, index) =>
       createRecord(`record-${index}`, createMonthIso(0)),
     );
-    const secondWindow = [createRecord("record-100", createMonthIso(1))];
+    const secondWindow = [createRecord("record-500", createMonthIso(1))];
     const listRecords = vi
       .fn()
       .mockResolvedValueOnce(firstWindow)
@@ -151,10 +168,65 @@ describe("groupLoaders", () => {
     expect(listRecords).toHaveBeenCalledTimes(2);
     expect(listRecords).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ offset: 100 }),
+      expect.objectContaining({ offset: 500 }),
     );
     expect(result.groups).toHaveLength(2);
     expect(result.nextOffset).toBeNull();
+  });
+
+  it("后续页只汇总本页的分组", async () => {
+    const records = Array.from({ length: 22 }, (_, index) =>
+      createRecord(`record-${index}`, createMonthIso(index)),
+    );
+    const listRecords = vi.fn().mockResolvedValue(records);
+
+    const result = await loadStep4TransactionGroupPage(
+      createDependencies(listRecords),
+      currentLedger,
+      "month",
+      20,
+      defaultTransactionFilters,
+    );
+
+    expect(result.groups.map((group) => group.key)).toEqual([
+      "2024-11",
+      "2024-10",
+    ]);
+    expect(result.nextOffset).toBeNull();
+    expect(
+      mocks.loadTransactionGroupLoaderContextForRecords,
+    ).toHaveBeenCalledWith(expect.anything(), currentLedger, [
+      records[20],
+      records[21],
+    ]);
+  });
+
+  it("需要明细判断的筛选每批只读取这一批记录的明细", async () => {
+    const firstWindow = Array.from({ length: 500 }, (_, index) =>
+      createRecord(`record-${index}`, createMonthIso(0)),
+    );
+    const secondWindow = [createRecord("record-500", createMonthIso(1))];
+    const listRecords = vi
+      .fn()
+      .mockResolvedValueOnce(firstWindow)
+      .mockResolvedValueOnce(secondWindow);
+
+    await loadStep4TransactionGroupPage(
+      createDependencies(listRecords),
+      currentLedger,
+      "month",
+      0,
+      { ...defaultTransactionFilters, accountId: "account-1" },
+    );
+
+    const loadedRecordSets =
+      mocks.loadTransactionGroupLoaderContextForRecords.mock.calls.map(
+        ([, , loadedRecords]) => loadedRecords,
+      );
+    expect(loadedRecordSets.slice(0, 2)).toEqual([firstWindow, secondWindow]);
+    expect(
+      mocks.createRecordOnlyTransactionGroupLoaderContext,
+    ).not.toHaveBeenCalled();
   });
 
   it("按持有人分组由数据库分组函数汇总，并传入持有人筛选", async () => {
@@ -334,4 +406,49 @@ describe("groupLoaders", () => {
       expect(listRecords).not.toHaveBeenCalled();
     },
   );
+  it("组内只靠记录字段判断时按 offset 直接读取一页", async () => {
+    const records = Array.from({ length: 21 }, (_, index) =>
+      createRecord(`record-${index}`, "2026-07-15T01:00:00.000Z"),
+    );
+    const listRecords = vi.fn().mockResolvedValueOnce(records);
+
+    const page = await loadStep4TransactionGroupItems(
+      createDependencies(listRecords),
+      currentLedger,
+      "month",
+      "2026-07",
+      20,
+      defaultTransactionFilters,
+    );
+
+    expect(listRecords).toHaveBeenCalledOnce();
+    expect(listRecords).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 21, offset: 20 }),
+    );
+    expect(page.nextOffset).toBe(40);
+    expect(
+      mocks.loadTransactionGroupLoaderContextForRecords,
+    ).toHaveBeenCalledWith(
+      expect.anything(),
+      currentLedger,
+      records.slice(0, 20),
+    );
+  });
+
+  it("组内需要明细判断时从头扫描", async () => {
+    const listRecords = vi.fn().mockResolvedValueOnce([]);
+
+    await loadStep4TransactionGroupItems(
+      createDependencies(listRecords),
+      currentLedger,
+      "month",
+      "2026-07",
+      20,
+      { ...defaultTransactionFilters, categoryId: "category-1" },
+    );
+
+    expect(listRecords).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+  });
 });

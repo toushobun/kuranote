@@ -48,6 +48,29 @@ export async function loadTransactionGroupLoaderContext(
   );
 }
 
+/**
+ * 只含记录本身、不含明细与付款的上下文：筛选只用到记录字段时，
+ * 用它判断命中，不为扫描到的每条记录读取明细。
+ */
+export function createRecordOnlyTransactionGroupLoaderContext(
+  currentLedger: CurrentLedger,
+  records: TransactionRecordDbRow[],
+): TransactionGroupLoaderContext {
+  return {
+    accountColorById: new Map(),
+    accounts: [],
+    categories: [],
+    currentLedger,
+    holderIdsByAccountId: new Map(),
+    items: [],
+    merchants: [],
+    payments: [],
+    records,
+    recorders: [],
+    showRecorder: false,
+  };
+}
+
 export async function loadTransactionGroupLoaderContextForRecords(
   dependencies: TransactionReadDependencies,
   currentLedger: CurrentLedger,
@@ -56,19 +79,7 @@ export async function loadTransactionGroupLoaderContextForRecords(
   const recordIds = records.map((record) => record.id);
 
   if (recordIds.length === 0) {
-    return {
-      accountColorById: new Map(),
-      accounts: [],
-      categories: [],
-      currentLedger,
-      holderIdsByAccountId: new Map(),
-      items: [],
-      merchants: [],
-      payments: [],
-      records: [],
-      recorders: [],
-      showRecorder: false,
-    };
+    return createRecordOnlyTransactionGroupLoaderContext(currentLedger, []);
   }
 
   const normalRecordIds = records
