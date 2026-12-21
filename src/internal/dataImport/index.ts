@@ -51,6 +51,7 @@ export {
   importFailureReasonColumnName,
   importJobAutoRetryCount,
   importJobHistoryDays,
+  importJobUndoWindowMinutes,
   importJobFileBucket,
   importJobPayloadFileName,
   importJobPhotoChunkFileName,

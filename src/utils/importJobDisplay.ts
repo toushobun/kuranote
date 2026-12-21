@@ -1,9 +1,10 @@
 import { importJobHistoryMessages } from "config/dataImportExportMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
-import type {
-  ImportExecutionResult,
-  ImportJobSummary,
-  ImportJobView,
+import {
+  importJobUndoWindowMinutes,
+  type ImportExecutionResult,
+  type ImportJobSummary,
+  type ImportJobView,
 } from "internal/dataImport";
 
 export type ImportJobDisplayStatus =
@@ -26,6 +27,23 @@ export function getImportJobDisplayStatus(
   if (job.status !== "completed") return job.status;
   if (job.failureCount === 0) return "completed";
   return job.successCount === 0 ? "failed" : "partial";
+}
+
+/**
+ * 撤回只在导入结束后限时内可用；限时内开始的撤回可以接着删完。
+ * 返回还能撤回的截止时间（毫秒），不能撤回时为 null。
+ */
+export function getImportJobUndoDeadline(
+  job: Pick<
+    ImportJobSummary,
+    "finishedAt" | "status" | "successCount" | "undoStartedAt" | "undoneAt"
+  >,
+): number | null {
+  const finished = job.status === "completed" || job.status === "stopped";
+  if (!finished || job.successCount === 0 || job.undoneAt) return null;
+  if (job.undoStartedAt) return Number.POSITIVE_INFINITY;
+  if (!job.finishedAt) return null;
+  return Date.parse(job.finishedAt) + importJobUndoWindowMinutes * 60 * 1000;
 }
 
 export function isImportJobActive(job: Pick<ImportJobSummary, "status">) {

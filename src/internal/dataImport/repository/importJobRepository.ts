@@ -28,7 +28,7 @@ import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authe
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 
 const jobColumns =
-  "id,ledger_id,created_by,source,file_name,status,holder_mapping,expense_item_ids,time_zone_offset_minutes,photo_chunk_count,photo_total,photo_done_count,total_count,success_count,failure_count,holder_missing_count,created_placeholder_count,lease_until,created_at,finished_at,undone_at";
+  "id,ledger_id,created_by,source,file_name,status,holder_mapping,expense_item_ids,time_zone_offset_minutes,photo_chunk_count,photo_total,photo_done_count,total_count,success_count,failure_count,holder_missing_count,created_placeholder_count,lease_until,created_at,finished_at,undo_started_at,undone_at";
 
 const jobRowSchema = z.object({
   created_at: z.string(),
@@ -51,6 +51,7 @@ const jobRowSchema = z.object({
   success_count: z.number().int(),
   time_zone_offset_minutes: z.number().int(),
   total_count: z.number().int(),
+  undo_started_at: z.string().nullable(),
   undone_at: z.string().nullable(),
 });
 
@@ -206,6 +207,7 @@ const importJobHistoryLimit = 100;
 
 const undoSummaryRowSchema = z.object({
   edited_count: z.number().int(),
+  linked_count: z.number().int(),
   photo_count: z.number().int(),
   record_count: z.number().int(),
 });
@@ -214,7 +216,7 @@ const undoBusinessErrorMessages = {
   import_job_not_finished: importJobMessages.undoNotFinished,
   import_job_not_found: importJobMessages.notFound,
   import_undo_account_archived: importJobMessages.undoAccountArchived,
-  import_undo_linked: importJobMessages.undoLinked,
+  import_undo_expired: importJobMessages.undoExpired,
 } as const;
 type UndoBusinessErrorCode = keyof typeof undoBusinessErrorMessages;
 const selectPageSize = 1000;
@@ -249,6 +251,7 @@ function toJobRecord(row: z.infer<typeof jobRowSchema>): ImportJobRecord {
     successCount: row.success_count,
     timeZoneOffsetMinutes: row.time_zone_offset_minutes,
     totalCount: row.total_count,
+    undoStartedAt: row.undo_started_at,
     undoneAt: row.undone_at,
   };
 }
@@ -591,6 +594,7 @@ export function createSupabaseImportJobRepository(
       if (error || !parsed.success) throw undoError("getUndoSummary", error);
       return {
         editedCount: parsed.data.edited_count,
+        linkedCount: parsed.data.linked_count,
         photoCount: parsed.data.photo_count,
         recordCount: parsed.data.record_count,
       };

@@ -167,8 +167,7 @@ export const importJobMessages = {
   undoFailed:
     "撤回没能完成，请稍后再试。已删除的记录不会恢复，再点一次撤回会接着删。",
   undoNotFinished: "导入还没结束，结束后才能撤回。",
-  undoLinked:
-    "这次导入的支出后来被别的退款或报销关联了，请先删掉那笔退款或报销再撤回。",
+  undoExpired: "导入结束已超过 30 分钟，不能再撤回。有问题的记录可以直接修改。",
   undoAccountArchived: "这次导入的记录用到了已归档的账户，请先恢复账户再撤回。",
   uploadFailed: "上传导入内容失败，请检查网络后重新点「开始导入」。",
 } as const;
