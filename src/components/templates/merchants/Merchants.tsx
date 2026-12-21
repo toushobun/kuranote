@@ -20,6 +20,8 @@ import {
   merchantText,
 } from "config/merchantText";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
+import { defaultMerchantTagIcon } from "config/merchantTagIcons";
+import { merchantUntaggedFilterId } from "internal/merchant";
 import { MerchantAddSheet } from "organisms/merchants/MerchantAddSheet/MerchantAddSheet";
 import { MerchantPresetLauncher } from "organisms/merchants/MerchantPresetLauncher/MerchantPresetLauncher";
 import { routePaths } from "config/paths";
@@ -70,6 +72,9 @@ export type MerchantsTemplateProps = {
   selectedTag: MerchantTag | null;
   tagFilterError: string | null;
   tags: MerchantTag[];
+  /** 没有任何分类的商家数，筛选里显示为「其他」（#1250）。 */
+  untaggedCount?: number;
+  untaggedSelected?: boolean;
   reorderMerchantsAction?: MerchantReorderAction;
   reorderAction: MerchantTagReorderAction;
   updateAction: MerchantTagStateAction;
@@ -94,8 +99,21 @@ export function MerchantsTemplate({
   tags,
   reorderAction,
   reorderMerchantsAction,
+  untaggedCount = 0,
+  untaggedSelected = false,
   updateAction,
 }: MerchantsTemplateProps) {
+  // 「其他」不是真分类：只出现在筛选里，不进管理分类列表。
+  const untaggedTag: MerchantTag = {
+    icon: defaultMerchantTagIcon,
+    id: merchantUntaggedFilterId,
+    merchant_count: untaggedCount,
+    name: merchantText.untaggedCategory,
+    sort_order: tags.length,
+  };
+  const filterTags =
+    tags.length > 0 || untaggedCount > 0 ? [...tags, untaggedTag] : tags;
+  const activeFilter = untaggedSelected ? untaggedTag : selectedTag;
   const [addView, setAddView] = useState<"sheet" | "preset" | null>(null);
   const setPreferred = useMerchantDisplayNameListAction(
     setPreferredMerchantAliasAction,
@@ -161,13 +179,13 @@ export function MerchantsTemplate({
         subtitle={merchantPageMessages.subtitle}
         title={merchantPageMessages.title}
       >
-        {hasMerchants || hasKeyword || selectedTag || tagFilterError ? (
+        {hasMerchants || hasKeyword || activeFilter || tagFilterError ? (
           <SectionCard
             component="form"
             sx={{ borderRadius: `${designTokens.radius.full}px`, p: 0 }}
           >
-            {selectedTag ? (
-              <input name="tagId" type="hidden" value={selectedTag.id} />
+            {activeFilter ? (
+              <input name="tagId" type="hidden" value={activeFilter.id} />
             ) : null}
             <TextField
               defaultValue={keyword}
@@ -245,34 +263,34 @@ export function MerchantsTemplate({
             >
               <MerchantTagManager
                 keyword={keyword}
-                selectedTagId={selectedTag?.id}
-                tags={tags}
+                selectedTagId={activeFilter?.id}
+                tags={filterTags}
               />
               <Stack
                 direction="row"
                 spacing={1}
                 sx={{
                   alignItems: "center",
-                  justifyContent: selectedTag ? "space-between" : "flex-start",
+                  justifyContent: activeFilter ? "space-between" : "flex-start",
                   minHeight: 22,
                   mt: 1.5,
                 }}
               >
-                {selectedTag ? (
+                {activeFilter ? (
                   <Typography variant="body2">
                     当前筛选：
                     <KuraItemIcon
                       fallback="tag-default"
-                      name={selectedTag.icon}
+                      name={activeFilter.icon}
                     />{" "}
-                    {selectedTag.name} · {merchants.length} 个商家
+                    {activeFilter.name} · {merchants.length} 个商家
                   </Typography>
                 ) : tags.length > 0 ? (
                   <InlineHint variant="plain">
                     {merchantText.categoryFilterHint}
                   </InlineHint>
                 ) : null}
-                {selectedTag ? (
+                {activeFilter ? (
                   <Button
                     component={Link}
                     href={clearTagFilterHref}
@@ -346,7 +364,7 @@ export function MerchantsTemplate({
             merchants={merchants}
             reorderAction={reorderMerchantsAction}
             setPreferredAliasAction={submitPreferredAlias}
-            tagFiltered={Boolean(selectedTag) || Boolean(tagFilterError)}
+            tagFiltered={Boolean(activeFilter) || Boolean(tagFilterError)}
           />
         </Box>
       </SettingsPageLayout>

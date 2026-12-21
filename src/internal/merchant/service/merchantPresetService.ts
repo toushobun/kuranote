@@ -2,6 +2,7 @@ import {
   buildLedgerSetupMerchantPayload,
   type LedgerSetupService,
 } from "internal/ledger";
+import type { MerchantMergeOptions } from "internal/merchant/entity/merchantMergeOptions";
 import type { MerchantPresetOptions } from "internal/merchant/entity/merchantPresetOptions";
 import {
   merchantErrorCodes,
@@ -12,14 +13,27 @@ import {
   merchantPresetInputSchema,
   type MerchantPresetInput,
 } from "internal/merchant/schema/merchantPreset";
-import type { MerchantService } from "internal/merchant/service/merchantService";
-import { ValidationError } from "internal/shared/errors/appError";
+import type {
+  ArchiveMerchantServiceInput,
+  MergeMerchantsServiceInput,
+  MerchantService,
+} from "internal/merchant/service/merchantService";
+import {
+  ConflictError,
+  ValidationError,
+} from "internal/shared/errors/appError";
 import {
   buildMerchantChecklist,
   getAddedMerchantPresetKeys,
   getMerchantPresetMatchNames,
 } from "utils/merchantPresets";
-import { normalizeSearchText } from "utils/merchants";
+import { hasSimilarMerchantName, normalizeSearchText } from "utils/merchants";
+import { buildStoredWebsiteIconUrl } from "utils/websiteIcons";
+
+export type MergeMerchantIntoPresetInput = Omit<
+  MergeMerchantsServiceInput,
+  "targetMerchantId"
+> & { presetKey: string };
 
 export interface MerchantPresetService {
   load(ledgerId: string): Promise<MerchantPresetOptions>;
@@ -30,6 +44,12 @@ export interface MerchantPresetService {
    * 账本里已有这家预设商家时不重复添加，同样返回名称，由调用方找到已有商家。
    */
   addByName(ledgerId: string, name: string): Promise<string[] | null>;
+  /** 合并商家抽屉的候选：账本里的商家 + 还没添加的预设商家（#1250）。 */
+  loadMergeOptions(
+    input: ArchiveMerchantServiceInput,
+  ): Promise<MerchantMergeOptions>;
+  /** 按预设添加商家并把已有商家合并过去，同一事务完成（#1250）。 */
+  mergeIntoPreset(input: MergeMerchantIntoPresetInput): Promise<void>;
 }
 
 export function createMerchantPresetService({
@@ -37,7 +57,10 @@ export function createMerchantPresetService({
   repository,
   templateService,
 }: {
-  merchantService: Pick<MerchantService, "assertCanManage">;
+  merchantService: Pick<
+    MerchantService,
+    "assertCanManage" | "getMerchant" | "listMergeOptions"
+  >;
   repository: MerchantPresetRepository;
   templateService: Pick<LedgerSetupService, "getTemplate">;
 }): MerchantPresetService {
@@ -54,6 +77,12 @@ export function createMerchantPresetService({
         )
       : [];
     return { region, template, addedKeys };
+  }
+  function invalidPreset(): never {
+    throw new ValidationError(
+      merchantErrorCodes.merchantPresetInvalid,
+      merchantErrorMessages[merchantErrorCodes.merchantPresetInvalid],
+    );
   }
   return {
     async load(ledgerId) {
@@ -86,10 +115,7 @@ export function createMerchantPresetService({
             ),
         )
       ) {
-        throw new ValidationError(
-          merchantErrorCodes.merchantPresetInvalid,
-          merchantErrorMessages[merchantErrorCodes.merchantPresetInvalid],
-        );
+        invalidPreset();
       }
       const added = new Set(options.addedKeys);
       const keys = [...new Set(parsed.data.selectedKeys)].filter(
@@ -119,6 +145,71 @@ export function createMerchantPresetService({
         payload: buildLedgerSetupMerchantPayload([key], template),
       });
       return names;
+    },
+    async loadMergeOptions(input) {
+      const [source, ledgerOptions, { template, addedKeys }] =
+        await Promise.all([
+          merchantService.getMerchant(input),
+          merchantService.listMergeOptions(input),
+          loadContext(input.ledgerId),
+        ]);
+      const sourceNames = [
+        source.name,
+        ...source.aliases.map(({ alias }) => alias),
+      ];
+      const added = new Set(addedKeys);
+      const tagNameByKey = new Map(
+        (template?.merchantTags ?? []).map(({ key, name }) => [key, name]),
+      );
+      const presets = (template?.merchants ?? [])
+        .filter(({ key }) => !added.has(key))
+        .map(({ aliases, key, name, regions, tagKeys, websiteUrl }) => {
+          const aliasNames = aliases.map(({ alias }) => alias);
+          return {
+            iconUrl: buildStoredWebsiteIconUrl(websiteUrl),
+            key,
+            name,
+            regions: [...regions],
+            searchTexts: [
+              { kind: "formal" as const, text: name },
+              ...aliasNames.map((text) => ({ kind: "alias" as const, text })),
+            ],
+            similar: hasSimilarMerchantName(sourceNames, [name, ...aliasNames]),
+            tagNames: tagKeys.flatMap(
+              (tagKey) => tagNameByKey.get(tagKey) ?? [],
+            ),
+          };
+        });
+      // 写法相近的排在前面，其余保持预设目录的顺序（与账本商家候选一致）。
+      return {
+        ...ledgerOptions,
+        presets: [
+          ...presets.filter((preset) => preset.similar),
+          ...presets.filter((preset) => !preset.similar),
+        ],
+      };
+    },
+    async mergeIntoPreset({ ledgerId, name, presetKey, sourceMerchantId }) {
+      const { template, addedKeys } = await loadContext(ledgerId);
+      if (
+        !template ||
+        addedKeys.includes(presetKey) ||
+        !template.merchants.some(({ key }) => key === presetKey)
+      ) {
+        invalidPreset();
+      }
+      const merged = await repository.mergeIntoPreset({
+        ledgerId,
+        name,
+        payload: buildLedgerSetupMerchantPayload([presetKey], template),
+        sourceMerchantId,
+      });
+      if (!merged) {
+        throw new ConflictError(
+          merchantErrorCodes.merchantMergeFailed,
+          merchantErrorMessages[merchantErrorCodes.merchantMergeFailed],
+        );
+      }
     },
   };
 }

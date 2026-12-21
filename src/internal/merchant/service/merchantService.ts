@@ -40,6 +40,7 @@ import {
   hasSimilarMerchantName,
 } from "utils/merchants";
 import type { MerchantMergeOptions } from "internal/merchant/entity/merchantMergeOptions";
+import { merchantUntaggedFilterId } from "internal/merchant/entity/merchantSummary";
 
 export type MerchantListResult = {
   canManageMerchants: boolean;
@@ -47,6 +48,10 @@ export type MerchantListResult = {
   selectedTag: MerchantTagData | null;
   tagFilterError: string | null;
   tags: MerchantTagData[];
+  /** 没有任何商家分类的商家数（筛选「其他」用，#1250）。 */
+  untaggedCount: number;
+  /** 当前筛选的是「其他」。 */
+  untaggedSelected: boolean;
 };
 
 export type MerchantLedgerInput = { ledgerId: string };
@@ -106,9 +111,10 @@ export interface MerchantService extends MerchantQueryService {
   fetchMerchantIcon(input: MerchantIconInput): Promise<WebsiteIcon>;
   getMerchant(input: ArchiveMerchantServiceInput): Promise<MerchantData>;
   list(input: MerchantListInput): Promise<MerchantListResult>;
+  /** 账本里的合并候选；预设商家候选由 MerchantPresetService 补上。 */
   listMergeOptions(
     input: ArchiveMerchantServiceInput,
-  ): Promise<MerchantMergeOptions>;
+  ): Promise<Omit<MerchantMergeOptions, "presets">>;
   listTags(input: MerchantLedgerInput): Promise<MerchantTagData[]>;
   mergeMerchants(input: MergeMerchantsServiceInput): Promise<void>;
   reorder(
@@ -206,23 +212,30 @@ export function createMerchantService({
       await merchantRepository.listActive(ledgerId);
     const tagById = new Map(tags.map((tag) => [tag.id, tag]));
     const keywordFiltered = filterMerchantsByKeyword(allMerchants, keyword);
-    const selectedTag = tagId ? (tagById.get(tagId) ?? null) : null;
+    const isUntagged = (merchant: MerchantData) => merchant.tags.length === 0;
+    const untaggedSelected = tagId === merchantUntaggedFilterId;
+    const selectedTag =
+      tagId && !untaggedSelected ? (tagById.get(tagId) ?? null) : null;
     const tagFilterError =
-      tagId && !selectedTag
+      tagId && !untaggedSelected && !selectedTag
         ? getMerchantErrorMessage(merchantErrorCodes.merchantTagInvalid)
         : null;
     return {
       canManageMerchants: canManageMasterData(role),
-      merchants: tagId
-        ? selectedTag
-          ? keywordFiltered.filter((merchant) =>
-              merchant.tags.some((tag) => tag.id === selectedTag.id),
-            )
-          : []
-        : keywordFiltered,
+      merchants: untaggedSelected
+        ? keywordFiltered.filter(isUntagged)
+        : tagId
+          ? selectedTag
+            ? keywordFiltered.filter((merchant) =>
+                merchant.tags.some((tag) => tag.id === selectedTag.id),
+              )
+            : []
+          : keywordFiltered,
       selectedTag,
       tagFilterError,
       tags,
+      untaggedCount: allMerchants.filter(isUntagged).length,
+      untaggedSelected,
     };
   }
 

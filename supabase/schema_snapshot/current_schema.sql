@@ -5986,6 +5986,55 @@ $$;
 ALTER FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") RETURNS boolean
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_preset_name text;
+    v_target_id uuid;
+begin
+    if p_payload is null
+       or jsonb_typeof(p_payload -> 'merchants') is distinct from 'array'
+       or jsonb_array_length(p_payload -> 'merchants') <> 1 then
+        raise exception 'merchant_preset_invalid'
+            using errcode = '22023', detail = 'merchant_preset_invalid';
+    end if;
+    v_preset_name := btrim(p_payload -> 'merchants' -> 0 ->> 'name');
+
+    -- 权限、账本锁与预设资料校验都由 add_merchant_presets 负责。
+    if public.add_merchant_presets(p_ledger_id, p_payload) <> 1 then
+        return false;
+    end if;
+
+    -- 已有同名商家时上面会跳过，所以这里找到的就是刚添加的预设商家。
+    select m.id into v_target_id
+    from public.merchant m
+    where m.ledger_id = p_ledger_id
+      and m.is_archived = false
+      and lower(btrim(m.name)) = lower(v_preset_name)
+    order by m.created_at desc, m.id
+    limit 1;
+
+    -- 被合并商家已不存在时整个事务回滚，不留下刚添加的预设商家。
+    if not public.merge_merchants(
+        p_ledger_id, p_source_merchant_id, v_target_id, p_name
+    ) then
+        raise exception 'merchant_merge_failed'
+            using detail = 'merchant_merge_failed';
+    end if;
+    return true;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") IS '同事务按预设添加商家并把已有商家合并过去（#1250）。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") RETURNS boolean
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -14261,6 +14310,11 @@ REVOKE ALL ON FUNCTION "public"."lock_current_user_setup_ledger"("p_ledger_id" "
 
 
 REVOKE ALL ON FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") TO "authenticated";
 
 
 

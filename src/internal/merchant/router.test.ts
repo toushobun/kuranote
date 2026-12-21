@@ -90,7 +90,13 @@ function createApp(
       ledger: {} as RequestContainer["ledger"],
       merchant: {
         service,
-        presetService: { load: vi.fn(), add: vi.fn(), addByName: vi.fn() },
+        presetService: {
+          load: vi.fn(),
+          add: vi.fn(),
+          addByName: vi.fn(),
+          loadMergeOptions: vi.fn(),
+          mergeIntoPreset: vi.fn(),
+        },
       },
       statistics: {} as RequestContainer["statistics"],
       transaction: {} as RequestContainer["transaction"],

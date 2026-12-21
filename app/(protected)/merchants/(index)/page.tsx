@@ -63,6 +63,8 @@ export default async function MerchantsPage({
       reorderMerchantsAction={reorderMerchants}
       tagFilterError={view.tagFilterError}
       tags={view.tags}
+      untaggedCount={view.untaggedCount}
+      untaggedSelected={view.untaggedSelected}
       updateAction={updateMerchantTag}
     />
   );

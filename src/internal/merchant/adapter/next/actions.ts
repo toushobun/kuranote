@@ -28,6 +28,7 @@ import {
   validateCreateMerchantForm,
   validateCreateMerchantTagForm,
   validateFetchMerchantIconForm,
+  validateMergeMerchantIntoPresetForm,
   validateMergeMerchantsForm,
   validateReorderMerchantTagsForm,
   validateReorderMerchantsForm,
@@ -196,19 +197,31 @@ export const archiveMerchant: MerchantStateAction =
     redirect(merchantsResultHref(merchantResultValues.archived));
   };
 
+/** 合并到账本里的商家，或（表单带 presetKey 时）先按预设添加再合并（#1250）。 */
 export const mergeMerchants: MerchantStateAction =
   async function mergeMerchants(_previousState, formData) {
     const { currentLedger } = await requireCurrentUserAndLedger();
-    const validation = validateMergeMerchantsForm(formData);
+    const intoPreset = formData.has("presetKey");
+    const validation = intoPreset
+      ? validateMergeMerchantIntoPresetForm(formData)
+      : validateMergeMerchantsForm(formData);
     if (!validation.ok) return validationErrorState(validation.error);
 
     try {
-      await (
-        await getMerchantService()
-      ).mergeMerchants({
-        ledgerId: currentLedger.id,
-        ...validation.value,
-      });
+      const dependencies = await createServerRequestDependencies();
+      const container = createRequestContainer(dependencies).merchant;
+      const ledgerId = currentLedger.id;
+      if ("presetKey" in validation.value) {
+        await container.presetService.mergeIntoPreset({
+          ledgerId,
+          ...validation.value,
+        });
+      } else {
+        await container.service.mergeMerchants({
+          ledgerId,
+          ...validation.value,
+        });
+      }
     } catch (error) {
       return actionErrorState(
         error,
@@ -221,14 +234,18 @@ export const mergeMerchants: MerchantStateAction =
     redirect(merchantsResultHref(merchantResultValues.merged));
   };
 
-/** 打开「合并到哪个商家」抽屉时才读取候选与记录笔数。 */
+/** 打开「与哪个商家合并」抽屉时才读取候选（含预设商家）与记录笔数。 */
 export const loadMerchantMergeOptions: MerchantMergeOptionsLoadAction =
   async function loadMerchantMergeOptions(merchantId) {
     const { currentLedger } = await requireCurrentUserAndLedger();
     try {
-      const mergeOptions = await (
-        await getMerchantService()
-      ).listMergeOptions({ ledgerId: currentLedger.id, merchantId });
+      const dependencies = await createServerRequestDependencies();
+      const mergeOptions = await createRequestContainer(
+        dependencies,
+      ).merchant.presetService.loadMergeOptions({
+        ledgerId: currentLedger.id,
+        merchantId,
+      });
       return { mergeOptions };
     } catch (error) {
       return actionErrorState(

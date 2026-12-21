@@ -110,6 +110,41 @@ describe("MerchantMergeSection #1237", () => {
     expect(formData.get("name")).toBe("西松屋1");
   });
 
+  it("可从预设选，确认后提交预设 key，按钮为「添加并合并」 #1250", async () => {
+    const { mergeAction } = renderSection();
+    await openPicker();
+    expect(screen.getByText("与哪个商家合并")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "从预设选" }));
+    const preset = screen.getByRole("button", { name: /^西松屋/ });
+    expect(preset).toHaveTextContent("购物订阅 · 日本 · 写法相近");
+    expect(screen.getByRole("button", { name: /优衣库/ })).toHaveTextContent(
+      "购物订阅 · 日本、中国",
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索预设商家" }), {
+      target: { value: "ユニクロ" },
+    });
+    expect(screen.queryByRole("button", { name: /^西松屋/ })).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索预设商家" }), {
+      target: { value: "" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /^西松屋/ }));
+    const dialog = (await screen.findByText("合并后的名称")).closest(
+      ".MuiDrawer-paper",
+    ) as HTMLElement;
+    expect(
+      within(dialog).getByText("预设商家 · 将添加到账本"),
+    ).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "添加并合并" }));
+    await waitFor(() => expect(mergeAction).toHaveBeenCalledTimes(1));
+    const formData = mergeAction.mock.calls[0]![0];
+    expect(formData.get("merchantId")).toBe(source.id);
+    expect(formData.get("presetKey")).toBe("nishimatsuya");
+    expect(formData.get("targetMerchantId")).toBeNull();
+    expect(formData.get("name")).toBe("西松屋");
+  });
+
   it("读取失败时关闭抽屉并提示", async () => {
     renderSection(async () => ({ error: "商家列表读取失败，请稍后重试。" }));
     fireEvent.click(screen.getByRole("button", { name: /合并到其他商家/ }));

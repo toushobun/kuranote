@@ -21,6 +21,9 @@ const mocks = vi.hoisted(() => ({
   archiveMerchant: vi.fn(),
   archiveTag: vi.fn(),
   getMerchant: vi.fn(),
+  mergeMerchants: vi.fn(),
+  mergeIntoPreset: vi.fn(),
+  loadMergeOptions: vi.fn(),
   createMerchant: vi.fn(),
   createTag: vi.fn(),
   fetchMerchantIcon: vi.fn(),
@@ -60,6 +63,8 @@ import {
   createMerchant,
   createMerchantTag,
   fetchMerchantIcon,
+  loadMerchantMergeOptions,
+  mergeMerchants,
   setPreferredMerchantAlias,
   reorderMerchantTags,
   reorderMerchants,
@@ -119,11 +124,17 @@ beforeEach(() => {
   mocks.createServerRequestDependencies.mockResolvedValue({});
   mocks.createRequestContainer.mockReturnValue({
     merchant: {
-      presetService: { add: mocks.addPresets, load: mocks.loadPresets },
+      presetService: {
+        add: mocks.addPresets,
+        load: mocks.loadPresets,
+        loadMergeOptions: mocks.loadMergeOptions,
+        mergeIntoPreset: mocks.mergeIntoPreset,
+      },
       service: {
         archiveMerchant: mocks.archiveMerchant,
         archiveTag: mocks.archiveTag,
         getMerchant: mocks.getMerchant,
+        mergeMerchants: mocks.mergeMerchants,
         createMerchant: mocks.createMerchant,
         createTag: mocks.createTag,
         fetchMerchantIcon: mocks.fetchMerchantIcon,
@@ -703,5 +714,66 @@ describe("createMerchant 弹层模式", () => {
     expect(mocks.createMerchant).toHaveBeenCalledOnce();
     expect(mocks.revalidateMerchantMutation).toHaveBeenCalled();
     expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("商家合并 actions #1250", () => {
+  const targetMerchantId = "00000000-0000-4000-8000-000000001003";
+
+  it("带 targetMerchantId 时合并到账本里的商家", async () => {
+    await expect(
+      runAction(mergeMerchants, merchantForm({ targetMerchantId })),
+    ).rejects.toThrow("NEXT_REDIRECT:/merchants?result=merged");
+    expect(mocks.mergeMerchants).toHaveBeenCalledWith({
+      ledgerId,
+      name: "LIFE",
+      sourceMerchantId: merchantId,
+      targetMerchantId,
+    });
+    expect(mocks.mergeIntoPreset).not.toHaveBeenCalled();
+  });
+
+  it("带 presetKey 时先按预设添加再合并", async () => {
+    await expect(
+      runAction(mergeMerchants, merchantForm({ presetKey: "nishimatsuya" })),
+    ).rejects.toThrow("NEXT_REDIRECT:/merchants?result=merged");
+    expect(mocks.mergeIntoPreset).toHaveBeenCalledWith({
+      ledgerId,
+      name: "LIFE",
+      presetKey: "nishimatsuya",
+      sourceMerchantId: merchantId,
+    });
+    expect(mocks.mergeMerchants).not.toHaveBeenCalled();
+    expect(mocks.revalidateMerchantMutation).toHaveBeenCalled();
+  });
+
+  it("预设合并失败时返回错误，不跳转", async () => {
+    mocks.mergeIntoPreset.mockRejectedValue(
+      new ConflictError(
+        merchantErrorCodes.merchantMergeFailed,
+        merchantErrorMessages[merchantErrorCodes.merchantMergeFailed],
+      ),
+    );
+    const state = await runAction(
+      mergeMerchants,
+      merchantForm({ presetKey: "nishimatsuya" }),
+    );
+    expectErrorState(
+      state,
+      merchantErrorMessages[merchantErrorCodes.merchantMergeFailed],
+    );
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("读取合并候选时同时带上预设商家", async () => {
+    const mergeOptions = { options: [], presets: [], sourceRecordCount: 0 };
+    mocks.loadMergeOptions.mockResolvedValue(mergeOptions);
+    await expect(loadMerchantMergeOptions(merchantId)).resolves.toEqual({
+      mergeOptions,
+    });
+    expect(mocks.loadMergeOptions).toHaveBeenCalledWith({
+      ledgerId,
+      merchantId,
+    });
   });
 });

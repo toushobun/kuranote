@@ -35,6 +35,7 @@ export const merchantText = {
   categoryArchiveErrorTitle: "分类归档失败",
   categoryCreateErrorTitle: "分类新增失败",
   categoryFilterAriaLabel: "商家分类筛选",
+  untaggedCategory: "其他",
   categoryFilterHint: "可按分类筛选商家",
   categoryFilterItemAriaLabel: (name: string, merchantCount: number) =>
     `${name}，${merchantCount} 个商家`,
@@ -80,7 +81,20 @@ export const merchantText = {
 export const merchantMergeText = {
   entryTitle: "合并到其他商家",
   entryDescription: "同一个商家记成了两个时，把记录合在一起",
-  pickTitle: "合并到哪个商家",
+  pickTitle: "与哪个商家合并",
+  ledgerTab: "账本里的商家",
+  presetTab: "从预设选",
+  presetSearchPlaceholder: "搜索预设商家",
+  presetHint:
+    "选预设商家时，会先把它添加到账本，再把记录合过去。已添加的预设在「账本里的商家」里。",
+  emptyPresets: "没有可以合并的预设商家。",
+  presetCaption: (
+    tagNames: readonly string[],
+    regionNames: readonly string[],
+  ) =>
+    [tagNames.join("、"), regionNames.join("、")].filter(Boolean).join(" · "),
+  presetBadge: "预设商家 · 将添加到账本",
+  presetSubmit: "添加并合并",
   pickDescription: (name: string) =>
     `选一个商家，「${name}」的记录会和它合在一起。`,
   searchPlaceholder: "搜索商家",
