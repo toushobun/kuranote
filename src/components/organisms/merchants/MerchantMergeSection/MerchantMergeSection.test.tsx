@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createMerchantMergeOptions } from "@/test/mocks/merchants";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
+import { appZIndex } from "theme/zIndex";
 import type { MerchantMergeOptionsLoadAction } from "types/merchants";
 
 import { MerchantMergeSection } from "./MerchantMergeSection";
@@ -143,6 +144,16 @@ describe("MerchantMergeSection #1237", () => {
     expect(formData.get("presetKey")).toBe("nishimatsuya");
     expect(formData.get("targetMerchantId")).toBeNull();
     expect(formData.get("name")).toBe("西松屋");
+  });
+
+  it("抽屉盖在固定底部导航栏之上，最后一行不被挡住", async () => {
+    renderSection();
+    await openPicker();
+    const drawer = screen
+      .getByText("与哪个商家合并")
+      .closest(".MuiDrawer-root") as HTMLElement;
+    expect(drawer).toHaveStyle({ zIndex: String(appZIndex.bottomSheet) });
+    expect(appZIndex.bottomSheet).toBeGreaterThan(appZIndex.bottomNavigation);
   });
 
   it("读取失败时关闭抽屉并提示", async () => {
