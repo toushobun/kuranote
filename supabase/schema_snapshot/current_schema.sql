@@ -3444,10 +3444,18 @@ ALTER FUNCTION "public"."ensure_ledger_placeholder_members"("p_ledger_id" "uuid"
 
 
 CREATE OR REPLACE FUNCTION "public"."exchange_rate_on"("p_from" "text", "p_to" "text", "p_date" "date") RETURNS numeric
-    LANGUAGE "sql" STABLE
+    LANGUAGE "plpgsql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select rate from public.exchange_rate_with_date(p_from, p_to, p_date);
+begin
+    if p_from is null or p_to is null or p_date is null then
+        return null;
+    end if;
+    if p_from = p_to then
+        return 1::numeric;
+    end if;
+    return (select r.rate from public.exchange_rate_with_date(p_from, p_to, p_date) r);
+end;
 $$;
 
 
@@ -5339,7 +5347,9 @@ with filter_flags as (
             or coalesce(array_length(p_special_statuses, 1), 0) > 0
             or p_record_type = 'refundableExpense'
         ) as has_other_item_filters,
-        (p_account_id is not null or p_holder_id is not null) as has_account_scope
+        (p_account_id is not null or p_holder_id is not null) as has_account_scope,
+        -- #1251：时间分组与商家 / 成员一样按记录级净额汇总（只在没有账户集合筛选时由 TS 调用）。
+        p_group_by in ('year', 'quarter', 'month', 'week', 'day') as is_time_group
 ),
 account_holders as (
     select
@@ -5614,7 +5624,8 @@ group_rows as (
     select
         case p_group_by
             when 'merchant' then coalesce(mi.merchant_id::text, 'unknown')
-            else coalesce(mi.created_by::text, 'unknown')
+            when 'member' then coalesce(mi.created_by::text, 'unknown')
+            else public.transaction_time_group_key(p_group_by, mi.transaction_at)
         end,
         mi.record_id,
         null::uuid,
@@ -5622,12 +5633,12 @@ group_rows as (
         sum(mi.signed_amount)
     from matched_items mi
     cross join filter_flags ff
-    where p_group_by in ('merchant', 'member')
+    where (p_group_by in ('merchant', 'member') or ff.is_time_group)
       and not ff.has_account_scope
       and not exists (
           select 1 from share_records sr where sr.record_id = mi.record_id
       )
-    group by mi.record_id, mi.merchant_id, mi.created_by
+    group by mi.record_id, mi.merchant_id, mi.created_by, mi.transaction_at
 
     union all
 
@@ -5649,6 +5660,7 @@ group_rows as (
     from matched_items mi
     cross join filter_flags ff
     where p_group_by not in ('account', 'holder')
+      and not ff.is_time_group
       and (p_group_by not in ('merchant', 'member') or ff.has_account_scope)
       and (p_group_by <> 'specialStatus' or mi.special_status is not null)
       -- 分类分组只纳入普通记录：转账、余额调整没有分类，不进入「未知」组。
@@ -7903,14 +7915,37 @@ ALTER FUNCTION "public"."transaction_record_currency"("p_ledger_id" "uuid", "p_t
 
 
 CREATE OR REPLACE FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) RETURNS "date"
-    LANGUAGE "sql" STABLE
+    LANGUAGE "plpgsql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select (p_at at time zone 'Asia/Tokyo')::date;
+begin
+    return (p_at at time zone 'Asia/Tokyo')::date;
+end;
 $$;
 
 
 ALTER FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."transaction_time_group_key"("p_group_by" "text", "p_at" timestamp with time zone) RETURNS "text"
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_date date := (p_at at time zone 'Asia/Tokyo')::date;
+begin
+    return case p_group_by
+        when 'year' then to_char(v_date, 'YYYY')
+        when 'quarter' then to_char(v_date, 'YYYY') || '-Q' || to_char(v_date, 'Q')
+        when 'month' then to_char(v_date, 'YYYY-MM')
+        when 'week' then to_char(v_date - (extract(isodow from v_date)::integer - 1), 'YYYY-MM-DD')
+        when 'day' then to_char(v_date, 'YYYY-MM-DD')
+    end;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."transaction_time_group_key"("p_group_by" "text", "p_at" timestamp with time zone) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."transfer_items_consistent"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") RETURNS boolean
@@ -14455,6 +14490,12 @@ REVOKE ALL ON FUNCTION "public"."transaction_record_currency"("p_ledger_id" "uui
 REVOKE ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."transaction_time_group_key"("p_group_by" "text", "p_at" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."transaction_time_group_key"("p_group_by" "text", "p_at" timestamp with time zone) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."transaction_time_group_key"("p_group_by" "text", "p_at" timestamp with time zone) TO "service_role";
 
 
 
