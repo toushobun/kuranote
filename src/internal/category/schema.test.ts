@@ -6,6 +6,8 @@ import { categoryErrorCodes } from "internal/category/errors";
 import {
   createCategoryRequestSchema,
   parseCreateCategoryForm,
+  parseMergeCategoriesForm,
+  parseMoveCategoryForm,
   parseReorderCategoriesForm,
   parseUpdateCategoryForm,
   reorderCategoriesRequestSchema,
@@ -151,6 +153,65 @@ describe("category schema", () => {
         parentId: null,
         type: "income",
       },
+    });
+  });
+});
+
+describe("小分类移动与合并表单（#1257）", () => {
+  function form(values: Record<string, string>) {
+    const formData = new FormData();
+    for (const [key, value] of Object.entries(values)) formData.set(key, value);
+    return formData;
+  }
+
+  it("移动表单返回小分类、目标大分类与完整顺序", () => {
+    expect(
+      parseMoveCategoryForm(
+        form({
+          categoryId,
+          categoryIds: JSON.stringify([secondCategoryId, categoryId]),
+          parentId: secondCategoryId,
+        }),
+      ),
+    ).toEqual({
+      ok: true,
+      value: {
+        categoryId,
+        categoryIds: [secondCategoryId, categoryId],
+        parentId: secondCategoryId,
+      },
+    });
+  });
+
+  it("移动表单缺少目标大分类或顺序无效时返回对应错误", () => {
+    expect(
+      parseMoveCategoryForm(
+        form({ categoryId, categoryIds: JSON.stringify([categoryId]) }),
+      ),
+    ).toEqual({ error: categoryErrorCodes.parentInvalid, ok: false });
+    expect(
+      parseMoveCategoryForm(
+        form({ categoryId, categoryIds: "[", parentId: secondCategoryId }),
+      ),
+    ).toEqual({ error: categoryErrorCodes.orderInvalid, ok: false });
+  });
+
+  it("合并表单两边相同时返回合并无效", () => {
+    expect(
+      parseMergeCategoriesForm(
+        form({ keepCategoryId: categoryId, removeCategoryId: categoryId }),
+      ),
+    ).toEqual({ error: categoryErrorCodes.mergeInvalid, ok: false });
+    expect(
+      parseMergeCategoriesForm(
+        form({
+          keepCategoryId: categoryId,
+          removeCategoryId: secondCategoryId,
+        }),
+      ),
+    ).toEqual({
+      ok: true,
+      value: { keepCategoryId: categoryId, removeCategoryId: secondCategoryId },
     });
   });
 });

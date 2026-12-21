@@ -14,6 +14,7 @@ import {
 import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { categoryMoveMessages } from "config/categoryMessages";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
 import {
   cancelSortable,
@@ -25,6 +26,7 @@ import { designTokens, theme } from "theme/theme";
 import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacing";
 
 import { CategoryList } from "./CategoryList";
+import { toParentDropId } from "./categoryTreeOrder";
 
 const expenseRootId = "00000000-0000-4000-8000-000000000101";
 const expenseSecondRootId = "00000000-0000-4000-8000-000000000102";
@@ -80,20 +82,27 @@ function expandFirstCategoryIfNeeded(expandFirst: boolean) {
   if (toggle) fireEvent.click(toggle);
 }
 
+function defaultListProps(): Parameters<typeof CategoryList>[0] {
+  return {
+    archiveCategoryAction: vi.fn(async () => {}),
+    categories,
+    loadRecordCountsAction: vi.fn(async () => ({ recordCounts: {} })),
+    mergeCategoryAction: vi.fn(async () => {}),
+    moveCategoryAction: vi.fn(async () => ({})),
+    onMoveFeedback: vi.fn(),
+    onReorderError: vi.fn(),
+    reorderCategoryAction: vi.fn(async () => ({})),
+    updateCategoryAction: vi.fn(async () => {}),
+  };
+}
+
 function renderList(
   overrides: Partial<Parameters<typeof CategoryList>[0]> = {},
   expandFirst = true,
 ) {
   const result = render(
     <ConfirmDialogTestProviders>
-      <CategoryList
-        archiveCategoryAction={vi.fn(async () => {})}
-        categories={categories}
-        onReorderError={vi.fn()}
-        reorderCategoryAction={vi.fn(async () => ({}))}
-        updateCategoryAction={vi.fn(async () => {})}
-        {...overrides}
-      />
+      <CategoryList {...defaultListProps()} {...overrides} />
     </ConfirmDialogTestProviders>,
   );
 
@@ -109,14 +118,7 @@ function renderListWithTheme(
   const result = render(
     <ThemeProvider theme={theme}>
       <ConfirmDialogTestProviders>
-        <CategoryList
-          archiveCategoryAction={vi.fn(async () => {})}
-          categories={categories}
-          onReorderError={vi.fn()}
-          reorderCategoryAction={vi.fn(async () => ({}))}
-          updateCategoryAction={vi.fn(async () => {})}
-          {...overrides}
-        />
+        <CategoryList {...defaultListProps()} {...overrides} />
       </ConfirmDialogTestProviders>
     </ThemeProvider>,
   );
@@ -596,6 +598,7 @@ describe("CategoryList", () => {
 
     mockSortableRects({
       [expenseRootId]: 0,
+      [toParentDropId(expenseRootId)]: { height: 300, top: 0 },
       [expenseChildId]: 100,
       [secondChildId]: 200,
       [expenseSecondRootId]: 300,
@@ -618,23 +621,91 @@ describe("CategoryList", () => {
     expect(data.get("type")).toBe("expense");
   });
 
-  it("小分类拖到其他大分类时不提交且不触发父级收起", async () => {
+  it("小分类拖到收起的大分类上时提示并移到它的最后", async () => {
     const reorderCategoryAction = vi.fn(async () => ({}));
-    renderList({ reorderCategoryAction });
+    const moveCategoryAction = vi.fn(async (data: FormData) => {
+      void data;
+      return {};
+    });
+    const onMoveFeedback = vi.fn();
+    renderList({ moveCategoryAction, onMoveFeedback, reorderCategoryAction });
 
     mockSortableRects({
       [expenseRootId]: 0,
+      [toParentDropId(expenseRootId)]: { height: 200, top: 0 },
       [expenseChildId]: 100,
       [expenseSecondRootId]: 300,
+      [toParentDropId(expenseSecondRootId)]: 300,
     });
     await dragSortable(
       screen.getByRole("button", { name: "调整外食排序" }),
       120,
       340,
     );
-    expect(screen.getByText("外食")).toBeInTheDocument();
+    expect(
+      await screen.findByText(categoryMoveMessages.dropHint("日常购物")),
+    ).toBeInTheDocument();
     await dropSortable();
+
+    await waitFor(() => expect(moveCategoryAction).toHaveBeenCalledOnce());
+    const data = moveCategoryAction.mock.calls[0][0];
+    expect(data.get("categoryId")).toBe(expenseChildId);
+    expect(data.get("parentId")).toBe(expenseSecondRootId);
+    expect(data.get("categoryIds")).toBe(JSON.stringify([expenseChildId]));
     expect(reorderCategoryAction).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(onMoveFeedback).toHaveBeenCalledWith({
+        success: categoryMoveMessages.moved("外食", "日常购物"),
+      }),
+    );
+    expect(
+      screen.getByRole("button", { name: "展开日常购物" }),
+    ).toBeInTheDocument();
+  });
+
+  it("移动失败时恢复原位置并上抛失败原因", async () => {
+    const failure = {
+      error: categoryErrorMessages[categoryErrorCodes.nameConflict],
+      errorKey: "move-error-1",
+    };
+    const onMoveFeedback = vi.fn();
+    renderList({
+      moveCategoryAction: vi.fn(async () => failure),
+      onMoveFeedback,
+    });
+
+    mockSortableRects({
+      [expenseRootId]: 0,
+      [toParentDropId(expenseRootId)]: { height: 200, top: 0 },
+      [expenseChildId]: 100,
+      [expenseSecondRootId]: 300,
+      [toParentDropId(expenseSecondRootId)]: 300,
+    });
+    await dragSortable(
+      screen.getByRole("button", { name: "调整外食排序" }),
+      120,
+      340,
+    );
+    await dropSortable();
+
+    await waitFor(() => expect(onMoveFeedback).toHaveBeenCalledWith(failure));
+    expect(screen.getByText("外食")).toBeInTheDocument();
+  });
+
+  it("编辑小分类时显示合并入口，大分类没有", async () => {
+    renderList();
+    fireEvent.click(screen.getByRole("button", { name: "编辑外食" }));
+    expect(
+      await screen.findByRole("button", { name: "合并到其他小分类" }),
+    ).toBeInTheDocument();
+    cleanup();
+
+    renderList();
+    fireEvent.click(screen.getByRole("button", { name: "编辑餐饮" }));
+    await screen.findByRole("dialog", { name: "编辑分类" });
+    expect(
+      screen.queryByRole("button", { name: "合并到其他小分类" }),
+    ).toBeNull();
   });
 
   it("非主键按下排序按钮时不启动拖动", () => {

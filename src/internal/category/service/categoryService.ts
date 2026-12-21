@@ -342,7 +342,13 @@ export function createCategoryService({
       }
     },
 
-    async moveToParent({ categoryId, categoryIds, ledgerId, parentId, userId }) {
+    async moveToParent({
+      categoryId,
+      categoryIds,
+      ledgerId,
+      parentId,
+      userId,
+    }) {
       await requireManagePermission(ledgerId, userId);
       await categoryRepository.moveToParent({
         categoryId,

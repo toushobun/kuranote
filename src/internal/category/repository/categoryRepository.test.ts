@@ -428,3 +428,153 @@ describe("Issue #944：系统分类数据库错误映射", () => {
     ).rejects.toMatchObject({ code: expectedCode });
   });
 });
+
+describe("小分类移动与合并 RPC（#1257）", () => {
+  const ledgerId = "00000000-0000-4000-8000-000000000032";
+  const childId = "00000000-0000-4000-8000-000000000111";
+  const parentId = "00000000-0000-4000-8000-000000000112";
+  const otherId = "00000000-0000-4000-8000-000000000113";
+  function createRepository(rpcResponse: Record<string, unknown>) {
+    const logger: Logger = { error: vi.fn(), info: vi.fn(), warn: vi.fn() };
+    const supabase = createSupabaseMock({ rpcResponse });
+    return {
+      logger,
+      repository: createSupabaseCategoryRepository(
+        supabase.client as never,
+        logger,
+      ),
+      supabase,
+    };
+  }
+  function rpcError(details: string) {
+    return { error: { code: "22023", details, message: details } };
+  }
+
+  it("移动调用事务型 RPC 并带上目标大分类的完整顺序", async () => {
+    const { repository, supabase } = createRepository({ data: 2 });
+    await repository.moveToParent({
+      categoryId: childId,
+      categoryIds: [otherId, childId],
+      ledgerId,
+      parentId,
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith("move_category_to_parent", {
+      p_category_id: childId,
+      p_category_ids: [otherId, childId],
+      p_ledger_id: ledgerId,
+      p_parent_id: parentId,
+    });
+  });
+
+  it.each([
+    ["category_name_conflict", categoryErrorCodes.nameConflict, ConflictError],
+    ["category_set_invalid", categoryErrorCodes.reorderConflict, ConflictError],
+    [
+      "category_parent_invalid",
+      categoryErrorCodes.parentInvalid,
+      ValidationError,
+    ],
+    [
+      "category_system_parent_locked",
+      categoryErrorCodes.systemParentLocked,
+      ValidationError,
+    ],
+    [
+      "category_system_locked",
+      categoryErrorCodes.systemLocked,
+      ValidationError,
+    ],
+  ] as const)(
+    "移动 RPC 的 %s 转成稳定错误",
+    async (detail, code, errorClass) => {
+      const { repository } = createRepository(rpcError(detail));
+      await expect(
+        repository.moveToParent({
+          categoryId: childId,
+          categoryIds: [childId],
+          ledgerId,
+          parentId,
+        }),
+      ).rejects.toMatchObject({ code, name: errorClass.name });
+    },
+  );
+
+  it("移动 RPC 的未知错误记录日志后转成移动失败", async () => {
+    const { logger, repository } = createRepository({
+      error: { code: "XX000", details: null, message: "boom" },
+    });
+    await expect(
+      repository.moveToParent({
+        categoryId: childId,
+        categoryIds: [childId],
+        ledgerId,
+        parentId,
+      }),
+    ).rejects.toMatchObject({
+      message: categoryErrorMessages[categoryErrorCodes.moveFailed],
+      name: RepositoryError.name,
+    });
+    expect(logger.error).toHaveBeenCalledWith(
+      "[category] failed to move category to another parent",
+      expect.objectContaining({ categoryId: childId, databaseMessage: "boom" }),
+    );
+  });
+
+  it("合并调用 RPC 并返回是否合并成功", async () => {
+    const { repository, supabase } = createRepository({ data: true });
+    await expect(
+      repository.merge({
+        keepCategoryId: childId,
+        ledgerId,
+        removeCategoryId: otherId,
+      }),
+    ).resolves.toBe(true);
+    expect(supabase.rpc).toHaveBeenCalledWith("merge_categories", {
+      p_keep_category_id: childId,
+      p_ledger_id: ledgerId,
+      p_remove_category_id: otherId,
+    });
+
+    const stale = createRepository({ data: false });
+    await expect(
+      stale.repository.merge({
+        keepCategoryId: childId,
+        ledgerId,
+        removeCategoryId: otherId,
+      }),
+    ).resolves.toBe(false);
+  });
+
+  it("合并 RPC 的类型不一致转成校验错误", async () => {
+    const { repository } = createRepository(rpcError("category_merge_invalid"));
+    await expect(
+      repository.merge({
+        keepCategoryId: childId,
+        ledgerId,
+        removeCategoryId: otherId,
+      }),
+    ).rejects.toMatchObject({
+      code: categoryErrorCodes.mergeInvalid,
+      name: ValidationError.name,
+    });
+  });
+
+  it("记录笔数转成以小分类 id 为键的对象，失败时转成读取失败", async () => {
+    const { repository } = createRepository({
+      data: [{ category_id: childId, record_count: 3 }],
+    });
+    await expect(repository.listRecordCounts(ledgerId)).resolves.toEqual({
+      [childId]: 3,
+    });
+
+    const failed = createRepository({
+      error: { code: "XX000", details: null, message: "boom" },
+    });
+    await expect(
+      failed.repository.listRecordCounts(ledgerId),
+    ).rejects.toMatchObject({
+      code: categoryErrorCodes.recordCountsLoadFailed,
+      name: RepositoryError.name,
+    });
+  });
+});

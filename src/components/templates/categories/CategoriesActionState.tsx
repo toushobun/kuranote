@@ -7,6 +7,10 @@ import {
   SuccessFeedbackDialog,
 } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import {
+  categoryMergeMessages,
+  categoryMoveMessages,
+} from "config/categoryMessages";
 import type {
   CategoryActionState,
   CategoryStateAction,
@@ -39,19 +43,25 @@ type CategoriesActionStateTemplateProps = Omit<
   | "archiveState"
   | "createCategoryAction"
   | "createState"
+  | "mergeCategoryAction"
+  | "mergePending"
+  | "mergeState"
   | "onCreateFeedback"
+  | "onMoveFeedback"
   | "onReorderError"
   | "updateCategoryAction"
   | "updateState"
 > & {
   archiveCategoryAction: CategoryStateAction;
   createCategoryAction: CategoryStateAction;
+  mergeCategoryAction: CategoryStateAction;
   updateCategoryAction: CategoryStateAction;
 };
 
 export function CategoriesActionStateTemplate({
   archiveCategoryAction,
   createCategoryAction,
+  mergeCategoryAction,
   updateCategoryAction,
   ...templateProps
 }: CategoriesActionStateTemplateProps) {
@@ -70,6 +80,11 @@ export function CategoriesActionStateTemplate({
     archiveCategoryAction,
     initialCategoryActionState,
   );
+  const [mergeState, mergeAction, mergePending] = useActionState(
+    mergeCategoryAction,
+    initialCategoryActionState,
+  );
+  const [moveFeedback, setMoveFeedback] = useState(initialCategoryActionState);
   const [reorderState, setReorderState] = useState<CategoryActionState>(
     initialCategoryActionState,
   );
@@ -83,7 +98,11 @@ export function CategoriesActionStateTemplate({
         archiveState={archiveState}
         createCategoryAction={createAction}
         createState={createState}
+        mergeCategoryAction={mergeAction}
+        mergePending={mergePending}
+        mergeState={mergeState}
         onCreateFeedback={setCreateFeedback}
+        onMoveFeedback={setMoveFeedback}
         onReorderError={setReorderState}
         updateCategoryAction={updateAction}
         updatePending={updatePending}
@@ -92,6 +111,8 @@ export function CategoriesActionStateTemplate({
       <CategorySuccessFeedback state={createFeedback} />
       <CategorySuccessFeedback state={updateState} />
       <CategorySuccessFeedback state={archiveState} />
+      <CategorySuccessFeedback state={mergeState} />
+      <CategorySuccessFeedback state={moveFeedback} />
       <ActionFailureFeedback
         aboveModal
         state={createState}
@@ -101,6 +122,16 @@ export function CategoriesActionStateTemplate({
         aboveModal
         state={updateState}
         title="分类更新失败"
+      />
+      <ActionFailureFeedback
+        aboveModal
+        state={mergeState}
+        title={categoryMergeMessages.errorTitle}
+      />
+      <ActionFailureFeedback
+        aboveModal
+        state={moveFeedback}
+        title={categoryMoveMessages.failureTitle}
       />
       <ActionFailureFeedback
         aboveModal

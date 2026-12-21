@@ -40,6 +40,9 @@ function createRepository(
     }),
     insert: vi.fn().mockResolvedValue(newCategoryId),
     listActiveSiblings: vi.fn().mockResolvedValue([]),
+    listRecordCounts: vi.fn().mockResolvedValue({}),
+    merge: vi.fn().mockResolvedValue(true),
+    moveToParent: vi.fn(),
     reorder: vi.fn(),
     updateDetails: vi.fn().mockResolvedValue(true),
     ...overrides,
@@ -534,5 +537,79 @@ describe("Issue #944：系统分类 Service 防线", () => {
     ).rejects.toMatchObject({ code: categoryErrorCodes.systemLocked });
     expect(repository.updateDetails).not.toHaveBeenCalled();
     expect(repository.archive).not.toHaveBeenCalled();
+  });
+});
+
+describe("小分类移动与合并（#1257）", () => {
+  it("移动只调用事务型 Repository RPC", async () => {
+    const moveToParent = vi.fn();
+    const service = createService(createRepository({ moveToParent }));
+
+    await service.moveToParent({
+      categoryId,
+      categoryIds: [secondCategoryId, categoryId],
+      ledgerId,
+      parentId,
+      userId,
+    });
+
+    expect(moveToParent).toHaveBeenCalledWith({
+      categoryId,
+      categoryIds: [secondCategoryId, categoryId],
+      ledgerId,
+      parentId,
+    });
+  });
+
+  it("合并时有一边已不存在则提示刷新", async () => {
+    const service = createService(
+      createRepository({ merge: vi.fn().mockResolvedValue(false) }),
+    );
+
+    await expect(
+      service.merge({
+        keepCategoryId: categoryId,
+        ledgerId,
+        removeCategoryId: secondCategoryId,
+        userId,
+      }),
+    ).rejects.toMatchObject({
+      code: categoryErrorCodes.mergeConflict,
+      name: ConflictError.name,
+    });
+  });
+
+  it.each(["moveToParent", "merge", "listRecordCounts"] as const)(
+    "没有分类管理权限时不调用 %s",
+    async (method) => {
+      const repository = createRepository();
+      const service = createService(repository, "member");
+      const input = {
+        categoryId,
+        categoryIds: [categoryId],
+        keepCategoryId: categoryId,
+        ledgerId,
+        parentId,
+        removeCategoryId: secondCategoryId,
+        userId,
+      };
+
+      await expect(service[method](input)).rejects.toMatchObject({
+        code: categoryErrorCodes.permissionDenied,
+      });
+      expect(repository[method]).not.toHaveBeenCalled();
+    },
+  );
+
+  it("读取各小分类的记录笔数", async () => {
+    const service = createService(
+      createRepository({
+        listRecordCounts: vi.fn().mockResolvedValue({ [categoryId]: 3 }),
+      }),
+    );
+
+    await expect(
+      service.listRecordCounts({ ledgerId, userId }),
+    ).resolves.toEqual({ [categoryId]: 3 });
   });
 });

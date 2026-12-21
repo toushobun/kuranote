@@ -106,6 +106,67 @@ describe("useOptimisticReorder", () => {
   });
 });
 
+describe("useOptimisticReorder 换用其他写入", () => {
+  it("options 指定的 action 与回调代替默认值", async () => {
+    const defaultAction = vi.fn(async () => ({}));
+    const defaultOnError = vi.fn();
+    const moveAction = vi.fn(async () => ({ error: "移动失败" }));
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      useOptimisticReorder({
+        items,
+        action: defaultAction,
+        onError: defaultOnError,
+        fallbackMessage: "保存失败",
+      }),
+    );
+
+    await act(async () =>
+      result.current.submitOrder(new FormData(), (source) => source, {
+        action: moveAction,
+        onError,
+      }),
+    );
+
+    expect(moveAction).toHaveBeenCalledOnce();
+    expect(defaultAction).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledWith({ error: "移动失败" });
+    expect(defaultOnError).not.toHaveBeenCalled();
+  });
+
+  it("成功时调用 onSuccess，抛错时使用 options 的兜底文案", async () => {
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      useOptimisticReorder({
+        items,
+        action: vi.fn(async () => ({})),
+        onError,
+        fallbackMessage: "保存失败",
+      }),
+    );
+
+    await act(async () =>
+      result.current.submitOrder(new FormData(), (source) => source, {
+        onSuccess,
+      }),
+    );
+    expect(onSuccess).toHaveBeenCalledOnce();
+
+    await act(async () =>
+      result.current.submitOrder(new FormData(), (source) => source, {
+        action: vi.fn(async () => {
+          throw new Error("网络错误");
+        }),
+        fallbackMessage: "移动失败",
+      }),
+    );
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ error: "移动失败" }),
+    );
+  });
+});
+
 describe("orderItemsByIds", () => {
   it("按指定顺序排列现有项，新增项保持相对顺序追加且不修改源数组", () => {
     const added = [

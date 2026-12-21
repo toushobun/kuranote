@@ -2,6 +2,9 @@ import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   archiveCategory,
   createCategory,
+  loadCategoryRecordCounts,
+  mergeCategories,
+  moveCategory,
   reorderCategories,
   updateCategory,
 } from "internal/category/adapter/next/actions";
@@ -29,6 +32,9 @@ export default async function CategoriesRoute() {
       {...view}
       archiveCategoryAction={archiveCategory}
       createCategoryAction={createCategory}
+      loadRecordCountsAction={loadCategoryRecordCounts}
+      mergeCategoryAction={mergeCategories}
+      moveCategoryAction={moveCategory}
       reorderCategoryAction={reorderCategories}
       updateCategoryAction={updateCategory}
     />

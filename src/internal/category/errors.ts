@@ -69,8 +69,7 @@ export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
   [categoryErrorCodes.reorderConflict]:
     "分类列表已发生变化，请刷新页面后重试。",
   [categoryErrorCodes.reorderFailed]: "分类排序保存失败，请稍后重试。",
-  [categoryErrorCodes.recordCountsLoadFailed]:
-    "记录笔数读取失败，请稍后重试。",
+  [categoryErrorCodes.recordCountsLoadFailed]: "记录笔数读取失败，请稍后重试。",
   [categoryErrorCodes.typeInvalid]: "分类类型不正确。",
   [categoryErrorCodes.updateFailed]:
     "分类更新失败。请确认分类名称是否重复，或稍后重试。",

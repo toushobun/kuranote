@@ -2,7 +2,7 @@
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 
-import { rectSortingStrategy } from "@dnd-kit/sortable";
+import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRightRounded";
@@ -25,13 +25,13 @@ import { SoftCard } from "atoms/ui/SoftCard";
 import {
   categoryArchiveConfirmMessages,
   categoryArchiveMessages,
+  categoryMoveMessages,
   categorySearchMessages,
   categorySystemMessages,
 } from "config/categoryMessages";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
-import { SortableList } from "molecules/ui/SortableList/SortableList";
 import {
   SortableItem,
   type SortableHandleProps,
@@ -41,6 +41,7 @@ import { designTokens } from "theme/theme";
 import type {
   CategoryAction,
   CategoryActionState,
+  CategoryRecordCountsLoadAction,
   CategoryReorderAction,
   Category,
   CategoryTreeItem,
@@ -53,7 +54,9 @@ import {
 } from "../CategoryChip/CategoryChip";
 import { CategoryDialogActions } from "../CategoryDialogActions/CategoryDialogActions";
 import { CategoryIconField } from "../CategoryIconField/CategoryIconField";
+import { CategoryMergeSection } from "../CategoryMergeSection/CategoryMergeSection";
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
+import { CategoryParentDropZone, CategoryTreeDnd } from "./CategoryTreeDnd";
 import { useCategoryList } from "./useCategoryList";
 import { KuraItemIcon } from "atoms/icons";
 
@@ -63,6 +66,12 @@ type CategoryListProps = {
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
   categories: CategoryTreeItem[];
+  loadRecordCountsAction: CategoryRecordCountsLoadAction;
+  mergeCategoryAction: CategoryAction;
+  mergePending?: boolean;
+  mergeState?: CategoryActionState;
+  moveCategoryAction: CategoryReorderAction;
+  onMoveFeedback: (state: CategoryActionState) => void;
   onReorderError: (state: CategoryActionState) => void;
   reorderCategoryAction: CategoryReorderAction;
   updateCategoryAction: CategoryAction;
@@ -70,13 +79,15 @@ type CategoryListProps = {
   updateState?: CategoryActionState;
 };
 
-// 未传入归档结果时共用同一个对象，确认弹窗才能判断提交后是否有新结果。
+// 未传入归档、合并结果时共用同一个对象，才能判断提交后是否有新结果。
 const initialArchiveState: CategoryActionState = {};
 
 type CategoryRowItemProps = {
   canManageCategories: boolean;
   category: Category;
   childCount?: number;
+  /** 拖动小分类悬停时代替「N 个小分类」显示。 */
+  dropHint?: string;
   expanded?: boolean;
   isPending: boolean;
   isExpansionForced: boolean;
@@ -89,6 +100,7 @@ function CategoryRowItem({
   canManageCategories,
   category,
   childCount,
+  dropHint,
   expanded = false,
   isPending,
   isExpansionForced,
@@ -148,7 +160,15 @@ function CategoryRowItem({
                 {categorySystemMessages.badge}
               </Typography>
             ) : null}
-            {childCount !== undefined ? (
+            {dropHint ? (
+              <Typography
+                color="primary"
+                sx={{ fontWeight: 700, lineHeight: 1.4 }}
+                variant="body2"
+              >
+                {dropHint}
+              </Typography>
+            ) : childCount !== undefined ? (
               <Typography
                 color="textSecondary"
                 sx={{ lineHeight: 1.4 }}
@@ -170,6 +190,13 @@ function CategoryRowItem({
     </Box>
   );
 }
+
+// 拖动小分类时跟手的是 DragOverlay，原位置留一个半透明占位。
+const childSortableSx = {
+  display: "inline-flex",
+  width: "auto",
+  "&[data-dragging]": { boxShadow: "none", opacity: 0.4 },
+} as const;
 
 const categoryRowToggleSx = {
   alignItems: "center",
@@ -198,12 +225,28 @@ function categoryRowArrowSx(expanded: boolean) {
   } as const;
 }
 
-function CategorySection({ children }: { children: ReactNode }) {
+function CategorySection({
+  children,
+  dropTarget = false,
+}: {
+  children: ReactNode;
+  /** 小分类正悬停在这个收起的大分类上：虚线高亮。 */
+  dropTarget?: boolean;
+}) {
   // 行本身带有最小高度与上下内边距，卡片只保留左右内边距。
   return (
     <DataItemCard
+      data-drop-target={dropTarget || undefined}
       disablePadding
-      sx={{ overflow: "hidden", px: dataItemCardPadding }}
+      sx={{
+        overflow: "hidden",
+        px: dataItemCardPadding,
+        ...(dropTarget && {
+          bgcolor: "action.hover",
+          outline: "2px dashed",
+          outlineColor: "primary.main",
+        }),
+      }}
     >
       {children}
     </DataItemCard>
@@ -216,6 +259,12 @@ export function CategoryList({
   archiveState = initialArchiveState,
   canManageCategories = true,
   categories,
+  loadRecordCountsAction,
+  mergeCategoryAction,
+  mergePending = false,
+  mergeState = initialArchiveState,
+  moveCategoryAction,
+  onMoveFeedback,
   onReorderError,
   reorderCategoryAction,
   updateCategoryAction,
@@ -241,14 +290,22 @@ export function CategoryList({
     setEditingIconName,
     setEditingName,
     setSelectedType,
+    submitCategoryMove,
     submitCategoryOrder,
     toggleCategory,
     visibleCategories,
   } = useCategoryList({
     categories,
+    moveCategoryAction,
+    onMoveFeedback,
     onReorderError,
     reorderCategoryAction,
   });
+  const childById = new Map(
+    visibleCategories.flatMap((category) =>
+      category.children.map((child) => [child.id, child] as const),
+    ),
+  );
 
   const guard = useUnsavedChangesGuard({
     isDirty: editorDirty,
@@ -260,6 +317,7 @@ export function CategoryList({
   const requestCloseEditor = guard.requestClose;
   useCategoryActionSuccess(updateState, closeEditor);
   useCategoryActionSuccess(archiveState, closeEditor);
+  useCategoryActionSuccess(mergeState, closeEditor);
 
   if (categories.length === 0) {
     return (
@@ -342,17 +400,35 @@ export function CategoryList({
           }
         />
       ) : (
-        <SortableList
+        <CategoryTreeDnd
           key={selectedType}
           disabled={isPending || isSearching || !canManageCategories}
-          items={visibleCategories.map((category) => category.id)}
-          onReorder={(ids) => submitCategoryOrder(ids, null, selectedType)}
+          expandedIds={renderedExpandedIds}
+          onMoveChild={submitCategoryMove}
+          onReorderChildren={(parentId, ids) =>
+            submitCategoryOrder(ids, parentId, selectedType)
+          }
+          onReorderRoots={(ids) => submitCategoryOrder(ids, null, selectedType)}
+          renderChildOverlay={(childId) => {
+            const child = childById.get(childId);
+            return child ? (
+              <CategoryChip
+                canManageCategories={canManageCategories}
+                category={child}
+                handleProps={{}}
+                onEdit={() => {}}
+              />
+            ) : null;
+          }}
+          roots={visibleCategories}
         >
-          {(draggingRoots) => (
+          {({ childIdsOf, draggingChildId, draggingRoots, dropParentId }) => (
             <Stack spacing={0.9}>
               {visibleCategories.map((category) => {
                 const expanded =
                   !draggingRoots && renderedExpandedIds.has(category.id);
+                const childIds = childIdsOf(category.id);
+                const isDropTarget = dropParentId === category.id;
                 return (
                   <SortableItem
                     key={category.id}
@@ -360,98 +436,100 @@ export function CategoryList({
                     sx={{ borderRadius: `${designTokens.radius.md}px` }}
                   >
                     {(handleProps) => (
-                      <CategorySection>
-                        <CategoryRowItem
-                          canManageCategories={canManageCategories}
-                          category={category}
-                          childCount={category.children.length}
-                          expanded={expanded}
-                          isExpansionForced={forcedExpandedIds.has(category.id)}
-                          isPending={isPending || draggingRoots}
-                          handleProps={handleProps}
-                          onEdit={openEditor}
-                          onToggle={() => toggleCategory(category.id)}
-                        />
-                        <Collapse
-                          in={expanded}
-                          // 拖动大分类排序时立即收起，避免动画影响拖动位置计算
-                          timeout={
-                            draggingRoots ? 0 : designTokens.motion.collapse
-                          }
-                          unmountOnExit
-                        >
-                          {category.children.length > 0 ? (
-                            <SortableList
-                              disabled={
-                                isPending || isSearching || !canManageCategories
-                              }
-                              items={category.children.map((child) => child.id)}
-                              onReorder={(ids) =>
-                                submitCategoryOrder(
-                                  ids,
-                                  category.id,
-                                  category.type,
-                                )
-                              }
-                              strategy={rectSortingStrategy}
-                            >
-                              <Box
-                                data-testid="category-chip-list"
+                      <CategoryParentDropZone
+                        active={!!draggingChildId}
+                        parentId={category.id}
+                      >
+                        <CategorySection dropTarget={isDropTarget}>
+                          <CategoryRowItem
+                            canManageCategories={canManageCategories}
+                            category={category}
+                            childCount={category.children.length}
+                            dropHint={
+                              isDropTarget
+                                ? categoryMoveMessages.dropHint(category.name)
+                                : undefined
+                            }
+                            expanded={expanded}
+                            isExpansionForced={forcedExpandedIds.has(
+                              category.id,
+                            )}
+                            isPending={isPending || draggingRoots}
+                            handleProps={handleProps}
+                            onEdit={openEditor}
+                            onToggle={() => toggleCategory(category.id)}
+                          />
+                          <Collapse
+                            in={expanded}
+                            // 拖动大分类排序时立即收起，避免动画影响拖动位置计算
+                            timeout={
+                              draggingRoots ? 0 : designTokens.motion.collapse
+                            }
+                            unmountOnExit
+                          >
+                            {childIds.length > 0 ? (
+                              <SortableContext
+                                items={[...childIds]}
+                                strategy={rectSortingStrategy}
+                              >
+                                <Box
+                                  data-testid="category-chip-list"
+                                  sx={{
+                                    borderTop: 1,
+                                    borderColor: "divider",
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    gap: 1,
+                                    py: 1.5,
+                                  }}
+                                >
+                                  {childIds.map((childId) => {
+                                    const child = childById.get(childId);
+                                    return child ? (
+                                      <SortableItem
+                                        key={child.id}
+                                        id={child.id}
+                                        sx={childSortableSx}
+                                      >
+                                        {(childHandleProps) => (
+                                          <CategoryChip
+                                            canManageCategories={
+                                              canManageCategories
+                                            }
+                                            category={child}
+                                            handleProps={childHandleProps}
+                                            onEdit={openEditor}
+                                          />
+                                        )}
+                                      </SortableItem>
+                                    ) : null;
+                                  })}
+                                </Box>
+                              </SortableContext>
+                            ) : (
+                              <Typography
+                                color="textSecondary"
                                 sx={{
                                   borderTop: 1,
                                   borderColor: "divider",
-                                  display: "flex",
-                                  flexWrap: "wrap",
-                                  gap: 1,
-                                  py: 1.5,
+                                  px: 2,
+                                  py: 2,
                                 }}
+                                variant="body2"
                               >
-                                {category.children.map((child) => (
-                                  <SortableItem
-                                    key={child.id}
-                                    id={child.id}
-                                    sx={{
-                                      display: "inline-flex",
-                                      width: "auto",
-                                    }}
-                                  >
-                                    {(childHandleProps) => (
-                                      <CategoryChip
-                                        canManageCategories={
-                                          canManageCategories
-                                        }
-                                        category={child}
-                                        handleProps={childHandleProps}
-                                        onEdit={openEditor}
-                                      />
-                                    )}
-                                  </SortableItem>
-                                ))}
-                              </Box>
-                            </SortableList>
-                          ) : (
-                            <Typography
-                              color="textSecondary"
-                              sx={{
-                                borderTop: 1,
-                                borderColor: "divider",
-                                px: 2,
-                                py: 2,
-                              }}
-                              variant="body2"
-                            >
-                              还没有小分类。记账时只能选择小分类。
-                            </Typography>
-                          )}
-                        </Collapse>
-                      </CategorySection>
+                                还没有小分类。记账时只能选择小分类。
+                              </Typography>
+                            )}
+                          </Collapse>
+                        </CategorySection>
+                      </CategoryParentDropZone>
                     )}
                   </SortableItem>
                 );
               })}
             </Stack>
           )}
-        </SortableList>
+        </CategoryTreeDnd>
       )}
 
       <KeyboardAwareDialog
@@ -490,6 +568,18 @@ export function CategoryList({
                 onChange={setEditingIconName}
                 value={editingIconName}
               />
+              {canManageCategories &&
+              editingCategory.parent_id &&
+              !editingCategory.system_key ? (
+                <CategoryMergeSection
+                  categories={categories}
+                  loadRecordCountsAction={loadRecordCountsAction}
+                  mergeAction={mergeCategoryAction}
+                  mergePending={mergePending}
+                  mergeState={mergeState}
+                  source={editingCategory}
+                />
+              ) : null}
             </Stack>
           ) : null}
         </DialogContent>

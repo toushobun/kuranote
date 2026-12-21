@@ -15,3 +15,6 @@ export const amountKeypadZIndex = appZIndex.dropdown + 30;
 // 确认框可能从底部抽屉（账户选择、备注、时间等，与金额键盘同层）里弹出，
 // 需要显示在这些抽屉之上；确认框总是由用户操作触发、处于最上层，仍低于反馈提示。
 export const confirmDialogZIndex = amountKeypadZIndex + 10;
+
+// 从居中弹窗里打开的底部抽屉（如编辑分类弹窗里的合并小分类）：高于 dialog，低于下拉菜单。
+export const dialogDrawerZIndex = appZIndex.dialog + 10;
