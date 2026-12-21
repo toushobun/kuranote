@@ -171,6 +171,10 @@ function createFakeRepository(initialJob: ImportJobRecord | null) {
         holderMapping: patch.holderMapping ?? current.holderMapping,
         holderMissingCount:
           current.holderMissingCount + (patch.holderMissingCountDelta ?? 0),
+        leaseUntil:
+          patch.leaseUntil === undefined
+            ? current.leaseUntil
+            : patch.leaseUntil,
         photoDoneCount:
           current.photoDoneCount + (patch.photoDoneCountDelta ?? 0),
         successCount: current.successCount + (patch.successCountDelta ?? 0),
@@ -459,9 +463,23 @@ describe("runJob", () => {
     });
     expect(executeBatch).toHaveBeenCalledOnce();
     expect(fake.job).toMatchObject({
+      leaseUntil: null,
       status: "stopped",
       successCount: importBatchSize,
     });
+    // 停止前开始的那一批写完、放开租约后，进度页不再等待。
+    expect((await service.getJobView(jobId)).executing).toBe(false);
+  });
+
+  it("租约还没过期时显示有执行者正在写入", async () => {
+    const { service } = setup(
+      makeJob({
+        leaseUntil: new Date(Date.now() + 60_000).toISOString(),
+        status: "stopped",
+      }),
+    );
+
+    expect((await service.getJobView(jobId)).executing).toBe(true);
   });
 
   it("整批被拒时这一批全部记为失败，继续下一批", async () => {

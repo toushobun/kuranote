@@ -127,8 +127,11 @@ export const balanceAdjustmentTypeValue = "余额变更";
 
 export const importNoteMaxLength = 2000;
 
-/** 后台导入（#1242）每批执行的单元数；每批结束都会写入进度。 */
-export const importBatchSize = 100;
+/**
+ * 后台导入（#1242）每批执行的单元数；每批结束都会写入进度。
+ * 带照片的批次一批 100 笔要 40 秒以上，进度页长时间不动，所以一批 20 笔。
+ */
+export const importBatchSize = 20;
 
 /** 一次导入最多的执行单元数。 */
 export const importJobMaxUnits = 50000;

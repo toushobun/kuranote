@@ -55,7 +55,8 @@ const jobRowSchema = z.object({
   undone_at: z.string().nullable(),
 });
 
-export type ImportJobRecord = ImportJobSummary & {
+/** 任务表的一行；`executing` 由租约换算，不存表。 */
+export type ImportJobRecord = Omit<ImportJobSummary, "executing"> & {
   createdBy: string;
   expenseItemIds: Record<string, string>;
   /** 执行服务每批仍会重新校验映射里的成员。 */

@@ -39,6 +39,8 @@ export type ImportJobSummary = {
   status: ImportJobStatus;
   successCount: number;
   totalCount: number;
+  /** 有执行者正在写入（停止后，停止前开始的那一批还会写完）。 */
+  executing: boolean;
   /** 开始撤回的时间：限时内开始的撤回，过了限时也可以接着删完。 */
   undoStartedAt: string | null;
   /** 撤回完成的时间；撤回后不能再重试或撤回。 */

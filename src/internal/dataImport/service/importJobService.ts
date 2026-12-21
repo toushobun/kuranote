@@ -132,6 +132,8 @@ function toSummary(job: ImportJobRecord): ImportJobSummary {
     status: job.status,
     successCount: job.successCount,
     totalCount: job.totalCount,
+    executing:
+      job.leaseUntil !== null && Date.parse(job.leaseUntil) > Date.now(),
     undoStartedAt: job.undoStartedAt,
     undoneAt: job.undoneAt,
   };
@@ -448,7 +450,11 @@ export function createImportJobService({
       let job = await requireJob(jobId);
       const readPhoto = createPhotoReader(job);
       while (Date.now() < deadline) {
-        if (job.status !== "running") return { state: "idle" };
+        if (job.status !== "running") {
+          // 停止时正在写的这一批已写完：放开租约，进度页据此不再等待。
+          await repository.updateProgress(job, { leaseUntil: null });
+          return { state: "idle" };
+        }
         const units = await repository.listPendingUnits(
           job.id,
           importBatchSize,
