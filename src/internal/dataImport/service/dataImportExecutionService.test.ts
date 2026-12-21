@@ -520,6 +520,111 @@ describe("DataImportExecutionService", () => {
       });
     });
 
+    describe("以小分类为主", () => {
+      const housingRoot: CategoryImportEntry = {
+        id: "housing-root",
+        name: "住房",
+        parentId: null,
+        type: "expense",
+      };
+      const utilities: CategoryImportEntry = {
+        id: "utilities-child",
+        name: "水电",
+        parentId: "housing-root",
+        type: "expense",
+      };
+
+      it("大分类名不同、小分类只对上一个时直接用那个小分类，不新建", async () => {
+        const { dependencies, result } = executeRows(
+          [{ 一级分类: "房屋租赁", 二级分类: "水电" }],
+          { categories: [housingRoot, utilities] },
+        );
+
+        expect((await result).successCount).toBe(1);
+        expect(
+          dependencies.categoryImportService.createCategory,
+        ).not.toHaveBeenCalled();
+        expect(createNormalInputs(dependencies)[0]).toMatchObject({
+          items: [expect.objectContaining({ categoryId: "utilities-child" })],
+        });
+      });
+
+      it("同名小分类在多个大分类下时不猜，新建大分类和小分类", async () => {
+        const { dependencies, result } = executeRows(
+          [{ 一级分类: "房屋租赁", 二级分类: "水电" }],
+          {
+            categories: [
+              housingRoot,
+              utilities,
+              foodRoot,
+              { ...utilities, id: "food-utilities", parentId: "food-root" },
+            ],
+          },
+        );
+
+        expect((await result).successCount).toBe(1);
+        expect(
+          dependencies.categoryImportService.createCategory,
+        ).toHaveBeenCalledTimes(2);
+      });
+
+      it("大分类已存在时在它下面新建小分类，不用别的大分类下的同名小分类", async () => {
+        const { dependencies, result } = executeRows(
+          [{ 一级分类: "food", 二级分类: "水电" }],
+          { categories: [housingRoot, utilities, foodRoot] },
+        );
+
+        expect((await result).successCount).toBe(1);
+        const createCategory = vi.mocked(
+          dependencies.categoryImportService.createCategory,
+        );
+        expect(createCategory).toHaveBeenCalledOnce();
+        expect(createCategory).toHaveBeenCalledWith(
+          expect.objectContaining({ name: "水电", parentId: "food-root" }),
+        );
+      });
+
+      it("系统分类与这次导入新建的小分类不参与只按小分类的匹配", async () => {
+        const { dependencies, result } = executeRows(
+          [
+            { 一级分类: "交通", 二级分类: "其他" },
+            { 一级分类: "娱乐", 二级分类: "其他" },
+            { 一级分类: "银行", 二级分类: "手续费" },
+          ],
+          {
+            categories: [
+              {
+                id: "fee-root",
+                name: "手续费",
+                parentId: null,
+                systemKey: "transfer_fee",
+                type: "expense",
+              },
+              {
+                id: "fee-child",
+                name: "手续费",
+                parentId: "fee-root",
+                type: "expense",
+              },
+            ],
+          },
+        );
+
+        expect((await result).successCount).toBe(3);
+        const created = vi
+          .mocked(dependencies.categoryImportService.createCategory)
+          .mock.calls.map(([input]) => `${input.parentId ?? ""}/${input.name}`);
+        expect(created).toEqual([
+          "/交通",
+          "root-交通/其他",
+          "/娱乐",
+          "root-娱乐/其他",
+          "/银行",
+          "root-银行/手续费",
+        ]);
+      });
+    });
+
     it("同一批次内只差大小写的新分类只创建一次，并使用首次出现的写法", async () => {
       const { dependencies, result } = executeRows([
         { 一级分类: "Travel", 二级分类: "Hotel" },

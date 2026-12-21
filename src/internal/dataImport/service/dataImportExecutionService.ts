@@ -568,6 +568,29 @@ export function createDataImportExecutionService({
         return { account, holderMissingName };
       }
 
+      /** 这次执行新建的分类不参与只按小分类的匹配，免得导入文件里的同名小分类互相吸走。 */
+      const createdCategoryIds = new Set<string>();
+
+      /** 账本里同类型、同名（不区分大小写）且唯一的小分类；系统分类不参与。 */
+      function findUniqueChildCategory(type: CategoryType, name: string) {
+        const lowerName = name.toLowerCase();
+        const systemIds = new Set(
+          categories
+            .filter((category) => category.systemKey)
+            .map((category) => category.id),
+        );
+        const matches = categories.filter(
+          (category) =>
+            category.type === type &&
+            category.parentId !== null &&
+            !category.systemKey &&
+            !systemIds.has(category.parentId) &&
+            !createdCategoryIds.has(category.id) &&
+            category.name.toLowerCase() === lowerName,
+        );
+        return matches.length === 1 ? matches[0] : null;
+      }
+
       async function resolveCategory(input: {
         childName: string | null;
         parentName: string;
@@ -584,6 +607,19 @@ export function createDataImportExecutionService({
 
         const rootKey = categoryKey(input.type, null, input.parentName);
         let parent = categoryByKey.get(rootKey);
+        const sameParent = parent
+          ? categoryByKey.get(
+              categoryKey(input.type, parent.id, input.childName),
+            )
+          : undefined;
+        if (sameParent) return sameParent;
+        // 以小分类为主：账本里没有这个大分类（如「房屋租赁」，账本里叫「住房」），
+        // 但小分类名只对上一个已有小分类时，直接用那个小分类。对上多个时不猜。
+        // 大分类已存在时仍在它下面新建小分类，避免「餐饮/其他」落到别的大分类下。
+        const childMatch = parent
+          ? null
+          : findUniqueChildCategory(input.type, input.childName);
+        if (childMatch) return childMatch;
         if (!parent) {
           const created = await categoryImportService.createCategory({
             ledgerId,
@@ -592,6 +628,7 @@ export function createDataImportExecutionService({
             type: input.type,
             userId,
           });
+          createdCategoryIds.add(created.categoryId);
           parent = {
             id: created.categoryId,
             name: input.parentName,
@@ -612,6 +649,7 @@ export function createDataImportExecutionService({
             type: input.type,
             userId,
           });
+          createdCategoryIds.add(created.categoryId);
           child = {
             id: created.categoryId,
             name: input.childName,
