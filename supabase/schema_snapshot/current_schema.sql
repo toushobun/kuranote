@@ -4769,6 +4769,29 @@ $$;
 ALTER FUNCTION "public"."list_account_ids_with_transactions"("p_ledger_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."list_category_record_counts"("p_ledger_id" "uuid") RETURNS TABLE("category_id" "uuid", "record_count" integer)
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select ti.category_id, count(distinct ti.transaction_record_id)::integer
+    from public.transaction_item ti
+    join public.transaction_record tr
+      on tr.id = ti.transaction_record_id
+     and tr.ledger_id = ti.ledger_id
+    where ti.ledger_id = p_ledger_id
+      and tr.status = 'active'
+      and ti.category_id is not null
+    group by ti.category_id;
+$$;
+
+
+ALTER FUNCTION "public"."list_category_record_counts"("p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."list_category_record_counts"("p_ledger_id" "uuid") IS '合并小分类选择对象时显示的各小分类有效记录笔数。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."list_current_user_ledger_display_names"() RETURNS TABLE("ledger_id" "uuid", "ledger_name" "text", "display_name" "text")
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5998,6 +6021,89 @@ $$;
 ALTER FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_user_id uuid := auth.uid();
+    v_keep public.category%rowtype;
+    v_remove public.category%rowtype;
+    v_locked integer;
+begin
+    if v_user_id is null then
+        raise exception 'auth_required'
+            using errcode = '42501', detail = 'auth_required';
+    end if;
+    if p_ledger_id is null or not public.current_user_can_manage_ledger(p_ledger_id) then
+        raise exception 'permission_denied'
+            using errcode = '42501', detail = 'permission_denied';
+    end if;
+    if p_keep_category_id is null
+       or p_remove_category_id is null
+       or p_keep_category_id = p_remove_category_id then
+        raise exception 'category_merge_invalid'
+            using errcode = '22023', detail = 'category_merge_invalid';
+    end if;
+
+    -- 按 id 顺序锁住两边，避免两个方向同时合并时互相等待。
+    select count(*) into v_locked
+    from (
+        select c.id from public.category c
+        where c.ledger_id = p_ledger_id
+          and c.is_archived = false
+          and c.parent_id is not null
+          and c.id in (p_keep_category_id, p_remove_category_id)
+        order by c.id
+        for update
+    ) locked;
+    if v_locked <> 2 then return false; end if;
+
+    select * into v_keep from public.category where id = p_keep_category_id;
+    select * into v_remove from public.category where id = p_remove_category_id;
+
+    if v_keep.system_key is not null or v_remove.system_key is not null then
+        raise exception 'category_system_locked'
+            using errcode = '22023', detail = 'category_system_locked';
+    end if;
+    if v_keep.type <> v_remove.type then
+        raise exception 'category_merge_invalid'
+            using errcode = '22023', detail = 'category_merge_invalid';
+    end if;
+
+    perform set_config('kuranote.category_merge_flow', 'on', true);
+
+    update public.transaction_item ti
+    set category_id = p_keep_category_id,
+        updated_by = v_user_id
+    from public.transaction_record tr
+    where ti.ledger_id = p_ledger_id
+      and ti.category_id = p_remove_category_id
+      and tr.id = ti.transaction_record_id
+      and tr.ledger_id = ti.ledger_id
+      and tr.status = 'active';
+
+    perform set_config('kuranote.category_merge_flow', 'off', true);
+
+    update public.category c
+    set is_archived = true,
+        archived_at = now(),
+        archived_by = v_user_id,
+        updated_by = v_user_id
+    where c.id = p_remove_category_id;
+
+    return true;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") IS '同事务合并两个小分类：有效记录明细改到保留方，被合并方归档。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") RETURNS boolean
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -6184,6 +6290,91 @@ ALTER FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_mercha
 
 
 COMMENT ON FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") IS '同事务合并两个商家：有效记录改到目标商家，没选中的名称与别名存为目标商家别名，被合并商家归档。';
+
+
+
+CREATE OR REPLACE FUNCTION "public"."move_category_to_parent"("p_ledger_id" "uuid", "p_category_id" "uuid", "p_parent_id" "uuid", "p_category_ids" "uuid"[]) RETURNS integer
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_user_id uuid := auth.uid();
+    v_category public.category%rowtype;
+    v_parent public.category%rowtype;
+begin
+    if v_user_id is null then
+        raise exception 'auth_required'
+            using errcode = '42501', detail = 'auth_required';
+    end if;
+    if p_ledger_id is null or not public.current_user_can_manage_ledger(p_ledger_id) then
+        raise exception 'permission_denied'
+            using errcode = '42501', detail = 'permission_denied';
+    end if;
+
+    -- 与 reorder_categories 相同的表锁，防止移动与新增、归档、排序互相穿插。
+    lock table public.category in share row exclusive mode;
+
+    select * into v_category
+    from public.category c
+    where c.id = p_category_id
+      and c.ledger_id = p_ledger_id
+      and c.is_archived = false
+      and c.parent_id is not null
+    for update;
+    if not found then
+        raise exception 'category_invalid'
+            using errcode = '22023', detail = 'category_invalid';
+    end if;
+    if v_category.system_key is not null then
+        raise exception 'category_system_locked'
+            using errcode = '22023', detail = 'category_system_locked';
+    end if;
+
+    select * into v_parent
+    from public.category c
+    where c.id = p_parent_id
+      and c.ledger_id = p_ledger_id
+      and c.is_archived = false
+      and c.parent_id is null
+      and c.type = v_category.type;
+    if not found or v_parent.id = v_category.parent_id then
+        raise exception 'category_parent_invalid'
+            using errcode = '22023', detail = 'category_parent_invalid';
+    end if;
+    if v_parent.system_key is not null then
+        raise exception 'category_system_parent_locked'
+            using errcode = '22023', detail = 'category_system_parent_locked';
+    end if;
+
+    if exists (
+        select 1
+        from public.category c
+        where c.ledger_id = p_ledger_id
+          and c.parent_id = p_parent_id
+          and c.is_archived = false
+          and lower(c.name) = lower(v_category.name)
+    ) then
+        raise exception 'category_name_conflict'
+            using errcode = '23505', detail = 'category_name_conflict';
+    end if;
+
+    update public.category c
+    set parent_id = p_parent_id,
+        updated_by = v_user_id
+    where c.id = p_category_id;
+
+    -- 目标大分类下的完整排序沿用排序 RPC 的校验（提交集合必须与移动后的同级一致）。
+    return public.reorder_categories(
+        p_ledger_id, v_category.type, p_parent_id, p_category_ids
+    );
+end;
+$$;
+
+
+ALTER FUNCTION "public"."move_category_to_parent"("p_ledger_id" "uuid", "p_category_id" "uuid", "p_parent_id" "uuid", "p_category_ids" "uuid"[]) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."move_category_to_parent"("p_ledger_id" "uuid", "p_category_id" "uuid", "p_parent_id" "uuid", "p_category_ids" "uuid"[]) IS '同事务把小分类移到同类型的其他大分类下，并保存目标大分类下的小分类排序。';
 
 
 
@@ -10686,6 +10877,10 @@ declare
         or coalesce(
             current_setting('kuranote.reimbursement_link_flow', true) = 'on',
             false
+        )
+        or coalesce(
+            current_setting('kuranote.category_merge_flow', true) = 'on',
+            false
         );
 begin
     select
@@ -11014,6 +11209,8 @@ begin
             current_setting('kuranote.income_link_edit_flow', true)
                 is not distinct from 'on'
             or current_setting('kuranote.reimbursement_link_flow', true)
+                is not distinct from 'on'
+            or current_setting('kuranote.category_merge_flow', true)
                 is not distinct from 'on'
         );
 
@@ -14291,6 +14488,11 @@ GRANT ALL ON FUNCTION "public"."list_account_ids_with_transactions"("p_ledger_id
 
 
 
+REVOKE ALL ON FUNCTION "public"."list_category_record_counts"("p_ledger_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."list_category_record_counts"("p_ledger_id" "uuid") TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."list_current_user_ledger_display_names"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."list_current_user_ledger_display_names"() TO "authenticated";
 
@@ -14348,6 +14550,11 @@ REVOKE ALL ON FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_i
 
 
 
+REVOKE ALL ON FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_payload" "jsonb", "p_name" "text") TO "authenticated";
 
@@ -14355,6 +14562,11 @@ GRANT ALL ON FUNCTION "public"."merge_merchant_into_preset"("p_ledger_id" "uuid"
 
 REVOKE ALL ON FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."merge_merchants"("p_ledger_id" "uuid", "p_source_merchant_id" "uuid", "p_target_merchant_id" "uuid", "p_name" "text") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."move_category_to_parent"("p_ledger_id" "uuid", "p_category_id" "uuid", "p_parent_id" "uuid", "p_category_ids" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."move_category_to_parent"("p_ledger_id" "uuid", "p_category_id" "uuid", "p_parent_id" "uuid", "p_category_ids" "uuid"[]) TO "authenticated";
 
 
 

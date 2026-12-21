@@ -6,6 +6,11 @@ export const categoryErrorCodes = {
   createFailed: "create_failed",
   iconInvalid: "icon_invalid",
   ledgerInvalid: "ledger_invalid",
+  mergeConflict: "merge_conflict",
+  mergeFailed: "merge_failed",
+  mergeInvalid: "category_merge_invalid",
+  moveFailed: "move_failed",
+  nameConflict: "category_name_conflict",
   nameRequired: "name_required",
   nameReserved: "category_name_reserved",
   systemLocked: "category_system_locked",
@@ -17,6 +22,7 @@ export const categoryErrorCodes = {
   permissionDenied: "permission_denied",
   reorderConflict: "reorder_conflict",
   reorderFailed: "reorder_failed",
+  recordCountsLoadFailed: "record_counts_load_failed",
   typeInvalid: "type_invalid",
   updateFailed: "update_failed",
 } as const;
@@ -27,6 +33,7 @@ export type CategoryErrorCode =
 export type CategoryValidationErrorCode =
   | typeof categoryErrorCodes.categoryInvalid
   | typeof categoryErrorCodes.iconInvalid
+  | typeof categoryErrorCodes.mergeInvalid
   | typeof categoryErrorCodes.nameReserved
   | typeof categoryErrorCodes.systemLocked
   | typeof categoryErrorCodes.systemParentLocked
@@ -44,6 +51,12 @@ export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
     "分类新增失败。请确认分类名称是否重复，或稍后重试。",
   [categoryErrorCodes.iconInvalid]: "请选择图标库中的分类图标。",
   [categoryErrorCodes.ledgerInvalid]: "账本不存在或已归档。",
+  [categoryErrorCodes.mergeConflict]: "小分类已发生变化，请刷新页面后重试。",
+  [categoryErrorCodes.mergeFailed]: "小分类合并失败，请稍后重试。",
+  [categoryErrorCodes.mergeInvalid]: "只能合并同为支出或同为收入的两个小分类。",
+  [categoryErrorCodes.moveFailed]: "小分类移动失败，请稍后重试。",
+  [categoryErrorCodes.nameConflict]:
+    "目标大分类下已有同名小分类，可以改用「合并到其他小分类」。",
   [categoryErrorCodes.nameRequired]: "请输入分类名称。",
   [categoryErrorCodes.nameReserved]: categorySystemMessages.nameReserved,
   [categoryErrorCodes.systemLocked]: categorySystemMessages.locked,
@@ -56,6 +69,8 @@ export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
   [categoryErrorCodes.reorderConflict]:
     "分类列表已发生变化，请刷新页面后重试。",
   [categoryErrorCodes.reorderFailed]: "分类排序保存失败，请稍后重试。",
+  [categoryErrorCodes.recordCountsLoadFailed]:
+    "记录笔数读取失败，请稍后重试。",
   [categoryErrorCodes.typeInvalid]: "分类类型不正确。",
   [categoryErrorCodes.updateFailed]:
     "分类更新失败。请确认分类名称是否重复，或稍后重试。",

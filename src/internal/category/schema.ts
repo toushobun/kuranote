@@ -64,6 +64,23 @@ export const reorderCategoriesRequestSchema = z.object({
   type: categoryTypeSchema,
 });
 
+const categoryIdListSchema = reorderCategoriesRequestSchema.shape.categoryIds;
+
+export const moveCategoryRequestSchema = z.object({
+  categoryId: uuidSchema,
+  categoryIds: categoryIdListSchema,
+  parentId: z.string().uuid({ message: categoryErrorCodes.parentInvalid }),
+});
+
+export const mergeCategoriesRequestSchema = z
+  .object({
+    keepCategoryId: uuidSchema,
+    removeCategoryId: uuidSchema,
+  })
+  .refine((value) => value.keepCategoryId !== value.removeCategoryId, {
+    message: categoryErrorCodes.mergeInvalid,
+  });
+
 export const okResponseSchema = z.object({ ok: z.literal(true) });
 export const errorResponseSchema = z.object({
   error: z.object({
@@ -79,6 +96,11 @@ export type CreateCategoryRequest = z.infer<typeof createCategoryRequestSchema>;
 export type UpdateCategoryRequest = z.infer<typeof updateCategoryRequestSchema>;
 export type ReorderCategoriesRequest = z.infer<
   typeof reorderCategoriesRequestSchema
+>;
+
+export type MoveCategoryRequest = z.infer<typeof moveCategoryRequestSchema>;
+export type MergeCategoriesRequest = z.infer<
+  typeof mergeCategoriesRequestSchema
 >;
 
 type FormParseFailure = {
@@ -214,6 +236,53 @@ export function parseReorderCategoriesForm(
         error: firstValidationCode(
           result.error,
           categoryErrorCodes.orderInvalid,
+        ),
+        ok: false,
+      };
+}
+
+export function parseMoveCategoryForm(
+  formData: FormData,
+): FormParseResult<MoveCategoryRequest> {
+  let categoryIds: unknown;
+
+  try {
+    categoryIds = JSON.parse(formText(formData, "categoryIds"));
+  } catch {
+    return { error: categoryErrorCodes.orderInvalid, ok: false };
+  }
+
+  const result = moveCategoryRequestSchema.safeParse({
+    categoryId: formText(formData, "categoryId").trim(),
+    categoryIds,
+    parentId: formText(formData, "parentId").trim(),
+  });
+
+  return result.success
+    ? { ok: true, value: result.data }
+    : {
+        error: firstValidationCode(
+          result.error,
+          categoryErrorCodes.categoryInvalid,
+        ),
+        ok: false,
+      };
+}
+
+export function parseMergeCategoriesForm(
+  formData: FormData,
+): FormParseResult<MergeCategoriesRequest> {
+  const result = mergeCategoriesRequestSchema.safeParse({
+    keepCategoryId: formText(formData, "keepCategoryId").trim(),
+    removeCategoryId: formText(formData, "removeCategoryId").trim(),
+  });
+
+  return result.success
+    ? { ok: true, value: result.data }
+    : {
+        error: firstValidationCode(
+          result.error,
+          categoryErrorCodes.categoryInvalid,
         ),
         ok: false,
       };

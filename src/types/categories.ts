@@ -30,6 +30,10 @@ export type CategoryReorderAction = (
   formData: FormData,
 ) => Promise<CategoryActionState>;
 
+export type CategoryRecordCountsLoadAction = () => Promise<
+  CategoryActionState & { recordCounts?: Record<string, number> }
+>;
+
 export type Category = {
   created_at: string;
   icon_name: string | null;

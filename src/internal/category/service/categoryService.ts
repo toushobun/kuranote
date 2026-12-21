@@ -73,6 +73,21 @@ export type ReorderCategoriesInput = CategoryScope & {
   userId: string;
 };
 
+export type MoveCategoryInput = {
+  categoryId: string;
+  categoryIds: string[];
+  ledgerId: string;
+  parentId: string;
+  userId: string;
+};
+
+export type MergeCategoriesInput = {
+  keepCategoryId: string;
+  ledgerId: string;
+  removeCategoryId: string;
+  userId: string;
+};
+
 export type CategoryServiceDependencies = {
   categoryRepository: CategoryRepository;
   ledgerAccessService: LedgerAccessService;
@@ -103,6 +118,13 @@ export interface CategoryService extends CategoryQueryService {
     ledgerId: string;
     userId: string;
   }): Promise<CategoriesView>;
+  /** 合并小分类选择对象时显示的各小分类有效记录笔数。 */
+  listRecordCounts(input: {
+    ledgerId: string;
+    userId: string;
+  }): Promise<Record<string, number>>;
+  merge(input: MergeCategoriesInput): Promise<void>;
+  moveToParent(input: MoveCategoryInput): Promise<void>;
   reorder(input: ReorderCategoriesInput): Promise<void>;
   update(input: UpdateCategoryInput): Promise<void>;
 }
@@ -297,6 +319,37 @@ export function createCategoryService({
           ...(system_key ? { system_key } : {}),
           type,
         }));
+    },
+
+    async listRecordCounts({ ledgerId, userId }) {
+      await requireManagePermission(ledgerId, userId);
+      return categoryRepository.listRecordCounts(ledgerId);
+    },
+
+    async merge({ keepCategoryId, ledgerId, removeCategoryId, userId }) {
+      await requireManagePermission(ledgerId, userId);
+      const merged = await categoryRepository.merge({
+        keepCategoryId,
+        ledgerId,
+        removeCategoryId,
+      });
+      // 有一边已被归档或移成大分类等：列表已过期，请用户刷新。
+      if (!merged) {
+        throw new ConflictError(
+          categoryErrorCodes.mergeConflict,
+          categoryErrorMessages[categoryErrorCodes.mergeConflict],
+        );
+      }
+    },
+
+    async moveToParent({ categoryId, categoryIds, ledgerId, parentId, userId }) {
+      await requireManagePermission(ledgerId, userId);
+      await categoryRepository.moveToParent({
+        categoryId,
+        categoryIds,
+        ledgerId,
+        parentId,
+      });
     },
 
     async reorder(input) {

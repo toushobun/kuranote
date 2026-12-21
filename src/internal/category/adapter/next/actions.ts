@@ -11,6 +11,8 @@ import {
 import {
   parseArchiveCategoryForm,
   parseCreateCategoryForm,
+  parseMergeCategoriesForm,
+  parseMoveCategoryForm,
   parseReorderCategoriesForm,
   parseUpdateCategoryForm,
 } from "internal/category/schema";
@@ -19,7 +21,10 @@ import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/curren
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
-import type { CategoryActionState } from "types/categories";
+import type {
+  CategoryActionState,
+  CategoryRecordCountsLoadAction,
+} from "types/categories";
 
 function validationErrorState(
   code: CategoryValidationErrorCode,
@@ -160,3 +165,79 @@ export async function reorderCategories(
   revalidateCategoryMutation();
   return {};
 }
+
+/** 拖到其他大分类：移动小分类并保存目标大分类下的顺序（#1257）。 */
+export async function moveCategory(
+  formData: FormData,
+): Promise<CategoryActionState> {
+  const validation = parseMoveCategoryForm(formData);
+
+  if (!validation.ok) {
+    return validationErrorState(validation.error);
+  }
+
+  const { currentLedger, userId } = await requireCurrentUserAndLedger();
+
+  try {
+    const service = await getCategoryService();
+    await service.moveToParent({
+      ...validation.value,
+      ledgerId: currentLedger.id,
+      userId,
+    });
+  } catch (error) {
+    return actionErrorState(error, categoryErrorCodes.moveFailed, "move");
+  }
+
+  revalidateCategoryMutation();
+  return {};
+}
+
+/** 合并两个小分类：被合并方的记录改到保留方，被合并方归档（#1257）。 */
+export async function mergeCategories(
+  _previousState: CategoryActionState,
+  formData: FormData,
+): Promise<CategoryActionState> {
+  const validation = parseMergeCategoriesForm(formData);
+
+  if (!validation.ok) {
+    return validationErrorState(validation.error);
+  }
+
+  const { currentLedger, userId } = await requireCurrentUserAndLedger();
+
+  try {
+    const service = await getCategoryService();
+    await service.merge({
+      ...validation.value,
+      ledgerId: currentLedger.id,
+      userId,
+    });
+  } catch (error) {
+    return actionErrorState(error, categoryErrorCodes.mergeFailed, "merge");
+  }
+
+  revalidateCategoryMutation();
+  return { success: categorySuccessMessages.merge };
+}
+
+/** 打开「与哪个小分类合并」抽屉时才读取各小分类的记录笔数。 */
+export const loadCategoryRecordCounts: CategoryRecordCountsLoadAction =
+  async function loadCategoryRecordCounts() {
+    const { currentLedger, userId } = await requireCurrentUserAndLedger();
+
+    try {
+      const service = await getCategoryService();
+      const recordCounts = await service.listRecordCounts({
+        ledgerId: currentLedger.id,
+        userId,
+      });
+      return { recordCounts };
+    } catch (error) {
+      return actionErrorState(
+        error,
+        categoryErrorCodes.recordCountsLoadFailed,
+        "load record counts",
+      );
+    }
+  };
