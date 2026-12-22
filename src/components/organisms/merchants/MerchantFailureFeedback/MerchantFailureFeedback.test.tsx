@@ -62,7 +62,7 @@ describe("MerchantFailureFeedback", () => {
 
     expect(ActionFailureFeedback).toHaveBeenCalledWith(
       expect.objectContaining({
-        bottomOffset: "calc(calc(80px + env(safe-area-inset-bottom)) + 8px)",
+        bottomOffset: "calc(calc(90px + env(safe-area-inset-bottom)) + 8px)",
       }),
       undefined,
     );

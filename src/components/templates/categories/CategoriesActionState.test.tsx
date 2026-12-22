@@ -205,7 +205,7 @@ describe("CategoriesActionStateTemplate", () => {
         expect(SuccessFeedbackDialog).toHaveBeenCalledWith(
           expect.objectContaining({
             bottomOffset:
-              "calc(calc(80px + env(safe-area-inset-bottom)) + 8px)",
+              "calc(calc(90px + env(safe-area-inset-bottom)) + 8px)",
             open: true,
             title: message,
           }),
