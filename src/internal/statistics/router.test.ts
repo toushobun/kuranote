@@ -37,9 +37,19 @@ function createApp(
       recentTransactions: [],
     }),
     getMonthly: vi.fn().mockResolvedValue({
-      categoryExpenseRanking: [],
-      ledgerName: "家庭账本",
-      merchantExpenseRanking: [],
+      elapsedDayCount: 30,
+      expense: {
+        categoryRanking: [],
+        dailyAmounts: [],
+        merchantRanking: [],
+        previousTotal: "0",
+      },
+      income: {
+        categoryRanking: [],
+        dailyAmounts: [],
+        merchantRanking: [],
+        previousTotal: "0",
+      },
       month: "2026-06",
       monthLabel: "2026年6月",
       nextMonth: "2026-07",

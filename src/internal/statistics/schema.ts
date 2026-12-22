@@ -63,15 +63,24 @@ export const dashboardResponseSchema = z.object({
 const rankingItemSchema = z.object({
   amount: z.string(),
   iconName: z.string().nullable().optional(),
+  iconUrl: z.string().nullable().optional(),
   id: z.string(),
   name: z.string(),
+  parentName: z.string().nullable().optional(),
   transactionCount: z.number().int().nonnegative(),
 });
 
+const statisticsFlowSchema = z.object({
+  categoryRanking: z.array(rankingItemSchema),
+  dailyAmounts: z.array(z.string()),
+  merchantRanking: z.array(rankingItemSchema),
+  previousTotal: z.string(),
+});
+
 export const statisticsResponseSchema = z.object({
-  categoryExpenseRanking: z.array(rankingItemSchema),
-  ledgerName: z.string(),
-  merchantExpenseRanking: z.array(rankingItemSchema),
+  elapsedDayCount: z.number().int().nonnegative(),
+  expense: statisticsFlowSchema,
+  income: statisticsFlowSchema,
   month: monthSchema,
   monthLabel: z.string(),
   nextMonth: monthSchema,

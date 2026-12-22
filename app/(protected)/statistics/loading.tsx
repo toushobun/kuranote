@@ -1,70 +1,79 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { PageHeader } from "templates/layout/PageHeader";
+import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
 import { PageShell } from "templates/layout/PageShell";
 import { designTokens } from "theme/theme";
+
+const cardSx = { borderRadius: `${designTokens.radius.xl}px` };
 
 export default function StatisticsLoadingPage() {
   return (
     <LoadingFade>
       <Box role="status" aria-label="页面数据加载中" aria-busy="true">
         <PageShell>
-          <PageHeader title={statisticsPageMessages.title} />
+          {/* 标题与月份切换 */}
+          <Stack
+            direction="row"
+            sx={{ alignItems: "center", justifyContent: "space-between" }}
+          >
+            <Typography component="h1" sx={statisticsTitleSx}>
+              {statisticsPageMessages.title}
+            </Typography>
+            <Skeleton
+              variant="rounded"
+              width={150}
+              height={40}
+              sx={{ borderRadius: `${designTokens.radius.full}px` }}
+            />
+          </Stack>
 
-          {/* 月份导航与汇总卡片骨架 */}
-          <SectionCard>
-            <Stack
-              direction="row"
-              sx={{ alignItems: "center", justifyContent: "space-between" }}
-            >
-              <Skeleton width={64} sx={{ fontSize: 14 }} />
-              <Skeleton width={80} sx={{ fontSize: 16 }} />
-              <Skeleton width={64} sx={{ fontSize: 14 }} />
-            </Stack>
-            <Stack
-              direction={{ xs: "column", sm: "row" }}
-              spacing={2}
-              sx={{ mt: 2 }}
-            >
-              <Skeleton
-                variant="rounded"
-                height={68}
-                sx={{ borderRadius: `${designTokens.radius.md}px`, flex: 1 }}
-              />
-              <Skeleton
-                variant="rounded"
-                height={68}
-                sx={{ borderRadius: `${designTokens.radius.md}px`, flex: 1 }}
-              />
-              <Skeleton
-                variant="rounded"
-                height={68}
-                sx={{ borderRadius: `${designTokens.radius.md}px`, flex: 1 }}
-              />
+          {/* 支出 / 收入切换 */}
+          <Skeleton
+            variant="rounded"
+            height={46}
+            sx={{ borderRadius: `${designTokens.radius.full}px` }}
+          />
+
+          {/* 本月概览 */}
+          <SectionCard sx={cardSx}>
+            <Skeleton width={72} sx={{ fontSize: 17 }} />
+            <Skeleton width="55%" sx={{ fontSize: 34 }} />
+            <Skeleton width={96} sx={{ fontSize: 13 }} />
+            <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+              {[0, 1, 2].map((index) => (
+                <Skeleton key={index} sx={{ flex: 1, fontSize: 30 }} />
+              ))}
             </Stack>
           </SectionCard>
 
-          {/* 排行榜区域骨架 */}
-          <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-            {[0, 1].map((col) => (
-              <SectionCard key={col} sx={{ flex: 1 }}>
-                <Skeleton width="50%" sx={{ fontSize: 20, mb: 2 }} />
-                {[0, 1, 2].map((i) => (
-                  <Skeleton
-                    key={i}
-                    variant="rounded"
-                    height={48}
-                    sx={{ borderRadius: `${designTokens.radius.md}px`, mb: 1 }}
-                  />
+          {/* 每日趋势 */}
+          <SectionCard sx={cardSx}>
+            <Skeleton width="40%" sx={{ fontSize: 17, mb: 2 }} />
+            <Skeleton
+              variant="rounded"
+              height={168}
+              sx={{ borderRadius: `${designTokens.radius.md}px` }}
+            />
+          </SectionCard>
+
+          {/* 分类占比 */}
+          <SectionCard sx={cardSx}>
+            <Skeleton width="30%" sx={{ fontSize: 17, mb: 2 }} />
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+              <Skeleton variant="circular" width={150} height={150} />
+              <Stack spacing={1} sx={{ flex: 1 }}>
+                {[0, 1, 2, 3].map((index) => (
+                  <Skeleton key={index} sx={{ fontSize: 14 }} />
                 ))}
-              </SectionCard>
-            ))}
-          </Stack>
+              </Stack>
+            </Stack>
+          </SectionCard>
         </PageShell>
       </Box>
     </LoadingFade>
