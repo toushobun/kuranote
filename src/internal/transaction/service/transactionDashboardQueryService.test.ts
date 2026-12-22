@@ -132,9 +132,6 @@ describe("TransactionDashboardQueryService", () => {
           id: otherUserId,
         },
       ]),
-      loadDashboardRecentlyUsedAccountIds: vi
-        .fn()
-        .mockResolvedValue(["account-2"]),
       loadDashboardMonthSource: vi.fn().mockResolvedValue({
         categories: [
           { id: "month-income", type: "income" },
@@ -255,9 +252,6 @@ describe("TransactionDashboardQueryService", () => {
       ledgerId,
       userId,
     });
-    expect(
-      transactionRepository.loadDashboardRecentlyUsedAccountIds,
-    ).toHaveBeenCalledWith({ ledgerId, limit: 100 });
     expect(result.recentTransactions).toHaveLength(
       dashboardRecentTransactionCount,
     );
@@ -340,12 +334,10 @@ describe("TransactionDashboardQueryService", () => {
       show_recorder: true,
       type: "expense",
     });
-    expect(result.recentlyUsedAccountIds).toEqual(["account-2"]);
   });
 
   it("非账本成员不能读取 Dashboard 交易数据", async () => {
     const loadDashboardMonthSource = vi.fn();
-    const loadDashboardRecentlyUsedAccountIds = vi.fn();
     const listRecords = vi.fn();
     const service = createTransactionDashboardQueryService({
       accountQueryService: {} as never,
@@ -357,7 +349,6 @@ describe("TransactionDashboardQueryService", () => {
       merchantQueryService: {} as never,
       transactionRepository: {
         loadDashboardMonthSource,
-        loadDashboardRecentlyUsedAccountIds,
         listRecords,
       } as never,
     });
@@ -370,7 +361,6 @@ describe("TransactionDashboardQueryService", () => {
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
     expect(loadDashboardMonthSource).not.toHaveBeenCalled();
-    expect(loadDashboardRecentlyUsedAccountIds).not.toHaveBeenCalled();
     expect(listRecords).not.toHaveBeenCalled();
   });
 
@@ -400,7 +390,6 @@ describe("TransactionDashboardQueryService", () => {
             ],
             records: [{ id: "surplus-expense", ledger_rate: 1 }],
           }),
-          loadDashboardRecentlyUsedAccountIds: vi.fn().mockResolvedValue([]),
         } as never,
       });
 

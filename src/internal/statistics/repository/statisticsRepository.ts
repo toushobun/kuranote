@@ -22,10 +22,22 @@ export type DashboardAccountSummaryRecord = {
   createdAt: string;
   currentBalance: number | string;
   currency: string;
+  iconUrl: string | null;
   id: string;
   name: string;
   sortOrder: number;
-  type: string;
+};
+
+/** 账户在当月 / 上月被有效记录使用的笔数。 */
+export type DashboardAccountUsageCount = {
+  currentMonthCount: number;
+  previousMonthCount: number;
+};
+
+type DashboardAccountUsageCountRow = {
+  account_id: string;
+  current_month_count: number;
+  previous_month_count: number;
 };
 
 export type MonthlyStatisticsSource = {
@@ -39,6 +51,12 @@ export interface StatisticsRepository {
   listDashboardAccounts(
     ledgerId: string,
   ): Promise<DashboardAccountSummaryRecord[]>;
+  listDashboardAccountUsageCounts(input: {
+    currentMonthStart: string;
+    ledgerId: string;
+    nextMonthStart: string;
+    previousMonthStart: string;
+  }): Promise<Map<string, DashboardAccountUsageCount>>;
   loadMonthlySource(input: {
     dateEnd: string;
     dateStart: string;
@@ -96,7 +114,7 @@ export function createSupabaseStatisticsRepository(
       const { data, error } = await supabase
         .from("account")
         .select(
-          "id, name, type, currency, current_balance, sort_order, created_at",
+          "id, name, icon_url, currency, current_balance, sort_order, created_at",
         )
         .eq("ledger_id", ledgerId)
         .eq("is_archived", false)
@@ -117,11 +135,49 @@ export function createSupabaseStatisticsRepository(
         createdAt: row.created_at,
         currentBalance: row.current_balance,
         currency: row.currency,
+        iconUrl: row.icon_url,
         id: row.id,
         name: row.name,
         sortOrder: row.sort_order,
-        type: row.type,
       }));
+    },
+
+    async listDashboardAccountUsageCounts({
+      currentMonthStart,
+      ledgerId,
+      nextMonthStart,
+      previousMonthStart,
+    }) {
+      const { data, error } = await supabase.rpc(
+        "list_dashboard_account_usage_counts",
+        {
+          p_current_month_start: currentMonthStart,
+          p_ledger_id: ledgerId,
+          p_next_month_start: nextMonthStart,
+          p_previous_month_start: previousMonthStart,
+        },
+      );
+
+      if (error) {
+        fail(
+          "failed to load dashboard account usage counts",
+          statisticsErrorCodes.dashboardLoadFailed,
+          statisticsErrorMessages.dashboardAccountsLoadFailed,
+          { ledgerId },
+          error,
+        );
+      }
+
+      const rows = (data ?? []) as DashboardAccountUsageCountRow[];
+      return new Map(
+        rows.map((row) => [
+          row.account_id,
+          {
+            currentMonthCount: row.current_month_count,
+            previousMonthCount: row.previous_month_count,
+          },
+        ]),
+      );
     },
 
     async loadMonthlySource({ dateEnd, dateStart, ledgerId }) {

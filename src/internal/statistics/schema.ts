@@ -49,9 +49,9 @@ export const dashboardResponseSchema = z.object({
     z.object({
       balance: z.union([z.number(), z.string()]),
       currency: z.string(),
+      iconUrl: z.string().nullable(),
       id: z.string(),
       name: z.string(),
-      type: z.string(),
     }),
   ),
   hasLedger: z.boolean().optional(),

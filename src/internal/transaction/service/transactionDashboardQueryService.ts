@@ -1,4 +1,3 @@
-import { dashboardRecentAccountHistoryLimit } from "internal/transaction/service/read/recentUsage";
 import type { CurrentLedger } from "internal/ledger";
 import type { AccountQueryService } from "internal/account";
 import type { CategoryQueryService } from "internal/category";
@@ -33,7 +32,6 @@ import { convertLedgerAmount } from "utils/exchangeRate";
 export type TransactionDashboardData = {
   monthSummary: TransactionAmountSummary;
   recentTransactions: TransactionListItem[];
-  recentlyUsedAccountIds: string[];
 };
 
 export interface TransactionDashboardQueryService {
@@ -128,12 +126,6 @@ export function createTransactionDashboardQueryService({
         recentRecords,
       );
 
-      const recentlyUsedAccountIds =
-        await transactionRepository.loadDashboardRecentlyUsedAccountIds({
-          ledgerId: ledger.id,
-          limit: dashboardRecentAccountHistoryLimit,
-        });
-
       return {
         monthSummary,
         recentTransactions: buildTransactionListItemsFromContext(
@@ -141,7 +133,6 @@ export function createTransactionDashboardQueryService({
           recentContext,
           defaultTransactionFilters,
         ).map(toDashboardRecentTransaction),
-        recentlyUsedAccountIds,
       };
     },
   };

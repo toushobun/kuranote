@@ -12,6 +12,7 @@ import {
 } from "internal/shared/errors/appError";
 import type {
   DashboardAccountSummaryRecord,
+  DashboardAccountUsageCount,
   StatisticsRepository,
 } from "internal/statistics/repository/statisticsRepository";
 import type { DashboardViewData } from "internal/statistics/service/read/dashboardView";
@@ -22,6 +23,9 @@ import {
 import { getDashboardDateRange } from "internal/statistics/util/dashboardDateRange";
 import type { TransactionDashboardQueryService } from "internal/transaction";
 import { getMonthBounds, normalizeMonth } from "utils/transactions";
+
+// 首页账户余额最多显示的账户数。
+const dashboardAccountLimit = 5;
 
 export interface StatisticsService {
   getDashboard(input: { ledgerId: string }): Promise<DashboardViewData>;
@@ -84,29 +88,32 @@ export function createStatisticsService({
   return {
     async getDashboard({ ledgerId }) {
       const ledger = await requireLedger(ledgerId);
-      const { monthEndIso, monthLabel, monthStartIso } =
+      const { monthEndIso, monthLabel, monthStartIso, previousMonthStartIso } =
         getDashboardDateRange(now());
-      const [transactionData, accounts] = await Promise.all([
+      const [transactionData, accounts, usageCounts] = await Promise.all([
         transactionDashboardQueryService.getDashboardData({
           currentLedger: ledger,
           dateEnd: monthEndIso,
           dateStart: monthStartIso,
         }),
         statisticsRepository.listDashboardAccounts(ledger.id),
+        statisticsRepository.listDashboardAccountUsageCounts({
+          currentMonthStart: monthStartIso,
+          ledgerId: ledger.id,
+          nextMonthStart: monthEndIso,
+          previousMonthStart: previousMonthStartIso,
+        }),
       ]);
 
       return {
-        accountSummaries: sortDashboardAccountsByRecentUse(
-          accounts,
-          transactionData.recentlyUsedAccountIds,
-        )
-          .slice(0, 5)
+        accountSummaries: sortDashboardAccountsByUsage(accounts, usageCounts)
+          .slice(0, dashboardAccountLimit)
           .map((account) => ({
             balance: account.currentBalance,
             currency: account.currency,
+            iconUrl: account.iconUrl,
             id: account.id,
             name: account.name,
-            type: account.type,
           })),
         hasLedger: true,
         monthLabel,
@@ -150,19 +157,32 @@ export function createStatisticsService({
   };
 }
 
-function sortDashboardAccountsByRecentUse(
+/**
+ * 首页账户余额排序（#1271）：
+ * 当月使用笔数多的在前 → 上月使用笔数多的在前 → 余额高的在前 → 账户管理里的排序 → 创建时间。
+ */
+function sortDashboardAccountsByUsage(
   accounts: DashboardAccountSummaryRecord[],
-  recentlyUsedAccountIds: string[],
+  usageCounts: Map<string, DashboardAccountUsageCount>,
 ) {
-  const recentIndexByAccountId = new Map(
-    recentlyUsedAccountIds.map((id, index) => [id, index] as const),
-  );
+  const usageOf = (accountId: string) =>
+    usageCounts.get(accountId) ?? {
+      currentMonthCount: 0,
+      previousMonthCount: 0,
+    };
 
   return [...accounts].sort((a, b) => {
-    const aIndex = recentIndexByAccountId.get(a.id) ?? Number.MAX_SAFE_INTEGER;
-    const bIndex = recentIndexByAccountId.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+    const aUsage = usageOf(a.id);
+    const bUsage = usageOf(b.id);
 
-    if (aIndex !== bIndex) return aIndex - bIndex;
+    if (aUsage.currentMonthCount !== bUsage.currentMonthCount) {
+      return bUsage.currentMonthCount - aUsage.currentMonthCount;
+    }
+    if (aUsage.previousMonthCount !== bUsage.previousMonthCount) {
+      return bUsage.previousMonthCount - aUsage.previousMonthCount;
+    }
+    const balanceDiff = Number(b.currentBalance) - Number(a.currentBalance);
+    if (balanceDiff !== 0) return balanceDiff;
     if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
 
     return a.createdAt.localeCompare(b.createdAt);
