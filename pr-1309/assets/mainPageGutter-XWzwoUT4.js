@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r,i,a,o=e((()=>{t=2,n=1,r={xs:n},i={mx:{xs:n-t},width:{xs:`calc(100% + ${(t-n)*2*8}px)`}},a={mx:{xs:-2,sm:`calc(50% - 50vw)`},width:{xs:`calc(100% + ${t*2*8}px)`,sm:`100vw`}}}));export{r as i,a as n,i as r,o as t};
