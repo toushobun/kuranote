@@ -1,14 +1,14 @@
 import Skeleton from "@mui/material/Skeleton";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import { merchantPageMessages } from "config/merchantText";
 import { routePaths } from "config/paths";
-import { LoadingState } from "molecules/ui/LoadingState";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { designTokens } from "theme/theme";
+
+const skeletonGroups = ["a", "b", "c", "d", "e", "f"];
 
 export default function MerchantsLoading() {
   return (
@@ -39,41 +39,16 @@ export default function MerchantsLoading() {
           />
         </SectionCard>
 
-        <SectionCard sx={{ p: 2 }}>
-          <Stack spacing={1.5}>
-            <Stack
-              direction="row"
-              sx={{ alignItems: "center", justifyContent: "space-between" }}
-            >
-              <Typography component="h2" sx={{ fontWeight: 800 }} variant="h6">
-                {merchantText.categoryManagement}
-              </Typography>
-              <Skeleton width={72} />
-            </Stack>
-            <Stack direction="row" spacing={1}>
-              <Skeleton
-                height={56}
-                sx={{ borderRadius: `${designTokens.radius.item}px` }}
-                variant="rounded"
-                width={112}
-              />
-              <Skeleton
-                height={56}
-                sx={{ borderRadius: `${designTokens.radius.item}px` }}
-                variant="rounded"
-                width={112}
-              />
-              <Skeleton
-                height={56}
-                sx={{ borderRadius: `${designTokens.radius.item}px` }}
-                variant="rounded"
-                width={112}
-              />
-            </Stack>
-          </Stack>
-        </SectionCard>
-
-        <LoadingState description="商家列表读取中，请稍等。" />
+        <DataItemCardList>
+          {skeletonGroups.map((key) => (
+            <Skeleton
+              height={60}
+              key={key}
+              sx={{ borderRadius: `${designTokens.radius.item}px` }}
+              variant="rounded"
+            />
+          ))}
+        </DataItemCardList>
       </SettingsPageLayout>
     </LoadingFade>
   );

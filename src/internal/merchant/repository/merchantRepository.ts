@@ -273,11 +273,6 @@ export type MergeMerchantsInput = {
   sourceMerchantId: string;
   targetMerchantId: string;
 };
-export type SetPreferredMerchantAliasInput = {
-  aliasId: string | null;
-  ledgerId: string;
-  merchantId: string;
-};
 export type CreateMerchantTagInput = {
   icon: string;
   ledgerId: string;
@@ -299,7 +294,6 @@ export interface MerchantRepository {
   archiveTag(ledgerId: string, tagId: string): Promise<boolean>;
   createMerchant(input: CreateMerchantInput): Promise<string>;
   createTag(input: CreateMerchantTagInput): Promise<string>;
-  findActiveAlias(aliasId: string): Promise<{ merchantId: string } | null>;
   findActiveMerchant(ledgerId: string, merchantId: string): Promise<boolean>;
   findActiveMerchantData(
     ledgerId: string,
@@ -323,7 +317,6 @@ export interface MerchantRepository {
   mergeMerchants(input: MergeMerchantsInput): Promise<boolean>;
   reorder(ledgerId: string, merchantIds: string[]): Promise<void>;
   reorderTags(ledgerId: string, tagIds: string[]): Promise<void>;
-  setPreferredAlias(input: SetPreferredMerchantAliasInput): Promise<boolean>;
   updateMerchant(input: UpdateMerchantInput): Promise<boolean>;
   updateTag(input: UpdateMerchantTagInput): Promise<boolean>;
 }
@@ -793,26 +786,6 @@ export function createSupabaseMerchantRepository(
       return data;
     },
 
-    async findActiveAlias(aliasId) {
-      const { data, error } = await supabase
-        .from("merchant_alias")
-        .select("merchant_id")
-        .eq("id", aliasId)
-        .eq("is_archived", false)
-        .maybeSingle();
-
-      if (error) {
-        fail(
-          "[merchant] failed to load merchant alias",
-          merchantErrorCodes.merchantAliasReadFailed,
-          getMerchantErrorMessage(merchantErrorCodes.merchantAliasReadFailed),
-          { aliasId },
-          error,
-        );
-      }
-      return data ? { merchantId: data.merchant_id } : null;
-    },
-
     async findActiveMerchant(ledgerId, merchantId) {
       const { data, error } = await supabase
         .from("merchant")
@@ -1120,35 +1093,6 @@ export function createSupabaseMerchantRepository(
           merchantTagReorderBusinessErrorCodes,
         );
       }
-    },
-
-    async setPreferredAlias(input) {
-      const { data, error } = await supabase.rpc(
-        "set_merchant_preferred_alias",
-        {
-          p_alias_id: input.aliasId,
-          p_ledger_id: input.ledgerId,
-          p_merchant_id: input.merchantId,
-        },
-      );
-
-      if (error) {
-        fail(
-          "[merchant] failed to update preferred alias",
-          merchantErrorCodes.aliasPreferredUpdateFailed,
-          getMerchantErrorMessage(
-            merchantErrorCodes.aliasPreferredUpdateFailed,
-          ),
-          {
-            aliasId: input.aliasId,
-            ledgerId: input.ledgerId,
-            merchantId: input.merchantId,
-          },
-          error,
-          merchantErrorCodes.aliasPreferredUpdateFailed,
-        );
-      }
-      return data === true;
     },
 
     async updateMerchant(input) {

@@ -507,7 +507,8 @@ Storage 物理文件不能通过 SQL 删除，必须由具有服务端权限的 
 都在同一 SQL 事务中执行；先清除原首选标记再设置新的首选标记，保持
 `merchant_alias_single_preferred_idx` 与 `merchant_alias_active_alias_unique` 约束。
 选择正式名时传 `NULL`，可选择此次新加的别名。旧的独立快捷切换函数
-`set_merchant_preferred_alias(uuid,uuid,uuid)` 仍供商家列表使用，不改变其权限边界。
+`set_merchant_preferred_alias(uuid,uuid,uuid)` 已在 Issue #1298
+（`20261223000000_drop_merchant_preferred_alias_quick_switch.sql`）随商家列表改版删除。
 
 ## Issue #247：跨币种转账两侧金额
 

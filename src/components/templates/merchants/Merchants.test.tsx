@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -12,11 +11,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createMerchantAliasRow,
   createMerchantRow,
+  createMerchantTagRow,
 } from "@/test/mocks/merchants";
 
-import { merchantErrorCodes, merchantErrorMessages } from "internal/merchant";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
-import { dragSortable, dropSortable, mockSortableRects } from "test/sortable";
 import { hasUseClientDirective } from "test/clientBoundary";
 
 import { createMerchantPresetOptions } from "test/mocks/merchantPresets";
@@ -43,15 +41,11 @@ const reorderAction = async () => ({});
 const baseProps = {
   loadPresetsAction: async () => ({ options: createMerchantPresetOptions() }),
   addPresetsAction: async () => ({}),
-  setPreferredMerchantAliasAction: async () => ({ success: "显示名切换成功" }),
   archiveAction: tagAction,
   createAction: tagAction,
-  keyword: "",
   ledgerId: "ledger-1",
   merchants: [createMerchantRow()],
-  selectedTag: null,
   reorderAction,
-  tagFilterError: null,
   tags: [],
   updateAction: tagAction,
 };
@@ -64,17 +58,6 @@ function querySuccessFeedback() {
         within(status).queryByRole("button", { name: "关闭" }),
       ) ?? null
   );
-}
-
-async function reorderFirstTag() {
-  fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-  mockSortableRects({ "tag-1": 0, "tag-2": 100 });
-  await dragSortable(
-    screen.getByRole("button", { name: "调整超市排序" }),
-    20,
-    140,
-  );
-  await dropSortable();
 }
 
 describe("MerchantsTemplate", () => {
@@ -168,590 +151,114 @@ describe("MerchantsTemplate", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("有商家时保留搜索词", () => {
-    const { container } = render(
-      <MerchantsTemplate {...baseProps} keyword="便利" />,
-    );
-
-    expect(within(container).getByLabelText("搜索商家")).toHaveValue("便利");
-  });
-
-  it("搜索框显示在标签卡片之前，并在筛选时保留 tagId", () => {
+  it("没有搜索词时按分类分组显示，没有分类的商家归入「其他」", () => {
+    const tag = createMerchantTagRow();
     render(
       <MerchantsTemplate
         {...baseProps}
-        selectedTag={{
-          icon: "supermarket",
-          id: "tag-1",
-          merchant_count: 1,
-          name: "超市",
-          sort_order: 0,
-        }}
+        merchants={[
+          createMerchantRow({ tags: [tag] }),
+          createMerchantRow({
+            display_name: "Amazon",
+            id: "00000000-0000-4000-8000-000000001002",
+            name: "Amazon",
+          }),
+        ]}
+        tags={[tag]}
       />,
     );
 
+    expect(screen.getByRole("button", { name: "展开超市" })).toHaveTextContent(
+      "1 个商家",
+    );
+    expect(screen.getByRole("button", { name: "展开其他" })).toHaveTextContent(
+      "1 个商家",
+    );
+    expect(
+      screen.queryByTestId("merchant-search-results"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("输入搜索词后不分组，平铺显示命中名称、别名或备注的商家", async () => {
+    const tag = createMerchantTagRow();
+    render(
+      <MerchantsTemplate
+        {...baseProps}
+        merchants={[
+          createMerchantRow({
+            aliases: [createMerchantAliasRow({ alias: "来福" })],
+            tags: [tag],
+          }),
+          createMerchantRow({
+            display_name: "Amazon",
+            id: "00000000-0000-4000-8000-000000001002",
+            name: "Amazon",
+          }),
+        ]}
+        tags={[tag]}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("搜索商家"), {
+      target: { value: "来福" },
+    });
+
+    const results = await screen.findByTestId("merchant-search-results");
+    expect(within(results).getByText("LIFE超市")).toBeInTheDocument();
+    expect(within(results).getByText("超市 · 别名：来福")).toBeInTheDocument();
+    expect(within(results).queryByText("Amazon")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "展开超市" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("清空搜索词后回到分组列表", async () => {
+    const tag = createMerchantTagRow();
+    render(
+      <MerchantsTemplate
+        {...baseProps}
+        merchants={[createMerchantRow({ tags: [tag] })]}
+        tags={[tag]}
+      />,
+    );
     const search = screen.getByLabelText("搜索商家");
-    const tagsHeading = screen.getByRole("heading", { name: "分类管理" });
+
+    fireEvent.change(search, { target: { value: "LIFE" } });
+    await screen.findByTestId("merchant-search-results");
+    fireEvent.change(search, { target: { value: "  " } });
+
     expect(
-      search.compareDocumentPosition(tagsHeading) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(document.querySelector('input[name="tagId"]')).toHaveValue("tag-1");
-    expect(screen.getByRole("link", { name: "清除筛选" })).toHaveStyle({
-      minHeight: "0",
-      paddingBottom: "0",
-      paddingTop: "0",
-    });
-  });
-
-  it("在页面内展开分类管理并通过完成按钮收起", async () => {
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        tags={[
-          {
-            icon: "supermarket",
-            id: "tag-1",
-            merchant_count: 1,
-            name: "超市",
-            sort_order: 0,
-          },
-        ]}
-      />,
-    );
-
-    const manageButton = screen.getByRole("button", { name: "管理分类" });
-    expect(manageButton).toHaveAttribute("aria-expanded", "false");
-    expect(manageButton).not.toHaveAttribute("aria-controls");
-    expect(screen.getByTestId("merchant-tag-filter-list")).toBeInTheDocument();
-    expect(screen.getByTestId("merchant-tag-management-panel")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
-
-    fireEvent.click(manageButton);
-
-    expect(screen.getByRole("button", { name: "完成" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    expect(
-      screen.getByRole("button", { name: "新增分类" }),
+      await screen.findByRole("button", { name: "展开超市" }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("merchant-tag-filter-list")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("merchant-tag-filter-list").parentElement,
-    ).toHaveAttribute("aria-hidden", "true");
-    expect(
-      screen.getByTestId("merchant-tag-filter-list").parentElement,
-    ).toHaveAttribute("inert");
-
-    fireEvent.click(screen.getByRole("button", { name: "完成" }));
-    expect(screen.getByTestId("merchant-tag-filter-list")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("merchant-tag-filter-list").parentElement,
-    ).toHaveAttribute("aria-hidden", "false");
-    expect(
-      screen.getByTestId("merchant-tag-filter-list").parentElement,
-    ).not.toHaveAttribute("inert");
-    expect(screen.getByTestId("merchant-tag-management-panel")).toHaveAttribute(
-      "inert",
-    );
-    await waitFor(() => {
-      expect(
-        screen.getByTestId("merchant-tag-filter-list"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByTestId("merchant-tag-management-panel"),
-      ).toHaveAttribute("aria-hidden", "true");
-    });
   });
 
-  it("未筛选时显示分类筛选提示且筛选摘要没有分割线", () => {
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        tags={[
-          {
-            icon: "supermarket",
-            id: "tag-1",
-            merchant_count: 1,
-            name: "超市",
-            sort_order: 0,
-          },
-        ]}
-      />,
-    );
-
-    const hint = screen.getByText("可按分类筛选商家");
-    expect(hint).toBeInTheDocument();
-    expect(
-      screen.getByTestId("TipsAndUpdatesOutlinedIcon"),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "管理分类" })).toHaveStyle({
-      minHeight: "36px",
-      paddingBottom: "4px",
-      paddingTop: "4px",
-    });
-    expect(
-      getComputedStyle(hint.parentElement as HTMLElement).borderTopStyle,
-    ).not.toBe("solid");
-  });
-
-  it("分类筛选末尾固定显示「其他」，不出现在管理分类里 #1250", () => {
-    const tag = {
-      icon: "supermarket",
-      id: "tag-1",
-      merchant_count: 1,
-      name: "超市",
-      sort_order: 0,
-    };
-    render(<MerchantsTemplate {...baseProps} tags={[tag]} untaggedCount={3} />);
-
-    const filter = screen.getByTestId("merchant-tag-filter-list");
-    const links = within(filter).getAllByRole("link");
-    expect(links.at(-1)).toHaveAccessibleName(/其他/);
-    expect(links.at(-1)).toHaveAttribute("href", "/merchants?tagId=none");
-    expect(links.at(-1)).toHaveTextContent("3");
-
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-    expect(
-      within(screen.getByTestId("merchant-tag-management-list")).queryByText(
-        "其他",
-      ),
-    ).toBeNull();
-  });
-
-  it("筛选「其他」时显示当前筛选并在搜索时保留 tagId #1250", () => {
-    render(
-      <MerchantsTemplate {...baseProps} untaggedCount={1} untaggedSelected />,
-    );
-
-    expect(screen.getByText(/其他 · 1 个商家/)).toBeInTheDocument();
-    expect(document.querySelector('input[name="tagId"]')).toHaveValue("none");
-    expect(screen.getByRole("link", { name: "清除筛选" })).toHaveAttribute(
-      "href",
-      "/merchants",
-    );
-  });
-
-  it("没有分类时不显示分类筛选提示", () => {
+  it("搜索无结果时保留搜索框并显示搜索空状态", async () => {
     render(<MerchantsTemplate {...baseProps} />);
 
-    expect(screen.queryByText("可按分类筛选商家")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("搜索商家"), {
+      target: { value: "不存在" },
+    });
+
+    expect(await screen.findByText("没有找到匹配的商家")).toBeInTheDocument();
+    expect(screen.getByLabelText("搜索商家")).toHaveValue("不存在");
   });
 
-  it("展开后权限被移除时隐藏管理区并恢复筛选区", async () => {
-    const tags = [
-      {
-        icon: "supermarket",
-        id: "tag-1",
-        merchant_count: 1,
-        name: "超市",
-        sort_order: 0,
-      },
-    ];
-    const { rerender } = render(
-      <MerchantsTemplate {...baseProps} tags={tags} />,
+  it("没有商家但有分类时，管理员仍可在分组列表管理分类", () => {
+    render(
+      <MerchantsTemplate
+        {...baseProps}
+        merchants={[]}
+        tags={[createMerchantTagRow()]}
+      />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
+    expect(screen.getByText("还没有商家")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "展开超市" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "新增分类" }),
     ).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("搜索商家"), {
-      target: { value: "尚未提交的搜索" },
-    });
-
-    rerender(
-      <MerchantsTemplate
-        {...baseProps}
-        canManageMerchants={false}
-        tags={tags}
-      />,
-    );
-
-    expect(
-      screen.queryByRole("button", { name: "管理分类" }),
-    ).not.toBeInTheDocument();
-    await waitFor(() => {
-      expect(
-        screen.getByTestId("merchant-tag-filter-list"),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: "新增分类" }),
-      ).not.toBeInTheDocument();
-    });
-    expect(screen.getByLabelText("搜索商家")).toHaveValue("尚未提交的搜索");
-
-    rerender(<MerchantsTemplate {...baseProps} tags={tags} />);
-
-    expect(screen.getByRole("button", { name: "管理分类" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    expect(screen.getByTestId("merchant-tag-filter-list")).toBeInTheDocument();
-  });
-
-  it("只读成员不会挂载分类管理树", () => {
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        canManageMerchants={false}
-        tags={[
-          {
-            icon: "supermarket",
-            id: "tag-1",
-            merchant_count: 1,
-            name: "超市",
-            sort_order: 0,
-          },
-        ]}
-      />,
-    );
-
-    expect(
-      screen.queryByTestId("merchant-tag-management-panel"),
-    ).not.toBeInTheDocument();
-    expect(
-      document.querySelector('[data-merchant-tag-row-id="tag-1"]'),
-    ).not.toBeInTheDocument();
-  });
-
-  it("权限移除后关闭并清除旧的新增弹窗", async () => {
-    const tags = [
-      {
-        icon: "supermarket",
-        id: "tag-1",
-        merchant_count: 1,
-        name: "超市",
-        sort_order: 0,
-      },
-    ];
-    const { rerender } = render(
-      <MerchantsTemplate {...baseProps} tags={tags} />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-    fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
-    expect(
-      screen.getByRole("heading", { name: "新增分类" }),
-    ).toBeInTheDocument();
-
-    rerender(
-      <MerchantsTemplate
-        {...baseProps}
-        canManageMerchants={false}
-        tags={tags}
-      />,
-    );
-
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("heading", { name: "新增分类" }),
-      ).not.toBeInTheDocument(),
-    );
-
-    rerender(<MerchantsTemplate {...baseProps} tags={tags} />);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "管理分类" })).toBeEnabled(),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-
-    expect(
-      screen.queryByRole("heading", { name: "新增分类" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("权限移除后关闭并清除旧的编辑弹窗", async () => {
-    const tags = [
-      {
-        icon: "supermarket",
-        id: "tag-1",
-        merchant_count: 1,
-        name: "超市",
-        sort_order: 0,
-      },
-    ];
-    const { rerender } = render(
-      <MerchantsTemplate {...baseProps} tags={tags} />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-    fireEvent.click(screen.getByRole("button", { name: "编辑超市" }));
-    expect(
-      screen.getByRole("heading", { name: "编辑分类" }),
-    ).toBeInTheDocument();
-
-    rerender(
-      <MerchantsTemplate
-        {...baseProps}
-        canManageMerchants={false}
-        tags={tags}
-      />,
-    );
-
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("heading", { name: "编辑分类" }),
-      ).not.toBeInTheDocument(),
-    );
-
-    rerender(<MerchantsTemplate {...baseProps} tags={tags} />);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "管理分类" })).toBeEnabled(),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-
-    expect(
-      screen.queryByRole("heading", { name: "编辑分类" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("分类排序提交期间禁止收起管理区", async () => {
-    let resolveReorder: ((state: Record<string, never>) => void) | null = null;
-    const pendingReorderAction = async () =>
-      new Promise<Record<string, never>>((resolve) => {
-        resolveReorder = resolve;
-      });
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        reorderAction={pendingReorderAction}
-        tags={[
-          {
-            icon: "supermarket",
-            id: "tag-1",
-            merchant_count: 1,
-            name: "超市",
-            sort_order: 0,
-          },
-          {
-            icon: "dining",
-            id: "tag-2",
-            merchant_count: 2,
-            name: "餐饮",
-            sort_order: 1,
-          },
-        ]}
-      />,
-    );
-
-    await reorderFirstTag();
-
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "完成" })).toBeDisabled(),
-    );
-
-    await act(async () => resolveReorder?.({}));
-
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "完成" })).toBeEnabled(),
-    );
-  });
-
-  it("权限变化时保留进行中的排序请求及失败反馈", async () => {
-    let resolveReorder:
-      | ((state: { error: string; errorKey: string }) => void)
-      | null = null;
-    const pendingReorderAction = async () =>
-      new Promise<{ error: string; errorKey: string }>((resolve) => {
-        resolveReorder = resolve;
-      });
-    const tags = [
-      {
-        icon: "supermarket",
-        id: "tag-1",
-        merchant_count: 1,
-        name: "超市",
-        sort_order: 0,
-      },
-      {
-        icon: "dining",
-        id: "tag-2",
-        merchant_count: 2,
-        name: "餐饮",
-        sort_order: 1,
-      },
-    ];
-    const { rerender } = render(
-      <MerchantsTemplate
-        {...baseProps}
-        reorderAction={pendingReorderAction}
-        tags={tags}
-      />,
-    );
-
-    await reorderFirstTag();
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "完成" })).toBeDisabled(),
-    );
-
-    rerender(
-      <MerchantsTemplate
-        {...baseProps}
-        canManageMerchants={false}
-        reorderAction={pendingReorderAction}
-        tags={tags}
-      />,
-    );
-
-    await act(async () =>
-      resolveReorder?.({
-        error: "分类排序未能保存。",
-        errorKey: "permission-change-error",
-      }),
-    );
-
-    expect(screen.getByText("分类排序失败")).toBeInTheDocument();
-    expect(screen.getByText("分类排序未能保存。")).toBeInTheDocument();
-  });
-
-  it("搜索无结果时保留搜索框并显示搜索空状态", () => {
-    const { container } = render(
-      <MerchantsTemplate {...baseProps} keyword="便利" merchants={[]} />,
-    );
-
-    expect(within(container).getByLabelText("搜索商家")).toHaveValue("便利");
-    expect(
-      within(container).getByText("没有找到匹配的商家"),
-    ).toBeInTheDocument();
-    expect(
-      within(container).queryByRole("link", { name: "添加第一个商家" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("分类筛选失效时在管理区展开后仍显示原因和清除入口", () => {
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        keyword="  LIFE 超市  "
-        merchants={[]}
-        tagFilterError={
-          merchantErrorMessages[merchantErrorCodes.merchantTagInvalid]
-        }
-      />,
-    );
-
-    expect(
-      screen.getByText(
-        merchantErrorMessages[merchantErrorCodes.merchantTagInvalid],
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "清除筛选" })).toHaveAttribute(
-      "href",
-      "/merchants?q=LIFE%20%E8%B6%85%E5%B8%82",
-    );
-    expect(screen.getByText("没有找到匹配的商家")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "管理分类" }));
-
-    expect(
-      screen.getByText(
-        merchantErrorMessages[merchantErrorCodes.merchantTagInvalid],
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "清除筛选" })).toBeInTheDocument();
-  });
-});
-
-describe("MerchantsTemplate 显示名切换", () => {
-  it("点击别名与正式名提交同一 Action，重复成功均显示提示且保留 URL", async () => {
-    window.history.replaceState(null, "", "/merchants?q=LIFE#list");
-    const action = vi.fn<import("types/merchants").MerchantStateAction>(
-      async () => ({ success: "显示名切换成功" }),
-    );
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        merchants={[createMerchantRow({ aliases: [createMerchantAliasRow()] })]}
-        setPreferredMerchantAliasAction={action}
-      />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "将来福设为展示名" }));
-    await waitFor(() =>
-      expect(querySuccessFeedback()).toHaveTextContent("显示名切换成功"),
-    );
-    expect(action.mock.calls[0][1].get("aliasId")).toBe("alias-1");
-    expect(action.mock.calls[0][1].get("merchantId")).toBe(
-      createMerchantRow().id,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
-    await waitFor(() => expect(querySuccessFeedback()).toBeNull());
-    fireEvent.click(
-      screen.getByRole("button", { name: "LIFE超市是当前展示名" }),
-    );
-    await waitFor(() =>
-      expect(querySuccessFeedback()).toHaveTextContent("显示名切换成功"),
-    );
-    expect(action.mock.calls[1][1].get("aliasId")).toBe("");
-    expect(replace).not.toHaveBeenCalled();
-    expect(
-      window.location.pathname + window.location.search + window.location.hash,
-    ).toBe("/merchants?q=LIFE#list");
-  });
-
-  it("切换显示名前关闭旧保存成功提示，避免两个反馈重叠", async () => {
-    window.history.replaceState(
-      null,
-      "",
-      "/merchants?result=updated&q=LIFE#list",
-    );
-    const action = vi.fn<import("types/merchants").MerchantStateAction>(
-      async () => ({ success: "显示名切换成功" }),
-    );
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        merchants={[createMerchantRow({ aliases: [createMerchantAliasRow()] })]}
-        saveResult="updated"
-        setPreferredMerchantAliasAction={action}
-      />,
-    );
-
-    expect(querySuccessFeedback()).toHaveTextContent("保存成功");
-    fireEvent.click(screen.getByRole("button", { name: "将来福设为展示名" }));
-
-    expect(replace).toHaveBeenCalledWith("/merchants?q=LIFE#list", {
-      scroll: false,
-    });
-    await waitFor(() =>
-      expect(screen.getByText("显示名切换成功")).toBeInTheDocument(),
-    );
-    await waitFor(() => expect(screen.queryByText("保存成功")).toBeNull());
-  });
-
-  it("请求期间阻止重复提交，失败时只显示安全错误且保留选中项", async () => {
-    let finish!: (value: { error: string; errorKey: string }) => void;
-    const action = vi.fn(
-      () =>
-        new Promise<{ error: string; errorKey: string }>((resolve) => {
-          finish = resolve;
-        }),
-    );
-    render(
-      <MerchantsTemplate
-        {...baseProps}
-        merchants={[createMerchantRow({ aliases: [createMerchantAliasRow()] })]}
-        setPreferredMerchantAliasAction={action}
-      />,
-    );
-    const alias = screen.getByRole("button", { name: "将来福设为展示名" });
-    fireEvent.click(alias);
-    expect(alias).toBeDisabled();
-    fireEvent.click(alias);
-    expect(action).toHaveBeenCalledOnce();
-    await act(async () =>
-      finish({ error: "商家不可访问", errorKey: "failure-1" }),
-    );
-    await waitFor(() =>
-      expect(screen.getByText("商家不可访问")).toBeInTheDocument(),
-    );
-    expect(screen.queryByText("显示名切换成功")).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "LIFE超市是当前展示名" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(alias).toBeEnabled();
   });
 });
 

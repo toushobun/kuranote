@@ -39,3 +39,38 @@ describe("useMerchantList", () => {
     expect(result.current.orderedMerchants).toBe(refreshed);
   });
 });
+
+describe("useMerchantList 分组排序", () => {
+  it("只调整分组内商家的相对顺序，提交全部商家的顺序", async () => {
+    const reorderAction = vi.fn(
+      async (data: FormData): Promise<MerchantActionState> => {
+        void data;
+        return {};
+      },
+    );
+    const { result } = renderHook(() =>
+      useMerchantList({
+        merchants: [
+          createMerchantRow({ id: "a" }),
+          createMerchantRow({ id: "b" }),
+          createMerchantRow({ id: "c" }),
+        ],
+        disabled: false,
+        reorderAction,
+      }),
+    );
+    act(() => result.current.submitGroupOrder(["c", "a"]));
+    expect(result.current.orderedMerchants.map((item) => item.id)).toEqual([
+      "c",
+      "b",
+      "a",
+    ]);
+    await waitFor(() => expect(reorderAction).toHaveBeenCalledOnce());
+    const formData = reorderAction.mock.calls[0]?.[0];
+    expect(JSON.parse(String(formData?.get("merchantIds")))).toEqual([
+      "c",
+      "b",
+      "a",
+    ]);
+  });
+});

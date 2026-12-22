@@ -2,7 +2,7 @@ import type {
   MerchantMergeOption,
   MerchantMergeOptions,
 } from "internal/merchant";
-import type { MerchantAlias, Merchant } from "types/merchants";
+import type { MerchantAlias, Merchant, MerchantTag } from "types/merchants";
 
 export function createMerchantAliasRow(
   overrides: Partial<MerchantAlias> = {},
@@ -14,6 +14,19 @@ export function createMerchantAliasRow(
     is_preferred: false,
     merchant_id: "00000000-0000-4000-8000-000000001001",
     sort_order: 1,
+    ...overrides,
+  };
+}
+
+export function createMerchantTagRow(
+  overrides: Partial<MerchantTag> = {},
+): MerchantTag {
+  return {
+    icon: "supermarket",
+    id: "00000000-0000-4000-8000-000000002001",
+    merchant_count: 1,
+    name: "超市",
+    sort_order: 0,
     ...overrides,
   };
 }
