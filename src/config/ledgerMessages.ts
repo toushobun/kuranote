@@ -17,10 +17,8 @@ export const ledgerSettingsPageMessages = {
 /** 账本基本信息字段（创建账本向导第 1 步）。 */
 export const ledgerBasicInfoFieldMessages = {
   clearLedgerName: "清空账本名称",
-  colorHelper: "将用于成员标识与记录展示",
   colorLabel: "我的个性色",
   currencyLabel: "默认货币",
-  displayNameHelper: "这是你在当前账本中的显示昵称",
   displayNameLabel: "我的显示名",
   ledgerNameLabel: "账本名称",
 } as const;
@@ -32,7 +30,6 @@ export const ledgerFeatureSettingMessages = {
   loading: "正在加载功能设置…",
   multiAccountPayment: {
     description: "纯收入或纯支出的记录可以使用多个同币种账户，并分别填写金额。",
-    disabledDescription: "关闭时每笔记录只能选择一个账户。",
     enabledDescription:
       "如果账本内已有使用多个账户的记录，将无法关闭；请先把这些记录改为单个账户。",
     sectionTitle: "多账户付款",

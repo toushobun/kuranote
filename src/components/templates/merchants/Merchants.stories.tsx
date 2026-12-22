@@ -5,7 +5,6 @@ import {
   createMerchantAliasRow,
   createMerchantRow,
 } from "@/test/mocks/merchants";
-import { merchantErrorCodes, merchantErrorMessages } from "internal/merchant";
 
 import { createMerchantPresetOptions } from "test/mocks/merchantPresets";
 
@@ -74,17 +73,11 @@ const meta = {
   args: {
     loadPresetsAction: async () => ({ options: createMerchantPresetOptions() }),
     addPresetsAction: async () => ({}),
-    setPreferredMerchantAliasAction: async () => ({
-      success: "显示名切换成功",
-    }),
     archiveAction: tagAction,
     createAction: tagAction,
-    keyword: "",
     ledgerId: "ledger-1",
     merchants,
-    selectedTag: null,
     reorderAction,
-    tagFilterError: null,
     tags,
     updateAction: tagAction,
   },
@@ -93,56 +86,31 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { name: "紧凑区块与商家卡片间距" };
+export const Default: Story = { name: "按分类分组" };
 
-export const CategoryFilterHint: Story = {
-  name: "筛选提示、内缩胶囊与紧凑管理按钮",
-};
-
-export const CategoryManagementExpanded: Story = {
-  name: "展开分类管理与宽松行距",
+export const Searching: Story = {
+  name: "搜索别名",
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "管理分类" }),
+    await userEvent.type(
+      within(canvasElement).getByLabelText("搜索商家"),
+      "来福",
     );
   },
 };
 
-export const CategorySelected: Story = {
-  args: {
-    merchants: [merchants[1]],
-    selectedTag: tags[1],
+export const SearchEmpty: Story = {
+  name: "搜索无结果",
+  play: async ({ canvasElement }) => {
+    await userEvent.type(
+      within(canvasElement).getByLabelText("搜索商家"),
+      "不存在",
+    );
   },
-  name: "已筛选分类",
-};
-
-export const UntaggedSelected: Story = {
-  args: {
-    merchants: [createMerchantRow({ tags: [] })],
-    untaggedCount: 1,
-    untaggedSelected: true,
-  },
-  name: "筛选「其他」（没有分类的商家）",
-};
-
-export const WithKeyword: Story = {
-  name: "带搜索词",
-  args: { keyword: "便利", ledgerId: "ledger-1" },
 };
 
 export const Empty: Story = {
   name: "无商家",
-  args: { ledgerId: "ledger-1", merchants: [] },
-};
-
-export const UnavailableTagFilter: Story = {
-  name: "分类筛选已失效",
-  args: {
-    ledgerId: "ledger-1",
-    merchants: [],
-    tagFilterError:
-      merchantErrorMessages[merchantErrorCodes.merchantTagInvalid],
-  },
+  args: { merchants: [] },
 };
 
 export const SaveSuccess: Story = {

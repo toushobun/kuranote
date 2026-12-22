@@ -15,14 +15,12 @@ type NoLedgerPageTemplateProps = Pick<
   ComponentProps<typeof SettingsPageLayout>,
   "back" | "title"
 > & {
-  description: string;
   setupInProgress: LedgerSetupInProgressSummary | null;
   setupWizardActions: LedgerSetupWizardLauncherActions;
 };
 
 export function NoLedgerPageTemplate({
   back,
-  description,
   setupInProgress,
   setupWizardActions,
   title,
@@ -32,7 +30,6 @@ export function NoLedgerPageTemplate({
   return (
     <SettingsPageLayout back={back} title={title}>
       <NoLedgerEmptyState
-        description={description}
         launcher={launcher}
         setupInProgress={setupInProgress}
       />

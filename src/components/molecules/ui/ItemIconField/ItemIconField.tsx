@@ -41,7 +41,6 @@ export function getItemIconLabel(
 type ItemIconFieldProps = {
   fieldLabel: string;
   groups: readonly ItemIconGroup[];
-  helperText: string;
   inputName: string;
   onChange: (icon: string) => void;
   options: readonly ItemIconOption[];
@@ -52,7 +51,6 @@ type ItemIconFieldProps = {
 export function ItemIconField({
   fieldLabel,
   groups,
-  helperText,
   inputName,
   onChange,
   options,
@@ -112,12 +110,6 @@ export function ItemIconField({
           >
             <KuraItemIcon name={value} />
           </Box>
-          <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700 }}>选择一个图标</Typography>
-            <Typography color="textSecondary" variant="body2">
-              {helperText}
-            </Typography>
-          </Stack>
           <Button onClick={openPicker} type="button" variant="outlined">
             选择图标
           </Button>

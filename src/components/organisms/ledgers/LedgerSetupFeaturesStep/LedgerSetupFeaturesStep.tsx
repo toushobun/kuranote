@@ -51,9 +51,6 @@ export function LedgerSetupFeaturesStep({
           <Typography component="h3" sx={titleSx}>
             {ledgerSetupFeaturesMessages.title}
           </Typography>
-          <Typography color="textSecondary" variant="body2">
-            {ledgerSetupFeaturesMessages.description}
-          </Typography>
         </Stack>
         <LedgerSpecialStatusSetting
           disabledDescription={null}

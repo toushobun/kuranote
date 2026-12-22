@@ -325,7 +325,7 @@ describe("CategoryList", () => {
   it("大分类图标使用方圆角而不是被裸数字放大成整圆", () => {
     const { container } = renderListWithTheme();
 
-    const icons = within(container).getAllByTestId("category-list-icon");
+    const icons = within(container).getAllByTestId("group-header-icon");
     expect(icons.length).toBeGreaterThan(0);
     for (const icon of icons) {
       expect(getComputedStyle(icon).borderRadius).toBe(
@@ -337,7 +337,7 @@ describe("CategoryList", () => {
   it("大分类图标与账户卡片同为 38px", () => {
     const { container } = renderListWithTheme();
 
-    for (const icon of within(container).getAllByTestId("category-list-icon")) {
+    for (const icon of within(container).getAllByTestId("group-header-icon")) {
       expect(getComputedStyle(icon).width).toBe("38px");
       expect(getComputedStyle(icon).height).toBe("38px");
     }
@@ -447,14 +447,14 @@ describe("CategoryList", () => {
   it("大分类图标底色按收支方向着色", () => {
     renderList();
 
-    const [expenseIcon] = screen.getAllByTestId("category-list-icon");
+    const [expenseIcon] = screen.getAllByTestId("group-header-icon");
     expect(getComputedStyle(expenseIcon).backgroundColor).toBe(
       "var(--user-theme-negative-bg)",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "收入" }));
 
-    const [incomeIcon] = screen.getAllByTestId("category-list-icon");
+    const [incomeIcon] = screen.getAllByTestId("group-header-icon");
     expect(getComputedStyle(incomeIcon).backgroundColor).toBe(
       "var(--user-theme-income-bg)",
     );

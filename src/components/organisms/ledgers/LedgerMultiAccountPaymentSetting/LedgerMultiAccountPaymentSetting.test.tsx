@@ -19,13 +19,15 @@ describe("LedgerMultiAccountPaymentSetting", () => {
     expect(onChange).toHaveBeenCalledWith(false);
   });
 
-  it("关闭状态说明每笔记录只能选择一个付款账户", () => {
+  it("关闭状态不显示说明，点开关可开启", () => {
     const onChange = vi.fn();
     render(
       <LedgerMultiAccountPaymentSetting enabled={false} onChange={onChange} />,
     );
 
-    expect(screen.getByText(messages.disabledDescription)).toBeInTheDocument();
+    expect(
+      screen.queryByText(messages.enabledDescription),
+    ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("switch", { name: messages.switchLabel }));
     expect(onChange).toHaveBeenCalledWith(true);
   });

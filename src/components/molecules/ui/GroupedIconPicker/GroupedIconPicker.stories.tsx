@@ -9,7 +9,6 @@ const meta = {
   component: GroupedIconPicker,
   args: {
     fieldLabel: "记录图标",
-    helperText: "选择用于记录的图标。",
     inputName: "recordIcon",
     value: "☕",
     onChange: () => {},

@@ -136,7 +136,6 @@ export function MerchantMergeSection({
             }
             options={loaded.options}
             presets={loaded.presets}
-            sourceName={source.displayName}
           />
         )}
       </BottomEditorDrawer>

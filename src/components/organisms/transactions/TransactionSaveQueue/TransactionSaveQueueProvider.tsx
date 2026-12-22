@@ -127,7 +127,7 @@ export function useTransactionSaveQueueItems() {
 
 const successMessagesByOperation: Record<
   QueuedTransactionOperation,
-  { description: string; title: string }
+  { description?: string; title: string }
 > = {
   create: transactionSaveResultMessages.created,
   saveEdit: transactionSaveResultMessages.updated,

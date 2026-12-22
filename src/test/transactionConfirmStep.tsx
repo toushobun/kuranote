@@ -39,7 +39,7 @@ export async function renderConfirmFlow(
 
 /** 共用断言：两处状态行替换按钮，头像不显示加载指示。 */
 export function expectSuggestionsLoadingRows(visible: boolean) {
-  for (const message of ["正在按习惯准备明细…", "正在读取常用账户…"]) {
+  for (const message of ["正在准备明细…", "正在读取常用账户…"]) {
     const row = screen.queryByText(message)?.closest('[role="status"]');
     if (visible) expect(row).toBeVisible();
     else expect(row).toBeUndefined();

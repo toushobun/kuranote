@@ -53,7 +53,7 @@ describe("MerchantDetailsFields", () => {
       "https://www.amazon.co.jp",
     );
     expect(screen.getByLabelText("备注（可选）")).toHaveValue("网购");
-    expect(screen.getByText("没有图标时显示名称文字。")).toBeInTheDocument();
+    expect(screen.queryByRole("status")).toBeNull();
     expect(fetchIconAction).not.toHaveBeenCalled();
     expect(container.querySelector(".EntityAvatar-root img")).toBeNull();
   });

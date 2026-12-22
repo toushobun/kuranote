@@ -167,8 +167,8 @@ export function EditTransactionShell({
         }
         description={
           hasLinkedIncomeItems
-            ? "删除后这笔记账会从明细页移除，并解除退款 / 报销关联，目标支出的核销净额会相应变化。是否继续？"
-            : "删除后这笔记账会从明细页移除，是否继续？"
+            ? "关联的退款 / 报销也会解除，删除后不能恢复。"
+            : "删除后不能恢复。"
         }
         title="删除记账？"
       />

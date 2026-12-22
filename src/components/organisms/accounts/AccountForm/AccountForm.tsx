@@ -141,19 +141,14 @@ export function AccountForm({
           value={form.name}
         />
         {fetchIconAction ? (
-          <Stack spacing={0.5}>
-            <WebsiteIconField
-              label={accountIconMessages.websiteLabel}
-              buttonLabel={entityAvatarMessages.fetch}
-              loading={form.icon.status === "loading"}
-              onClick={form.icon.fetchIcon}
-              onWebsiteUrlChange={form.changeWebsiteUrl}
-              websiteUrl={form.websiteUrl}
-            />
-            <Typography color="textSecondary" variant="body2">
-              {accountIconMessages.websiteHelper}
-            </Typography>
-          </Stack>
+          <WebsiteIconField
+            label={accountIconMessages.websiteLabel}
+            buttonLabel={entityAvatarMessages.fetch}
+            loading={form.icon.status === "loading"}
+            onClick={form.icon.fetchIcon}
+            onWebsiteUrlChange={form.changeWebsiteUrl}
+            websiteUrl={form.websiteUrl}
+          />
         ) : null}
         <AccountTypePicker
           name="type"
@@ -253,8 +248,8 @@ export function AccountForm({
       <AccountFormSection
         description={
           form.preservedHolderOptions.length > 0
-            ? `${accountFormMessages.holderHelper}。${accountFormMessages.preservedHolderHelper}`
-            : accountFormMessages.holderHelper
+            ? accountFormMessages.preservedHolderHelper
+            : undefined
         }
         title={accountFormMessages.holderSection}
       >

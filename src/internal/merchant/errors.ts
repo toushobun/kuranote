@@ -8,7 +8,6 @@ import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages"
 export const merchantErrorCodes = {
   aliasDuplicate: "alias_duplicate",
   aliasInvalid: "alias_invalid",
-  aliasPreferredUpdateFailed: "alias_preferred_update_failed",
   aliasTooLong: "alias_too_long",
   archiveFailed: "archive_failed",
   authRequired: "auth_required",
@@ -76,7 +75,6 @@ export type MerchantActionErrorCode =
   | typeof merchantErrorCodes.merchantPresetLoadFailed
   | typeof merchantErrorCodes.merchantPresetAddFailed
   | MerchantValidationErrorCode
-  | typeof merchantErrorCodes.aliasPreferredUpdateFailed
   | typeof merchantErrorCodes.aliasDuplicate
   | typeof merchantErrorCodes.archiveFailed
   | typeof merchantErrorCodes.authRequired
@@ -103,7 +101,6 @@ const merchantActionErrorCodeSet = new Set<string>([
   merchantErrorCodes.merchantPresetLoadFailed,
   merchantErrorCodes.aliasInvalid,
   merchantErrorCodes.aliasDuplicate,
-  merchantErrorCodes.aliasPreferredUpdateFailed,
   merchantErrorCodes.aliasTooLong,
   merchantErrorCodes.archiveFailed,
   merchantErrorCodes.authRequired,
@@ -147,8 +144,6 @@ export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
     "预设商家添加失败，请稍后重试。",
   [merchantErrorCodes.aliasDuplicate]: "商家别名已存在，请修改后重试。",
   [merchantErrorCodes.aliasInvalid]: "商家别名指定不正确。",
-  [merchantErrorCodes.aliasPreferredUpdateFailed]:
-    "展示名更新失败，请稍后重试。",
   [merchantErrorCodes.aliasTooLong]: "商家别名不能超过 100 个字符。",
   [merchantErrorCodes.archiveFailed]: "商家归档失败，请稍后重试。",
   [merchantErrorCodes.authRequired]: sharedErrorMessages.authRequired,

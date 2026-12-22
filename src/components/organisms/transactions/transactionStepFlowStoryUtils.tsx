@@ -32,7 +32,7 @@ export async function openMerchantStoryDrawer(
 // 读取中的两处行由同一小票组件渲染，Storybook 共用相同的断言。
 export async function expectSuggestionLoadingRows(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body);
-  for (const message of ["正在按习惯准备明细…", "正在读取常用账户…"]) {
+  for (const message of ["正在准备明细…", "正在读取常用账户…"]) {
     const text = await body.findByText(message);
     await expect(text.closest('[role="status"]')).toBeVisible();
   }

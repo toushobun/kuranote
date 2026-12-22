@@ -22,7 +22,6 @@ vi.mock("internal/shared/context/createServerRequestDependencies", () => ({
 import { loadMerchantsView } from "./loadMerchantsView";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
-const tagId = "00000000-0000-4000-8000-000000002001";
 
 describe("loadMerchantsView", () => {
   beforeEach(() => {
@@ -40,30 +39,13 @@ describe("loadMerchantsView", () => {
     });
   });
 
-  it("校验标签 UUID 后直接调用请求级 Merchant Service", async () => {
-    await loadMerchantsView({ keyword: "LIFE", tagId });
-    expect(mocks.list).toHaveBeenCalledWith({
-      keyword: "LIFE",
-      ledgerId,
-      tagId,
-    });
-  });
-
-  it("忽略非法标签查询参数", async () => {
-    await loadMerchantsView({ tagId: "invalid" });
+  it("读取当前账本的全部商家，不按关键词或分类筛选", async () => {
+    const view = await loadMerchantsView();
     expect(mocks.list).toHaveBeenCalledWith({
       keyword: "",
       ledgerId,
       tagId: null,
     });
-  });
-
-  it("「其他」筛选的 tagId 原样传给 Service #1250", async () => {
-    await loadMerchantsView({ tagId: "none" });
-    expect(mocks.list).toHaveBeenCalledWith({
-      keyword: "",
-      ledgerId,
-      tagId: "none",
-    });
+    expect(view.ledgerId).toBe(ledgerId);
   });
 });

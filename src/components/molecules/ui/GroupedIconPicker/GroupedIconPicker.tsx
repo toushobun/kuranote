@@ -25,7 +25,6 @@ import { KuraItemIcon } from "atoms/icons";
 export type GroupedIconPickerProps = {
   fieldLabel: string;
   groups: readonly ItemIconGroup[];
-  helperText: string;
   inputName: string;
   onChange: (icon: string) => void;
   options: readonly ItemIconOption[];
@@ -35,7 +34,6 @@ export type GroupedIconPickerProps = {
 export function GroupedIconPicker({
   fieldLabel,
   groups,
-  helperText,
   inputName,
   onChange,
   options,
@@ -60,7 +58,11 @@ export function GroupedIconPicker({
         <Typography component="span" sx={{ fontWeight: 700 }}>
           {fieldLabel}
         </Typography>
-        <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: "center", justifyContent: "space-between" }}
+        >
           <Box
             aria-label={`当前${fieldLabel}：${getItemIconLabel(options, value)}`}
             sx={{
@@ -73,16 +75,7 @@ export function GroupedIconPicker({
           >
             <KuraItemIcon name={value} />
           </Box>
-          <Typography
-            id={`${id}-helper`}
-            color="textSecondary"
-            variant="body2"
-            sx={{ flex: 1 }}
-          >
-            {helperText}
-          </Typography>
           <Button
-            aria-describedby={`${id}-helper`}
             aria-haspopup="dialog"
             onClick={() => setDraftValue(value)}
             type="button"

@@ -40,9 +40,6 @@ export function MerchantTagsField({
       <Typography component="span" sx={{ fontWeight: 700 }}>
         {merchantText.tagsLabel}
       </Typography>
-      <Typography color="textSecondary" variant="body2">
-        {merchantText.tagsHelper}
-      </Typography>
       {tags.length > 0 ? (
         <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
           {tags.map((tag) => {

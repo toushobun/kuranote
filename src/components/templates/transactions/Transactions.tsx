@@ -268,7 +268,6 @@ export function TransactionsTemplate({
         />
         <SuccessFeedbackDialog
           bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-          description={saveSuccessDialogText.description}
           onClose={closeSaveSuccessDialog}
           open={isSaveSuccessOpen}
           title={saveSuccessDialogText.title}

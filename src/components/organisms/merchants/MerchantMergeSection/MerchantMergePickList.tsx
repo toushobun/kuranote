@@ -23,7 +23,6 @@ type MerchantMergePickListProps = {
   onSelectPreset: (preset: MerchantMergePresetOption) => void;
   options: readonly MerchantMergeOption[];
   presets: readonly MerchantMergePresetOption[];
-  sourceName: string;
 };
 
 type PickRow = {
@@ -44,7 +43,6 @@ export function MerchantMergePickList({
   onSelectPreset,
   options,
   presets,
-  sourceName,
 }: MerchantMergePickListProps) {
   const [tab, setTab] = useState<PickTab>("ledger");
   const [keyword, setKeyword] = useState("");
@@ -78,9 +76,6 @@ export function MerchantMergePickList({
 
   return (
     <Stack spacing={1.5}>
-      <Typography color="textSecondary" variant="body2">
-        {merchantMergeText.pickDescription(sourceName)}
-      </Typography>
       <Tabs
         onChange={(_, value: PickTab) => {
           setTab(value);
@@ -110,11 +105,6 @@ export function MerchantMergePickList({
         }
         value={keyword}
       />
-      {isPreset ? (
-        <Typography color="textSecondary" variant="caption">
-          {merchantMergeText.presetHint}
-        </Typography>
-      ) : null}
       {visibleRows.length === 0 ? (
         <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
           {trimmedKeyword

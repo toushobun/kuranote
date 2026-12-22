@@ -5,9 +5,7 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRightRounded";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
 import Collapse from "@mui/material/Collapse";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -34,11 +32,11 @@ import { transactionFlowLabels } from "config/transactionMessages";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
+import { ExpandableGroupHeader } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import {
   SortableItem,
   type SortableHandleProps,
 } from "molecules/ui/SortableList/SortableItem";
-import { actionHoverInteractionSx } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
 import { transactionFlowColors } from "theme/transactionColors";
 import type {
@@ -60,7 +58,6 @@ import { CategoryMergeSection } from "../CategoryMergeSection/CategoryMergeSecti
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
 import { CategoryParentDropZone, CategoryTreeDnd } from "./CategoryTreeDnd";
 import { useCategoryList } from "./useCategoryList";
-import { KuraItemIcon } from "atoms/icons";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
@@ -114,49 +111,17 @@ function CategoryRowItem({
 
   return (
     <Box data-category-row-id={category.id}>
-      <Stack direction="row" sx={{ alignItems: "center" }}>
-        <ButtonBase
-          aria-expanded={expanded}
-          aria-label={`${expanded ? "收起" : "展开"}${displayName}`}
-          disabled={isPending || isExpansionForced}
-          onClick={onToggle}
-          sx={[categoryRowToggleSx, actionHoverInteractionSx]}
-          type="button"
-        >
-          <KeyboardArrowRightRoundedIcon
-            aria-hidden="true"
-            sx={categoryRowArrowSx(expanded)}
+      <ExpandableGroupHeader
+        actions={
+          <CategoryItemActions
+            canManageCategories={canManageCategories}
+            category={category}
+            handleProps={handleProps}
+            onEdit={onEdit}
           />
-
-          <Box
-            aria-hidden="true"
-            data-testid="category-list-icon"
-            sx={{
-              alignItems: "center",
-              bgcolor: transactionFlowColors[category.type].background,
-              borderRadius: `${designTokens.radius.sm}px`,
-              display: "flex",
-              flexShrink: 0,
-              fontSize: "1.35rem",
-              height: 38,
-              justifyContent: "center",
-              width: 38,
-            }}
-          >
-            <KuraItemIcon name={category.icon_name} />
-          </Box>
-
-          <Box sx={{ flex: 1, minWidth: 0, pl: { xs: 0.75, sm: 0.25 } }}>
-            <Typography
-              noWrap
-              sx={{
-                fontSize: { xs: 16, sm: 17 },
-                fontWeight: 800,
-                lineHeight: 1.4,
-              }}
-            >
-              {displayName}
-            </Typography>
+        }
+        caption={
+          <>
             {category.system_key ? (
               <Typography color="textSecondary" variant="caption">
                 {categorySystemMessages.badge}
@@ -179,16 +144,15 @@ function CategoryRowItem({
                 {childCount} 个小分类
               </Typography>
             ) : null}
-          </Box>
-        </ButtonBase>
-
-        <CategoryItemActions
-          canManageCategories={canManageCategories}
-          category={category}
-          handleProps={handleProps}
-          onEdit={onEdit}
-        />
-      </Stack>
+          </>
+        }
+        disabled={isPending || isExpansionForced}
+        expanded={expanded}
+        icon={category.icon_name}
+        iconBackground={transactionFlowColors[category.type].background}
+        name={category.name}
+        onToggle={onToggle}
+      />
     </Box>
   );
 }
@@ -199,33 +163,6 @@ const childSortableSx = {
   width: "auto",
   "&[data-dragging]": { boxShadow: "none", opacity: 0.4 },
 } as const;
-
-const categoryRowToggleSx = {
-  alignItems: "center",
-  borderRadius: `${designTokens.radius.sm}px`,
-  color: "text.primary",
-  display: "flex",
-  flex: 1,
-  gap: { xs: 0.5, sm: 1 },
-  justifyContent: "flex-start",
-  minHeight: 60,
-  minWidth: 0,
-  py: 0.75,
-  textAlign: "left",
-} as const;
-
-// 箭头随展开状态旋转，时长与折叠动画一致。
-function categoryRowArrowSx(expanded: boolean) {
-  return {
-    color: "text.secondary",
-    flexShrink: 0,
-    mx: 0.5,
-    transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
-    transition: `transform ${designTokens.motion.collapse}ms ease`,
-    ".Mui-disabled &": { color: "text.disabled" },
-    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
-  } as const;
-}
 
 function CategorySection({
   children,

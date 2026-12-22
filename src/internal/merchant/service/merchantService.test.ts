@@ -49,7 +49,6 @@ function createRepository(
     archiveTag: vi.fn().mockResolvedValue(true),
     createMerchant: vi.fn().mockResolvedValue(merchantId),
     createTag: vi.fn().mockResolvedValue(tagId),
-    findActiveAlias: vi.fn().mockResolvedValue({ merchantId }),
     findActiveMerchant: vi.fn().mockResolvedValue(true),
     findActiveMerchantData: vi.fn().mockResolvedValue(null),
     findActiveTag: vi.fn().mockResolvedValue(null),
@@ -63,7 +62,6 @@ function createRepository(
     mergeMerchants: vi.fn().mockResolvedValue(true),
     reorderTags: vi.fn(),
     reorder: vi.fn(),
-    setPreferredAlias: vi.fn().mockResolvedValue(true),
     updateMerchant: vi.fn().mockResolvedValue(true),
     updateTag: vi.fn().mockResolvedValue(true),
     ...overrides,
@@ -112,38 +110,6 @@ describe("createMerchantService", () => {
     vi.unstubAllEnvs();
   });
 
-  it("设置别名展示名时校验别名归属并调用原子更新", async () => {
-    const repository = createRepository();
-
-    await createService(repository).setPreferredAlias({
-      aliasId,
-      ledgerId,
-      merchantId,
-    });
-
-    expect(repository.setPreferredAlias).toHaveBeenCalledWith({
-      aliasId,
-      ledgerId,
-      merchantId,
-    });
-  });
-
-  it("选择正式名时以空别名清除当前展示别名", async () => {
-    const repository = createRepository();
-
-    await createService(repository).setPreferredAlias({
-      aliasId: null,
-      ledgerId,
-      merchantId,
-    });
-
-    expect(repository.findActiveAlias).not.toHaveBeenCalled();
-    expect(repository.setPreferredAlias).toHaveBeenCalledWith({
-      aliasId: null,
-      ledgerId,
-      merchantId,
-    });
-  });
   it("未登录时拒绝读取商家列表", async () => {
     await expect(
       createService(createRepository(), createLedgerAccessService(), null).list(

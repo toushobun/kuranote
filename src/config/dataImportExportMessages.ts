@@ -47,7 +47,6 @@ export const dataExportPageMessages = {
     transfer: "转账",
     balance_adjustment: "余额变更",
   },
-  scope: "导出的文件可以直接用来导入。",
   button: "导出 Excel",
   includePhotos: "导出照片",
   photoSizeHint: "包含照片的文件较大，导出需要更久。",
@@ -151,19 +150,16 @@ export const importJobPageMessages = {
   successCount: (count: number) => `成功 ${count}`,
   failureCount: (count: number) => `失败 ${count}`,
   photoProgress: (done: number, total: number) => `照片 ${done} / ${total} 张`,
-  leaveHint:
-    "可以离开这个页面，或切到其他 App。导入会在后台继续，回来后在「数据导入导出」查看进度。",
+  leaveHint: "可以离开，导入会在后台继续",
   stopButton: "停止导入",
   stopPending: "停止中…",
-  stopHint: "停止后，已导入的记录会保留。",
   stopConfirmTitle: "停止导入？",
-  stopConfirmBody:
-    "已导入的记录会保留，还没导入的部分不再导入。正在写入的这一小批会写完再停。",
+  stopConfirmBody: "已导入的记录会保留，还没导入的部分不再导入。",
   stopConfirmButton: "停止",
   stopSecondTitle: "真的要停止吗？",
   stopSecondBody: "停止后不能接着导入，剩下的部分需要重新导入文件。",
   stopSecondButton: "确定停止",
-  stopSettlingHint: "正在写完停止前开始的这一小批，笔数稍后更新。",
+  stopSettlingHint: "正在停止…",
   stoppedTitle: (success: number, total: number) =>
     `已停止，导入了 ${success} / ${total} 笔`,
   runningCardTitle: "正在后台导入",
@@ -175,8 +171,7 @@ export const importJobPageMessages = {
   retryPending: "重试中…",
   downloadFailedButton: "下载失败的行",
   downloadFailedPending: "准备中…",
-  failedRowsHint:
-    "只会重新导入失败的部分，不会重复。下载的文件带「失败原因」列，改好后直接导入这份文件。",
+  failedRowsHint: "下载的文件带失败原因，改好后直接导入",
   failedRowsFileName: (fileName: string) =>
     `${fileName.replace(/\.xlsx$/i, "")}_失败的行.xlsx`,
   downloadFailed: "下载失败的行没有成功，请稍后重试。",
@@ -208,7 +203,7 @@ export const importJobPageMessages = {
   undoWindowHint: (minutes: number) => `导入结束后 ${minutes} 分钟内可以撤回`,
   undoPending: "撤回中…",
   undoneTitle: "已撤回这次导入",
-  undoneHint: "这次导入的记录已删除，账户余额已恢复。",
+  undoneHint: "账户余额已恢复。",
 } as const;
 
 /** 导入记录页（#1242）：最近 30 天的导入。 */
@@ -264,8 +259,7 @@ export const suishoujiImportMessages = {
     income: (count: number) => `收入 ${count} 笔`,
   },
   memberColumnHint: "「成员」列不会导入",
-  liabilityHint:
-    "「负债变更」按余额变更导入；随手记里欠款为正数，本应用里欠款为负数，会反号导入",
+  liabilityHint: "「负债变更」按余额变更导入",
   transferPhotosHint: (count: number) => `转账的 ${count} 张照片不会导入`,
   renamedCategoriesHint: (names: string[]) =>
     `分类「${names.join("」「")}」与系统分类同名，会加上「（随手记）」导入`,

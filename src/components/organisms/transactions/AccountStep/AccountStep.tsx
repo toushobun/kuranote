@@ -102,7 +102,6 @@ export function AccountStep(props: AccountStepProps) {
         <>
           <SelectionSectionHeader
             title={m.recommended}
-            hint={m.recommendationHint}
             addLabel={m.addAccount}
             onAdd={addAccount}
           />

@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   createMerchantTag: vi.fn(),
   loadMerchantsView: vi.fn(),
   MerchantsTemplate: vi.fn(() => null),
-  setPreferredMerchantAlias: vi.fn(),
   reorderMerchantTags: vi.fn(),
   reorderMerchants: vi.fn(),
   updateMerchantTag: vi.fn(),
@@ -23,7 +22,6 @@ vi.mock("internal/merchant/adapter/next/actions", () => ({
   loadMerchantPresets: mocks.loadMerchantPresets,
   archiveMerchantTag: mocks.archiveMerchantTag,
   createMerchantTag: mocks.createMerchantTag,
-  setPreferredMerchantAlias: mocks.setPreferredMerchantAlias,
   reorderMerchantTags: mocks.reorderMerchantTags,
   reorderMerchants: mocks.reorderMerchants,
   updateMerchantTag: mocks.updateMerchantTag,
@@ -38,7 +36,6 @@ vi.mock("templates/merchants/Merchants", () => ({
 import MerchantsPage from "./page";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
-const tagId = "00000000-0000-4000-8000-000000002001";
 
 describe("MerchantsPage", () => {
   beforeEach(() => {
@@ -66,19 +63,14 @@ describe("MerchantsPage", () => {
     expect(page.props.saveResult).toBe(expected);
   });
 
-  it("把关键词和标签查询参数交给 Merchant loader", async () => {
-    await MerchantsPage({
-      searchParams: Promise.resolve({ q: " LIFE ", tagId }),
-    });
-    expect(mocks.loadMerchantsView).toHaveBeenCalledWith({
-      keyword: " LIFE ",
-      tagId,
-    });
+  it("不再读取关键词或分类筛选参数", async () => {
+    await MerchantsPage({ searchParams: Promise.resolve({}) });
+    expect(mocks.loadMerchantsView).toHaveBeenCalledWith();
   });
 
-  it("传递商家列表视图数据和既有显示名切换 Action，不读取错误查询参数", async () => {
+  it("传递商家列表视图数据与各 Action，不读取错误查询参数", async () => {
     const result = await MerchantsPage({
-      searchParams: Promise.resolve({ q: "LIFE" }),
+      searchParams: Promise.resolve({}),
     });
     const element = result as ReactElement<Record<string, unknown>>;
     expect(element.props).toMatchObject({
@@ -86,13 +78,10 @@ describe("MerchantsPage", () => {
       archiveAction: mocks.archiveMerchantTag,
       canManageMerchants: true,
       createAction: mocks.createMerchantTag,
-      keyword: "LIFE",
       ledgerId,
       merchants: [],
-      selectedTag: null,
       reorderAction: mocks.reorderMerchantTags,
       reorderMerchantsAction: mocks.reorderMerchants,
-      setPreferredMerchantAliasAction: mocks.setPreferredMerchantAlias,
       tags: [],
       updateAction: mocks.updateMerchantTag,
     });

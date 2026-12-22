@@ -258,24 +258,18 @@ describe("LedgerInviteEntry 邀请成员入口", () => {
       ),
     ).toBeInTheDocument();
     expect(within(dialog).queryByLabelText(/名字/)).toBeNull();
-    expect(
-      await screen.findByText("创建链接成功，快去复制给你的亲友吧"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("邀请链接已创建")).toBeInTheDocument();
     expect(window.location.hash).toBe("");
   });
 
   it("成功提示只显示一次并清理 fragment", async () => {
     window.history.replaceState(null, "", createdFragment);
     const { unmount } = renderEntry();
-    expect(
-      await screen.findByText("创建链接成功，快去复制给你的亲友吧"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("邀请链接已创建")).toBeInTheDocument();
     expect(window.location.hash).toBe("");
     unmount();
     renderEntry();
-    expect(
-      screen.queryByText("创建链接成功，快去复制给你的亲友吧"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText("邀请链接已创建")).not.toBeInTheDocument();
   });
 
   it("组件未重新挂载时仍会消费后续创建结果", async () => {
@@ -286,9 +280,7 @@ describe("LedgerInviteEntry 邀请成员入口", () => {
       "/ledgers/ledger-1/settings#inviteId=invite-2&inviteRole=admin&inviteToken=second-token",
     );
     fireEvent(window, new Event("hashchange"));
-    expect(
-      await screen.findByText("创建链接成功，快去复制给你的亲友吧"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("邀请链接已创建")).toBeInTheDocument();
     expect(screen.getByDisplayValue(/second-token/)).toBeInTheDocument();
     expect(screen.getByText("管理员（Admin）")).toBeInTheDocument();
     expect(window.location.hash).toBe("");

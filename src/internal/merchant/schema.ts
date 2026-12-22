@@ -56,11 +56,6 @@ export type MergeMerchantIntoPresetValues = Omit<
   "targetMerchantId"
 > & { presetKey: string };
 
-export type SetPreferredMerchantAliasValues = {
-  aliasId: string | null;
-  merchantId: string;
-};
-
 export type CreateMerchantTagValues = { icon: string; name: string };
 export type UpdateMerchantTagValues = CreateMerchantTagValues & {
   tagId: string;
@@ -304,31 +299,6 @@ export function validateMergeMerchantIntoPresetForm(
     return invalid(merchantErrorCodes.merchantPresetInvalid);
   }
   return valid({ ...base.value, presetKey });
-}
-
-export function validateSetPreferredMerchantAliasForm(
-  formData: FormData,
-): ValidationResult<
-  SetPreferredMerchantAliasValues,
-  | typeof merchantErrorCodes.aliasInvalid
-  | typeof merchantErrorCodes.merchantInvalid
-> {
-  const merchantIdResult = parseRequiredUuidField(
-    formData,
-    "merchantId",
-    merchantErrorCodes.merchantInvalid,
-  );
-  if (!merchantIdResult.ok) return merchantIdResult;
-
-  const aliasId = getFormText(formData, "aliasId").trim();
-  if (aliasId.length > 0 && !z.string().uuid().safeParse(aliasId).success) {
-    return invalid(merchantErrorCodes.aliasInvalid);
-  }
-
-  return valid({
-    aliasId: aliasId || null,
-    merchantId: merchantIdResult.value,
-  });
 }
 
 function parseMerchantTagValues(
