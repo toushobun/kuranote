@@ -17,6 +17,8 @@ import {
 import { merchantErrorCodes, merchantErrorMessages } from "internal/merchant";
 import { dragSortable, dropSortable, mockSortableRects } from "test/sortable";
 import type { MerchantActionState } from "types/merchants";
+import { UserThemeProvider } from "theme/UserThemeProvider";
+
 import { MerchantList } from "./MerchantList";
 
 afterEach(() => {
@@ -31,12 +33,13 @@ describe("MerchantList", () => {
     const onCreate = vi.fn();
     const { container } = render(
       <MerchantList {...baseProps} onCreate={onCreate} merchants={[]} />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(within(container).getByText("还没有商家")).toBeInTheDocument();
     expect(
       within(container).getByRole("img", {
-        name: "橙色遮阳棚的小店和门口的猫咪",
+        name: "小店和门口的猫咪",
       }),
     ).toHaveAttribute(
       "src",
@@ -128,6 +131,7 @@ describe("MerchantList", () => {
   it("搜索无结果时显示搜索空状态且不显示新增入口", () => {
     const { container } = render(
       <MerchantList {...baseProps} keyword="便利" merchants={[]} />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(
@@ -152,6 +156,7 @@ describe("MerchantList", () => {
   it("分类筛选无结果时使用分类术语", () => {
     const { container } = render(
       <MerchantList {...baseProps} merchants={[]} tagFiltered />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(

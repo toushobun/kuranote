@@ -2,17 +2,16 @@
 import { useLayoutEffect } from "react";
 import { defaultPickerColumns } from "internal/user";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { EmptyState } from "molecules/ui/EmptyState";
+import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import { KuraItemIcon } from "atoms/icons";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { publicAssetUrl } from "utils/publicAssetUrl";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { useMerchantStep } from "./useMerchantStep";
 import type { FlowMerchant, MerchantStepProps } from "./MerchantStep.types";
@@ -51,12 +50,9 @@ export function MerchantStep(props: MerchantStepProps) {
       title={m.noMerchants}
       description={m.merchantHint}
       illustration={
-        <Box
-          component="img"
+        <ThemedIllustration
           alt=""
-          src={publicAssetUrl(
-            "/assets/kura-merchant-empty/merchant_empty_amber_warmth.png",
-          )}
+          assetPath="/assets/kura-merchant-empty/merchant_empty"
           sx={{ width: 180, maxWidth: "100%" }}
         />
       }

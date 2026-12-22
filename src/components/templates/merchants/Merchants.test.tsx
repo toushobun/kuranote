@@ -21,6 +21,8 @@ import { hasUseClientDirective } from "test/clientBoundary";
 
 import { createMerchantPresetOptions } from "test/mocks/merchantPresets";
 
+import { UserThemeProvider } from "theme/UserThemeProvider";
+
 import { MerchantsTemplate } from "./Merchants";
 
 vi.mock("molecules/ui/OperationFeedbackDialogs", { spy: true });
@@ -160,6 +162,7 @@ describe("MerchantsTemplate", () => {
   it("空状态不与搜索区同屏显示", () => {
     const { container } = render(
       <MerchantsTemplate {...baseProps} merchants={[]} />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(within(container).getByText("还没有商家")).toBeInTheDocument();
@@ -610,6 +613,7 @@ describe("MerchantsTemplate", () => {
   it("搜索无结果时保留搜索框并显示搜索空状态", () => {
     const { container } = render(
       <MerchantsTemplate {...baseProps} keyword="便利" merchants={[]} />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(within(container).getByLabelText("搜索商家")).toHaveValue("便利");
@@ -631,6 +635,7 @@ describe("MerchantsTemplate", () => {
           merchantErrorMessages[merchantErrorCodes.merchantTagInvalid]
         }
       />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(

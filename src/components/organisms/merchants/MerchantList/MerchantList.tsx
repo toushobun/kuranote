@@ -1,6 +1,5 @@
 "use client";
 
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -11,11 +10,11 @@ import { designTokens } from "theme/theme";
 import type { ServerAction } from "types/actions";
 import { SortableList } from "molecules/ui/SortableList/SortableList";
 import { SortableItem } from "molecules/ui/SortableList/SortableItem";
+import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { MerchantFailureFeedback } from "../MerchantFailureFeedback/MerchantFailureFeedback";
 import { useMerchantList } from "./useMerchantList";
 import type { MerchantReorderAction } from "types/merchants";
 import type { Merchant } from "types/merchants";
-import { publicAssetUrl } from "utils/publicAssetUrl";
 
 import { MerchantCard } from "../MerchantCard/MerchantCard";
 
@@ -60,21 +59,14 @@ export function MerchantList({
           textAlign: "center",
         }}
       >
-        <Box
+        <ThemedIllustration
           alt={
-            isFilteredEmpty
-              ? "拿着放大镜寻找商家的猫咪"
-              : "橙色遮阳棚的小店和门口的猫咪"
+            isFilteredEmpty ? "拿着放大镜寻找商家的猫咪" : "小店和门口的猫咪"
           }
-          component="img"
-          src={
+          assetPath={
             isFilteredEmpty
-              ? publicAssetUrl(
-                  "/assets/kura-search/search_illustration_amber_warmth.png",
-                )
-              : publicAssetUrl(
-                  "/assets/kura-merchant-empty/merchant_empty_amber_warmth.png",
-                )
+              ? "/assets/kura-search/search_illustration"
+              : "/assets/kura-merchant-empty/merchant_empty"
           }
           sx={{
             height: "auto",
