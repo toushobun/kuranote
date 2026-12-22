@@ -13,7 +13,14 @@ import {
   waitMerchantDrawerClosed,
 } from "test/receiptCreation";
 import { expectInBodyPortal } from "test/bodyPortal";
+import {
+  expectEmbeddedPageFrame,
+  postEmbeddedPageClose,
+} from "test/embeddedPageOverlay";
+import { routerMock } from "test/mocks/navigation";
 import { ReceiptMerchantDrawer } from "./ReceiptMerchantDrawer";
+
+vi.mock("next/navigation", () => import("test/mocks/navigation"));
 import { useReceiptMerchantPicker } from "./useReceiptMerchantPicker";
 
 function Harness({
@@ -83,6 +90,16 @@ describe("ReceiptMerchantDrawer", () => {
     setup(onAddPresets);
     openPickerMenuItem("从预设添加");
     expect(onAddPresets).toHaveBeenCalledOnce();
+  });
+
+  it("设置菜单管理商家在抽屉上叠开商家管理页，关闭后回到抽屉并刷新", () => {
+    setup();
+    openPickerMenuItem("管理商家");
+    const frame = expectEmbeddedPageFrame("管理商家", "/merchants");
+    postEmbeddedPageClose(frame);
+    expect(screen.queryByTitle("管理商家")).toBeNull();
+    expect(routerMock.refresh).toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "选择商家" })).toBeVisible();
   });
 
   it("抽屉通过 body Portal 打开，取消不选择商家，选中后关闭", async () => {

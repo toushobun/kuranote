@@ -12,6 +12,7 @@ import { KuraIcon, type KuraIconName } from "atoms/icons";
 import { bottomNavigationRouteGroups, routePaths } from "config/paths";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
 import { designTokens } from "theme/theme";
+import { embeddedPageSelector } from "utils/embeddedPage";
 
 import { bottomNavigationLayout } from "../bottomNavigationLayout";
 
@@ -96,6 +97,8 @@ export function BottomNavigationBar({
         right: 0,
         WebkitBackdropFilter: "blur(20px)",
         zIndex: bottomNavigationLayout.navigationZIndex,
+        // 叠在记账页上的管理页不显示底部导航，避免在叠层里跳去别的主页面。
+        [`${embeddedPageSelector} &`]: { display: "none" },
       }}
     >
       <Container maxWidth="md">
