@@ -286,7 +286,12 @@ function TapFeedbackDemo() {
         spacing={0.75}
         sx={{
           px: 1.5,
-          py: 1,
+          // 在 App 内置浏览器里顶部可能被工具栏 / 刘海盖住，留出安全区。
+          pt: "max(48px, calc(env(safe-area-inset-top) + 12px))",
+          pb: 1,
+          position: "relative",
+          zIndex: 10,
+          touchAction: "manipulation",
           borderBottom: 1,
           borderColor: "divider",
           bgcolor: "background.paper",
