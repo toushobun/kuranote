@@ -424,21 +424,6 @@ export function TransactionItemPickerDrawer({
             ))}
         </ToggleButtonGroup>
         {isLinkedMode ? (
-          <Typography
-            color="textSecondary"
-            variant="caption"
-            sx={{
-              display: "block",
-              mt: 0.75,
-              textAlign: "right",
-              color: "text.disabled",
-              fontWeight: 400,
-            }}
-          >
-            {transactionItemPickerMessages.linkedHint}
-          </Typography>
-        ) : null}
-        {isLinkedMode ? (
           <TransactionLinkCandidatePanel
             pinInitialSelection={editingItemId !== null}
             key={`${pickerMode}:${pickerSessionKey}`}

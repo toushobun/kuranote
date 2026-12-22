@@ -54,9 +54,6 @@ describe("DataExportTemplate", () => {
     expect(
       screen.getByRole("link", { name: "返回数据导入导出" }),
     ).toHaveAttribute("href", "/settings/data");
-    expect(
-      screen.getByText("导出的文件可以直接用来导入。"),
-    ).toBeInTheDocument();
   });
   it("默认关闭照片开关，开启后展示大文件提示并把选项传给服务端", async () => {
     const action = vi.fn().mockResolvedValue({

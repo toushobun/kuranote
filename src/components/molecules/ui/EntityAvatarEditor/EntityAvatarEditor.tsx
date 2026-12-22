@@ -16,7 +16,6 @@ import type { WebsiteIconStatus } from "./useWebsiteIconFetch";
 
 const statusColor = {
   error: "warning.main",
-  idle: "text.secondary",
   loading: "text.secondary",
   success: "success.main",
 } as const;
@@ -58,25 +57,27 @@ export function EntityAvatarEditor({
         toneKey={toneKey}
       />
       <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-        <Stack
-          direction="row"
-          spacing={0.75}
-          sx={{ alignItems: "center", color: statusColor[status] }}
-        >
-          {status === "success" ? (
-            <CheckCircleRoundedIcon fontSize="small" />
-          ) : status === "error" ? (
-            <ErrorOutlineRoundedIcon fontSize="small" />
-          ) : null}
-          <Typography
-            color="inherit"
-            role="status"
-            sx={{ fontWeight: 800 }}
-            variant="body2"
+        {status === "idle" ? null : (
+          <Stack
+            direction="row"
+            spacing={0.75}
+            sx={{ alignItems: "center", color: statusColor[status] }}
           >
-            {m[status]}
-          </Typography>
-        </Stack>
+            {status === "success" ? (
+              <CheckCircleRoundedIcon fontSize="small" />
+            ) : status === "error" ? (
+              <ErrorOutlineRoundedIcon fontSize="small" />
+            ) : null}
+            <Typography
+              color="inherit"
+              role="status"
+              sx={{ fontWeight: 800 }}
+              variant="body2"
+            >
+              {m[status]}
+            </Typography>
+          </Stack>
+        )}
         {helper ? (
           <Typography color="textSecondary" variant="body2">
             {helper}

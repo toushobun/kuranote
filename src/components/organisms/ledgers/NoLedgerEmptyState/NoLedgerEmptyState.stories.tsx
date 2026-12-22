@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { ComponentProps } from "react";
 
-import { noLedgerMessages } from "config/noLedgerMessages";
 import {
   createLedgerSetupWizardLauncherStoryActions,
   ledgerSetupWizardStoryDecorators,
@@ -38,7 +37,6 @@ const meta = {
   title: "Organisms/Ledgers/NoLedgerEmptyState",
   component: EmptyStateStory,
   args: {
-    description: noLedgerMessages.pages.accounts.description,
     setupInProgress: null,
     setupWizardActions: createLedgerSetupWizardLauncherStoryActions(),
   },

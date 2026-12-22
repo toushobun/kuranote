@@ -13,7 +13,6 @@ export const AllAccounts: Story = {};
 export const RecommendedAccounts: Story = {
   args: {
     title: m.recommended,
-    hint: m.recommendationHint,
     addLabel: m.addAccount,
   },
 };

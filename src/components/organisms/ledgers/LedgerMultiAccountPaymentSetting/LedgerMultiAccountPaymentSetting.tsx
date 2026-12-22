@@ -27,7 +27,7 @@ export function LedgerMultiAccountPaymentSetting({
   enabledDescription = messages.enabledDescription,
   ...props
 }: LedgerMultiAccountPaymentSettingProps) {
-  const note = enabled ? enabledDescription : messages.disabledDescription;
+  const note = enabled ? enabledDescription : null;
 
   return (
     <LedgerFeatureSwitchCard

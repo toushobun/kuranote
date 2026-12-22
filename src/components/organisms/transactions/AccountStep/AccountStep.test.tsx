@@ -38,7 +38,7 @@ describe("AccountStep", () => {
   });
   it("推荐账户按传入顺序显示且不重复截取，其他账户按原顺序", () => {
     setup({ recommendedAccountIds: ["paypay", "cash", "cny", "bank"] });
-    expect(screen.getByText("按这家商家最近 20 笔记录")).toBeInTheDocument();
+    expect(screen.getByText("推荐账户")).toBeInTheDocument();
     expect(
       screen
         .getAllByRole("radio")

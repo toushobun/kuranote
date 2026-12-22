@@ -58,7 +58,7 @@ export const NewMerchantWithoutHistory: Story = {
     const merchant = await body.findByRole("button", { name: "新开商家" });
     await userEvent.click(merchant);
     const addItem = await body.findByRole("button", { name: "添加明细" });
-    const itemsLoading = body.queryByText("正在按习惯准备明细…");
+    const itemsLoading = body.queryByText("正在准备明细…");
     const paymentsLoading = body.queryByText("正在读取常用账户…");
     await expect(addItem).toBeVisible();
     await expect(itemsLoading).not.toBeInTheDocument();

@@ -16,7 +16,7 @@ export const categorySuccessMessages = {
 /** 小分类拖到其他大分类（#1257）。 */
 export const categoryMoveMessages = {
   moved: (name: string, parentName: string) =>
-    `已把「${name}」移到「${parentName}」，以前的记录也会算在「${parentName}」里`,
+    `已把「${name}」移到「${parentName}」`,
   dropHint: (parentName: string) => `松手移到「${parentName}」`,
   failureTitle: "小分类移动失败",
 } as const;
@@ -25,8 +25,6 @@ export const categoryMoveMessages = {
 export const categoryMergeMessages = {
   entry: "合并到其他小分类",
   pickTitle: "与哪个小分类合并",
-  pickDescription: (name: string) =>
-    `选一个小分类，「${name}」的记录会和它合在一起。`,
   searchPlaceholder: "搜索小分类",
   searchEmpty: "没有找到匹配的小分类",
   optionsEmpty: "没有可以合并的小分类",
@@ -46,8 +44,6 @@ export const categoryMergeMessages = {
     total: number,
   ) =>
     `「${removeName}」的 ${moved} 笔记录会改到「${keepName}」，合计 ${total} 笔`,
-  keepDetails: "保留一方的名称、图标和所在大分类；另一个小分类会被归档",
-  deletedRecords: "已删除的记录不改，统计不受影响",
   irreversible: "合并后不能撤销",
   submit: "合并",
   errorTitle: "小分类合并失败",

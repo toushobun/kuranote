@@ -73,8 +73,6 @@ export function CategoryMergeConfirm({
           remove.recordCount,
           remove.recordCount + keep.recordCount,
         ),
-        categoryMergeMessages.keepDetails,
-        categoryMergeMessages.deletedRecords,
         categoryMergeMessages.irreversible,
       ]}
       onChoiceChange={onKeepChange}

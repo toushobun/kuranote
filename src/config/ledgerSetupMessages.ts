@@ -35,7 +35,6 @@ export const ledgerSetupAccountsMessages = {
     groupSelectedCount: (selected: number, total: number) =>
       `${selected} / ${total}`,
   },
-  description: "勾选常用的账户，没有的可以稍后在账户管理中添加",
   limitReached: (maxAccounts: number) =>
     `账户最多 ${maxAccounts} 个，请减少勾选`,
   nextWithCount: (count: number) => `下一步 · 已选 ${count} 个`,
@@ -44,10 +43,9 @@ export const ledgerSetupAccountsMessages = {
 
 /** 第 3 步「商家」。商家标签名与商家名取自预设模板，不在此重复。 */
 export const ledgerSetupMerchantsMessages = {
-  description: "没有的可以稍后在商家管理中添加，名称和别名也可以修改",
   nextWithCount: (count: number) => `下一步 · 已选 ${count} 家`,
   noTemplate: {
-    description: "可以直接进入下一步，之后在商家管理中添加",
+    description: "可以直接进入下一步",
     title: "请先选择生活地区",
   },
   title: "挑选常去的商家",
@@ -55,7 +53,6 @@ export const ledgerSetupMerchantsMessages = {
 
 /** 第 4 步「功能」。功能开关本身的文案由各功能开关组件提供。 */
 export const ledgerSetupFeaturesMessages = {
-  description: "可以随时在账本设置中开启或关闭",
   title: "需要这些功能吗？",
 } as const;
 
@@ -71,7 +68,6 @@ export const ledgerSetupConfirmMessages = {
     title: "基本信息",
   },
   categories: {
-    description: "按默认创建，之后可在分类管理中调整",
     more: (count: number) => `等 ${count} 个`,
     showAllLabel: (count: number) => `展开全部 ${count} 个分类`,
     title: "分类（自动创建）",
@@ -103,7 +99,7 @@ export const ledgerSetupConfirmMessages = {
  */
 export const ledgerSetupInviteMessages = {
   createdNotice: "账本已创建，可以开始记账了",
-  description: "为家人生成专属邀请链接，TA 加入后记录会实时同步",
+  description: "TA 加入后记录会实时同步",
   finish: "完成",
   loadErrorTitle: "邀请成员读取失败",
   loading: "正在读取邀请成员",
@@ -114,7 +110,6 @@ export const ledgerSetupInviteMessages = {
 /** 完成页（第 6 步之后，不计入进度条）。 */
 export const ledgerSetupCompleteMessages = {
   description: (ledgerName: string) => `「${ledgerName}」已经准备好了`,
-  hint: "现在就开始记录第一笔吧",
   illustrationLabel: "账本已准备好的插画",
   startJourney: "开始我的记账之旅",
   stats: {

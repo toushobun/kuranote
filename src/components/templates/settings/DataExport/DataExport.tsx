@@ -155,9 +155,6 @@ export function DataExportTemplate({
                 },
               )}
             </Stack>
-            <Typography color="textSecondary" variant="body2">
-              {messages.scope}
-            </Typography>
           </Stack>
         </SectionCard>
         <SectionCard>

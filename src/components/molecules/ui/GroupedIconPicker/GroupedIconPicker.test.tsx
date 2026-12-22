@@ -24,7 +24,6 @@ const props = {
   groups,
   options,
   fieldLabel: "记录图标",
-  helperText: "请选择一个图标",
   inputName: "recordIcon",
   value: "coffee",
   onChange: () => {},

@@ -237,7 +237,6 @@ describe("TransactionsTemplate", () => {
     renderPage({ saveResult: "updated" });
 
     expect(screen.getByRole("status")).toHaveTextContent("保存成功");
-    expect(screen.getByText("这条记录的修改已经保存。")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
@@ -261,7 +260,6 @@ describe("TransactionsTemplate", () => {
     renderPage({ saveResult: "created" });
 
     expect(screen.getByRole("status")).toHaveTextContent("记账成功");
-    expect(screen.getByText("这笔记账已经保存。")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
@@ -283,7 +281,6 @@ describe("TransactionsTemplate", () => {
     renderPage({ saveResult: "deleted" });
 
     expect(screen.getByRole("status")).toHaveTextContent("删除成功");
-    expect(screen.getByText("这笔记账已经删除。")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 

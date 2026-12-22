@@ -14,7 +14,6 @@ import { ItemIconField } from "./ItemIconField";
 const itemIconFieldArgs = {
   fieldLabel: "标签图标",
   groups: [{ id: "shop", label: "零售" }],
-  helperText: "选择一个便于识别的图标。",
   inputName: "icon",
   onChange: () => {},
   options: [

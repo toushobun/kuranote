@@ -79,7 +79,6 @@ export function MerchantMergeConfirm({
           source.recordCount + target.recordCount,
         ),
         merchantMergeText.aliasKept(keptAlias),
-        merchantMergeText.detailsKept(target.displayName, source.displayName),
         merchantMergeText.irreversible,
       ]}
       onChoiceChange={onNameChange}

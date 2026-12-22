@@ -52,13 +52,9 @@ describe("LedgerSetupInviteStep", () => {
       expect(
         screen.getByRole("heading", { name: "邀请家人一起记账" }),
       ).toBeInTheDocument();
+      expect(screen.getByText("TA 加入后记录会实时同步")).toBeInTheDocument();
       expect(
-        screen.getByText("为家人生成专属邀请链接，TA 加入后记录会实时同步"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText(
-          "待邀请成员不是账本成员，不能登录、记账，也不计入成员数；可以作为账户持有人。",
-        ),
+        screen.getByText("还没加入的家人，可先作为账户持有人"),
       ).toBeInTheDocument();
     });
 
@@ -165,9 +161,7 @@ describe("LedgerSetupInviteStep", () => {
       expect(formData.get("ledgerId")).toBe(ledgerSetupFixtureId);
       expect(formData.get("displayName")).toBe("奶奶");
       await waitFor(() => expect(loadInviteMembers).toHaveBeenCalledTimes(2));
-      expect(
-        await screen.findByText("创建链接成功，快去复制给你的亲友吧"),
-      ).toBeInTheDocument();
+      expect(await screen.findByText("邀请链接已创建")).toBeInTheDocument();
       expect(
         screen.getByRole("img", { name: "账本邀请二维码，家庭账本" }),
       ).toBeInTheDocument();

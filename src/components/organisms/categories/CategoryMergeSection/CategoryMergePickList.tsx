@@ -34,9 +34,6 @@ export function CategoryMergePickList({
 
   return (
     <Stack spacing={1.5}>
-      <Typography color="textSecondary" variant="body2">
-        {categoryMergeMessages.pickDescription(source.name)}
-      </Typography>
       <PickerSearchField
         onChange={setKeyword}
         placeholder={categoryMergeMessages.searchPlaceholder}

@@ -13,7 +13,6 @@ export function CategoryIconField({ onChange, value }: CategoryIconFieldProps) {
     <GroupedIconPicker
       fieldLabel="分类图标"
       groups={categoryIconGroups}
-      helperText="从内置图标库中选择，方便在记账时快速识别分类。"
       inputName="iconName"
       onChange={onChange}
       options={categoryIconOptions}

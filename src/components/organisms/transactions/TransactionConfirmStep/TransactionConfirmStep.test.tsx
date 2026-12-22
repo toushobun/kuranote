@@ -94,7 +94,7 @@ describe("TransactionConfirmStep", () => {
     });
     expectSuggestionsLoadingRows(true);
     const loadingRow = screen
-      .getByText("正在按习惯准备明细…")
+      .getByText("正在准备明细…")
       .closest('[role="status"]')!;
     expect(getComputedStyle(loadingRow).minHeight).toBe("40px");
     expect(saveButton()).toBeEnabled();

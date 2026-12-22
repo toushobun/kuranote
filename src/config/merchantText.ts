@@ -19,7 +19,6 @@ export const merchantText = {
   aliasEmptyError: "请输入非空的别名。",
   aliasEmptyHint: "还没有别名。",
   archiveAliasConfirmTitleFor: (name: string) => `删除别名「${name}」？`,
-  archiveAliasSaveDescription: "删除后点「保存修改」才会生效。",
   closeDisplayName: "关闭显示名抽屉",
   confirmDisplayName: "确定",
   deleteAlias: "删除",
@@ -59,11 +58,10 @@ export const merchantText = {
   manageTags: "管理分类",
   managementDone: "完成",
   tagsLabel: "商家分类",
-  tagsHelper: "可选择多个分类，便于在商家列表中筛选。",
   tagsEmpty: "暂无可选分类，可在商家管理页新增。",
   noteLabel: "备注（可选）",
   notePlaceholder: "例如：日常购物与杂货采购",
-  preferredHelper: "选中的名称会显示在记账和列表里。别名也能用来搜索。",
+  preferredHelper: "别名也能搜到",
   preferredErrorTitle: "展示名更新失败",
   preferredSuccess: "显示名切换成功",
   displayNameOptionLabel: (name: string, selected: boolean) =>
@@ -72,7 +70,6 @@ export const merchantText = {
   preferredTitle: "显示名",
   save: "保存修改",
   saveSuccess: "保存成功",
-  websiteHelper: "可先获取图标预览，保存表单后才会更新网址和图标。",
   websiteLabel: "商家网址",
   websitePlaceholder: "例如：https://www.example.com",
 } as const;
@@ -85,8 +82,6 @@ export const merchantMergeText = {
   ledgerTab: "账本里的商家",
   presetTab: "从预设选",
   presetSearchPlaceholder: "搜索预设商家",
-  presetHint:
-    "选预设商家时，会先把它添加到账本，再把记录合过去。已添加的预设在「账本里的商家」里。",
   emptyPresets: "没有可以合并的预设商家。",
   presetCaption: (
     tagNames: readonly string[],
@@ -95,8 +90,6 @@ export const merchantMergeText = {
     [tagNames.join("、"), regionNames.join("、")].filter(Boolean).join(" · "),
   presetBadge: "预设商家 · 将添加到账本",
   presetSubmit: "添加并合并",
-  pickDescription: (name: string) =>
-    `选一个商家，「${name}」的记录会和它合在一起。`,
   searchPlaceholder: "搜索商家",
   emptyOptions: "没有其他商家可以合并。",
   emptySearch: (keyword: string) => `没有找到与“${keyword}”匹配的商家。`,
@@ -111,10 +104,7 @@ export const merchantMergeText = {
     count: number,
     total: number,
   ) => `「${source}」的 ${count} 笔记录会改到「${target}」，合计 ${total} 笔`,
-  aliasKept: (name: string) =>
-    `「${name}」会作为别名保留，搜索和导入时还能认出`,
-  detailsKept: (target: string, source: string) =>
-    `图标、分类、网址沿用「${target}」；「${source}」的备注会接在后面`,
+  aliasKept: (name: string) => `「${name}」会保留为别名`,
   irreversible: "合并后不能撤销",
   submit: "合并",
   back: "重新选择",

@@ -50,7 +50,7 @@ export function LedgerSpecialStatusSetting({
   return (
     <LedgerFeatureSwitchCard
       {...props}
-      description="标记待报销支出，报销 / 退款到账时在收入页完成关联。"
+      description="可标记待报销的支出"
       enabled={enabled}
       icon={<ReceiptLongRoundedIcon />}
       sectionTitle="明细特殊状态"

@@ -58,9 +58,6 @@ describe("MerchantMergeSection #1237", () => {
     const similar = await openPicker();
     expect(load).toHaveBeenCalledWith(source.id);
     expect(similar).toHaveTextContent("38 笔记录 · 写法相近");
-    expect(
-      screen.getByText("选一个商家，「西松屋1」的记录会和它合在一起。"),
-    ).toBeInTheDocument();
   });
 
   it("搜索可匹配别名", async () => {
@@ -88,17 +85,13 @@ describe("MerchantMergeSection #1237", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(
-        "「西松屋1」会作为别名保留，搜索和导入时还能认出",
-      ),
+      within(dialog).getByText("「西松屋1」会保留为别名"),
     ).toBeInTheDocument();
     expect(within(dialog).getByRole("radio", { name: "西松屋" })).toBeChecked();
 
     fireEvent.click(within(dialog).getByRole("radio", { name: "西松屋1" }));
     expect(
-      within(dialog).getByText(
-        "「西松屋」会作为别名保留，搜索和导入时还能认出",
-      ),
+      within(dialog).getByText("「西松屋」会保留为别名"),
     ).toBeInTheDocument();
 
     fireEvent.click(within(dialog).getByRole("button", { name: "合并" }));

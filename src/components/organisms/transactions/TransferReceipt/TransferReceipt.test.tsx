@@ -363,7 +363,7 @@ describe("TransferReceipt", () => {
     expect(screen.getByText("转出金额")).toBeInTheDocument();
     expect(screen.getByText("到账金额")).toBeInTheDocument();
     expect(
-      await screen.findByText(/汇率 1 CNY ≈ 20.62 JPY（按两边金额算出）/),
+      await screen.findByText(/汇率 1 CNY ≈ 20.62 JPY/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "保存转账" })).toBeNull();
   });

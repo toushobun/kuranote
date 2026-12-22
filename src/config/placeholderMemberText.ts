@@ -14,8 +14,7 @@ export const placeholderMemberText = {
   rowSubtitleReadOnly: "可作为账户持有人，不计入成员数",
   rowAriaLabel: (name: string, status: string) => `${name}，${status}`,
   readOnlyNote: "只有管理员或所有者可以管理待邀请成员。",
-  notMemberNote:
-    "待邀请成员不是账本成员，不能登录、记账，也不计入成员数；可以作为账户持有人。",
+  notMemberNote: "还没加入的家人，可先作为账户持有人",
   generateInvite: "生成专属邀请链接",
   viewInvite: "查看邀请链接",
   inviteSectionTitle: "专属邀请",
@@ -35,8 +34,7 @@ export const placeholderMemberText = {
   inviteEntrySubtitle: "填写名字，生成 TA 的专属邀请链接",
   inviteEntryReadOnlySubtitle: "仅管理员或所有者可以邀请成员",
   inviteDialogTitle: "邀请成员",
-  inviteDialogDescription:
-    "填写对方的名字和加入后的权限，生成专属邀请链接后发给 TA。TA 加入前会显示为待邀请成员，也可以先作为账户持有人。",
+  inviteDialogDescription: "生成链接发给 TA，加入前可先作为账户持有人",
   inviteSubmit: "生成邀请链接",
   revokeConfirmTitle: "确认撤销邀请？",
   revokeConfirmDescription: "撤销后，已发送的邀请链接将立即失效，且无法恢复。",
