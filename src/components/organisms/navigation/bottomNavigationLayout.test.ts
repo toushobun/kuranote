@@ -14,7 +14,7 @@ describe("stackedFeedbackBottomOffset", () => {
 
   it("后续提示条按 88px 间距向上叠放", () => {
     expect(stackedFeedbackBottomOffset(2)).toBe(
-      "calc(calc(calc(80px + env(safe-area-inset-bottom)) + 8px) + 176px)",
+      "calc(calc(calc(90px + env(safe-area-inset-bottom)) + 8px) + 176px)",
     );
   });
 });

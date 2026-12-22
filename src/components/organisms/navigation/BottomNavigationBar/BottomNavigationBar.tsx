@@ -52,7 +52,7 @@ const quickRecordPressSx = {
 } as const;
 
 const quickRecordIconSx = {
-  bottom: "6px",
+  bottom: "2px",
   left: "50%",
   pointerEvents: "none",
   position: "absolute",
@@ -181,7 +181,7 @@ export function BottomNavigationBar({
               <KuraIcon
                 decorative
                 name="quickRecord"
-                size={70}
+                size={84}
                 sx={quickRecordIconSx}
               />
             </Button>
