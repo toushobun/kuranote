@@ -8,9 +8,10 @@ export function useMerchantStep({
   merchants,
   merchantTags,
   frequentMerchants,
+  selectedMerchantId,
 }: Pick<
   MerchantStepProps,
-  "merchants" | "merchantTags" | "frequentMerchants"
+  "merchants" | "merchantTags" | "frequentMerchants" | "selectedMerchantId"
 >) {
   const [search, setSearch] = useState("");
   const keyword = search.trim();
@@ -74,5 +75,22 @@ export function useMerchantStep({
       tagId: undefined,
     },
   ].filter((section) => section.merchants.length > 0);
-  return { search, setSearch, keyword, filtered, sections };
+  // 已选商家优先定位到它所属的标签段（「其他」也算），不在任何分类段时才用「常用」。
+  const containsSelected = (section: (typeof sections)[number]) =>
+    section.merchants.some((merchant) => merchant.id === selectedMerchantId);
+  const selectedSectionKey = selectedMerchantId
+    ? (
+        sections.find(
+          (section) => section.key !== "frequent" && containsSelected(section),
+        ) ?? sections.find(containsSelected)
+      )?.key
+    : undefined;
+  return {
+    search,
+    setSearch,
+    keyword,
+    filtered,
+    sections,
+    selectedSectionKey,
+  };
 }
