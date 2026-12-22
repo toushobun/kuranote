@@ -18,6 +18,7 @@ export const routePaths = {
   settingsDataImport: "/settings/data/import",
   settingsDataImportSuishouji: "/settings/data/import/suishouji",
   settingsDataImportJobs: "/settings/data/import/jobs",
+  settingsPendingUploads: "/settings/pending-uploads",
   settingsPreferences: "/settings/preferences",
   settingsProfile: "/settings/profile",
   settingsTemporaryMemo: "/settings/temporary-memo",
@@ -64,7 +65,7 @@ export const ledgerSwitchResultValues = {
   switched: "switched",
 } as const;
 
-type TransactionResultValue =
+export type TransactionResultValue =
   (typeof transactionResultValues)[keyof typeof transactionResultValues];
 
 type AccountResultValue =
@@ -140,6 +141,9 @@ export const transactionEntryApiPaths = {
       merchantId,
     })}`,
 };
+
+/** 记账后台上传（#1270）。 */
+export const queuedTransactionApiPath = "/api/transactions/queued";
 
 export function transactionEditHref(
   transactionRecordId: string,

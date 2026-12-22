@@ -17,6 +17,8 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
+import { PendingUploadBanner } from "organisms/transactions/TransactionSaveQueue/PendingUploadBanner";
+import { usePendingTransactionOverlay } from "organisms/transactions/TransactionSaveQueue/usePendingTransactionOverlay";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
 import type {
@@ -88,6 +90,7 @@ export function TransactionsTemplate({
   );
   const router = useRouter();
   const clearResultParam = useClearQueryParam("result");
+  const pendingOverlay = usePendingTransactionOverlay();
 
   const {
     activeFilterChips,
@@ -216,6 +219,7 @@ export function TransactionsTemplate({
           />
         ) : (
           <>
+            <PendingUploadBanner />
             {resultLabel ? (
               <TransactionFilterResultSummary
                 chips={activeFilterChips}
@@ -233,6 +237,9 @@ export function TransactionsTemplate({
                   .join("|")}`}
                 loadGroupItemsAction={loadGroupItems}
                 loadMoreGroupsAction={loadMoreGroups}
+                pendingOverlay={
+                  hasActiveDisplaySettings ? undefined : pendingOverlay
+                }
                 timeGroupView={groupView}
               />
             )}

@@ -87,6 +87,9 @@ export type CategorySummaryItem = {
   isSettled?: boolean;
 };
 
+/** 记账后台上传（#1270）：上传中 / 服务器拒绝需要处理。 */
+export type TransactionUploadStatus = "uploading" | "failed";
+
 export type TransactionRowItem = {
   attachmentCount?: number;
   attachmentLedgerId?: string;
@@ -111,6 +114,8 @@ export type TransactionRowItem = {
   recorder_color?: ThemeColorKey | null;
   recorder_name?: string | null;
   show_recorder?: boolean;
+  /** 还没传到服务器的保存（#1270）；已上传的记录没有这个字段。 */
+  uploadStatus?: TransactionUploadStatus;
 };
 
 export type TransactionAccountOption = {

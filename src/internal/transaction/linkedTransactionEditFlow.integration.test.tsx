@@ -249,7 +249,10 @@ function createScenario(view: NormalEditView) {
   });
   serverMocks.linkedUpdateNormal.mockImplementation(service.updateNormal);
 
-  const action: typeof saveEditTransaction = async (previousState, formData) => {
+  const action: typeof saveEditTransaction = async (
+    previousState,
+    formData,
+  ) => {
     try {
       return await saveEditTransaction(previousState, formData);
     } catch (error) {

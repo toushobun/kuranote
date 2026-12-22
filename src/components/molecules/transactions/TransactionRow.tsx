@@ -34,6 +34,7 @@ import {
   formatUnsignedCurrencyAmount,
 } from "utils/transactions";
 import { getKuraItemIconSrc, KuraItemLabel } from "atoms/icons";
+import { TransactionUploadStatusMark } from "molecules/transactions/TransactionUploadStatusMark";
 
 export type TransactionRowProps = {
   item: TransactionRowItem;
@@ -141,6 +142,13 @@ export function TransactionRow({
       : null,
     photoAction
       ? { key: "photo", kind: "action" as const, node: photoAction }
+      : null,
+    item.uploadStatus
+      ? {
+          key: "upload",
+          kind: "action" as const,
+          node: <TransactionUploadStatusMark status={item.uploadStatus} />,
+        }
       : null,
   ].filter(
     (segment): segment is NonNullable<typeof segment> => segment !== null,

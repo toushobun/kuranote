@@ -23,6 +23,10 @@ import type {
 } from "types/transactions";
 import { mergeUniqueById } from "utils/collections";
 import { getCurrencySymbol } from "utils/currency";
+import {
+  applyPendingTransactionOverlay,
+  type PendingTransactionOverlay,
+} from "utils/transactionSaveQueue/pendingTransactionOverlay";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { transactionSharedPaymentMessages } from "utils/transactionMessages";
 import { formatNumber, formatUnsignedCurrencyAmount } from "utils/transactions";
@@ -35,6 +39,8 @@ type TransactionMonthListProps = {
     offset: number,
   ) => Promise<TransactionMonthPage>;
   loadMoreGroupsAction?: (offset: number) => Promise<TransactionGroupPage>;
+  /** 待上传的记账（#1270），只在按月分组、没有筛选时传入。 */
+  pendingOverlay?: PendingTransactionOverlay;
   timeGroupView: TransactionTimeGroupViewData;
 };
 
@@ -52,6 +58,7 @@ export function TransactionMonthList(props: TransactionMonthListProps) {
 function TransactionMonthListContent({
   loadGroupItemsAction,
   loadMoreGroupsAction,
+  pendingOverlay,
   timeGroupView,
 }: TransactionMonthListProps) {
   const [groups, setGroups] = useState(timeGroupView.groups);
@@ -68,6 +75,29 @@ function TransactionMonthListContent({
     timeGroupView.initialNextItemOffsetByGroupId,
   );
   const [groupLoadError, setGroupLoadError] = useState<string | null>(null);
+  // 同一组分组下服务器刷新出新数据时（如后台上传完成，#1270）换上新内容，保留展开状态；
+  // 其他已展开分组之后读取的内容先保留，避免整个列表收起。
+  const [syncedTimeGroupView, setSyncedTimeGroupView] = useState(timeGroupView);
+  if (syncedTimeGroupView !== timeGroupView) {
+    setSyncedTimeGroupView(timeGroupView);
+    setGroups((previous) => {
+      const refreshedIds = new Set(
+        timeGroupView.groups.map((group) => group.id),
+      );
+      return [
+        ...timeGroupView.groups,
+        ...previous.filter((group) => !refreshedIds.has(group.id)),
+      ];
+    });
+    setDateGroupsByGroupId((previous) => ({
+      ...previous,
+      ...timeGroupView.initialDateGroupsByGroupId,
+    }));
+    setNextItemOffsetByGroupId((previous) => ({
+      ...previous,
+      ...timeGroupView.initialNextItemOffsetByGroupId,
+    }));
+  }
   const [itemLoadErrorByGroupId, setItemLoadErrorByGroupId] = useState<
     Record<string, string>
   >({});
@@ -176,7 +206,20 @@ function TransactionMonthListContent({
       <Box>
         {groups.map((group, groupIndex) => {
           const isExpanded = expandedGroupIds.has(group.id);
-          const dateGroups = dateGroupsByGroupId[group.id];
+          const loadedDateGroups = dateGroupsByGroupId[group.id];
+          const dateGroups =
+            loadedDateGroups &&
+            pendingOverlay &&
+            timeGroupView.groupBy === "month"
+              ? applyPendingTransactionOverlay(
+                  loadedDateGroups,
+                  pendingOverlay,
+                  {
+                    currency: group.summary.currency,
+                    monthKey: group.key,
+                  },
+                )
+              : loadedDateGroups;
           const isItemLoading = Boolean(loadingItemGroupIds[group.id]);
           const itemLoadError = itemLoadErrorByGroupId[group.id];
           const nextItemOffset = nextItemOffsetByGroupId[group.id] ?? null;

@@ -2,7 +2,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getTransactionActionModuleMocks } from "internal/transaction/adapter/next/actions.testUtils";
-import { submitQueuedTransactionOperation } from "internal/transaction/adapter/next/queuedActions";
+import {
+  handleQueuedTransactionRequest,
+  submitQueuedTransactionOperation,
+} from "internal/transaction/adapter/next/queuedTransactionRoute";
 import {
   RepositoryError,
   ValidationError,
@@ -183,5 +186,67 @@ describe("submitQueuedTransactionOperation", () => {
       expect.objectContaining({ id: ledgerId }),
       expect.objectContaining({ ledgerId, transactionRecordId: recordId }),
     );
+  });
+});
+
+describe("handleQueuedTransactionRequest", () => {
+  const url = "https://kuranote.example/api/transactions/queued";
+
+  function createRequest(body: string, origin = "https://kuranote.example") {
+    return new Request(url, {
+      body,
+      headers: { "content-type": "application/json", origin },
+      method: "POST",
+    });
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    moduleMocks.requireCurrentUserAndLedger.mockResolvedValue({
+      currentLedger: { baseCurrency: "JPY", id: ledgerId, name: "家庭账本" },
+      userId: "00000000-0000-4000-8000-000000000031",
+    });
+    mocks.createRequestDependencies.mockResolvedValue({ requestId: "req" });
+    moduleMocks.createRequestContainer.mockReturnValue({
+      transaction: {
+        clientRequestService: {
+          findAppliedRecordId: mocks.findAppliedRecordId,
+        },
+      },
+    });
+    mocks.findAppliedRecordId.mockResolvedValue(recordId);
+  });
+
+  it("同源请求执行后以 JSON 返回结果", async () => {
+    const response = await handleQueuedTransactionRequest(
+      createRequest(
+        JSON.stringify({
+          fields: createFields(),
+          ledgerId,
+          operation: "create",
+          requestId,
+        }),
+      ),
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      status: "applied",
+      transactionRecordId: recordId,
+    });
+  });
+
+  it("其他网站发来的请求拒绝（403），不执行", async () => {
+    const response = await handleQueuedTransactionRequest(
+      createRequest("{}", "https://evil.example"),
+    );
+    expect(response.status).toBe(403);
+    expect(moduleMocks.requireCurrentUserAndLedger).not.toHaveBeenCalled();
+  });
+
+  it("请求内容不是 JSON 时返回 400", async () => {
+    const response = await handleQueuedTransactionRequest(
+      createRequest("not json"),
+    );
+    expect(response.status).toBe(400);
   });
 });

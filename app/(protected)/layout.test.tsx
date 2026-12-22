@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getCurrentLedgerContext: vi.fn(),
   ProtectedLayoutShell: vi.fn(() => null),
+  TransactionSaveQueueProvider: vi.fn(() => null),
 }));
 
 vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
@@ -15,17 +16,26 @@ vi.mock("templates/protected/ProtectedLayoutShell", () => ({
   ProtectedLayoutShell: mocks.ProtectedLayoutShell,
 }));
 
+vi.mock(
+  "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider",
+  () => ({ TransactionSaveQueueProvider: mocks.TransactionSaveQueueProvider }),
+);
+
 vi.mock("internal/user/adapter/next/actions", () => ({
   updatePickerColumns: vi.fn(),
 }));
 
 import ProtectedLayout from "./layout";
 
+function getShell(result: ReactElement<Record<string, unknown>>) {
+  return result.props.children as ReactElement<Record<string, unknown>>;
+}
+
 describe("ProtectedLayout", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getCurrentLedgerContext.mockResolvedValue({
-      currentLedger: { currentUserRole: "owner" },
+      currentLedger: { currentUserRole: "owner", id: "ledger-1" },
       email: "user@example.com",
       themeKey: "emeraldMorning",
       transactionColorScheme: "expense_red_income_green",
@@ -40,8 +50,11 @@ describe("ProtectedLayout", () => {
     })) as ReactElement<Record<string, unknown>>;
 
     expect(mocks.getCurrentLedgerContext).toHaveBeenCalledOnce();
-    expect(result.type).toBe(mocks.ProtectedLayoutShell);
-    expect(result.props).toMatchObject({
+    expect(result.type).toBe(mocks.TransactionSaveQueueProvider);
+    expect(result.props.ledgerId).toBe("ledger-1");
+    const shell = getShell(result);
+    expect(shell.type).toBe(mocks.ProtectedLayoutShell);
+    expect(shell.props).toMatchObject({
       canWriteTransactions: true,
       themeKey: "emeraldMorning",
       transactionColorScheme: "expense_red_income_green",
@@ -60,9 +73,9 @@ describe("ProtectedLayout", () => {
       children: <div>内容</div>,
     })) as ReactElement<Record<string, unknown>>;
 
-    expect(result.props.themeKey).toBe("amberWarmth");
-    expect(result.props.transactionColorScheme).toBe(
-      "expense_green_income_red",
-    );
+    expect(result.props.ledgerId).toBeNull();
+    const shell = getShell(result);
+    expect(shell.props.themeKey).toBe("amberWarmth");
+    expect(shell.props.transactionColorScheme).toBe("expense_green_income_red");
   });
 });

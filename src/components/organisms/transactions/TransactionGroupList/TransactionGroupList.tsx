@@ -8,7 +8,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { transactionEditHref } from "config/paths";
+import { routePaths, transactionEditHref } from "config/paths";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
@@ -87,7 +87,11 @@ export function TransactionGroupList({
           <Box>
             {group.items.map((item, itemIndex) => (
               <TransactionRowLink
-                href={transactionEditHref(item.id)}
+                href={
+                  item.uploadStatus
+                    ? routePaths.settingsPendingUploads
+                    : transactionEditHref(item.id)
+                }
                 item={item}
                 key={item.id}
                 showDivider={itemIndex < group.items.length - 1}

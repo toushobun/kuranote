@@ -1,8 +1,9 @@
-"use server";
+import "server-only";
 
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createRequestDependencies } from "internal/shared/context/requestDependencies";
+import { isSameOriginRequest } from "internal/shared/middleware/sameOriginRequest";
 import {
   queuedTransactionSubmissionSchema,
   type QueuedTransactionOperation,
@@ -38,7 +39,24 @@ function applied(transactionRecordId: string | null): QueuedTransactionResult {
 }
 
 /**
- * 记账后台上传（#1270）：执行手机本地队列里的一次保存，不跳转、只返回结果。
+ * 记账后台上传（#1270）的接口。用普通 fetch 而不用 Server Action：
+ * Server Action 进行中会挡住页面跳转，上传慢时保存后的跳转也会跟着等。
+ */
+export async function handleQueuedTransactionRequest(
+  request: Request,
+): Promise<Response> {
+  if (!isSameOriginRequest(request)) return new Response(null, { status: 403 });
+  let input: unknown;
+  try {
+    input = await request.json();
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  return Response.json(await submitQueuedTransactionOperation(input));
+}
+
+/**
+ * 执行手机本地队列里的一次保存，不跳转、只返回结果。
  * 请求 ID 随请求头写入数据库，同一次保存重发时先查登记，已写入就直接算成功。
  */
 export async function submitQueuedTransactionOperation(

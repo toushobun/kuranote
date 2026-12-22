@@ -82,6 +82,12 @@ export function useTransactions({
   const hasActiveFilters = hasActiveTransactionFilters(appliedFilters);
   const hasCustomGroup = groupView.groupBy !== "month";
   const hasActiveDisplaySettings = hasActiveFilters || hasCustomGroup;
+  // 后台上传完成后服务器刷新出新的列表数据（#1270）：没有筛选、自定义分组时换成新数据。
+  const [syncedTimeGroupView, setSyncedTimeGroupView] = useState(timeGroupView);
+  if (syncedTimeGroupView !== timeGroupView) {
+    setSyncedTimeGroupView(timeGroupView);
+    if (!hasActiveDisplaySettings) setGroupView(timeGroupView);
+  }
   const resultLabel = getResultLabel(groupView.groupBy, hasActiveFilters);
   const activeFilterChips = useMemo(
     () => buildActiveFilterChips(appliedFilters, filterOptions),

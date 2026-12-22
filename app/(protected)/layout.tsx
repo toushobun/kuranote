@@ -8,6 +8,7 @@ import {
   defaultUserThemeKey,
 } from "internal/user";
 import { updatePickerColumns } from "internal/user/adapter/next/actions";
+import { TransactionSaveQueueProvider } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { ProtectedLayoutShell } from "templates/protected/ProtectedLayoutShell";
 
 export default async function ProtectedLayout({
@@ -24,21 +25,23 @@ export default async function ProtectedLayout({
   } = await getCurrentLedgerContext();
 
   return (
-    <ProtectedLayoutShell
-      canWriteTransactions={
-        currentLedger
-          ? canWriteTransaction(currentLedger.currentUserRole)
-          : false
-      }
-      merchantPickerColumns={merchantPickerColumns ?? defaultPickerColumns}
-      categoryPickerColumns={categoryPickerColumns ?? defaultPickerColumns}
-      updatePickerColumnsAction={updatePickerColumns}
-      themeKey={themeKey ?? defaultUserThemeKey}
-      transactionColorScheme={
-        transactionColorScheme ?? defaultTransactionColorScheme
-      }
-    >
-      {children}
-    </ProtectedLayoutShell>
+    <TransactionSaveQueueProvider ledgerId={currentLedger?.id ?? null}>
+      <ProtectedLayoutShell
+        canWriteTransactions={
+          currentLedger
+            ? canWriteTransaction(currentLedger.currentUserRole)
+            : false
+        }
+        merchantPickerColumns={merchantPickerColumns ?? defaultPickerColumns}
+        categoryPickerColumns={categoryPickerColumns ?? defaultPickerColumns}
+        updatePickerColumnsAction={updatePickerColumns}
+        themeKey={themeKey ?? defaultUserThemeKey}
+        transactionColorScheme={
+          transactionColorScheme ?? defaultTransactionColorScheme
+        }
+      >
+        {children}
+      </ProtectedLayoutShell>
+    </TransactionSaveQueueProvider>
   );
 }

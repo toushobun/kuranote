@@ -6,6 +6,7 @@ import type { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/c
 import { createErrorState } from "internal/shared/adapter/next/actionState";
 import { AppError } from "internal/shared/errors/appError";
 import { isRetryableError } from "internal/shared/errors/retryableError";
+import { resolveEditSaveTarget } from "internal/transaction/adapter/next/queuedTransactionOperation";
 import {
   parseLinkedEditActionInput,
   validateLinkedEditTransactionForm,
@@ -190,23 +191,14 @@ export async function performSaveEditTransaction(
   formData: FormData,
   loadContext: LoadTransactionWriteContext,
 ): Promise<TransactionWriteOutcome> {
-  const sourceType = String(formData.get("sourceType") ?? "").trim();
-  const targetType = String(
-    formData.get("targetType") ?? formData.get("type") ?? "",
-  ).trim();
-  const validTypes = new Set(["expense", "income", "transfer"]);
-  if (!validTypes.has(sourceType) || !validTypes.has(targetType)) {
-    return rejected(transactionActionErrorMessages.typeInvalid);
+  switch (resolveEditSaveTarget(formData)) {
+    case "normal":
+      return performUpdateTransaction(formData, loadContext);
+    case "transfer":
+      return performUpdateTransferTransaction(formData, loadContext);
+    default:
+      return rejected(transactionActionErrorMessages.typeInvalid);
   }
-  if (
-    sourceType === targetType ||
-    (sourceType !== "transfer" && targetType !== "transfer")
-  ) {
-    return targetType === "transfer"
-      ? performUpdateTransferTransaction(formData, loadContext)
-      : performUpdateTransaction(formData, loadContext);
-  }
-  return rejected(transactionActionErrorMessages.typeInvalid);
 }
 
 export async function performVoidTransaction(

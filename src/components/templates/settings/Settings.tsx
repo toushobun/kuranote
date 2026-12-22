@@ -3,6 +3,7 @@
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
+import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import ImportExportOutlinedIcon from "@mui/icons-material/ImportExportOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
@@ -25,12 +26,15 @@ import {
   settingsPreferencesPageMessages,
   settingsProfilePageMessages,
 } from "config/settingsMessages";
+import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
 import {
   SettingsComingSoonToast,
   SettingsEntryButton,
   SettingsEntryGroupCard,
 } from "organisms/settings/SettingsEntryList/SettingsEntryList";
+import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
 
 type SettingsEntryBase = {
   icon: ElementType<SvgIconProps>;
@@ -48,6 +52,7 @@ type SettingsEntryGroup = {
 
 function createSettingsEntryGroups(
   currentLedgerName: string | null,
+  unsyncedCount: number,
 ): readonly SettingsEntryGroup[] {
   return [
     {
@@ -95,6 +100,16 @@ function createSettingsEntryGroups(
           kind: "link",
           label: dataImportExportPageMessages.title,
         },
+        {
+          href: routePaths.settingsPendingUploads,
+          icon: CloudUploadOutlinedIcon,
+          kind: "link",
+          label: transactionSaveQueueMessages.settingsMenuLabel,
+          trailing:
+            unsyncedCount > 0
+              ? transactionSaveQueueMessages.settingsMenuTrailing(unsyncedCount)
+              : undefined,
+        },
       ],
     },
     {
@@ -123,9 +138,12 @@ type SettingsTemplateProps = {
 
 export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {
   const [isToastOpen, setIsToastOpen] = useState(false);
+  const unsyncedCount = getUnsyncedQueueItems(
+    useTransactionSaveQueueItems(),
+  ).length;
   const settingsEntryGroups = useMemo(
-    () => createSettingsEntryGroups(currentLedgerName),
-    [currentLedgerName],
+    () => createSettingsEntryGroups(currentLedgerName, unsyncedCount),
+    [currentLedgerName, unsyncedCount],
   );
 
   const showComingSoonToast = () => {
