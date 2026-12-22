@@ -42,6 +42,8 @@ export function useQueuedTransactionAction(
   operation: QueuedTransactionOperation,
   fallbackAction: TransactionStateAction,
   lookups?: PendingTransactionLookups,
+  /** 改完重新保存时，新的保存放进队列后删掉被拒绝的那一笔。 */
+  replaceEntryId?: string | null,
 ): TransactionStateAction {
   const context = useTransactionSaveQueue();
 
@@ -77,6 +79,7 @@ export function useQueuedTransactionAction(
       } catch {
         return fallbackAction(previousState, formData);
       }
+      if (replaceEntryId) await context.queue.discard(replaceEntryId);
       // 与服务端保存成功后一样：保存并退出时返回成功，否则跳回列表（未保存守卫识别为离开）。
       return redirectAfterGuardedSave(
         formData,
@@ -84,6 +87,6 @@ export function useQueuedTransactionAction(
         RedirectType.push,
       );
     },
-    [context, fallbackAction, lookups, operation],
+    [context, fallbackAction, lookups, operation, replaceEntryId],
   );
 }

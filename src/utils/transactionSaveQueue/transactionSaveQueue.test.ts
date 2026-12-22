@@ -198,6 +198,17 @@ describe("createTransactionSaveQueue", () => {
     await vi.waitFor(() => expect(submit).toHaveBeenCalledOnce());
   });
 
+  it("可按请求 ID 读出一笔，没有时返回 null", async () => {
+    const { queue } = setup({
+      initial: [createEntry("e1", { status: "rejected" })],
+      submit: async () => applied("unused"),
+    });
+    await expect(queue.get(createEntry("e1").id)).resolves.toMatchObject({
+      status: "rejected",
+    });
+    await expect(queue.get(createEntry("e2").id)).resolves.toBeNull();
+  });
+
   it("放弃、清空会从存储删掉", async () => {
     const { queue, storage } = setup({
       initial: [

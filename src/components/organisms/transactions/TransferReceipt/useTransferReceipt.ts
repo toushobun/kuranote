@@ -16,7 +16,7 @@ import { useLocalTransactionDateTime } from "organisms/transactions/ReceiptParts
 import { useReceiptIssueCheck } from "organisms/transactions/ReceiptParts/useReceiptIssueCheck";
 import type {
   TransactionAccountOption,
-  TransferEditInitialValues,
+  TransferDraftValues,
 } from "types/transactions";
 import { isValidPositiveMoneyText } from "utils/transactionAmountInput";
 
@@ -53,7 +53,7 @@ export function useTransferReceipt({
   loadDailyRate = fetchDailyTransferRate,
 }: {
   accountOptions: readonly TransactionAccountOption[];
-  initialValues?: TransferEditInitialValues;
+  initialValues?: TransferDraftValues;
   readOnly: boolean;
   loadDailyRate?: LoadDailyTransferRate;
 }) {

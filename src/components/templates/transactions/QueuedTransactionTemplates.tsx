@@ -1,12 +1,21 @@
 "use client";
 
-import { useMemo, type ComponentProps } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState, type ComponentProps } from "react";
+
+import { transactionRetryRequestParam } from "config/paths";
+import { previewQueuedTransactionSave } from "internal/transaction/adapter/next/queuedTransactionOperation";
 
 import { BalanceAdjustmentEditForm } from "organisms/transactions/BalanceAdjustmentEditForm/BalanceAdjustmentEditForm";
 import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { mergeReceiptOptions } from "organisms/transactions/ReceiptCreationProvider/useReceiptCreationState";
+import { useTransactionSaveQueue } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { useQueuedTransactionAction } from "organisms/transactions/TransactionSaveQueue/useQueuedTransactionAction";
 import type { PendingTransactionLookups } from "utils/transactionSaveQueue/pendingTransactionItem";
+import {
+  buildTransactionRetryDraft,
+  type TransactionRetryDraft,
+} from "utils/transactionSaveQueue/retryDraft";
 
 import { EditTransactionReceiptTemplate } from "./EditTransactionReceipt";
 import { NewTransactionStepFlow } from "./NewTransactionStepFlow";
@@ -55,13 +64,69 @@ function useReceiptLookups({
 export function QueuedNewTransactionStepFlow(
   props: ComponentProps<typeof NewTransactionStepFlow>,
 ) {
+  const retry = useRetryDraft();
   const lookups = useReceiptLookups({
     accounts: props.accountOptions,
     categories: props.categoryOptions,
     merchants: props.merchantOptions,
   });
-  const action = useQueuedTransactionAction("create", props.action, lookups);
-  return <NewTransactionStepFlow {...props} action={action} />;
+  const action = useQueuedTransactionAction(
+    "create",
+    props.action,
+    lookups,
+    retry.draft ? retry.requestId : null,
+  );
+  // 读出要重新保存的内容后再打开小票，初始内容只在打开时读取一次。
+  if (!retry.ready) return null;
+  return (
+    <NewTransactionStepFlow
+      {...props}
+      action={action}
+      retryDraft={retry.draft}
+    />
+  );
+}
+
+/** 待上传页「修改后重新保存」：从本机队列读出被拒绝的新增（#1270）。 */
+function useRetryDraft() {
+  const requestId = useSearchParams().get(transactionRetryRequestParam);
+  const queue = useTransactionSaveQueue()?.queue ?? null;
+  const [loaded, setLoaded] = useState<{
+    draft: TransactionRetryDraft | null;
+    requestId: string;
+  } | null>(null);
+  useEffect(() => {
+    if (!requestId || !queue) return;
+    let active = true;
+    void queue.get(requestId).then((entry) => {
+      if (!active) return;
+      const formData = new FormData();
+      for (const [name, value] of entry?.fields ?? []) {
+        formData.append(name, value);
+      }
+      const preview =
+        entry?.operation === "create" && entry.status === "rejected"
+          ? previewQueuedTransactionSave("create", formData)
+          : null;
+      setLoaded({
+        draft:
+          preview?.ok && preview.values
+            ? buildTransactionRetryDraft(preview.values)
+            : null,
+        requestId,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [queue, requestId]);
+  const waiting =
+    Boolean(requestId && queue) && loaded?.requestId !== requestId;
+  return {
+    draft: waiting ? null : (loaded?.draft ?? null),
+    ready: !waiting,
+    requestId,
+  };
 }
 
 export function QueuedEditTransactionReceiptTemplate(

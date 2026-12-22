@@ -122,14 +122,20 @@ export function transactionsSearchHref(query: string) {
 
 export const transactionEntryMethodParam = "method";
 
+/** 待上传页「修改后重新保存」：带着被拒绝的那次保存打开记一笔（#1270）。 */
+export const transactionRetryRequestParam = "retryRequest";
+
 /** 记一笔的记账方式入口：从商家记账不带 method。 */
 export function transactionsNewEntryHref({
   method,
+  retryRequestId,
 }: {
   method: TransactionEntryMethod;
+  retryRequestId?: string;
 }) {
   return routeWithQuery(routePaths.transactionsNew, {
     [transactionEntryMethodParam]: method === "merchant" ? null : method,
+    [transactionRetryRequestParam]: retryRequestId,
   });
 }
 

@@ -12,7 +12,11 @@ import Link from "next/link";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
-import { routePaths, transactionEditHref } from "config/paths";
+import {
+  routePaths,
+  transactionEditHref,
+  transactionsNewEntryHref,
+} from "config/paths";
 import { transactionSaveQueueMessages as m } from "config/transactionSaveQueueMessages";
 import { TransactionRow } from "molecules/transactions/TransactionRow";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -143,6 +147,7 @@ function PendingUploadCard({
 }) {
   const status = getStatus(item, isOnline);
   const StatusIcon = status.icon;
+  const resaveHref = getResaveHref(item);
   return (
     <DataItemCard disablePadding sx={{ overflow: "hidden" }}>
       <Stack
@@ -188,14 +193,25 @@ function PendingUploadCard({
           {status.description}
         </Typography>
         <Stack direction="row" spacing={1}>
-          <Button
-            disabled={item.uploading}
-            fullWidth
-            onClick={onRetry}
-            variant={status.tone === "error" ? "contained" : "outlined"}
-          >
-            {m.retryNow}
-          </Button>
+          {resaveHref ? (
+            <Button
+              component={Link}
+              fullWidth
+              href={resaveHref}
+              variant="contained"
+            >
+              {m.editAndResave}
+            </Button>
+          ) : (
+            <Button
+              disabled={item.uploading}
+              fullWidth
+              onClick={onRetry}
+              variant={status.tone === "error" ? "contained" : "outlined"}
+            >
+              {m.retryNow}
+            </Button>
+          )}
           {item.status === "rejected" && item.targetRecordId ? (
             <Button
               component={Link}
@@ -219,6 +235,18 @@ function PendingUploadCard({
       </Stack>
     </DataItemCard>
   );
+}
+
+/** 被拒绝的新增：带着原内容回到记一笔，改完再存。 */
+function getResaveHref(item: TransactionSaveQueueItem) {
+  if (item.status !== "rejected" || item.operation !== "create") return null;
+  const isTransfer = item.fields.some(
+    ([name, value]) => name === "type" && value === "transfer",
+  );
+  return transactionsNewEntryHref({
+    method: isTransfer ? "transfer" : "merchant",
+    retryRequestId: item.id,
+  });
 }
 
 function subscribeOnlineStatus(listener: () => void) {

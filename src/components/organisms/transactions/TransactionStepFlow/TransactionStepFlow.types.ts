@@ -38,6 +38,8 @@ export type TransactionStepFlowProps = {
   open: boolean;
   /** 初始化该草稿后固定来源，页面数据刷新不替换来源。 */
   offsetEntry?: import("internal/transaction").TransactionOffsetEntry | null;
+  /** 预先带入的小票内容（被拒绝的保存改完重新保存，#1270）。 */
+  draftValues?: TransactionFormInitialValues;
   draft?: EntryReceiptDraft;
   merchantPickerSuspended?: boolean;
   merchants: FlowMerchant[];

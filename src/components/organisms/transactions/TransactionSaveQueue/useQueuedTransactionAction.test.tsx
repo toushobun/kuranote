@@ -26,6 +26,7 @@ vi.mock("internal/transaction/adapter/next/queuedTransactionOperation", () => ({
 
 import {
   TransactionSaveQueueProvider,
+  useTransactionSaveQueue,
   useTransactionSaveQueueItems,
 } from "./TransactionSaveQueueProvider";
 import { useQueuedTransactionAction } from "./useQueuedTransactionAction";
@@ -53,6 +54,7 @@ function createFormData(entries: [string, string | Blob][]) {
 function renderQueuedAction(
   fallbackAction = vi.fn(async () => initialState),
   queueLedgerId: string | null = ledgerId,
+  replaceEntryId: string | null = null,
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <TransactionSaveQueueProvider
@@ -64,8 +66,14 @@ function renderQueuedAction(
   );
   const view = renderHook(
     () => ({
-      action: useQueuedTransactionAction("create", fallbackAction, lookups),
+      action: useQueuedTransactionAction(
+        "create",
+        fallbackAction,
+        lookups,
+        replaceEntryId,
+      ),
       items: useTransactionSaveQueueItems(),
+      queue: useTransactionSaveQueue(),
     }),
     { wrapper },
   );
@@ -136,6 +144,34 @@ describe("useQueuedTransactionAction", () => {
     expect(state?.success).toBe(unsavedChangesMessages.saveSuccess);
     expect(mocks.redirect).not.toHaveBeenCalled();
     expect(view.result.current.items[0]?.fields).toEqual([]);
+  });
+
+  it("改完重新保存时，新的保存进队列后删掉被拒绝的那一笔", async () => {
+    const oldId = "00000000-0000-4000-8000-000000000999";
+    const { view } = renderQueuedAction(undefined, ledgerId, oldId);
+    await act(async () => {
+      await view.result.current.queue?.queue.enqueue({
+        attempts: 1,
+        createdAt: 0,
+        error: "数据有误",
+        fields: [],
+        id: oldId,
+        ledgerId,
+        operation: "create",
+        previewItem: null,
+        status: "rejected",
+        targetRecordId: null,
+      });
+    });
+    expect(view.result.current.items.map((item) => item.id)).toEqual([oldId]);
+
+    await act(async () => {
+      await view.result.current
+        .action(initialState, createFormData([]))
+        .catch(() => undefined);
+    });
+    expect(view.result.current.items).toHaveLength(1);
+    expect(view.result.current.items[0]?.id).not.toBe(oldId);
   });
 
   it("校验失败时显示原因，不放进队列", async () => {

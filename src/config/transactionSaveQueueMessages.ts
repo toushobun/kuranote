@@ -28,6 +28,7 @@ export const transactionSaveQueueMessages = {
   retryNow: "立即重试",
   discard: "放弃这笔",
   openRecord: "打开记录",
+  editAndResave: "修改后重新保存",
   discardDialogTitle: "放弃这笔记录？",
   discardDialogDescription:
     "这笔改动还没有保存到服务器，放弃后会从手机上删除，不能恢复。",

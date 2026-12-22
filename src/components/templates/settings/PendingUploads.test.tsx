@@ -111,6 +111,30 @@ describe("PendingUploadsTemplate", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("被拒绝的新增可带着原内容回到记一笔，转账打开账户周转", () => {
+    mocks.items = [
+      queueItem({ error: "数据有误", status: "rejected" }),
+      queueItem({
+        error: "数据有误",
+        fields: [["type", "transfer"]],
+        id: "request-2",
+        status: "rejected",
+      }),
+    ];
+    render(<PendingUploadsTemplate />);
+    expect(
+      screen
+        .getAllByRole("link", { name: "修改后重新保存" })
+        .map((link) => link.getAttribute("href")),
+    ).toEqual([
+      "/transactions/new?retryRequest=request-1",
+      "/transactions/new?method=transfer&retryRequest=request-2",
+    ]);
+    expect(
+      screen.queryByRole("button", { name: "立即重试" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("放弃这笔要先确认", async () => {
     mocks.items = [queueItem({ status: "rejected", error: "数据有误" })];
     render(<PendingUploadsTemplate />);

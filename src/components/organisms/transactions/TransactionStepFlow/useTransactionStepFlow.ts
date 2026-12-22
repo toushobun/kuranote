@@ -35,21 +35,23 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
   );
   const baseItemsOptions = props.itemsOptions ?? { categoryOptions: [] };
   const [initialValues] = useState<TransactionFormInitialValues>(() =>
-    props.offsetEntry
-      ? buildOffsetEntryDraft(
-          props.offsetEntry,
-          baseItemsOptions.categoryOptions,
-        )
-      : {
-          items: baseItemsOptions.initialItems ?? [],
-          merchantId: "",
-          note: "",
-          payments: baseItemsOptions.initialPayments ?? [
-            { accountId: "", amount: null },
-          ],
-          transactionAt: "",
-          type: "expense",
-        },
+    props.draftValues
+      ? props.draftValues
+      : props.offsetEntry
+        ? buildOffsetEntryDraft(
+            props.offsetEntry,
+            baseItemsOptions.categoryOptions,
+          )
+        : {
+            items: baseItemsOptions.initialItems ?? [],
+            merchantId: "",
+            note: "",
+            payments: baseItemsOptions.initialPayments ?? [
+              { accountId: "", amount: null },
+            ],
+            transactionAt: "",
+            type: "expense",
+          },
   );
   const automaticItemIds = useRef<number[]>([]);
   const automaticPaymentKey = useRef<number | null>(null);

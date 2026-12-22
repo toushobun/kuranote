@@ -245,16 +245,20 @@ export type TransactionTimeGroupViewData = {
   nextOffset: number | null;
 };
 
-export type TransferEditInitialValues = {
+/** 新增转账带入的内容（如被拒绝的保存改完重新保存，#1270）。 */
+export type TransferDraftValues = {
   accountId: string;
   note: string;
   transactionAt: string;
-  transactionRecordId: string;
   transferAmount: string;
   transferTargetAmount?: string;
   transferFeeAmount?: string;
   transferTargetAccountId: string;
   type: "transfer";
+};
+
+export type TransferEditInitialValues = TransferDraftValues & {
+  transactionRecordId: string;
 };
 
 export type {

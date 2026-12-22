@@ -210,6 +210,11 @@ export function createTransactionSaveQueue({
       nextAttemptAt = 0;
       await process();
     },
+    /** 读出一笔还没上传的保存（待上传页「修改后重新保存」用）。 */
+    async get(id: string) {
+      await load();
+      return entries.find((entry) => entry.id === id) ?? null;
+    },
     /** 放弃一笔还没上传的保存。 */
     async discard(id: string) {
       await load();
