@@ -36,7 +36,7 @@ import {
   type MonthSlideDirection,
 } from "./dateTimePickerUtils";
 
-// 这个抽屉除了在独立页面里使用，还会在 TransactionFilterDialog 等 Dialog 内触发，
+// 这个抽屉除了在独立页面里使用，还会在明细筛选抽屉等弹层内触发，
 // 因此复用 amountKeypadZIndex（明确高于 dialog / dropdown 的层级），而不是只
 // 够用来避开底部导航栏的 appZIndex.bottomSheet。
 export const dateTimePickerDrawerSx = {

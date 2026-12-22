@@ -2,25 +2,15 @@ import type {
   TransactionFilterOptions,
   TransactionFilters,
   TransactionGroupBy,
+  TransactionSpecialStatusFilterValue,
 } from "types/transactions";
 
 import {
+  memberFilterLabel,
   recordTypeOptions,
   specialStatusFilterOptions,
 } from "./transactionFilterConfig";
-
-export function getResultLabel(
-  groupBy: TransactionGroupBy,
-  hasActiveFilters: boolean,
-) {
-  const groupLabel = getGroupDisplayLabel(groupBy);
-
-  if (hasActiveFilters) {
-    return groupBy === "month" ? "筛选结果如下" : `${groupLabel}，筛选结果如下`;
-  }
-
-  return groupBy === "month" ? null : groupLabel;
-}
+import { formatDateRangeLabel } from "./transactionFilterDates";
 
 export function getGroupDisplayLabel(groupBy: TransactionGroupBy) {
   const labelByGroup: Record<TransactionGroupBy, string> = {
@@ -28,7 +18,7 @@ export function getGroupDisplayLabel(groupBy: TransactionGroupBy) {
     category: "按小分类显示",
     day: "按日显示",
     holder: "按持有人显示",
-    member: "按成员显示",
+    member: `按${memberFilterLabel}显示`,
     merchant: "按商家显示",
     month: "按月显示",
     parentCategory: "按大分类显示",
@@ -56,36 +46,132 @@ export function hasActiveTransactionFilters(filters: TransactionFilters) {
   );
 }
 
+/** 明细页条件标签（#1310）：每个标签可以单独去掉。 */
+export type TransactionActiveFilterChip = {
+  key: TransactionActiveFilterKey;
+  label: string;
+  /** 分类图标 key（分类标签显示图标）。 */
+  iconName?: string | null;
+  /** 商家 / 账户标签显示头像。 */
+  avatar?: { iconUrl: string | null; kind: "account" | "merchant"; id: string };
+};
+
+export type TransactionActiveFilterKey =
+  | "accountId"
+  | "category"
+  | "date"
+  | "groupBy"
+  | "holderId"
+  | "memberId"
+  | "merchantId"
+  | "recordType"
+  | `specialStatus:${TransactionSpecialStatusFilterValue}`;
+
 export function buildActiveFilterChips(
   filters: TransactionFilters,
   filterOptions: TransactionFilterOptions,
-) {
-  const chips: string[] = [];
+  groupBy: TransactionGroupBy = "month",
+): TransactionActiveFilterChip[] {
+  const chips: TransactionActiveFilterChip[] = [];
   const recordTypeLabel = recordTypeOptions.find(
     (option) => option.value === filters.recordType,
   )?.label;
 
   if (filters.recordType !== "all" && recordTypeLabel) {
-    chips.push(recordTypeLabel);
+    chips.push({ key: "recordType", label: recordTypeLabel });
   }
   if (filters.dateFrom || filters.dateTo) {
-    chips.push(`${filters.dateFrom ?? "开始"}〜${filters.dateTo ?? "结束"}`);
+    chips.push({ key: "date", label: formatDateRangeLabel(filters) });
   }
-
-  pushOptionChip(chips, filterOptions.merchants, filters.merchantId, "name");
-  pushOptionChip(chips, filterOptions.accounts, filters.accountId, "name");
-  pushOptionChip(chips, filterOptions.holders, filters.holderId, "name");
-  pushCategoryChip(chips, filterOptions, filters.parentCategoryId);
-  pushCategoryChip(chips, filterOptions, filters.categoryId);
-  pushOptionChip(chips, filterOptions.members, filters.memberId, "name");
+  const category = findCategoryOption(filterOptions, filters);
+  if (category) {
+    chips.push({
+      iconName: category.iconName ?? null,
+      key: "category",
+      label: formatCategoryLabel(category),
+    });
+  }
+  const merchant = filterOptions.merchants.find(
+    (item) => item.id === filters.merchantId,
+  );
+  if (merchant) {
+    chips.push({
+      avatar: { iconUrl: merchant.icon_url, id: merchant.id, kind: "merchant" },
+      key: "merchantId",
+      label: merchant.name,
+    });
+  }
+  const account = filterOptions.accounts.find(
+    (item) => item.id === filters.accountId,
+  );
+  if (account) {
+    chips.push({
+      avatar: {
+        iconUrl: account.icon_url ?? null,
+        id: account.id,
+        kind: "account",
+      },
+      key: "accountId",
+      label: account.name,
+    });
+  }
+  pushNamedChip(chips, filterOptions.holders, filters.holderId, "holderId");
+  pushNamedChip(chips, filterOptions.members, filters.memberId, "memberId");
   for (const value of filters.specialStatuses ?? []) {
     const label = specialStatusFilterOptions.find(
       (option) => option.value === value,
     )?.label;
-    if (label) chips.push(label);
+    if (label) chips.push({ key: `specialStatus:${value}`, label });
+  }
+  if (groupBy !== "month") {
+    chips.push({ key: "groupBy", label: getGroupDisplayLabel(groupBy) });
   }
 
   return chips;
+}
+
+/** 去掉一个条件标签后的筛选；分组标签由调用方恢复成按月。 */
+export function removeActiveFilter(
+  filters: TransactionFilters,
+  key: Exclude<TransactionActiveFilterKey, "groupBy">,
+): TransactionFilters {
+  if (key === "recordType") return { ...filters, recordType: "all" };
+  if (key === "date") {
+    return { ...filters, dateFrom: undefined, dateTo: undefined };
+  }
+  if (key === "category") {
+    return { ...filters, categoryId: undefined, parentCategoryId: undefined };
+  }
+  if (key.startsWith("specialStatus:")) {
+    const value = key.slice("specialStatus:".length);
+    const specialStatuses = filters.specialStatuses?.filter(
+      (status) => status !== value,
+    );
+    return {
+      ...filters,
+      specialStatuses: specialStatuses?.length ? specialStatuses : undefined,
+    };
+  }
+  return { ...filters, [key]: undefined };
+}
+
+/** 筛选里选中的分类（小分类优先，其次大分类）。 */
+export function findCategoryOption(
+  filterOptions: TransactionFilterOptions,
+  filters: Pick<TransactionFilters, "categoryId" | "parentCategoryId">,
+) {
+  const selectedId = filters.categoryId ?? filters.parentCategoryId;
+  if (!selectedId) return undefined;
+  return filterOptions.categories.find((item) => item.id === selectedId);
+}
+
+export function formatCategoryLabel(category: {
+  name: string;
+  parentName: string | null;
+}) {
+  return category.parentName
+    ? `${category.parentName} / ${category.name}`
+    : category.name;
 }
 
 export function serializeTransactionFilters(filters: TransactionFilters) {
@@ -103,40 +189,12 @@ export function serializeTransactionFilters(filters: TransactionFilters) {
   ].join(":");
 }
 
-export function normalizeDraftValue(value: string) {
-  const normalized = value.trim();
-  return normalized ? normalized : undefined;
-}
-
-function pushOptionChip<T extends { id: string }>(
-  chips: string[],
-  options: T[],
+function pushNamedChip(
+  chips: TransactionActiveFilterChip[],
+  options: { id: string; name: string }[],
   selectedId: string | undefined,
-  labelKey: keyof T,
+  key: "holderId" | "memberId",
 ) {
-  if (!selectedId) return;
-
   const option = options.find((item) => item.id === selectedId);
-  const label = option?.[labelKey];
-
-  if (typeof label === "string") chips.push(label);
-}
-
-function pushCategoryChip(
-  chips: string[],
-  filterOptions: TransactionFilterOptions,
-  selectedId: string | undefined,
-) {
-  if (!selectedId) return;
-
-  const category = filterOptions.categories.find(
-    (item) => item.id === selectedId,
-  );
-  if (!category) return;
-
-  chips.push(
-    category.parentName
-      ? `${category.parentName} / ${category.name}`
-      : category.name,
-  );
+  if (option) chips.push({ key, label: option.name });
 }

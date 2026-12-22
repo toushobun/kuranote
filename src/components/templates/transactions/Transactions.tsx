@@ -24,20 +24,19 @@ import { PendingUploadBanner } from "organisms/transactions/TransactionSaveQueue
 import { usePendingTransactionOverlay } from "organisms/transactions/TransactionSaveQueue/usePendingTransactionOverlay";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
-import type {
-  TransactionFilterOptions,
-  TransactionFilters,
-  TransactionGroupBy,
-  TransactionGroupPage,
-  TransactionMonthPage,
-  TransactionTimeGroupViewData,
+import {
+  emptyTransactionFilterOptions,
+  type TransactionFilterOptions,
+  type TransactionFilters,
+  type TransactionGroupBy,
+  type TransactionGroupPage,
+  type TransactionMonthPage,
+  type TransactionTimeGroupViewData,
 } from "types/transactions";
 
-import { TransactionFilterDialog } from "./TransactionFilterDialog";
-import {
-  TransactionFilterResultSummary,
-  TransactionFilterResultSummarySkeleton,
-} from "./TransactionFilterResultSummary";
+import { TransactionActiveFilterBar } from "./TransactionActiveFilterBar/TransactionActiveFilterBar";
+import { TransactionFilterSheet } from "./TransactionFilterSheet/TransactionFilterSheet";
+import { transactionFilterMessages } from "./transactionFilterConfig";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
 import {
   transactionPageContentSx,
@@ -79,7 +78,7 @@ type TransactionsTemplateProps = {
 
 export function TransactionsTemplate({
   errorMessage,
-  filterOptions = emptyFilterOptions,
+  filterOptions = emptyTransactionFilterOptions,
   initialFilters,
   isLoading = false,
   loadFilteredGroupItemsAction,
@@ -109,21 +108,18 @@ export function TransactionsTemplate({
     filterDialogErrorMessage,
     groupView,
     hasActiveDisplaySettings,
-    hasActiveFilters,
     isClearingFilters,
     isFilterOpen,
     isPending,
     loadGroupItems,
     loadMoreGroups,
     loadingFilterChips,
-    loadingHasActiveFilters,
-    loadingResultLabel,
     onApplyDraftFilters,
     onChangeDraftFilters,
     onChangeDraftGroupBy,
     openFilterDialog,
+    removeFilter,
     resetDraftFilters,
-    resultLabel,
     showFilterEmptyState,
   } = useTransactions({
     filterOptions,
@@ -150,8 +146,6 @@ export function TransactionsTemplate({
   const saveSuccessDialogText =
     transactionSaveResultMessages[activeSaveResult ?? "created"];
   const displayContentLoading = displayLoading || isClearingFilters;
-  const shouldShowLoadingSummary =
-    Boolean(loadingResultLabel) && (isLoading || isFilterOpen);
 
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
@@ -191,10 +185,12 @@ export function TransactionsTemplate({
 
         {displayContentLoading ? (
           <Stack spacing={1.3}>
-            {shouldShowLoadingSummary ? (
-              <TransactionFilterResultSummarySkeleton
-                chipCount={loadingFilterChips.length}
-                hasActiveFilters={loadingHasActiveFilters}
+            {loadingFilterChips.length > 0 ? (
+              <TransactionActiveFilterBar
+                chips={loadingFilterChips}
+                disabled
+                onClear={clearFilters}
+                onRemove={removeFilter}
               />
             ) : null}
             <TransactionsSkeleton />
@@ -227,16 +223,15 @@ export function TransactionsTemplate({
         ) : (
           <>
             <PendingUploadBanner />
-            {resultLabel ? (
-              <TransactionFilterResultSummary
+            {activeFilterChips.length > 0 ? (
+              <TransactionActiveFilterBar
                 chips={activeFilterChips}
-                hasActiveFilters={hasActiveFilters}
-                label={resultLabel}
                 onClear={clearFilters}
+                onRemove={removeFilter}
               />
             ) : null}
             {showFilterEmptyState ? (
-              <EmptyState title="没有找到符合条件的流水。" />
+              <EmptyState title={transactionFilterMessages.noResults} />
             ) : (
               <TransactionMonthList
                 key={`${groupView.groupBy}:${appliedFilterKey}:${groupView.groups
@@ -253,7 +248,7 @@ export function TransactionsTemplate({
           </>
         )}
 
-        <TransactionFilterDialog
+        <TransactionFilterSheet
           draftFilters={draftFilters}
           draftGroupBy={draftGroupBy}
           errorMessage={filterDialogErrorMessage}
@@ -276,14 +271,6 @@ export function TransactionsTemplate({
     </Box>
   );
 }
-
-const emptyFilterOptions: TransactionFilterOptions = {
-  accounts: [],
-  categories: [],
-  holders: [],
-  members: [],
-  merchants: [],
-};
 
 const headerActionSx = {
   "@media (hover: hover)": {

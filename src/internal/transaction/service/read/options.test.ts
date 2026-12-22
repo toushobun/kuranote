@@ -142,8 +142,8 @@ function loadFilterOptions({
       accountQueryService: {
         getTransactionContext: vi.fn(),
         listTransactionHolderOptions,
-        listTransactionOptionsWithHolders: vi.fn(),
-        listTransactionOptions: vi.fn().mockResolvedValue([]),
+        listTransactionOptionsWithHolders: vi.fn().mockResolvedValue([]),
+        listTransactionOptions: vi.fn(),
       },
       categoryQueryService: {
         findSummariesByIds: vi.fn(),
@@ -152,8 +152,10 @@ function loadFilterOptions({
       currentUserId: userId,
       merchantQueryService: {
         findSummariesByIds: vi.fn(),
-        listActiveOptionsWithTags: vi.fn(),
-        listActiveOptions: vi.fn().mockResolvedValue([]),
+        listActiveOptionsWithTags: vi
+          .fn()
+          .mockResolvedValue({ merchants: [], tags: [] }),
+        listActiveOptions: vi.fn(),
       },
       transactionRepository: {
         findUserSummaries: vi

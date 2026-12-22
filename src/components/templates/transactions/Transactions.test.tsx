@@ -17,7 +17,10 @@ import type {
   TransactionMonthPage,
   TransactionTimeGroupViewData,
 } from "types/transactions";
-import { defaultTransactionFilters } from "types/transactions";
+import {
+  defaultTransactionFilters,
+  emptyTransactionFilterOptions,
+} from "types/transactions";
 import { transactionListPageErrorMessages } from "utils/transactionMessages";
 
 import {
@@ -82,13 +85,7 @@ const timeGroupView: TransactionTimeGroupViewData = {
   nextOffset: null,
 };
 
-const filterOptions: TransactionFilterOptions = {
-  accounts: [],
-  categories: [],
-  holders: [],
-  members: [],
-  merchants: [],
-};
+const filterOptions: TransactionFilterOptions = emptyTransactionFilterOptions;
 
 const loadGroupItemsAction = vi.fn(
   async (): Promise<TransactionMonthPage> => ({
@@ -166,7 +163,7 @@ function renderPage({
 }
 
 function applyFilterDialog() {
-  fireEvent.click(screen.getByRole("button", { name: "应用" }));
+  fireEvent.click(screen.getByRole("button", { name: "查看结果" }));
 }
 
 function openFilterDialog() {
@@ -180,6 +177,14 @@ function selectFilterOption(name: string) {
 async function clickClearFiltersButton() {
   const clearButton = await screen.findByRole("button", { name: "清除" });
   fireEvent.click(clearButton);
+}
+
+function chip(label: string) {
+  return screen.getByRole("button", { name: `去掉筛选条件：${label}` });
+}
+
+function queryChip(label: string) {
+  return screen.queryByRole("button", { name: `去掉筛选条件：${label}` });
 }
 
 function createLoadGroupViewAction() {
@@ -309,14 +314,14 @@ describe("TransactionsTemplate", () => {
     ).toBeNull();
   });
 
-  it("打开筛选弹框", () => {
+  it("打开筛选抽屉", () => {
     renderPage();
 
     openFilterDialog();
 
     expect(screen.getByRole("heading", { name: "筛选" })).toBeInTheDocument();
-    expect(screen.getByText("显示方式")).toBeInTheDocument();
-    expect(screen.getByText("筛选条件")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "日期" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "分组" })).toBeInTheDocument();
   });
 
   it("切换按商家显示", async () => {
@@ -332,7 +337,7 @@ describe("TransactionsTemplate", () => {
         "merchant",
         defaultTransactionFilters,
       );
-      expect(screen.getByText("按商家显示")).toBeInTheDocument();
+      expect(chip("按商家显示")).toBeInTheDocument();
       expect(screen.getByTestId("transaction-month-list")).toHaveTextContent(
         "便利店",
       );
@@ -353,10 +358,10 @@ describe("TransactionsTemplate", () => {
       />,
     );
 
-    expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
+    expect(chip("支出")).toBeInTheDocument();
   });
 
-  it("普通筛选显示筛选结果如下", async () => {
+  it("普通筛选在明细页显示条件标签", async () => {
     const loadGroupViewAction = createLoadGroupViewAction();
     renderPage({ loadGroupViewAction });
 
@@ -368,12 +373,12 @@ describe("TransactionsTemplate", () => {
       expect(loadGroupViewAction).toHaveBeenCalledWith("month", {
         recordType: "expense",
       });
-      expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
+      expect(chip("支出")).toBeInTheDocument();
     });
     expect(globalThis.location.search).toBe("?type=expense");
   });
 
-  it("移除筛选读取中不显示旧筛选摘要骨架", async () => {
+  it("清除筛选读取中不再显示旧条件", async () => {
     const deferredView = createDeferred<TransactionTimeGroupViewData>();
     let requestCount = 0;
     const loadGroupViewAction = vi.fn(async (groupBy: TransactionGroupBy) => {
@@ -389,17 +394,14 @@ describe("TransactionsTemplate", () => {
     applyFilterDialog();
 
     await waitFor(() => {
-      expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
+      expect(chip("支出")).toBeInTheDocument();
     });
 
     await clickClearFiltersButton();
 
     await waitFor(() => {
       expect(loadGroupViewAction).toHaveBeenCalledTimes(2);
-      expect(
-        screen.queryByRole("status", { name: "筛选结果加载中" }),
-      ).toBeNull();
-      expect(screen.queryByText("筛选结果如下")).toBeNull();
+      expect(queryChip("支出")).toBeNull();
     });
 
     deferredView.resolve(buildGroupView("month"));
@@ -407,6 +409,29 @@ describe("TransactionsTemplate", () => {
     await waitFor(() => {
       expect(screen.getByTestId("transaction-month-list")).toBeInTheDocument();
     });
+  });
+
+  it("点条件标签只去掉该条件", async () => {
+    const loadGroupViewAction = createLoadGroupViewAction();
+    renderPage({ loadGroupViewAction });
+
+    openFilterDialog();
+    selectFilterOption("商家");
+    selectFilterOption("支出");
+    applyFilterDialog();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "去掉筛选条件：支出" }),
+    );
+
+    await waitFor(() => {
+      expect(loadGroupViewAction).toHaveBeenLastCalledWith(
+        "merchant",
+        defaultTransactionFilters,
+      );
+      expect(queryChip("支出")).toBeNull();
+      expect(chip("按商家显示")).toBeInTheDocument();
+    });
+    expect(globalThis.location.search).toBe("?group=merchant");
   });
 
   it("移除筛选读取失败后恢复当前结果", async () => {
@@ -424,14 +449,14 @@ describe("TransactionsTemplate", () => {
     applyFilterDialog();
 
     await waitFor(() => {
-      expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
+      expect(chip("支出")).toBeInTheDocument();
     });
 
     await clickClearFiltersButton();
 
     await waitFor(() => {
       expect(loadGroupViewAction).toHaveBeenCalledTimes(2);
-      expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
+      expect(chip("支出")).toBeInTheDocument();
       expect(screen.getByTestId("transaction-month-list")).toBeInTheDocument();
     });
   });
@@ -474,7 +499,7 @@ describe("TransactionsTemplate", () => {
     });
   });
 
-  it("分组加筛选显示组合提示", async () => {
+  it("分组和筛选都显示为条件标签", async () => {
     const loadGroupViewAction = createLoadGroupViewAction();
     renderPage({ loadGroupViewAction });
 
@@ -487,7 +512,8 @@ describe("TransactionsTemplate", () => {
       expect(loadGroupViewAction).toHaveBeenCalledWith("merchant", {
         recordType: "expense",
       });
-      expect(screen.getByText("按商家显示，筛选结果如下")).toBeInTheDocument();
+      expect(chip("支出")).toBeInTheDocument();
+      expect(chip("按商家显示")).toBeInTheDocument();
     });
   });
 });
