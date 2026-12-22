@@ -443,6 +443,7 @@ function TransactionMonthListContent({
 
               <Collapse
                 in={isExpanded}
+                onExited={clampScrollToDocumentEnd}
                 timeout={isRestoringView ? 0 : transactionGroupCollapseDuration}
                 unmountOnExit
               >
@@ -539,6 +540,20 @@ function keepStickyHeaderInPlace(header: HTMLElement) {
     (Number.isFinite(stickyTop) ? stickyTop : 0);
   if (offset >= 0) return;
   globalThis.scrollTo?.({ top: globalThis.scrollY + offset });
+}
+
+/**
+ * 收起后页面变短时，滚动位置可能超出页面底部。iPhone 上不会自动重绘，
+ * 画面只剩背景色（看起来变白），所以收起结束后主动滚回页面范围内。
+ */
+function clampScrollToDocumentEnd() {
+  const maxScrollY = Math.max(
+    0,
+    globalThis.document.documentElement.scrollHeight - globalThis.innerHeight,
+  );
+  if (globalThis.scrollY > maxScrollY) {
+    globalThis.scrollTo?.({ top: maxScrollY });
+  }
 }
 
 function SummaryLine({
