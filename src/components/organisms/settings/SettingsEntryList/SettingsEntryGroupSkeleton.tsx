@@ -3,7 +3,6 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
 import { SectionCard } from "molecules/ui/SectionCard";
-import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 
 type SettingsEntryGroupSkeletonProps = {
@@ -42,7 +41,7 @@ function settingsLoadingRowSx(isLast: boolean) {
   return {
     alignItems: "center",
     borderBottom: isLast ? 0 : userThemeCardBorder,
-    minHeight: designTokens.size.listRowMinHeight,
+    minHeight: 52,
     px: 2,
     py: 1.25,
   } as const;

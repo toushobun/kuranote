@@ -207,9 +207,9 @@ const categoryRowToggleSx = {
   flex: 1,
   gap: { xs: 0.5, sm: 1 },
   justifyContent: "flex-start",
-  minHeight: designTokens.size.listRowMinHeight,
+  minHeight: 60,
   minWidth: 0,
-  py: 0.5,
+  py: 0.75,
   textAlign: "left",
 } as const;
 

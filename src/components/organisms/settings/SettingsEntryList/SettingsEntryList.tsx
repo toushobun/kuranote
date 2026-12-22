@@ -197,7 +197,7 @@ function settingsEntryButtonSx(isLast: boolean) {
       borderBottom: isLast ? 0 : userThemeCardBorder,
       color: "text.primary",
       display: "flex",
-      minHeight: designTokens.size.listRowMinHeight,
+      minHeight: 52,
       px: 2,
       py: 1.25,
       textAlign: "left",
