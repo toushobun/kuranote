@@ -307,4 +307,7 @@ export const pickerDrawerMessages = {
   settings: "设置",
   columns: "每行显示",
   columnLabel: (columns: number) => `${columns} 个`,
+  manageMerchants: "管理商家",
+  manageCategories: "管理分类",
+  managementLoading: "管理页读取中",
 } as const;

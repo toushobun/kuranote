@@ -1,5 +1,4 @@
-import Stack from "@mui/material/Stack";
-
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { accountEditHref } from "config/paths";
 import { AccountCard } from "molecules/accounts/AccountCard";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -24,7 +23,7 @@ export function AccountList({
   }
 
   return (
-    <Stack spacing={0.9}>
+    <DataItemCardList>
       {accounts.map((account) => (
         <AccountCard
           key={account.id}
@@ -38,6 +37,6 @@ export function AccountList({
           href={canManageAccounts ? accountEditHref(account.id) : undefined}
         />
       ))}
-    </Stack>
+    </DataItemCardList>
   );
 }

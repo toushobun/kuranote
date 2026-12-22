@@ -6,11 +6,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
 import IconButton from "@mui/material/IconButton";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { merchantText } from "config/merchantText";
 import { ExpandableGroupHeader } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
@@ -97,14 +97,14 @@ export function MerchantGroupList({
   }
 
   return (
-    <Stack spacing={0.9}>
+    <DataItemCardList>
       <SortableList
         disabled={tagManager.isPending || !canManageMerchants}
         items={tagManager.orderedTags.map((tag) => tag.id)}
         onReorder={tagManager.submitOrder}
       >
         {(dragging) => (
-          <Stack data-testid="merchant-group-list" spacing={0.9}>
+          <DataItemCardList data-testid="merchant-group-list">
             {tagManager.orderedTags.map((tag) => {
               const groupMerchants = merchantList.orderedMerchants.filter(
                 (merchant) => merchant.tags.some((item) => item.id === tag.id),
@@ -148,7 +148,7 @@ export function MerchantGroupList({
                 </SortableItem>
               );
             })}
-          </Stack>
+          </DataItemCardList>
         )}
       </SortableList>
       {untaggedMerchants.length > 0 ? (
@@ -194,7 +194,7 @@ export function MerchantGroupList({
         state={merchantList.errorState}
         title={merchantText.reorderErrorTitle}
       />
-    </Stack>
+    </DataItemCardList>
   );
 }
 

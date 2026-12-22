@@ -5,25 +5,11 @@ import type { SxProps, Theme } from "@mui/material/styles";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { designTokens } from "theme/theme";
-
-import { useNavigationTap } from "./useNavigationTap";
-
-const tapColor = `color-mix(in srgb, var(--user-theme-action-text, ${designTokens.color.brand.main}) ${designTokens.opacity.navigationTap * 100}%, transparent)`;
-const pressedSelector = '[data-navigation-pressed="true"]';
-
 export const navigationFeedbackLinkSx = {
   WebkitTapHighlightColor: "transparent",
   "&:focus-visible, &.Mui-focusVisible": {
     outline: "2px solid var(--user-theme-action-text, currentColor)",
     outlineOffset: "-2px",
-  },
-  [`&${pressedSelector}`]: {
-    backgroundColor: tapColor,
-    // 账户卡片本身有不透明的纸面背景，反馈也要覆盖纸面。
-    "& > .MuiPaper-root": {
-      backgroundImage: `linear-gradient(${tapColor}, ${tapColor})`,
-    },
   },
 } as const;
 
@@ -35,24 +21,22 @@ type NavigationFeedbackLinkProps = {
   "aria-labelledby"?: string;
 };
 
-/** 保留 Next Link 原有导航行为；反馈不拦截点击、不延迟跳转。 */
+/**
+ * 进入下一页的列表项 / 卡片共用链接。
+ * 点击框大小形状各不相同，不在点到的那一项上画背景块（撤回 #1194 的主题色高亮）。
+ */
 export function NavigationFeedbackLink({
   href,
   children,
   sx,
   ...props
 }: NavigationFeedbackLinkProps) {
-  const { pressed, handlers } = useNavigationTap(href);
-
   return (
     <ButtonBase
       component={Link}
       href={href}
       disableRipple
-      data-navigation-link=""
-      data-navigation-pressed={pressed || undefined}
       sx={[...(Array.isArray(sx) ? sx : [sx]), navigationFeedbackLinkSx]}
-      {...handlers}
       {...props}
     >
       {children}

@@ -21,6 +21,8 @@ type ExpandableGroupHeaderProps = {
   disabled?: boolean;
   expanded: boolean;
   icon: string | null;
+  /** 图标底色，默认用主题的图标徽章色。 */
+  iconBackground?: string;
   iconFallback?: KuraItemIconName;
   name: string;
   onToggle: () => void;
@@ -36,6 +38,7 @@ export function ExpandableGroupHeader({
   disabled = false,
   expanded,
   icon,
+  iconBackground = "var(--user-theme-icon-badge-bg)",
   iconFallback,
   name,
   onToggle,
@@ -54,7 +57,11 @@ export function ExpandableGroupHeader({
           aria-hidden="true"
           sx={arrowSx(expanded)}
         />
-        <Box aria-hidden="true" data-testid="group-header-icon" sx={iconSx}>
+        <Box
+          aria-hidden="true"
+          data-testid="group-header-icon"
+          sx={[iconSx, { bgcolor: iconBackground }]}
+        >
           <KuraItemIcon fallback={iconFallback} name={icon} />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0, pl: { xs: 0.75, sm: 0.25 } }}>
@@ -92,7 +99,6 @@ const toggleSx = {
 
 const iconSx = {
   alignItems: "center",
-  bgcolor: "var(--user-theme-icon-badge-bg)",
   borderRadius: `${designTokens.radius.sm}px`,
   display: "flex",
   flexShrink: 0,

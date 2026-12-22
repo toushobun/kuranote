@@ -108,7 +108,7 @@ describe("MerchantsTemplate", () => {
     expect(querySuccessFeedback()).toHaveTextContent("保存成功");
     expect(SuccessFeedbackDialog).toHaveBeenCalledWith(
       expect.objectContaining({
-        bottomOffset: "calc(calc(80px + env(safe-area-inset-bottom)) + 8px)",
+        bottomOffset: "calc(calc(90px + env(safe-area-inset-bottom)) + 8px)",
         open: true,
         title: "保存成功",
       }),

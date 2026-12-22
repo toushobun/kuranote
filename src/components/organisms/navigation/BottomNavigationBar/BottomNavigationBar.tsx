@@ -7,11 +7,13 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import { KuraIcon, type KuraIconName } from "atoms/icons";
 import { bottomNavigationRouteGroups, routePaths } from "config/paths";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
 import { designTokens } from "theme/theme";
+import { embeddedPageSelector } from "utils/embeddedPage";
 
 import { bottomNavigationLayout } from "../bottomNavigationLayout";
 
@@ -51,7 +53,7 @@ const quickRecordPressSx = {
 } as const;
 
 const quickRecordIconSx = {
-  bottom: "6px",
+  bottom: "2px",
   left: "50%",
   pointerEvents: "none",
   position: "absolute",
@@ -63,7 +65,16 @@ export function BottomNavigationBar({
 }: {
   canWriteTransactions?: boolean;
 }) {
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  // 点了导航先切到目标页的选中状态：服务器慢或骨架还没预读到时，
+  // 用户也能立刻看到点成功了。跳转完成（地址变了）后回到按实际地址判断。
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [lastPathname, setLastPathname] = useState(currentPathname);
+  if (lastPathname !== currentPathname) {
+    setLastPathname(currentPathname);
+    setPendingHref(null);
+  }
+  const pathname = pendingHref ?? currentPathname;
   const isTransactionFormPage =
     pathname === routePaths.transactionsNew ||
     transactionEditPathPattern.test(pathname);
@@ -96,6 +107,8 @@ export function BottomNavigationBar({
         right: 0,
         WebkitBackdropFilter: "blur(20px)",
         zIndex: bottomNavigationLayout.navigationZIndex,
+        // 叠在记账页上的管理页不显示底部导航，避免在叠层里跳去别的主页面。
+        [`${embeddedPageSelector} &`]: { display: "none" },
       }}
     >
       <Container maxWidth="md">
@@ -122,6 +135,7 @@ export function BottomNavigationBar({
               }
               key={route.href}
               label={route.label}
+              onNavigate={() => setPendingHref(route.href)}
               selected={isBottomNavSelected(route.href)}
             />
           ))}
@@ -132,6 +146,7 @@ export function BottomNavigationBar({
               disableFocusRipple
               disableRipple
               href={routePaths.transactionsNew}
+              onNavigate={() => setPendingHref(routePaths.transactionsNew)}
               variant="text"
               sx={{
                 WebkitTapHighlightColor: "transparent",
@@ -169,7 +184,7 @@ export function BottomNavigationBar({
               <KuraIcon
                 decorative
                 name="quickRecord"
-                size={70}
+                size={84}
                 sx={quickRecordIconSx}
               />
             </Button>
@@ -188,6 +203,7 @@ export function BottomNavigationBar({
               }
               key={route.href}
               label={route.label}
+              onNavigate={() => setPendingHref(route.href)}
               selected={isBottomNavSelected(route.href)}
             />
           ))}

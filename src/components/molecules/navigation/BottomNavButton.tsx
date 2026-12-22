@@ -10,6 +10,8 @@ type BottomNavButtonProps = {
   href: string;
   icon?: ReactNode;
   label: string;
+  /** 真的开始站内跳转时调用（被未保存守卫拦下、新标签页打开时不调用）。 */
+  onNavigate?: () => void;
   selected: boolean;
 };
 
@@ -17,6 +19,7 @@ export function BottomNavButton({
   href,
   icon,
   label,
+  onNavigate,
   selected,
 }: BottomNavButtonProps) {
   return (
@@ -24,6 +27,7 @@ export function BottomNavButton({
       aria-current={selected ? "page" : undefined}
       component={Link}
       href={href}
+      onNavigate={onNavigate}
       size="small"
       variant="text"
       sx={{

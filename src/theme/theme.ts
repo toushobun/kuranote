@@ -37,14 +37,9 @@ export const designTokens = {
     full: 999,
   },
   opacity: {
-    navigationTap: 0.16,
     disabled: 0.56,
   },
   motion: {
-    navigationTap: {
-      touchDelay: 80,
-      moveThreshold: 8,
-    },
     skeletonFade: 200,
     actionButton: {
       pendingDelay: 150,
@@ -82,6 +77,8 @@ export const designTokens = {
       desktop: 3,
     },
     card: 2,
+    // 一张张卡片排成的列表（账户、分类、商家、账本等）卡片之间的间距。
+    listItemGap: 0.5,
   },
 } as const;
 

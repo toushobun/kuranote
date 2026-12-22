@@ -1,5 +1,5 @@
 import Skeleton from "@mui/material/Skeleton";
-import Stack from "@mui/material/Stack";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { merchantPageMessages } from "config/merchantText";
@@ -39,7 +39,7 @@ export default function MerchantsLoading() {
           />
         </SectionCard>
 
-        <Stack spacing={0.9}>
+        <DataItemCardList>
           {skeletonGroups.map((key) => (
             <Skeleton
               height={60}
@@ -48,7 +48,7 @@ export default function MerchantsLoading() {
               variant="rounded"
             />
           ))}
-        </Stack>
+        </DataItemCardList>
       </SettingsPageLayout>
     </LoadingFade>
   );

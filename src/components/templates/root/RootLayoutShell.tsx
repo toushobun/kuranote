@@ -6,6 +6,7 @@ import { AppProviders } from "providers/AppProviders";
 import { getUserThemeCssRule } from "theme/userThemeCssVariables";
 import { userThemeCookieName } from "theme/userThemeStorage";
 import { defaultUserThemeKey, isUserThemeKey } from "theme/userThemeTokens";
+import { embeddedPageInitScript } from "utils/embeddedPage";
 
 type RootLayoutShellProps = {
   children: ReactNode;
@@ -29,6 +30,8 @@ export async function RootLayoutShell({ children }: RootLayoutShellProps) {
       <head>
         {/* Cookie 仅作为公开页面的首屏回退；受保护页面由 AppShell 的数据库主题规则覆盖。 */}
         <style>{cssRule}</style>
+        {/* 叠在记账页上的管理页（iframe）首屏前就隐藏底部导航。 */}
+        <script dangerouslySetInnerHTML={{ __html: embeddedPageInitScript }} />
       </head>
       <body>
         <div
