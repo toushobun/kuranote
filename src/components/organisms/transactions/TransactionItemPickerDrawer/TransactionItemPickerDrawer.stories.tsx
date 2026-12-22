@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { getLinkCandidateDefaultAmount } from "internal/transaction";
-import { useState, type ComponentProps } from "react";
+import { useState } from "react";
 import {
   candidateItems,
   loadCandidatePage,
@@ -11,15 +11,6 @@ import {
   offPageCandidate,
 } from "../TransactionLinkCandidatePanel/transactionLinkCandidateFixtures";
 import { expect, userEvent, within } from "storybook/test";
-import {
-  ReceiptCreationProvider,
-  useReceiptCreation,
-} from "../ReceiptCreationProvider/ReceiptCreationProvider";
-import { mergeReceiptOptions } from "../ReceiptCreationProvider/useReceiptCreationState";
-import { buildCategoryPickerGroups } from "../TransactionForm/TransactionForm.utils";
-import { receiptCategoryCreationData } from "test/mocks/receiptCreation";
-import { transactionEntryStoryDecorators } from "organisms/transactions/transactionStepFlowStoryUtils";
-import type { CategoryParentOption } from "types/categories";
 
 import type { TransactionCategoryOption } from "types/transactions";
 
@@ -327,59 +318,6 @@ export const SearchCategories: Story = {
   },
 };
 
-function CreateCategoryStoryBody(
-  args: ComponentProps<typeof TransactionItemPickerDrawer>,
-) {
-  const creation = useReceiptCreation();
-  const [selectedId, setSelectedId] = useState(args.pickerCategoryId);
-  const options = mergeReceiptOptions(
-    args.filteredCategoryOptions,
-    creation?.categories,
-  );
-  const groups = buildCategoryPickerGroups(options);
-  return (
-    <TransactionItemPickerDrawer
-      {...args}
-      filteredCategoryOptions={options}
-      categoryGroups={groups}
-      categoryParentOptions={creation?.categoryParentOptions}
-      onAddCategory={creation?.addCategory}
-      pickerCategoryId={selectedId}
-      selectedCategoryGroup={groups.find((group) =>
-        group.categories.some((category) => category.id === selectedId),
-      )}
-      onGroupSelect={(_, id) => setSelectedId(id ?? "")}
-      onCategoryToggle={(id) =>
-        setSelectedId((current) => (current === id ? "" : id))
-      }
-    />
-  );
-}
-
-export const CreateCategory: Story = {
-  name: "新增小分类弹层（预填上级）",
-  decorators: transactionEntryStoryDecorators,
-  render: function Render(args) {
-    const parents: CategoryParentOption[] = [
-      { id: "expense-social", name: "人情", type: "expense" },
-      { id: "expense-fun", name: "玩耍", type: "expense" },
-      { id: "income-fixed", name: "固定收入", type: "income" },
-    ];
-    return (
-      <ReceiptCreationProvider data={receiptCategoryCreationData(parents)}>
-        <CreateCategoryStoryBody {...args} />
-      </ReceiptCreationProvider>
-    );
-  },
-  play: async ({ canvasElement }) => {
-    const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(await body.findByRole("button", { name: "设置" }));
-    await userEvent.click(
-      await body.findByRole("menuitem", { name: "新增分类" }),
-    );
-  },
-};
-
 export const ThreeColumns: Story = {
   name: "每行 3 个",
   decorators: [
@@ -393,12 +331,6 @@ export const ThreeColumns: Story = {
 
 export const SettingsMenu: Story = {
   name: "设置菜单 · 每行 4 个",
-  args: {
-    categoryParentOptions: [
-      { id: "expense-social", name: "人情", type: "expense" },
-    ],
-    onAddCategory: () => {},
-  },
   play: async ({ canvasElement }) => {
     await userEvent.click(
       await within(canvasElement.ownerDocument.body).findByRole("button", {

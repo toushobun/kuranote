@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { routePaths } from "config/paths";
@@ -19,13 +18,9 @@ import type { MerchantStepProps } from "organisms/transactions/MerchantStep/Merc
 export function ReceiptMerchantDrawer({
   picker,
   ...selection
-}: Omit<
-  MerchantStepProps,
-  "onSelect" | "onAddMerchant" | "columns" | "onActiveTagChange"
-> & {
+}: Omit<MerchantStepProps, "onSelect" | "onAddMerchant" | "columns"> & {
   picker: ReturnType<typeof useReceiptMerchantPicker>;
 }) {
-  const [activeTagId, setActiveTagId] = useState<string>();
   const [managing, setManaging] = useState(false);
   const { columns, pending, changeColumns } = usePickerColumns("merchant");
   return (
@@ -39,19 +34,6 @@ export function ReceiptMerchantDrawer({
         pending,
         onColumnsChange: changeColumns,
         actions: [
-          ...(picker.onAddMerchant
-            ? [
-                {
-                  label: m.addMerchant,
-                  icon: <StorefrontOutlinedIcon />,
-                  onClick: () =>
-                    picker.onAddMerchant?.(
-                      undefined,
-                      activeTagId ? [activeTagId] : [],
-                    ),
-                },
-              ]
-            : []),
           ...(selection.onAddPresets
             ? [
                 {
@@ -73,7 +55,6 @@ export function ReceiptMerchantDrawer({
       <MerchantStep
         {...selection}
         columns={columns}
-        onActiveTagChange={setActiveTagId}
         onSelect={picker.selectMerchant}
         onAddMerchant={picker.onAddMerchant}
       />

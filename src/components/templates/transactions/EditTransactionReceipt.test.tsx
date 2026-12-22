@@ -9,13 +9,11 @@ vi.mock("next/navigation", () => import("test/mocks/navigation"));
 import {
   ReceiptCreationTestProviders,
   receiptCreationData,
-  receiptCategoryCreationData,
-  createReceiptCategory,
+  addMerchantFromSearch,
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreationForm,
   submitReceiptCreation,
-  openPickerMenuItem,
 } from "test/receiptCreation";
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
@@ -270,7 +268,7 @@ describe("EditTransactionReceiptTemplate", () => {
       const before = [...new FormData(receiptForm()).entries()];
       if (kind === "merchant") await openMerchantPicker();
       else click("更换支付账户 1");
-      if (kind === "merchant") openPickerMenuItem("新增商家");
+      if (kind === "merchant") addMerchantFromSearch("新商家");
       else click("新增账户");
       const field = await screen.findByLabelText(
         kind === "merchant" ? /商家名称/ : /账户名称/,
@@ -305,21 +303,10 @@ describe("EditTransactionReceiptTemplate", () => {
     expect(new FormData(receiptForm()).getAll("itemAmount")).toEqual(["800"]);
   });
 
-  it("编辑明细新增分类后自动选中，确定后保留原金额", async () => {
-    renderReceipt({}, receiptCategoryCreationData());
-    click("编辑明细 1");
-    await createReceiptCategory();
-    click("保存修改");
-    expect(new FormData(receiptForm()).getAll("itemCategoryId")).toEqual([
-      "new-category",
-    ]);
-    expect(new FormData(receiptForm()).getAll("itemAmount")).toEqual(["800"]);
-  });
-
   it("新增商家替换商家但保留金额、备注和付款", async () => {
     renderReceipt({}, receiptCreationData());
     await openMerchantPicker();
-    openPickerMenuItem("新增商家");
+    addMerchantFromSearch("新商家");
     await submitReceiptCreation("merchant", "新商家");
     fireEvent.click(await screen.findByRole("button", { name: "完成" }));
     await screen.findByRole("button", { name: "修改商家：新商家" });

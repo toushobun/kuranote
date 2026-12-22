@@ -25,11 +25,9 @@ function setup(overrides: Partial<MerchantStepProps> = {}) {
   return props;
 }
 describe("MerchantStep", () => {
-  it("标签段高亮时通知外部且不显示新增格", () => {
-    const activeTags: (string | undefined)[] = [];
-    setup({ onActiveTagChange: (tagId) => activeTags.push(tagId) });
+  it("标签段里不显示新增格", () => {
+    setup();
     click("餐饮");
-    expect(activeTags.at(-1)).toBe("food");
     expect(screen.queryByRole("button", { name: "新增商家" })).toBeNull();
   });
   it("打开时左栏定位到已选商家所属标签段，而不是常用", () => {

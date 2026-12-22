@@ -5,10 +5,7 @@ import {
 } from "test/mocks/receiptCreation";
 export { receiptCreationPayments } from "test/mocks/receiptCreation";
 import { receiptCreationData } from "test/mocks/receiptCreation";
-export {
-  receiptCreationData,
-  receiptCategoryCreationData,
-} from "test/mocks/receiptCreation";
+export { receiptCreationData } from "test/mocks/receiptCreation";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
@@ -56,20 +53,6 @@ export async function submitReceiptCreation(
   );
 }
 
-/** 两个小票入口共用新增分类的预填和保存回填断言。 */
-export async function createReceiptCategory() {
-  openPickerMenuItem("新增分类", "餐饮");
-  const field = await screen.findByRole("textbox", { name: "分类名称" });
-  const form = field.closest("form")!;
-  expect(new FormData(form).get("type")).toBe("expense");
-  expect(new FormData(form).get("parentId")).toBe("food");
-  fireEvent.change(field, { target: { value: "早餐" } });
-  fireEvent.submit(form);
-  expect(
-    await screen.findByRole("button", { name: "早餐", pressed: true }),
-  ).toBeVisible();
-}
-
 export function expectCreatedReceiptPayment(
   form: HTMLFormElement,
   row: number,
@@ -90,6 +73,14 @@ export function waitMerchantDrawerClosed() {
   return waitFor(() =>
     expect(screen.queryByRole("heading", { name: "选择商家" })).toBeNull(),
   );
+}
+
+/** 商家抽屉搜不到时，从「新增商家“关键词”」打开记账页内的新增商家弹层。 */
+export function addMerchantFromSearch(keyword: string) {
+  fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
+    target: { value: keyword },
+  });
+  fireEvent.click(screen.getByRole("button", { name: `新增商家“${keyword}”` }));
 }
 
 export function openPickerMenuItem(label: string, section?: string) {

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { routePaths } from "config/paths";
 import { EmbeddedPageOverlay } from "molecules/ui/EmbeddedPageOverlay/EmbeddedPageOverlay";
@@ -18,8 +17,6 @@ import { transactionLinkCandidateMessages as m } from "config/transactionStepFlo
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
-import { categoryCreateMessages } from "config/categoryMessages";
-import type { CategoryParentOption } from "types/categories";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
@@ -72,11 +69,6 @@ import { KuraItemIcon } from "atoms/icons";
 
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
-  categoryParentOptions?: CategoryParentOption[];
-  onAddCategory?: (
-    parent: CategoryParentOption,
-    onCreated: (category: TransactionCategoryOption) => void,
-  ) => void;
   editingItemId?: number | null;
   pendingLink?: boolean;
   filteredCategoryOptions: TransactionCategoryOption[];
@@ -127,8 +119,6 @@ type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
 
 export function TransactionItemPickerDrawer({
   categoryGroups,
-  categoryParentOptions,
-  onAddCategory,
   editingItemId = null,
   pendingLink = false,
   filteredCategoryOptions,
@@ -181,8 +171,6 @@ export function TransactionItemPickerDrawer({
   const [amountOpen, setAmountOpen] = useState(false);
   const [managing, setManaging] = useState(false);
   const [searchText, setSearchText] = useState("");
-  const [activeSectionKey, setActiveSectionKey] = useState<string>();
-  const [gridRevision, setGridRevision] = useState(0);
   const { columns, pending, changeColumns } = usePickerColumns("category");
   const isLinkedMode =
     pickerMode === "refund" || pickerMode === "reimbursement";
@@ -251,28 +239,10 @@ export function TransactionItemPickerDrawer({
       ? 0
       : Math.max(0, Number(pickerAmount || "0") - Math.max(remainingAmount, 0));
   const amountCurrency = adjustedSelectedCandidate?.accountCurrency ?? "";
-  const canAddCategory = !!onAddCategory;
   const displayedGroups = useMemo(() => {
-    const existingGroups = categoryGroups.filter(
+    const typeGroups = categoryGroups.filter(
       (group) => group.categories[0]?.type === pickerMode,
     );
-    const parents = (categoryParentOptions ?? []).filter(
-      (parent) => canAddCategory && parent.type === pickerMode,
-    );
-    const typeGroups = [
-      ...parents.map(
-        (parent) =>
-          existingGroups.find((group) => group.id === parent.id) ?? {
-            iconName: parent.iconName,
-            id: parent.id,
-            name: parent.name,
-            categories: [],
-          },
-      ),
-      ...existingGroups.filter(
-        (group) => !parents.some((parent) => parent.id === group.id),
-      ),
-    ];
     if (!searchText.trim()) return typeGroups;
 
     return typeGroups
@@ -286,34 +256,7 @@ export function TransactionItemPickerDrawer({
         ),
       }))
       .filter((group) => group.categories.length > 0);
-  }, [
-    categoryGroups,
-    categoryParentOptions,
-    searchText,
-    pickerMode,
-    canAddCategory,
-  ]);
-  const availableParents = (categoryParentOptions ?? []).filter(
-    (parent) => parent.type === pickerMode,
-  );
-  const activeParent =
-    availableParents.find(
-      (parent) =>
-        parent.id === activeSectionKey &&
-        displayedGroups.some((group) => group.id === parent.id),
-    ) ??
-    availableParents.find(
-      (parent) => parent.id === selectedCategoryGroup?.id,
-    ) ??
-    availableParents[0];
-  function handleAddCategory() {
-    if (!activeParent || pickerMode === disabledCategoryType) return;
-    onAddCategory?.(activeParent, (category) => {
-      setSearchText("");
-      onGroupSelect(category.parentId ?? activeParent.id, category.id);
-      setGridRevision((revision) => revision + 1);
-    });
-  }
+  }, [categoryGroups, searchText, pickerMode]);
   const isCategoryDisabled = (category: TransactionCategoryOption) =>
     category.type === disabledCategoryType;
 
@@ -373,18 +316,6 @@ export function TransactionItemPickerDrawer({
                 pending,
                 onColumnsChange: changeColumns,
                 actions: [
-                  ...(onAddCategory
-                    ? [
-                        {
-                          label: categoryCreateMessages.title,
-                          icon: <CreateNewFolderOutlinedIcon />,
-                          disabled:
-                            !activeParent ||
-                            pickerMode === disabledCategoryType,
-                          onClick: handleAddCategory,
-                        },
-                      ]
-                    : []),
                   {
                     label: pickerDrawerMessages.manageCategories,
                     icon: <ListAltOutlinedIcon />,
@@ -478,9 +409,8 @@ export function TransactionItemPickerDrawer({
 
             {displayedGroups.length > 0 ? (
               <SectionGridPicker
-                key={`${pickerSessionKey}:${pickerMode}:${searchText}:${gridRevision}`}
+                key={`${pickerSessionKey}:${pickerMode}:${searchText}`}
                 columns={columns}
-                onActiveChange={setActiveSectionKey}
                 initialSectionKey={selectedCategoryGroup?.id}
                 sections={displayedGroups.map((group) => {
                   return {
