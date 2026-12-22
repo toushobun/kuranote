@@ -83,13 +83,25 @@ export function ExpandableGroupHeader({
   );
 }
 
+const arrowSize = 24;
+const arrowMarginX = 0.5;
+const toggleGap = { xs: 0.5, sm: 1 } as const;
+
+/**
+ * 展开内容的左缩进：箭头宽度 + 左右外边距 + 间隔，让下面的内容与分组图标左边对齐。
+ */
+export const expandableGroupContentInset = {
+  xs: `${arrowSize + (arrowMarginX * 2 + toggleGap.xs) * 8}px`,
+  sm: `${arrowSize + (arrowMarginX * 2 + toggleGap.sm) * 8}px`,
+} as const;
+
 const toggleSx = {
   alignItems: "center",
   borderRadius: `${designTokens.radius.sm}px`,
   color: "text.primary",
   display: "flex",
   flex: 1,
-  gap: { xs: 0.5, sm: 1 },
+  gap: toggleGap,
   justifyContent: "flex-start",
   minHeight: 60,
   minWidth: 0,
@@ -113,7 +125,8 @@ function arrowSx(expanded: boolean) {
   return {
     color: "text.secondary",
     flexShrink: 0,
-    mx: 0.5,
+    fontSize: arrowSize,
+    mx: arrowMarginX,
     transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
     transition: `transform ${designTokens.motion.collapse}ms ease`,
     ".Mui-disabled &": { color: "text.disabled" },
