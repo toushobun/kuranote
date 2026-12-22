@@ -515,16 +515,6 @@ const groupHeaderStickySx = {
   position: "sticky",
   top: "var(--app-safe-area-inset-top, 0px)",
   zIndex: 2,
-  // 主屏幕 App 模式下状态栏一带也用同色盖住，避免滚动内容从标题上方透出。
-  "&::before": {
-    bgcolor: "inherit",
-    bottom: "100%",
-    content: '""',
-    height: "var(--app-safe-area-inset-top, 0px)",
-    left: 0,
-    position: "absolute",
-    right: 0,
-  },
 } as const;
 
 /**
