@@ -1,13 +1,12 @@
 "use client";
 
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { merchantEmptyText } from "config/merchantText";
+import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { designTokens } from "theme/theme";
-import { publicAssetUrl } from "utils/publicAssetUrl";
 
 type MerchantEmptyStateProps =
   | {
@@ -31,14 +30,13 @@ export function MerchantEmptyState(props: MerchantEmptyStateProps) {
         textAlign: "center",
       }}
     >
-      <Box
+      <ThemedIllustration
         alt={isSearch ? merchantEmptyText.searchAlt : merchantEmptyText.noneAlt}
-        component="img"
-        src={publicAssetUrl(
+        assetPath={
           isSearch
-            ? "/assets/kura-search/search_illustration_amber_warmth.png"
-            : "/assets/kura-merchant-empty/merchant_empty_amber_warmth.png",
-        )}
+            ? "/assets/kura-search/search_illustration"
+            : "/assets/kura-merchant-empty/merchant_empty"
+        }
         sx={{
           height: "auto",
           maxWidth: "100%",

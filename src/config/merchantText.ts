@@ -70,7 +70,7 @@ export const merchantText = {
 
 /** 商家管理页的空状态。 */
 export const merchantEmptyText = {
-  noneAlt: "橙色遮阳棚的小店和门口的猫咪",
+  noneAlt: "小店和门口的猫咪",
   noneTitle: "还没有商家",
   noneDescription: "添加常用商家，记账更快捷～",
   noneReadonlyDescription: "当前账本还没有可查看的商家。",

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { UserThemeProvider } from "theme/UserThemeProvider";
+
 import { MerchantEmptyState } from "./MerchantEmptyState";
 
 describe("MerchantEmptyState", () => {
@@ -8,6 +10,7 @@ describe("MerchantEmptyState", () => {
     const onCreate = vi.fn();
     render(
       <MerchantEmptyState canManageMerchants kind="none" onCreate={onCreate} />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(screen.getByText("还没有商家")).toBeInTheDocument();
@@ -16,7 +19,9 @@ describe("MerchantEmptyState", () => {
   });
 
   it("只读成员不显示添加按钮", () => {
-    render(<MerchantEmptyState canManageMerchants={false} kind="none" />);
+    render(<MerchantEmptyState canManageMerchants={false} kind="none" />, {
+      wrapper: UserThemeProvider,
+    });
 
     expect(
       screen.getByText("当前账本还没有可查看的商家。"),
@@ -25,7 +30,9 @@ describe("MerchantEmptyState", () => {
   });
 
   it("搜索没有结果时显示搜索插图与关键词", () => {
-    render(<MerchantEmptyState keyword="不存在" kind="search" />);
+    render(<MerchantEmptyState keyword="不存在" kind="search" />, {
+      wrapper: UserThemeProvider,
+    });
 
     expect(
       screen.getByRole("img", { name: "拿着放大镜寻找商家的猫咪" }),

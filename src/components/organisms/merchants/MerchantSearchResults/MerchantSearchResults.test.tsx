@@ -7,6 +7,8 @@ import {
   createMerchantTagRow,
 } from "test/mocks/merchants";
 
+import { UserThemeProvider } from "theme/UserThemeProvider";
+
 import { MerchantSearchResults } from "./MerchantSearchResults";
 
 const dining = createMerchantTagRow({ name: "餐饮" });
@@ -72,6 +74,7 @@ describe("MerchantSearchResults", () => {
         keyword=" 不存在 "
         merchants={merchants}
       />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(screen.getByText("没有找到匹配的商家")).toBeInTheDocument();

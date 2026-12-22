@@ -19,6 +19,8 @@ import { hasUseClientDirective } from "test/clientBoundary";
 
 import { createMerchantPresetOptions } from "test/mocks/merchantPresets";
 
+import { UserThemeProvider } from "theme/UserThemeProvider";
+
 import { MerchantsTemplate } from "./Merchants";
 
 vi.mock("molecules/ui/OperationFeedbackDialogs", { spy: true });
@@ -140,6 +142,7 @@ describe("MerchantsTemplate", () => {
   it("空状态不与搜索区同屏显示", () => {
     const { container } = render(
       <MerchantsTemplate {...baseProps} merchants={[]} />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(within(container).getByText("还没有商家")).toBeInTheDocument();
@@ -230,7 +233,9 @@ describe("MerchantsTemplate", () => {
   });
 
   it("搜索无结果时保留搜索框并显示搜索空状态", async () => {
-    render(<MerchantsTemplate {...baseProps} />);
+    render(<MerchantsTemplate {...baseProps} />, {
+      wrapper: UserThemeProvider,
+    });
 
     fireEvent.change(screen.getByLabelText("搜索商家"), {
       target: { value: "不存在" },
@@ -247,6 +252,7 @@ describe("MerchantsTemplate", () => {
         merchants={[]}
         tags={[createMerchantTagRow()]}
       />,
+      { wrapper: UserThemeProvider },
     );
 
     expect(screen.getByText("还没有商家")).toBeInTheDocument();
