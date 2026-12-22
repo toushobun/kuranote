@@ -233,6 +233,18 @@ describe("TransactionMonthList", () => {
       expect(scrollTo).toHaveBeenCalledWith({ top: 700 });
     });
 
+    it("收起后页面变短、滚动位置超出底部时，滚回页面范围内", () => {
+      vi.useFakeTimers();
+      const { juneHeader, scrollTo } = setupJuneGroupTop(40);
+
+      fireEvent.click(juneHeader);
+      act(() => {
+        vi.advanceTimersByTime(transactionGroupCollapseDuration + 50);
+      });
+
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
+    });
+
     it("标题没有吸顶时收起月份，不改变滚动位置", () => {
       const { juneHeader, scrollTo } = setupJuneGroupTop(40);
 

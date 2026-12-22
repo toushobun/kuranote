@@ -443,6 +443,7 @@ function TransactionMonthListContent({
 
               <Collapse
                 in={isExpanded}
+                onExited={clampScrollToDocumentEnd}
                 timeout={isRestoringView ? 0 : transactionGroupCollapseDuration}
                 unmountOnExit
               >
@@ -514,16 +515,6 @@ const groupHeaderStickySx = {
   position: "sticky",
   top: "var(--app-safe-area-inset-top, 0px)",
   zIndex: 2,
-  // 主屏幕 App 模式下状态栏一带也用同色盖住，避免滚动内容从标题上方透出。
-  "&::before": {
-    bgcolor: "inherit",
-    bottom: "100%",
-    content: '""',
-    height: "var(--app-safe-area-inset-top, 0px)",
-    left: 0,
-    position: "absolute",
-    right: 0,
-  },
 } as const;
 
 /**
@@ -539,6 +530,20 @@ function keepStickyHeaderInPlace(header: HTMLElement) {
     (Number.isFinite(stickyTop) ? stickyTop : 0);
   if (offset >= 0) return;
   globalThis.scrollTo?.({ top: globalThis.scrollY + offset });
+}
+
+/**
+ * 收起后页面变短时，滚动位置可能超出页面底部。iPhone 上不会自动重绘，
+ * 画面只剩背景色（看起来变白），所以收起结束后主动滚回页面范围内。
+ */
+function clampScrollToDocumentEnd() {
+  const maxScrollY = Math.max(
+    0,
+    globalThis.document.documentElement.scrollHeight - globalThis.innerHeight,
+  );
+  if (globalThis.scrollY > maxScrollY) {
+    globalThis.scrollTo?.({ top: maxScrollY });
+  }
 }
 
 function SummaryLine({
