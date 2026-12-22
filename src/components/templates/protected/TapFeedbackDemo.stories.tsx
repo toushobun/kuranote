@@ -6,7 +6,7 @@ import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
@@ -134,13 +134,15 @@ function TapFeedbackDemo() {
   const [anim, setAnim] = useState<Anim>(null);
   const top = stack[stack.length - 1];
 
-  const markLoaded = useRef((id: number) =>
-    setStack((current) =>
-      current.map((entry) =>
-        entry.id === id ? { ...entry, loaded: true } : entry,
+  const markLoaded = useCallback(
+    (id: number) =>
+      setStack((current) =>
+        current.map((entry) =>
+          entry.id === id ? { ...entry, loaded: true } : entry,
+        ),
       ),
-    ),
-  ).current;
+    [],
+  );
 
   function startTab(path: string) {
     setAnim(null);
