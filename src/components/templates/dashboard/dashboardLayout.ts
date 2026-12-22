@@ -1,7 +1,9 @@
+import { mainPageGutterX } from "templates/layout/mainPageGutter";
+
 export const dashboardHeroLayout = {
   backgroundHeight: { xs: 238, sm: 270 },
   containerBorderRadius: { xs: 0, sm: 0 },
-  containerPadding: { xs: 1, sm: 1.2 },
+  containerPadding: { ...mainPageGutterX, sm: 1.2 },
   greetingFontSize: { xs: 15, sm: 17 },
   greetingPaddingLeft: { xs: 4.4, sm: 3.6 },
   greetingSpacing: 1.4,

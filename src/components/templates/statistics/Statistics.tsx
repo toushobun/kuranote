@@ -20,6 +20,7 @@ import {
   statisticsSegmentTabsSx,
   statisticsTitleSx,
 } from "organisms/statistics/statisticsStyles";
+import { mainPageGutterInsetSx } from "templates/layout/mainPageGutter";
 import { designTokens } from "theme/theme";
 import type { StatisticsFlowType, StatisticsViewData } from "types/statistics";
 import { buildShareSlices } from "utils/statistics";
@@ -144,8 +145,9 @@ export function StatisticsTemplate({
 }
 
 const pageContentSx = {
+  ...mainPageGutterInsetSx,
   px: {
-    xs: designTokens.spacing.page.mobile,
+    xs: 0,
     sm: designTokens.spacing.page.desktop,
   },
   py: {

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { designTokens } from "theme/theme";
 
+import { mainPageGutterInsetSx } from "./mainPageGutter";
 import { PageHeader } from "./PageHeader";
 import { PageShell } from "./PageShell";
 import { fullViewportPageBackgroundSx } from "./fullViewportPageBackgroundSx";
@@ -60,7 +61,8 @@ export function SettingsPageLayout({
 const settingsPageShellSx = {
   pb: { xs: 3, sm: 5 },
   pt: { xs: 2, sm: 4 },
-  px: { xs: 0.75 },
+  ...mainPageGutterInsetSx,
+  px: { xs: 0 },
 };
 
 // 头部右侧「新增」按钮的统一样式，配合 size="small" 使用。
