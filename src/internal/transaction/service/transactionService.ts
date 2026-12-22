@@ -52,7 +52,7 @@ import type {
   TransactionLinkCandidatePage,
   TransactionGroupPage,
   TransactionMonthPage,
-  TransactionSearchPage,
+  TransactionSearchView,
 } from "internal/transaction/entity/transactionReadModels";
 import type { TransactionIncomeLinkRepository } from "internal/transaction/repository/transactionIncomeLinkRepository";
 import type {
@@ -71,6 +71,11 @@ import {
   loadStep4TransactionGroupView,
 } from "internal/transaction/service/read/groupLoaders";
 import {
+  loadTransactionSearchGroupItems,
+  loadTransactionSearchGroupPage,
+  loadTransactionSearchView,
+} from "internal/transaction/service/read/searchGroupLoaders";
+import {
   areAccountIdsAvailable,
   getEditTransactionEntryView,
   getEditTransactionView,
@@ -85,7 +90,7 @@ import {
 } from "internal/transaction/service/read/transactionReadAccess";
 import { loadTransactionFilterOptions } from "internal/transaction/service/read/options";
 import {
-  emptyTransactionSearchPage,
+  emptyTransactionSearchView,
   normalizeTransactionSearchQuery,
 } from "internal/transaction/util/transactionSearchHelpers";
 import type {
@@ -156,11 +161,22 @@ export interface TransactionService {
     input: TransactionLinkCandidatePageInput,
   ): Promise<TransactionLinkCandidatePage>;
   getNewView(currentLedger: CurrentLedger): Promise<NewTransactionView>;
-  search(
+  /** 明细搜索（#1275）：与明细列表一样按月份分组。 */
+  getSearchView(
     currentLedger: CurrentLedger,
     rawQuery: string,
-    offset?: number,
-  ): Promise<TransactionSearchPage>;
+  ): Promise<TransactionSearchView>;
+  getSearchGroupPage(
+    currentLedger: CurrentLedger,
+    rawQuery: string,
+    offset: number,
+  ): Promise<TransactionGroupPage>;
+  getSearchGroupItems(
+    currentLedger: CurrentLedger,
+    rawQuery: string,
+    monthKey: string,
+    offset: number,
+  ): Promise<TransactionMonthPage>;
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(input: { ledgerId: string; transactionRecordId: string }): Promise<void>;
@@ -640,21 +656,37 @@ export function createTransactionService({
       };
     },
 
-    async search(currentLedger, rawQuery, offset = 0) {
+    async getSearchView(currentLedger, rawQuery) {
       const query = normalizeTransactionSearchQuery(rawQuery);
-      if (!query) return emptyTransactionSearchPage;
-      const ledger = await requireReadLedger(currentLedger);
-      const page = await loadFilteredTransactionPage(
+      if (!query) return emptyTransactionSearchView;
+      return loadTransactionSearchView(
         getReadDependencies(),
-        ledger,
-        { scope: "records", query, offset },
-        defaultTransactionFilters,
+        await requireReadLedger(currentLedger),
+        query,
       );
-      return {
-        items: page.items,
-        nextOffset: page.nextOffset,
-        totalCount: page.totalCount,
-      };
+    },
+
+    async getSearchGroupPage(currentLedger, rawQuery, offset) {
+      const query = normalizeTransactionSearchQuery(rawQuery);
+      if (!query) return { groupBy: "month", groups: [], nextOffset: null };
+      return loadTransactionSearchGroupPage(
+        getReadDependencies(),
+        await requireReadLedger(currentLedger),
+        query,
+        offset,
+      );
+    },
+
+    async getSearchGroupItems(currentLedger, rawQuery, monthKey, offset) {
+      const query = normalizeTransactionSearchQuery(rawQuery);
+      if (!query) return { groups: [], nextOffset: null };
+      return loadTransactionSearchGroupItems(
+        getReadDependencies(),
+        await requireReadLedger(currentLedger),
+        query,
+        monthKey,
+        offset,
+      );
     },
 
     async updateNormal(input) {

@@ -2,7 +2,7 @@ import type { TransactionGroupBy } from "internal/transaction/entity/transaction
 import type {
   TransactionDateGroup,
   TransactionGroupSummaryItem,
-  TransactionListItem,
+  TransactionTimeGroupViewData,
 } from "internal/transaction/service/read/transactionReadModels";
 
 export type TransactionMonthPage = {
@@ -10,9 +10,9 @@ export type TransactionMonthPage = {
   nextOffset: number | null;
 };
 
-export type TransactionSearchPage = {
-  items: TransactionListItem[];
-  nextOffset: number | null;
+/** 明细搜索结果（#1275）：与明细列表一样按月份分组，另带命中的总条数。 */
+export type TransactionSearchView = {
+  groupView: TransactionTimeGroupViewData;
   totalCount: number;
 };
 

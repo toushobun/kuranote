@@ -1,13 +1,17 @@
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
-import { loadTransactionSearchPage } from "internal/transaction/adapter/next/loadTransactionViews";
 import {
-  emptyTransactionSearchPage,
+  loadTransactionSearchGroupItems,
+  loadTransactionSearchGroupPage,
+  loadTransactionSearchView,
+} from "internal/transaction/adapter/next/loadTransactionViews";
+import {
+  emptyTransactionSearchView,
   normalizeTransactionSearchQuery,
 } from "internal/transaction";
 import { TransactionSearchTemplate } from "templates/transactions/TransactionSearch";
-import type { TransactionSearchPage as TransactionSearchPageData } from "types/transactions";
+import type { TransactionSearchView } from "types/transactions";
 import { transactionSearchPageErrorMessages } from "utils/transactionMessages";
 
 export default async function TransactionSearchPage({
@@ -21,12 +25,12 @@ export default async function TransactionSearchPage({
   ]);
   if (noLedgerPage) return noLedgerPage;
   const query = normalizeSearchParam(params.q);
-  let initialPage: TransactionSearchPageData = emptyTransactionSearchPage;
+  let searchView: TransactionSearchView = emptyTransactionSearchView;
   let errorMessage: string | null = null;
 
   if (query) {
     try {
-      initialPage = await loadTransactionSearchPage(query);
+      searchView = await loadTransactionSearchView(query);
     } catch (error) {
       unstable_rethrow(error);
       errorMessage = transactionSearchPageErrorMessages.initialLoadFailed;
@@ -36,9 +40,10 @@ export default async function TransactionSearchPage({
   return (
     <TransactionSearchTemplate
       errorMessage={errorMessage}
-      initialPage={initialPage}
       initialQuery={query}
-      loadSearchPageAction={loadTransactionSearchPage}
+      loadGroupItemsAction={loadTransactionSearchGroupItems}
+      loadGroupPageAction={loadTransactionSearchGroupPage}
+      searchView={searchView}
     />
   );
 }

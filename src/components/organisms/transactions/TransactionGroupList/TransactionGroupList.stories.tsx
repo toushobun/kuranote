@@ -5,10 +5,10 @@ import type {
   TransactionListItem,
 } from "types/transactions";
 
-import {
-  TransactionGroupList,
-  TransactionRefundCandidateList,
-} from "./TransactionGroupList";
+import { toTransactionLinkCandidates } from "internal/transaction";
+import { TransactionLinkCandidateCards } from "organisms/transactions/TransactionLinkCandidateCards/TransactionLinkCandidateCards";
+
+import { TransactionGroupList } from "./TransactionGroupList";
 
 const groups: TransactionDateGroup[] = [
   {
@@ -102,8 +102,8 @@ export const Default: Story = {
 export const RefundCandidateStates: Story = {
   name: "退款候选的部分退款与已退完状态",
   render: () => (
-    <TransactionRefundCandidateList
-      items={refundCandidateItems}
+    <TransactionLinkCandidateCards
+      candidates={toTransactionLinkCandidates(refundCandidateItems)}
       onSelect={() => undefined}
     />
   ),
@@ -133,8 +133,8 @@ const currencyMismatchedCandidateItems: TransactionListItem[] = [
 export const MixedCurrencyCandidates1147: Story = {
   name: "不同币种的原支出候选允许选择",
   render: () => (
-    <TransactionRefundCandidateList
-      items={currencyMismatchedCandidateItems}
+    <TransactionLinkCandidateCards
+      candidates={toTransactionLinkCandidates(currencyMismatchedCandidateItems)}
       onSelect={() => undefined}
     />
   ),

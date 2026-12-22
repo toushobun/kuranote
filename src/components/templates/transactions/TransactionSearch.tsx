@@ -10,13 +10,10 @@ import InputBase from "@mui/material/InputBase";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
-import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
 
 import { routePaths } from "config/paths";
 import { transactionPageMessages } from "config/transactionMessages";
-import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
-import { TransactionRefundCandidateList } from "organisms/transactions/TransactionGroupList/TransactionGroupList";
+import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import {
   TransactionSearchIllustration,
   type TransactionSearchIllustrationVariant,
@@ -24,9 +21,9 @@ import {
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { designTokens } from "theme/theme";
 import type {
-  TransactionListItem,
-  TransactionRefundCandidate,
-  TransactionSearchPage,
+  TransactionGroupPage,
+  TransactionMonthPage,
+  TransactionSearchView,
 } from "types/transactions";
 
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
@@ -38,46 +35,31 @@ import { useTransactionSearch } from "./useTransactionSearch";
 
 export type TransactionSearchTemplateProps = {
   errorMessage: string | null;
-  initialPage: TransactionSearchPage;
   initialQuery: string;
   isLoading?: boolean;
-  loadSearchPageAction?: (
+  loadGroupItemsAction?: (
+    query: string,
+    monthKey: string,
+    offset: number,
+  ) => Promise<TransactionMonthPage>;
+  loadGroupPageAction?: (
     query: string,
     offset: number,
-  ) => Promise<TransactionSearchPage>;
-  onClose?: () => void;
-  onSelectRefundItem?: (item: TransactionRefundCandidate) => void;
-  onSelectReimbursementItem?: (item: TransactionRefundCandidate) => void;
-  refundSelectionMode?: boolean;
-  reimbursementSelectionMode?: boolean;
-  selectedRefundItemId?: string | null;
-  selectedReimbursementItemId?: string | null;
+  ) => Promise<TransactionGroupPage>;
+  searchView: TransactionSearchView;
 };
 
+/** 明细搜索页：结果与明细列表一样按月份分组（#1275）。 */
 export function TransactionSearchTemplate({
   errorMessage,
-  initialPage,
   initialQuery,
   isLoading = false,
-  loadSearchPageAction,
-  onClose,
-  onSelectRefundItem,
-  onSelectReimbursementItem,
-  refundSelectionMode = false,
-  reimbursementSelectionMode = false,
-  selectedRefundItemId = null,
-  selectedReimbursementItemId = null,
+  loadGroupItemsAction,
+  loadGroupPageAction,
+  searchView,
 }: TransactionSearchTemplateProps) {
-  const search = useTransactionSearch({
-    initialPage,
-    initialQuery,
-    loadSearchPageAction,
-    syncUrl: !refundSelectionMode && !reimbursementSelectionMode,
-  });
-  const displayErrorMessage = errorMessage ?? search.searchError;
-  const isSearchLoading =
-    isLoading ||
-    (search.isPending && search.hasSubmittedQuery && search.items.length === 0);
+  const search = useTransactionSearch({ initialQuery });
+  const hasResults = searchView.groupView.groups.length > 0;
 
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
@@ -85,9 +67,8 @@ export function TransactionSearchTemplate({
         <Stack direction="row" sx={searchHeaderSx}>
           <IconButton
             aria-label={transactionPageMessages.backToTransactions}
-            {...(onClose
-              ? { onClick: onClose }
-              : { component: Link, href: routePaths.transactions })}
+            component={Link}
+            href={routePaths.transactions}
             sx={headerActionSx}
           >
             <ArrowBackRoundedIcon />
@@ -110,7 +91,7 @@ export function TransactionSearchTemplate({
             />
             {search.inputValue ? (
               <IconButton
-                aria-label="清除搜索词"
+                aria-label={searchText.clearLabel}
                 onClick={search.clearSearch}
                 size="small"
                 sx={clearButtonSx}
@@ -121,29 +102,25 @@ export function TransactionSearchTemplate({
           </Box>
 
           <Button
-            {...(onClose
-              ? { onClick: onClose }
-              : { component: Link, href: routePaths.transactions })}
+            component={Link}
+            href={routePaths.transactions}
             sx={cancelButtonSx}
           >
-            取消
+            {searchText.cancel}
           </Button>
         </Stack>
 
-        {isSearchLoading ? (
+        {isLoading ? (
           <SearchLoadingState />
-        ) : displayErrorMessage ? (
-          <SearchErrorState
-            errorMessage={displayErrorMessage}
-            {...(search.searchError ? { onRetry: search.retrySearch } : {})}
-          />
-        ) : !search.hasSubmittedQuery ? (
+        ) : errorMessage ? (
+          <SearchErrorState errorMessage={errorMessage} />
+        ) : !initialQuery ? (
           <SearchEmptyState
             description={searchText.guideDescription}
             illustrationVariant="guide"
             title={searchText.guideTitle}
           />
-        ) : search.items.length === 0 ? (
+        ) : !hasResults ? (
           <SearchEmptyState
             description={searchText.noResultDescription}
             illustrationVariant="empty"
@@ -152,68 +129,26 @@ export function TransactionSearchTemplate({
         ) : (
           <Stack spacing={1.3}>
             <Typography sx={resultCountSx}>
-              共 {search.totalCount} 条结果
+              {searchText.resultCount(searchView.totalCount)}
             </Typography>
-            {reimbursementSelectionMode && onSelectReimbursementItem ? (
-              <TransactionRefundCandidateList
-                items={search.items}
-                onSelect={onSelectReimbursementItem}
-                selectedId={selectedReimbursementItemId}
-                selectionKind="reimbursement"
-              />
-            ) : refundSelectionMode && onSelectRefundItem ? (
-              <TransactionRefundCandidateList
-                items={search.items}
-                onSelect={onSelectRefundItem}
-                selectedId={selectedRefundItemId}
-              />
-            ) : (
-              <SearchResultList
-                getEditHref={search.getEditHref}
-                items={search.items}
-              />
-            )}
-
-            {search.nextOffset !== null ? (
-              <ActionButton
-                pending={search.isPending}
-                pendingLabel={actionPendingMessages.load}
-                onClick={search.loadMoreResults}
-                sx={loadMoreButtonSx}
-              >
-                加载更多
-              </ActionButton>
-            ) : null}
-
-            {search.loadMoreError ? (
-              <Typography color="error" sx={loadMoreErrorSx}>
-                {search.loadMoreError}
-              </Typography>
-            ) : null}
+            <TransactionMonthList
+              {...(loadGroupItemsAction
+                ? {
+                    loadGroupItemsAction: (monthKey: string, offset: number) =>
+                      loadGroupItemsAction(initialQuery, monthKey, offset),
+                  }
+                : {})}
+              {...(loadGroupPageAction
+                ? {
+                    loadMoreGroupsAction: (offset: number) =>
+                      loadGroupPageAction(initialQuery, offset),
+                  }
+                : {})}
+              timeGroupView={searchView.groupView}
+            />
           </Stack>
         )}
       </Stack>
-    </Box>
-  );
-}
-
-function SearchResultList({
-  getEditHref,
-  items,
-}: {
-  getEditHref: (item: TransactionListItem) => string;
-  items: TransactionListItem[];
-}) {
-  return (
-    <Box>
-      {items.map((item, itemIndex) => (
-        <TransactionRowLink
-          href={getEditHref(item)}
-          item={item}
-          key={item.id}
-          showDivider={itemIndex < items.length - 1}
-        />
-      ))}
     </Box>
   );
 }
@@ -251,18 +186,12 @@ function SearchLoadingState() {
   );
 }
 
-function SearchErrorState({
-  errorMessage,
-  onRetry = () => globalThis.location.reload(),
-}: {
-  errorMessage: string;
-  onRetry?: () => void;
-}) {
+function SearchErrorState({ errorMessage }: { errorMessage: string }) {
   return (
     <Stack spacing={1.2} sx={emptyStateSx}>
       <Typography sx={emptyTitleSx}>搜索读取失败</Typography>
       <Typography sx={emptyDescriptionSx}>{errorMessage}</Typography>
-      <Button onClick={onRetry} sx={pillButtonSx}>
+      <Button onClick={() => globalThis.location.reload()} sx={pillButtonSx}>
         重新读取
       </Button>
     </Stack>
@@ -270,12 +199,15 @@ function SearchErrorState({
 }
 
 const searchText = {
+  cancel: "取消",
+  clearLabel: "清除搜索词",
   guideDescription: "支持按商家名、备注、金额、成员搜索",
   guideTitle: "输入关键词，快速查找流水",
   inputLabel: "搜索关键词",
   noResultDescription: "换个关键词试试看吧",
   noResultTitle: "没有找到相关流水",
   placeholder: "商家、备注、金额、成员",
+  resultCount: (count: number) => `共 ${count} 条结果`,
 } as const;
 
 const searchHeaderSx = {
@@ -381,17 +313,4 @@ const pillButtonSx = {
   color: "var(--user-theme-action-text)",
   fontWeight: 900,
   px: 2.4,
-};
-
-const loadMoreButtonSx = {
-  alignSelf: "center",
-  borderRadius: `${designTokens.radius.full}px`,
-  color: "var(--user-theme-action-text)",
-  fontWeight: 900,
-  minWidth: 120,
-};
-
-const loadMoreErrorSx = {
-  fontSize: 12,
-  fontWeight: 800,
 };

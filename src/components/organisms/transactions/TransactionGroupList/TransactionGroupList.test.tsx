@@ -15,10 +15,10 @@ import {
 } from "@/test/mocks/transactions";
 import type { TransactionRowProps } from "molecules/transactions/TransactionRow";
 
-import {
-  TransactionGroupList,
-  TransactionRefundCandidateList,
-} from "./TransactionGroupList";
+import { toTransactionLinkCandidates } from "internal/transaction";
+import { TransactionLinkCandidateCards } from "organisms/transactions/TransactionLinkCandidateCards/TransactionLinkCandidateCards";
+
+import { TransactionGroupList } from "./TransactionGroupList";
 
 const stableDateLabelTestTime = new Date("2026-06-20T03:00:00.000Z");
 
@@ -267,8 +267,8 @@ describe("TransactionGroupList", () => {
     });
 
     render(
-      <TransactionRefundCandidateList
-        items={reimbursementGroup.items}
+      <TransactionLinkCandidateCards
+        candidates={toTransactionLinkCandidates(reimbursementGroup.items)}
         onSelect={onSelectReimbursementItem}
         selectionKind="reimbursement"
         selectedId="reimbursement-item-1"
@@ -294,7 +294,7 @@ describe("TransactionGroupList", () => {
   });
 });
 
-describe("TransactionRefundCandidateList", () => {
+describe("TransactionLinkCandidateCards（由明细列表项转换的候选）", () => {
   function createRefundRecord(
     refundedAmount: string,
     remainingRefundableAmount: string,
@@ -321,8 +321,10 @@ describe("TransactionRefundCandidateList", () => {
     const onSelect = vi.fn();
 
     render(
-      <TransactionRefundCandidateList
-        items={[createRefundRecord("40", "60")]}
+      <TransactionLinkCandidateCards
+        candidates={toTransactionLinkCandidates([
+          createRefundRecord("40", "60"),
+        ])}
         onSelect={onSelect}
         selectedId="refund-item-1"
       />,
@@ -345,8 +347,8 @@ describe("TransactionRefundCandidateList", () => {
 
   it("三位小数币种的退款候选金额保留币种精度", () => {
     render(
-      <TransactionRefundCandidateList
-        items={[
+      <TransactionLinkCandidateCards
+        candidates={toTransactionLinkCandidates([
           createTransactionListItem({
             account_currency: "KWD",
             categoryItems: [
@@ -361,7 +363,7 @@ describe("TransactionRefundCandidateList", () => {
               },
             ],
           }),
-        ]}
+        ])}
         onSelect={vi.fn()}
       />,
     );
@@ -374,8 +376,10 @@ describe("TransactionRefundCandidateList", () => {
     const onSelect = vi.fn();
 
     render(
-      <TransactionRefundCandidateList
-        items={[createRefundRecord("100", "0")]}
+      <TransactionLinkCandidateCards
+        candidates={toTransactionLinkCandidates([
+          createRefundRecord("100", "0"),
+        ])}
         onSelect={onSelect}
       />,
     );
@@ -405,8 +409,10 @@ describe("TransactionRefundCandidateList", () => {
   ] as const)("$label候选不因不同币种而禁用", ({ name, selectionKind }) => {
     const onSelect = vi.fn();
     render(
-      <TransactionRefundCandidateList
-        items={[createRefundRecord("0", "100")]}
+      <TransactionLinkCandidateCards
+        candidates={toTransactionLinkCandidates([
+          createRefundRecord("0", "100"),
+        ])}
         onSelect={onSelect}
         selectionKind={selectionKind}
       />,
@@ -425,8 +431,10 @@ describe("TransactionRefundCandidateList", () => {
     const onSelect = vi.fn();
 
     render(
-      <TransactionRefundCandidateList
-        items={[createRefundRecord("0", "100")]}
+      <TransactionLinkCandidateCards
+        candidates={toTransactionLinkCandidates([
+          createRefundRecord("0", "100"),
+        ])}
         onSelect={onSelect}
       />,
     );

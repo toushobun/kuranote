@@ -16,7 +16,6 @@ import type {
   TransactionGroupBy,
   TransactionGroupPage,
   TransactionMonthPage,
-  TransactionSearchPage,
 } from "internal/transaction";
 import { defaultTransactionFilters } from "internal/transaction";
 
@@ -123,12 +122,26 @@ export async function loadStep4TransactionGroupItems(
   );
 }
 
-export async function loadTransactionSearchPage(
-  rawQuery: string,
-  offset = 0,
-): Promise<TransactionSearchPage> {
+export async function loadTransactionSearchView(rawQuery: string) {
   const { currentLedger, service } = await getContext();
-  return service.search(currentLedger, rawQuery, offset);
+  return service.getSearchView(currentLedger, rawQuery);
+}
+
+export async function loadTransactionSearchGroupPage(
+  rawQuery: string,
+  offset: number,
+): Promise<TransactionGroupPage> {
+  const { currentLedger, service } = await getContext();
+  return service.getSearchGroupPage(currentLedger, rawQuery, offset);
+}
+
+export async function loadTransactionSearchGroupItems(
+  rawQuery: string,
+  monthKey: string,
+  offset: number,
+): Promise<TransactionMonthPage> {
+  const { currentLedger, service } = await getContext();
+  return service.getSearchGroupItems(currentLedger, rawQuery, monthKey, offset);
 }
 
 /** 打开和加载更多共用扁平候选分页，不读取月份分组。 */

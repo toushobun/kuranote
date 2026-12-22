@@ -1,6 +1,4 @@
 "use client";
-import { toTransactionLinkCandidates } from "internal/transaction";
-import { TransactionLinkCandidateCards } from "../TransactionLinkCandidateCards/TransactionLinkCandidateCards";
 
 import { useEffect, useState } from "react";
 
@@ -12,11 +10,7 @@ import { routePaths, transactionEditHref } from "config/paths";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
-import type {
-  TransactionDateGroup,
-  TransactionListItem,
-  TransactionRefundCandidate,
-} from "types/transactions";
+import type { TransactionDateGroup } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import {
   formatDateLabel,
@@ -101,27 +95,6 @@ export function TransactionGroupList({
         </Stack>
       ))}
     </Stack>
-  );
-}
-
-export function TransactionRefundCandidateList({
-  items,
-  onSelect,
-  selectedId = null,
-  selectionKind = "refund",
-}: {
-  items: TransactionListItem[];
-  onSelect: (item: TransactionRefundCandidate) => void;
-  selectedId?: string | null;
-  selectionKind?: "refund" | "reimbursement";
-}) {
-  return (
-    <TransactionLinkCandidateCards
-      candidates={toTransactionLinkCandidates(items)}
-      onSelect={onSelect}
-      selectedId={selectedId}
-      selectionKind={selectionKind}
-    />
   );
 }
 
