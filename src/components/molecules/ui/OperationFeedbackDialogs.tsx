@@ -6,6 +6,7 @@ import Alert from "@mui/material/Alert";
 import AlertTitle from "@mui/material/AlertTitle";
 import Box from "@mui/material/Box";
 import Button, { type ButtonProps } from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -53,7 +54,7 @@ export type FeedbackDialogProps = {
   title: ReactNode;
 };
 
-type FeedbackTone = "error" | "success";
+type FeedbackTone = "error" | "pending" | "success";
 
 function FeedbackDialog({
   aboveModal = false,
@@ -65,10 +66,12 @@ function FeedbackDialog({
   tone,
 }: FeedbackDialogProps & { tone: FeedbackTone }) {
   const isError = tone === "error";
+  const isPending = tone === "pending";
   const snackbar = (
     <Snackbar
       anchorOrigin={{ horizontal: "center", vertical: "bottom" }}
-      autoHideDuration={3000}
+      // 处理中不自动消失，变成成功 / 失败后再开始计时。
+      autoHideDuration={isPending ? null : 3000}
       onClose={onClose}
       open={open}
       sx={feedbackSnackbarSx(bottomOffset, aboveModal)}
@@ -78,6 +81,8 @@ function FeedbackDialog({
         icon={
           isError ? (
             <ErrorOutlineRoundedIcon sx={{ fontSize: 24 }} />
+          ) : isPending ? (
+            <CircularProgress color="inherit" size={22} thickness={5} />
           ) : (
             <CheckCircleOutlineRoundedIcon sx={{ fontSize: 24 }} />
           )
@@ -107,6 +112,13 @@ function FeedbackDialog({
 
 export function SuccessFeedbackDialog(props: FeedbackDialogProps) {
   return <FeedbackDialog {...props} tone="success" />;
+}
+
+/** 同一个提示从「处理中」变成成功 / 失败（如后台上传的保存，#1270）。 */
+export function ProgressFeedbackDialog(
+  props: FeedbackDialogProps & { tone: FeedbackTone },
+) {
+  return <FeedbackDialog {...props} />;
 }
 
 export function FailureFeedbackDialog({

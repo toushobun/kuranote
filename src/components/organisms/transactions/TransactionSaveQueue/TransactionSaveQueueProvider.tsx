@@ -15,6 +15,11 @@ import {
   createIndexedDbQueueStorage,
   createMemoryQueueStorage,
 } from "utils/transactionSaveQueue/queueStorage";
+import { transactionSaveResultMessages } from "config/transactionMessages";
+import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
+import type { QueuedTransactionOperation } from "internal/transaction/adapter/next/queuedTransactionOperation";
+import { ProgressFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { submitQueuedTransaction } from "utils/transactionSaveQueue/submitQueuedTransaction";
 import {
   createTransactionSaveQueue,
@@ -25,9 +30,13 @@ import type {
   TransactionSaveQueueItem,
 } from "utils/transactionSaveQueue/types";
 
+/** 刚点了保存的那一笔：回到列表后提示从「保存中」变成「保存成功」。 */
+type SavedNotice = { id: string; operation: QueuedTransactionOperation };
+
 type TransactionSaveQueueContextValue = {
   /** 当前账本；放进队列的保存记下所属账本，上传时服务端再确认。 */
   ledgerId: string | null;
+  notifySaved: (notice: SavedNotice) => void;
   queue: TransactionSaveQueue;
 };
 
@@ -65,7 +74,11 @@ export function TransactionSaveQueueProvider({
 }) {
   const router = useRouter();
   const [queue] = useState(() => givenQueue ?? createBrowserQueue(submit));
-  const value = useMemo(() => ({ ledgerId, queue }), [ledgerId, queue]);
+  const [savedNotice, setSavedNotice] = useState<SavedNotice | null>(null);
+  const value = useMemo(
+    () => ({ ledgerId, notifySaved: setSavedNotice, queue }),
+    [ledgerId, queue],
+  );
 
   useEffect(
     () => queue.subscribeApplied(() => router.refresh()),
@@ -89,6 +102,11 @@ export function TransactionSaveQueueProvider({
   return (
     <TransactionSaveQueueContext value={value}>
       {children}
+      <SavedNoticeFeedback
+        notice={savedNotice}
+        onClose={() => setSavedNotice(null)}
+        queue={queue}
+      />
     </TransactionSaveQueueContext>
   );
 }
@@ -104,6 +122,63 @@ export function useTransactionSaveQueueItems() {
     context?.queue.subscribe ?? subscribeNothing,
     context?.queue.getSnapshot ?? getEmptyQueueItems,
     getEmptyQueueItems,
+  );
+}
+
+const successMessagesByOperation: Record<
+  QueuedTransactionOperation,
+  { description: string; title: string }
+> = {
+  create: transactionSaveResultMessages.created,
+  saveEdit: transactionSaveResultMessages.updated,
+  updateBalanceAdjustment: transactionSaveResultMessages.updated,
+  void: transactionSaveResultMessages.deleted,
+};
+
+function SavedNoticeFeedback({
+  notice,
+  onClose,
+  queue,
+}: {
+  notice: SavedNotice | null;
+  onClose: () => void;
+  queue: TransactionSaveQueue;
+}) {
+  const items = useSyncExternalStore(
+    queue.subscribe,
+    queue.getSnapshot,
+    getEmptyQueueItems,
+  );
+  const item = notice
+    ? items.find((queueItem) => queueItem.id === notice.id)
+    : undefined;
+  const tone =
+    item?.appliedRecordId != null
+      ? "success"
+      : item?.status === "rejected"
+        ? "error"
+        : "pending";
+  const text =
+    tone === "success" && notice
+      ? successMessagesByOperation[notice.operation]
+      : tone === "error"
+        ? {
+            description: item?.error ?? "",
+            title: transactionSaveQueueMessages.saveFailedTitle,
+          }
+        : {
+            description: transactionSaveQueueMessages.savingDescription,
+            title: transactionSaveQueueMessages.savingTitle,
+          };
+  return (
+    <ProgressFeedbackDialog
+      bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+      description={text.description}
+      onClose={onClose}
+      open={Boolean(item)}
+      title={text.title}
+      tone={tone}
+    />
   );
 }
 

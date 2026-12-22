@@ -1,11 +1,5 @@
 import { z } from "zod";
 
-import {
-  transactionResultValues,
-  transactionsMonthHref,
-  transactionsResultHref,
-  type TransactionResultValue,
-} from "config/paths";
 import { validateLinkedEditTransactionForm } from "internal/transaction/adapter/next/linkedEditInput";
 import {
   transactionActionErrorMessages,
@@ -81,19 +75,14 @@ export function resolveEditSaveTarget(
     : null;
 }
 
-/** 放进队列前在浏览器端预先校验：通过时给出保存后跳转的页面与列表预览用的值。 */
+/** 放进队列前在浏览器端预先校验：通过时给出原记录与列表预览用的值。 */
 export type QueuedTransactionPreview =
   | {
       ok: true;
-      href: string;
       targetRecordId: string | null;
       values: CreateTransactionFormValues | null;
     }
   | { ok: false; error: string };
-
-function monthHref(transactionAt: string, result: TransactionResultValue) {
-  return transactionsMonthHref(transactionAt.slice(0, 7), result);
-}
 
 export function previewQueuedTransactionSave(
   operation: QueuedTransactionOperation,
@@ -109,10 +98,6 @@ export function previewQueuedTransactionSave(
         };
       }
       return {
-        href: monthHref(
-          validation.value.transactionAt,
-          transactionResultValues.created,
-        ),
         ok: true,
         targetRecordId: null,
         values: validation.value,
@@ -134,10 +119,6 @@ export function previewQueuedTransactionSave(
         };
       }
       return {
-        href: monthHref(
-          validation.value.transactionAt,
-          transactionResultValues.updated,
-        ),
         ok: true,
         targetRecordId: validation.value.transactionRecordId,
         values: validation.value,
@@ -152,7 +133,6 @@ export function previewQueuedTransactionSave(
         };
       }
       return {
-        href: transactionsResultHref(transactionResultValues.deleted),
         ok: true,
         targetRecordId: validation.value.transactionRecordId,
         values: null,
@@ -164,10 +144,6 @@ export function previewQueuedTransactionSave(
         return { error: parsed.error.issues[0].message, ok: false };
       }
       return {
-        href: monthHref(
-          parsed.data.transactionAt,
-          transactionResultValues.updated,
-        ),
         ok: true,
         targetRecordId: parsed.data.transactionRecordId,
         values: null,
