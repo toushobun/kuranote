@@ -38,30 +38,25 @@ export function DataImportExportTemplate({
         label: dataImportExportPageMessages.backToSettings,
       }}
       title={dataImportExportPageMessages.title}
-      subtitle={dataImportExportPageMessages.subtitle}
     >
       <Stack spacing={1.5}>
         {runningJob ? <RunningImportJobCard job={runningJob} /> : null}
         <DataTransferEntryCard
-          description={dataImportExportEntryMessages.import.description}
           href={routePaths.settingsDataImport}
           icon={UploadFileOutlinedIcon}
           title={dataImportExportEntryMessages.import.title}
         />
         <DataTransferEntryCard
-          description={dataImportExportEntryMessages.suishouji.description}
           href={routePaths.settingsDataImportSuishouji}
           icon={SwapHorizRoundedIcon}
           title={dataImportExportEntryMessages.suishouji.title}
         />
         <DataTransferEntryCard
-          description={dataImportExportEntryMessages.history.description}
           href={routePaths.settingsDataImportJobs}
           icon={HistoryRoundedIcon}
           title={dataImportExportEntryMessages.history.title}
         />
         <DataTransferEntryCard
-          description={dataImportExportEntryMessages.export.description}
           href={routePaths.settingsDataExport}
           icon={DownloadOutlinedIcon}
           title={dataImportExportEntryMessages.export.title}
@@ -107,32 +102,24 @@ function RunningImportJobCard({ job }: { job: ImportJobSummary }) {
 }
 
 type DataTransferEntryCardProps = {
-  description: string;
   href: string;
   icon: ElementType<SvgIconProps>;
   title: string;
 };
 
 function DataTransferEntryCard({
-  description,
   href,
   icon,
   title,
 }: DataTransferEntryCardProps) {
   return (
     <EntryCardFrame href={href} icon={icon}>
-      <Stack spacing={0.25} sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" sx={{ fontWeight: 700 }}>
-          {title}
-        </Typography>
-        <Typography
-          component="span"
-          variant="body2"
-          sx={{ color: "text.secondary" }}
-        >
-          {description}
-        </Typography>
-      </Stack>
+      <Typography
+        component="span"
+        sx={{ flex: 1, fontWeight: 700, minWidth: 0 }}
+      >
+        {title}
+      </Typography>
     </EntryCardFrame>
   );
 }

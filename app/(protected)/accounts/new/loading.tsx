@@ -7,7 +7,6 @@ export default function AccountCreateLoading() {
     <LoadingFade>
       <AccountFormPageSkeleton
         loadingLabel={accountFormMessages.loading}
-        subtitle={accountFormMessages.createSubtitle}
         title={accountFormMessages.createTitle}
       />
     </LoadingFade>

@@ -32,8 +32,5 @@ describe("AccountsLoadingPage", () => {
         name: accountPageMessages.title,
       }),
     ).toBeInTheDocument();
-    expect(
-      within(container).getByText(accountPageMessages.subtitle),
-    ).toBeInTheDocument();
   });
 });

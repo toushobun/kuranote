@@ -13,9 +13,10 @@ import {
   type TransactionSaveResult,
 } from "templates/transactions/Transactions";
 import { parseTransactionListDisplaySettings } from "templates/transactions/transactionListUrl";
-import type {
-  TransactionFilterOptions,
-  TransactionTimeGroupViewData,
+import {
+  emptyTransactionFilterOptions,
+  type TransactionFilterOptions,
+  type TransactionTimeGroupViewData,
 } from "types/transactions";
 import { transactionListPageErrorMessages } from "utils/transactionMessages";
 
@@ -45,7 +46,7 @@ export default async function TransactionsPage({
     ...emptyTimeGroupView,
     groupBy,
   };
-  let filterOptions: TransactionFilterOptions = emptyFilterOptions;
+  let filterOptions: TransactionFilterOptions = emptyTransactionFilterOptions;
   let loadErrorMessage: string | null = null;
 
   try {
@@ -81,12 +82,4 @@ const emptyTimeGroupView: TransactionTimeGroupViewData = {
   initialExpandedGroupId: null,
   initialNextItemOffsetByGroupId: {},
   nextOffset: null,
-};
-
-const emptyFilterOptions: TransactionFilterOptions = {
-  accounts: [],
-  categories: [],
-  holders: [],
-  members: [],
-  merchants: [],
 };

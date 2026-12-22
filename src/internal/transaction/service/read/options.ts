@@ -95,7 +95,7 @@ export async function loadTransactionFilterOptions(
 ): Promise<TransactionFilterOptions> {
   const [accounts, holders, categoryRows, merchants, memberIds] =
     await Promise.all([
-      dependencies.accountQueryService.listTransactionOptions({
+      dependencies.accountQueryService.listTransactionOptionsWithHolders({
         ledgerId: currentLedger.id,
         userId: dependencies.currentUserId,
       }),
@@ -108,7 +108,7 @@ export async function loadTransactionFilterOptions(
         ledgerId: currentLedger.id,
         userId: dependencies.currentUserId,
       }),
-      dependencies.merchantQueryService.listActiveOptions({
+      dependencies.merchantQueryService.listActiveOptionsWithTags({
         ledgerId: currentLedger.id,
       }),
       dependencies.transactionRepository.listActiveMemberIds(currentLedger.id),
@@ -127,7 +127,8 @@ export async function loadTransactionFilterOptions(
       { id: unassignedAccountHolderId, name: unassignedAccountHolderLabel },
     ],
     members,
-    merchants,
+    merchants: merchants.merchants,
+    merchantTags: merchants.tags,
     transactionItemSpecialStatusEnabled:
       currentLedger.transactionItemSpecialStatusEnabled ?? false,
   };

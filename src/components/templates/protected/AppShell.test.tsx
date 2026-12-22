@@ -13,6 +13,7 @@ let mockedPathname = "/dashboard";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockedPathname,
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock("next/link", () => ({

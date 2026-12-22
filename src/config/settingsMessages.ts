@@ -4,13 +4,11 @@ export const settingsComingSoonMessage = "正在准备中";
 
 export const settingsPageMessages = {
   title: "我的",
-  subtitle: "管理个人信息、主题与应用设置",
 } as const;
 
 export const settingsPreferencesPageMessages = {
   title: "App 偏好设置",
   backToSettings: "返回设置",
-  subtitle: "调整主题外观、收支颜色与语言",
   entriesLabel: "偏好设置项",
   loading: "App 偏好设置加载中",
 } as const;
@@ -25,7 +23,6 @@ export const settingsPreferencesEntryMessages = {
 export const settingsProfilePageMessages = {
   title: "个人主页",
   backToSettings: "返回设置",
-  subtitle: "管理头像、昵称与账号安全",
   loading: "个人主页加载中",
   summaryLabel: "账号信息",
   profileGroupLabel: "个人资料",

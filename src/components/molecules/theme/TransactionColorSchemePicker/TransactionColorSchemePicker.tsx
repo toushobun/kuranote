@@ -23,7 +23,6 @@ import type { UserThemeKey } from "theme/userThemeTokens";
 import type { TransactionColorSchemeAction } from "types/user";
 
 const pickerText = {
-  description: "选择支出与收入金额的显示颜色",
   errorTitle: "保存失败",
   successTitle: "保存成功",
   title: "收支颜色",
@@ -73,9 +72,6 @@ export function TransactionColorSchemePicker({
         <Box>
           <Typography component="h3" sx={pickerTitleSx}>
             {pickerText.title}
-          </Typography>
-          <Typography color="textSecondary" sx={pickerDescriptionSx}>
-            {pickerText.description}
           </Typography>
         </Box>
 
@@ -196,11 +192,6 @@ function ColorPreview({
 const pickerTitleSx = {
   fontSize: 14,
   fontWeight: 800,
-};
-
-const pickerDescriptionSx = {
-  fontSize: 12,
-  mt: 0.25,
 };
 
 const schemeLabelSx = {

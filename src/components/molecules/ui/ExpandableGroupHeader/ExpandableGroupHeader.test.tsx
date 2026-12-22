@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ExpandableGroupHeader } from "./ExpandableGroupHeader";
+import {
+  ExpandableGroupHeader,
+  expandableGroupContentInset,
+} from "./ExpandableGroupHeader";
 
 describe("ExpandableGroupHeader", () => {
   it("点整行切换展开，按状态显示展开 / 收起的读屏名称", () => {
@@ -51,5 +54,9 @@ describe("ExpandableGroupHeader", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "编辑餐饮" }));
     expect(onToggle).not.toHaveBeenCalled();
+  });
+
+  it("展开内容的左缩进等于箭头宽度加两侧外边距与间隔，与分组图标左边对齐", () => {
+    expect(expandableGroupContentInset).toEqual({ xs: "36px", sm: "40px" });
   });
 });

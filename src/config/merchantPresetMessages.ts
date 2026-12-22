@@ -7,7 +7,6 @@ export const merchantPresetMessages = {
   manual: "手动添加",
   manualDescription: "自己填写商家名称与信息",
   title: "从预设添加商家",
-  description: "勾选要添加的商家，已添加的商家会标记在列表中。",
   noTemplate: "暂无可用的商家预设",
   close: "关闭",
   cancel: "取消",

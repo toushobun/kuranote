@@ -110,7 +110,6 @@ describe("AccountsTemplate", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent("保存成功");
-    expect(screen.getByText("账户修改已保存。")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
@@ -126,7 +125,6 @@ describe("AccountsTemplate", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent("新增成功");
-    expect(screen.getByText("账户已创建。")).toBeInTheDocument();
   });
 
   it("删除账户成功后显示删除成功反馈", () => {

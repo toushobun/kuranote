@@ -16,5 +16,9 @@ export const loadingFadeSx = {
 
 /** 路由骨架统一淡入，保留原有内容与无障碍状态。 */
 export function LoadingFade({ children }: { children: ReactNode }) {
-  return <Box sx={loadingFadeSx}>{children}</Box>;
+  return (
+    <Box data-loading-fade="" sx={loadingFadeSx}>
+      {children}
+    </Box>
+  );
 }

@@ -14,12 +14,10 @@ import { expectInBodyPortal } from "test/bodyPortal";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
   receiptCreationData,
-  receiptCategoryCreationData,
-  createReceiptCategory,
+  addMerchantFromSearch,
   receiptCreationPayments,
   expectCreatedReceiptPayment,
   submitReceiptCreation,
-  openPickerMenuItem,
   waitMerchantDrawerClosed,
 } from "test/receiptCreation";
 import {
@@ -1349,7 +1347,7 @@ describe("TransactionStepFlow 页内新增", () => {
     const flowDialog = screen.getByRole("dialog");
     expectInBodyPortal(flowDialog, ".MuiDialog-root", container);
     click("修改商家：7-Eleven");
-    openPickerMenuItem("新增商家");
+    addMerchantFromSearch("新商家");
     const feedback = await submitReceiptCreation("merchant", "新商家");
     expectInBodyPortal(feedback, ".MuiSnackbar-root", container, flowDialog);
     fireEvent.click(await screen.findByRole("button", { name: "完成" }));
@@ -1357,58 +1355,6 @@ describe("TransactionStepFlow 页内新增", () => {
     expect(saveButton().closest("form")).toBe(form);
     expect(new FormData(form).getAll("itemAmount")).toEqual(["800"]);
     expect(new FormData(form).get("accountId")).toBe("paypay");
-  });
-
-  it("新增小分类内选择图标及后退只影响当前弹层", async () => {
-    const { form } = await setupCreationFlow(
-      [{ accountId: "paypay", amount: null }],
-      receiptCategoryCreationData(),
-    );
-    const before = [...new FormData(form).entries()];
-    click("添加明细");
-    openPickerMenuItem("新增分类", "餐饮");
-    const name = await screen.findByRole("textbox", { name: "分类名称" });
-    const editor = name.closest(".MuiDialog-root")!;
-    fireEvent.change(name, { target: { value: "分类草稿" } });
-    click("选择图标");
-    const picker = await screen.findByRole("dialog", { name: "选择图标" });
-    expect(
-      Number(getComputedStyle(picker.closest(".MuiDialog-root")!).zIndex),
-    ).toBeGreaterThanOrEqual(Number(getComputedStyle(editor).zIndex));
-    expect(
-      editor.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    await backFromGuard();
-    await waitFor(() => expect(picker).not.toBeInTheDocument());
-    expect(name).toHaveValue("分类草稿");
-    await backFromGuard();
-    await screen.findByRole("dialog", { name: "尚未保存" });
-    click("放弃修改");
-    await waitFor(() => expect(editor).not.toBeInTheDocument());
-    expect(
-      await screen.findByRole("heading", { name: "添加明细" }),
-    ).toBeVisible();
-    expect([...new FormData(form).entries()]).toEqual(before);
-    await backFromGuard();
-    await waitFor(() =>
-      expect(screen.queryByRole("heading", { name: "添加明细" })).toBeNull(),
-    );
-    expect(saveButton().closest("form")).toBe(form);
-  });
-
-  it("记一笔新增小分类后留在明细抽屉，确定后写入小票", async () => {
-    const { form } = await setupCreationFlow(
-      [{ accountId: "paypay", amount: null }],
-      receiptCategoryCreationData(),
-    );
-    click("添加明细");
-    await createReceiptCategory();
-    click("确定");
-    await screen.findByLabelText("金额计算器");
-    expect(new FormData(form).getAll("itemCategoryId")).toEqual([
-      "lunch",
-      "new-category",
-    ]);
   });
 
   it.each([1, 2])(

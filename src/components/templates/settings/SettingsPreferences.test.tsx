@@ -38,14 +38,11 @@ function renderSettingsPreferencesTemplate() {
 }
 
 describe("SettingsPreferencesTemplate", () => {
-  it("显示标题、说明和返回设置入口", () => {
+  it("显示标题和返回设置入口", () => {
     const { container } = renderSettingsPreferencesTemplate();
 
     expect(
       within(container).getByRole("heading", { name: "App 偏好设置" }),
-    ).toBeInTheDocument();
-    expect(
-      within(container).getByText("调整主题外观、收支颜色与语言"),
     ).toBeInTheDocument();
     expect(
       within(container).getByRole("link", { name: "返回设置" }),

@@ -1,6 +1,8 @@
 import type { AccountHolder, AccountType } from "types/accounts";
 import type { CategoryType } from "internal/category";
+import type { MerchantEntryOptions } from "internal/merchant";
 import type {
+  FrequentMerchant,
   TransactionActionErrorCode,
   TransactionBusinessStatus,
   TransactionRecordStorageType,
@@ -9,6 +11,7 @@ import type {
 } from "internal/transaction";
 import type { ThemeColorKey } from "theme/themeColorTokens";
 import type { ActionState } from "types/actions";
+import type { MerchantTag } from "types/merchants";
 
 /** errorCode 仅承载前端需要分支的稳定业务码；errorKey 仍是每次失败生成的随机值。 */
 export type TransactionActionState = ActionState & {
@@ -160,10 +163,23 @@ export type TransactionHolderOption = {
 export type TransactionFilterOptions = {
   accounts: TransactionAccountOption[];
   categories: TransactionCategoryOption[];
+  /** 筛选选商家显示的常用商家（#1310）。 */
+  frequentMerchants: FrequentMerchant[];
   holders: TransactionHolderOption[];
   members: TransactionMemberOption[];
-  merchants: TransactionMerchantOption[];
+  merchants: MerchantEntryOptions["merchants"];
+  merchantTags: MerchantTag[];
   transactionItemSpecialStatusEnabled?: boolean;
+};
+
+export const emptyTransactionFilterOptions: TransactionFilterOptions = {
+  accounts: [],
+  categories: [],
+  frequentMerchants: [],
+  holders: [],
+  members: [],
+  merchantTags: [],
+  merchants: [],
 };
 
 export type { TransactionSpecialStatusFilterValue };

@@ -13,11 +13,13 @@ import type {
 import { defaultTransactionFilters } from "types/transactions";
 
 import { transactionsListHref } from "./transactionListUrl";
+import { transactionFilterMessages } from "./transactionFilterConfig";
 import {
   buildActiveFilterChips,
-  getResultLabel,
   hasActiveTransactionFilters,
+  removeActiveFilter,
   serializeTransactionFilters,
+  type TransactionActiveFilterKey,
 } from "./transactionFilterUtils";
 
 export type UseTransactionsParams = {
@@ -92,25 +94,18 @@ export function useTransactions({
     setSyncedTimeGroupView(timeGroupView);
     if (!hasActiveDisplaySettings) setGroupView(timeGroupView);
   }
-  const resultLabel = getResultLabel(groupView.groupBy, hasActiveFilters);
   const activeFilterChips = useMemo(
-    () => buildActiveFilterChips(appliedFilters, filterOptions),
-    [appliedFilters, filterOptions],
+    () =>
+      buildActiveFilterChips(appliedFilters, filterOptions, groupView.groupBy),
+    [appliedFilters, filterOptions, groupView.groupBy],
   );
-  const draftHasActiveFilters = hasActiveTransactionFilters(draftFilters);
-  const loadingHasActiveFilters = isPending
-    ? draftHasActiveFilters
-    : hasActiveFilters;
-  const loadingResultLabel = isPending
-    ? getResultLabel(draftGroupBy, draftHasActiveFilters)
-    : resultLabel;
+  // 读取中显示即将应用的条件（应用、去掉条件时都会先更新草稿）。
   const loadingFilterChips = useMemo(
     () =>
-      buildActiveFilterChips(
-        isPending ? draftFilters : appliedFilters,
-        filterOptions,
-      ),
-    [appliedFilters, draftFilters, filterOptions, isPending],
+      isPending
+        ? buildActiveFilterChips(draftFilters, filterOptions, draftGroupBy)
+        : activeFilterChips,
+    [activeFilterChips, draftFilters, draftGroupBy, filterOptions, isPending],
   );
   const displayLoading = isLoading || isPending;
   const showFilterEmptyState =
@@ -184,18 +179,36 @@ export function useTransactions({
         setIsFilterOpen(false);
       } catch {
         if (latestRequestIdRef.current !== requestId) return;
-        setFilterDialogErrorMessage("筛选结果读取失败，请稍后重试。");
+        setFilterDialogErrorMessage(transactionFilterMessages.loadFailed);
       } finally {
         options.onSettled?.();
       }
     });
   }
 
-  function clearFilters() {
+  /** 明细页上直接改条件（去掉一个 / 全部清除），不经过筛选抽屉。 */
+  function applyFromPage(
+    nextGroupBy: TransactionGroupBy,
+    nextFilters: TransactionFilters,
+  ) {
     setIsClearingFilters(true);
-    applyGroupAndFilters(groupView.groupBy, defaultTransactionFilters, {
+    setDraftGroupBy(nextGroupBy);
+    setDraftFilters(nextFilters);
+    applyGroupAndFilters(nextGroupBy, nextFilters, {
       onSettled: () => setIsClearingFilters(false),
     });
+  }
+
+  function clearFilters() {
+    applyFromPage("month", defaultTransactionFilters);
+  }
+
+  function removeFilter(key: TransactionActiveFilterKey) {
+    if (key === "groupBy") {
+      applyFromPage("month", appliedFilters);
+      return;
+    }
+    applyFromPage(groupView.groupBy, removeActiveFilter(appliedFilters, key));
   }
 
   function openFilterDialog() {
@@ -239,14 +252,12 @@ export function useTransactions({
     loadGroupItems,
     loadMoreGroups,
     loadingFilterChips,
-    loadingHasActiveFilters,
-    loadingResultLabel,
     onApplyDraftFilters: applyDraftFilters,
     onChangeDraftFilters: setDraftFilters,
     onChangeDraftGroupBy: setDraftGroupBy,
     openFilterDialog,
+    removeFilter,
     resetDraftFilters,
-    resultLabel,
     showFilterEmptyState,
   };
 }

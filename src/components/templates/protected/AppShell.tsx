@@ -15,6 +15,7 @@ import {
   bottomNavigationLayout,
   coverBottomNavigationAttribute,
 } from "organisms/navigation/bottomNavigationLayout";
+import { NavigationTransitionProvider } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { DynamicMuiThemeProvider } from "providers/DynamicMuiThemeProvider";
@@ -56,9 +57,11 @@ export function AppShell({
             initialCategoryColumns={categoryPickerColumns}
             updateAction={updatePickerColumnsAction}
           >
-            <AppShellContent canWriteTransactions={canWriteTransactions}>
-              {children}
-            </AppShellContent>
+            <NavigationTransitionProvider>
+              <AppShellContent canWriteTransactions={canWriteTransactions}>
+                {children}
+              </AppShellContent>
+            </NavigationTransitionProvider>
           </PickerColumnsProvider>
         </ConfirmDialogProvider>
       </DynamicMuiThemeProvider>
@@ -123,6 +126,8 @@ function AppShellContent({
         sx={{
           position: "relative",
           py: 4,
+          // 叠层里的管理页顶部由叠层外框决定，主区域不再额外留上边距。
+          [`${embeddedPageSelector} &`]: { pt: 0 },
           zIndex: 1,
           [`&:has([${coverBottomNavigationAttribute}])`]: {
             zIndex: appZIndex.dialog,

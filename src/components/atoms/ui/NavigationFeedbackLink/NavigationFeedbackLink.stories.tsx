@@ -16,3 +16,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "默认" };
+
+export const Pressed: Story = {
+  name: "按下中（内容变淡）",
+  play: ({ canvasElement }) => {
+    canvasElement.querySelector("a")?.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        pointerId: 1,
+        pointerType: "touch",
+        isPrimary: true,
+      }),
+    );
+  },
+};

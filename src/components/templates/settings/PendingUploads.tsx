@@ -51,7 +51,6 @@ export function PendingUploadsTemplate() {
   return (
     <SettingsPageLayout
       back={{ href: routePaths.settings, label: m.backToSettings }}
-      subtitle={m.pageSubtitle}
       title={m.pageTitle}
     >
       {items.length === 0 ? (

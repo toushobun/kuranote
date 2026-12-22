@@ -33,7 +33,6 @@ export default function CategoriesLoadingPage() {
             href: routePaths.settings,
             label: categoryPageMessages.backToSettings,
           }}
-          subtitle={categoryPageMessages.subtitle}
           title={categoryPageMessages.title}
         >
           <Stack spacing={2.5}>

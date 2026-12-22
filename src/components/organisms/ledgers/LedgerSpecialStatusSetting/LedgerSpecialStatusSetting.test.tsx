@@ -32,26 +32,10 @@ describe("LedgerSpecialStatusSetting", () => {
     expect(screen.getByText(/只有管理员或所有者/)).toBeInTheDocument();
   });
 
-  it("关闭状态说明存在特殊状态明细时需要先处理", () => {
+  it("关闭状态不显示徽标预览", () => {
     render(<LedgerSpecialStatusSetting enabled={false} onChange={vi.fn()} />);
 
-    expect(
-      screen.getByText(
-        "如果账本内还有处于报销流程的明细，将无法关闭；请先处理完这些明细。",
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("关闭状态说明传入 null 时不显示", () => {
-    render(
-      <LedgerSpecialStatusSetting
-        disabledDescription={null}
-        enabled={false}
-        onChange={vi.fn()}
-      />,
-    );
-
-    expect(screen.queryByText(/将无法关闭/)).not.toBeInTheDocument();
+    expect(screen.queryByText("待退款")).not.toBeInTheDocument();
     expect(
       screen.getByRole("switch", { name: "启用特殊状态" }),
     ).not.toBeChecked();

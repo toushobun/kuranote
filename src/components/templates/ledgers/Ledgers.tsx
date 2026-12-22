@@ -169,7 +169,6 @@ export function LedgersTemplate({
         href: routePaths.settings,
         label: ledgerPageMessages.backToSettings,
       }}
-      subtitle={ledgerPageMessages.subtitle}
       title={ledgerPageMessages.title}
     >
       <Stack spacing={2.1}>

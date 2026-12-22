@@ -91,7 +91,6 @@ export function SuishoujiImportTemplate({
         label: dataTransferBackMessages.backToEntry,
       }}
       title={m.title}
-      subtitle={m.subtitle}
     >
       <Stack spacing={2.5}>
         <DataImportFileCard

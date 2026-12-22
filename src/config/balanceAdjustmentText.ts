@@ -10,6 +10,6 @@ export const balanceAdjustmentText = {
   save: "保存修改",
   remove: "删除",
   deleteTitle: "删除余额调整",
-  deleteDescription: "删除后将按原调整金额反向冲销账户余额。确定删除吗？",
+  deleteDescription: "删除后账户余额会恢复。",
   invalidBalance: "请输入最多两位小数的有效余额。",
 } as const;

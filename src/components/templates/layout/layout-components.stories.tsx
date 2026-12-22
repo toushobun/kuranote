@@ -137,7 +137,6 @@ export const SettingsPageWithBack: Story = {
           </CreateButton>
         }
         back={{ href: "/settings", label: "返回设置" }}
-        subtitle="整理家里的现金、银行卡、电子钱包和信用卡"
         title="账户管理"
       >
         <Stack spacing={0.9}>
@@ -157,7 +156,7 @@ export const SettingsPageTopLevel: Story = {
   name: "SettingsPageLayout（一级页面，无返回）",
   render: () => (
     <ThemeStory>
-      <SettingsPageLayout subtitle="管理个人信息、主题与应用设置" title="我的">
+      <SettingsPageLayout title="我的">
         <SectionCard>菜单分组区域</SectionCard>
       </SettingsPageLayout>
     </ThemeStory>

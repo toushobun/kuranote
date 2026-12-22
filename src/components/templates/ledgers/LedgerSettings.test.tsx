@@ -128,11 +128,6 @@ describe("LedgerSettingsTemplate", () => {
     expect(
       screen.getByRole("switch", { name: "启用特殊状态" }),
     ).not.toBeChecked();
-    expect(
-      screen.getByText(
-        "如果账本内还有处于报销流程的明细，将无法关闭；请先处理完这些明细。",
-      ),
-    ).toBeInTheDocument();
   });
 
   it("多账户付款开关以已保存的值初始化，切换后随表单提交", () => {
@@ -154,11 +149,6 @@ describe("LedgerSettingsTemplate", () => {
 
     expect(toggle).toBeChecked();
     expect(hiddenInput).toHaveValue("true");
-    expect(
-      screen.getByText(
-        ledgerFeatureSettingMessages.multiAccountPayment.enabledDescription,
-      ),
-    ).toBeInTheDocument();
 
     fireEvent.click(toggle);
 

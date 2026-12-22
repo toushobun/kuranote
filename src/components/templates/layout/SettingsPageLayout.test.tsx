@@ -9,9 +9,9 @@ afterEach(() => {
 });
 
 describe("SettingsPageLayout", () => {
-  it("显示标题、副标题与内容", () => {
+  it("显示标题与内容", () => {
     const { container } = render(
-      <SettingsPageLayout subtitle="页面说明" title="账户管理">
+      <SettingsPageLayout title="账户管理">
         <p>页面内容</p>
       </SettingsPageLayout>,
     );
@@ -19,7 +19,6 @@ describe("SettingsPageLayout", () => {
     expect(
       within(container).getByRole("heading", { name: "账户管理" }),
     ).toBeInTheDocument();
-    expect(within(container).getByText("页面说明")).toBeInTheDocument();
     expect(within(container).getByText("页面内容")).toBeInTheDocument();
   });
 

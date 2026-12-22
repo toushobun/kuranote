@@ -11,6 +11,7 @@ import {
 
 afterEach(() => {
   document.documentElement.removeAttribute(embeddedPageAttribute);
+  document.documentElement.style.removeProperty("--app-safe-area-inset-top");
   vi.restoreAllMocks();
 });
 
@@ -18,6 +19,20 @@ describe("embeddedPage", () => {
   it("顶层窗口执行初始化脚本不打标记", () => {
     new Function(embeddedPageInitScript)();
     expect(isEmbeddedPage()).toBe(false);
+  });
+
+  it("在 iframe 里执行初始化脚本打标记，并把顶部安全区归零", () => {
+    const frameWindow = { self: {}, top: {} };
+    new Function("window", "document", embeddedPageInitScript)(
+      frameWindow,
+      document,
+    );
+    expect(isEmbeddedPage()).toBe(true);
+    expect(
+      document.documentElement.style.getPropertyValue(
+        "--app-safe-area-inset-top",
+      ),
+    ).toBe("0px");
   });
 
   it("<html> 带标记时视为叠层里的页面", () => {

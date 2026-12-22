@@ -110,9 +110,7 @@ describe("BalanceAdjustmentEditForm", () => {
   it("删除须二次确认，取消不提交", async () => {
     const { deleteAction } = setup();
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
-    expect(
-      screen.getByText("删除后将按原调整金额反向冲销账户余额。确定删除吗？"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("删除后账户余额会恢复。")).toBeInTheDocument();
     expect(deleteAction).not.toHaveBeenCalled();
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "取消" }),

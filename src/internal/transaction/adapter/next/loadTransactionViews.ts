@@ -85,8 +85,13 @@ export async function loadEditTransactionView(transactionRecordId: string) {
 }
 
 export async function loadTransactionFilterOptions() {
-  const { currentLedger, service } = await getContext();
-  return service.getFilterOptions(currentLedger);
+  const context = await getContext();
+  const [options, frequentMerchants] = await Promise.all([
+    context.service.getFilterOptions(context.currentLedger),
+    // 筛选选商家复用记账的选商家画面（#1310），同样显示常用商家。
+    loadFrequentMerchants(context),
+  ]);
+  return { ...options, frequentMerchants };
 }
 
 export async function loadStep4TransactionGroupView(

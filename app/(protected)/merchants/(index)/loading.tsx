@@ -26,7 +26,6 @@ export default function MerchantsLoading() {
           href: routePaths.settings,
           label: merchantPageMessages.backToSettings,
         }}
-        subtitle={merchantPageMessages.subtitle}
         title={merchantPageMessages.title}
       >
         <SectionCard
