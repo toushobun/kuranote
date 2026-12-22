@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import Box from "@mui/material/Box";
@@ -7,6 +8,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { routePaths, transactionEditHref } from "config/paths";
+import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
@@ -28,6 +30,7 @@ export function TransactionGroupList({
   showSummary = true,
 }: TransactionGroupListProps) {
   useDateGroupLabelRefresh();
+  const returnTo = useTransactionListReturnTo();
 
   return (
     <Stack sx={{ gap: 0 }}>
@@ -84,7 +87,7 @@ export function TransactionGroupList({
                 href={
                   item.uploadStatus
                     ? routePaths.settingsPendingUploads
-                    : transactionEditHref(item.id)
+                    : transactionEditHref(item.id, returnTo)
                 }
                 item={item}
                 key={item.id}
@@ -96,6 +99,15 @@ export function TransactionGroupList({
       ))}
     </Stack>
   );
+}
+
+/** 记录页「返回」回到当前的明细 / 搜索结果（含筛选与搜索词，#1279）。 */
+function useTransactionListReturnTo() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  if (!pathname) return null;
+  const query = searchParams?.toString();
+  return getTransactionReturnTo(query ? `${pathname}?${query}` : pathname);
 }
 
 function useDateGroupLabelRefresh() {

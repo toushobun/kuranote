@@ -12,6 +12,7 @@ import {
   TransactionsTemplate,
   type TransactionSaveResult,
 } from "templates/transactions/Transactions";
+import { parseTransactionListDisplaySettings } from "templates/transactions/transactionListUrl";
 import type {
   TransactionFilterOptions,
   TransactionTimeGroupViewData,
@@ -30,21 +31,26 @@ function getTransactionSaveResult(
 export default async function TransactionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [noLedgerPage, params] = await Promise.all([
     loadNoLedgerPage("transactions"),
     searchParams,
   ]);
   if (noLedgerPage) return noLedgerPage;
+  // 网址里的分组与筛选（#1279）：从记录页返回时恢复。
+  const { filters, groupBy } = parseTransactionListDisplaySettings(params);
 
-  let timeGroupView: TransactionTimeGroupViewData = emptyTimeGroupView;
+  let timeGroupView: TransactionTimeGroupViewData = {
+    ...emptyTimeGroupView,
+    groupBy,
+  };
   let filterOptions: TransactionFilterOptions = emptyFilterOptions;
   let loadErrorMessage: string | null = null;
 
   try {
     [timeGroupView, filterOptions] = await Promise.all([
-      loadStep4TransactionGroupView("month"),
+      loadStep4TransactionGroupView(groupBy, filters),
       loadTransactionFilterOptions(),
     ]);
   } catch (error) {
@@ -56,10 +62,13 @@ export default async function TransactionsPage({
     <TransactionsTemplate
       errorMessage={loadErrorMessage}
       filterOptions={filterOptions}
+      initialFilters={filters}
       loadFilteredGroupItemsAction={loadStep4TransactionGroupItems}
       loadFilteredGroupsAction={loadStep4TransactionGroupPage}
       loadGroupViewAction={loadStep4TransactionGroupView}
-      saveResult={getTransactionSaveResult(params.result)}
+      saveResult={getTransactionSaveResult(
+        typeof params.result === "string" ? params.result : undefined,
+      )}
       timeGroupView={timeGroupView}
     />
   );
