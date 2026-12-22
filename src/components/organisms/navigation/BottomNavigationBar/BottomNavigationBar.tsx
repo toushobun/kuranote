@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { KuraIcon, type KuraIconName } from "atoms/icons";
 import { bottomNavigationRouteGroups, routePaths } from "config/paths";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
+import { navigationFixedLayerName } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 
 import { bottomNavigationLayout } from "../bottomNavigationLayout";
@@ -94,6 +95,8 @@ export function BottomNavigationBar({
         pb: bottomNavigationLayout.safeAreaPaddingBottom,
         position: "fixed",
         right: 0,
+        // 推入切页时底部导航单独成层、固定不动。
+        viewTransitionName: navigationFixedLayerName,
         WebkitBackdropFilter: "blur(20px)",
         zIndex: bottomNavigationLayout.navigationZIndex,
       }}

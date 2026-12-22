@@ -199,6 +199,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 灰色 `disabled` 只表示输入不完整、权限不足等真正不能按的情况；处理中旁边的取消等按钮可继续按原有逻辑禁用。
 - 按钮有按下反馈（约 0.97 缩放、轻微加深、约 120ms），动效尊重 `prefers-reduced-motion`。
 - 请求开始立即锁定；持续 150ms 才显示处理中转圈；一旦显示至少保持 400ms。这些值统一放在 `designTokens.motion.actionButton`，不要在业务层复制计时器。
+- 进入下一层页面的列表项 / 卡片统一用 `src/components/atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink.tsx`：按下时内容变淡（不画主题色或灰色背景块、不用波纹，点击框大小形状各异也不别扭），点击后新页从右推入、旧页向左退（`NavigationTransitionProvider`，View Transitions）。返回上一层用 `PageBackButton`（反向滑出）。底部导航切换、浏览器 / 手势返回不加推入动画；不要故意停顿，骨架照常显示。
 - 新增交互时，逐一确认按下、处理中、完成、失败阶段的用户反馈是否明确；成功 / 失败提示仍按现有业务方式处理。
 
 ## 实现时的注意事项
