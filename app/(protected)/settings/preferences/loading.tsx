@@ -11,7 +11,6 @@ export default function SettingsPreferencesLoading() {
     <LoadingFade>
       <SettingsPageLayout
         back={{ href: routePaths.settings, label: messages.backToSettings }}
-        subtitle={messages.subtitle}
         title={messages.title}
       >
         <Box role="status" aria-label={messages.loading} aria-busy="true">

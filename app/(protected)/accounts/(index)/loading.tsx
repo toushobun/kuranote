@@ -33,7 +33,6 @@ export default function AccountsLoadingPage() {
             href: routePaths.settings,
             label: accountPageMessages.backToSettings,
           }}
-          subtitle={accountPageMessages.subtitle}
           title={accountPageMessages.title}
         >
           <Stack spacing={1.35}>

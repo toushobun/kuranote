@@ -8,31 +8,25 @@ const accountTypeLabelsText = accountTypeOptions
 export const dataImportExportPageMessages = {
   title: "数据导入导出",
   backToSettings: "返回设置",
-  subtitle: "导入历史记录，或导出备份",
 } as const;
 
 export const dataImportExportEntryMessages = {
   import: {
     title: "数据导入",
-    description: "从 Excel 文件导入记录和小票照片",
   },
   suishouji: {
     title: "从随手记导入",
-    description: "导入随手记导出的 Excel，自动识别商家",
   },
   export: {
     title: "数据导出",
-    description: "把当前账本导出为 Excel 文件备份",
   },
   history: {
     title: "导入记录",
-    description: "查看最近 30 天的导入结果，或撤回",
   },
 } as const;
 
 export const dataExportPageMessages = {
   title: "数据导出",
-  subtitle: "把记录下载为 Excel 文件",
   scopeTitle: "导出范围",
   dateRange: "日期区间",
   dateSummary: (start: string, end: string) =>
@@ -64,7 +58,6 @@ export const dataTransferBackMessages = {
 
 export const dataImportPageMessages = {
   title: "数据导入",
-  subtitle: "从 Excel 文件导入记录",
   loading: "导入页面加载中",
 } as const;
 
@@ -209,7 +202,6 @@ export const importJobPageMessages = {
 /** 导入记录页（#1242）：最近 30 天的导入。 */
 export const importJobHistoryMessages = {
   title: "导入记录",
-  subtitle: "最近 30 天的导入",
   loading: "导入记录加载中",
   empty: "最近 30 天没有导入",
   rowMeta: (source: string, time: string) => `${source} · ${time}`,
@@ -250,7 +242,6 @@ export const dataImportAccountTypeMessages = {
 /** 随手记导入页（#876 #1144）。 */
 export const suishoujiImportMessages = {
   title: "从随手记导入",
-  subtitle: "把随手记导出的 Excel 导入当前账本",
   loading: "随手记导入页面加载中",
   fileDescription:
     "在随手记 App 里导出 Excel 文件（可以带图片），选择后会自动检查。",

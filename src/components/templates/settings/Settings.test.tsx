@@ -25,14 +25,11 @@ function getEntryLabels(section: HTMLElement) {
 }
 
 describe("SettingsTemplate", () => {
-  it("显示我的页面标题和说明", () => {
+  it("显示我的页面标题", () => {
     const { container } = renderSettingsTemplate();
 
     expect(
       within(container).getByRole("heading", { name: "我的" }),
-    ).toBeInTheDocument();
-    expect(
-      within(container).getByText("管理个人信息、主题与应用设置"),
     ).toBeInTheDocument();
   });
 

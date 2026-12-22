@@ -74,7 +74,6 @@ export function SettingsProfileTemplate({
   return (
     <SettingsPageLayout
       back={{ href: routePaths.settings, label: pageText.backToSettings }}
-      subtitle={pageText.subtitle}
       title={pageText.title}
     >
       <Stack spacing={1.25}>

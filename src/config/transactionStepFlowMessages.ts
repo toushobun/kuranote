@@ -27,7 +27,6 @@ export const flowMessages = {
   notFound: (keyword: string) => `没有找到“${keyword}”`,
   addSearch: (keyword: string) => `新增商家“${keyword}”`,
   noMerchants: "还没有商家",
-  merchantHint: "先添加常去的商家，记账时点一下就能选",
   presets: "从预设添加",
   addMerchant: "新增商家",
   loadingItems: "正在准备明细…",

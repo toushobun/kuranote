@@ -74,7 +74,6 @@ export function CategoriesTemplate({
         href: routePaths.settings,
         label: categoryPageMessages.backToSettings,
       }}
-      subtitle={categoryPageMessages.subtitle}
       title={categoryPageMessages.title}
     >
       <CategoryList

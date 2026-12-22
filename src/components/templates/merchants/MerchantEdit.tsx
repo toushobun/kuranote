@@ -103,7 +103,6 @@ export function MerchantEditTemplate({
           href: routePaths.merchants,
           label: merchantPageMessages.backToMerchants,
         }}
-        subtitle={merchantPageMessages.editSubtitle}
         title={merchantText.edit}
       >
         <SectionCard sx={{ p: { xs: 2, sm: 3 } }}>

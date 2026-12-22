@@ -43,7 +43,6 @@ const fileMaxMegabytes = temporaryMemoLimits.fileMaxBytes / 1024 / 1024;
 
 export const temporaryMemoMessages = {
   title: "临时备忘录",
-  subtitle: "临时放文字和文件，只有自己能看到",
   backToProfile: "返回个人主页",
   loading: "临时备忘录加载中",
   textSectionLabel: "文字",

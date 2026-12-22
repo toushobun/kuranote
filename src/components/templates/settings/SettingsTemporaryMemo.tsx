@@ -14,7 +14,6 @@ export function SettingsTemporaryMemoTemplate({
   return (
     <SettingsPageLayout
       back={{ href: routePaths.settingsProfile, label: m.backToProfile }}
-      subtitle={m.subtitle}
       title={m.title}
     >
       <TemporaryMemoPanel initialView={view} />

@@ -17,7 +17,6 @@ export default function SuishoujiImportLoading() {
           href: routePaths.settingsData,
           label: dataTransferBackMessages.backToEntry,
         }}
-        subtitle={messages.subtitle}
         title={messages.title}
       >
         <Stack

@@ -99,7 +99,6 @@ export function DataImportTemplate({
         label: dataTransferBackMessages.backToEntry,
       }}
       title={dataImportPageMessages.title}
-      subtitle={dataImportPageMessages.subtitle}
     >
       <Stack spacing={2.5}>
         <DataImportFileCard

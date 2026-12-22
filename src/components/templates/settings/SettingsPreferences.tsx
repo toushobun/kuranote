@@ -47,7 +47,6 @@ export function SettingsPreferencesTemplate({
         label: settingsPreferencesPageMessages.backToSettings,
       }}
       title={settingsPreferencesPageMessages.title}
-      subtitle={settingsPreferencesPageMessages.subtitle}
     >
       <SettingsEntryGroupCard
         label={settingsPreferencesPageMessages.entriesLabel}

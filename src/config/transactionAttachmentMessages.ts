@@ -14,7 +14,7 @@ export const transactionAttachmentMessages = {
   photoSection: "照片",
   photoAdd: "添加照片",
   photoAddShort: "添加",
-  photoEmptyHint: `可以拍小票、发票、刷卡单，最多 ${transactionAttachmentLimits.maxCount} 张`,
+  photoEmptyHint: `最多 ${transactionAttachmentLimits.maxCount} 张`,
   photoUploading: "照片上传中…",
   photoRetry: "重试",
   photoRemove: "移除照片",
