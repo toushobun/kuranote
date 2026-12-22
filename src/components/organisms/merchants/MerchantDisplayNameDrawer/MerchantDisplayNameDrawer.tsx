@@ -99,7 +99,6 @@ export function MerchantDisplayNameDrawer({
   async function removeAlias(alias: MerchantAliasDraft) {
     const accepted = await confirm({
       title: merchantText.archiveAliasConfirmTitleFor(alias.alias),
-      description: merchantText.archiveAliasSaveDescription,
       confirmLabel: merchantText.deleteAlias,
       cancelLabel: merchantText.cancel,
       tone: "delete",

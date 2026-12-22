@@ -52,7 +52,7 @@ export const profileAvatarUploaderMessages = {
 export const profileNicknameDialogMessages = {
   title: "修改昵称",
   label: "昵称",
-  helperText: "1–100 个字符，首尾空白会被去除",
+  helperText: "最多 100 字",
   cancel: "取消",
   save: "保存",
   successTitle: "昵称已保存",

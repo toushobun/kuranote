@@ -180,7 +180,6 @@ export function LedgerSetupConfirmStep({
         </LedgerSetupSummaryCard>
 
         <LedgerSetupSummaryCard
-          description={messages.categories.description}
           icon={<CategoryRoundedIcon />}
           title={messages.categories.title}
         >

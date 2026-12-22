@@ -88,23 +88,14 @@ export function ImportJobProgressTemplate(
         {job.status === "running" ? (
           <>
             <Alert severity="info">{m.leaveHint}</Alert>
-            <Stack spacing={1}>
-              <ActionButton
-                color="error"
-                fullWidth
-                onClick={stopConfirmation.open}
-                variant="outlined"
-              >
-                {m.stopButton}
-              </ActionButton>
-              <Typography
-                color="textSecondary"
-                sx={{ textAlign: "center" }}
-                variant="body2"
-              >
-                {m.stopHint}
-              </Typography>
-            </Stack>
+            <ActionButton
+              color="error"
+              fullWidth
+              onClick={stopConfirmation.open}
+              variant="outlined"
+            >
+              {m.stopButton}
+            </ActionButton>
           </>
         ) : null}
         {job.status === "stopped" && job.executing ? (

@@ -130,7 +130,6 @@ export function LedgerBasicInfoFields({
 
       {afterCurrency}
       <BasicInfoField
-        helperText={ledgerBasicInfoFieldMessages.displayNameHelper}
         htmlFor="create-ledger-display-name"
         label={ledgerBasicInfoFieldMessages.displayNameLabel}
       >
@@ -181,9 +180,6 @@ export function LedgerBasicInfoFields({
             />
           ))}
         </Stack>
-        <Typography color="textSecondary" variant="body2">
-          {ledgerBasicInfoFieldMessages.colorHelper}
-        </Typography>
       </Stack>
     </Stack>
   );
@@ -191,13 +187,11 @@ export function LedgerBasicInfoFields({
 
 function BasicInfoField({
   children,
-  helperText,
   htmlFor,
   label,
   labelId,
 }: {
   children: ReactNode;
-  helperText?: string;
   htmlFor?: string;
   label: string;
   labelId?: string;
@@ -219,11 +213,6 @@ function BasicInfoField({
         </Typography>
       )}
       {children}
-      {helperText ? (
-        <Typography color="textSecondary" variant="body2">
-          {helperText}
-        </Typography>
-      ) : null}
     </Stack>
   );
 }

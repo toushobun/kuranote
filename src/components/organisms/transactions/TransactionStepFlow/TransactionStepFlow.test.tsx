@@ -559,7 +559,7 @@ describe("TransactionStepFlow 换商家", () => {
     const { props, rerender } = quickSetup();
     await selectEntryMerchant("7-Eleven");
     await selectEntryMerchant("LIFE超市", "7-Eleven");
-    expect(screen.getByText("正在按习惯准备明细…")).toBeInTheDocument();
+    expect(screen.getByText("正在准备明细…")).toBeInTheDocument();
 
     waitQuickRouteTimeout();
     expectSuggestionsLoadingRows(false);
@@ -581,7 +581,7 @@ describe("TransactionStepFlow 换商家", () => {
     const { props, rerender } = quickSetup();
     await selectEntryMerchant("7-Eleven");
     await selectEntryMerchant("LIFE超市", "7-Eleven");
-    expect(screen.getByText("正在按习惯准备明细…")).toBeInTheDocument();
+    expect(screen.getByText("正在准备明细…")).toBeInTheDocument();
 
     await changeReceiptNote();
     expectSuggestionsLoadingRows(false);
@@ -632,7 +632,7 @@ describe("TransactionStepFlow 换商家", () => {
     waitQuickRouteTimeout(quickRouteSuggestionTimeoutMs - 500);
     await selectEntryMerchant("星巴克", "LIFE超市");
     waitQuickRouteTimeout(1000);
-    expect(screen.getByText("正在按习惯准备明细…")).toBeInTheDocument();
+    expect(screen.getByText("正在准备明细…")).toBeInTheDocument();
 
     rerender(
       <TransactionStepFlow
@@ -1824,7 +1824,7 @@ describe("从旧记录发起的草稿", () => {
     expect(
       screen.getByRole("button", { name: "编辑明细 1" }),
     ).toBeInTheDocument();
-    expect(screen.queryByText("正在按习惯准备明细…")).toBeNull();
+    expect(screen.queryByText("正在准备明细…")).toBeNull();
     expect(screen.queryByText(/已按记账习惯/)).toBeNull();
     click("编辑明细 1");
     const different = await screen.findByRole("button", {
@@ -1889,7 +1889,7 @@ describe("从旧记录发起的草稿", () => {
     expect(candidate).toHaveAttribute("aria-pressed", "true");
     click("取消");
     expect(screen.queryByRole("button", { name: "编辑明细 1" })).toBeNull();
-    expect(screen.queryByText("正在按习惯准备明细…")).toBeNull();
+    expect(screen.queryByText("正在准备明细…")).toBeNull();
   });
   it("取消首次商家选择后手动添加明细，不因自动补全商家再次打开初始抽屉", async () => {
     setupOffsetDraft({

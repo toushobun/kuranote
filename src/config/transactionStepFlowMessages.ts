@@ -1,5 +1,4 @@
 import { noMerchantLabel } from "internal/transaction";
-import { merchantRecentTransactionLimit } from "@/constants/recentUsage";
 
 export const flowMessages = {
   creationClose: "关闭",
@@ -31,12 +30,11 @@ export const flowMessages = {
   merchantHint: "先添加常去的商家，记账时点一下就能选",
   presets: "从预设添加",
   addMerchant: "新增商家",
-  loadingItems: "正在按习惯准备明细…",
+  loadingItems: "正在准备明细…",
   loadingPayments: "正在读取常用账户…",
   accounts: "收支账户",
   holder: (names: string[]) => `持有人：${names.join("、") || "未指定"}`,
   recommended: "推荐账户",
-  recommendationHint: `按这家商家最近 ${merchantRecentTransactionLimit} 笔记录`,
   otherAccounts: "其他账户",
   allAccounts: "全部账户",
   noAccounts: "还没有收支账户",
@@ -148,8 +146,7 @@ export const transferReceiptMessages = {
   fee: "手续费",
   addFee: "＋ 添加手续费",
   feeTitle: (currency: string) => `手续费（${currency}）`,
-  feeDetails: (accountName: string) =>
-    `从 ${accountName} 扣 · 计入「手续费」支出`,
+  feeDetails: (accountName: string) => `从 ${accountName} 扣`,
   removeFee: "删除手续费",
   feeInvalid: "手续费金额无效，请按转出账户币种重新输入",
   feeTotalDebit: (accountName: string, amount: string) =>
@@ -162,7 +159,7 @@ export const transferReceiptMessages = {
   sourceAmountTitle: (currency: string) => `转出金额（${currency}）`,
   targetAmountTitle: (currency: string) => `到账金额（${currency}）`,
   exchangeRate: (base: string, quote: string, rate: string) =>
-    `汇率 1 ${base} ≈ ${rate} ${quote}（按两边金额算出）`,
+    `汇率 1 ${base} ≈ ${rate} ${quote}`,
   prefilledExchangeRate: (
     base: string,
     quote: string,
@@ -217,7 +214,6 @@ export const transactionItemPickerMessages = {
     { id: "refund", label: "退款" },
     { id: "reimbursement", label: "报销" },
   ] as const,
-  linkedHint: "退款 / 报销先抵消原支出，超出的部分算作收入。",
   searchCategory: "搜索小分类",
   missingCategories: "请先新增分类。",
   noMatchingCategory: "没有匹配的小分类",
@@ -281,8 +277,8 @@ export const transactionLinkCandidateMessages = {
     `剩余未${kind === "refund" ? "退" : "报"} ${amount}`,
   settledHint: (kind: "refund" | "reimbursement") =>
     kind === "refund"
-      ? "这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入"
-      : "这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入",
+      ? "已结清，再退的部分算作收入"
+      : "已结清，再报的部分算作收入",
   remainingWithSurplus: (
     kind: "refund" | "reimbursement",
     remaining: string,

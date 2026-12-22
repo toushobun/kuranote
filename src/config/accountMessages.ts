@@ -26,15 +26,13 @@ export const accountFormMessages = {
   amountSection: "金额",
   currencyLabel: "货币",
   initialBalanceLabel: "初始金额",
-  initialBalanceHelper: "信用卡欠款请填负数，之后可用余额调整修改",
+  initialBalanceHelper: "信用卡欠款请填负数",
   currentBalanceLabel: "当前余额",
   currentBalanceHelper: "修改后会自动记一笔余额调整，可附上备注",
   holderSection: "持有人",
-  holderHelper: "用于标识该账户的主要使用者，最多选择 1 位，可不选",
   noHolderOptions: "当前账本没有可选持有人。",
   preservedHolderLabel: (name: string) => `${name}（非活跃）`,
-  preservedHolderHelper:
-    "非活跃成员持有人不能在这里选择；不选新持有人时保存会保留，选了新持有人则会被替换",
+  preservedHolderHelper: "选了新持有人会替换原持有人",
   cancel: "取消",
   save: "保存账户",
   saveChanges: "保存修改",
@@ -42,5 +40,4 @@ export const accountFormMessages = {
 
 export const accountIconMessages = {
   websiteLabel: "网址（可选）",
-  websiteHelper: "填写银行、钱包或卡的官网，可获取网站图标。",
 } as const;

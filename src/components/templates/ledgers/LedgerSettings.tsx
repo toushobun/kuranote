@@ -518,19 +518,13 @@ function SettingsDivider() {
   return <Box aria-hidden="true" sx={dividerSx} />;
 }
 
-function HelperText({
-  children,
-  icon = <InfoOutlinedIcon />,
-  strong = false,
-}: {
-  children: ReactNode;
-  icon?: ReactNode;
-  strong?: boolean;
-}) {
+function HelperText({ children }: { children: ReactNode }) {
   return (
-    <Stack direction="row" spacing={0.65} sx={helperTextSx(strong)}>
-      <Box sx={helperIconSx}>{icon}</Box>
-      <Typography variant="body2" sx={{ fontWeight: strong ? 700 : 500 }}>
+    <Stack direction="row" spacing={0.65} sx={helperTextSx}>
+      <Box sx={helperIconSx}>
+        <InfoOutlinedIcon />
+      </Box>
+      <Typography variant="body2" sx={{ fontWeight: 500 }}>
         {children}
       </Typography>
     </Stack>
@@ -747,9 +741,6 @@ function MemberSettingsDialogContent({
               </Stack>
             </Stack>
           </Stack>
-          <HelperText icon={<InfoOutlinedIcon />} strong>
-            个性色将用于当前账本内的成员标识与记录展示
-          </HelperText>
         </Stack>
 
         <SettingsDivider />
@@ -784,10 +775,6 @@ function MemberSettingsDialogContent({
             ))}
           </TextField>
         </SettingsField>
-
-        {member.role === "owner" && canManageMembers ? (
-          <HelperText>所有者权限暂不在这里变更。</HelperText>
-        ) : null}
 
         <Stack direction="row" spacing={1.5} sx={{ pt: 0.4 }}>
           <Button
@@ -920,13 +907,11 @@ const memberNoteDividerSx = {
   ml: 7.35,
 };
 
-function helperTextSx(strong: boolean) {
-  return {
-    alignItems: "center",
-    color: strong ? "var(--user-theme-action-text)" : "text.secondary",
-    px: 0.4,
-  } as const;
-}
+const helperTextSx = {
+  alignItems: "center",
+  color: "text.secondary",
+  px: 0.4,
+} as const;
 
 const helperIconSx = {
   alignItems: "center",

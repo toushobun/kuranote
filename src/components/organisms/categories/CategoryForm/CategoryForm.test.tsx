@@ -177,11 +177,7 @@ describe("CategoryForm", () => {
     renderForm();
     fireEvent.click(screen.getByRole("button", { name: "新增分类" }));
 
-    expect(
-      screen.getByText(
-        "留空时创建大分类；选择大分类时创建可用于记账的小分类。",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("留空即为大分类")).toBeInTheDocument();
   });
 
   it("支出类型下只显示支出分类选项", () => {

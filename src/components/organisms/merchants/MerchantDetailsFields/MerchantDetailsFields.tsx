@@ -2,7 +2,6 @@
 
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
@@ -76,23 +75,18 @@ export function MerchantDetailsFields({
 
       {displayNameField}
 
-      <Stack spacing={0.5}>
-        <WebsiteIconField
-          label={merchantText.websiteLabel}
-          placeholder={merchantText.websitePlaceholder}
-          buttonLabel={entityAvatarMessages.fetch}
-          websiteUrl={websiteUrl}
-          loading={icon.status === "loading"}
-          onWebsiteUrlChange={(value) => {
-            onWebsiteUrlChange(value);
-            icon.clear();
-          }}
-          onClick={icon.fetchIcon}
-        />
-        <Typography color="textSecondary" variant="body2">
-          {merchantText.websiteHelper}
-        </Typography>
-      </Stack>
+      <WebsiteIconField
+        label={merchantText.websiteLabel}
+        placeholder={merchantText.websitePlaceholder}
+        buttonLabel={entityAvatarMessages.fetch}
+        websiteUrl={websiteUrl}
+        loading={icon.status === "loading"}
+        onWebsiteUrlChange={(value) => {
+          onWebsiteUrlChange(value);
+          icon.clear();
+        }}
+        onClick={icon.fetchIcon}
+      />
 
       <TextField
         fullWidth
