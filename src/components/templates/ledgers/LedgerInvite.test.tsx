@@ -6,16 +6,19 @@ import {
   ledgerInviteErrorMessages,
 } from "internal/ledger";
 import { hasUseClientDirective } from "test/clientBoundary";
+import { canvasConfettiMock } from "test/mocks/canvasConfetti";
 
 import { LedgerInviteTemplate } from "./LedgerInvite";
 
 const mocks = vi.hoisted(() => ({
+  prefetch: vi.fn(),
   push: vi.fn(),
   refresh: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
+    prefetch: mocks.prefetch,
     push: mocks.push,
     refresh: mocks.refresh,
   }),
@@ -86,8 +89,32 @@ describe("LedgerInviteTemplate", () => {
         method: "POST",
       });
     });
-    expect(mocks.push).toHaveBeenCalledWith("/dashboard");
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/dashboard"));
     expect(mocks.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("接受邀请成功后先换上已加入插图、放礼花，按钮保持处理中，再进入 Dashboard", async () => {
+    render(
+      <LedgerInviteTemplate preview={validPreview} token="invite-token" />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "加入账本" }));
+
+    expect(
+      await screen.findByRole("img", { name: "已经加入账本插图" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("img", { name: "邀请加入账本插图" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "加入中…" })).toBeDisabled();
+    expect(mocks.prefetch).toHaveBeenCalledWith("/dashboard");
+    expect(mocks.push).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(canvasConfettiMock.fire).toHaveBeenCalledWith(
+        expect.objectContaining({ spread: 100 }),
+      ),
+    );
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/dashboard"));
   });
 
   it("接受邀请失败时在当前页面显示错误弹框", async () => {

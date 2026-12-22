@@ -8,6 +8,8 @@ import {
   createLoadInviteMembersMock,
   renderLedgerSetupWizard,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardTestUtils";
+import { mockMatchMedia } from "test/matchMedia";
+import { canvasConfettiMock } from "test/mocks/canvasConfetti";
 import { createLedgerSetupConfirmProgressFixture } from "test/mocks/ledgerSetup";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { routerMock } from "test/mocks/navigation";
@@ -32,6 +34,8 @@ setupGuardHistoryMock();
 
 afterEach(() => {
   routerMock.push.mockClear();
+  canvasConfettiMock.create.mockClear();
+  canvasConfettiMock.fire.mockClear();
 });
 
 const twoPlaceholderMembers: LedgerSetupInviteMembers = {
@@ -85,8 +89,10 @@ describe("LedgerSetupCompleteScreen", () => {
       loadInviteMembers: createLoadInviteMembersMock(twoPlaceholderMembers),
     });
 
-    // 商家 fixture 中 Apple、Amazon 各属于两个标签，去重后为 5 家。
-    expect(getStats()).toEqual(["账户:2", "商家:5", "待邀请成员:2"]);
+    // 商家 fixture 中 Apple、Amazon 各属于两个标签，去重后为 5 家。数字从 0 跳到最终值。
+    await waitFor(() =>
+      expect(getStats()).toEqual(["账户:2", "商家:5", "待邀请成员:2"]),
+    );
   });
 
   it("数字为 0 的项目隐藏", async () => {
@@ -96,7 +102,7 @@ describe("LedgerSetupCompleteScreen", () => {
       }),
     });
 
-    expect(getStats()).toEqual(["商家:5"]);
+    await waitFor(() => expect(getStats()).toEqual(["商家:5"]));
   });
 
   it("全部为 0 时不显示摘要卡片", async () => {
@@ -137,6 +143,32 @@ describe("LedgerSetupCompleteScreen", () => {
     } else {
       await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
       expect(routerMock.push).not.toHaveBeenCalled();
+    }
+  });
+
+  it("打开时从两侧放礼花", async () => {
+    await renderCompleteScreen();
+
+    await waitFor(() =>
+      expect(canvasConfettiMock.fire).toHaveBeenCalledWith(
+        expect.objectContaining({ angle: 60 }),
+      ),
+    );
+    expect(canvasConfettiMock.fire).toHaveBeenCalledWith(
+      expect.objectContaining({ angle: 120 }),
+    );
+  });
+
+  it("系统开启减弱动态效果时不放礼花，数字直接显示最终值", async () => {
+    const restoreMatchMedia = mockMatchMedia(true);
+    try {
+      await renderCompleteScreen();
+
+      expect(getStats()).toEqual(["账户:2", "商家:5"]);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(canvasConfettiMock.create).not.toHaveBeenCalled();
+    } finally {
+      restoreMatchMedia();
     }
   });
 

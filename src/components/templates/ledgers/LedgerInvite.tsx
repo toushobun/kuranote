@@ -12,13 +12,15 @@ import Typography from "@mui/material/Typography";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { SoftCard } from "atoms/ui/SoftCard";
 import { routePaths } from "config/paths";
 import { executeClientMutation } from "lib/api/clientMutation";
 import { LedgerInviteRoleRow } from "molecules/ledgers/LedgerInviteRoleRow";
 import { LedgerInviteIdentityNotice } from "molecules/ledgers/LedgerInviteIdentityNotice";
+import { celebrationPopInSx } from "molecules/ui/celebration/celebrationMotion";
+import { launchCelebration } from "molecules/ui/celebration/launchCelebration";
 import { FailureFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import {
   ledgerInviteErrorCodes,
@@ -27,7 +29,14 @@ import {
 } from "internal/ledger";
 import { PageShell } from "templates/layout/PageShell";
 import { fullViewportPageBackgroundSx } from "templates/layout/fullViewportPageBackgroundSx";
+import { designTokens } from "theme/theme";
+import { defaultUserThemeKey } from "theme/userThemeTokens";
 import type { LedgerInviteRole } from "types/ledgers";
+
+const joinedIllustration = {
+  alt: "已经加入账本插图",
+  src: "/assets/ledger-invite/invite-joined.png",
+};
 
 const inviteRoleDescriptions: Record<LedgerInviteRole, string> = {
   admin: "加入后可管理账本、成员与基础设置，并共同记录数据。",
@@ -49,14 +58,21 @@ export function LedgerInviteTemplate({
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // 刚接受邀请：插画换成「已加入」猫咪并放礼花，稍后进入首页。
+  const [joined, setJoined] = useState(false);
+  const illustrationSlotRef = useRef<HTMLDivElement>(null);
+  const navigateTimerRef = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(navigateTimerRef.current), []);
   const isAlreadyMember = preview.status === "already_member";
   const isInvalid =
     preview.status === "invalid" ||
     preview.status === "revoked" ||
     preview.status === "accepted";
+  const canJoin = !isInvalid && !isAlreadyMember;
   // 只有有效的绑定邀请才展示身份说明；名字来自预览 RPC 实时读取的占位名。
   const identityName =
-    !isInvalid && !isAlreadyMember && preview.isPlaceholderBound
+    canJoin && preview.isPlaceholderBound
       ? preview.placeholderDisplayName
       : null;
   const illustration = isInvalid
@@ -65,10 +81,7 @@ export function LedgerInviteTemplate({
         src: "/assets/ledger-invite/invite-invalid.png",
       }
     : isAlreadyMember
-      ? {
-          alt: "已经加入账本插图",
-          src: "/assets/ledger-invite/invite-joined.png",
-        }
+      ? joinedIllustration
       : {
           alt: "邀请加入账本插图",
           src: "/assets/kura-invite/invite_illustration.png",
@@ -81,29 +94,45 @@ export function LedgerInviteTemplate({
     setErrorMessage(null);
     setIsSubmitting(true);
 
-    try {
-      const result = await executeClientMutation({
-        fallbackErrorMessage:
-          ledgerInviteErrorMessages[ledgerInviteErrorCodes.acceptFailed],
-        init: {
-          body: JSON.stringify({ token }),
-          headers: { "Content-Type": "application/json" },
-          method: "POST",
-        },
-        networkErrorMessage: "加入账本失败，请检查网络后重试。",
-        onSuccess: () => {
-          router.push(routePaths.dashboard);
-          router.refresh();
-        },
-        url: "/api/ledger-invites/accept",
-      });
+    const result = await executeClientMutation({
+      fallbackErrorMessage:
+        ledgerInviteErrorMessages[ledgerInviteErrorCodes.acceptFailed],
+      init: {
+        body: JSON.stringify({ token }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      },
+      networkErrorMessage: "加入账本失败，请检查网络后重试。",
+      onSuccess: celebrateAndEnterDashboard,
+      url: "/api/ledger-invites/accept",
+    });
 
-      if (!result.ok) {
-        setErrorMessage(result.errorMessage);
-      }
-    } finally {
+    if (!result.ok) {
+      setErrorMessage(result.errorMessage);
       setIsSubmitting(false);
     }
+  }
+
+  /** 加入成功：猫咪蹦出来、从插画处放一小束礼花，按钮保持处理中直到进入首页。 */
+  function celebrateAndEnterDashboard() {
+    setJoined(true);
+    router.prefetch(routePaths.dashboard);
+    const slot = illustrationSlotRef.current?.getBoundingClientRect();
+    launchCelebration({
+      origin: slot
+        ? {
+            x: (slot.left + slot.width / 2) / window.innerWidth,
+            y: (slot.top + slot.height * 0.45) / window.innerHeight,
+          }
+        : undefined,
+      pattern: "burst",
+      // 邀请页在 AppShell 之外，按默认主题显示，礼花颜色与之一致。
+      themeKey: defaultUserThemeKey,
+    });
+    navigateTimerRef.current = window.setTimeout(() => {
+      router.push(routePaths.dashboard);
+      router.refresh();
+    }, designTokens.motion.celebration.joinNavigateDelay);
   }
 
   return (
@@ -113,16 +142,21 @@ export function LedgerInviteTemplate({
         <Stack spacing={2.5} sx={{ minHeight: "100dvh", py: 2 }}>
           <Box
             data-testid="ledger-invite-page-illustration-slot"
+            ref={illustrationSlotRef}
             sx={illustrationSlotSx}
           >
-            <Image
-              alt={illustration.alt}
-              fill
-              priority
-              sizes="(max-width: 600px) 100vw, 420px"
-              src={illustration.src}
-              style={{ objectFit: "cover", objectPosition: "top right" }}
-            />
+            {joined ? null : (
+              <InviteIllustrationImage priority {...illustration} />
+            )}
+            {canJoin ? (
+              // 先加载好「已加入」插图，加入成功时立即换上。
+              <Box hidden={!joined} sx={joined ? joinedSx : undefined}>
+                <InviteIllustrationImage
+                  {...joinedIllustration}
+                  alt={joined ? joinedIllustration.alt : ""}
+                />
+              </Box>
+            ) : null}
             <IconButton
               aria-label="返回"
               component={Link}
@@ -225,6 +259,34 @@ export function LedgerInviteTemplate({
     </>
   );
 }
+
+function InviteIllustrationImage({
+  alt,
+  priority = false,
+  src,
+}: {
+  alt: string;
+  priority?: boolean;
+  src: string;
+}) {
+  return (
+    <Image
+      alt={alt}
+      fill
+      loading={priority ? undefined : "eager"}
+      priority={priority}
+      sizes="(max-width: 600px) 100vw, 420px"
+      src={src}
+      style={{ objectFit: "cover", objectPosition: "top right" }}
+    />
+  );
+}
+
+const joinedSx = {
+  ...celebrationPopInSx,
+  inset: 0,
+  position: "absolute",
+};
 
 const pageShellSx = {
   px: { xs: 1.5, sm: 2 },

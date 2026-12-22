@@ -6,6 +6,7 @@ import Fade from "@mui/material/Fade";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import type { ReactElement } from "react";
 import { designTokens } from "theme/theme";
+import { reducedMotionQuery } from "utils/prefersReducedMotion";
 
 const { duration, easing } = designTokens.motion.presetDisclosure;
 
@@ -34,7 +35,7 @@ export function PresetDisclosurePanel({
   expanded: boolean;
   id: string;
 }) {
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const reducedMotion = useMediaQuery(reducedMotionQuery);
   const timeout = reducedMotion ? 0 : duration;
   // 首次展开时才挂载；收起后保留（inert + 隐藏），避免再次展开时重建整列行造成卡顿。
   return (

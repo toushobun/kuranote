@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { userEvent, within } from "storybook/test";
 
 import { LedgerInviteTemplate } from "./LedgerInvite";
 
@@ -25,6 +26,23 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Valid: Story = {};
+
+/** 点「加入账本」成功后：插画换成「已加入」猫咪并放礼花，约 1.3 秒后进入首页。 */
+export const JoinCelebration: Story = {
+  name: "加入成功的庆祝",
+  beforeEach() {
+    const originalFetch = window.fetch;
+    window.fetch = async () => Response.json({ ok: true });
+    return () => {
+      window.fetch = originalFetch;
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "加入账本" }));
+    await canvas.findByRole("img", { name: "已经加入账本插图" });
+  },
+};
 
 export const Admin: Story = {
   args: {

@@ -4,13 +4,17 @@ import Box from "@mui/material/Box";
 import DialogContent from "@mui/material/DialogContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useEffect, useState } from "react";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { SoftCard } from "atoms/ui/SoftCard";
 import { ledgerSetupCompleteMessages } from "config/ledgerSetupMessages";
 import { LedgerSetupCompleteIllustration } from "molecules/ledgers/LedgerSetupCompleteIllustration/LedgerSetupCompleteIllustration";
+import { launchCelebration } from "molecules/ui/celebration/launchCelebration";
+import { useCountUp } from "molecules/ui/celebration/useCountUp";
 import type { LedgerSetupCompletion } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStepTypes";
 import { designTokens } from "theme/theme";
+import { useUserTheme } from "theme/UserThemeProvider";
 
 const messages = ledgerSetupCompleteMessages;
 
@@ -27,6 +31,7 @@ type LedgerSetupCompleteScreenProps = {
 /**
  * 创建账本向导的完成页（第 6 步之后，不计入进度条）。
  * 统计来自完成写入时保存的数据与第 6 步最新读取的待邀请成员数，为 0 的项目隐藏。
+ * 打开时两侧放礼花、插画动起来、数字从 0 跳到最终值（一个账本只看到一次）。
  */
 export function LedgerSetupCompleteScreen({
   completion,
@@ -42,6 +47,19 @@ export function LedgerSetupCompleteScreen({
       label: messages.stats.placeholderMembers,
     },
   ].filter(({ count }) => count > 0);
+  const { themeKey } = useUserTheme();
+  // 只在完成页出现时放一次，之后换主题不重放。
+  const [celebrationThemeKey] = useState(themeKey);
+
+  useEffect(
+    () =>
+      launchCelebration({
+        delay: designTokens.motion.celebration.confettiDelay,
+        pattern: "sideCannons",
+        themeKey: celebrationThemeKey,
+      }),
+    [celebrationThemeKey],
+  );
 
   return (
     <>
@@ -70,9 +88,7 @@ export function LedgerSetupCompleteScreen({
                     <Typography component="dt" sx={statLabelSx}>
                       {label}
                     </Typography>
-                    <Typography component="dd" sx={statCountSx}>
-                      {count}
-                    </Typography>
+                    <StatCount count={count} />
                   </Box>
                 ))}
               </Box>
@@ -93,6 +109,15 @@ export function LedgerSetupCompleteScreen({
         </PrimaryActionButton>
       </Box>
     </>
+  );
+}
+
+function StatCount({ count }: { count: number }) {
+  const value = useCountUp(count);
+  return (
+    <Typography component="dd" sx={statCountSx}>
+      {value}
+    </Typography>
   );
 }
 

@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "utils/prefersReducedMotion";
+
 /** 并列内容切换的方向：1 = 新内容从右推入，-1 = 从左推入。 */
 export type SlideDirection = 1 | -1;
 
@@ -10,8 +12,6 @@ type SlideSwitchOptions = {
   duration: number;
   easing: string;
 };
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 /** 按并列顺序决定方向：目标排在当前之后从右推入，否则从左推入。 */
 export function slideDirectionBetween(
@@ -43,7 +43,7 @@ export function animateSlideSwitch({
   const timing = { duration, easing };
   // 旧内容停在终点，避免动画结束到被移除之间闪回原位。
   const exitTiming = { ...timing, fill: "forwards" as const };
-  const reduced = window.matchMedia?.(reducedMotionQuery).matches ?? false;
+  const reduced = prefersReducedMotion();
   const animations = reduced
     ? [
         exit.animate([{ opacity: 1 }, { opacity: 0 }], exitTiming),
