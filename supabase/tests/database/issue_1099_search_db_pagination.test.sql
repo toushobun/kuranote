@@ -322,10 +322,10 @@ select ok(exists (
     select 1 from jsonb_array_elements(pg_temp.search_page('业务超市')->'entries') entry
     where entry->>'recordId' = '10990000-0000-4000-8000-000000000042'
 ), '首选商家别名可被搜索');
-select ok(not exists (
+select ok(exists (
     select 1 from jsonb_array_elements(pg_temp.search_page('Gyomu Super')->'entries') entry
     where entry->>'recordId' = '10990000-0000-4000-8000-000000000042'
-), '非首选别名不会被搜索');
+), '非首选别名也能被搜索（#1283）');
 
 select is((pg_temp.search_page('8753142')->>'totalCount')::integer, 1,
     '普通记录命中多明细合计的净金额');

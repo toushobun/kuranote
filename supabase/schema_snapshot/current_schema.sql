@@ -8187,6 +8187,19 @@ with args as (
         lower(left(trim(coalesce(p_query, '')), 80)) as term,
         regexp_replace(left(trim(coalesce(p_query, '')), 80), '[[:space:],，¥￥円]', '', 'g') as amount_term
 )
+, alias_merchants as materialized (
+    select array(
+        select ma.merchant_id
+        from public.merchant_alias ma
+        join public.merchant am
+          on am.id = ma.merchant_id
+        cross join args
+        where am.ledger_id = p_ledger_id
+          and args.term <> ''
+          and not ma.is_archived
+          and strpos(lower(btrim(ma.alias, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
+    ) as ids
+)
 select
     tr.id as record_id,
     tr.transaction_at,
@@ -8195,14 +8208,6 @@ select
 from public.transaction_record tr
 left join public.merchant m
   on m.id = tr.merchant_id and m.ledger_id = tr.ledger_id
-left join lateral (
-    select ma.alias
-    from public.merchant_alias ma
-    where ma.merchant_id = tr.merchant_id
-      and ma.is_preferred
-      and not ma.is_archived
-    limit 1
-) preferred_alias on true
 left join public.app_user au on au.id = tr.created_by
 left join public.ledger_member_display_setting setting
   on setting.ledger_id = tr.ledger_id and setting.user_id = tr.created_by
@@ -8234,13 +8239,20 @@ left join lateral (
       and ti.transaction_record_id = tr.id
 ) amounts on true
 cross join args
+cross join alias_merchants
 where tr.ledger_id = p_ledger_id
   and tr.status = 'active'
   and tr.type in ('normal', 'transfer', 'balance_adjustment')
   and (select public.current_user_is_active_ledger_member(p_ledger_id))
   and (
       args.term = ''
-      or (tr.type = 'normal' and strpos(lower(left(btrim(coalesce(preferred_alias.alias, m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0)
+      or (
+          tr.type = 'normal'
+          and (
+              strpos(lower(btrim(coalesce(m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
+              or tr.merchant_id = any(alias_merchants.ids)
+          )
+      )
       or strpos(lower(left(btrim(coalesce(case when tr.type = 'normal' then coalesce(tr.note, amounts.first_note) else tr.note end, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
       or strpos(lower(left(btrim(coalesce(nullif(btrim(setting.display_name, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), ''), au.display_name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
       or (
