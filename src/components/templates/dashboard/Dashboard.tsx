@@ -30,6 +30,8 @@ import type {
 } from "types/ledgers";
 import { formatAmount } from "utils/accounts";
 
+import { mainPageFullBleedSx } from "templates/layout/mainPageGutter";
+
 import { dashboardHeroLayout as heroLayout } from "./dashboardLayout";
 
 const incomeColor = "var(--user-theme-income-amount)";
@@ -119,7 +121,7 @@ function DashboardContentFrame({ children }: { children: ReactNode }) {
         boxShadow: "none",
         mb: bottomNavigationLayout.shellPaddingBottomOffset,
         minHeight: "100dvh",
-        mx: { xs: -2, sm: "calc(50% - 50vw)" },
+        ...mainPageFullBleedSx,
         // AppShell Container 的 py: 4，此处用负 margin 抵消使首页内容从顶部开始。
         mt: -4,
         overflow: "hidden",
@@ -127,7 +129,6 @@ function DashboardContentFrame({ children }: { children: ReactNode }) {
         pb: bottomNavigationLayout.dashboardContentPaddingBottom,
         pt: heroLayout.containerPadding,
         position: "relative",
-        width: { xs: "calc(100% + 32px)", sm: "100vw" },
       }}
     >
       <DashboardHeroBackground />
