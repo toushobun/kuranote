@@ -37,14 +37,9 @@ export const designTokens = {
     full: 999,
   },
   opacity: {
-    navigationTap: 0.16,
     disabled: 0.56,
   },
   motion: {
-    navigationTap: {
-      touchDelay: 80,
-      moveThreshold: 8,
-    },
     skeletonFade: 200,
     actionButton: {
       pendingDelay: 150,
