@@ -38,7 +38,6 @@ export const flowMessages = {
   otherAccounts: "其他账户",
   allAccounts: "全部账户",
   noAccounts: "还没有收支账户",
-  accountHint: "添加一个账户，记录这笔钱从哪里出、到哪里去",
   addAccount: "新增账户",
   addItem: "添加明细",
   automaticNotice: "已按照你的习惯自动添加部分内容",

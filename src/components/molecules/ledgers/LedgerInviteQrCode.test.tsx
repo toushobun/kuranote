@@ -17,9 +17,7 @@ describe("LedgerInviteQrCode", () => {
     expect(qrCode).toHaveAttribute("data-qr-value", inviteLink);
     expect(qrCode.querySelector("path")).toHaveAttribute("d");
     expect(screen.getByText("家庭账本")).toBeInTheDocument();
-    expect(
-      screen.getByText("使用手机相机扫码，打开邀请确认页"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("用相机扫码加入")).toBeInTheDocument();
   });
 
   it("链接不可用时不展示可扫描二维码", () => {

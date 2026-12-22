@@ -195,18 +195,12 @@ const filterRowSx = {
 
 const accountSaveSuccessDialogTextByResult: Record<
   AccountSaveResult,
-  { description: string; title: string }
+  { description?: string; title: string }
 > = {
   archived: {
     description: "账户已删除，历史记录不会被删除。",
     title: "删除成功",
   },
-  created: {
-    description: "账户已创建。",
-    title: "新增成功",
-  },
-  updated: {
-    description: "账户修改已保存。",
-    title: "保存成功",
-  },
+  created: { title: "新增成功" },
+  updated: { title: "保存成功" },
 };
