@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import type { TransactionListItem } from "types/transactions";
+import { emptyTransactionSearchView } from "internal/transaction";
+import type {
+  TransactionListItem,
+  TransactionSearchView,
+} from "types/transactions";
+import { groupTransactionItemsByDate } from "utils/transactions";
 
 import { TransactionSearchTemplate } from "./TransactionSearch";
 
@@ -29,18 +34,58 @@ const longTextItem = createStoryItem({
   recorderName: "家庭成员名字也很长",
 });
 
+function createSearchView(items: TransactionListItem[]): TransactionSearchView {
+  const expense = items
+    .reduce((total, item) => total + Number(item.amount), 0)
+    .toString();
+  return {
+    groupView: {
+      groupBy: "month",
+      groups: [
+        {
+          id: "month:2026-07",
+          key: "2026-07",
+          label: "2026年7月",
+          summary: {
+            balance: `-${expense}`,
+            currency: "JPY",
+            expense,
+            income: "0",
+          },
+          transactionCount: items.length,
+        },
+        {
+          id: "month:2026-06",
+          key: "2026-06",
+          label: "2026年6月",
+          summary: {
+            balance: "-3200",
+            currency: "JPY",
+            expense: "3200",
+            income: "0",
+          },
+          transactionCount: 2,
+        },
+      ],
+      initialDateGroupsByGroupId: {
+        "month:2026-07": groupTransactionItemsByDate(items, "JPY"),
+      },
+      initialExpandedGroupId: "month:2026-07",
+      initialNextItemOffsetByGroupId: { "month:2026-07": null },
+      nextOffset: null,
+    },
+    totalCount: items.length + 2,
+  };
+}
+
 const meta = {
   title: "Templates/Transactions/TransactionSearchTemplate",
   component: TransactionSearchTemplate,
   args: {
     errorMessage: null,
-    initialPage: {
-      items: searchItems,
-      nextOffset: null,
-      totalCount: searchItems.length,
-    },
     initialQuery: "便利店",
     isLoading: false,
+    searchView: createSearchView(searchItems),
   },
 } satisfies Meta<typeof TransactionSearchTemplate>;
 
@@ -48,30 +93,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  name: "搜索结果",
+  name: "搜索结果（按月份分组）",
 };
 
 export const EmptyKeyword: Story = {
   name: "未输入关键词",
   args: {
-    initialPage: {
-      items: [],
-      nextOffset: null,
-      totalCount: 0,
-    },
     initialQuery: "",
+    searchView: emptyTransactionSearchView,
   },
 };
 
 export const NoResults: Story = {
   name: "无搜索结果",
   args: {
-    initialPage: {
-      items: [],
-      nextOffset: null,
-      totalCount: 0,
-    },
     initialQuery: "不存在的商家",
+    searchView: emptyTransactionSearchView,
   },
 };
 
@@ -79,6 +116,7 @@ export const Loading: Story = {
   name: "加载中",
   args: {
     isLoading: true,
+    searchView: emptyTransactionSearchView,
   },
 };
 
@@ -92,11 +130,7 @@ export const WithError: Story = {
 export const LongKeywordAndMerchant: Story = {
   name: "长关键词和长商家名",
   args: {
-    initialPage: {
-      items: [longTextItem],
-      nextOffset: null,
-      totalCount: 1,
-    },
+    searchView: createSearchView([longTextItem]),
     initialQuery: "超级长名字的星巴克海洋馆旁边分店 8754 家庭成员名字也很长",
   },
 };

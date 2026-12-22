@@ -207,12 +207,9 @@ export type TransactionMonthPage = {
   nextOffset: number | null;
 };
 
-export type TransactionListPage = {
-  items: TransactionListItem[];
-  nextOffset: number | null;
-};
-
-export type TransactionSearchPage = TransactionListPage & {
+/** 明细搜索结果（#1275）：与明细列表一样按月份分组，另带命中的总条数。 */
+export type TransactionSearchView = {
+  groupView: TransactionTimeGroupViewData;
   totalCount: number;
 };
 

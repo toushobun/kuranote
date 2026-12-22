@@ -5206,74 +5206,21 @@ begin
     ),
     record_matched as (
         select
-            tr.id as record_id,
+            matched.record_id,
             null::uuid as item_id,
-            tr.transaction_at,
-            tr.created_at,
-            tr.merchant_id,
+            matched.transaction_at,
+            matched.created_at,
+            matched.merchant_id,
             null::integer as sort_order,
             false as settled
-        from public.transaction_record tr
-        left join public.merchant m
-          on m.id = tr.merchant_id and m.ledger_id = tr.ledger_id
-        -- 列表显示的是首选别名；搜索必须与 MerchantRepository 的显示名称一致。
-        left join lateral (
-            select ma.alias
-            from public.merchant_alias ma
-            where ma.merchant_id = tr.merchant_id
-              and ma.is_preferred
-              and not ma.is_archived
-            limit 1
-        ) preferred_alias on true
-        left join public.app_user au on au.id = tr.created_by
-        left join public.ledger_member_display_setting setting
-          on setting.ledger_id = tr.ledger_id and setting.user_id = tr.created_by
-        left join lateral (
-            select
-                (array_agg(ti.note order by ti.sort_order, ti.id))[1] as first_note,
-                coalesce(bool_or(
-                    ti.category_id is null
-                    and (select amount_term from args) ~ '[0-9]'
-                    and strpos(trim_scale(ti.amount)::text, (select amount_term from args)) > 0
-                ), false) as has_transfer_amount,
-                (array_agg(ti.balance_delta order by ti.sort_order, ti.id))[1] as first_delta,
-                coalesce(sum(
-                    case
-                        when c.type = 'income' then ti.business_net_amount
-                        when c.type = 'expense' then -ti.business_net_amount
-                        else 0::numeric
-                    end
-                ), 0::numeric) as net_amount,
-                coalesce(bool_or(
-                    (select amount_term from args) ~ '[0-9]'
-                    and ti.category_id is not null
-                    and strpos(trim_scale(ti.amount)::text, (select amount_term from args)) > 0
-                ), false) as has_item_amount
-            from public.transaction_item_with_refund ti
-            left join public.category c
-              on c.id = ti.category_id and c.ledger_id = ti.ledger_id
-            where ti.ledger_id = tr.ledger_id
-              and ti.transaction_record_id = tr.id
-        ) amounts on true
-        cross join args
+        from public.transaction_search_matched_records(p_ledger_id, p_query) matched
         where p_scope = 'records'
-          and tr.ledger_id = p_ledger_id
-          and tr.status = 'active'
-          and tr.type in ('normal', 'transfer', 'balance_adjustment')
-          and (select public.current_user_is_active_ledger_member(p_ledger_id))
+          -- #1275：明细搜索按月份分组时，分组内流水只读取该月（Asia/Tokyo）。
           and (
-              args.term = ''
-              or (tr.type = 'normal' and strpos(lower(left(btrim(coalesce(preferred_alias.alias, m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0)
-              or strpos(lower(left(btrim(coalesce(case when tr.type = 'normal' then coalesce(tr.note, amounts.first_note) else tr.note end, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
-              or strpos(lower(left(btrim(coalesce(nullif(btrim(setting.display_name, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), ''), au.display_name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
+              p_month is null
               or (
-                  args.amount_term ~ '[0-9]'
-                  and (
-                      (tr.type = 'normal' and strpos(abs(trim_scale(amounts.net_amount))::text, args.amount_term) > 0)
-                      or (tr.type = 'transfer' and amounts.has_transfer_amount)
-                      or (tr.type = 'balance_adjustment' and strpos(coalesce(trim_scale(amounts.first_delta)::text, ''), args.amount_term) > 0)
-                      or (tr.type = 'normal' and amounts.has_item_amount)
-                  )
+                  matched.transaction_at >= (date_trunc('month', p_month::timestamp) at time zone 'Asia/Tokyo')
+                  and matched.transaction_at < ((date_trunc('month', p_month::timestamp) + interval '1 month') at time zone 'Asia/Tokyo')
               )
           )
     ),
@@ -5429,7 +5376,7 @@ $$;
 ALTER FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_date_end" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_record_type" "text" DEFAULT 'all'::"text", "p_merchant_id" "uuid" DEFAULT NULL::"uuid", "p_account_id" "uuid" DEFAULT NULL::"uuid", "p_parent_category_id" "uuid" DEFAULT NULL::"uuid", "p_category_id" "uuid" DEFAULT NULL::"uuid", "p_member_id" "uuid" DEFAULT NULL::"uuid", "p_special_statuses" "text"[] DEFAULT NULL::"text"[], "p_offset" integer DEFAULT 0, "p_limit" integer DEFAULT 20, "p_holder_id" "text" DEFAULT NULL::"text") RETURNS TABLE("group_id" "text", "group_key" "text", "group_label" "text", "income" numeric, "expense" numeric, "balance" numeric, "transaction_count" integer, "latest_transaction_at" timestamp with time zone, "shared_payment_record_count" integer, "shared_payment_record_total_amount" numeric, "group_currency" "text", "missing_rate_count" integer)
+CREATE OR REPLACE FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_date_end" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_record_type" "text" DEFAULT 'all'::"text", "p_merchant_id" "uuid" DEFAULT NULL::"uuid", "p_account_id" "uuid" DEFAULT NULL::"uuid", "p_parent_category_id" "uuid" DEFAULT NULL::"uuid", "p_category_id" "uuid" DEFAULT NULL::"uuid", "p_member_id" "uuid" DEFAULT NULL::"uuid", "p_special_statuses" "text"[] DEFAULT NULL::"text"[], "p_offset" integer DEFAULT 0, "p_limit" integer DEFAULT 20, "p_holder_id" "text" DEFAULT NULL::"text", "p_query" "text" DEFAULT NULL::"text") RETURNS TABLE("group_id" "text", "group_key" "text", "group_label" "text", "income" numeric, "expense" numeric, "balance" numeric, "transaction_count" integer, "latest_transaction_at" timestamp with time zone, "shared_payment_record_count" integer, "shared_payment_record_total_amount" numeric, "group_currency" "text", "missing_rate_count" integer)
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -5516,6 +5463,14 @@ base_items as (
       and (p_date_end is null or tr.transaction_at < p_date_end)
       and (p_merchant_id is null or tr.merchant_id = p_merchant_id)
       and (p_member_id is null or tr.created_by = p_member_id)
+      -- #1275：明细搜索的月份分组只汇总命中搜索词的记录。
+      and (
+          p_query is null
+          or tr.id in (
+              select matched.record_id
+              from public.transaction_search_matched_records(p_ledger_id, p_query) matched
+          )
+      )
 ),
 record_profiles as (
     select
@@ -5913,7 +5868,7 @@ limit greatest(p_limit, 1);
 $$;
 
 
-ALTER FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone, "p_date_end" timestamp with time zone, "p_record_type" "text", "p_merchant_id" "uuid", "p_account_id" "uuid", "p_parent_category_id" "uuid", "p_category_id" "uuid", "p_member_id" "uuid", "p_special_statuses" "text"[], "p_offset" integer, "p_limit" integer, "p_holder_id" "text") OWNER TO "postgres";
+ALTER FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone, "p_date_end" timestamp with time zone, "p_record_type" "text", "p_merchant_id" "uuid", "p_account_id" "uuid", "p_parent_category_id" "uuid", "p_category_id" "uuid", "p_member_id" "uuid", "p_special_statuses" "text"[], "p_offset" integer, "p_limit" integer, "p_holder_id" "text", "p_query" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."load_transaction_offset_entry"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_kind" "text") RETURNS "jsonb"
@@ -8221,6 +8176,87 @@ $$;
 
 
 ALTER FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."transaction_search_matched_records"("p_ledger_id" "uuid", "p_query" "text") RETURNS TABLE("record_id" "uuid", "transaction_at" timestamp with time zone, "created_at" timestamp with time zone, "merchant_id" "uuid")
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+with args as (
+    select
+        lower(left(trim(coalesce(p_query, '')), 80)) as term,
+        regexp_replace(left(trim(coalesce(p_query, '')), 80), '[[:space:],，¥￥円]', '', 'g') as amount_term
+)
+select
+    tr.id as record_id,
+    tr.transaction_at,
+    tr.created_at,
+    tr.merchant_id
+from public.transaction_record tr
+left join public.merchant m
+  on m.id = tr.merchant_id and m.ledger_id = tr.ledger_id
+left join lateral (
+    select ma.alias
+    from public.merchant_alias ma
+    where ma.merchant_id = tr.merchant_id
+      and ma.is_preferred
+      and not ma.is_archived
+    limit 1
+) preferred_alias on true
+left join public.app_user au on au.id = tr.created_by
+left join public.ledger_member_display_setting setting
+  on setting.ledger_id = tr.ledger_id and setting.user_id = tr.created_by
+left join lateral (
+    select
+        (array_agg(ti.note order by ti.sort_order, ti.id))[1] as first_note,
+        coalesce(bool_or(
+            ti.category_id is null
+            and (select amount_term from args) ~ '[0-9]'
+            and strpos(trim_scale(ti.amount)::text, (select amount_term from args)) > 0
+        ), false) as has_transfer_amount,
+        (array_agg(ti.balance_delta order by ti.sort_order, ti.id))[1] as first_delta,
+        coalesce(sum(
+            case
+                when c.type = 'income' then ti.business_net_amount
+                when c.type = 'expense' then -ti.business_net_amount
+                else 0::numeric
+            end
+        ), 0::numeric) as net_amount,
+        coalesce(bool_or(
+            (select amount_term from args) ~ '[0-9]'
+            and ti.category_id is not null
+            and strpos(trim_scale(ti.amount)::text, (select amount_term from args)) > 0
+        ), false) as has_item_amount
+    from public.transaction_item_with_refund ti
+    left join public.category c
+      on c.id = ti.category_id and c.ledger_id = ti.ledger_id
+    where ti.ledger_id = tr.ledger_id
+      and ti.transaction_record_id = tr.id
+) amounts on true
+cross join args
+where tr.ledger_id = p_ledger_id
+  and tr.status = 'active'
+  and tr.type in ('normal', 'transfer', 'balance_adjustment')
+  and (select public.current_user_is_active_ledger_member(p_ledger_id))
+  and (
+      args.term = ''
+      or (tr.type = 'normal' and strpos(lower(left(btrim(coalesce(preferred_alias.alias, m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0)
+      or strpos(lower(left(btrim(coalesce(case when tr.type = 'normal' then coalesce(tr.note, amounts.first_note) else tr.note end, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
+      or strpos(lower(left(btrim(coalesce(nullif(btrim(setting.display_name, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), ''), au.display_name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
+      or (
+          args.amount_term ~ '[0-9]'
+          and (
+              (tr.type = 'normal' and strpos(abs(trim_scale(amounts.net_amount))::text, args.amount_term) > 0)
+              or (tr.type = 'transfer' and amounts.has_transfer_amount)
+              or (tr.type = 'balance_adjustment' and strpos(coalesce(trim_scale(amounts.first_delta)::text, ''), args.amount_term) > 0)
+              or (tr.type = 'normal' and amounts.has_item_amount)
+          )
+      )
+  );
+$$;
+
+
+ALTER FUNCTION "public"."transaction_search_matched_records"("p_ledger_id" "uuid", "p_query" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."transaction_time_group_key"("p_group_by" "text", "p_at" timestamp with time zone) RETURNS "text"
@@ -14681,8 +14717,8 @@ GRANT ALL ON FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid
 
 
 
-REVOKE ALL ON FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone, "p_date_end" timestamp with time zone, "p_record_type" "text", "p_merchant_id" "uuid", "p_account_id" "uuid", "p_parent_category_id" "uuid", "p_category_id" "uuid", "p_member_id" "uuid", "p_special_statuses" "text"[], "p_offset" integer, "p_limit" integer, "p_holder_id" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone, "p_date_end" timestamp with time zone, "p_record_type" "text", "p_merchant_id" "uuid", "p_account_id" "uuid", "p_parent_category_id" "uuid", "p_category_id" "uuid", "p_member_id" "uuid", "p_special_statuses" "text"[], "p_offset" integer, "p_limit" integer, "p_holder_id" "text") TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone, "p_date_end" timestamp with time zone, "p_record_type" "text", "p_merchant_id" "uuid", "p_account_id" "uuid", "p_parent_category_id" "uuid", "p_category_id" "uuid", "p_member_id" "uuid", "p_special_statuses" "text"[], "p_offset" integer, "p_limit" integer, "p_holder_id" "text", "p_query" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone, "p_date_end" timestamp with time zone, "p_record_type" "text", "p_merchant_id" "uuid", "p_account_id" "uuid", "p_parent_category_id" "uuid", "p_category_id" "uuid", "p_member_id" "uuid", "p_special_statuses" "text"[], "p_offset" integer, "p_limit" integer, "p_holder_id" "text", "p_query" "text") TO "authenticated";
 
 
 
@@ -14859,6 +14895,12 @@ REVOKE ALL ON FUNCTION "public"."transaction_record_currency"("p_ledger_id" "uui
 REVOKE ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."transaction_record_local_date"("p_at" timestamp with time zone) TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."transaction_search_matched_records"("p_ledger_id" "uuid", "p_query" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."transaction_search_matched_records"("p_ledger_id" "uuid", "p_query" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."transaction_search_matched_records"("p_ledger_id" "uuid", "p_query" "text") TO "service_role";
 
 
 

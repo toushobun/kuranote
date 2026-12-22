@@ -38,7 +38,6 @@ export const transactionListPageErrorMessages = {
 
 export const transactionSearchPageErrorMessages = {
   initialLoadFailed: "搜索结果读取失败，请稍后重新读取。",
-  loadMoreFailed: "更多搜索结果读取失败。",
 } as const;
 
 // 多账户付款（#834 / #915）。金额参数为已格式化的「币种符号 + 金额」。

@@ -147,12 +147,14 @@ export async function loadStep4TransactionGroupPage(
   );
 }
 
-async function loadStep4SqlGroupedTransactionGroupPage(
+/** 由 SQL/RPC 汇总的分组页；明细搜索（#1275）传入 query，只汇总命中搜索词的记录。 */
+export async function loadStep4SqlGroupedTransactionGroupPage(
   dependencies: TransactionReadDependencies<TransactionGroupRepository>,
   currentLedger: CurrentLedger,
   groupBy: TransactionGroupBy,
   offset: number,
   filters: TransactionFilters,
+  query?: string,
 ): Promise<TransactionGroupPage> {
   if (
     !isTransactionTimeGroupBy(groupBy) &&
@@ -182,6 +184,7 @@ async function loadStep4SqlGroupedTransactionGroupPage(
     merchantId: normalizedFilters.merchantId,
     offset: safeOffset,
     parentCategoryId: normalizedFilters.parentCategoryId,
+    query,
     recordType: normalizedFilters.recordType,
     specialStatuses: normalizedFilters.specialStatuses,
   });

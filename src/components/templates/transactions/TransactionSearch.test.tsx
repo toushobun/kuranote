@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -11,8 +10,10 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
+  TransactionGroupPage,
   TransactionListItem,
-  TransactionSearchPage,
+  TransactionMonthPage,
+  TransactionSearchView,
 } from "types/transactions";
 
 import { TransactionSearchTemplate } from "./TransactionSearch";
@@ -63,31 +64,88 @@ const firstItem = createItem({
 const secondItem = createItem({
   id: "00000000-0000-4000-8000-000000009002",
   merchantName: "咖啡店",
+  transactionAt: "2026-06-10T10:00:00.000Z",
 });
+
+function createSearchView({
+  nextOffset = null,
+  totalCount = 2,
+}: {
+  nextOffset?: number | null;
+  totalCount?: number;
+} = {}): TransactionSearchView {
+  return {
+    groupView: {
+      groupBy: "month",
+      groups: [
+        createMonthGroup("2026-07", "2026年7月", "980"),
+        createMonthGroup("2026-06", "2026年6月", "1500"),
+      ],
+      initialDateGroupsByGroupId: {
+        "month:2026-07": [
+          {
+            date: "2026-07-01",
+            items: [firstItem],
+            label: "07/01",
+            summary: {
+              balance: "-980",
+              currency: "JPY",
+              expense: "980",
+              income: "0",
+            },
+          },
+        ],
+      },
+      initialExpandedGroupId: "month:2026-07",
+      initialNextItemOffsetByGroupId: { "month:2026-07": null },
+      nextOffset,
+    },
+    totalCount,
+  };
+}
+
+const emptySearchView: TransactionSearchView = {
+  groupView: {
+    groupBy: "month",
+    groups: [],
+    initialDateGroupsByGroupId: {},
+    initialExpandedGroupId: null,
+    initialNextItemOffsetByGroupId: {},
+    nextOffset: null,
+  },
+  totalCount: 0,
+};
 
 function renderSearch({
   errorMessage = null,
-  initialPage = { items: [firstItem], nextOffset: null, totalCount: 1 },
   initialQuery = "便利店",
   isLoading = false,
-  loadSearchPageAction,
+  loadGroupItemsAction,
+  loadGroupPageAction,
+  searchView = createSearchView(),
 }: {
   errorMessage?: string | null;
-  initialPage?: TransactionSearchPage;
   initialQuery?: string;
   isLoading?: boolean;
-  loadSearchPageAction?: (
+  loadGroupItemsAction?: (
+    query: string,
+    monthKey: string,
+    offset: number,
+  ) => Promise<TransactionMonthPage>;
+  loadGroupPageAction?: (
     query: string,
     offset: number,
-  ) => Promise<TransactionSearchPage>;
+  ) => Promise<TransactionGroupPage>;
+  searchView?: TransactionSearchView;
 } = {}) {
   return render(
     <TransactionSearchTemplate
       errorMessage={errorMessage}
-      initialPage={initialPage}
       initialQuery={initialQuery}
       isLoading={isLoading}
-      loadSearchPageAction={loadSearchPageAction}
+      loadGroupItemsAction={loadGroupItemsAction}
+      loadGroupPageAction={loadGroupPageAction}
+      searchView={searchView}
     />,
   );
 }
@@ -99,15 +157,43 @@ describe("TransactionSearchTemplate", () => {
     const input = screen.getByLabelText("搜索关键词");
     expect(input).toHaveValue("便利店");
     expect(input.parentElement).toHaveStyle({ fontSize: "16px" });
-    expect(screen.getByText("共 1 条结果")).toBeInTheDocument();
+    expect(screen.getByText("共 2 条结果")).toBeInTheDocument();
     expect(screen.getByText("便利店")).toBeInTheDocument();
   });
 
-  it("结果列表不显示日期分组标题", () => {
+  it("结果与明细列表一样按月份分组，第一个月默认展开", () => {
     renderSearch();
 
-    expect(screen.queryByText("2026年7月")).not.toBeInTheDocument();
-    expect(screen.queryByText("7月1日（周三）")).not.toBeInTheDocument();
+    expect(screen.getByText("2026年7月")).toBeInTheDocument();
+    expect(screen.getByText("2026年6月")).toBeInTheDocument();
+    expect(screen.queryByText("咖啡店")).not.toBeInTheDocument();
+  });
+
+  it("展开其他月份时带上搜索词读取该月流水", async () => {
+    const loadGroupItemsAction = vi.fn(async () => ({
+      groups: [
+        {
+          date: "2026-06-10",
+          items: [secondItem],
+          label: "06/10",
+          summary: {
+            balance: "-980",
+            currency: "JPY",
+            expense: "980",
+            income: "0",
+          },
+        },
+      ],
+      nextOffset: null,
+    }));
+    renderSearch({ loadGroupItemsAction });
+
+    fireEvent.click(screen.getByText("2026年6月"));
+
+    await waitFor(() => {
+      expect(loadGroupItemsAction).toHaveBeenCalledWith("便利店", "2026-06", 0);
+      expect(screen.getByText("咖啡店")).toBeInTheDocument();
+    });
   });
 
   it("取消搜索返回明细页", () => {
@@ -164,37 +250,8 @@ describe("TransactionSearchTemplate", () => {
     expect(routerReplaceMock).toHaveBeenCalledWith("/transactions/search");
   });
 
-  it("清除搜索后忽略加载更多的旧响应", async () => {
-    const deferredPage = createDeferred<TransactionSearchPage>();
-    const loadSearchPageAction = vi.fn(() => deferredPage.promise);
-    renderSearch({
-      initialPage: { items: [firstItem], nextOffset: 20, totalCount: 2 },
-      loadSearchPageAction,
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "加载更多" }));
-    fireEvent.click(screen.getByRole("button", { name: "清除搜索词" }));
-
-    expect(screen.getByText("输入关键词，快速查找流水")).toBeInTheDocument();
-
-    await act(async () => {
-      deferredPage.resolve({
-        items: [secondItem],
-        nextOffset: null,
-        totalCount: 2,
-      });
-      await deferredPage.promise;
-    });
-
-    expect(screen.queryByText("咖啡店")).not.toBeInTheDocument();
-    expect(screen.queryByText("共 2 条结果")).not.toBeInTheDocument();
-  });
-
   it("没有关键词时显示搜索引导空态和插图", () => {
-    renderSearch({
-      initialPage: { items: [], nextOffset: null, totalCount: 0 },
-      initialQuery: "",
-    });
+    renderSearch({ initialQuery: "", searchView: emptySearchView });
 
     expect(screen.getByText("输入关键词，快速查找流水")).toBeInTheDocument();
     expect(
@@ -210,9 +267,7 @@ describe("TransactionSearchTemplate", () => {
   });
 
   it("无结果时显示搜索无结果空态和插图", () => {
-    renderSearch({
-      initialPage: { items: [], nextOffset: null, totalCount: 0 },
-    });
+    renderSearch({ searchView: emptySearchView });
 
     expect(screen.getByText("没有找到相关流水")).toBeInTheDocument();
     expect(screen.getByText("换个关键词试试看吧")).toBeInTheDocument();
@@ -225,52 +280,15 @@ describe("TransactionSearchTemplate", () => {
     );
   });
 
-  it("结果项进入编辑页时保留搜索关键词", () => {
+  it("结果行链接到记录页", () => {
     renderSearch();
 
-    const rowLink = screen.getByText("便利店").closest("a");
-
-    expect(rowLink).toHaveAttribute(
-      "href",
-      "/transactions/00000000-0000-4000-8000-000000009001/edit?returnTo=%2Ftransactions%2Fsearch%3Fq%3D%25E4%25BE%25BF%25E5%2588%25A9%25E5%25BA%2597",
-    );
-  });
-
-  it("所有结果行都链接到记录页（含他人创建的记录）", () => {
-    renderSearch({
-      initialPage: {
-        items: [firstItem, { ...secondItem, recorder_name: "其他成员" }],
-        nextOffset: null,
-        totalCount: 2,
-      },
-    });
-
-    expect(screen.getByText("咖啡店").closest("a")).toHaveAttribute(
+    expect(screen.getByText("便利店").closest("a")).toHaveAttribute(
       "href",
       expect.stringContaining(
-        "/transactions/00000000-0000-4000-8000-000000009002/edit",
+        "/transactions/00000000-0000-4000-8000-000000009001/edit",
       ),
     );
-    expect(screen.getByText("便利店").closest("a")).not.toBeNull();
-  });
-
-  it("读取更多结果", async () => {
-    const loadSearchPageAction = vi.fn(async () => ({
-      items: [secondItem],
-      nextOffset: null,
-      totalCount: 2,
-    }));
-    renderSearch({
-      initialPage: { items: [firstItem], nextOffset: 20, totalCount: 2 },
-      loadSearchPageAction,
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "加载更多" }));
-
-    await waitFor(() => {
-      expect(loadSearchPageAction).toHaveBeenCalledWith("便利店", 20);
-      expect(screen.getByText("咖啡店")).toBeInTheDocument();
-    });
   });
 
   it("读取失败时显示错误状态", () => {
@@ -283,29 +301,35 @@ describe("TransactionSearchTemplate", () => {
   });
 
   it("显示加载中状态", () => {
-    renderSearch({ isLoading: true });
+    renderSearch({ isLoading: true, searchView: emptySearchView });
 
     expect(screen.getByText("搜索中...")).toBeInTheDocument();
   });
 });
 
-function createDeferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (error?: unknown) => void;
-  const promise = new Promise<T>((promiseResolve, promiseReject) => {
-    resolve = promiseResolve;
-    reject = promiseReject;
-  });
-
-  return { promise, reject, resolve };
+function createMonthGroup(key: string, label: string, expense: string) {
+  return {
+    id: `month:${key}`,
+    key,
+    label,
+    summary: {
+      balance: `-${expense}`,
+      currency: "JPY",
+      expense,
+      income: "0",
+    },
+    transactionCount: 1,
+  };
 }
 
 function createItem({
   id,
   merchantName,
+  transactionAt = "2026-07-01T10:00:00.000Z",
 }: {
   id: string;
   merchantName: string;
+  transactionAt?: string;
 }): TransactionListItem {
   return {
     account_currency: "JPY",
@@ -320,13 +344,13 @@ function createItem({
         parentCategoryName: "饮食",
       },
     ],
-    created_at: "2026-07-01T10:00:00.000Z",
+    created_at: transactionAt,
     id,
     merchant_icon_url: null,
     merchant_name: merchantName,
     note: null,
     recorder_name: "我",
-    transaction_at: "2026-07-01T10:00:00.000Z",
+    transaction_at: transactionAt,
     type: "expense",
   };
 }

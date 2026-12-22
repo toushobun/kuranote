@@ -6,7 +6,9 @@ import {
   loadRefundPickerPage,
   loadReimbursementPickerPage,
   loadStep4TransactionGroupView,
-  loadTransactionSearchPage,
+  loadTransactionSearchGroupItems,
+  loadTransactionSearchGroupPage,
+  loadTransactionSearchView,
 } from "internal/transaction/adapter/next/loadTransactionViews";
 const mocks = vi.hoisted(() => ({
   createRequestContainer: vi.fn(),
@@ -24,7 +26,9 @@ const mocks = vi.hoisted(() => ({
   notFound: vi.fn(() => {
     throw new Error("NEXT_NOT_FOUND");
   }),
-  search: vi.fn(),
+  getSearchGroupItems: vi.fn(),
+  getSearchGroupPage: vi.fn(),
+  getSearchView: vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
 vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
@@ -62,7 +66,9 @@ describe("Transaction SSR adapter", () => {
           getGroupPage: mocks.getGroupPage,
           getGroupView: mocks.getGroupView,
           getNewView: mocks.getNewView,
-          search: mocks.search,
+          getSearchGroupItems: mocks.getSearchGroupItems,
+          getSearchGroupPage: mocks.getSearchGroupPage,
+          getSearchView: mocks.getSearchView,
         },
       },
     });
@@ -126,8 +132,21 @@ describe("Transaction SSR adapter", () => {
   });
 
   it("普通搜索仍直接调用 Service，新建页面不预读关联候选", async () => {
-    await loadTransactionSearchPage("7930", 20);
-    expect(mocks.search).toHaveBeenCalledWith(currentLedger, "7930", 20);
+    await loadTransactionSearchView("7930");
+    await loadTransactionSearchGroupPage("7930", 20);
+    await loadTransactionSearchGroupItems("7930", "2026-08", 20);
+    expect(mocks.getSearchView).toHaveBeenCalledWith(currentLedger, "7930");
+    expect(mocks.getSearchGroupPage).toHaveBeenCalledWith(
+      currentLedger,
+      "7930",
+      20,
+    );
+    expect(mocks.getSearchGroupItems).toHaveBeenCalledWith(
+      currentLedger,
+      "7930",
+      "2026-08",
+      20,
+    );
     mocks.getNewView.mockResolvedValue({ form: "new" });
     await loadNewTransactionView();
     expect(mocks.getLinkCandidatePage).not.toHaveBeenCalled();

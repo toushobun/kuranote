@@ -52,7 +52,7 @@ export type {
   TransactionEditRestriction,
   TransactionGroupPage,
   TransactionMonthPage,
-  TransactionSearchPage,
+  TransactionSearchView,
 } from "internal/transaction/entity/transactionReadModels";
 export {
   calculateRemainingOffsetMinorUnits,
@@ -68,7 +68,7 @@ export {
   transactionFallbackLabels,
 } from "internal/transaction/util/transactionFallbackLabels";
 export {
-  emptyTransactionSearchPage,
+  emptyTransactionSearchView,
   normalizeTransactionSearchQuery,
 } from "internal/transaction/util/transactionSearchHelpers";
 

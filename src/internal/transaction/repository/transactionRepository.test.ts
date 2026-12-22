@@ -120,6 +120,29 @@ describe("TransactionRepository", () => {
     },
   );
 
+  it("明细搜索按月份读取时传递该月第一天（#1275）", async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: { entries: [], nextOffset: null, settledCount: 0, totalCount: 0 },
+      error: null,
+    });
+    const { repository } = createRepository({ rpc });
+    await repository.loadFilteredPage({
+      ledgerId,
+      month: "2026-08",
+      offset: 0,
+      query: "咖啡",
+      scope: "records",
+    });
+    expect(rpc).toHaveBeenCalledWith(
+      "load_filtered_transaction_page",
+      expect.objectContaining({
+        p_month: "2026-08-01",
+        p_query: "咖啡",
+        p_scope: "records",
+      }),
+    );
+  });
+
   it("候选第一页校验并透传三层分组笔数", async () => {
     const counts = { history: 2, sameMerchant: 3, other: 5, partial: 0 };
     const { repository } = createRepository({
@@ -522,6 +545,7 @@ describe("TransactionRepository", () => {
       merchantId,
       offset: 20,
       parentCategoryId: categoryId,
+      query: "咖啡",
       recordType: "expense",
     });
     expect(result).toHaveLength(1);
@@ -540,6 +564,7 @@ describe("TransactionRepository", () => {
         p_merchant_id: merchantId,
         p_offset: 20,
         p_parent_category_id: categoryId,
+        p_query: "咖啡",
         p_record_type: "expense",
         p_special_statuses: undefined,
       },

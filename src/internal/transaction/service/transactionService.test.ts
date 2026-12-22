@@ -17,6 +17,7 @@ import {
   type TransactionService,
   type TransactionServiceDependencies,
 } from "internal/transaction/service/transactionService";
+import { emptyTransactionSearchView } from "internal/transaction/util/transactionSearchHelpers";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
 const userId = "00000000-0000-4000-8000-000000000031";
@@ -1057,187 +1058,189 @@ describe("TransactionService", () => {
     ).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  it("纯数字关键词 7930 返回金额匹配结果", async () => {
-    const repository = createRepository({
-      listItems: vi.fn().mockResolvedValue([
-        {
-          account_id: "00000000-0000-4000-8000-000000000045",
-          amount: "7930",
-          category_id: normalInput.items[0].categoryId,
-          transaction_record_id: transactionRecordId,
-        },
-      ]),
-      listRecords: vi.fn().mockResolvedValue([
-        {
-          created_at: "2026-08-01T10:00:00.000Z",
-          created_by: userId,
-          id: transactionRecordId,
-          merchant_id: null,
-          note: null,
-          transaction_at: "2026-08-01T10:00:00.000Z",
-          type: "normal",
-        },
-      ]),
-      loadFilteredPage: vi.fn().mockResolvedValue({
-        entries: [{ recordId: transactionRecordId, itemId: null }],
-        nextOffset: null,
-        settledCount: 0,
-        totalCount: 1,
-      }),
-    });
-    const { service } = createService("member", repository, "expense");
-
-    const page = await service.search(
-      {
-        baseCurrency: "JPY",
-        currentUserRole: "member",
-        id: ledgerId,
-        name: "家庭账本",
-      },
-      "7930",
-    );
-
-    expect(page).toMatchObject({ nextOffset: null, totalCount: 1 });
-    expect(page.items[0]).toMatchObject({
-      amount: "7930",
-      id: transactionRecordId,
-    });
-  });
-
-  describe("明细搜索数据库分页", () => {
+  describe("明细搜索按月份分组（#1275）", () => {
     const ledger = {
       baseCurrency: "JPY",
       currentUserRole: "member",
       id: ledgerId,
       name: "家庭账本",
     } as const;
+    const monthSummaryRow = (groupKey: string, latestAt: string) => ({
+      balance: "-7930",
+      expense: "7930",
+      group_id: `month:${groupKey}`,
+      group_key: groupKey,
+      group_label: groupKey,
+      income: "0",
+      latest_transaction_at: latestAt,
+      transaction_count: 1,
+    });
 
     it("空关键词不请求数据库也不检查账本权限", async () => {
       const { repository, service } = createService(null);
-      expect(await service.search(ledger, "  ")).toEqual({
-        items: [],
+
+      expect(await service.getSearchView(ledger, "  ")).toEqual(
+        emptyTransactionSearchView,
+      );
+      expect(await service.getSearchGroupPage(ledger, "", 0)).toEqual({
+        groupBy: "month",
+        groups: [],
         nextOffset: null,
-        totalCount: 0,
       });
+      expect(
+        await service.getSearchGroupItems(ledger, "", "2026-08", 0),
+      ).toEqual({ groups: [], nextOffset: null });
       expect(repository.loadFilteredPage).not.toHaveBeenCalled();
-      expect(repository.listRecords).not.toHaveBeenCalled();
+      expect(repository.loadGroupSummaries).not.toHaveBeenCalled();
     });
 
-    it("规整关键词并沿用数据库的顺序和分页元数据，跳过读不到的记录", async () => {
-      const secondId = "00000000-0000-4000-8000-000000009998";
-      const missingId = "00000000-0000-4000-8000-000000009997";
-      const record = (id: string) => ({
-        created_at: "2026-08-01T10:00:00.000Z",
-        created_by: userId,
-        id,
-        merchant_id: null,
-        note: "相同备注",
-        transaction_at: "2026-08-01T10:00:00.000Z",
-        type: "normal",
-      });
+    it("月份分组只汇总命中记录，第一个月默认展开并读取该月流水", async () => {
       const repository = createRepository({
-        loadFilteredPage: vi.fn().mockResolvedValue({
-          entries: [
-            { recordId: secondId, itemId: null },
-            { recordId: transactionRecordId, itemId: null },
-            { recordId: missingId, itemId: null },
-          ],
-          nextOffset: 40,
-          settledCount: 0,
-          totalCount: 43,
-        }),
-        // Repository 返回顺序故意与 RPC 相反。
-        listRecords: vi
-          .fn()
-          .mockResolvedValue([record(transactionRecordId), record(secondId)]),
         listItems: vi.fn().mockResolvedValue([
           {
-            amount: "150",
+            account_id: "00000000-0000-4000-8000-000000000045",
+            amount: "7930",
             category_id: normalInput.items[0].categoryId,
             transaction_record_id: transactionRecordId,
           },
+        ]),
+        listRecords: vi.fn().mockResolvedValue([
           {
-            amount: "200",
-            category_id: normalInput.items[0].categoryId,
-            transaction_record_id: secondId,
+            created_at: "2026-08-01T10:00:00.000Z",
+            created_by: userId,
+            id: transactionRecordId,
+            merchant_id: null,
+            note: null,
+            transaction_at: "2026-08-01T10:00:00.000Z",
+            type: "normal",
           },
         ]),
+        loadFilteredPage: vi.fn().mockResolvedValue({
+          entries: [{ recordId: transactionRecordId, itemId: null }],
+          nextOffset: null,
+          settledCount: 0,
+          totalCount: 3,
+        }),
+        loadGroupSummaries: vi
+          .fn()
+          .mockResolvedValue([
+            monthSummaryRow("2026-08", "2026-08-01T10:00:00.000Z"),
+            monthSummaryRow("2026-07", "2026-07-01T10:00:00.000Z"),
+          ]),
       });
       const { service } = createService("member", repository, "expense");
       const query = `  ${"A".repeat(90)}  `;
-      const result = await service.search(ledger, query, 20);
 
+      const view = await service.getSearchView(ledger, query);
+
+      expect(repository.loadGroupSummaries).toHaveBeenCalledWith(
+        expect.objectContaining({
+          groupBy: "month",
+          ledgerId,
+          offset: 0,
+          query: "A".repeat(80),
+          recordType: "all",
+        }),
+      );
       expect(repository.loadFilteredPage).toHaveBeenCalledWith({
         ledgerId,
-        scope: "records",
+        offset: 0,
         query: "A".repeat(80),
-        offset: 20,
+        scope: "records",
       });
-      expect(repository.listRecords).toHaveBeenCalledWith({
-        includeAttachmentCount: true,
+      expect(repository.loadFilteredPage).toHaveBeenCalledWith({
         ledgerId,
-        recordIds: [secondId, transactionRecordId, missingId],
-        recordType: "all",
+        month: "2026-08",
+        offset: 0,
+        query: "A".repeat(80),
+        scope: "records",
       });
-      expect(result.items.map((item) => item.id)).toEqual([
-        secondId,
-        transactionRecordId,
+      expect(view.totalCount).toBe(3);
+      expect(view.groupView).toMatchObject({
+        groupBy: "month",
+        initialExpandedGroupId: "month:2026-08",
+        initialNextItemOffsetByGroupId: { "month:2026-08": null },
+        nextOffset: null,
+      });
+      expect(view.groupView.groups.map((group) => group.label)).toEqual([
+        "2026年8月",
+        "2026年7月",
       ]);
-      expect(result).toMatchObject({
-        nextOffset: 40,
-        totalCount: 43,
-      });
-      expect(repository.listRecords).toHaveBeenCalledTimes(1);
+      expect(
+        view.groupView.initialDateGroupsByGroupId["month:2026-08"]?.[0]
+          ?.items[0],
+      ).toMatchObject({ amount: "7930", id: transactionRecordId });
     });
 
-    it("按 RPC 返回的下一页游标读取，最后一页为 null", async () => {
+    it("没有命中时不读取分组内流水", async () => {
       const repository = createRepository({
-        loadFilteredPage: vi
-          .fn()
-          .mockResolvedValueOnce({
-            entries: [],
-            nextOffset: 20,
-            settledCount: 0,
-            totalCount: 21,
-          })
-          .mockResolvedValueOnce({
-            entries: [],
-            nextOffset: null,
-            settledCount: 0,
-            totalCount: 21,
-          }),
+        loadFilteredPage: vi.fn().mockResolvedValue({
+          entries: [],
+          nextOffset: null,
+          settledCount: 0,
+          totalCount: 0,
+        }),
       });
       const { service } = createService("member", repository);
-      const first = await service.search(ledger, "咖啡");
-      const second = await service.search(
-        ledger,
-        "咖啡",
-        first.nextOffset ?? 0,
-      );
 
-      expect(first).toEqual({ items: [], nextOffset: 20, totalCount: 21 });
-      expect(second).toEqual({ items: [], nextOffset: null, totalCount: 21 });
-      expect(repository.loadFilteredPage).toHaveBeenNthCalledWith(1, {
-        ledgerId,
-        scope: "records",
-        query: "咖啡",
-        offset: 0,
+      const view = await service.getSearchView(ledger, "咖啡");
+
+      expect(view).toEqual({
+        ...emptyTransactionSearchView,
+        totalCount: 0,
       });
-      expect(repository.loadFilteredPage).toHaveBeenNthCalledWith(2, {
-        ledgerId,
-        scope: "records",
-        query: "咖啡",
-        offset: 20,
-      });
-      expect(repository.listRecords).not.toHaveBeenCalled();
+      expect(repository.loadFilteredPage).toHaveBeenCalledTimes(1);
     });
 
-    it("非成员无法执行搜索 RPC", async () => {
-      const { repository, service } = createService(null);
-      await expect(service.search(ledger, "咖啡")).rejects.toBeInstanceOf(
-        NotFoundError,
+    it("分组内流水按月份分页读取，月份键不合法时不请求数据库", async () => {
+      const repository = createRepository({
+        loadFilteredPage: vi.fn().mockResolvedValue({
+          entries: [],
+          nextOffset: 40,
+          settledCount: 0,
+          totalCount: 45,
+        }),
+      });
+      const { service } = createService("member", repository);
+
+      expect(
+        await service.getSearchGroupItems(ledger, "咖啡", "2026-08", 20),
+      ).toEqual({ groups: [], nextOffset: 40 });
+      expect(repository.loadFilteredPage).toHaveBeenCalledWith({
+        ledgerId,
+        month: "2026-08",
+        offset: 20,
+        query: "咖啡",
+        scope: "records",
+      });
+
+      expect(
+        await service.getSearchGroupItems(ledger, "咖啡", "2026-13", 0),
+      ).toEqual({ groups: [], nextOffset: null });
+      expect(repository.loadFilteredPage).toHaveBeenCalledTimes(1);
+    });
+
+    it("更多月份分组带上搜索词分页读取", async () => {
+      const { repository, service } = createService("member");
+
+      await service.getSearchGroupPage(ledger, "咖啡", 20);
+
+      expect(repository.loadGroupSummaries).toHaveBeenCalledWith(
+        expect.objectContaining({
+          groupBy: "month",
+          offset: 20,
+          query: "咖啡",
+        }),
       );
+    });
+
+    it("非成员无法执行搜索", async () => {
+      const { repository, service } = createService(null);
+      await expect(
+        service.getSearchView(ledger, "咖啡"),
+      ).rejects.toBeInstanceOf(NotFoundError);
       expect(repository.loadFilteredPage).not.toHaveBeenCalled();
+      expect(repository.loadGroupSummaries).not.toHaveBeenCalled();
     });
   });
 

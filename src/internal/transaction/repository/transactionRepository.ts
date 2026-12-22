@@ -325,6 +325,8 @@ export interface TransactionGroupRepository extends TransactionContextRepository
     merchantId?: string;
     offset: number;
     parentCategoryId?: string;
+    /** 明细搜索（#1275）：只汇总命中搜索词的记录。 */
+    query?: string;
     recordType: TransactionFilterRecordType;
     specialStatuses?: TransactionSpecialStatusFilterValue[];
   }): Promise<TransactionGroupSummaryRow[]>;
@@ -1074,10 +1076,7 @@ export function createSupabaseTransactionRepository(
         {
           p_ledger_id: input.ledgerId,
           p_scope: input.scope,
-          p_month:
-            input.scope === "candidates" && input.month
-              ? `${input.month}-01`
-              : null,
+          p_month: input.month ? `${input.month}-01` : null,
           p_link_kind: input.linkKind ?? null,
           p_query: input.query,
           p_merchant_priority_id: input.merchantPriorityId ?? null,
@@ -1234,6 +1233,7 @@ export function createSupabaseTransactionRepository(
           p_merchant_id: input.merchantId ?? null,
           p_offset: input.offset,
           p_parent_category_id: input.parentCategoryId ?? null,
+          p_query: input.query ?? null,
           p_record_type: input.recordType,
           p_special_statuses: input.specialStatuses?.map((status) =>
             toTransactionSpecialStatusStorageValue(status),
