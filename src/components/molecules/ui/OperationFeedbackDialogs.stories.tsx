@@ -6,6 +6,7 @@ import {
   DeleteConfirmationDialog,
   FailureFeedbackDialog,
   OperationFeedback,
+  ProgressFeedbackDialog,
   SuccessFeedbackDialog,
 } from "./OperationFeedbackDialogs";
 
@@ -24,6 +25,19 @@ export const Success: Story = {
       onClose={() => undefined}
       open
       title="保存成功"
+    />
+  ),
+};
+
+export const Pending: Story = {
+  name: "处理中反馈（后台上传保存中）",
+  render: () => (
+    <ProgressFeedbackDialog
+      description="正在上传到服务器，可以继续操作。"
+      onClose={() => undefined}
+      open
+      title="保存中…"
+      tone="pending"
     />
   ),
 };

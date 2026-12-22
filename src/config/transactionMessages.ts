@@ -3,6 +3,22 @@ export const transactionPageMessages = {
   backToTransactions: "返回明细页",
 } as const;
 
+/** 记账保存、删除成功后的提示（直接保存与后台上传共用）。 */
+export const transactionSaveResultMessages = {
+  created: {
+    description: "这笔记账已经保存。",
+    title: "记账成功",
+  },
+  deleted: {
+    description: "这笔记账已经删除。",
+    title: "删除成功",
+  },
+  updated: {
+    description: "这条记录的修改已经保存。",
+    title: "保存成功",
+  },
+} as const;
+
 export const transactionSetupHintMessages = {
   addAccount: "添加账户",
   transferMissingTwoAccounts: {

@@ -1,6 +1,9 @@
 /** 记账保存秒完成、后台上传（#1270）的文案。 */
 export const transactionSaveQueueMessages = {
   networkFailed: "网络连接失败，稍后会自动重试。",
+  savingTitle: "保存中…",
+  savingDescription: "正在上传到服务器，可以继续操作。",
+  saveFailedTitle: "没有保存成功",
   uploadingMark: "上传中",
   failedMark: "未上传",
   bannerTitle: (count: number) => `${count} 笔记录还没上传`,

@@ -1,8 +1,10 @@
 "use client";
 
-import { RedirectType } from "next/navigation";
-import { useCallback } from "react";
+import { RedirectType, useRouter } from "next/navigation";
+import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
+import { useCallback, useEffect } from "react";
 
+import { routePaths } from "config/paths";
 import { saveAndLeaveField } from "config/unsavedChanges";
 import {
   createErrorState,
@@ -46,6 +48,26 @@ export function useQueuedTransactionAction(
   replaceEntryId?: string | null,
 ): TransactionStateAction {
   const context = useTransactionSaveQueue();
+  const router = useRouter();
+  const queued = Boolean(context?.ledgerId);
+
+  // 保存后回到的明细页先完整预读：点保存时不用等服务器，直接用预读的页面
+  // 加上本地待上传的记录显示；预读过期时重新读取。
+  useEffect(() => {
+    if (!queued) return;
+    let active = true;
+    const prefetch = () => {
+      if (!active) return;
+      router.prefetch(routePaths.transactions, {
+        kind: "full" as PrefetchKind,
+        onInvalidate: prefetch,
+      });
+    };
+    prefetch();
+    return () => {
+      active = false;
+    };
+  }, [queued, router]);
 
   return useCallback(
     async (previousState, formData): Promise<TransactionActionState> => {
@@ -80,10 +102,11 @@ export function useQueuedTransactionAction(
         return fallbackAction(previousState, formData);
       }
       if (replaceEntryId) await context.queue.discard(replaceEntryId);
+      context.notifySaved({ id, operation });
       // 与服务端保存成功后一样：保存并退出时返回成功，否则跳回列表（未保存守卫识别为离开）。
       return redirectAfterGuardedSave(
         formData,
-        preview.href,
+        routePaths.transactions,
         RedirectType.push,
       );
     },

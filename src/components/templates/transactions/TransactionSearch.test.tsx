@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -17,6 +18,7 @@ import type {
 } from "types/transactions";
 
 import { TransactionSearchTemplate } from "./TransactionSearch";
+import { transactionSearchDebounceMs } from "./useTransactionSearch";
 
 type NextImageMockProps = ComponentProps<"img"> & {
   fill?: boolean;
@@ -230,17 +232,82 @@ describe("TransactionSearchTemplate", () => {
     );
   });
 
-  it("输入关键词时等待表单提交后再搜索", () => {
-    renderSearch();
+  it("停止输入一段时间后自动搜索，连续输入只搜索最后的关键词", () => {
+    vi.useFakeTimers();
+    try {
+      renderSearch();
+      const input = screen.getByLabelText("搜索关键词");
+
+      fireEvent.change(input, { target: { value: "79" } });
+      act(() => vi.advanceTimersByTime(transactionSearchDebounceMs - 1));
+      fireEvent.change(input, { target: { value: "7930" } });
+      act(() => vi.advanceTimersByTime(transactionSearchDebounceMs - 1));
+      expect(routerReplaceMock).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(1));
+      expect(routerReplaceMock).toHaveBeenCalledTimes(1);
+      expect(routerReplaceMock).toHaveBeenCalledWith(
+        "/transactions/search?q=7930",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("输入法选字过程中不搜索，选字确定后再搜索", () => {
+    vi.useFakeTimers();
+    try {
+      renderSearch();
+      const input = screen.getByLabelText("搜索关键词");
+
+      fireEvent.compositionStart(input);
+      fireEvent.change(input, { target: { value: "ka" } });
+      act(() => vi.advanceTimersByTime(transactionSearchDebounceMs * 2));
+      expect(routerReplaceMock).not.toHaveBeenCalled();
+      expect(input).toHaveValue("ka");
+
+      fireEvent.change(input, { target: { value: "咖" } });
+      fireEvent.compositionEnd(input);
+      act(() => vi.advanceTimersByTime(transactionSearchDebounceMs));
+      expect(routerReplaceMock).toHaveBeenCalledTimes(1);
+      expect(routerReplaceMock).toHaveBeenCalledWith(
+        "/transactions/search?q=%E5%92%96",
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("关键词与当前结果相同时不重复搜索", () => {
+    vi.useFakeTimers();
+    try {
+      renderSearch();
+      const input = screen.getByLabelText("搜索关键词");
+
+      fireEvent.change(input, { target: { value: " 便利店 " } });
+      act(() => vi.advanceTimersByTime(transactionSearchDebounceMs));
+      fireEvent.submit(input.closest("form") as HTMLFormElement);
+
+      expect(routerReplaceMock).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("搜索结果更新后不覆盖仍在输入的关键词", () => {
+    const view = renderSearch();
     const input = screen.getByLabelText("搜索关键词");
 
-    fireEvent.change(input, { target: { value: "7930" } });
-
-    expect(routerReplaceMock).not.toHaveBeenCalled();
-    fireEvent.submit(input.closest("form") as HTMLFormElement);
-    expect(routerReplaceMock).toHaveBeenCalledWith(
-      "/transactions/search?q=7930",
+    fireEvent.change(input, { target: { value: "咖啡店" } });
+    view.rerender(
+      <TransactionSearchTemplate
+        errorMessage={null}
+        initialQuery="咖啡"
+        searchView={createSearchView()}
+      />,
     );
+
+    expect(input).toHaveValue("咖啡店");
   });
 
   it("清除按钮清空搜索词", () => {
@@ -257,7 +324,7 @@ describe("TransactionSearchTemplate", () => {
 
     expect(screen.getByText("输入关键词，快速查找流水")).toBeInTheDocument();
     expect(
-      screen.getByText("支持按商家名、备注、金额、成员搜索"),
+      screen.getByText("支持按商家名（含别名）、备注、金额、成员搜索"),
     ).toBeInTheDocument();
     expect(
       screen.getByTestId("transaction-search-illustration-guide"),
