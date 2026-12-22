@@ -71,6 +71,7 @@ left join lateral (
       and ti.transaction_record_id = tr.id
 ) amounts on true
 cross join args
+cross join alias_merchants
 where tr.ledger_id = p_ledger_id
   and tr.status = 'active'
   and tr.type in ('normal', 'transfer', 'balance_adjustment')
@@ -81,7 +82,7 @@ where tr.ledger_id = p_ledger_id
           tr.type = 'normal'
           and (
               strpos(lower(btrim(coalesce(m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
-              or tr.merchant_id = any((select ids from alias_merchants))
+              or tr.merchant_id = any(alias_merchants.ids)
           )
       )
       or strpos(lower(left(btrim(coalesce(case when tr.type = 'normal' then coalesce(tr.note, amounts.first_note) else tr.note end, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
