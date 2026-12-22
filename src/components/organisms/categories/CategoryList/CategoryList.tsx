@@ -19,6 +19,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { SoftCard } from "atoms/ui/SoftCard";
 import {
   categoryArchiveConfirmMessages,
@@ -408,7 +409,7 @@ export function CategoryList({
           roots={visibleCategories}
         >
           {({ childIdsOf, draggingChildId, draggingRoots, dropParentId }) => (
-            <Stack spacing={0.9}>
+            <DataItemCardList>
               {visibleCategories.map((category) => {
                 const expanded =
                   !draggingRoots && renderedExpandedIds.has(category.id);
@@ -512,7 +513,7 @@ export function CategoryList({
                   </SortableItem>
                 );
               })}
-            </Stack>
+            </DataItemCardList>
           )}
         </CategoryTreeDnd>
       )}
