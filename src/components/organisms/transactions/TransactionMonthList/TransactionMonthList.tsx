@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+  type MouseEvent,
+} from "react";
 
 import KeyboardArrowDownRoundedIcon from "@mui/icons-material/KeyboardArrowDownRounded";
 import Box from "@mui/material/Box";
@@ -32,6 +40,7 @@ import { transactionSharedPaymentMessages } from "utils/transactionMessages";
 import { formatNumber, formatUnsignedCurrencyAmount } from "utils/transactions";
 
 import { mergeTransactionDateGroups } from "./transactionMonthListUtils";
+import { useTransactionListViewState } from "./useTransactionListViewState";
 
 type TransactionMonthListProps = {
   loadGroupItemsAction?: (
@@ -61,6 +70,7 @@ function TransactionMonthListContent({
   pendingOverlay,
   timeGroupView,
 }: TransactionMonthListProps) {
+  const viewState = useTransactionListViewState(timeGroupView.groupBy);
   const [groups, setGroups] = useState(timeGroupView.groups);
   const [nextGroupOffset, setNextGroupOffset] = useState(
     timeGroupView.nextOffset,
@@ -158,17 +168,81 @@ function TransactionMonthListContent({
         loadGroupItems(group, 0);
       }
 
-      setExpandedGroupIds((prev) => {
-        const next = new Set(prev);
-        if (next.has(group.id)) {
-          next.delete(group.id);
-        } else {
-          next.add(group.id);
-        }
-        return next;
+      const next = new Set(expandedGroupIds);
+      if (isExpanded) {
+        next.delete(group.id);
+      } else {
+        next.add(group.id);
+      }
+      setExpandedGroupIds(next);
+      viewState.write({ expandedGroupIds: [...next] });
+    },
+    [dateGroupsByGroupId, expandedGroupIds, loadGroupItems, viewState],
+  );
+
+  // 从记录页返回时恢复展开的分组与滚动位置（#1279）。只在挂载时恢复一次，
+  // 在绘制前换掉默认展开，避免先闪一下第一个分组。
+  const hasRestoredViewRef = useRef(false);
+  // 恢复时分组直接展开 / 收起，不播放折叠动画。
+  const [isRestoringView, setIsRestoringView] = useState(false);
+  const pendingScrollYRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (hasRestoredViewRef.current) return;
+    hasRestoredViewRef.current = true;
+    const saved = viewState.read();
+    if (!saved) return;
+
+    const restoredGroups = groups.filter((group) =>
+      saved.expandedGroupIds.includes(group.id),
+    );
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage 只能在客户端挂载后读取，绘制前换掉默认展开。
+    setIsRestoringView(true);
+    setExpandedGroupIds(new Set(restoredGroups.map((group) => group.id)));
+    for (const group of restoredGroups) {
+      if (!(group.id in dateGroupsByGroupId)) loadGroupItems(group, 0);
+    }
+    if (saved.scrollY !== undefined) {
+      pendingScrollYRef.current = saved.scrollY;
+      viewState.write({
+        expandedGroupIds: restoredGroups.map((group) => group.id),
+      });
+    }
+  }, [dateGroupsByGroupId, groups, loadGroupItems, viewState]);
+
+  useEffect(() => {
+    if (!isRestoringView) return;
+    const frame = globalThis.requestAnimationFrame(() =>
+      setIsRestoringView(false),
+    );
+    return () => globalThis.cancelAnimationFrame(frame);
+  }, [isRestoringView]);
+
+  // 展开的分组读完内容后再滚回原来的位置。
+  useEffect(() => {
+    const scrollY = pendingScrollYRef.current;
+    if (scrollY === null) return;
+    const isWaiting = [...expandedGroupIds].some(
+      (groupId) =>
+        !(groupId in dateGroupsByGroupId) &&
+        !(groupId in itemLoadErrorByGroupId),
+    );
+    if (isWaiting) return;
+    pendingScrollYRef.current = null;
+    globalThis.scrollTo?.({ top: scrollY });
+  }, [dateGroupsByGroupId, expandedGroupIds, itemLoadErrorByGroupId]);
+
+  // 点进记录前记下滚动位置，返回时恢复。
+  const rememberScrollBeforeOpen = useCallback(
+    (event: MouseEvent<HTMLElement>) => {
+      if (!(event.target instanceof Element) || !event.target.closest("a")) {
+        return;
+      }
+      viewState.write({
+        expandedGroupIds: [...expandedGroupIds],
+        scrollY: globalThis.scrollY,
       });
     },
-    [dateGroupsByGroupId, expandedGroupIds, loadGroupItems],
+    [expandedGroupIds, viewState],
   );
 
   const loadMoreGroups = useCallback(() => {
@@ -202,7 +276,7 @@ function TransactionMonthListContent({
   }
 
   return (
-    <Stack spacing={1.1}>
+    <Stack onClickCapture={rememberScrollBeforeOpen} spacing={1.1}>
       <Box>
         {groups.map((group, groupIndex) => {
           const isExpanded = expandedGroupIds.has(group.id);
@@ -363,7 +437,7 @@ function TransactionMonthListContent({
 
               <Collapse
                 in={isExpanded}
-                timeout={transactionGroupCollapseDuration}
+                timeout={isRestoringView ? 0 : transactionGroupCollapseDuration}
                 unmountOnExit
               >
                 <Stack
