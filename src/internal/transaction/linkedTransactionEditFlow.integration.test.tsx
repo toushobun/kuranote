@@ -14,7 +14,7 @@ import {
   transactionErrorCodes,
   transactionLinkedEditErrorMessages,
 } from "internal/transaction/errors";
-import { updateTransaction } from "internal/transaction/adapter/next/actions";
+import { saveEditTransaction } from "internal/transaction/adapter/next/actions";
 import {
   createLinkedTransactionEditService,
   type LinkedTransactionEditService,
@@ -249,9 +249,9 @@ function createScenario(view: NormalEditView) {
   });
   serverMocks.linkedUpdateNormal.mockImplementation(service.updateNormal);
 
-  const action: typeof updateTransaction = async (previousState, formData) => {
+  const action: typeof saveEditTransaction = async (previousState, formData) => {
     try {
-      return await updateTransaction(previousState, formData);
+      return await saveEditTransaction(previousState, formData);
     } catch (error) {
       if (
         error instanceof Error &&

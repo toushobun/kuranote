@@ -27,10 +27,12 @@ export type RequestDependencies = {
  * 同一形状的 RequestDependencies，因此两条路径可以复用完全相同的
  * Container / Service / Repository。
  */
-export async function createRequestDependencies(): Promise<RequestDependencies> {
+export async function createRequestDependencies(
+  options: { clientRequestId?: string } = {},
+): Promise<RequestDependencies> {
   const requestId = createRequestId();
   const logger = createLogger(requestId);
-  const supabase = await createAuthenticatedSupabaseClient();
+  const supabase = await createAuthenticatedSupabaseClient(options);
   const auth = await getAuthContext(supabase);
 
   return { auth, logger, requestId, supabase };

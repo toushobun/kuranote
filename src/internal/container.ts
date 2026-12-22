@@ -64,6 +64,8 @@ import { createLinkedTransactionItemService } from "internal/transaction/service
 import { createLinkedTransactionEditService } from "internal/transaction/service/linkedTransactionEditService";
 import { createTransactionDashboardQueryService } from "internal/transaction/service/transactionDashboardQueryService";
 import { createTransactionService } from "internal/transaction/service/transactionService";
+import { createSupabaseClientRequestRepository } from "internal/transaction/repository/clientRequestRepository";
+import { createClientRequestService } from "internal/transaction/service/clientRequestService";
 import { createSupabaseAvatarStorageRepository } from "internal/user/repository/avatarStorageRepository";
 import { createSupabaseTemporaryMemoRepository } from "internal/user/repository/temporaryMemoRepository";
 import { createSupabaseUserRepository } from "internal/user/repository/userRepository";
@@ -130,6 +132,9 @@ export type RequestContainer = {
   readonly transaction: {
     readonly attachmentService: ReturnType<
       typeof createTransactionAttachmentService
+    >;
+    readonly clientRequestService: ReturnType<
+      typeof createClientRequestService
     >;
     readonly merchantEntryQueryService: ReturnType<
       typeof createMerchantEntryQueryService
@@ -598,6 +603,12 @@ export function createRequestContainer(
             currentUserId,
             ledgerAccessService,
             transactionRepository,
+          }),
+          clientRequestService: createClientRequestService({
+            clientRequestRepository: createSupabaseClientRequestRepository(
+              dependencies.supabase,
+              dependencies.logger,
+            ),
           }),
           merchantEntryQueryService: createMerchantEntryQueryService({
             currentUserId,

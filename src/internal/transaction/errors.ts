@@ -277,6 +277,13 @@ export const transactionActionErrorMessages = {
   voidFailed: "交易删除失败，请稍后重试。",
 } as const;
 
+/** 记账后台上传（#1270）的错误文案。 */
+export const queuedTransactionErrorMessages = {
+  inputInvalid: "上传内容不完整，请放弃这笔后重新记账。",
+  ledgerChanged: "这笔记录属于其他账本，请切换回原来的账本后重试。",
+  lookupFailed: "确认上传结果失败，请稍后重试。",
+} as const;
+
 /**
  * Server Action 失败态中前端需要按错误码分支的稳定业务码（通过 errorCode 字段返回）。
  * 其余错误只返回 error 文案，不对前端暴露错误码。

@@ -6,7 +6,6 @@ import {
   createTransaction,
   saveEditTransaction,
   updateBalanceAdjustmentTransaction,
-  updateTransaction,
   voidTransaction,
 } from "internal/transaction/adapter/next/actions";
 import {
@@ -201,9 +200,9 @@ describe("Transaction Action 写入流程", () => {
     ).toHaveBeenCalledOnce();
   });
   it("更新普通交易成功后刷新缓存并跳转", async () => {
-    const formData = createNormalFormData();
+    const formData = createNormalFormData({ sourceType: "expense" });
     formData.append("itemSpecialStatus", "pendingReimbursement");
-    await expect(updateTransaction({}, formData)).rejects.toThrow(
+    await expect(saveEditTransaction({}, formData)).rejects.toThrow(
       "NEXT_REDIRECT:/transactions?month=2026-06&result=updated",
     );
     expect(mocks.updateNormal).toHaveBeenCalledWith(
@@ -227,9 +226,9 @@ describe("Transaction Action 写入流程", () => {
     ).toHaveBeenCalledOnce();
   });
   it("编辑记账保存并退出时刷新缓存并返回成功，由守卫导航", async () => {
-    const formData = createNormalFormData();
+    const formData = createNormalFormData({ sourceType: "expense" });
     formData.set(saveAndLeaveField, "true");
-    expect(await updateTransaction({}, formData)).toMatchObject({
+    expect(await saveEditTransaction({}, formData)).toMatchObject({
       success: "保存成功",
     });
     expect(
@@ -253,7 +252,10 @@ describe("Transaction Action 写入流程", () => {
     mocks.updateNormal.mockRejectedValueOnce(
       new ValidationError("account_invalid", "账户信息不正确。"),
     );
-    const state = await updateTransaction({}, createNormalFormData());
+    const state = await saveEditTransaction(
+      {},
+      createNormalFormData({ sourceType: "expense" }),
+    );
 
     expect(state).toEqual({
       error: "账户信息不正确。",

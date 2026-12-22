@@ -14,6 +14,7 @@ vi.mock("internal/shared/supabase/authenticatedClient", () => ({
 }));
 
 import { createRequestDependencies } from "internal/shared/context/requestDependencies";
+import { createAuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 
 describe("createRequestDependencies", () => {
   it("组装 requestId、logger、auth 和 supabase", async () => {
@@ -34,5 +35,15 @@ describe("createRequestDependencies", () => {
     const second = await createRequestDependencies();
 
     expect(first.requestId).not.toBe(second.requestId);
+  });
+
+  it("后台上传时把请求 ID 交给 Supabase Client", async () => {
+    await createRequestDependencies({
+      clientRequestId: "12700000-0000-4000-8000-000000000001",
+    });
+
+    expect(createAuthenticatedSupabaseClient).toHaveBeenLastCalledWith({
+      clientRequestId: "12700000-0000-4000-8000-000000000001",
+    });
   });
 });
