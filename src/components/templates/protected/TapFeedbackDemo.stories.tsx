@@ -7,7 +7,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, PointerEvent, ReactNode } from "react";
 
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import TransactionMonthListStories from "organisms/transactions/TransactionMonthList/TransactionMonthList.stories";
@@ -71,11 +71,22 @@ function resolveScreen(pathname: string): Screen {
 }
 
 type Entry = { id: number; path: string; loaded: boolean };
-type Mode = "push" | "current";
-type Anim = { type: "push" | "pop"; under: Entry; top: Entry } | null;
+type Mode = "dimFade" | "dimPush" | "push" | "fadeThrough" | "current";
+type Anim = { kind: "push" | "pop" | "fade"; under: Entry; top: Entry } | null;
 
-const DURATION = 360;
+const modes: { value: Mode; label: string }[] = [
+  { value: "dimFade", label: "A 按下变淡＋淡入" },
+  { value: "fadeThrough", label: "B 淡出再淡入" },
+  { value: "dimPush", label: "C 按下变淡＋推入" },
+  { value: "push", label: "D 推入（上一版）" },
+  { value: "current", label: "现状" },
+];
+
+const PUSH_MS = 300;
+const FADE_OUT_MS = 90;
+const FADE_IN_MS = 210;
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+const PRESS_MOVE = 8;
 
 const layerBaseSx = {
   position: "absolute",
@@ -84,7 +95,13 @@ const layerBaseSx = {
   overflowX: "hidden",
   bgcolor: "background.default",
   WebkitOverflowScrolling: "touch",
+  // 模拟 AppShell 手机端 Container 的左右 16px 内边距。
+  px: 2,
+  pt: 1,
 } as const;
+
+// 推入 / 淡出淡入时由外层负责动画，关掉骨架自带的 0.2 秒淡入，避免两层动画叠在一起。
+const noInnerFadeSx = { "& > div:first-of-type": { animation: "none" } };
 
 const keyframesSx = {
   "@keyframes demoPushIn": {
@@ -92,16 +109,24 @@ const keyframesSx = {
     to: { transform: "translateX(0)" },
   },
   "@keyframes demoPushUnder": {
-    from: { transform: "translateX(0)", filter: "brightness(1)" },
-    to: { transform: "translateX(-30%)", filter: "brightness(0.9)" },
+    from: { transform: "translateX(0)" },
+    to: { transform: "translateX(-25%)" },
   },
   "@keyframes demoPopOut": {
     from: { transform: "translateX(0)" },
     to: { transform: "translateX(100%)" },
   },
   "@keyframes demoPopUnder": {
-    from: { transform: "translateX(-30%)", filter: "brightness(0.9)" },
-    to: { transform: "translateX(0)", filter: "brightness(1)" },
+    from: { transform: "translateX(-25%)" },
+    to: { transform: "translateX(0)" },
+  },
+  "@keyframes demoFadeOut": {
+    from: { opacity: 1 },
+    to: { opacity: 0 },
+  },
+  "@keyframes demoFadeIn": {
+    from: { opacity: 0, transform: "translateY(8px)" },
+    to: { opacity: 1, transform: "translateY(0)" },
   },
 } as const;
 
@@ -125,14 +150,17 @@ function Page({
 }
 
 function TapFeedbackDemo() {
-  const [mode, setMode] = useState<Mode>("push");
+  const [mode, setMode] = useState<Mode>("dimFade");
   const [delay, setDelay] = useState(900);
   const nextId = useRef(1);
+  const pressStart = useRef<{ x: number; y: number } | null>(null);
   const [stack, setStack] = useState<Entry[]>([
     { id: 0, path: "/settings", loaded: true },
   ]);
   const [anim, setAnim] = useState<Anim>(null);
   const top = stack[stack.length - 1];
+  const dims = mode === "dimFade" || mode === "dimPush";
+  const pushes = mode === "push" || mode === "dimPush";
 
   const markLoaded = useCallback(
     (id: number) =>
@@ -144,9 +172,22 @@ function TapFeedbackDemo() {
     [],
   );
 
+  function clearPressed() {
+    pressStart.current = null;
+    document
+      .querySelectorAll("[data-demo-pressed]")
+      .forEach((element) => element.removeAttribute("data-demo-pressed"));
+  }
+
   function startTab(path: string) {
     setAnim(null);
     setStack([{ id: nextId.current++, path, loaded: true }]);
+  }
+
+  function animate(next: Anim) {
+    setAnim(next);
+    const duration = next?.kind === "fade" ? FADE_OUT_MS + FADE_IN_MS : PUSH_MS;
+    window.setTimeout(() => setAnim(null), duration);
   }
 
   function go(path: string) {
@@ -154,18 +195,33 @@ function TapFeedbackDemo() {
     const previous = stack[stack.length - 2];
     if (previous && previous.path === path) {
       setStack(stack.slice(0, -1));
-      if (mode === "push") {
-        setAnim({ type: "pop", under: previous, top });
-        window.setTimeout(() => setAnim(null), DURATION);
-      }
+      if (pushes) animate({ kind: "pop", under: previous, top });
+      else if (mode === "fadeThrough")
+        animate({ kind: "fade", under: top, top: previous });
       return;
     }
     const entry = { id: nextId.current++, path, loaded: false };
     setStack([...stack, entry]);
-    if (mode === "push") {
-      setAnim({ type: "push", under: top, top: entry });
-      window.setTimeout(() => setAnim(null), DURATION);
-    }
+    if (pushes) animate({ kind: "push", under: top, top: entry });
+    else if (mode === "fadeThrough")
+      animate({ kind: "fade", under: top, top: entry });
+  }
+
+  function handlePointerDown(event: PointerEvent<HTMLElement>) {
+    if (!dims) return;
+    const anchor = (event.target as HTMLElement).closest("a[href]");
+    if (!anchor) return;
+    pressStart.current = { x: event.clientX, y: event.clientY };
+    anchor.setAttribute("data-demo-pressed", "");
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLElement>) {
+    const start = pressStart.current;
+    if (!start) return;
+    if (
+      Math.hypot(event.clientX - start.x, event.clientY - start.y) > PRESS_MOVE
+    )
+      clearPressed();
   }
 
   function handleClickCapture(event: MouseEvent<HTMLElement>) {
@@ -175,46 +231,52 @@ function TapFeedbackDemo() {
     event.stopPropagation();
     const url = new URL(anchor.getAttribute("href") ?? "/", "http://demo");
     go(url.pathname);
+    // 推入时被点的那一项随旧页一起滑走后再恢复；淡入方案旧页立刻被替换。
+    window.setTimeout(clearPressed, pushes ? PUSH_MS : 0);
   }
 
   const latest = (entry: Entry) =>
     stack.find((item) => item.id === entry.id) ?? entry;
 
+  function layer(entry: Entry, sx: object) {
+    return (
+      <Box key={entry.id} sx={{ ...layerBaseSx, ...sx }}>
+        <Page entry={latest(entry)} delay={delay} onLoaded={markLoaded} />
+      </Box>
+    );
+  }
+
   let layers: ReactNode;
-  if (anim) {
-    const animated = anim.type === "push";
+  if (anim?.kind === "push" || anim?.kind === "pop") {
+    const push = anim.kind === "push";
     layers = (
       <>
-        <Box
-          key={anim.under.id}
-          sx={{
-            ...layerBaseSx,
-            animation: `${animated ? "demoPushUnder" : "demoPopUnder"} ${DURATION}ms ${EASE} both`,
-          }}
-        >
-          <Page
-            entry={latest(anim.under)}
-            delay={delay}
-            onLoaded={markLoaded}
-          />
-        </Box>
-        <Box
-          key={anim.top.id}
-          sx={{
-            ...layerBaseSx,
-            boxShadow: "-8px 0 24px rgba(0,0,0,0.12)",
-            animation: `${animated ? "demoPushIn" : "demoPopOut"} ${DURATION}ms ${EASE} both`,
-          }}
-        >
-          <Page entry={latest(anim.top)} delay={delay} onLoaded={markLoaded} />
-        </Box>
+        {layer(anim.under, {
+          animation: `${push ? "demoPushUnder" : "demoPopUnder"} ${PUSH_MS}ms ${EASE} both`,
+        })}
+        {layer(anim.top, {
+          ...noInnerFadeSx,
+          boxShadow: "-6px 0 18px rgba(0,0,0,0.08)",
+          animation: `${push ? "demoPushIn" : "demoPopOut"} ${PUSH_MS}ms ${EASE} both`,
+        })}
+      </>
+    );
+  } else if (anim?.kind === "fade") {
+    layers = (
+      <>
+        {layer(anim.under, {
+          animation: `demoFadeOut ${FADE_OUT_MS}ms ease-in both`,
+        })}
+        {layer(anim.top, {
+          ...noInnerFadeSx,
+          animation: `demoFadeIn ${FADE_IN_MS}ms ease-out ${FADE_OUT_MS}ms both`,
+        })}
       </>
     );
   } else {
-    layers = (
-      <Box key={top.id} sx={layerBaseSx}>
-        <Page entry={top} delay={delay} onLoaded={markLoaded} />
-      </Box>
+    layers = layer(
+      top,
+      mode === "current" || mode === "dimFade" ? {} : noInnerFadeSx,
     );
   }
 
@@ -237,11 +299,15 @@ function TapFeedbackDemo() {
           <ToggleButtonGroup
             exclusive
             size="small"
+            sx={{ flexWrap: "wrap" }}
             value={mode}
             onChange={(_, value: Mode | null) => value && setMode(value)}
           >
-            <ToggleButton value="push">推荐：推入切页</ToggleButton>
-            <ToggleButton value="current">撤回后现状</ToggleButton>
+            {modes.map((item) => (
+              <ToggleButton key={item.value} value={item.value}>
+                {item.label}
+              </ToggleButton>
+            ))}
           </ToggleButtonGroup>
         </Stack>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
@@ -287,6 +353,9 @@ function TapFeedbackDemo() {
       </Stack>
       <Box
         onClickCapture={handleClickCapture}
+        onPointerCancel={clearPressed}
+        onPointerDownCapture={handlePointerDown}
+        onPointerMoveCapture={handlePointerMove}
         sx={{
           position: "relative",
           flex: 1,
@@ -294,6 +363,7 @@ function TapFeedbackDemo() {
           width: "100%",
           maxWidth: 430,
           mx: "auto",
+          "& a[data-demo-pressed]": { opacity: 0.45 },
           "@media (prefers-reduced-motion: reduce)": {
             "& > *": { animation: "none !important" },
           },
