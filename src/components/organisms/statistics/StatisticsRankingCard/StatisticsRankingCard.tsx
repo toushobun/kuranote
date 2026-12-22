@@ -14,7 +14,7 @@ import {
 } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SegmentTabs } from "molecules/ui/SegmentTabs";
-import { statisticsSegmentTabsSx } from "organisms/statistics/statisticsStyles";
+import { pillSegmentTabsSx } from "molecules/ui/segmentTabsStyles";
 import { designTokens } from "theme/theme";
 import type { StatisticsRankItem } from "types/statistics";
 import { formatAmount } from "utils/accounts";
@@ -61,7 +61,7 @@ export function StatisticsRankingCard({
         ariaLabel={statisticsPageMessages.rankingTabsLabel}
         items={rankingTabItems}
         onChange={(value) => setKind(value as StatisticsRankingKind)}
-        sx={statisticsSegmentTabsSx}
+        sx={pillSegmentTabsSx}
         value={kind}
       />
       <SectionCard sx={cardSx}>
