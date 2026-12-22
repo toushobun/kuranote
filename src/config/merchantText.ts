@@ -1,11 +1,8 @@
 export const merchantPageMessages = {
   title: "商家管理",
-  subtitle: "管理常用商家和头像信息",
   backToSettings: "返回设置",
   backToMerchants: "返回商家管理",
   back: "返回",
-  createSubtitle: "设置商家名称、头像和分类",
-  editSubtitle: "修改商家名称、头像和分类",
 } as const;
 
 export const merchantText = {

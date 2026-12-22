@@ -11,7 +11,6 @@ describe("ImportJobHistoryTemplate", () => {
     render(<ImportJobHistoryTemplate jobs={args.jobs} now={args.now} />);
 
     expect(screen.getByRole("heading", { name: "导入记录" })).toBeVisible();
-    expect(screen.getByText("最近 30 天的导入")).toBeVisible();
     expect(screen.getByText("从随手记导入 · 今天 01:45")).toBeVisible();
     expect(screen.getByText("Excel 导入 · 昨天 21:50")).toBeVisible();
     expect(screen.getByText("导入中 63/122")).toBeVisible();

@@ -322,10 +322,7 @@ describe("TransactionSearchTemplate", () => {
   it("没有关键词时显示搜索引导空态和插图", () => {
     renderSearch({ initialQuery: "", searchView: emptySearchView });
 
-    expect(screen.getByText("输入关键词，快速查找流水")).toBeInTheDocument();
-    expect(
-      screen.getByText("支持按商家名（含别名）、备注、金额、成员搜索"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("可搜商家、备注、金额、成员")).toBeInTheDocument();
     expect(
       screen.getByTestId("transaction-search-illustration-guide"),
     ).toBeInTheDocument();

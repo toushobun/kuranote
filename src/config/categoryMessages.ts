@@ -1,7 +1,6 @@
 export const categoryPageMessages = {
   title: "分类管理",
   backToSettings: "返回设置",
-  subtitle: "管理收入和支出分类",
   loading: "分类数据加载中",
   typeTabsLabel: "分类类型",
 } as const;

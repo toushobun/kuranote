@@ -53,7 +53,6 @@ export function LedgerSetupFeaturesStep({
           </Typography>
         </Stack>
         <LedgerSpecialStatusSetting
-          disabledDescription={null}
           enabled={draft.features.specialStatusEnabled}
           onChange={(specialStatusEnabled) =>
             update({ ...draft.features, specialStatusEnabled })
@@ -61,7 +60,6 @@ export function LedgerSetupFeaturesStep({
         />
         <LedgerMultiAccountPaymentSetting
           enabled={draft.features.multiAccountPaymentEnabled}
-          enabledDescription={null}
           onChange={(multiAccountPaymentEnabled) =>
             update({ ...draft.features, multiAccountPaymentEnabled })
           }

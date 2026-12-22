@@ -94,7 +94,6 @@ export function AccountEditTemplate({
           href: routePaths.accounts,
           label: accountFormMessages.backToAccounts,
         }}
-        subtitle={accountFormMessages.editSubtitle}
         title={accountFormMessages.editTitle}
       >
         <AccountForm

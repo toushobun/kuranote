@@ -53,16 +53,13 @@ afterEach(() => {
 });
 
 describe("CategoriesTemplate", () => {
-  it("显示分类管理标题、固定副标题和返回设置链接", () => {
+  it("显示分类管理标题和返回设置链接", () => {
     const { container } = render(<CategoriesTemplate {...baseProps} />, {
       wrapper: ConfirmDialogTestProviders,
     });
 
     expect(
       within(container).getByRole("heading", { name: "分类管理" }),
-    ).toBeInTheDocument();
-    expect(
-      within(container).getByText("管理收入和支出分类"),
     ).toBeInTheDocument();
     expect(
       within(container).getByRole("link", { name: "返回设置" }),

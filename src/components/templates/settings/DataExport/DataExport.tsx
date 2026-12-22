@@ -56,7 +56,6 @@ export function DataExportTemplate({
         label: dataTransferBackMessages.backToEntry,
       }}
       title={messages.title}
-      subtitle={messages.subtitle}
     >
       <Stack spacing={2.5}>
         <SectionCard>

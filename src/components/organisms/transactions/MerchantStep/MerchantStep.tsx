@@ -43,7 +43,6 @@ export function MerchantStep(props: MerchantStepProps) {
   return props.merchants.length === 0 ? (
     <EmptyState
       title={m.noMerchants}
-      description={m.merchantHint}
       illustration={
         <Box
           component="img"

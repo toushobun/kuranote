@@ -40,13 +40,12 @@ async function submitCashAccount(createAccountAction: AccountStateAction) {
 }
 
 describe("AccountCreateTemplate", () => {
-  it("显示新增页标题、副标题与返回账户管理入口", () => {
+  it("显示新增页标题与返回账户管理入口", () => {
     renderAccountCreate();
 
     expect(
       screen.getByRole("heading", { name: "新增账户" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("设置名称、类型和初始金额")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "返回账户管理" })).toHaveAttribute(
       "href",
       "/accounts",

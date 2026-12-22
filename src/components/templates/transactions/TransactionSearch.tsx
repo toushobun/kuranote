@@ -130,7 +130,6 @@ export function TransactionSearchTemplate({
           <SearchErrorState errorMessage={errorMessage} />
         ) : !initialQuery ? (
           <SearchEmptyState
-            description={searchText.guideDescription}
             illustrationVariant="guide"
             title={searchText.guideTitle}
           />
@@ -172,7 +171,7 @@ function SearchEmptyState({
   illustrationVariant,
   title,
 }: {
-  description: string;
+  description?: string;
   illustrationVariant: TransactionSearchIllustrationVariant;
   title: string;
 }) {
@@ -180,7 +179,9 @@ function SearchEmptyState({
     <Stack spacing={1.2} sx={emptyStateSx}>
       <TransactionSearchIllustration variant={illustrationVariant} />
       <Typography sx={emptyTitleSx}>{title}</Typography>
-      <Typography sx={emptyDescriptionSx}>{description}</Typography>
+      {description ? (
+        <Typography sx={emptyDescriptionSx}>{description}</Typography>
+      ) : null}
     </Stack>
   );
 }
@@ -215,8 +216,7 @@ function SearchErrorState({ errorMessage }: { errorMessage: string }) {
 const searchText = {
   cancel: "取消",
   clearLabel: "清除搜索词",
-  guideDescription: "支持按商家名（含别名）、备注、金额、成员搜索",
-  guideTitle: "输入关键词，快速查找流水",
+  guideTitle: "可搜商家、备注、金额、成员",
   inputLabel: "搜索关键词",
   noResultDescription: "换个关键词试试看吧",
   noResultTitle: "没有找到相关流水",

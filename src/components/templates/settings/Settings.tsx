@@ -155,10 +155,7 @@ export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {
   };
 
   return (
-    <SettingsPageLayout
-      subtitle={settingsPageMessages.subtitle}
-      title={settingsPageMessages.title}
-    >
+    <SettingsPageLayout title={settingsPageMessages.title}>
       <Stack spacing={1.25}>
         {settingsEntryGroups.map((group) => (
           <SettingsEntryGroupCard key={group.label} label={group.label}>

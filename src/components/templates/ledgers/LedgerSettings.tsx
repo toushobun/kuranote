@@ -253,7 +253,6 @@ function LedgerSettingsContent({
         href: routePaths.ledgers,
         label: ledgerSettingsPageMessages.backToLedgers,
       }}
-      subtitle={ledgerSettingsPageMessages.subtitle}
       title={ledgerSettingsPageMessages.title}
     >
       <Stack

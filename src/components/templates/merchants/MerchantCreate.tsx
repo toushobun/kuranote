@@ -44,7 +44,6 @@ export function MerchantCreateTemplate(props: MerchantCreateTemplateProps) {
           ? merchantPageMessages.back
           : merchantPageMessages.backToMerchants,
       }}
-      subtitle={merchantPageMessages.createSubtitle}
       title={merchantText.create}
     >
       <MerchantCreateBody

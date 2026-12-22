@@ -1,6 +1,5 @@
 export const ledgerPageMessages = {
   title: "账本管理",
-  subtitle: "切换和管理你加入的账本",
   backToSettings: "返回设置",
   create: "新增账本",
   loading: "账本数据加载中",
@@ -9,7 +8,6 @@ export const ledgerPageMessages = {
 export const ledgerSettingsPageMessages = {
   saved: "账本设置已保存。",
   title: "账本设置",
-  subtitle: "管理账本名称与成员",
   backToLedgers: "返回账本管理",
   loading: "账本设置加载中",
 } as const;
@@ -30,8 +28,6 @@ export const ledgerFeatureSettingMessages = {
   loading: "正在加载功能设置…",
   multiAccountPayment: {
     description: "纯收入或纯支出的记录可以使用多个同币种账户，并分别填写金额。",
-    enabledDescription:
-      "如果账本内已有使用多个账户的记录，将无法关闭；请先把这些记录改为单个账户。",
     sectionTitle: "多账户付款",
     switchLabel: "启用多账户付款",
   },

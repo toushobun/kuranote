@@ -12,10 +12,7 @@ export default function SettingsLoadingPage() {
   return (
     <LoadingFade>
       <Box role="status" aria-label="页面数据加载中" aria-busy="true">
-        <SettingsPageLayout
-          subtitle={settingsPageMessages.subtitle}
-          title={settingsPageMessages.title}
-        >
+        <SettingsPageLayout title={settingsPageMessages.title}>
           <Stack spacing={1.25}>
             {settingsLoadingGroupSizes.map((count, groupIndex) => (
               <SettingsEntryGroupSkeleton count={count} key={groupIndex} />

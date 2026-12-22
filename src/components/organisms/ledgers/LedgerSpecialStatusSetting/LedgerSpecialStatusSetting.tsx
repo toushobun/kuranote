@@ -1,8 +1,6 @@
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
 
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
 import { transactionSpecialStatuses } from "internal/transaction";
@@ -28,22 +26,12 @@ const refundPreviewChips = [
   },
 ] as const;
 
-const defaultDisabledDescription =
-  "如果账本内还有处于报销流程的明细，将无法关闭；请先处理完这些明细。";
-
 type LedgerSpecialStatusSettingProps = Pick<
   LedgerFeatureSwitchCardProps,
   "canEdit" | "enabled" | "onChange" | "onRetry" | "state"
-> & {
-  /**
-   * 关闭状态下开关下方的说明。默认说明只适用于已有账本；
-   * 创建账本向导中尚无明细，传入 null 不显示。
-   */
-  disabledDescription?: ReactNode;
-};
+>;
 
 export function LedgerSpecialStatusSetting({
-  disabledDescription = defaultDisabledDescription,
   enabled,
   ...props
 }: LedgerSpecialStatusSettingProps) {
@@ -86,10 +74,6 @@ export function LedgerSpecialStatusSetting({
             />
           ))}
         </Stack>
-      ) : disabledDescription ? (
-        <Typography color="textSecondary" variant="body2">
-          {disabledDescription}
-        </Typography>
       ) : null}
     </LedgerFeatureSwitchCard>
   );

@@ -19,7 +19,6 @@ type SettingsPageLayoutProps = {
   action?: ReactNode;
   back?: SettingsPageBack;
   children: ReactNode;
-  subtitle?: ReactNode;
   title: ReactNode;
 };
 
@@ -28,7 +27,6 @@ export function SettingsPageLayout({
   action,
   back,
   children,
-  subtitle,
   title,
 }: SettingsPageLayoutProps) {
   return (
@@ -47,7 +45,6 @@ export function SettingsPageLayout({
                 <PageBackButton aria-label={back.label} href={back.href} />
               ) : null
             }
-            subtitle={subtitle}
             title={title}
             variant="compact"
           />
