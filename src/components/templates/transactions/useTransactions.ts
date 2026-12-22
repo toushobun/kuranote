@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState } from "react";
+
+import { useBackgroundTask } from "lib/react/useBackgroundTask";
 
 import type {
   TransactionFilterOptions,
@@ -74,7 +76,7 @@ export function useTransactions({
   const [filterDialogErrorMessage, setFilterDialogErrorMessage] = useState<
     string | null
   >(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, runTask] = useBackgroundTask();
   const latestRequestIdRef = useRef(0);
 
   const appliedFilterKey = useMemo(
@@ -168,7 +170,7 @@ export function useTransactions({
     latestRequestIdRef.current = requestId;
     setFilterDialogErrorMessage(null);
 
-    startTransition(async () => {
+    void runTask(async () => {
       try {
         const nextView = await loadGroupViewAction(nextGroupBy, nextFilters);
 
