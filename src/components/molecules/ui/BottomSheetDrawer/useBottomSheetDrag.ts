@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import { prefersReducedMotion } from "utils/prefersReducedMotion";
 import {
   getSheetDragOffset,
   getSheetDragVelocity,
@@ -60,9 +62,7 @@ export function useBottomSheetDrag(open: boolean, onClose: () => void) {
     function rebound(current: Gesture) {
       if (!latest.current.open || !current.paper.isConnected) return;
       const { paper, backdrop } = current;
-      const motionQuery = "(prefers-reduced-motion: reduce)";
-      const reducedMotion = window.matchMedia?.(motionQuery).matches;
-      const duration = reducedMotion ? 0 : sheetReboundDuration;
+      const duration = prefersReducedMotion() ? 0 : sheetReboundDuration;
       const easing = `${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
       paper.style.transition = `transform ${easing}`;
       paper.style.transform = "none";

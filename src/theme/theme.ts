@@ -73,6 +73,16 @@ export const designTokens = {
         exit: "cubic-bezier(0.4, 0, 0.6, 1)",
       },
     },
+    // 一次性庆祝画面（创建账本完成、加入账本）的节奏（毫秒）。
+    celebration: {
+      // 画面出现后再放礼花，避免和进场动画抢帧。
+      confettiDelay: 150,
+      // 统计数字从 0 跳到最终值。
+      countUpDelay: 300,
+      countUp: 600,
+      // 加入账本后庆祝多久再进首页。
+      joinNavigateDelay: 1300,
+    },
   },
   typography: {
     fontFamily: typographyFontFamilies,
