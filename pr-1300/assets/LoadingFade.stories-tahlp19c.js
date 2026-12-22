@@ -1,0 +1,3 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";import{n,t as r}from"./Skeleton-BrmsJHHb.js";import{n as i,t as a}from"./LoadingFade-CN7bjjit.js";var o,s,c,l;e((()=>{o=t(),r(),i(),s={title:`Atoms/UI/LoadingFade`,component:a,args:{children:(0,o.jsx)(n,{variant:`rounded`,height:96})}},c={name:`骨架淡入`},c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{
+  name: "骨架淡入"
+}`,...c.parameters?.docs?.source}}},l=[`Default`]}))();export{c as Default,l as __namedExportsOrder,s as default};
