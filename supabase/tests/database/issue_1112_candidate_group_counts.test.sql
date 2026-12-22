@@ -187,10 +187,11 @@ select is(pg_temp.page(true, p_month => '2099-02-01')->'groupCounts',
     '2 月的组计数不包含 1 月候选');
 select is(pg_temp.page(true, p_month => '2099-02-01')->>'settledCount',
     '0', '2 月已结清统计不混入 1 月数据');
-select is(
-    pg_temp.page(true, p_scope => 'records', p_month => '2099-02-01'),
-    pg_temp.page(true, p_scope => 'records', p_month => null),
-    'records 模式不因月份参数改变返回内容'
+-- #1275 起 records 模式（明细搜索按月份分组）也按月份读取；月份为 null 时返回全部。
+select ok(
+    (pg_temp.page(true, p_scope => 'records', p_month => '2099-02-01')->>'totalCount')::integer
+        < (pg_temp.page(true, p_scope => 'records', p_month => null)->>'totalCount')::integer,
+    'records 模式指定月份时只返回该月记录'
 );
 
 reset role;
