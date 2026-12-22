@@ -44,7 +44,7 @@ describe("SettingsTemplate", () => {
     ).toEqual(["个人主页", "账本管理家庭账本"]);
     expect(
       getEntryLabels(within(container).getByRole("region", { name: "管理" })),
-    ).toEqual(["账户管理", "分类管理", "商家管理", "数据导入导出"]);
+    ).toEqual(["账户管理", "分类管理", "商家管理", "数据导入导出", "待上传"]);
     expect(
       getEntryLabels(
         within(container).getByRole("region", { name: "应用 / 支持" }),
@@ -62,6 +62,7 @@ describe("SettingsTemplate", () => {
       ["分类管理", "/categories"],
       ["商家管理", "/merchants"],
       ["数据导入导出", "/settings/data"],
+      ["待上传", "/settings/pending-uploads"],
       ["App 偏好设置", "/settings/preferences"],
     ] as const) {
       expect(

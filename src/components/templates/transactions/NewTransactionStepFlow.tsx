@@ -21,6 +21,8 @@ import type {
   TransactionCategoryOption,
   TransactionEntryMethod,
 } from "types/transactions";
+import type { TransactionRetryDraft } from "utils/transactionSaveQueue/retryDraft";
+
 import { useNewTransactionStepFlow } from "./useNewTransactionStepFlow";
 
 import type { TransactionOffsetEntry } from "internal/transaction";
@@ -36,6 +38,8 @@ type NewTransactionStepFlowProps = Pick<
   initialMethod?: TransactionEntryMethod;
   ledgerId: string;
   offsetEntry?: TransactionOffsetEntry | null;
+  /** 被拒绝的新增改完重新保存时带入的内容（#1270）。 */
+  retryDraft?: TransactionRetryDraft | null;
   loadPresetsAction: MerchantPresetLoadAction;
   merchantOptions: FlowMerchant[];
   merchantTags: MerchantTag[];
@@ -64,6 +68,11 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
           draft={{ otherTouched: merchantTouched, onTouched: touchTransfer }}
           accounts={props.accountOptions}
           action={props.action}
+          draftValues={
+            props.retryDraft?.kind === "transfer"
+              ? props.retryDraft.values
+              : undefined
+          }
           onClose={w.onClose}
           onMethodChange={w.onMethodChange}
         />
@@ -75,6 +84,11 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
         draft={{ otherTouched: transferTouched, onTouched: touchMerchant }}
         open
         offsetEntry={props.offsetEntry}
+        draftValues={
+          props.retryDraft?.kind === "normal"
+            ? props.retryDraft.values
+            : undefined
+        }
         merchantPickerSuspended={w.presetsOpen}
         action={props.action}
         accounts={props.accountOptions}

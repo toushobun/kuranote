@@ -785,3 +785,19 @@ export const RefundSurplusIncome1078: Story = {
     item: refundSurplusIncomeItem,
   },
 };
+
+export const UploadStatuses: Story = {
+  name: "待上传：上传中 / 未上传（#1270）",
+  render: (args) => (
+    <Stack divider={<Divider />}>
+      <TransactionRow
+        {...args}
+        item={{ ...expenseItem, uploadStatus: "uploading" }}
+      />
+      <TransactionRow
+        {...args}
+        item={{ ...incomeItem, uploadStatus: "failed" }}
+      />
+    </Stack>
+  ),
+};

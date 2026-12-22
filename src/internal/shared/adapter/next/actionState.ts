@@ -14,9 +14,16 @@ export function createSuccessState(message: string): ActionState {
   return { success: message, successKey: crypto.randomUUID() };
 }
 
-/** 只在业务保存和缓存失效成功后调用。 */
-export function redirectAfterGuardedSave(formData: FormData, href: string) {
+/**
+ * 只在业务保存和缓存失效成功后调用。
+ * 浏览器端调用（记账放进上传队列后，#1270）传 RedirectType.push，与 Server Action 里的默认跳转一致。
+ */
+export function redirectAfterGuardedSave(
+  formData: FormData,
+  href: string,
+  type?: Parameters<typeof redirect>[1],
+) {
   if (formData.get(saveAndLeaveField) === "true")
     return createSuccessState(unsavedChangesMessages.saveSuccess);
-  redirect(href);
+  redirect(href, type);
 }

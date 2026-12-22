@@ -2623,6 +2623,33 @@ $$;
 ALTER FUNCTION "public"."current_app_user_is_active"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."current_client_request_id"() RETURNS "uuid"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_value text := nullif(
+        btrim(coalesce(
+            nullif(current_setting('request.headers', true), '')::json ->> 'x-client-request-id',
+            ''
+        )),
+        ''
+    );
+begin
+    if v_value is null then
+        return null;
+    end if;
+    return v_value::uuid;
+exception
+    when invalid_text_representation then
+        raise exception using errcode = '22023', message = 'client_request_id_invalid';
+end;
+$$;
+
+
+ALTER FUNCTION "public"."current_client_request_id"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."current_user_active_ledger_ids"() RETURNS SETOF "uuid"
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -3521,6 +3548,20 @@ $$;
 
 
 ALTER FUNCTION "public"."exchange_rate_with_date"("p_from" "text", "p_to" "text", "p_date" "date") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."get_applied_client_request"("p_request_id" "uuid") RETURNS "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select transaction_record_id
+    from public.client_request
+    where request_id = p_request_id
+      and user_id = auth.uid();
+$$;
+
+
+ALTER FUNCTION "public"."get_applied_client_request"("p_request_id" "uuid") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."get_current_user_setup_ledger"() RETURNS TABLE("ledger_id" "uuid", "ledger_name" "text", "base_currency" "text", "setup_step" smallint, "setup_draft" "jsonb", "living_region" "text")
@@ -6960,6 +7001,39 @@ $$;
 
 
 ALTER FUNCTION "public"."refresh_account_name_scope"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."register_client_request"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_request_id uuid := public.current_client_request_id();
+    v_existing_transaction_id bigint;
+begin
+    if v_request_id is null then
+        return null;
+    end if;
+
+    insert into public.client_request (request_id, ledger_id, user_id, transaction_record_id)
+    values (v_request_id, new.ledger_id, auth.uid(), new.id)
+    on conflict (request_id) do nothing;
+
+    if not found then
+        select transaction_id into v_existing_transaction_id
+        from public.client_request
+        where request_id = v_request_id;
+        -- 同一事务里写多条记录（转账、关联编辑等）时只登记第一条。
+        if v_existing_transaction_id is distinct from txid_current() then
+            raise exception using errcode = '23505', message = 'client_request_already_applied';
+        end if;
+    end if;
+    return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."register_client_request"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."rename_ledger_placeholder_member"("p_ledger_id" "uuid", "p_placeholder_id" "uuid", "p_display_name" "text") RETURNS "uuid"
@@ -11972,6 +12046,19 @@ CREATE TABLE IF NOT EXISTS "public"."category" (
 ALTER TABLE "public"."category" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."client_request" (
+    "request_id" "uuid" NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "transaction_record_id" "uuid" NOT NULL,
+    "transaction_id" bigint DEFAULT "txid_current"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+);
+
+
+ALTER TABLE "public"."client_request" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."exchange_rate" (
     "rate_date" "date" NOT NULL,
     "currency" "text" NOT NULL,
@@ -12595,6 +12682,11 @@ ALTER TABLE ONLY "public"."category"
 
 
 
+ALTER TABLE ONLY "public"."client_request"
+    ADD CONSTRAINT "client_request_pkey" PRIMARY KEY ("request_id");
+
+
+
 ALTER TABLE ONLY "public"."exchange_rate"
     ADD CONSTRAINT "exchange_rate_pkey" PRIMARY KEY ("rate_date", "currency");
 
@@ -12851,6 +12943,10 @@ CREATE INDEX "category_ledger_parent_idx" ON "public"."category" USING "btree" (
 
 
 CREATE UNIQUE INDEX "category_ledger_system_key_unique" ON "public"."category" USING "btree" ("ledger_id", "system_key") WHERE ("system_key" IS NOT NULL);
+
+
+
+CREATE INDEX "client_request_ledger_id_idx" ON "public"."client_request" USING "btree" ("ledger_id");
 
 
 
@@ -13294,6 +13390,10 @@ CREATE OR REPLACE TRIGGER "transaction_record_recalculate_link_targets" AFTER UP
 
 
 
+CREATE OR REPLACE TRIGGER "transaction_record_register_client_request" AFTER INSERT OR UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."register_client_request"();
+
+
+
 CREATE OR REPLACE TRIGGER "transaction_record_require_write_permission" BEFORE INSERT OR DELETE OR UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_transaction_record_permission"();
 
 
@@ -13435,6 +13535,11 @@ ALTER TABLE ONLY "public"."category"
 
 ALTER TABLE ONLY "public"."category"
     ADD CONSTRAINT "category_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "public"."app_user"("id");
+
+
+
+ALTER TABLE ONLY "public"."client_request"
+    ADD CONSTRAINT "client_request_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
 
 
 
@@ -13853,6 +13958,9 @@ CREATE POLICY "category_select_active_member" ON "public"."category" FOR SELECT 
 
 CREATE POLICY "category_update_admin" ON "public"."category" FOR UPDATE TO "authenticated" USING ("public"."current_user_can_manage_ledger"("ledger_id")) WITH CHECK ("public"."current_user_can_manage_ledger"("ledger_id"));
 
+
+
+ALTER TABLE "public"."client_request" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."exchange_rate" ENABLE ROW LEVEL SECURITY;
@@ -14295,6 +14403,10 @@ GRANT ALL ON FUNCTION "public"."current_app_user_is_active"() TO "authenticated"
 
 
 
+REVOKE ALL ON FUNCTION "public"."current_client_request_id"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."current_user_active_ledger_ids"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."current_user_active_ledger_ids"() TO "authenticated";
 
@@ -14392,6 +14504,11 @@ GRANT ALL ON FUNCTION "public"."exchange_rate_on"("p_from" "text", "p_to" "text"
 REVOKE ALL ON FUNCTION "public"."exchange_rate_with_date"("p_from" "text", "p_to" "text", "p_date" "date") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."exchange_rate_with_date"("p_from" "text", "p_to" "text", "p_date" "date") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."exchange_rate_with_date"("p_from" "text", "p_to" "text", "p_date" "date") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."get_applied_client_request"("p_request_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."get_applied_client_request"("p_request_id" "uuid") TO "authenticated";
 
 
 
@@ -14651,6 +14768,10 @@ REVOKE ALL ON FUNCTION "public"."record_account_initial_balance"("p_account_id" 
 
 
 REVOKE ALL ON FUNCTION "public"."refresh_account_name_scope"() FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."register_client_request"() FROM PUBLIC;
 
 
 

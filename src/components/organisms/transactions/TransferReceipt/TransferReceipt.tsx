@@ -28,6 +28,7 @@ import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import type {
   TransactionAccountOption,
   TransactionRecordType,
+  TransferDraftValues,
   TransferEditInitialValues,
 } from "types/transactions";
 
@@ -45,6 +46,8 @@ type TransferReceiptProps = {
   loadDailyRate?: LoadDailyTransferRate;
   /** 编辑转账时的原记录；不传为新增。 */
   initialValues?: TransferEditInitialValues;
+  /** 新增时预先带入的内容（被拒绝的保存改完重新保存，#1270）。 */
+  draftValues?: TransferDraftValues;
   /** 编辑时提交原记录类型，服务端据此判断是否改了类型。 */
   sourceType?: TransactionRecordType;
   /** 只读详情（#928）：没有铅笔、提示条与保存按钮。 */
@@ -65,7 +68,7 @@ export function TransferReceipt(props: TransferReceiptProps) {
   const creation = useReceiptCreation();
   const w = useTransferReceipt({
     accountOptions: props.accountOptions,
-    initialValues: props.initialValues,
+    initialValues: props.initialValues ?? props.draftValues,
     readOnly,
     loadDailyRate: props.loadDailyRate,
   });

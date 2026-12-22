@@ -24,6 +24,7 @@ import type { ActionState } from "types/actions";
 import type {
   TransactionAccountOption,
   TransactionEntryMethod,
+  TransferDraftValues,
 } from "types/transactions";
 
 const transferFormId = "new-transfer-transaction-form";
@@ -32,6 +33,8 @@ type TransferReceiptFlowProps = {
   draft?: EntryReceiptDraft;
   accounts: TransactionAccountOption[];
   action: (state: ActionState, data: FormData) => Promise<ActionState>;
+  /** 预先带入的内容（被拒绝的保存改完重新保存，#1270）。 */
+  draftValues?: TransferDraftValues;
   onClose: () => void;
   onMethodChange: (method: TransactionEntryMethod) => void;
 };
@@ -96,6 +99,7 @@ function TransferReceiptFlowContent(
               formId={transferFormId}
               action={saveAction}
               accountOptions={accounts}
+              draftValues={props.draftValues}
               errorMessage={saveState.error}
               saving={saving}
               onValidationFailed={guard.cancelSave}

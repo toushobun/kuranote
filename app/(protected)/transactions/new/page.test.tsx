@@ -46,8 +46,8 @@ vi.mock("templates/transactions/TransactionFormPage", () => ({
   TransactionPermissionDenied: mocks.TransactionPermissionDenied,
 }));
 
-vi.mock("templates/transactions/NewTransactionStepFlow", () => ({
-  NewTransactionStepFlow: mocks.NewTransactionStepFlow,
+vi.mock("templates/transactions/QueuedTransactionTemplates", () => ({
+  QueuedNewTransactionStepFlow: mocks.NewTransactionStepFlow,
 }));
 
 vi.mock("templates/transactions/NewTransactionVisualFrame", () => ({

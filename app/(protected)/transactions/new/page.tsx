@@ -20,7 +20,7 @@ import {
   type NewTransactionEntrySearchParams,
 } from "internal/transaction/adapter/next/newTransactionEntry";
 import { TransactionIncomeLinksProvider } from "organisms/transactions/TransactionForm/TransactionIncomeLinksContext";
-import { NewTransactionStepFlow } from "templates/transactions/NewTransactionStepFlow";
+import { QueuedNewTransactionStepFlow } from "templates/transactions/QueuedTransactionTemplates";
 import { TransactionPermissionDenied } from "templates/transactions/TransactionFormPage";
 import { NewTransactionVisualFrame } from "templates/transactions/NewTransactionVisualFrame";
 
@@ -70,7 +70,7 @@ export default async function TransactionsNewPage({
     <NewTransactionVisualFrame fullScreenEntry>
       <TransactionIncomeLinksProvider value={incomeLinksValue}>
         <ReceiptCreationProvider data={receiptCreation}>
-          <NewTransactionStepFlow
+          <QueuedNewTransactionStepFlow
             action={createTransaction}
             accountOptions={view.accountOptions}
             addPresetsAction={addMerchantPresets}

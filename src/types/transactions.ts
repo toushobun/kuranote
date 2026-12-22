@@ -87,6 +87,9 @@ export type CategorySummaryItem = {
   isSettled?: boolean;
 };
 
+/** 记账后台上传（#1270）：上传中 / 服务器拒绝需要处理。 */
+export type TransactionUploadStatus = "uploading" | "failed";
+
 export type TransactionRowItem = {
   attachmentCount?: number;
   attachmentLedgerId?: string;
@@ -111,6 +114,8 @@ export type TransactionRowItem = {
   recorder_color?: ThemeColorKey | null;
   recorder_name?: string | null;
   show_recorder?: boolean;
+  /** 还没传到服务器的保存（#1270）；已上传的记录没有这个字段。 */
+  uploadStatus?: TransactionUploadStatus;
 };
 
 export type TransactionAccountOption = {
@@ -240,16 +245,20 @@ export type TransactionTimeGroupViewData = {
   nextOffset: number | null;
 };
 
-export type TransferEditInitialValues = {
+/** 新增转账带入的内容（如被拒绝的保存改完重新保存，#1270）。 */
+export type TransferDraftValues = {
   accountId: string;
   note: string;
   transactionAt: string;
-  transactionRecordId: string;
   transferAmount: string;
   transferTargetAmount?: string;
   transferFeeAmount?: string;
   transferTargetAccountId: string;
   type: "transfer";
+};
+
+export type TransferEditInitialValues = TransferDraftValues & {
+  transactionRecordId: string;
 };
 
 export type {

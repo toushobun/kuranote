@@ -4,7 +4,6 @@ import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import StickyNote2OutlinedIcon from "@mui/icons-material/StickyNote2Outlined";
-import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 
@@ -21,6 +20,7 @@ import type { UserLedgerDisplayName } from "internal/user";
 import { ProfileAccountLinking } from "organisms/settings/ProfileAccountLinking/ProfileAccountLinking";
 import { ProfileNicknameDialog } from "organisms/settings/ProfileNicknameDialog/ProfileNicknameDialog";
 import { ProfilePasswordDialog } from "organisms/settings/ProfilePasswordDialog/ProfilePasswordDialog";
+import { LogoutWithPendingUploadsForm } from "organisms/transactions/TransactionSaveQueue/LogoutWithPendingUploadsForm";
 import { ProfileSummaryCard } from "organisms/settings/ProfileSummaryCard/ProfileSummaryCard";
 import {
   SettingsEntryButton,
@@ -121,7 +121,10 @@ export function SettingsProfileTemplate({
         </SettingsEntryGroupCard>
 
         <SettingsEntryGroupCard label={pageText.accountActionsGroupLabel}>
-          <Box component="form" action={logoutAction} sx={{ m: 0 }}>
+          <LogoutWithPendingUploadsForm
+            action={logoutAction}
+            confirmLabel={entryText.logout}
+          >
             <SettingsEntryButton
               icon={LogoutRoundedIcon}
               isLast
@@ -129,7 +132,7 @@ export function SettingsProfileTemplate({
               tone="danger"
               type="submit"
             />
-          </Box>
+          </LogoutWithPendingUploadsForm>
         </SettingsEntryGroupCard>
       </Stack>
 

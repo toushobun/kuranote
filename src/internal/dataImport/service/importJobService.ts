@@ -31,7 +31,7 @@ import {
 } from "internal/dataImport/schema";
 import type { DataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
 import { getImportIncomeLinkFeatureIssue } from "internal/dataImport/util/importIncomeLinks";
-import { isRetryableImportError } from "internal/dataImport/util/importRetry";
+import { isRetryableError } from "internal/shared/errors/retryableError";
 import { parseImportJobPayload } from "internal/dataImport/util/parseImportJobPayload";
 import {
   AppError,
@@ -312,7 +312,7 @@ export function createImportJobService({
             ledgerId,
           });
         }
-        const retryable = isRetryableImportError(error);
+        const retryable = isRetryableError(error);
         unitResults = prepared.map(() => failedResult(reason, retryable));
       }
     }

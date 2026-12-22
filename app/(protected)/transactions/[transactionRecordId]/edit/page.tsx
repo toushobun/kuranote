@@ -11,10 +11,12 @@ import {
   loadRefundPickerPage,
   loadReimbursementPickerPage,
 } from "internal/transaction/adapter/next/loadTransactionViews";
-import { BalanceAdjustmentEditForm } from "organisms/transactions/BalanceAdjustmentEditForm/BalanceAdjustmentEditForm";
 import { TransactionIncomeLinksProvider } from "organisms/transactions/TransactionForm/TransactionIncomeLinksContext";
-import { EditTransactionReceiptTemplate } from "templates/transactions/EditTransactionReceipt";
-import { EditTransferTransactionTemplate } from "templates/transactions/TransactionFormPage";
+import {
+  QueuedBalanceAdjustmentEditForm,
+  QueuedEditTransactionReceiptTemplate,
+  QueuedEditTransferTransactionTemplate,
+} from "templates/transactions/QueuedTransactionTemplates";
 import { NewTransactionVisualFrame } from "templates/transactions/NewTransactionVisualFrame";
 
 export default async function TransactionEditPage({
@@ -38,7 +40,7 @@ export default async function TransactionEditPage({
   if (initialValues.type === "balance_adjustment") {
     return (
       <NewTransactionVisualFrame>
-        <BalanceAdjustmentEditForm
+        <QueuedBalanceAdjustmentEditForm
           initialValues={initialValues}
           action={updateBalanceAdjustmentTransaction}
           canDelete={canDelete}
@@ -58,7 +60,7 @@ export default async function TransactionEditPage({
     return (
       <NewTransactionVisualFrame>
         <ReceiptCreationProvider data={receiptCreation}>
-          <EditTransferTransactionTemplate
+          <QueuedEditTransferTransactionTemplate
             accountOptions={view.accountOptions}
             action={saveEditTransaction}
             archivedAccountOptions={view.archivedAccountOptions}
@@ -76,7 +78,7 @@ export default async function TransactionEditPage({
     <NewTransactionVisualFrame>
       <TransactionIncomeLinksProvider value={incomeLinksValue}>
         <ReceiptCreationProvider data={receiptCreation}>
-          <EditTransactionReceiptTemplate
+          <QueuedEditTransactionReceiptTemplate
             accountOptions={view.accountOptions}
             action={saveEditTransaction}
             archivedAccountOptions={view.archivedAccountOptions}

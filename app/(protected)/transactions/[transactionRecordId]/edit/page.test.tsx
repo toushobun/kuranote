@@ -32,12 +32,10 @@ vi.mock("internal/transaction/adapter/next/loadTransactionViews", () => ({
   loadReimbursementPickerPage: mocks.loadReimbursementPickerPage,
 }));
 
-vi.mock("templates/transactions/EditTransactionReceipt", () => ({
-  EditTransactionReceiptTemplate: mocks.EditTransactionReceiptTemplate,
-}));
-
-vi.mock("templates/transactions/TransactionFormPage", () => ({
-  EditTransferTransactionTemplate: mocks.EditTransferTransactionTemplate,
+vi.mock("templates/transactions/QueuedTransactionTemplates", () => ({
+  QueuedBalanceAdjustmentEditForm: vi.fn(() => null),
+  QueuedEditTransactionReceiptTemplate: mocks.EditTransactionReceiptTemplate,
+  QueuedEditTransferTransactionTemplate: mocks.EditTransferTransactionTemplate,
 }));
 
 vi.mock("templates/transactions/NewTransactionVisualFrame", () => ({
