@@ -10,9 +10,11 @@ import {
   formatMonthOverMonthLabel,
   statisticsPageMessages,
 } from "config/statisticsMessages";
+import { transactionFlowLabels } from "config/transactionMessages";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
+import { transactionFlowColors } from "theme/transactionColors";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { userThemeTokens } from "theme/userThemeTokens";
 import type { StatisticsFlowType } from "types/statistics";
@@ -32,8 +34,8 @@ type StatisticsSummaryCardProps = {
 
 const amountColorByKey = {
   balance: "var(--user-theme-stat-value-1)",
-  expense: "var(--user-theme-negative-amount)",
-  income: "var(--user-theme-income-amount)",
+  expense: transactionFlowColors.expense.text,
+  income: transactionFlowColors.income.text,
 } as const;
 
 const oppositeFlow = {
@@ -58,7 +60,7 @@ export function StatisticsSummaryCard({
     {
       amount: summary[otherFlow],
       color: amountColorByKey[otherFlow],
-      label: statisticsPageMessages.flowLabels[otherFlow],
+      label: transactionFlowLabels[otherFlow],
     },
     {
       amount: summary.balance,

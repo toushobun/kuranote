@@ -10,31 +10,19 @@ import { useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
 import { statisticsPageMessages } from "config/statisticsMessages";
+import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { EmptyState } from "molecules/ui/EmptyState";
-import { SegmentTabs } from "molecules/ui/SegmentTabs";
 import { StatisticsDailyChart } from "organisms/statistics/StatisticsDailyChart/StatisticsDailyChart";
 import { StatisticsRankingCard } from "organisms/statistics/StatisticsRankingCard/StatisticsRankingCard";
 import { StatisticsShareChart } from "organisms/statistics/StatisticsShareChart/StatisticsShareChart";
 import { StatisticsSummaryCard } from "organisms/statistics/StatisticsSummaryCard/StatisticsSummaryCard";
-import {
-  statisticsSegmentTabsSx,
-  statisticsTitleSx,
-} from "organisms/statistics/statisticsStyles";
+import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
 import { mainPageGutterInsetSx } from "templates/layout/mainPageGutter";
 import { designTokens } from "theme/theme";
 import type { StatisticsFlowType, StatisticsViewData } from "types/statistics";
 import { buildShareSlices } from "utils/statistics";
 
 type StatisticsTemplateProps = StatisticsViewData;
-
-const flowTypes = [
-  "expense",
-  "income",
-] as const satisfies readonly StatisticsFlowType[];
-const flowTabItems = flowTypes.map((flowType) => ({
-  label: statisticsPageMessages.flowLabels[flowType],
-  value: flowType,
-}));
 
 export function StatisticsTemplate({
   elapsedDayCount,
@@ -90,11 +78,9 @@ export function StatisticsTemplate({
         </Stack>
       </Stack>
 
-      <SegmentTabs
+      <FlowTypeTabs
         ariaLabel={statisticsPageMessages.flowTabsLabel}
-        items={flowTabItems}
-        onChange={(value) => setFlowType(value as StatisticsFlowType)}
-        sx={statisticsSegmentTabsSx}
+        onChange={setFlowType}
         value={flowType}
       />
 

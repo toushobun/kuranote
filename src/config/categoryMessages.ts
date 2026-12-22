@@ -3,6 +3,7 @@ export const categoryPageMessages = {
   backToSettings: "返回设置",
   subtitle: "管理收入和支出分类",
   loading: "分类数据加载中",
+  typeTabsLabel: "分类类型",
 } as const;
 
 export const categorySuccessMessages = {
@@ -71,7 +72,7 @@ export const categorySystemMessages = {
 } as const;
 
 export const categorySearchMessages = {
-  placeholder: "搜索分类名称",
+  placeholder: (typeLabel: string) => `搜索${typeLabel}分类`,
   emptyTitle: "没有找到匹配的分类",
   emptyDescription: "试试其他分类名称，或清空搜索查看全部分类。",
 } as const;

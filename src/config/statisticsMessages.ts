@@ -9,10 +9,6 @@ export const statisticsPageMessages = {
     previous: "上个月",
   },
   flowTabsLabel: "收支类型",
-  flowLabels: {
-    expense: "支出",
-    income: "收入",
-  } satisfies Record<StatisticsFlowType, string>,
   monthTotalLabels: {
     expense: "本月支出",
     income: "本月收入",

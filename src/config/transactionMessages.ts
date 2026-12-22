@@ -1,3 +1,9 @@
+/** 收支方向的简称（统计页、分类管理页的「支出 | 收入」切换共用）。 */
+export const transactionFlowLabels = {
+  expense: "支出",
+  income: "收入",
+} as const;
+
 export const transactionPageMessages = {
   title: "小票明细",
   backToTransactions: "返回明细页",
