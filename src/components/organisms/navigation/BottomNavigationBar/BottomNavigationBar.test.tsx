@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { embeddedPageAttribute } from "utils/embeddedPage";
+
 import { BottomNavigationBar } from "./BottomNavigationBar";
 
 let mockedPathname = "/dashboard";
@@ -38,6 +40,7 @@ vi.mock("next/link", () => ({
 
 afterEach(() => {
   cleanup();
+  document.documentElement.removeAttribute(embeddedPageAttribute);
 });
 
 function renderBottomNavigationBar() {
@@ -62,6 +65,17 @@ describe("BottomNavigationBar", () => {
     expect(
       links.map((link) => link.getAttribute("aria-label") ?? link.textContent),
     ).toEqual(["首页", "明细", "新增记录", "统计", "我的"]);
+  });
+
+  it("叠在记账页上的管理页里隐藏底部导航", () => {
+    const { container } = renderBottomNavigationBar();
+    const bar = within(container)
+      .getByRole("navigation")
+      .closest(".MuiPaper-root")!;
+    expect(getComputedStyle(bar).display).not.toBe("none");
+
+    document.documentElement.setAttribute(embeddedPageAttribute, "");
+    expect(getComputedStyle(bar).display).toBe("none");
   });
 
   it("底部导航渲染对应的自定义图标", () => {
