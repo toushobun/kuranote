@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r,i,a=e((()=>{t={expense:`支出`,income:`收入`},n={title:`小票明细`,backToTransactions:`返回明细页`},r={created:{description:`这笔记账已经保存。`,title:`记账成功`},deleted:{description:`这笔记账已经删除。`,title:`删除成功`},updated:{description:`这条记录的修改已经保存。`,title:`保存成功`}},i={done:`完成`,close:e=>`关闭${e}编辑`}}));export{r as a,n as i,i as n,t as r,a as t};
