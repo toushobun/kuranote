@@ -51,6 +51,12 @@ export const designTokens = {
       minVisible: 400,
       press: 120,
     },
+    // 底部导航「记一笔」主按钮：按下快速缩小，松手带轻微回弹。
+    quickRecordPress: {
+      press: 90,
+      release: 240,
+      scale: 0.9,
+    },
     // 通用折叠 / 展开时长（毫秒）。
     collapse: 280,
     presetDisclosure: {

@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { KuraIcon, type KuraIconName } from "atoms/icons";
 import { bottomNavigationRouteGroups, routePaths } from "config/paths";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
+import { designTokens } from "theme/theme";
 
 import { bottomNavigationLayout } from "../bottomNavigationLayout";
 
@@ -29,6 +30,25 @@ const bottomNavigationIconNames = {
   [routePaths.statistics]: "statistics",
   [routePaths.transactions]: "transactions",
 } as const satisfies Record<string, KuraIconName>;
+
+const quickRecordPress = designTokens.motion.quickRecordPress;
+
+// 按下立即缩小变暗，松手时用略带回弹的曲线恢复，让主按钮有明确的触感反馈。
+const quickRecordPressSx = {
+  transition: `transform ${quickRecordPress.release}ms cubic-bezier(0.34, 1.56, 0.64, 1), filter ${quickRecordPress.release}ms ease`,
+  "&:active": {
+    bgcolor: "transparent",
+    boxShadow: "none",
+    filter: "brightness(0.92)",
+    outline: "none",
+    transform: `scale(${quickRecordPress.scale})`,
+    transition: `transform ${quickRecordPress.press}ms ease-out, filter ${quickRecordPress.press}ms ease-out`,
+  },
+  "@media (prefers-reduced-motion: reduce)": {
+    transition: "none",
+    "&:active": { transform: "none", transition: "none" },
+  },
+} as const;
 
 const quickRecordIconSx = {
   bottom: "6px",
@@ -130,10 +150,10 @@ export function BottomNavigationBar({
                 "& .MuiTouchRipple-root": {
                   display: "none",
                 },
-                "&:active, &:focus, &:focus-visible": {
+                ...quickRecordPressSx,
+                "&:focus, &:focus-visible": {
                   bgcolor: "transparent",
                   boxShadow: "none",
-                  filter: "brightness(1.04)",
                   outline: "none",
                 },
                 "@media (hover: hover)": {
