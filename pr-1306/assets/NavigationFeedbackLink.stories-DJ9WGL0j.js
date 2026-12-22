@@ -1,3 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./NavigationFeedbackLink-CIEPBXm1.js";var r,i,a;e((()=>{t(),r={title:`Atoms/UI/NavigationFeedbackLink`,component:n,args:{href:`/accounts`,children:`账户管理`,sx:{display:`flex`,justifyContent:`flex-start`,p:2,width:`100%`}}},i={name:`默认`},i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{
-  name: "默认"
-}`,...i.parameters?.docs?.source}}},a=[`Default`]}))();export{i as Default,a as __namedExportsOrder,r as default};
