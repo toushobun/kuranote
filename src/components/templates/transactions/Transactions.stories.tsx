@@ -375,6 +375,17 @@ export const Default: Story = {
   name: "小票明细页：按月分组 / 默认展开最新月",
 };
 
+export const Filtered: Story = {
+  name: "已筛选：条件标签可单独去掉",
+  args: {
+    initialFilters: {
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+      recordType: "expense",
+    },
+  },
+};
+
 export const Empty: Story = {
   name: "无流水",
   args: {
