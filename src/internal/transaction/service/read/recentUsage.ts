@@ -1,6 +1,3 @@
-// 首页最近使用账户查询的历史记录窗口，最多读取 100 笔交易及账户变动。
-export const dashboardRecentAccountHistoryLimit = 100;
-
 // 从商家记账的收支账户步骤最多推荐 3 个账户（预定义）。
 export const recommendedAccountLimit = 3;
 

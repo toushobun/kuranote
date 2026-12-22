@@ -4861,6 +4861,37 @@ $$;
 ALTER FUNCTION "public"."list_current_user_ledger_display_names"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."list_dashboard_account_usage_counts"("p_ledger_id" "uuid", "p_previous_month_start" timestamp with time zone, "p_current_month_start" timestamp with time zone, "p_next_month_start" timestamp with time zone) RETURNS TABLE("account_id" "uuid", "current_month_count" integer, "previous_month_count" integer)
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select
+        m.account_id,
+        count(distinct tr.id) filter (
+            where tr.transaction_at >= p_current_month_start
+        )::integer,
+        count(distinct tr.id) filter (
+            where tr.transaction_at < p_current_month_start
+        )::integer
+    from public.transaction_record tr
+    join public.transaction_account_movement m
+        on m.transaction_record_id = tr.id
+       and m.ledger_id = tr.ledger_id
+    where tr.ledger_id = p_ledger_id
+      and tr.status = 'active'
+      and tr.transaction_at >= p_previous_month_start
+      and tr.transaction_at < p_next_month_start
+    group by m.account_id;
+$$;
+
+
+ALTER FUNCTION "public"."list_dashboard_account_usage_counts"("p_ledger_id" "uuid", "p_previous_month_start" timestamp with time zone, "p_current_month_start" timestamp with time zone, "p_next_month_start" timestamp with time zone) OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."list_dashboard_account_usage_counts"("p_ledger_id" "uuid", "p_previous_month_start" timestamp with time zone, "p_current_month_start" timestamp with time zone, "p_next_month_start" timestamp with time zone) IS '首页账户余额排序用：各账户当月与上月被有效记录使用的笔数。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."list_merchant_record_counts"("p_ledger_id" "uuid") RETURNS TABLE("merchant_id" "uuid", "record_count" integer)
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -14612,6 +14643,11 @@ GRANT ALL ON FUNCTION "public"."list_category_record_counts"("p_ledger_id" "uuid
 
 REVOKE ALL ON FUNCTION "public"."list_current_user_ledger_display_names"() FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."list_current_user_ledger_display_names"() TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."list_dashboard_account_usage_counts"("p_ledger_id" "uuid", "p_previous_month_start" timestamp with time zone, "p_current_month_start" timestamp with time zone, "p_next_month_start" timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."list_dashboard_account_usage_counts"("p_ledger_id" "uuid", "p_previous_month_start" timestamp with time zone, "p_current_month_start" timestamp with time zone, "p_next_month_start" timestamp with time zone) TO "authenticated";
 
 
 

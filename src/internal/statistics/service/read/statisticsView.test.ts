@@ -771,7 +771,6 @@ describe("Issue #917 月度口径一致性", () => {
             records: [{ id: "record", ledger_rate: 1 }],
           }),
           listRecords: vi.fn().mockResolvedValue([]),
-          loadDashboardRecentlyUsedAccountIds: vi.fn().mockResolvedValue([]),
         } as never,
       });
       expect(

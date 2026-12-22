@@ -8,9 +8,9 @@ export type DashboardViewData = {
   accountSummaries: {
     balance: number | string;
     currency: string;
+    iconUrl: string | null;
     id: string;
     name: string;
-    type: string;
   }[];
   hasLedger?: boolean;
   monthLabel: string;
