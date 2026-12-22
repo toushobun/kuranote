@@ -77,7 +77,10 @@ function AppShellContent({
     <Box
       sx={{
         minHeight: "100dvh",
+        // clip 不会把外框变成滚动容器，页面里的吸顶标题（明细月份）才能贴着窗口顶部；
+        // 不支持 clip 的旧浏览器退回 hidden。
         overflowX: "hidden",
+        "@supports (overflow: clip)": { overflowX: "clip" },
         pb: bottomNavigationLayout.shellPaddingBottom,
         position: "relative",
         "&::before": {
