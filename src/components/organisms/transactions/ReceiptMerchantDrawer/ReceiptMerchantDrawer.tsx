@@ -2,8 +2,14 @@
 import { useState } from "react";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
+import { routePaths } from "config/paths";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import {
+  flowMessages as m,
+  pickerDrawerMessages,
+} from "config/transactionStepFlowMessages";
+import { EmbeddedPageOverlay } from "molecules/ui/EmbeddedPageOverlay/EmbeddedPageOverlay";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
 import { MerchantStep } from "organisms/transactions/MerchantStep/MerchantStep";
 import type { useReceiptMerchantPicker } from "./useReceiptMerchantPicker";
@@ -20,6 +26,7 @@ export function ReceiptMerchantDrawer({
   picker: ReturnType<typeof useReceiptMerchantPicker>;
 }) {
   const [activeTagId, setActiveTagId] = useState<string>();
+  const [managing, setManaging] = useState(false);
   const { columns, pending, changeColumns } = usePickerColumns("merchant");
   return (
     <TransactionBottomEditorDrawer
@@ -54,6 +61,11 @@ export function ReceiptMerchantDrawer({
                 },
               ]
             : []),
+          {
+            label: pickerDrawerMessages.manageMerchants,
+            icon: <ListAltOutlinedIcon />,
+            onClick: () => setManaging(true),
+          },
         ],
       }}
       onClose={picker.closePicker}
@@ -65,6 +77,14 @@ export function ReceiptMerchantDrawer({
         onSelect={picker.selectMerchant}
         onAddMerchant={picker.onAddMerchant}
       />
+      {managing && (
+        <EmbeddedPageOverlay
+          href={routePaths.merchants}
+          title={pickerDrawerMessages.manageMerchants}
+          loadingLabel={pickerDrawerMessages.managementLoading}
+          onClose={() => setManaging(false)}
+        />
+      )}
     </TransactionBottomEditorDrawer>
   );
 }

@@ -62,9 +62,6 @@ describe("CategoryMergeSection #1257", () => {
     await openPicker();
 
     expect(load).toHaveBeenCalledOnce();
-    expect(
-      screen.getByText("选一个小分类，「外食」的记录会和它合在一起。"),
-    ).toBeInTheDocument();
     const dining = screen.getByRole("region", { name: "餐饮" });
     expect(within(dining).queryByRole("button", { name: /^外食/ })).toBeNull();
     expect(

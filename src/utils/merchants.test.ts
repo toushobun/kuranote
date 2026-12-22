@@ -12,6 +12,7 @@ import {
   getMerchantSearchTexts,
   getWebsiteDisplayDomain,
   hasSimilarMerchantName,
+  matchMerchantKeyword,
   matchesMerchantKeyword,
   normalizeSearchText,
   resolveMerchantDisplayName,
@@ -167,5 +168,36 @@ describe("hasSimilarMerchantName", () => {
 
   it("写法完全不同时不算相近", () => {
     expect(hasSimilarMerchantName(["LAWSON"], ["ローソン"])).toBe(false);
+  });
+});
+
+describe("matchMerchantKeyword", () => {
+  const texts = [
+    { kind: "formal", text: "麦当劳" },
+    { kind: "alias", text: "マクドナルド" },
+    { kind: "note", text: "公司楼下" },
+  ] as const;
+
+  it("命中显示名时不带小字", () => {
+    expect(matchMerchantKeyword(texts, "麦", "麦当劳")).toEqual({});
+  });
+
+  it("命中别名或备注时带上说明小字", () => {
+    expect(matchMerchantKeyword(texts, "マク", "麦当劳")).toEqual({
+      caption: "别名：マクドナルド",
+    });
+    expect(matchMerchantKeyword(texts, "楼下", "麦当劳")).toEqual({
+      caption: "备注：公司楼下",
+    });
+  });
+
+  it("显示名是别名时，命中正式名显示「正式名」", () => {
+    expect(matchMerchantKeyword(texts, "麦当", "マクドナルド")).toEqual({
+      caption: "正式名：麦当劳",
+    });
+  });
+
+  it("没命中返回 undefined", () => {
+    expect(matchMerchantKeyword(texts, "吉野", "麦当劳")).toBeUndefined();
   });
 });

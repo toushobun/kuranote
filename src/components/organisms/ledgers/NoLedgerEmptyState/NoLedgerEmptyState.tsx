@@ -14,13 +14,11 @@ import type { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetup
 import type { LedgerSetupInProgressSummary } from "types/ledgers";
 
 type NoLedgerEmptyStateProps = {
-  description: string;
   launcher: ReturnType<typeof useLedgerSetupWizardLauncher>;
   setupInProgress: LedgerSetupInProgressSummary | null;
 };
 
 export function NoLedgerEmptyState({
-  description,
   launcher,
   setupInProgress,
 }: NoLedgerEmptyStateProps) {
@@ -46,7 +44,6 @@ export function NoLedgerEmptyState({
             : ledgerSetupWizardMessages.title}
         </CreateButton>
       }
-      description={description}
       illustration={<MenuBookRoundedIcon color="primary" fontSize="large" />}
       title={noLedgerMessages.title}
     />

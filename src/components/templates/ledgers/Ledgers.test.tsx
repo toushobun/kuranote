@@ -237,11 +237,6 @@ describe("LedgersTemplate", () => {
     expect(
       screen.queryByRole("button", { name: "切换到家庭账本" }),
     ).not.toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "点击「切换使用」可切换当前账本，点击卡片可进入账本设置。",
-      ),
-    ).toBeInTheDocument();
   });
 
   it("切换账本提交中保留原色并禁止重复提交", async () => {

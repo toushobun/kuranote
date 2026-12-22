@@ -1,27 +1,15 @@
-import { z } from "zod";
-
 import { createRequestContainer } from "internal/container";
 import { getCurrentLedgerOrRedirect } from "internal/ledger/adapter/next/currentLedger";
-import { merchantUntaggedFilterId } from "internal/merchant/entity/merchantSummary";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 
-export async function loadMerchantsView(input: {
-  keyword?: string;
-  tagId?: string;
-}) {
+/** 商家管理页：读取全部商家与分类，分组、搜索都在页面里完成。 */
+export async function loadMerchantsView() {
   const [currentLedger, dependencies] = await Promise.all([
     getCurrentLedgerOrRedirect(),
     createServerRequestDependencies(),
   ]);
-  const validTagId = z
-    .union([z.literal(merchantUntaggedFilterId), z.string().uuid()])
-    .safeParse(input.tagId);
   const view = await createRequestContainer(dependencies).merchant.service.list(
-    {
-      keyword: input.keyword ?? "",
-      ledgerId: currentLedger.id,
-      tagId: validTagId.success ? validTagId.data : null,
-    },
+    { keyword: "", ledgerId: currentLedger.id, tagId: null },
   );
   return { ...view, ledgerId: currentLedger.id };
 }

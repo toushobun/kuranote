@@ -89,6 +89,8 @@ export const designTokens = {
       desktop: 3,
     },
     card: 2,
+    // 一张张卡片排成的列表（账户、分类、商家、账本等）卡片之间的间距。
+    listItemGap: 0.5,
   },
 } as const;
 

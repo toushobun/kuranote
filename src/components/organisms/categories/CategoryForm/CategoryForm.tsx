@@ -205,11 +205,7 @@ function CategoryFormContent({
 
               <TextField
                 fullWidth
-                helperText={
-                  initialParent
-                    ? undefined
-                    : "留空时创建大分类；选择大分类时创建可用于记账的小分类。"
-                }
+                helperText={initialParent ? undefined : "留空即为大分类"}
                 label="上级分类"
                 name="parentId"
                 required={!!initialParent}

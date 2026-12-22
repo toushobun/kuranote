@@ -201,9 +201,7 @@ describe("EditTransactionShell", () => {
     expectEditTransactionActionButton(deleteButton);
     fireEvent.click(deleteButton);
     const dialog = screen.getByRole("dialog", { name: "删除记账？" });
-    expect(
-      within(dialog).getByText("删除后这笔记账会从明细页移除，是否继续？"),
-    ).toBeInTheDocument();
+    expect(within(dialog).getByText("删除后不能恢复。")).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
     expect(requestSubmit).toHaveBeenCalledTimes(1);
   });
@@ -276,7 +274,7 @@ describe("EditTransactionShell", () => {
 
     expect(
       within(screen.getByRole("dialog", { name: "删除记账？" })).getByText(
-        "删除后这笔记账会从明细页移除，并解除退款 / 报销关联，目标支出的核销净额会相应变化。是否继续？",
+        "关联的退款 / 报销也会解除，删除后不能恢复。",
       ),
     ).toBeInTheDocument();
   });

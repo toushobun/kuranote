@@ -5,6 +5,9 @@ import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import CreateNewFolderOutlinedIcon from "@mui/icons-material/CreateNewFolderOutlined";
+import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
+import { routePaths } from "config/paths";
+import { EmbeddedPageOverlay } from "molecules/ui/EmbeddedPageOverlay/EmbeddedPageOverlay";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -30,7 +33,10 @@ import {
   pickerDrawerDoneButtonSx,
 } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
-import { transactionItemPickerMessages } from "config/transactionStepFlowMessages";
+import {
+  pickerDrawerMessages,
+  transactionItemPickerMessages,
+} from "config/transactionStepFlowMessages";
 import {
   isLinkCandidateSettled,
   type TransactionSpecialStatus,
@@ -173,6 +179,7 @@ export function TransactionItemPickerDrawer({
     (category) => category.id === pickerCategoryId,
   )?.type;
   const [amountOpen, setAmountOpen] = useState(false);
+  const [managing, setManaging] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [activeSectionKey, setActiveSectionKey] = useState<string>();
   const [gridRevision, setGridRevision] = useState(0);
@@ -365,17 +372,25 @@ export function TransactionItemPickerDrawer({
                 columns,
                 pending,
                 onColumnsChange: changeColumns,
-                actions: onAddCategory
-                  ? [
-                      {
-                        label: categoryCreateMessages.title,
-                        icon: <CreateNewFolderOutlinedIcon />,
-                        disabled:
-                          !activeParent || pickerMode === disabledCategoryType,
-                        onClick: handleAddCategory,
-                      },
-                    ]
-                  : [],
+                actions: [
+                  ...(onAddCategory
+                    ? [
+                        {
+                          label: categoryCreateMessages.title,
+                          icon: <CreateNewFolderOutlinedIcon />,
+                          disabled:
+                            !activeParent ||
+                            pickerMode === disabledCategoryType,
+                          onClick: handleAddCategory,
+                        },
+                      ]
+                    : []),
+                  {
+                    label: pickerDrawerMessages.manageCategories,
+                    icon: <ListAltOutlinedIcon />,
+                    onClick: () => setManaging(true),
+                  },
+                ],
               }
         }
       />
@@ -423,21 +438,6 @@ export function TransactionItemPickerDrawer({
               </ToggleButton>
             ))}
         </ToggleButtonGroup>
-        {isLinkedMode ? (
-          <Typography
-            color="textSecondary"
-            variant="caption"
-            sx={{
-              display: "block",
-              mt: 0.75,
-              textAlign: "right",
-              color: "text.disabled",
-              fontWeight: 400,
-            }}
-          >
-            {transactionItemPickerMessages.linkedHint}
-          </Typography>
-        ) : null}
         {isLinkedMode ? (
           <TransactionLinkCandidatePanel
             pinInitialSelection={editingItemId !== null}
@@ -712,6 +712,14 @@ export function TransactionItemPickerDrawer({
           setAmountOpen(false);
         }}
       />
+      {managing && (
+        <EmbeddedPageOverlay
+          href={routePaths.categories}
+          title={pickerDrawerMessages.manageCategories}
+          loadingLabel={pickerDrawerMessages.managementLoading}
+          onClose={() => setManaging(false)}
+        />
+      )}
     </BottomSheetDrawer>
   );
 }

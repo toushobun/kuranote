@@ -46,9 +46,6 @@ export function LedgerSetupMerchantsStep(props: LedgerSetupWizardStepProps) {
           <Typography component="h3" sx={titleSx}>
             {ledgerSetupMerchantsMessages.title}
           </Typography>
-          <Typography color="textSecondary" variant="body2">
-            {ledgerSetupMerchantsMessages.description}
-          </Typography>
         </Stack>
 
         {checklist ? (

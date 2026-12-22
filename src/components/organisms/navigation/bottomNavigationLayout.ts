@@ -1,7 +1,7 @@
 import { appZIndex } from "theme/zIndex";
 
-const bottomNavigationReservePx = 80;
-// 通用页面只需要避开固定底部导航栏本体与 iPhone home indicator。
+const bottomNavigationReservePx = 90;
+// 通用页面需要避开固定底部导航栏、向上溢出的中央记账图标与 iPhone home indicator。
 const shellPaddingBottom = `calc(${bottomNavigationReservePx}px + env(safe-area-inset-bottom))`;
 // 多条错误提示同时显示时，每条提示条向上错开的间距。
 const stackedFeedbackGapPx = 88;

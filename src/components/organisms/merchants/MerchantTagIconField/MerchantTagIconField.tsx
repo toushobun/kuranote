@@ -20,7 +20,6 @@ export function MerchantTagIconField({
     <ItemIconField
       fieldLabel={merchantText.categoryIconLabel}
       groups={merchantTagIconGroups}
-      helperText="选择能代表商家业态的图标，方便快速筛选。"
       inputName="icon"
       onChange={onChange}
       options={merchantTagIconOptions}

@@ -27,7 +27,6 @@ describe("NoLedgerEmptyState", () => {
 
     render(
       <NoLedgerEmptyState
-        description={noLedgerMessages.pages.accounts.description}
         launcher={{
           cancel: vi.fn(),
           closeWizard: vi.fn(),
@@ -41,9 +40,6 @@ describe("NoLedgerEmptyState", () => {
     );
 
     expect(screen.getByText(noLedgerMessages.title)).toBeInTheDocument();
-    expect(
-      screen.getByText(noLedgerMessages.pages.accounts.description),
-    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: label }));
     expect(openWizard).toHaveBeenCalledExactlyOnceWith(intent);
   });

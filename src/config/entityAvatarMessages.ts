@@ -4,7 +4,6 @@ export const entityAvatarMessages = {
   error: "没有获取到图标",
   errorHelper: "请检查网址，或继续使用文字图标。",
   fetch: "获取图标",
-  idle: "没有图标时显示名称文字。",
   loading: "正在获取网站图标…",
   success: "已获取图标",
 } as const;

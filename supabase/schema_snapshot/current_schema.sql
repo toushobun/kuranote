@@ -7756,56 +7756,6 @@ $$;
 ALTER FUNCTION "public"."set_ledger_member_display_setting_audit_user"() OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid" DEFAULT NULL::"uuid") RETURNS boolean
-    LANGUAGE "plpgsql"
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $$
-begin
-    perform 1
-    from public.merchant m
-    where m.id = p_merchant_id
-      and m.ledger_id = p_ledger_id
-      and m.is_archived = false
-    for update;
-
-    if not found then
-        return false;
-    end if;
-
-    if p_alias_id is not null and not exists (
-        select 1
-        from public.merchant_alias ma
-        where ma.id = p_alias_id
-          and ma.merchant_id = p_merchant_id
-          and ma.is_archived = false
-    ) then
-        return false;
-    end if;
-
-    update public.merchant_alias
-    set is_preferred = false,
-        updated_by = auth.uid()
-    where merchant_id = p_merchant_id
-      and is_archived = false
-      and is_preferred = true;
-
-    if p_alias_id is not null then
-        update public.merchant_alias
-        set is_preferred = true,
-            updated_by = auth.uid()
-        where id = p_alias_id
-          and merchant_id = p_merchant_id
-          and is_archived = false;
-    end if;
-
-    return true;
-end;
-$$;
-
-
-ALTER FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid") OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."set_updated_at"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     AS $$
@@ -14858,11 +14808,6 @@ REVOKE ALL ON FUNCTION "public"."require_own_import_job"("p_job_id" "uuid") FROM
 
 REVOKE ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") TO "authenticated";
-
-
-
-REVOKE ALL ON FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."set_merchant_preferred_alias"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_alias_id" "uuid") TO "authenticated";
 
 
 

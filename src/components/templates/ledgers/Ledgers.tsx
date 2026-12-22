@@ -28,17 +28,16 @@ import { CreateButton } from "atoms/ui/CreateButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { ledgerPageMessages } from "config/ledgerMessages";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
-import { noLedgerMessages } from "config/noLedgerMessages";
 import { ledgerSettingsHref, routePaths } from "config/paths";
 import type { CurrentLedgerRole, LedgerWithMemberCount } from "internal/ledger";
 import {
   FailureFeedbackDialog,
   SuccessFeedbackDialog,
 } from "molecules/ui/OperationFeedbackDialogs";
-import { InlineHint } from "molecules/ui/InlineHint/InlineHint";
 import { getLedgerSetupProgressSummary } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupProgressSummary";
 import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonButton/LedgerSetupAbandonButton";
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
@@ -178,7 +177,6 @@ export function LedgersTemplate({
           <CurrentLedgerCard ledger={currentLedger} />
         ) : (
           <NoLedgerEmptyState
-            description={noLedgerMessages.ledgersDescription}
             launcher={setupWizard}
             setupInProgress={setupInProgress}
           />
@@ -189,7 +187,7 @@ export function LedgersTemplate({
             我的账本列表
           </Typography>
 
-          <Stack spacing={0.85}>
+          <DataItemCardList>
             {ledgers.map((ledger, index) => (
               <LedgerListItem
                 index={index}
@@ -211,9 +209,7 @@ export function LedgersTemplate({
                 setup={setupInProgress}
               />
             ) : null}
-          </Stack>
-
-          {ledgers.length > 1 ? <LedgerSwitchHint /> : null}
+          </DataItemCardList>
         </Stack>
       </Stack>
 
@@ -438,16 +434,6 @@ function SwitchLedgerButton({ ledgerName }: { ledgerName: string }) {
     >
       切换使用
     </PrimaryActionButton>
-  );
-}
-
-function LedgerSwitchHint() {
-  return (
-    <Box sx={{ mt: 0.35 }}>
-      <InlineHint>
-        点击「切换使用」可切换当前账本，点击卡片可进入账本设置。
-      </InlineHint>
-    </Box>
   );
 }
 

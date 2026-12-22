@@ -22,6 +22,7 @@ import { DynamicMuiThemeProvider } from "providers/DynamicMuiThemeProvider";
 import { UserThemeProvider, useUserTheme } from "theme/UserThemeProvider";
 import { getUserThemeCssRule } from "theme/userThemeCssVariables";
 import { appZIndex } from "theme/zIndex";
+import { embeddedPageSelector } from "utils/embeddedPage";
 
 import { useScrollTopOnPathnameChange } from "./useScrollTopOnPathnameChange";
 
@@ -86,6 +87,8 @@ function AppShellContent({
         "@supports (overflow: clip)": { overflowX: "clip" },
         pb: bottomNavigationLayout.shellPaddingBottom,
         position: "relative",
+        // 叠在记账页上的管理页没有底部导航，不留导航高度。
+        [`${embeddedPageSelector} &`]: { pb: 0 },
         "&::before": {
           background:
             "radial-gradient(circle, var(--user-theme-card-bg) 0%, transparent 70%)",

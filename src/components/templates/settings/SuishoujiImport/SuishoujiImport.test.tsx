@@ -98,11 +98,7 @@ describe("SuishoujiImportTemplate", () => {
     });
 
     expect(screen.getByText("支出 4 笔 · 余额变更 1 笔")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "「负债变更」按余额变更导入；随手记里欠款为正数，本应用里欠款为负数，会反号导入",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("「负债变更」按余额变更导入")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "写进备注" })).toBeChecked();
     expect(
       screen.getByText("其中 1 笔的备注里可能有商家，点「调整」确认"),

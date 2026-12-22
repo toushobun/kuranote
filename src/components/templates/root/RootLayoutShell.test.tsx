@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "templates/protected/AppShell";
 import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
 import { defaultUserThemeKey } from "theme/userThemeTokens";
+import { embeddedPageInitScript } from "utils/embeddedPage";
 import { RootLayoutShell } from "./RootLayoutShell";
 
 vi.mock("next/headers", () => ({
@@ -46,6 +47,8 @@ type ElementProps = {
   style?: CSSProperties;
 };
 
+type ScriptProps = { dangerouslySetInnerHTML?: { __html: string } };
+
 function elementProps(node: ReactNode) {
   expect(isValidElement(node)).toBe(true);
   return (node as ReactElement<ElementProps>).props;
@@ -57,11 +60,15 @@ describe("RootLayoutShell", () => {
     const html = elementProps(root);
     const [headNode, bodyNode] = html.children as ReactNode[];
     const head = elementProps(headNode);
-    const headStyle = elementProps(head.children);
+    const [styleNode, scriptNode] = head.children as ReactNode[];
+    const headStyle = elementProps(styleNode);
     const body = elementProps(bodyNode);
     const appRoot = elementProps(body.children);
 
     expect(html.style).toBeUndefined();
+    expect(
+      (scriptNode as ReactElement<ScriptProps>).props.dangerouslySetInnerHTML,
+    ).toEqual({ __html: embeddedPageInitScript });
     expect(headStyle.children).toContain(":root {");
     expect(headStyle.children).toContain("--user-theme-page-bg:");
     expect(body.style?.background).toBeUndefined();

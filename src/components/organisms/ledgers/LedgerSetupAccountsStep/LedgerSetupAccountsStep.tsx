@@ -65,9 +65,6 @@ export function LedgerSetupAccountsStep(props: LedgerSetupWizardStepProps) {
           <Typography component="h3" sx={titleSx}>
             {ledgerSetupAccountsMessages.title}
           </Typography>
-          <Typography color="textSecondary" variant="body2">
-            {ledgerSetupAccountsMessages.description}
-          </Typography>
           {step.limitExceeded ? (
             <Typography color="warning" role="status" variant="body2">
               {ledgerSetupAccountsMessages.limitReached(

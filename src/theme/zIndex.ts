@@ -18,3 +18,6 @@ export const confirmDialogZIndex = amountKeypadZIndex + 10;
 
 // 从居中弹窗里打开的底部抽屉（如编辑分类弹窗里的合并小分类）：高于 dialog，低于下拉菜单。
 export const dialogDrawerZIndex = appZIndex.dialog + 10;
+
+// 记账抽屉设置菜单打开的管理页叠层（管理商家 / 管理分类）：盖住记账页与其上的抽屉、菜单，低于确认框。
+export const managementPageOverlayZIndex = amountKeypadZIndex + 5;

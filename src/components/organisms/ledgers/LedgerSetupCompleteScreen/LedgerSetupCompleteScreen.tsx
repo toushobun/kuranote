@@ -55,9 +55,6 @@ export function LedgerSetupCompleteScreen({
             <Typography color="textSecondary" sx={descriptionSx}>
               {messages.description(completion.ledgerName)}
             </Typography>
-            <Typography color="textSecondary" sx={descriptionSx}>
-              {messages.hint}
-            </Typography>
           </Stack>
 
           {stats.length > 0 ? (

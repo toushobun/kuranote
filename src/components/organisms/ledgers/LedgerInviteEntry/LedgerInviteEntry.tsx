@@ -381,7 +381,7 @@ export function LedgerInviteEntry({
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={closeCreatedFeedback}
         open={created}
-        title="创建链接成功，快去复制给你的亲友吧"
+        title="邀请链接已创建"
       />
       <SuccessFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}

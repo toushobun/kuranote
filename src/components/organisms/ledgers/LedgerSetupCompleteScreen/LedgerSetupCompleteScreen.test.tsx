@@ -78,7 +78,6 @@ describe("LedgerSetupCompleteScreen", () => {
       screen.getByRole("heading", { name: "一切就绪！" }),
     ).toBeInTheDocument();
     expect(screen.getByText("「家庭账本」已经准备好了")).toBeInTheDocument();
-    expect(screen.getByText("现在就开始记录第一笔吧")).toBeInTheDocument();
   });
 
   it("显示账户数、去重后的商家数与第 6 步最新读取的待邀请成员数", async () => {

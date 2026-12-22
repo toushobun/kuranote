@@ -1,7 +1,6 @@
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 type TransactionPendingReimbursementCheckboxProps = {
   checked: boolean;
@@ -29,9 +28,6 @@ export function TransactionPendingReimbursementCheckbox({
         label="待报销"
         sx={labelSx}
       />
-      <Typography color="textSecondary" variant="caption">
-        退款或报销核销完成后，将自动更新结算状态。
-      </Typography>
     </Stack>
   );
 }

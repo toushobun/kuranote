@@ -119,9 +119,8 @@ describe("ImportJobProgressTemplate", () => {
     expect(
       screen.getByRole("progressbar", { name: "63 / 122 笔" }),
     ).toHaveAttribute("aria-valuenow", "52");
-    expect(screen.getByText(/可以离开这个页面/)).toBeVisible();
+    expect(screen.getByText("可以离开，导入会在后台继续")).toBeVisible();
     expect(screen.getByRole("button", { name: "停止导入" })).toBeVisible();
-    expect(screen.getByText("停止后，已导入的记录会保留。")).toBeVisible();
   });
 
   it("打开时接手中断的导入，之后定时刷新进度并再次接手", async () => {

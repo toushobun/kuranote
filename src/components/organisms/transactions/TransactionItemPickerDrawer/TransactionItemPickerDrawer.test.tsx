@@ -13,7 +13,14 @@ import type { CategoryParentOption } from "types/categories";
 import type { TransactionCategoryOption } from "types/transactions";
 
 import type { CategoryPickerGroup } from "../TransactionForm/TransactionForm.types";
+import {
+  expectEmbeddedPageFrame,
+  postEmbeddedPageClose,
+} from "test/embeddedPageOverlay";
+import { routerMock } from "test/mocks/navigation";
 import { TransactionItemPickerDrawer } from "./TransactionItemPickerDrawer";
+
+vi.mock("next/navigation", () => import("test/mocks/navigation"));
 
 const categoryOptions: TransactionCategoryOption[] = [
   {
@@ -176,12 +183,8 @@ describe("TransactionItemPickerDrawer", () => {
       isSettled: true,
     });
     expect(screen.getByText("¥0")).toBeVisible();
-    expect(
-      screen.getByText(
-        "这笔已结清，后续报销仍先抵原支出剩余部分，超出的部分再算作收入",
-      ),
-    ).toBeVisible();
-    const row = screen.getByRole("button", { name: /报销金额 这笔已结清/ });
+    expect(screen.getByText("已结清，再报的部分算作收入")).toBeVisible();
+    const row = screen.getByRole("button", { name: /报销金额 已结清/ });
     expect(row).toBeEnabled();
     fireEvent.click(row);
     press("7");
@@ -216,11 +219,7 @@ describe("TransactionItemPickerDrawer", () => {
       />,
     );
     expect(screen.getByText("¥0")).toBeVisible();
-    expect(
-      screen.getByText(
-        "这笔已结清，后续退款仍先抵原支出剩余部分，超出的部分再算作收入",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("已结清，再退的部分算作收入")).toBeVisible();
     expect(
       document.querySelector("svg[data-testid='EditRoundedIcon']"),
     ).not.toBeNull();
@@ -366,6 +365,31 @@ describe("TransactionItemPickerDrawer", () => {
     openPickerMenuItem("新增分类", "餐饮");
     expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
     expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("没有新增权限也能从设置菜单叠开分类管理页，关闭后刷新且不关抽屉", () => {
+    const onClose = vi.fn();
+    render(
+      <TransactionItemPickerDrawer
+        categoryGroups={categoryGroups}
+        filteredCategoryOptions={categoryOptions}
+        onCategoryToggle={vi.fn()}
+        onClose={onClose}
+        onGroupSelect={vi.fn()}
+        onPickerAdd={() => true}
+        onRemoveItem={vi.fn()}
+        open
+        pickerAmount=""
+        pickerCategoryId="food-lunch"
+        pickerErrors={{}}
+      />,
+    );
+    openPickerMenuItem("管理分类");
+    const frame = expectEmbeddedPageFrame("管理分类", "/categories");
+    postEmbeddedPageClose(frame);
+    expect(screen.queryByTitle("管理分类")).toBeNull();
+    expect(routerMock.refresh).toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
 

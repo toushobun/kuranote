@@ -7,7 +7,6 @@ import {
   createMerchantTag,
   reorderMerchantTags,
   reorderMerchants,
-  setPreferredMerchantAlias,
   updateMerchantTag,
 } from "internal/merchant/adapter/next/actions";
 import { loadMerchantsView } from "internal/merchant/adapter/next/loadMerchantsView";
@@ -17,8 +16,6 @@ export default async function MerchantsPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    q?: string;
-    tagId?: string;
     result?: string;
     count?: string;
   }>;
@@ -28,10 +25,7 @@ export default async function MerchantsPage({
     searchParams,
   ]);
   if (noLedgerPage) return noLedgerPage;
-  const view = await loadMerchantsView({
-    keyword: params.q,
-    tagId: params.tagId,
-  });
+  const view = await loadMerchantsView();
 
   return (
     <MerchantsTemplate
@@ -45,10 +39,8 @@ export default async function MerchantsPage({
       archiveAction={archiveMerchantTag}
       canManageMerchants={view.canManageMerchants}
       createAction={createMerchantTag}
-      keyword={params.q ?? ""}
       ledgerId={view.ledgerId}
       merchants={view.merchants}
-      setPreferredMerchantAliasAction={setPreferredMerchantAlias}
       saveResult={
         params.result === merchantResultValues.presetsAdded ||
         params.result === merchantResultValues.created ||
@@ -58,13 +50,9 @@ export default async function MerchantsPage({
           ? params.result
           : null
       }
-      selectedTag={view.selectedTag}
       reorderAction={reorderMerchantTags}
       reorderMerchantsAction={reorderMerchants}
-      tagFilterError={view.tagFilterError}
       tags={view.tags}
-      untaggedCount={view.untaggedCount}
-      untaggedSelected={view.untaggedSelected}
       updateAction={updateMerchantTag}
     />
   );

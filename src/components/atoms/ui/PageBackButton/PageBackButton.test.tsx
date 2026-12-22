@@ -1,11 +1,19 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { hasUseClientDirective } from "test/clientBoundary";
+import {
+  closeEmbeddedPageMessageType,
+  embeddedPageAttribute,
+} from "utils/embeddedPage";
 
 import { PageBackButton } from "./PageBackButton";
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  document.documentElement.removeAttribute(embeddedPageAttribute);
+  vi.restoreAllMocks();
+});
 
 describe("PageBackButton", () => {
   it("用无框箭头渲染可访问的返回链接", () => {
@@ -18,6 +26,33 @@ describe("PageBackButton", () => {
     expect(getComputedStyle(link).height).toBe("40px");
     expect(getComputedStyle(link).boxShadow).not.toContain("14px");
     expect(getComputedStyle(link).borderTopStyle).not.toBe("solid");
+  });
+
+  it("叠在记账页上时，回「我的」的返回键改为请求关闭叠层", () => {
+    document.documentElement.setAttribute(embeddedPageAttribute, "");
+    const post = vi.spyOn(window.parent, "postMessage");
+    render(<PageBackButton aria-label="返回设置" href="/settings" />);
+
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    screen.getByRole("link", { name: "返回设置" }).dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(true);
+    expect(post).toHaveBeenCalledWith(
+      { type: closeEmbeddedPageMessageType },
+      window.location.origin,
+    );
+  });
+
+  it("叠层里返回上一级管理页仍按链接跳转", () => {
+    document.documentElement.setAttribute(embeddedPageAttribute, "");
+    const post = vi.spyOn(window.parent, "postMessage");
+    render(<PageBackButton aria-label="返回商家管理" href="/merchants" />);
+
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    screen.getByRole("link", { name: "返回商家管理" }).dispatchEvent(click);
+
+    expect(click.defaultPrevented).toBe(false);
+    expect(post).not.toHaveBeenCalled();
   });
 
   it("客户端组件可从服务端 loading 页面引用", () => {
