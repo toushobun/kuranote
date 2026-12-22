@@ -27,6 +27,8 @@ export const designTokens = {
   },
   size: {
     buttonMinHeight: 40,
+    // 列表里单行条目（分类行、设置入口等）的最小高度，兼顾手指点击与紧凑。
+    listRowMinHeight: 52,
   },
   radius: {
     sm: 8,
@@ -82,6 +84,8 @@ export const designTokens = {
       desktop: 3,
     },
     card: 2,
+    // 一张张卡片排成的列表（账户、分类、商家、账本等）卡片之间的间距。
+    listItemGap: 0.75,
   },
 } as const;
 
