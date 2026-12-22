@@ -2,7 +2,6 @@
 import {
   createContext,
   useContext,
-  useActionState,
   useId,
   useState,
   type ReactNode,
@@ -21,16 +20,7 @@ import IconButton from "@mui/material/IconButton";
 import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { fullScreenHeaderPaddingTop } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { BottomSlideTransition } from "molecules/ui/BottomSlideTransition";
-import { CategoryCreateDialog } from "organisms/categories/CategoryForm/CategoryForm";
-import type {
-  CategoryParentOption,
-  CategoryStateAction,
-} from "types/categories";
-import { categoryCreateMessages } from "config/categoryMessages";
-import {
-  ActionFailureFeedback,
-  SuccessFeedbackDialog,
-} from "molecules/ui/OperationFeedbackDialogs";
+import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import {
@@ -47,10 +37,6 @@ import { useReceiptCreationState } from "./useReceiptCreationState";
 export type ReceiptCreationData = {
   merchant: MerchantCreateTemplateProps;
   account: AccountCreateTemplateProps;
-  category?: {
-    parentOptions: CategoryParentOption[];
-    createCategoryAction: CategoryStateAction;
-  };
 } | null;
 const ReceiptCreationContext = createContext<ReturnType<
   typeof useReceiptCreationState
@@ -71,15 +57,7 @@ export function ReceiptCreationProvider({
   return (
     <ReceiptCreationContext.Provider value={w}>
       {children}
-      {w.editor?.type === "category" && data?.category ? (
-        <ReceiptCategoryEditor
-          w={w}
-          data={data.category}
-          parent={w.editor.parent}
-        />
-      ) : w.editor ? (
-        <ReceiptCreationEditor w={w} data={data} />
-      ) : null}
+      {w.editor ? <ReceiptCreationEditor w={w} data={data} /> : null}
       <SuccessFeedbackDialog
         aboveModal
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
@@ -151,7 +129,6 @@ function ReceiptCreationEditor({
                   ),
                 )}
                 initialName={w.editor.name}
-                initialTagIds={w.editor.initialTagIds}
                 onCancel={close}
                 onCreated={w.merchantCreated}
               />
@@ -174,38 +151,6 @@ function ReceiptCreationEditor({
         </Dialog>
       </BackLayerScope>
       <UnsavedChangesDialog {...guard.dialogProps} />
-    </>
-  );
-}
-
-function ReceiptCategoryEditor({
-  w,
-  data,
-  parent,
-}: {
-  w: ReturnType<typeof useReceiptCreationState>;
-  data: NonNullable<NonNullable<ReceiptCreationData>["category"]>;
-  parent: CategoryParentOption;
-}) {
-  const create = w.trackAction(data.createCategoryAction);
-  const [state, action, pending] = useActionState(create, {});
-  return (
-    <>
-      <CategoryCreateDialog
-        open
-        onClose={w.close}
-        parentOptions={data.parentOptions}
-        initialParent={parent}
-        layer={transactionBackLayerLevels.creation}
-        createCategoryAction={action}
-        createState={state}
-        pending={pending || w.pending}
-        onCreated={w.categoryCreated}
-      />
-      <ActionFailureFeedback
-        state={state}
-        title={categoryCreateMessages.failure}
-      />
     </>
   );
 }

@@ -126,6 +126,8 @@ function AppShellContent({
         sx={{
           position: "relative",
           py: 4,
+          // 叠层里的管理页顶部由叠层外框决定，主区域不再额外留上边距。
+          [`${embeddedPageSelector} &`]: { pt: 0 },
           zIndex: 1,
           [`&:has([${coverBottomNavigationAttribute}])`]: {
             zIndex: appZIndex.dialog,

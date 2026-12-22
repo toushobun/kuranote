@@ -1,5 +1,4 @@
 "use client";
-import { useLayoutEffect } from "react";
 import { defaultPickerColumns } from "internal/user";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import Box from "@mui/material/Box";
@@ -20,11 +19,6 @@ import type { FlowMerchant, MerchantStepProps } from "./MerchantStep.types";
 export function MerchantStep(props: MerchantStepProps) {
   const w = useMerchantStep(props);
   const columns = props.columns ?? defaultPickerColumns;
-  const { onActiveTagChange } = props;
-  useLayoutEffect(() => {
-    if (w.keyword || props.merchants.length === 0)
-      onActiveTagChange?.(undefined);
-  }, [w.keyword, props.merchants.length, onActiveTagChange]);
   function merchantCell(merchant: FlowMerchant, subtitle?: string) {
     return (
       <PickerGridCell
@@ -123,11 +117,6 @@ export function MerchantStep(props: MerchantStepProps) {
           key="sections"
           columns={columns}
           initialSectionKey={w.selectedSectionKey}
-          onActiveChange={(key) =>
-            onActiveTagChange?.(
-              w.sections.find((section) => section.key === key)?.tagId,
-            )
-          }
           sections={w.sections.map((section) => ({
             key: section.key,
             label: section.label,

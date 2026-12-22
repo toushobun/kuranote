@@ -23,7 +23,7 @@ import { EditTransferTransactionTemplate } from "./TransactionFormPage";
 
 const emptyOptions: never[] = [];
 
-/** 记账页当场新建的商家、账户、分类也要能在待上传预览里显示名字。 */
+/** 记账页当场新建的商家、账户也要能在待上传预览里显示名字。 */
 function useReceiptLookups({
   accounts,
   archivedAccounts = emptyOptions,
@@ -34,7 +34,6 @@ function useReceiptLookups({
 }): PendingTransactionLookups {
   const creation = useReceiptCreation();
   const createdAccounts = creation?.accounts;
-  const createdCategories = creation?.categories;
   const createdMerchants = creation?.merchants;
   return useMemo(
     () => ({
@@ -42,7 +41,7 @@ function useReceiptLookups({
         [...accounts, ...archivedAccounts],
         createdAccounts,
       ),
-      categories: mergeReceiptOptions([...categories], createdCategories),
+      categories,
       merchants: mergeReceiptOptions([...merchants], createdMerchants),
     }),
     [
@@ -50,7 +49,6 @@ function useReceiptLookups({
       archivedAccounts,
       categories,
       createdAccounts,
-      createdCategories,
       createdMerchants,
       merchants,
     ],
