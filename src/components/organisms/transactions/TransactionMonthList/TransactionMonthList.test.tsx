@@ -8,6 +8,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ignoreEntityAvatarText } from "test/entityAvatar";
+import { navigationLocationMock } from "test/mocks/navigation";
 
 import type {
   TransactionDateGroup,
@@ -25,10 +26,14 @@ import {
   transactionGroupCollapseDuration,
 } from "./TransactionMonthList";
 
+vi.mock("next/navigation", () => import("test/mocks/navigation"));
+
 const stableDateLabelTestTime = new Date("2026-06-20T03:00:00.000Z");
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
+  navigationLocationMock.searchParams = new URLSearchParams();
 });
 
 function createGroup(
@@ -195,6 +200,79 @@ describe("TransactionMonthList", () => {
     expect(expandedContent).toHaveStyle({ paddingTop: "9.6px" });
     expect(expandedContent).toHaveStyle({ paddingBottom: "0px" });
     expect(mayHeader).toHaveStyle({ paddingTop: "16px" });
+  });
+
+  describe("从记录页返回时恢复浏览状态（#1279）", () => {
+    it("收起默认月份、展开其他月份后重新进入，恢复同样的展开状态", async () => {
+      const loadGroupItemsAction = vi.fn(async () => ({
+        groups: mayDateGroups,
+        nextOffset: null,
+      }));
+      const first = render(
+        <TransactionMonthList
+          loadGroupItemsAction={loadGroupItemsAction}
+          timeGroupView={createView()}
+        />,
+      );
+      fireEvent.click(screen.getByText("2026年6月"));
+      fireEvent.click(screen.getByText("2026年5月"));
+      await act(async () => {});
+      first.unmount();
+      loadGroupItemsAction.mockClear();
+
+      render(
+        <TransactionMonthList
+          loadGroupItemsAction={loadGroupItemsAction}
+          timeGroupView={createView()}
+        />,
+      );
+      await act(async () => {});
+
+      expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-05", 0);
+      expect(
+        screen.getByText("超市", ignoreEntityAvatarText),
+      ).toBeInTheDocument();
+      // 恢复时不播放折叠动画，默认展开的月份直接收起。
+      expect(screen.queryByText("便利店", ignoreEntityAvatarText)).toBeNull();
+    });
+
+    it("点进记录前记下滚动位置，返回后滚回去一次", async () => {
+      const scrollTo = vi.fn();
+      vi.stubGlobal("scrollTo", scrollTo);
+      vi.stubGlobal("scrollY", 640);
+      const first = render(
+        <TransactionMonthList timeGroupView={createView()} />,
+      );
+      fireEvent.click(screen.getByText("便利店", ignoreEntityAvatarText));
+      first.unmount();
+
+      const second = render(
+        <TransactionMonthList timeGroupView={createView()} />,
+      );
+      await act(async () => {});
+      expect(scrollTo).toHaveBeenCalledWith({ top: 640 });
+      second.unmount();
+
+      scrollTo.mockClear();
+      render(<TransactionMonthList timeGroupView={createView()} />);
+      await act(async () => {});
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it("筛选或搜索词不同的列表分开记录", () => {
+      render(<TransactionMonthList timeGroupView={createView()} />);
+      fireEvent.click(screen.getByText("2026年6月"));
+      cleanup();
+
+      navigationLocationMock.searchParams = new URLSearchParams({
+        type: "expense",
+      });
+      render(<TransactionMonthList timeGroupView={createView()} />);
+
+      expect(
+        screen.getByText("便利店", ignoreEntityAvatarText),
+      ).toBeInTheDocument();
+    });
   });
 
   it("折叠动画使用固定时长且不随内容高度增长", () => {
