@@ -173,7 +173,7 @@ describe("StatisticsService", () => {
     ]);
   });
 
-  it("月度统计使用标准化月份边界读取数据", async () => {
+  it("月度统计连同上个月一起按标准化月份边界读取数据", async () => {
     const repository = createRepository();
     const { service } = createService({ repository });
 
@@ -181,14 +181,59 @@ describe("StatisticsService", () => {
 
     expect(repository.loadMonthlySource).toHaveBeenCalledWith({
       dateEnd: "2026-06-30T15:00:00.000Z",
-      dateStart: "2026-05-31T15:00:00.000Z",
+      dateStart: "2026-04-30T15:00:00.000Z",
       ledgerId,
     });
     expect(view).toMatchObject({
-      ledgerName: "家庭账本",
+      // 今天是 2026-06-15（JST 21 点）
+      elapsedDayCount: 15,
       month: "2026-06",
       summary: { currency: "JPY" },
     });
+  });
+
+  it("上个月的记录只计入「比上月」，不计入本月", async () => {
+    const categoryId = "00000000-0000-4000-8000-000000000043";
+    const record = (id: string, transactionAt: string) => ({
+      created_at: transactionAt,
+      id,
+      merchant_id: null,
+      note: null,
+      transaction_at: transactionAt,
+      ledger_rate: 1,
+      type: "normal",
+    });
+    const repository = createRepository({
+      loadMonthlySource: vi.fn().mockResolvedValue({
+        categories: [
+          { id: categoryId, name: "餐饮", parent_id: null, type: "expense" },
+        ],
+        items: [
+          {
+            amount: "800",
+            category_id: categoryId,
+            transaction_record_id: "may",
+          },
+          {
+            amount: "500",
+            category_id: categoryId,
+            transaction_record_id: "june",
+          },
+        ],
+        records: [
+          // 6 月 1 日 JST 0 点前一刻仍是 5 月
+          record("may", "2026-05-31T14:59:59.000Z"),
+          record("june", "2026-05-31T15:00:00.000Z"),
+        ],
+      }),
+    });
+    const { service } = createService({ repository });
+
+    const view = await service.getMonthly({ ledgerId, month: "2026-06" });
+
+    expect(view.summary.expense).toBe("500");
+    expect(view.expense.previousTotal).toBe("800");
+    expect(view.expense.dailyAmounts[0]).toBe("500");
   });
 
   it("月度统计通过商家窄接口使用展示名", async () => {
@@ -231,6 +276,6 @@ describe("StatisticsService", () => {
       ledgerId,
       merchantIds: [merchantId],
     });
-    expect(view.merchantExpenseRanking[0]?.name).toBe("展示别名");
+    expect(view.expense.merchantRanking[0]?.name).toBe("展示别名");
   });
 });

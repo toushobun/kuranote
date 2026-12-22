@@ -1,180 +1,112 @@
-import { statisticsRankingNote } from "@/constants/statistics";
-import { cleanup, render, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 
+import {
+  emptyStatisticsViewFixture,
+  statisticsViewFixture,
+} from "test/statisticsView";
+import { UserThemeProvider } from "theme/UserThemeProvider";
 import type { StatisticsViewData } from "types/statistics";
 
 import { StatisticsTemplate } from "./Statistics";
-
-const statisticsView: StatisticsViewData = {
-  categoryExpenseRanking: [
-    {
-      amount: "2500",
-      id: "category-food",
-      name: "食费 / 外食",
-      transactionCount: 2,
-    },
-  ],
-  ledgerName: "家庭账本",
-  merchantExpenseRanking: [
-    {
-      amount: "1500",
-      id: "merchant-super",
-      name: "超市",
-      transactionCount: 1,
-    },
-  ],
-  month: "2026-06",
-  monthLabel: "2026年6月",
-  nextMonth: "2026-07",
-  previousMonth: "2026-05",
-  summary: {
-    balance: "246700",
-    currency: "JPY",
-    expense: "3300",
-    income: "250000",
-  },
-};
-
-const emptyStatisticsView: StatisticsViewData = {
-  ...statisticsView,
-  categoryExpenseRanking: [],
-  merchantExpenseRanking: [],
-  summary: {
-    balance: "0",
-    currency: "JPY",
-    expense: "0",
-    income: "0",
-  },
-};
 
 afterEach(() => {
   cleanup();
 });
 
+function renderStatistics(view: StatisticsViewData = statisticsViewFixture) {
+  return render(
+    <UserThemeProvider>
+      <StatisticsTemplate {...view} />
+    </UserThemeProvider>,
+  );
+}
+
 describe("StatisticsTemplate", () => {
-  it("仅分类排行说明明细与月度合计的差异", () => {
-    const { container } = render(<StatisticsTemplate {...statisticsView} />);
-    expect(within(container).getAllByText(statisticsRankingNote)).toHaveLength(
-      1,
-    );
-    const categorySection = within(container).getByRole("heading", {
-      name: "分类支出汇总",
-    }).parentElement!.parentElement!;
-    const merchantSection = within(container).getByRole("heading", {
-      name: "商家支出排行",
-    }).parentElement!.parentElement!;
+  it("显示标题与月份切换链接", () => {
+    renderStatistics();
+
+    expect(screen.getByRole("heading", { name: "统计" })).toBeInTheDocument();
+    expect(screen.getByText("2026年12月")).toBeInTheDocument();
     expect(
-      within(categorySection).getByText(statisticsRankingNote),
+      screen.getByRole("link", { name: "上个月" }).getAttribute("href"),
+    ).toBe("/statistics?month=2026-11");
+    expect(
+      screen.getByRole("link", { name: "下个月" }).getAttribute("href"),
+    ).toBe("/statistics?month=2027-01");
+  });
+
+  it("默认显示支出：本月支出、比上月、收入 / 结余 / 日均支出", () => {
+    renderStatistics();
+
+    const totalHeading = screen.getByRole("heading", { name: "本月支出" });
+    expect(
+      within(totalHeading.parentElement!).getByText("¥189,000"),
     ).toBeInTheDocument();
+    expect(screen.getByText("比上月 ↓8%")).toBeInTheDocument();
+    expect(screen.getByText("¥320,000")).toBeInTheDocument();
+    expect(screen.getByText("¥131,000")).toBeInTheDocument();
+    // 189000 / 22 天
+    expect(screen.getByText("日均支出")).toBeInTheDocument();
+    expect(screen.getByText("¥8,591")).toBeInTheDocument();
     expect(
-      within(merchantSection).queryByText(statisticsRankingNote),
-    ).not.toBeInTheDocument();
-  });
-
-  it("显示统计页面标题、账本和月份", () => {
-    const { container } = render(<StatisticsTemplate {...statisticsView} />);
-
-    expect(
-      within(container).getByRole("heading", { name: "统计" }),
-    ).toBeInTheDocument();
-    expect(
-      within(container).getByText("当前账本：家庭账本"),
-    ).toBeInTheDocument();
-    expect(within(container).getByText("2026年6月")).toBeInTheDocument();
-  });
-
-  it("显示月度收支汇总", () => {
-    const { container } = render(<StatisticsTemplate {...statisticsView} />);
-
-    expect(within(container).getByText("本月收入")).toBeInTheDocument();
-    expect(within(container).getByText("250,000 JPY")).toBeInTheDocument();
-    expect(within(container).getByText("本月支出")).toBeInTheDocument();
-    expect(within(container).getByText("3,300 JPY")).toBeInTheDocument();
-    expect(within(container).getByText("本月净收支")).toBeInTheDocument();
-    expect(within(container).getByText("246,700 JPY")).toBeInTheDocument();
-  });
-
-  it("外币交易合计显示按记录汇率换算后的金额，不显示换算说明", () => {
-    const { container } = render(
-      <StatisticsTemplate
-        {...statisticsView}
-        summary={{
-          ...statisticsView.summary,
-          balance: "-200",
-          expense: "200",
-          income: "0",
-        }}
-      />,
-    );
-
-    expect(within(container).getByText("200 JPY")).toBeInTheDocument();
-    expect(within(container).queryByText(/按记录当天/)).not.toBeInTheDocument();
-  });
-
-  it("缺少汇率时仍显示未换算记录数量", () => {
-    const { container } = render(
-      <StatisticsTemplate
-        {...statisticsView}
-        summary={{ ...statisticsView.summary, missingRateCount: 2 }}
-      />,
-    );
-    expect(
-      within(container).getByText("有 2 笔外币记录暂无汇率"),
+      screen.getByRole("img", { name: "每日支出趋势，最多的是 9 日 ¥26,800" }),
     ).toBeInTheDocument();
   });
 
-  it("先显示分类支出汇总，再显示商家支出排行", () => {
-    const { container } = render(<StatisticsTemplate {...statisticsView} />);
-    const headings = within(container).getAllByRole("heading", { level: 2 });
+  it("显示分类占比与排行，排行可切换到商家", async () => {
+    const user = userEvent.setup();
+    renderStatistics();
 
-    expect(headings.map((heading) => heading.textContent)).toEqual([
-      "分类支出汇总",
-      "商家支出排行",
-    ]);
+    expect(
+      screen.getByRole("heading", { name: "分类占比" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("总支出")).toBeInTheDocument();
+    expect(screen.getByText("食费 / 买菜")).toBeInTheDocument();
+    expect(screen.queryByText("业务超市")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "商家" }));
+
+    expect(screen.getByText("业务超市")).toBeInTheDocument();
+    expect(screen.queryByText("食费 / 买菜")).not.toBeInTheDocument();
   });
 
-  it("显示分类和商家支出排行", () => {
-    const { container } = render(<StatisticsTemplate {...statisticsView} />);
+  it("切换到收入后显示收入的合计、趋势与排行", async () => {
+    const user = userEvent.setup();
+    renderStatistics();
+
+    await user.click(screen.getByRole("button", { name: "收入" }));
 
     expect(
-      within(container).getByRole("heading", { name: "分类支出汇总" }),
+      screen.getByRole("heading", { name: "本月收入" }),
     ).toBeInTheDocument();
-    expect(within(container).getByText("食费 / 外食")).toBeInTheDocument();
-    expect(within(container).getByText("2 笔 · 占比 76%")).toBeInTheDocument();
+    expect(screen.getByText("日均收入")).toBeInTheDocument();
     expect(
-      within(container).getByRole("heading", { name: "商家支出排行" }),
+      screen.getByRole("heading", { name: "每日收入趋势" }),
     ).toBeInTheDocument();
-    expect(within(container).getByText("超市")).toBeInTheDocument();
-    expect(within(container).getByText("1 笔 · 占比 45%")).toBeInTheDocument();
-    expect(
-      within(container).getByRole("progressbar", { name: "超市支出占比" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("总收入")).toBeInTheDocument();
+    expect(screen.getAllByText("工资").length).toBeGreaterThan(0);
   });
 
-  it("显示月份切换链接", () => {
-    const { container } = render(<StatisticsTemplate {...statisticsView} />);
+  it("缺少汇率时显示未换算记录数量", () => {
+    renderStatistics({
+      ...statisticsViewFixture,
+      summary: { ...statisticsViewFixture.summary, missingRateCount: 2 },
+    });
 
-    expect(
-      within(container)
-        .getByRole("link", { name: "‹ 上个月" })
-        .getAttribute("href"),
-    ).toBe("/statistics?month=2026-05");
-    expect(
-      within(container)
-        .getByRole("link", { name: "下个月 ›" })
-        .getAttribute("href"),
-    ).toBe("/statistics?month=2026-07");
+    expect(screen.getByText("有 2 笔外币记录暂无汇率")).toBeInTheDocument();
   });
 
-  it("没有排行数据时显示空状态", () => {
-    const { container } = render(
-      <StatisticsTemplate {...emptyStatisticsView} />,
-    );
+  it("没有排行数据时显示空状态，不显示环形图", () => {
+    const { container } = renderStatistics(emptyStatisticsViewFixture);
 
     expect(within(container).getByText("暂无统计数据")).toBeInTheDocument();
     expect(
-      within(container).getByText("这个月还没有可以统计的收入或支出。"),
+      within(container).getByText("这个月还没有支出记录。"),
     ).toBeInTheDocument();
+    expect(
+      within(container).queryByRole("heading", { name: "分类占比" }),
+    ).not.toBeInTheDocument();
   });
 });

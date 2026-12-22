@@ -16,13 +16,16 @@ import type {
   StatisticsRepository,
 } from "internal/statistics/repository/statisticsRepository";
 import type { DashboardViewData } from "internal/statistics/service/read/dashboardView";
-import {
-  buildStatisticsViewData,
-  type StatisticsViewData,
-} from "internal/statistics/service/read/statisticsView";
+import { buildStatisticsViewData } from "internal/statistics/service/read/statisticsView";
 import { getDashboardDateRange } from "internal/statistics/util/dashboardDateRange";
 import type { TransactionDashboardQueryService } from "internal/transaction";
-import { getMonthBounds, normalizeMonth } from "utils/transactions";
+import type { StatisticsViewData } from "internal/statistics/entity/statistics";
+import {
+  formatDateKey,
+  getMonthBounds,
+  normalizeMonth,
+  shiftMonth,
+} from "utils/transactions";
 
 // 首页账户余额最多显示的账户数。
 const dashboardAccountLimit = 5;
@@ -126,14 +129,25 @@ export function createStatisticsService({
       const ledger = await requireLedger(ledgerId);
       const normalizedMonth = normalizeMonth(month);
       const { endIso, startIso } = getMonthBounds(normalizedMonth);
+      const previousMonthStartIso = getMonthBounds(
+        shiftMonth(normalizedMonth, -1),
+      ).startIso;
+      // 上个月一起读取，用于「比上月」。
       const source = await statisticsRepository.loadMonthlySource({
         dateEnd: endIso,
-        dateStart: startIso,
+        dateStart: previousMonthStartIso,
         ledgerId: ledger.id,
       });
+      const monthStartMs = Date.parse(startIso);
+      const records = source.records.filter(
+        (record) => Date.parse(record.transaction_at) >= monthStartMs,
+      );
+      const previousRecords = source.records.filter(
+        (record) => Date.parse(record.transaction_at) < monthStartMs,
+      );
       const merchantIds = [
         ...new Set(
-          source.records
+          records
             .map((record) => record.merchant_id)
             .filter((merchantId): merchantId is string => merchantId !== null),
         ),
@@ -147,11 +161,14 @@ export function createStatisticsService({
           : [];
 
       return buildStatisticsViewData({
-        ...source,
+        categories: source.categories,
         currency: ledger.baseCurrency,
-        ledgerName: ledger.name,
+        items: source.items,
         merchants,
         month: normalizedMonth,
+        previousRecords,
+        records,
+        todayDateKey: formatDateKey(now().toISOString()),
       });
     },
   };

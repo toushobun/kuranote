@@ -39,20 +39,21 @@ describe("Issue #1139 交易合计一致性", () => {
         { transaction_record_id: "b", category_id: "expense", amount: "1" },
         { transaction_record_id: "c", category_id: "expense", amount: "1000" },
       ],
-      ledgerName: "家庭账本",
       merchants: [{ id: "merchant", name: "超市" }],
       month: "2026-11",
+      previousRecords: [],
       records: [
         record("a", 1.235, "USD"),
         record("b", 1.235, "USD"),
         record("c", null, "THB"),
       ],
+      todayDateKey: "2026-11-30",
     });
     expect(view.summary).toMatchObject({
       expense: "2.48",
       missingRateCount: 1,
     });
-    expect(view.categoryExpenseRanking[0].amount).toBe("2.48");
+    expect(view.expense.categoryRanking[0].amount).toBe("2.48");
   });
 
   it("时间分组与每日小计使用记录级汇率并保留原币主金额", () => {

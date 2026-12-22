@@ -10,8 +10,34 @@ import {
 import { vi } from "vitest";
 import { describe, expect, it } from "vitest";
 
-import { buildStatisticsViewData } from "internal/statistics/service/read/statisticsView";
+import { buildStatisticsViewData as buildView } from "internal/statistics/service/read/statisticsView";
 import { describeAcrossDefaultLocales } from "test/defaultCollationLocale";
+
+type BuildParams = Parameters<typeof buildView>[0];
+
+/** 记录日期默认放在当月 10 日；不关心「比上月」和今天的测试使用默认值。 */
+function buildStatisticsViewData({
+  previousRecords = [],
+  records,
+  todayDateKey = "2026-12-31",
+  ...params
+}: Omit<BuildParams, "previousRecords" | "records" | "todayDateKey"> & {
+  previousRecords?: BuildParams["previousRecords"];
+  records: (Omit<BuildParams["records"][number], "transaction_at"> & {
+    transaction_at?: string;
+  })[];
+  todayDateKey?: string;
+}) {
+  return buildView({
+    ...params,
+    previousRecords,
+    records: records.map((record) => ({
+      transaction_at: `${params.month}-10T01:00:00Z`,
+      ...record,
+    })),
+    todayDateKey,
+  });
+}
 
 const records = [
   { id: "expense-1", merchant_id: "merchant-super", type: "normal" as const },
@@ -103,7 +129,6 @@ describeAcrossDefaultLocales("支出排行榜的同额排序", () => {
         category_id: "category-daily",
         transaction_record_id: name,
       })),
-      ledgerName: "家庭账本",
       merchants: names.map((name) => ({ id: name, name })),
       month: "2026-06",
       records: names.map((name) => ({
@@ -114,7 +139,7 @@ describeAcrossDefaultLocales("支出排行榜的同额排序", () => {
       })),
     });
 
-    expect(view.merchantExpenseRanking.map((rank) => rank.name)).toEqual([
+    expect(view.expense.merchantRanking.map((rank) => rank.name)).toEqual([
       "奶奶",
       "妻子",
       "Alpha",
@@ -128,14 +153,12 @@ describe("buildStatisticsViewData", () => {
       categories,
       currency: "JPY",
       items,
-      ledgerName: "家庭账本",
       merchants,
       month: "2026-06",
       records,
     });
 
     expect(view).toMatchObject({
-      ledgerName: "家庭账本",
       month: "2026-06",
       monthLabel: "2026年6月",
       nextMonth: "2026-07",
@@ -147,26 +170,29 @@ describe("buildStatisticsViewData", () => {
         income: "250000",
       },
     });
-    expect(view.merchantExpenseRanking).toEqual([
+    expect(view.expense.merchantRanking).toEqual([
       {
         amount: "1600",
+        iconUrl: null,
         id: "merchant-super",
         name: "超市",
         transactionCount: 1,
       },
       {
         amount: "1500",
+        iconUrl: null,
         id: "merchant-cafe",
         name: "咖啡店",
         transactionCount: 1,
       },
     ]);
-    expect(view.categoryExpenseRanking).toEqual([
+    expect(view.expense.categoryRanking).toEqual([
       {
         amount: "2500",
         iconName: "dining",
         id: "category-food",
-        name: "食费 / 外食",
+        name: "外食",
+        parentName: "食费",
         transactionCount: 2,
       },
       {
@@ -174,6 +200,7 @@ describe("buildStatisticsViewData", () => {
         iconName: "toiletries",
         id: "category-daily",
         name: "日用品",
+        parentName: null,
         transactionCount: 1,
       },
     ]);
@@ -191,7 +218,6 @@ describe("buildStatisticsViewData", () => {
           transaction_record_id: "transfer",
         },
       ],
-      ledgerName: "家庭账本",
       merchants: [],
       month: "2026-11",
       records: [
@@ -232,7 +258,6 @@ describe("buildStatisticsViewData", () => {
         },
         { amount: "3", category_id: "fee", transaction_record_id: "transfer" },
       ],
-      ledgerName: "家庭账本",
       merchants: [],
       month: "2026-11",
       records: [
@@ -249,12 +274,13 @@ describe("buildStatisticsViewData", () => {
       expense: "60",
       income: "0",
     });
-    expect(view.categoryExpenseRanking).toEqual([
+    expect(view.expense.categoryRanking).toEqual([
       {
         amount: "60",
         iconName: "transfer-fee",
         id: "fee",
         name: "手续费",
+        parentName: null,
         transactionCount: 1,
       },
     ]);
@@ -270,7 +296,6 @@ describe("buildStatisticsViewData", () => {
           transaction_record_id: `record-${index}`,
         })),
       ),
-      ledgerName: "家庭账本",
       merchants: [{ id: "merchant", name: "商家" }],
       month: "2026-10",
       records: monthlyRecordAmountCases.map((_, index) => ({
@@ -280,8 +305,14 @@ describe("buildStatisticsViewData", () => {
         type: "normal",
       })),
     });
-    expect(view.merchantExpenseRanking).toEqual([
-      { id: "merchant", name: "商家", amount: "18000", transactionCount: 5 },
+    expect(view.expense.merchantRanking).toEqual([
+      {
+        amount: "18000",
+        iconUrl: null,
+        id: "merchant",
+        name: "商家",
+        transactionCount: 5,
+      },
     ]);
   });
 
@@ -290,7 +321,6 @@ describe("buildStatisticsViewData", () => {
       categories: [],
       currency: "JPY",
       items: [],
-      ledgerName: "家庭账本",
       merchants: [],
       month: "2026-07",
       records: [],
@@ -302,8 +332,8 @@ describe("buildStatisticsViewData", () => {
       expense: "0",
       income: "0",
     });
-    expect(view.merchantExpenseRanking).toEqual([]);
-    expect(view.categoryExpenseRanking).toEqual([]);
+    expect(view.expense.merchantRanking).toEqual([]);
+    expect(view.expense.categoryRanking).toEqual([]);
   });
 
   it("退款金额从月度支出汇总和排行榜中扣除", () => {
@@ -323,7 +353,6 @@ describe("buildStatisticsViewData", () => {
           transaction_record_id: "expense-1",
         },
       ],
-      ledgerName: "家庭账本",
       merchants,
       month: "2026-06",
       records,
@@ -334,29 +363,32 @@ describe("buildStatisticsViewData", () => {
       expense: "600",
       income: "0",
     });
-    expect(view.merchantExpenseRanking).toEqual([
+    expect(view.expense.merchantRanking).toEqual([
       {
         amount: "600",
+        iconUrl: null,
         id: "merchant-super",
         name: "超市",
         transactionCount: 1,
       },
     ]);
-    expect(view.categoryExpenseRanking).toHaveLength(2);
-    expect(view.categoryExpenseRanking).toEqual(
+    expect(view.expense.categoryRanking).toHaveLength(2);
+    expect(view.expense.categoryRanking).toEqual(
       expect.arrayContaining([
         {
           amount: "300",
           iconName: "toiletries",
           id: "category-daily",
           name: categories[2].name,
+          parentName: null,
           transactionCount: 1,
         },
         {
           amount: "300",
           iconName: "dining",
           id: "category-food",
-          name: `${categories[0].name} / ${categories[1].name}`,
+          name: categories[1].name,
+          parentName: categories[0].name,
           transactionCount: 1,
         },
       ]),
@@ -375,7 +407,6 @@ describe("buildStatisticsViewData", () => {
           transaction_record_id: "expense-1",
         },
       ],
-      ledgerName: "家庭账本",
       merchants,
       month: "2026-06",
       records,
@@ -386,8 +417,8 @@ describe("buildStatisticsViewData", () => {
       expense: "0",
       income: "0",
     });
-    expect(view.merchantExpenseRanking).toEqual([]);
-    expect(view.categoryExpenseRanking).toEqual([]);
+    expect(view.expense.merchantRanking).toEqual([]);
+    expect(view.expense.categoryRanking).toEqual([]);
   });
 
   it("跨月报销不重复计入支出和收入", () => {
@@ -402,7 +433,6 @@ describe("buildStatisticsViewData", () => {
           transaction_record_id: "expense-1",
         },
       ],
-      ledgerName: "家庭账本",
       merchants,
       month: "2026-06",
       records,
@@ -418,7 +448,6 @@ describe("buildStatisticsViewData", () => {
           transaction_record_id: "income-1",
         },
       ],
-      ledgerName: "家庭账本",
       merchants,
       month: "2026-07",
       records,
@@ -429,8 +458,8 @@ describe("buildStatisticsViewData", () => {
       expense: "0",
       income: "0",
     });
-    expect(expenseMonth.merchantExpenseRanking).toEqual([]);
-    expect(expenseMonth.categoryExpenseRanking).toEqual([]);
+    expect(expenseMonth.expense.merchantRanking).toEqual([]);
+    expect(expenseMonth.expense.categoryRanking).toEqual([]);
     expect(reimbursementMonth.summary).toMatchObject({
       balance: "0",
       expense: "0",
@@ -481,7 +510,6 @@ describe("buildStatisticsViewData", () => {
             transaction_record_id: "offset-income",
           },
         ],
-        ledgerName: "家庭账本",
         merchants: [
           { id: "merchant-surplus", name: "返利商家" },
           { id: "merchant-regular", name: "普通商家" },
@@ -514,20 +542,22 @@ describe("buildStatisticsViewData", () => {
         expense: "30",
         income: "50",
       });
-      expect(view.merchantExpenseRanking).toEqual([
+      expect(view.expense.merchantRanking).toEqual([
         {
           amount: "30",
+          iconUrl: null,
           id: "merchant-regular",
           name: "普通商家",
           transactionCount: 1,
         },
       ]);
-      expect(view.categoryExpenseRanking).toEqual([
+      expect(view.expense.categoryRanking).toEqual([
         {
           amount: "30",
           iconName: null,
           id: "expense-category",
           name: "餐饮",
+          parentName: null,
           transactionCount: 1,
         },
       ]);
@@ -566,7 +596,6 @@ describe("buildStatisticsViewData", () => {
             transaction_record_id: "refund-surplus-income",
           },
         ],
-        ledgerName: "家庭账本",
         merchants: [{ id: "merchant-refund", name: "退款商家" }],
         month: "2026-08",
         records: [
@@ -590,8 +619,8 @@ describe("buildStatisticsViewData", () => {
         expense: "0",
         income: "25",
       });
-      expect(view.merchantExpenseRanking).toEqual([]);
-      expect(view.categoryExpenseRanking).toEqual([]);
+      expect(view.expense.merchantRanking).toEqual([]);
+      expect(view.expense.categoryRanking).toEqual([]);
     });
 
     it("退款与报销混合时分别由收入明细承接超额", () => {
@@ -637,7 +666,6 @@ describe("buildStatisticsViewData", () => {
             transaction_record_id: "reimbursement-income",
           },
         ],
-        ledgerName: "家庭账本",
         merchants: [{ id: "merchant-combined", name: "组合核销商家" }],
         month: "2026-08",
         records: [
@@ -667,8 +695,8 @@ describe("buildStatisticsViewData", () => {
         expense: "0",
         income: "50",
       });
-      expect(view.merchantExpenseRanking).toEqual([]);
-      expect(view.categoryExpenseRanking).toEqual([]);
+      expect(view.expense.merchantRanking).toEqual([]);
+      expect(view.expense.categoryRanking).toEqual([]);
     });
   });
 });
@@ -696,7 +724,6 @@ describe("Issue #917 月度口径一致性", () => {
         categories: monthlyAmountCategories,
         currency: "JPY",
         items,
-        ledgerName: "账本",
         merchants: [{ id: "merchant", name: "商家" }],
         month: "2026-10",
         records,
@@ -704,18 +731,19 @@ describe("Issue #917 月度口径一致性", () => {
       expect(statistics.summary).toEqual(expected);
       // 分类排行保留支出明细业务净额，不分摊同笔收入。
       expect(
-        statistics.categoryExpenseRanking.reduce(
+        statistics.expense.categoryRanking.reduce(
           (sum, item) => sum + Number(item.amount),
           0,
         ),
       ).toBe(Math.max(0, Number(testCase.expenseNet ?? testCase.expense)));
-      expect(statistics.merchantExpenseRanking).toEqual(
+      expect(statistics.expense.merchantRanking).toEqual(
         testCase.net < 0
           ? [
               {
+                amount: expected.expense,
+                iconUrl: null,
                 id: "merchant",
                 name: "商家",
-                amount: expected.expense,
                 transactionCount: 1,
               },
             ]
@@ -745,7 +773,7 @@ describe("Issue #917 月度口径一致性", () => {
         });
         expect(grouped.groups[0].summary).toEqual(expected);
         if (groupBy === "merchant") {
-          expect(statistics.merchantExpenseRanking[0]?.amount ?? "0").toBe(
+          expect(statistics.expense.merchantRanking[0]?.amount ?? "0").toBe(
             grouped.groups[0].summary.expense,
           );
         }
@@ -784,4 +812,107 @@ describe("Issue #917 月度口径一致性", () => {
       ).toEqual(expected);
     },
   );
+});
+
+describe("统计页重设计的数据", () => {
+  const baseParams = {
+    categories,
+    currency: "JPY",
+    items,
+    merchants,
+    month: "2026-06",
+  };
+
+  it("按日本时间的日期累计每日支出与收入", () => {
+    const view = buildStatisticsViewData({
+      ...baseParams,
+      records: [
+        // 6 月 1 日 JST 8 点
+        { ...records[0], transaction_at: "2026-05-31T23:00:00Z" },
+        // 6 月 30 日 JST 23 点
+        { ...records[1], transaction_at: "2026-06-30T14:00:00Z" },
+        { ...records[3], transaction_at: "2026-06-30T14:00:00Z" },
+      ],
+    });
+
+    expect(view.expense.dailyAmounts).toHaveLength(30);
+    expect(view.expense.dailyAmounts[0]).toBe("1600");
+    expect(view.expense.dailyAmounts[29]).toBe("1500");
+    expect(view.income.dailyAmounts[29]).toBe("250000");
+    expect(view.income.dailyAmounts[0]).toBe("0");
+  });
+
+  it("收入也生成分类排行与商家排行", () => {
+    const view = buildStatisticsViewData({ ...baseParams, records });
+
+    expect(view.income.categoryRanking).toEqual([
+      {
+        amount: "250000",
+        iconName: null,
+        id: "category-salary",
+        name: "工资",
+        parentName: null,
+        transactionCount: 1,
+      },
+    ]);
+    expect(view.income.merchantRanking).toEqual([
+      {
+        amount: "250000",
+        iconUrl: null,
+        id: "merchant-company",
+        name: "公司",
+        transactionCount: 1,
+      },
+    ]);
+  });
+
+  it("商家排行带出商家头像", () => {
+    const view = buildStatisticsViewData({
+      ...baseParams,
+      merchants: [
+        {
+          icon_url: "https://example.com/super.png",
+          id: "merchant-super",
+          name: "超市",
+        },
+      ],
+      records: [records[0]],
+    });
+
+    expect(view.expense.merchantRanking[0]?.iconUrl).toBe(
+      "https://example.com/super.png",
+    );
+  });
+
+  it("上个月的记录汇总成「比上月」的合计", () => {
+    const view = buildStatisticsViewData({
+      ...baseParams,
+      previousRecords: [
+        { ...records[0], transaction_at: "2026-05-10T01:00:00Z" },
+        { ...records[3], transaction_at: "2026-05-10T01:00:00Z" },
+      ],
+      records: [records[1]],
+    });
+
+    expect(view.summary.expense).toBe("1500");
+    expect(view.expense.previousTotal).toBe("1600");
+    expect(view.income.previousTotal).toBe("250000");
+    expect(view.expense.merchantRanking.map((rank) => rank.id)).toEqual([
+      "merchant-cafe",
+    ]);
+  });
+
+  it.each([
+    ["过去的月份算满整月", "2026-07-01", 30],
+    ["本月算到今天", "2026-06-15", 15],
+    ["未来的月份还没有天数", "2026-05-31", 0],
+  ])("%s", (_, todayDateKey, expected) => {
+    const view = buildStatisticsViewData({
+      ...baseParams,
+      records: [],
+      todayDateKey,
+    });
+
+    expect(view.elapsedDayCount).toBe(expected);
+  });
 });

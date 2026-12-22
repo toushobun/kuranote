@@ -1,0 +1,214 @@
+"use client";
+
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
+
+import { KuraItemIcon } from "atoms/icons";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
+import {
+  formatTransactionCountLabel,
+  statisticsPageMessages,
+  type StatisticsRankingKind,
+} from "config/statisticsMessages";
+import { SectionCard } from "molecules/ui/SectionCard";
+import { SegmentTabs } from "molecules/ui/SegmentTabs";
+import { statisticsSegmentTabsSx } from "organisms/statistics/statisticsStyles";
+import { designTokens } from "theme/theme";
+import type { StatisticsRankItem } from "types/statistics";
+import { formatAmount } from "utils/accounts";
+import { calculateSharePercent } from "utils/statistics";
+
+type StatisticsRankingCardProps = {
+  categoryRanking: readonly StatisticsRankItem[];
+  currency: string;
+  /** 当前排行没有数据时显示的说明。 */
+  emptyDescription: string;
+  merchantRanking: readonly StatisticsRankItem[];
+  /** 商家排行的占比分母（当前方向的合计）。 */
+  total: string;
+};
+
+const rankingKinds = [
+  "category",
+  "merchant",
+] as const satisfies readonly StatisticsRankingKind[];
+const rankingTabItems = rankingKinds.map((kind) => ({
+  label: statisticsPageMessages.rankingTabs[kind],
+  value: kind,
+}));
+
+/** 分类 / 商家排行：可切换，每行显示图标、笔数、占比条、金额与百分比。 */
+export function StatisticsRankingCard({
+  categoryRanking,
+  currency,
+  emptyDescription,
+  merchantRanking,
+  total,
+}: StatisticsRankingCardProps) {
+  const [kind, setKind] = useState<StatisticsRankingKind>("category");
+  const items = kind === "category" ? categoryRanking : merchantRanking;
+  // 分类按明细统计，合计可能和收支合计不同，所以分类占比以分类合计为分母，与环形图一致。
+  const shareTotal =
+    kind === "category"
+      ? categoryRanking.reduce((sum, item) => sum + Number(item.amount), 0)
+      : Number(total);
+
+  return (
+    <Stack spacing={1.5}>
+      <SegmentTabs
+        ariaLabel={statisticsPageMessages.rankingTabsLabel}
+        items={rankingTabItems}
+        onChange={(value) => setKind(value as StatisticsRankingKind)}
+        sx={statisticsSegmentTabsSx}
+        value={kind}
+      />
+      <SectionCard sx={cardSx}>
+        {items.length === 0 ? (
+          <Typography
+            sx={{ ...metaSx, fontSize: 14, py: 2, textAlign: "center" }}
+          >
+            {emptyDescription}
+          </Typography>
+        ) : null}
+        <Stack component="ol" sx={listSx}>
+          {items.map((item) => {
+            const percent = calculateSharePercent(
+              Number(item.amount),
+              shareTotal,
+            );
+
+            return (
+              <Stack
+                component="li"
+                direction="row"
+                key={item.id}
+                spacing={1.5}
+                sx={rowSx}
+              >
+                {kind === "category" ? (
+                  <Box aria-hidden sx={categoryIconSx}>
+                    <KuraItemIcon name={item.iconName} />
+                  </Box>
+                ) : (
+                  <EntityAvatar
+                    iconUrl={item.iconUrl}
+                    kind="merchant"
+                    name={item.name}
+                    size={40}
+                    toneKey={item.id}
+                  />
+                )}
+                <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: "baseline" }}
+                  >
+                    <Typography noWrap sx={nameSx}>
+                      {item.parentName
+                        ? `${item.parentName} / ${item.name}`
+                        : item.name}
+                    </Typography>
+                    <Typography sx={amountSx}>
+                      {formatAmount(item.amount, currency)}
+                    </Typography>
+                  </Stack>
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{ alignItems: "center" }}
+                  >
+                    <Typography sx={metaSx}>
+                      {formatTransactionCountLabel(item.transactionCount)}
+                    </Typography>
+                    <Box
+                      aria-label={`${item.name} ${percent}%`}
+                      aria-valuemax={100}
+                      aria-valuemin={0}
+                      aria-valuenow={percent}
+                      role="progressbar"
+                      sx={progressTrackSx}
+                    >
+                      <Box sx={{ ...progressBarSx, width: `${percent}%` }} />
+                    </Box>
+                    <Typography
+                      sx={{ ...metaSx, minWidth: 34, textAlign: "right" }}
+                    >
+                      {percent}%
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </Stack>
+            );
+          })}
+        </Stack>
+      </SectionCard>
+    </Stack>
+  );
+}
+
+const cardSx = {
+  borderRadius: `${designTokens.radius.xl}px`,
+  py: 1,
+};
+
+const listSx = {
+  listStyle: "none",
+  m: 0,
+  p: 0,
+};
+
+const rowSx = {
+  alignItems: "center",
+  borderTop: "1px solid var(--user-theme-card-border)",
+  py: 1.5,
+  "&:first-of-type": { borderTop: 0 },
+};
+
+const categoryIconSx = {
+  alignItems: "center",
+  display: "inline-flex",
+  flexShrink: 0,
+  fontSize: 32,
+  height: 40,
+  justifyContent: "center",
+  width: 40,
+};
+
+const nameSx = {
+  color: "var(--user-theme-balance-text)",
+  flex: 1,
+  fontSize: 15,
+  fontWeight: 800,
+  minWidth: 0,
+};
+
+const amountSx = {
+  color: "var(--user-theme-balance-text)",
+  flexShrink: 0,
+  fontSize: 15,
+  fontWeight: 900,
+};
+
+const metaSx = {
+  color: "var(--user-theme-secondary-text)",
+  flexShrink: 0,
+  fontSize: 12,
+};
+
+const progressTrackSx = {
+  backgroundColor: "var(--user-theme-bottom-nav-active-bg)",
+  borderRadius: `${designTokens.radius.full}px`,
+  flex: 1,
+  height: 6,
+  overflow: "hidden",
+};
+
+const progressBarSx = {
+  backgroundColor:
+    "color-mix(in srgb, var(--user-theme-action-text) 75%, var(--user-theme-card-bg))",
+  borderRadius: `${designTokens.radius.full}px`,
+  height: "100%",
+};
