@@ -65,7 +65,7 @@ export const ledgerSwitchResultValues = {
   switched: "switched",
 } as const;
 
-export type TransactionResultValue =
+type TransactionResultValue =
   (typeof transactionResultValues)[keyof typeof transactionResultValues];
 
 type AccountResultValue =

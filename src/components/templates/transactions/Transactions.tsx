@@ -12,7 +12,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { routePaths } from "config/paths";
-import { transactionPageMessages } from "config/transactionMessages";
+import {
+  transactionPageMessages,
+  transactionSaveResultMessages,
+} from "config/transactionMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -145,7 +148,7 @@ export function TransactionsTemplate({
   }
 
   const saveSuccessDialogText =
-    saveSuccessDialogTextByResult[activeSaveResult ?? "created"];
+    transactionSaveResultMessages[activeSaveResult ?? "created"];
   const displayContentLoading = displayLoading || isClearingFilters;
   const shouldShowLoadingSummary =
     Boolean(loadingResultLabel) && (isLoading || isFilterOpen);
@@ -281,24 +284,6 @@ const emptyFilterOptions: TransactionFilterOptions = {
   holders: [],
   members: [],
   merchants: [],
-};
-
-const saveSuccessDialogTextByResult: Record<
-  TransactionSaveResult,
-  { description: string; title: string }
-> = {
-  created: {
-    description: "这笔记账已经保存。",
-    title: "记账成功",
-  },
-  deleted: {
-    description: "这笔记账已经删除。",
-    title: "删除成功",
-  },
-  updated: {
-    description: "这条记录的修改已经保存。",
-    title: "保存成功",
-  },
 };
 
 const headerActionSx = {

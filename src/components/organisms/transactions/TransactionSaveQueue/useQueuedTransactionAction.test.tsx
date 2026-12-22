@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,12 +11,13 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn((href: string) => {
     throw new Error(`NEXT_REDIRECT:${href}`);
   }),
+  router: { prefetch: vi.fn(), refresh: vi.fn() },
   submit: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   redirect: mocks.redirect,
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => mocks.router,
   RedirectType: { push: "push", replace: "replace" },
 }));
 
@@ -84,7 +85,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.submit.mockReturnValue(new Promise(() => undefined));
   mocks.previewQueuedTransactionSave.mockReturnValue({
-    href: "/transactions?month=2026-12&result=created",
     ok: true,
     targetRecordId: null,
     values,
@@ -104,16 +104,11 @@ describe("useQueuedTransactionAction", () => {
             ["photo", new Blob(["x"])],
           ]),
         ),
-      ).rejects.toThrow(
-        "NEXT_REDIRECT:/transactions?month=2026-12&result=created",
-      );
+      ).rejects.toThrow("NEXT_REDIRECT:/transactions");
     });
 
     expect(fallbackAction).not.toHaveBeenCalled();
-    expect(mocks.redirect).toHaveBeenCalledWith(
-      "/transactions?month=2026-12&result=created",
-      "push",
-    );
+    expect(mocks.redirect).toHaveBeenCalledWith("/transactions", "push");
     const [item] = view.result.current.items;
     expect(item).toMatchObject({
       fields: [["note", "午饭"]],
@@ -130,6 +125,20 @@ describe("useQueuedTransactionAction", () => {
     expect(mocks.submit).toHaveBeenCalledWith(
       expect.objectContaining({ operation: "create", requestId: item?.id }),
     );
+    expect(screen.getByText("保存中…")).toBeInTheDocument();
+  });
+
+  it("打开时预读保存后要回到的明细页，回去时不用等服务器", () => {
+    renderQueuedAction();
+    expect(mocks.router.prefetch).toHaveBeenCalledWith(
+      "/transactions",
+      expect.objectContaining({ kind: "full" }),
+    );
+  });
+
+  it("没有当前账本（直接保存）时不预读", () => {
+    renderQueuedAction(undefined, null);
+    expect(mocks.router.prefetch).not.toHaveBeenCalled();
   });
 
   it("保存并退出时不跳转，返回成功状态交给未保存守卫", async () => {
