@@ -32,6 +32,39 @@ describe("SectionGridPicker", () => {
     expect(onActiveChange).toHaveBeenLastCalledWith("a");
   });
 
+  it("打开时定位到初始段，已选格子在下方时继续滚到完整露出", () => {
+    // 模拟面板高 200，两段各高 400，已选格子在第 2 段顶部往下 250 的位置。
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const group = this.closest('[role="group"]');
+        if (!group) return new DOMRect(0, 0, 100, 200);
+        const top =
+          (group.getAttribute("aria-label") === "出行" ? 400 : 0) -
+          group.parentElement!.scrollTop;
+        return this === group
+          ? new DOMRect(0, top, 100, 400)
+          : new DOMRect(0, top + 250, 100, 80);
+      },
+    );
+    renderEntryComponent(
+      <SectionGridPicker
+        initialSectionKey="b"
+        sections={[
+          { key: "a", label: "饮食", title: "饮食", content: "外食" },
+          {
+            key: "b",
+            label: "出行",
+            title: "出行",
+            content: <button aria-pressed="true">地铁</button>,
+          },
+        ]}
+      />,
+    );
+    const panel = screen.getByRole("group", { name: "出行" }).parentElement!;
+    expect(panel.scrollTop).toBe(530);
+    vi.restoreAllMocks();
+  });
+
   it("点击左栏定位右栏，手动滚动重新计算高亮", () => {
     renderEntryComponent(
       <SectionGridPicker

@@ -122,6 +122,7 @@ export function MerchantStep(props: MerchantStepProps) {
         <SectionGridPicker
           key="sections"
           columns={columns}
+          initialSectionKey={w.selectedSectionKey}
           onActiveChange={(key) =>
             onActiveTagChange?.(
               w.sections.find((section) => section.key === key)?.tagId,

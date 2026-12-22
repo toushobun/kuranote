@@ -32,6 +32,24 @@ describe("MerchantStep", () => {
     expect(activeTags.at(-1)).toBe("food");
     expect(screen.queryByRole("button", { name: "新增商家" })).toBeNull();
   });
+  it("打开时左栏定位到已选商家所属标签段，而不是常用", () => {
+    setup({ selectedMerchantId: "coffee" });
+    expect(screen.getByRole("button", { name: "餐饮" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const cells = screen.getAllByRole("button", { name: "星巴克" });
+    expect(
+      cells.every((cell) => cell.getAttribute("aria-pressed") === "true"),
+    ).toBe(true);
+  });
+  it("没有标签的已选商家定位到「其他」段", () => {
+    setup({ selectedMerchantId: "new" });
+    expect(screen.getByRole("button", { name: "其他" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
   it("按照常用、标签顺序、其他分段并忽略空标签", () => {
     const empty = {
       ...flowFixture.merchantTags[0],
