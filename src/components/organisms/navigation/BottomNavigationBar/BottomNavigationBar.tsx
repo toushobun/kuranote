@@ -7,6 +7,7 @@ import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 import { KuraIcon, type KuraIconName } from "atoms/icons";
 import { bottomNavigationRouteGroups, routePaths } from "config/paths";
@@ -63,7 +64,16 @@ export function BottomNavigationBar({
 }: {
   canWriteTransactions?: boolean;
 }) {
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  // 点了导航先切到目标页的选中状态：服务器慢或骨架还没预读到时，
+  // 用户也能立刻看到点成功了。跳转完成（地址变了）后回到按实际地址判断。
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [lastPathname, setLastPathname] = useState(currentPathname);
+  if (lastPathname !== currentPathname) {
+    setLastPathname(currentPathname);
+    setPendingHref(null);
+  }
+  const pathname = pendingHref ?? currentPathname;
   const isTransactionFormPage =
     pathname === routePaths.transactionsNew ||
     transactionEditPathPattern.test(pathname);
@@ -122,6 +132,7 @@ export function BottomNavigationBar({
               }
               key={route.href}
               label={route.label}
+              onNavigate={() => setPendingHref(route.href)}
               selected={isBottomNavSelected(route.href)}
             />
           ))}
@@ -132,6 +143,7 @@ export function BottomNavigationBar({
               disableFocusRipple
               disableRipple
               href={routePaths.transactionsNew}
+              onNavigate={() => setPendingHref(routePaths.transactionsNew)}
               variant="text"
               sx={{
                 WebkitTapHighlightColor: "transparent",
@@ -188,6 +200,7 @@ export function BottomNavigationBar({
               }
               key={route.href}
               label={route.label}
+              onNavigate={() => setPendingHref(route.href)}
               selected={isBottomNavSelected(route.href)}
             />
           ))}

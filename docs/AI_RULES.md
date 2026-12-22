@@ -200,6 +200,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 按钮有按下反馈（约 0.97 缩放、轻微加深、约 120ms），动效尊重 `prefers-reduced-motion`。
 - 请求开始立即锁定；持续 150ms 才显示处理中转圈；一旦显示至少保持 400ms。这些值统一放在 `designTokens.motion.actionButton`，不要在业务层复制计时器。
 - 新增交互时，逐一确认按下、处理中、完成、失败阶段的用户反馈是否明确；成功 / 失败提示仍按现有业务方式处理。
+- 页面里的后台读取（展开分组、滚动加载更多、筛选结果等）不要放进 `startTransition(async () => …)`：React 19 会让之后的页面跳转等它完成，点底部导航既不出骨架也不跳转。统一用 `src/lib/react/useBackgroundTask.ts` 记录处理中。
 
 ## 实现时的注意事项
 

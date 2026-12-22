@@ -6,7 +6,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useTransition,
   type MouseEvent,
 } from "react";
 
@@ -29,6 +28,7 @@ import type {
   TransactionMonthPage,
   TransactionTimeGroupViewData,
 } from "types/transactions";
+import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { mergeUniqueById } from "utils/collections";
 import { getCurrencySymbol } from "utils/currency";
 import {
@@ -111,8 +111,8 @@ function TransactionMonthListContent({
   const [itemLoadErrorByGroupId, setItemLoadErrorByGroupId] = useState<
     Record<string, string>
   >({});
-  const [isGroupPending, startGroupTransition] = useTransition();
-  const [, startItemTransition] = useTransition();
+  const [isGroupPending, runGroupTask] = useBackgroundTask();
+  const [, runItemTask] = useBackgroundTask();
   const loadingGroupsRef = useRef(false);
   const loadingItemGroupIdsRef = useRef(new Set<string>());
   const [loadingItemGroupIds, setLoadingItemGroupIds] = useState<
@@ -132,7 +132,7 @@ function TransactionMonthListContent({
       setLoadingItemGroupIds((prev) => ({ ...prev, [group.id]: true }));
       setItemLoadErrorByGroupId((prev) => omitRecordKey(prev, group.id));
 
-      startItemTransition(async () => {
+      void runItemTask(async () => {
         try {
           const page = await loadGroupItemsAction(group.key, offset);
           setDateGroupsByGroupId((prev) => ({
@@ -157,7 +157,7 @@ function TransactionMonthListContent({
         }
       });
     },
-    [loadGroupItemsAction],
+    [loadGroupItemsAction, runItemTask],
   );
 
   const toggleGroup = useCallback(
@@ -258,7 +258,7 @@ function TransactionMonthListContent({
     const offset = nextGroupOffset;
     loadingGroupsRef.current = true;
     setGroupLoadError(null);
-    startGroupTransition(async () => {
+    void runGroupTask(async () => {
       try {
         const page = await loadMoreGroupsAction(offset);
         setGroups((prev) => mergeUniqueById(prev, page.groups));
@@ -269,7 +269,7 @@ function TransactionMonthListContent({
         loadingGroupsRef.current = false;
       }
     });
-  }, [isGroupPending, loadMoreGroupsAction, nextGroupOffset]);
+  }, [isGroupPending, loadMoreGroupsAction, nextGroupOffset, runGroupTask]);
 
   if (groups.length === 0) {
     return <EmptyState title="还没有记账记录。" />;

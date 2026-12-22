@@ -1,4 +1,4 @@
-import { cleanup, render, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,15 +11,26 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("next/link", () => ({
+  // 与 next/link 一样：点击没有被拦下时才算开始站内跳转。
   default: ({
     children,
     href,
+    onNavigate,
     ...props
   }: {
     children: ReactNode;
     href: string;
+    onNavigate?: () => void;
   }) => (
-    <a href={href} {...props}>
+    <a
+      href={href}
+      {...props}
+      onClick={(event) => {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        onNavigate?.();
+      }}
+    >
       {children}
     </a>
   ),
@@ -128,5 +139,71 @@ describe("BottomNavigationBar", () => {
     expect(
       within(container).getByLabelText("新增记录").getAttribute("href"),
     ).toBe("/transactions/new");
+  });
+
+  it("点导航后不等跳转完成，立刻切到目标导航的选中状态", () => {
+    mockedPathname = "/transactions";
+    const { container } = renderBottomNavigationBar();
+    const statistics = within(container).getByRole("link", { name: "统计" });
+
+    fireEvent.click(statistics);
+
+    expect(statistics.getAttribute("aria-current")).toBe("page");
+    expect(
+      within(container)
+        .getByRole("link", { name: "明细" })
+        .getAttribute("aria-current"),
+    ).toBeNull();
+  });
+
+  it("点新增记录后立刻取消其他导航的选中状态", () => {
+    mockedPathname = "/transactions";
+    const { container } = renderBottomNavigationBar();
+
+    fireEvent.click(within(container).getByLabelText("新增记录"));
+
+    expect(
+      within(container)
+        .getByRole("link", { name: "明细" })
+        .getAttribute("aria-current"),
+    ).toBeNull();
+  });
+
+  it("点击被拦下（例如未保存确认）时保持原来的选中状态", () => {
+    mockedPathname = "/transactions";
+    const { container } = renderBottomNavigationBar();
+    const statistics = within(container).getByRole("link", { name: "统计" });
+    statistics.addEventListener("click", (event) => event.preventDefault(), {
+      capture: true,
+    });
+
+    fireEvent.click(statistics);
+
+    expect(statistics.getAttribute("aria-current")).toBeNull();
+    expect(
+      within(container)
+        .getByRole("link", { name: "明细" })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+  });
+
+  it("地址变了之后按实际地址判断选中状态", () => {
+    mockedPathname = "/transactions";
+    const { container, rerender } = renderBottomNavigationBar();
+    fireEvent.click(within(container).getByRole("link", { name: "统计" }));
+
+    mockedPathname = "/dashboard";
+    rerender(<BottomNavigationBar />);
+
+    expect(
+      within(container)
+        .getByRole("link", { name: "首页" })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      within(container)
+        .getByRole("link", { name: "统计" })
+        .getAttribute("aria-current"),
+    ).toBeNull();
   });
 });
