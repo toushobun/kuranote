@@ -29,7 +29,6 @@ describe("LedgerPlaceholderMemberRow", () => {
     expect(
       screen.getByRole("button", { name: "奶奶，未生成链接" }),
     ).toBeVisible();
-    expect(screen.getByText("点开可生成专属邀请链接")).toBeInTheDocument();
   });
 
   it("已生成链接时显示等待加入、角色与创建时间", () => {

@@ -111,9 +111,6 @@ describe("LedgerInviteEntry 邀请成员入口", () => {
     expect(screen.getAllByRole("button", { name: /^邀请成员/ })).toHaveLength(
       1,
     );
-    expect(
-      screen.getByText("填写名字，生成 TA 的专属邀请链接"),
-    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /添加待邀请成员/ })).toBeNull();
   });
 

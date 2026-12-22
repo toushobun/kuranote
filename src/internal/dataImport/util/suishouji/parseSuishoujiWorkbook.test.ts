@@ -45,13 +45,11 @@ describe("parseSuishoujiWorkbook", () => {
     ]);
   });
 
-  it("读取「项目」，「成员」有内容时标记出来", async () => {
+  it("读取「项目」", async () => {
     const plain = await parseOk({ 支出: [{}] });
     const filled = await parseOk({ 支出: [{ 成员: "🔵鄧", 项目: "旅行" }] });
 
-    expect(plain.hasMemberColumn).toBe(false);
     expect(plain.incomeExpenses[0]!.project).toBe("");
-    expect(filled.hasMemberColumn).toBe(true);
     expect(filled.incomeExpenses[0]!.project).toBe("旅行");
   });
 

@@ -38,7 +38,7 @@ export function LedgerPlaceholderMemberRow({
     ? placeholderMemberText.rowSubtitleReadOnly
     : invite
       ? `${ledgerInviteRoleLabels[invite.role]} · ${formatInviteCreatedAt(invite.createdAt)}`
-      : placeholderMemberText.rowSubtitleNoInvite;
+      : null;
 
   return (
     <ListRowButton
@@ -50,9 +50,11 @@ export function LedgerPlaceholderMemberRow({
       avatarSx={avatarSx}
       onClick={onClick}
       subtitle={
-        <Typography color="textSecondary" noWrap variant="body2">
-          {subtitle}
-        </Typography>
+        subtitle ? (
+          <Typography color="textSecondary" noWrap variant="body2">
+            {subtitle}
+          </Typography>
+        ) : undefined
       }
       title={placeholder.displayName}
       trailing={

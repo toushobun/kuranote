@@ -227,8 +227,6 @@ export function SuishoujiImportTemplate({
 
 function summaryHints(summary: SuishoujiImportSummary) {
   return [
-    summary.hasMemberColumn && m.memberColumnHint,
-    summary.hasLiabilityRows && m.liabilityHint,
     summary.transferPhotoCount > 0 &&
       m.transferPhotosHint(summary.transferPhotoCount),
     summary.renamedCategories.length > 0 &&
@@ -298,9 +296,6 @@ function ProjectCard({
       <Stack spacing={0.5}>
         <Typography id={titleId} sx={{ fontWeight: 700 }}>
           {m.project.title(count)}
-        </Typography>
-        <Typography variant="body2" color="textSecondary">
-          {m.project.hint}
         </Typography>
         <RadioGroup
           aria-labelledby={titleId}

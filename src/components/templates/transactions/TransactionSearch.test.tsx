@@ -323,9 +323,7 @@ describe("TransactionSearchTemplate", () => {
     renderSearch({ initialQuery: "", searchView: emptySearchView });
 
     expect(screen.getByText("可搜商家、备注、金额、成员")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("transaction-search-illustration-guide"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("search-illustration-guide")).toBeInTheDocument();
     expect(screen.getByAltText("搜索引导插图")).toHaveAttribute(
       "src",
       "/assets/kura-search/search_illustration_amber_warmth.png",
@@ -337,9 +335,7 @@ describe("TransactionSearchTemplate", () => {
 
     expect(screen.getByText("没有找到相关流水")).toBeInTheDocument();
     expect(screen.getByText("换个关键词试试看吧")).toBeInTheDocument();
-    expect(
-      screen.getByTestId("transaction-search-illustration-empty"),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("search-illustration-empty")).toBeInTheDocument();
     expect(screen.getByAltText("搜索无结果插图")).toHaveAttribute(
       "src",
       "/assets/kura-search/empty_amber_warmth.png",

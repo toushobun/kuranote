@@ -249,8 +249,6 @@ export const suishoujiImportMessages = {
     expense: (count: number) => `支出 ${count} 笔`,
     income: (count: number) => `收入 ${count} 笔`,
   },
-  memberColumnHint: "「成员」列不会导入",
-  liabilityHint: "「负债变更」按余额变更导入",
   transferPhotosHint: (count: number) => `转账的 ${count} 张照片不会导入`,
   renamedCategoriesHint: (names: string[]) =>
     `分类「${names.join("」「")}」与系统分类同名，会加上「（随手记）」导入`,
@@ -284,7 +282,6 @@ export const suishoujiImportMessages = {
   similarMerchantDrawer: {
     title: "写法相近的商家",
     close: "关闭",
-    hint: "勾选的会合并成一个商家，用选中的名称导入；其他写法存为别名。",
     mergeLabel: "合并为一个商家",
     mergeAriaLabel: (names: string) => `合并 ${names}`,
     nameTitle: "合并后的名称",
@@ -296,9 +293,7 @@ export const suishoujiImportMessages = {
     title: "备注里的商家",
     close: "关闭",
     knownTitle: "认识的商家",
-    knownHint: "和账本、文件里的商家或常见商家同名",
     candidateTitle: (count: number) => `可能是商家（共 ${count} 笔）`,
-    candidateHint: "勾选的才当作商家；名字拆得不对可以点铅笔改",
     selectAll: "全选",
     selectNone: "全不选",
     count: (count: number) => `${count} 笔`,
@@ -314,7 +309,6 @@ export const suishoujiImportMessages = {
   },
   crossCurrencyTransfers: {
     title: (count: number) => `跨币种转账 ${count} 笔`,
-    hint: "随手记只导出了转出金额，到账金额按转账当天的汇率算出后导入",
     rowLabel: (rowNumber: number) => `转账 第 ${rowNumber} 行`,
     sourceAmount: (amount: string) => `转出 ${amount}`,
     targetAmount: (amount: string) => `到账 ${amount}`,
@@ -322,7 +316,6 @@ export const suishoujiImportMessages = {
   },
   project: {
     title: (count: number) => `有 ${count} 笔填了「项目」`,
-    hint: "本应用没有「项目」，可以写进备注保留下来",
     toNote: "写进备注",
     discard: "不导入",
   },
@@ -332,7 +325,6 @@ export const suishoujiImportMessages = {
   },
   accounts: {
     title: "账户类型",
-    hint: "按账户名称自动判断，不对可以改",
     typeLabel: (name: string) => `「${name}」的账户类型`,
   },
   fixFileButton: "补完商家后重新选择文件",

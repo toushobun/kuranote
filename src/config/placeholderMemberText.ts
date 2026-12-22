@@ -10,7 +10,6 @@ export const placeholderMemberText = {
   detailDialogTitle: "待邀请成员",
   renameLabel: "修改名字",
   renameSave: "保存名字",
-  rowSubtitleNoInvite: "点开可生成专属邀请链接",
   rowSubtitleReadOnly: "可作为账户持有人，不计入成员数",
   rowAriaLabel: (name: string, status: string) => `${name}，${status}`,
   readOnlyNote: "只有管理员或所有者可以管理待邀请成员。",
@@ -31,7 +30,6 @@ export const placeholderMemberText = {
   renameFailureTitle: "修改名字失败",
   // 「邀请成员」入口与弹框（#809：邀请成员 = 待邀请成员 + 专属链接）。
   inviteEntryTitle: "邀请成员",
-  inviteEntrySubtitle: "填写名字，生成 TA 的专属邀请链接",
   inviteEntryReadOnlySubtitle: "仅管理员或所有者可以邀请成员",
   inviteDialogTitle: "邀请成员",
   inviteDialogDescription: "生成链接发给 TA，加入前可先作为账户持有人",

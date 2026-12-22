@@ -198,9 +198,6 @@ export function SuishoujiSimilarMerchantDrawer({
       title={m.title}
     >
       <Stack spacing={1.5}>
-        <Typography color="textSecondary" variant="body2">
-          {m.hint}
-        </Typography>
         <Stack
           component="ul"
           spacing={1.5}

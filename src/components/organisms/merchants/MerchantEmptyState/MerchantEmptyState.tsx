@@ -49,13 +49,13 @@ export function MerchantEmptyState(props: MerchantEmptyStateProps) {
       <Typography component="h2" variant="h5" sx={{ fontWeight: 900 }}>
         {isSearch ? merchantEmptyText.searchTitle : merchantEmptyText.noneTitle}
       </Typography>
-      <Typography color="textSecondary">
-        {isSearch
-          ? merchantEmptyText.searchDescription(props.keyword)
-          : props.canManageMerchants
-            ? merchantEmptyText.noneDescription
+      {isSearch || !props.canManageMerchants ? (
+        <Typography color="textSecondary">
+          {isSearch
+            ? merchantEmptyText.searchDescription(props.keyword)
             : merchantEmptyText.noneReadonlyDescription}
-      </Typography>
+        </Typography>
+      ) : null}
       {!isSearch && props.canManageMerchants ? (
         <Button
           onClick={props.onCreate}

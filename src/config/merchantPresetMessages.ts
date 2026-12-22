@@ -3,9 +3,7 @@ import { regionPresetMessages } from "./regionPresetMessages";
 export const merchantPresetMessages = {
   chooserTitle: "新增商家",
   fromPreset: "从预设添加",
-  presetDescription: "从常用商家中勾选，自动带上官网和别名",
   manual: "手动添加",
-  manualDescription: "自己填写商家名称与信息",
   title: "从预设添加商家",
   noTemplate: "暂无可用的商家预设",
   close: "关闭",

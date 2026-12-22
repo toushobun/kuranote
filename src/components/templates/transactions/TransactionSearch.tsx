@@ -16,9 +16,9 @@ import { routePaths } from "config/paths";
 import { transactionPageMessages } from "config/transactionMessages";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import {
-  TransactionSearchIllustration,
-  type TransactionSearchIllustrationVariant,
-} from "molecules/transactions/TransactionSearchIllustration";
+  SearchIllustration,
+  type SearchIllustrationVariant,
+} from "molecules/ui/SearchIllustration";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { designTokens } from "theme/theme";
 import type {
@@ -172,12 +172,12 @@ function SearchEmptyState({
   title,
 }: {
   description?: string;
-  illustrationVariant: TransactionSearchIllustrationVariant;
+  illustrationVariant: SearchIllustrationVariant;
   title: string;
 }) {
   return (
     <Stack spacing={1.2} sx={emptyStateSx}>
-      <TransactionSearchIllustration variant={illustrationVariant} />
+      <SearchIllustration variant={illustrationVariant} />
       <Typography sx={emptyTitleSx}>{title}</Typography>
       {description ? (
         <Typography sx={emptyDescriptionSx}>{description}</Typography>

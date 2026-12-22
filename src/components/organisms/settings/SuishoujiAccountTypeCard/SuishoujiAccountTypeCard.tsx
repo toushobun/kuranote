@@ -27,12 +27,7 @@ export function SuishoujiAccountTypeCard({
   return (
     <SectionCard>
       <Stack spacing={1.5}>
-        <Stack>
-          <Typography sx={{ fontWeight: 700 }}>{m.title}</Typography>
-          <Typography variant="body2" color="textSecondary">
-            {m.hint}
-          </Typography>
-        </Stack>
+        <Typography sx={{ fontWeight: 700 }}>{m.title}</Typography>
         {accounts.map((account) => (
           <Stack
             key={account.key}

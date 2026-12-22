@@ -60,8 +60,6 @@ export type SuishoujiBalanceAdjustmentRow = {
 
 export type SuishoujiWorkbook = {
   adjustments: SuishoujiBalanceAdjustmentRow[];
-  /** 「成员」列有内容；本应用没有对应字段，不导入，只用于提醒。 */
-  hasMemberColumn: boolean;
   incomeExpenses: SuishoujiIncomeExpenseRow[];
   /** 转账表里的照片张数；本应用的转账没有照片，不导入。 */
   transferPhotoCount: number;
