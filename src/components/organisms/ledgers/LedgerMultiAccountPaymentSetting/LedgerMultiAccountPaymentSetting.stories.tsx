@@ -1,8 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, within } from "storybook/test";
-
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
 
 import { LedgerMultiAccountPaymentSetting } from "./LedgerMultiAccountPaymentSetting";
 
@@ -28,25 +25,12 @@ export const Interactive: Story = {
 };
 
 export const Enabled: Story = {
-  name: "开启（关闭限制说明）",
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText(
-        ledgerFeatureSettingMessages.multiAccountPayment.enabledDescription,
-      ),
-    ).toBeInTheDocument();
-  },
+  name: "开启",
 };
 
 export const Disabled: Story = {
   name: "关闭",
   args: { enabled: false },
-};
-
-export const WithoutEnabledDescription: Story = {
-  name: "不显示关闭限制说明（创建账本向导）",
-  args: { enabledDescription: null },
 };
 
 export const MemberReadonly: Story = {

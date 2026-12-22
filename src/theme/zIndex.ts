@@ -21,3 +21,6 @@ export const dialogDrawerZIndex = appZIndex.dialog + 10;
 
 // 记账抽屉设置菜单打开的管理页叠层（管理商家 / 管理分类）：盖住记账页与其上的抽屉、菜单，低于确认框。
 export const managementPageOverlayZIndex = amountKeypadZIndex + 5;
+
+// 底部抽屉里再打开的选择抽屉（如明细筛选的选分类 / 选商家）：盖住下层抽屉，低于居中弹窗。
+export const stackedBottomSheetZIndex = appZIndex.bottomSheet + 10;

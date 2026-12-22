@@ -85,13 +85,6 @@ describe("ReceiptMerchantDrawer", () => {
     expect(four).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("设置菜单从预设添加使用原入口", () => {
-    const onAddPresets = vi.fn();
-    setup(onAddPresets);
-    openPickerMenuItem("从预设添加");
-    expect(onAddPresets).toHaveBeenCalledOnce();
-  });
-
   it("设置菜单管理商家在抽屉上叠开商家管理页，关闭后回到抽屉并刷新", () => {
     setup();
     openPickerMenuItem("管理商家");
@@ -118,19 +111,12 @@ describe("ReceiptMerchantDrawer", () => {
     await waitMerchantDrawerClosed();
   });
 
-  it("标签分段新增商家会预填标签，保存后沿用同一个选择路径", async () => {
-    const { onSelect } = setup();
-    openPickerMenuItem("新增商家", "餐饮");
-    const name = await screen.findByLabelText(/商家名称/);
-    expect(new FormData(name.closest("form")!).getAll("tagIds")).toEqual([
-      "food",
-    ]);
-    await submitReceiptCreation("merchant", "新商家");
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ tags: [flowFixture.merchantTags[0]] }),
-    );
-    fireEvent.click(await screen.findByRole("button", { name: "完成" }));
-    await waitMerchantDrawerClosed();
+  it("设置菜单不再有新增商家与从预设添加，只保留管理商家", () => {
+    setup(vi.fn());
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    expect(screen.queryByRole("menuitem", { name: "新增商家" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "从预设添加" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "管理商家" })).toBeVisible();
   });
 
   it("新增弹层通过 Portal 打开，取消恢复搜索，保存自动选中且成功提示在最上层", async () => {

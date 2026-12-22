@@ -124,9 +124,6 @@ describe("MerchantsTemplate", () => {
     expect(
       within(container).getByRole("heading", { name: "商家管理" }),
     ).toBeInTheDocument();
-    expect(
-      within(container).getByText("管理常用商家和头像信息"),
-    ).toBeInTheDocument();
     expect(within(container).queryByText(/当前账本/)).not.toBeInTheDocument();
     const createLink = within(container).getByRole("button", {
       name: "新增商家",

@@ -95,12 +95,15 @@ export type TransactionHolderOption = {
 };
 
 export type TransactionFilterOptions = {
-  accounts: TransactionAccountOption[];
+  /** 筛选抽屉复用记账的账户列表（#1310），带持有人与账户类型。 */
+  accounts: TransactionEntryOptions["accountOptions"];
   categories: TransactionCategoryOption[];
   /** 账户持有人（含占位成员），末尾为「未指定持有人」。 */
   holders: TransactionHolderOption[];
   members: TransactionMemberOption[];
-  merchants: MerchantSummary[];
+  /** 筛选抽屉复用记账的选商家画面（#1310），带商家分类与搜索文字。 */
+  merchants: MerchantEntryOptions["merchants"];
+  merchantTags: MerchantEntryOptions["tags"];
   transactionItemSpecialStatusEnabled?: boolean;
 };
 

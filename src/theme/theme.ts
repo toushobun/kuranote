@@ -37,10 +37,22 @@ export const designTokens = {
     full: 999,
   },
   opacity: {
+    // 列表项 / 卡片按下时内容变淡（不画背景块，各种形状的点击框都自然）。
+    navigationPressed: 0.45,
     disabled: 0.56,
   },
   motion: {
     skeletonFade: 200,
+    // 进入下一层页面：新页从右推入、旧页向左退；返回时反向（iOS 式推入）。
+    navigationPush: {
+      duration: 300,
+      easing: "cubic-bezier(0.32, 0.72, 0, 1)",
+      underOffset: "-25%",
+      // 新页面迟迟没有提交（未预读取）时不再等待动画，直接显示。
+      maxWait: 400,
+      pressRelease: 150,
+      pressMoveThreshold: 8,
+    },
     actionButton: {
       pendingDelay: 150,
       minVisible: 400,

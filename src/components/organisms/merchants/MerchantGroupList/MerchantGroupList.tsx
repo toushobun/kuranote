@@ -12,7 +12,10 @@ import { useState, type ReactNode } from "react";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { merchantText } from "config/merchantText";
-import { ExpandableGroupHeader } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
+import {
+  ExpandableGroupHeader,
+  expandableGroupContentInset,
+} from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import { SortableItem } from "molecules/ui/SortableList/SortableItem";
 import { SortableList } from "molecules/ui/SortableList/SortableList";
@@ -243,7 +246,16 @@ function MerchantGroupCard({
         timeout={designTokens.motion.collapse}
         unmountOnExit
       >
-        <Box sx={{ borderTop: 1, borderColor: "divider", py: 0.5 }}>
+        {/* 商家行与分类图标左边对齐。 */}
+        <Box
+          sx={{
+            // borderTop 会把颜色重置为文字色，颜色要写在它后面。
+            borderTop: 1,
+            borderColor: "divider",
+            pl: expandableGroupContentInset,
+            py: 0.5,
+          }}
+        >
           {children}
         </Box>
       </Collapse>

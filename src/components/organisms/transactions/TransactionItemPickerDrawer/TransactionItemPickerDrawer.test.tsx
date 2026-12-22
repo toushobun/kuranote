@@ -1,5 +1,4 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { openPickerMenuItem } from "test/receiptCreation";
 import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -9,7 +8,6 @@ import {
   pressItemAmountKey as press,
 } from "test/transactionAmountDrawer";
 import { designTokens, theme } from "theme/theme";
-import type { CategoryParentOption } from "types/categories";
 import type { TransactionCategoryOption } from "types/transactions";
 
 import type { CategoryPickerGroup } from "../TransactionForm/TransactionForm.types";
@@ -327,48 +325,7 @@ describe("TransactionItemPickerDrawer", () => {
     expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
   });
 
-  it("设置菜单预填大分类，新增后选中且不关闭", () => {
-    const parent = { id: "food", name: "餐饮", type: "expense" as const };
-    const onGroupSelect = vi.fn();
-    const onClose = vi.fn();
-    const onAddCategory = vi.fn(
-      (
-        _parent: CategoryParentOption,
-        created: (category: TransactionCategoryOption) => void,
-      ) => {
-        created({
-          id: "new",
-          name: "早餐",
-          parentId: "food",
-          parentName: "餐饮",
-          type: "expense",
-        });
-      },
-    );
-    render(
-      <TransactionItemPickerDrawer
-        categoryGroups={categoryGroups}
-        categoryParentOptions={[parent]}
-        filteredCategoryOptions={categoryOptions}
-        onCategoryToggle={vi.fn()}
-        onClose={onClose}
-        onGroupSelect={onGroupSelect}
-        onAddCategory={onAddCategory}
-        onPickerAdd={() => true}
-        onRemoveItem={vi.fn()}
-        open
-        pickerAmount=""
-        pickerCategoryId="food-lunch"
-        pickerErrors={{}}
-      />,
-    );
-    openPickerMenuItem("新增分类", "餐饮");
-    expect(onAddCategory).toHaveBeenCalledWith(parent, expect.any(Function));
-    expect(onGroupSelect).toHaveBeenCalledWith("food", "new");
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it("没有新增权限也能从设置菜单叠开分类管理页，关闭后刷新且不关抽屉", () => {
+  it("设置菜单不再新增分类，管理分类叠开分类管理页，关闭后刷新且不关抽屉", () => {
     const onClose = vi.fn();
     render(
       <TransactionItemPickerDrawer
@@ -385,7 +342,9 @@ describe("TransactionItemPickerDrawer", () => {
         pickerErrors={{}}
       />,
     );
-    openPickerMenuItem("管理分类");
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    expect(screen.queryByRole("menuitem", { name: "新增分类" })).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "管理分类" }));
     const frame = expectEmbeddedPageFrame("管理分类", "/categories");
     postEmbeddedPageClose(frame);
     expect(screen.queryByTitle("管理分类")).toBeNull();
@@ -393,60 +352,39 @@ describe("TransactionItemPickerDrawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it.each([true, false])(
-    "仅有大分类时按权限显示新增入口，且搜索和校验提示独立（%s）",
-    (canManage) => {
-      const parent = { id: "food", name: "餐饮", type: "expense" as const };
-      const onAddCategory = vi.fn();
-      render(
-        <TransactionItemPickerDrawer
-          categoryGroups={[]}
-          categoryParentOptions={[parent]}
-          filteredCategoryOptions={[]}
-          onCategoryToggle={vi.fn()}
-          onClose={vi.fn()}
-          onGroupSelect={vi.fn()}
-          onAddCategory={canManage ? onAddCategory : undefined}
-          onPickerAdd={() => false}
-          onRemoveItem={vi.fn()}
-          open
-          pickerAmount=""
-          pickerCategoryId=""
-          pickerErrors={{ category: "请选择分类" }}
-        />,
-      );
-      if (canManage) {
-        openPickerMenuItem("新增分类");
-        expect(onAddCategory).toHaveBeenCalledWith(
-          parent,
-          expect.any(Function),
-        );
-      } else {
-        expect(screen.queryByRole("button", { name: "新增分类" })).toBeNull();
-        expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
-        expect(screen.getByText("请先新增分类。")).toBeVisible();
-      }
-      expect(screen.getByText("请选择分类")).toBeVisible();
-      fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
-        target: { value: "早餐" },
-      });
-      expect(screen.getByText("没有匹配的小分类")).toBeVisible();
-      expect(screen.getByText("请选择分类")).toBeVisible();
-      expect(screen.queryByRole("group", { name: "餐饮" })).toBeNull();
-    },
-  );
+  it("没有小分类时提示先新增，搜索和校验提示独立", () => {
+    render(
+      <TransactionItemPickerDrawer
+        categoryGroups={[]}
+        filteredCategoryOptions={[]}
+        onCategoryToggle={vi.fn()}
+        onClose={vi.fn()}
+        onGroupSelect={vi.fn()}
+        onPickerAdd={() => false}
+        onRemoveItem={vi.fn()}
+        open
+        pickerAmount=""
+        pickerCategoryId=""
+        pickerErrors={{ category: "请选择分类" }}
+      />,
+    );
+    expect(screen.getByText("请先新增分类。")).toBeVisible();
+    expect(screen.getByText("请选择分类")).toBeVisible();
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
+      target: { value: "早餐" },
+    });
+    expect(screen.getByText("没有匹配的小分类")).toBeVisible();
+    expect(screen.getByText("请选择分类")).toBeVisible();
+  });
 
-  it("禁用类型的小分类和新增菜单项不可点", () => {
-    const parent = { id: "food", name: "餐饮", type: "expense" as const };
+  it("禁用类型的小分类不可点", () => {
     render(
       <TransactionItemPickerDrawer
         categoryGroups={categoryGroups}
-        categoryParentOptions={[parent]}
         filteredCategoryOptions={categoryOptions}
         onCategoryToggle={vi.fn()}
         onClose={vi.fn()}
         onGroupSelect={vi.fn()}
-        onAddCategory={vi.fn()}
         onPickerAdd={() => true}
         onRemoveItem={vi.fn()}
         open
@@ -457,9 +395,6 @@ describe("TransactionItemPickerDrawer", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "午餐" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "设置" }));
-    const add = screen.getByRole("menuitem", { name: "新增分类" });
-    expect(add).toHaveAttribute("aria-disabled", "true");
   });
 
   it("收入类型只展示收入分类，不再出现关联入口", () => {

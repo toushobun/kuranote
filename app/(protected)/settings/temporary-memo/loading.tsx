@@ -13,7 +13,6 @@ export default function SettingsTemporaryMemoLoading() {
     <LoadingFade>
       <SettingsPageLayout
         back={{ href: routePaths.settingsProfile, label: m.backToProfile }}
-        subtitle={m.subtitle}
         title={m.title}
       >
         <Box role="status" aria-label={m.loading} aria-busy="true">

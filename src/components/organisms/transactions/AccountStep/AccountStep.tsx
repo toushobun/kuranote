@@ -80,7 +80,6 @@ export function AccountStep(props: AccountStepProps) {
   return props.accounts.length === 0 ? (
     <EmptyState
       title={m.noAccounts}
-      description={m.accountHint}
       illustration={
         <ThemedIllustration
           alt=""

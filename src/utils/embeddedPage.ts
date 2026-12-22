@@ -7,8 +7,11 @@
 /** iframe 内的页面在 <html> 上带这个属性：隐藏底部导航，返回「我的」的返回键改为关闭叠层。 */
 export const embeddedPageAttribute = "data-embedded-page";
 
-/** 在 <head> 里同步执行，首屏绘制前就打上属性，避免底部导航闪一下。 */
-export const embeddedPageInitScript = `if(window.self!==window.top)document.documentElement.setAttribute("${embeddedPageAttribute}","")`;
+/**
+ * 在 <head> 里同步执行，首屏绘制前就打上属性，避免底部导航闪一下。
+ * 叠层外框已经避开状态栏，iframe 内的安全区归零，顶部不再重复留白。
+ */
+export const embeddedPageInitScript = `if(window.self!==window.top){var r=document.documentElement;r.setAttribute("${embeddedPageAttribute}","");r.style.setProperty("--app-safe-area-inset-top","0px")}`;
 
 /** iframe 内的页面请求外层关闭叠层的消息类型。 */
 export const closeEmbeddedPageMessageType = "kuranote:close-embedded-page";

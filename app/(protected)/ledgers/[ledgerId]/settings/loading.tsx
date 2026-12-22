@@ -28,7 +28,6 @@ export default function LedgerSettingsLoadingPage() {
             href: routePaths.ledgers,
             label: ledgerSettingsPageMessages.backToLedgers,
           }}
-          subtitle={ledgerSettingsPageMessages.subtitle}
           title={ledgerSettingsPageMessages.title}
         >
           <Stack spacing={1.45} sx={formSx}>

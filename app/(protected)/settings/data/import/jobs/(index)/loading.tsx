@@ -19,7 +19,6 @@ export default function ImportJobHistoryLoading() {
           href: routePaths.settingsData,
           label: dataTransferBackMessages.backToEntry,
         }}
-        subtitle={m.subtitle}
         title={m.title}
       >
         <DataItemCard>

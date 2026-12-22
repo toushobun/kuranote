@@ -84,9 +84,6 @@ export function MerchantPresetDialog({
               </Typography>
             ) : (
               <>
-                <Typography color="textSecondary" variant="body2">
-                  {messages.description}
-                </Typography>
                 <MerchantPresetSelector
                   {...options}
                   region={options.region}

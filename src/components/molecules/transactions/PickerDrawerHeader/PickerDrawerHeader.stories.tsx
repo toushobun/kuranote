@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { userEvent, within } from "storybook/test";
 import { PickerDrawerHeader } from "./PickerDrawerHeader";
 
@@ -19,8 +19,8 @@ export const SettingsMenu: Story = {
       onColumnsChange: () => {},
       actions: [
         {
-          label: "新增商家",
-          icon: <StorefrontOutlinedIcon />,
+          label: "管理商家",
+          icon: <ListAltOutlinedIcon />,
           onClick: () => {},
         },
       ],

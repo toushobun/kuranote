@@ -53,7 +53,6 @@ export function AccountCreateTemplate(props: AccountCreateTemplateProps) {
             ? accountFormMessages.back
             : accountFormMessages.backToAccounts,
         }}
-        subtitle={accountFormMessages.createSubtitle}
         title={accountFormMessages.createTitle}
       >
         <AccountCreateBody

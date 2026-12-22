@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
-import { expect, within } from "storybook/test";
 
 import { LedgerSpecialStatusSetting } from "./LedgerSpecialStatusSetting";
 
@@ -24,21 +23,8 @@ export const Interactive: Story = {
 };
 
 export const Disabled: Story = {
-  name: "关闭规则提示",
+  name: "关闭",
   args: { enabled: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(
-      canvas.getByText(
-        "如果账本内还有处于报销流程的明细，将无法关闭；请先处理完这些明细。",
-      ),
-    ).toBeInTheDocument();
-  },
-};
-
-export const WithoutDisabledDescription: Story = {
-  name: "不显示关闭说明（创建账本向导）",
-  args: { disabledDescription: null, enabled: false },
 };
 
 export const MemberReadonly: Story = {

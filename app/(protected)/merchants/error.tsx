@@ -23,7 +23,6 @@ export default function MerchantsError({
         href: routePaths.settings,
         label: merchantPageMessages.backToSettings,
       }}
-      subtitle={merchantPageMessages.subtitle}
       title={merchantPageMessages.title}
     >
       <ErrorState

@@ -69,7 +69,7 @@ export function LedgerInviteQrCode({
           {ledgerName}
         </Typography>
         <Typography color="textSecondary" sx={centeredTextSx} variant="caption">
-          使用手机相机扫码，打开邀请确认页
+          用相机扫码加入
         </Typography>
       </Stack>
     </Stack>

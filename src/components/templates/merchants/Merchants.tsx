@@ -110,7 +110,6 @@ export function MerchantsTemplate({
           href: routePaths.settings,
           label: merchantPageMessages.backToSettings,
         }}
-        subtitle={merchantPageMessages.subtitle}
         title={merchantPageMessages.title}
       >
         {hasMerchants ? (

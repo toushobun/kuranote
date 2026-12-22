@@ -9,7 +9,6 @@ export const transactionSaveQueueMessages = {
   bannerTitle: (count: number) => `${count} 笔记录还没上传`,
   bannerDescription: "点这里查看原因并处理",
   pageTitle: "待上传",
-  pageSubtitle: "保存后还没传到服务器的记录",
   pageEmpty: "所有记录都已上传。",
   backToSettings: "返回我的",
   needsActionSection: "需要你处理",

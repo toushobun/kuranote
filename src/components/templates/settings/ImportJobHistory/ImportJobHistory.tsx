@@ -43,7 +43,6 @@ export function ImportJobHistoryTemplate({
         href: routePaths.settingsData,
         label: dataTransferBackMessages.backToEntry,
       }}
-      subtitle={m.subtitle}
       title={m.title}
     >
       {jobs.length === 0 ? (

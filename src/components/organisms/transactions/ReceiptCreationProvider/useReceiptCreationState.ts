@@ -3,21 +3,13 @@ import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
-import type {
-  CategoryActionState,
-  CategoryParentOption,
-} from "types/categories";
-import type {
-  TransactionAccountOption,
-  TransactionCategoryOption,
-} from "types/transactions";
+import type { TransactionAccountOption } from "types/transactions";
 import type { ReceiptCreationData } from "./ReceiptCreationProvider";
 
 type Editor =
   | {
       type: "merchant";
       name?: string;
-      initialTagIds?: string[];
       onCreated: (value: FlowMerchant) => void;
     }
   | {
@@ -25,16 +17,10 @@ type Editor =
       onCreated: (
         value: TransactionAccountOption,
       ) => Promise<boolean | void> | void;
-    }
-  | {
-      type: "category";
-      parent: CategoryParentOption;
-      onCreated: (value: TransactionCategoryOption) => void;
     };
 export function useReceiptCreationState(data: ReceiptCreationData) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [merchants, setMerchants] = useState<FlowMerchant[]>([]);
-  const [categories, setCategories] = useState<TransactionCategoryOption[]>([]);
   const [accounts, setAccounts] = useState<TransactionAccountOption[]>([]);
   const [message, setMessage] = useState("");
   const pendingRef = useRef(false);
@@ -71,49 +57,19 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
     editor,
     merchants,
     accounts,
-    categories,
-    categoryParentOptions: data?.category?.parentOptions,
     message,
     close,
     pending,
     trackAction,
     clearMessage: () => setMessage(""),
     addMerchant: data
-      ? (
-          onCreated: (value: FlowMerchant) => void,
-          name?: string,
-          initialTagIds?: string[],
-        ) => setEditor({ type: "merchant", onCreated, name, initialTagIds })
+      ? (onCreated: (value: FlowMerchant) => void, name?: string) =>
+          setEditor({ type: "merchant", onCreated, name })
       : undefined,
     addAccount: data
       ? (onCreated: Extract<Editor, { type: "account" }>["onCreated"]) =>
           setEditor({ type: "account", onCreated })
       : undefined,
-    addCategory: data?.category
-      ? (
-          parent: CategoryParentOption,
-          onCreated: (value: TransactionCategoryOption) => void,
-        ) => setEditor({ type: "category", parent, onCreated })
-      : undefined,
-    categoryCreated: (
-      created: NonNullable<CategoryActionState["createdCategory"]>,
-    ) => {
-      if (editor?.type !== "category") return;
-      const parent = data?.category?.parentOptions.find(
-        (option) => option.id === created.parentId,
-      );
-      const category: TransactionCategoryOption = {
-        ...created,
-        parentIconName: parent?.iconName ?? null,
-        parentName: parent?.name ?? null,
-      };
-      return completeCreation(
-        category,
-        setCategories,
-        editor.onCreated,
-        m.categoryCreated(category.name),
-      );
-    },
     merchantCreated: (merchant: FlowMerchant) => {
       if (editor?.type !== "merchant") return;
       return completeCreation(

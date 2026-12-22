@@ -44,7 +44,6 @@ export function useMerchantStep({
       title: m.frequent,
       icon: undefined,
       merchants: frequent,
-      tagId: undefined,
     },
     ...tags.map((tag) => ({
       key: tag.id,
@@ -54,7 +53,6 @@ export function useMerchantStep({
       merchants: unique.filter((merchant) =>
         merchant.tags.some((item) => item.id === tag.id),
       ),
-      tagId: tag.id,
     })),
     {
       key: "other",
@@ -62,7 +60,6 @@ export function useMerchantStep({
       title: m.otherMerchants,
       icon: undefined,
       merchants: unique.filter((merchant) => merchant.tags.length === 0),
-      tagId: undefined,
     },
   ].filter((section) => section.merchants.length > 0);
   // 已选商家优先定位到它所属的标签段（「其他」也算），不在任何分类段时才用「常用」。

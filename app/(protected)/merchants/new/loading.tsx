@@ -12,7 +12,6 @@ export default function MerchantCreateLoading() {
           href: routePaths.merchants,
           label: merchantPageMessages.backToMerchants,
         }}
-        subtitle={merchantPageMessages.createSubtitle}
         title={merchantText.create}
       >
         <LoadingState description="新增商家页面准备中，请稍等。" />
