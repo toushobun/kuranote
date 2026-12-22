@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { routePaths } from "config/paths";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
@@ -34,15 +33,6 @@ export function ReceiptMerchantDrawer({
         pending,
         onColumnsChange: changeColumns,
         actions: [
-          ...(selection.onAddPresets
-            ? [
-                {
-                  label: m.presets,
-                  icon: <AutoAwesomeOutlinedIcon />,
-                  onClick: selection.onAddPresets,
-                },
-              ]
-            : []),
           {
             label: pickerDrawerMessages.manageMerchants,
             icon: <ListAltOutlinedIcon />,

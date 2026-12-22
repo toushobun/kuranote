@@ -85,13 +85,6 @@ describe("ReceiptMerchantDrawer", () => {
     expect(four).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("设置菜单从预设添加使用原入口", () => {
-    const onAddPresets = vi.fn();
-    setup(onAddPresets);
-    openPickerMenuItem("从预设添加");
-    expect(onAddPresets).toHaveBeenCalledOnce();
-  });
-
   it("设置菜单管理商家在抽屉上叠开商家管理页，关闭后回到抽屉并刷新", () => {
     setup();
     openPickerMenuItem("管理商家");
@@ -118,11 +111,11 @@ describe("ReceiptMerchantDrawer", () => {
     await waitMerchantDrawerClosed();
   });
 
-  it("设置菜单不再有新增商家，只保留从预设添加与管理商家", () => {
+  it("设置菜单不再有新增商家与从预设添加，只保留管理商家", () => {
     setup(vi.fn());
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(screen.queryByRole("menuitem", { name: "新增商家" })).toBeNull();
-    expect(screen.getByRole("menuitem", { name: "从预设添加" })).toBeVisible();
+    expect(screen.queryByRole("menuitem", { name: "从预设添加" })).toBeNull();
     expect(screen.getByRole("menuitem", { name: "管理商家" })).toBeVisible();
   });
 
