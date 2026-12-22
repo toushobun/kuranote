@@ -4,6 +4,7 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import IconButton from "@mui/material/IconButton";
 import Link from "next/link";
 import { routePaths } from "config/paths";
+import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { isEmbeddedPage, requestEmbeddedPageClose } from "utils/embeddedPage";
 
 type PageBackButtonProps = {
@@ -11,11 +12,12 @@ type PageBackButtonProps = {
   href: string;
 };
 
-/** 设置页与记账页共用的无框返回链接。 */
+/** 设置页与记账页共用的无框返回链接；返回上一层时页面向右退出（与列表项推入相反）。 */
 export function PageBackButton({
   "aria-label": label,
   href,
 }: PageBackButtonProps) {
+  const pushBack = useNavigationTransitionClick(href, "back");
   return (
     <IconButton
       aria-label={label}
@@ -26,7 +28,9 @@ export function PageBackButton({
         if (href === routePaths.settings && isEmbeddedPage()) {
           event.preventDefault();
           requestEmbeddedPageClose();
+          return;
         }
+        pushBack(event);
       }}
       sx={{
         color: "text.secondary",
