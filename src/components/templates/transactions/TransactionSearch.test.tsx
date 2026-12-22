@@ -33,9 +33,11 @@ vi.mock("next/image", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/transactions/search",
   useRouter: () => ({
     replace: routerReplaceMock,
   }),
+  useSearchParams: () => new URLSearchParams({ q: "便利店" }),
 }));
 
 vi.mock("theme/UserThemeProvider", () => ({
@@ -280,14 +282,12 @@ describe("TransactionSearchTemplate", () => {
     );
   });
 
-  it("结果行链接到记录页", () => {
+  it("结果行链接到记录页，并带上返回搜索结果的网址", () => {
     renderSearch();
 
     expect(screen.getByText("便利店").closest("a")).toHaveAttribute(
       "href",
-      expect.stringContaining(
-        "/transactions/00000000-0000-4000-8000-000000009001/edit",
-      ),
+      "/transactions/00000000-0000-4000-8000-000000009001/edit?returnTo=%2Ftransactions%2Fsearch%3Fq%3D%25E4%25BE%25BF%25E5%2588%25A9%25E5%25BA%2597",
     );
   });
 

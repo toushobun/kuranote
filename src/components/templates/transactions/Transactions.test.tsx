@@ -340,6 +340,23 @@ describe("TransactionsTemplate", () => {
         "便利店",
       );
     });
+    // 分组写进网址，从记录页返回时恢复（#1279）。
+    expect(globalThis.location.pathname + globalThis.location.search).toBe(
+      "/transactions?group=merchant",
+    );
+  });
+
+  it("网址里带的筛选作为初始筛选显示", () => {
+    render(
+      <TransactionsTemplate
+        errorMessage={null}
+        filterOptions={filterOptions}
+        initialFilters={{ recordType: "expense" }}
+        timeGroupView={timeGroupView}
+      />,
+    );
+
+    expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
   });
 
   it("普通筛选显示筛选结果如下", async () => {
@@ -356,6 +373,7 @@ describe("TransactionsTemplate", () => {
       });
       expect(screen.getByText("筛选结果如下")).toBeInTheDocument();
     });
+    expect(globalThis.location.search).toBe("?type=expense");
   });
 
   it("移除筛选读取中不显示旧筛选摘要骨架", async () => {

@@ -47,6 +47,8 @@ export type TransactionSaveResult = "created" | "deleted" | "updated";
 type TransactionsTemplateProps = {
   errorMessage: string | null;
   filterOptions?: TransactionFilterOptions;
+  /** 网址里带的筛选（#1279）。 */
+  initialFilters?: TransactionFilters;
   isLoading?: boolean;
   loadFilteredGroupItemsAction?: (
     groupBy: TransactionGroupBy,
@@ -75,6 +77,7 @@ type TransactionsTemplateProps = {
 export function TransactionsTemplate({
   errorMessage,
   filterOptions = emptyFilterOptions,
+  initialFilters,
   isLoading = false,
   loadFilteredGroupItemsAction,
   loadFilteredGroupsAction,
@@ -121,6 +124,7 @@ export function TransactionsTemplate({
     showFilterEmptyState,
   } = useTransactions({
     filterOptions,
+    initialFilters,
     isLoading,
     loadFilteredGroupItemsAction,
     loadFilteredGroupsAction,

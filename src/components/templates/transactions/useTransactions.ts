@@ -10,6 +10,7 @@ import type {
 } from "types/transactions";
 import { defaultTransactionFilters } from "types/transactions";
 
+import { transactionsListHref } from "./transactionListUrl";
 import {
   buildActiveFilterChips,
   getResultLabel,
@@ -19,6 +20,8 @@ import {
 
 export type UseTransactionsParams = {
   filterOptions: TransactionFilterOptions;
+  /** 网址里带的筛选（#1279），由服务端校验后与 timeGroupView 一起读取。 */
+  initialFilters?: TransactionFilters;
   isLoading: boolean;
   loadFilteredGroupItemsAction?: (
     groupBy: TransactionGroupBy,
@@ -49,6 +52,7 @@ type ApplyGroupAndFiltersOptions = {
 
 export function useTransactions({
   filterOptions,
+  initialFilters = defaultTransactionFilters,
   isLoading,
   loadFilteredGroupItemsAction,
   loadFilteredGroupsAction,
@@ -58,15 +62,13 @@ export function useTransactions({
   timeGroupView,
 }: UseTransactionsParams) {
   const [groupView, setGroupView] = useState(timeGroupView);
-  const [appliedFilters, setAppliedFilters] = useState<TransactionFilters>(
-    defaultTransactionFilters,
-  );
+  const [appliedFilters, setAppliedFilters] =
+    useState<TransactionFilters>(initialFilters);
   const [draftGroupBy, setDraftGroupBy] = useState<TransactionGroupBy>(
     timeGroupView.groupBy,
   );
-  const [draftFilters, setDraftFilters] = useState<TransactionFilters>(
-    defaultTransactionFilters,
-  );
+  const [draftFilters, setDraftFilters] =
+    useState<TransactionFilters>(initialFilters);
   const [isClearingFilters, setIsClearingFilters] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filterDialogErrorMessage, setFilterDialogErrorMessage] = useState<
@@ -151,6 +153,7 @@ export function useTransactions({
     options: ApplyGroupAndFiltersOptions = {},
   ) {
     if (!loadGroupViewAction) {
+      replaceListUrl(nextGroupBy, nextFilters);
       setAppliedFilters(nextFilters);
       setDraftFilters(nextFilters);
       setDraftGroupBy(nextGroupBy);
@@ -171,6 +174,7 @@ export function useTransactions({
 
         if (latestRequestIdRef.current !== requestId) return;
 
+        replaceListUrl(nextGroupBy, nextFilters);
         setGroupView(nextView);
         setAppliedFilters(nextFilters);
         setDraftFilters(nextFilters);
@@ -243,4 +247,19 @@ export function useTransactions({
     resultLabel,
     showFilterEmptyState,
   };
+}
+
+/**
+ * 应用后的分组与筛选写进网址（#1279）：只换网址不重新读取页面，
+ * 从记录页返回或刷新时由服务端按网址恢复。
+ */
+function replaceListUrl(
+  groupBy: TransactionGroupBy,
+  filters: TransactionFilters,
+) {
+  globalThis.history.replaceState(
+    null,
+    "",
+    transactionsListHref({ filters, groupBy }),
+  );
 }
