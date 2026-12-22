@@ -23,9 +23,9 @@ export function createDashboardAccountSummary(
   return {
     balance: "2580",
     currency: "JPY",
+    iconUrl: null,
     id: "00000000-0000-4000-8000-000000008001",
     name: "现金钱包",
-    type: "cash",
     ...overrides,
   };
 }
@@ -63,25 +63,21 @@ export function createDashboardViewData(
         balance: "12450",
         id: "00000000-0000-4000-8000-000000008002",
         name: "招商银行信用卡",
-        type: "credit_card",
       }),
       createDashboardAccountSummary({
         balance: "8760",
         id: "00000000-0000-4000-8000-000000008003",
         name: "支付宝",
-        type: "e_money",
       }),
       createDashboardAccountSummary({
         balance: "28030",
         id: "00000000-0000-4000-8000-000000008004",
         name: "微信钱包",
-        type: "e_money",
       }),
       createDashboardAccountSummary({
         balance: "5000",
         id: "00000000-0000-4000-8000-000000008005",
         name: "日本银行卡",
-        type: "bank",
       }),
     ],
     hasLedger: true,

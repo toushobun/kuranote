@@ -23,6 +23,7 @@ export function getDashboardDateRange(now = new Date()) {
   const month = `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
   const monthStart = createJstStartDateUtc(year, monthIndex, 1);
   const monthEnd = createJstStartDateUtc(year, monthIndex + 1, 1);
+  const previousMonthStart = createJstStartDateUtc(year, monthIndex - 1, 1);
 
   return {
     month,
@@ -31,5 +32,6 @@ export function getDashboardDateRange(now = new Date()) {
     monthLabel: formatMonthLabel(month),
     monthStart,
     monthStartIso: monthStart.toISOString(),
+    previousMonthStartIso: previousMonthStart.toISOString(),
   };
 }

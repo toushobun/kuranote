@@ -2,13 +2,12 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
-import { accountTypes, type AccountType } from "types/accounts";
 import type { DashboardAccountSummary } from "types/dashboard";
 import { formatAmount } from "utils/accounts";
 
@@ -65,9 +64,12 @@ export function DashboardMonthSummaryCard({
                   py: 0.75,
                 }}
               >
-                <AccountTypeIcon
-                  fontSize="medium"
-                  type={toAccountType(account.type)}
+                <EntityAvatar
+                  iconUrl={account.iconUrl}
+                  kind="account"
+                  name={account.name}
+                  size={32}
+                  toneKey={account.id}
                 />
                 <Typography
                   noWrap
@@ -153,8 +155,4 @@ function DashboardNoLedgerAccountState({
       </Stack>
     </Stack>
   );
-}
-
-function toAccountType(type: string): AccountType {
-  return accountTypes.find((accountType) => accountType === type) ?? "other";
 }

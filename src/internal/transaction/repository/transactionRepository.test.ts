@@ -912,9 +912,6 @@ describe("TransactionDashboardRepository", () => {
   const ledgerId = "00000000-0000-4000-8000-000000000032";
   const recordId = "00000000-0000-4000-8000-000000009001";
   const categoryId = "00000000-0000-4000-8000-000000005072";
-  const accountId = "00000000-0000-4000-8000-000000000045";
-  const secondAccountId = "00000000-0000-4000-8000-000000000046";
-  const secondRecordId = "00000000-0000-4000-8000-000000009002";
   const dashboardMonthInput = {
     dateEnd: "2026-07-01T00:00:00.000Z",
     dateStart: "2026-06-01T00:00:00.000Z",
@@ -1128,59 +1125,6 @@ describe("TransactionDashboardRepository", () => {
       );
     },
   );
-  it("最近使用账户只读取必要字段并按记录顺序去重", async () => {
-    const recordQuery = createQuery({
-      data: [{ id: recordId }, { id: secondRecordId }],
-      error: null,
-    });
-    const movementQuery = createQuery({
-      data: [
-        {
-          account_id: secondAccountId,
-          transaction_record_id: secondRecordId,
-        },
-        { account_id: accountId, transaction_record_id: recordId },
-        { account_id: secondAccountId, transaction_record_id: recordId },
-      ],
-      error: null,
-    });
-    const { repository } = createRepository({
-      transaction_account_movement: movementQuery,
-      transaction_record: recordQuery,
-    });
-    await expect(
-      repository.loadDashboardRecentlyUsedAccountIds({
-        ledgerId,
-        limit: 100,
-      }),
-    ).resolves.toEqual([accountId, secondAccountId]);
-    expect(recordQuery.select).toHaveBeenCalledWith("id");
-    expect(recordQuery.in).toHaveBeenCalledWith("type", [
-      "normal",
-      "transfer",
-      "balance_adjustment",
-    ]);
-    expect(recordQuery.range).toHaveBeenCalledWith(0, 99);
-    expect(movementQuery.select).toHaveBeenCalledWith(
-      "transaction_record_id, account_id",
-    );
-    expect(movementQuery.order).toHaveBeenCalledWith("sort_order", {
-      ascending: true,
-    });
-  });
-  it("最近使用账户没有记录时不查询账户变动", async () => {
-    const recordQuery = createQuery();
-    const { from, repository } = createRepository({
-      transaction_record: recordQuery,
-    });
-    await expect(
-      repository.loadDashboardRecentlyUsedAccountIds({
-        ledgerId,
-        limit: 100,
-      }),
-    ).resolves.toEqual([]);
-    expect(from).toHaveBeenCalledTimes(1);
-  });
   it("normal 记录类型在查询阶段排除转账", async () => {
     const recordQuery = createQuery();
     const { repository } = createRepository({

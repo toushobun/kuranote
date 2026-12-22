@@ -9,7 +9,15 @@ const meta = {
   title: "Organisms/Dashboard/MonthSummaryCard",
   component: DashboardMonthSummaryCard,
   args: {
-    accounts: [createDashboardAccountSummary()],
+    accounts: [
+      createDashboardAccountSummary(),
+      createDashboardAccountSummary({
+        balance: "128000",
+        iconUrl: "/apple-touch-icon.png",
+        id: "00000000-0000-4000-8000-000000008002",
+        name: "有图标的账户",
+      }),
+    ],
     hasLedger: true,
     monthLabel: "2026年5月",
     onCreateLedger: fn(),

@@ -24,6 +24,7 @@ function createRepository(
       name: "家庭账本",
     }),
     listDashboardAccounts: vi.fn().mockResolvedValue([]),
+    listDashboardAccountUsageCounts: vi.fn().mockResolvedValue(new Map()),
     loadMonthlySource: vi.fn().mockResolvedValue({
       categories: [],
       items: [],
@@ -51,7 +52,6 @@ function createService({
         income: "0",
       },
       recentTransactions: [],
-      recentlyUsedAccountIds: ["account-recent"],
     }),
   };
   const ledgerAccessService = {
@@ -119,37 +119,57 @@ describe("StatisticsService", () => {
     ).not.toHaveBeenCalled();
   });
 
-  it("Dashboard 账户优先按最近使用顺序排列", async () => {
+  it("Dashboard 账户按当月使用笔数、上月使用笔数、余额、账户排序依次排列，最多 5 个", async () => {
+    const account = (
+      id: string,
+      currentBalance: string,
+      sortOrder: number,
+    ) => ({
+      createdAt: "2026-01-01T00:00:00.000Z",
+      currency: "JPY",
+      currentBalance,
+      iconUrl: null,
+      id,
+      name: id,
+      sortOrder,
+    });
     const repository = createRepository({
-      listDashboardAccounts: vi.fn().mockResolvedValue([
-        {
-          createdAt: "2026-01-01T00:00:00.000Z",
-          currentBalance: "100",
-          currency: "JPY",
-          id: "account-old",
-          name: "旧账户",
-          sortOrder: 0,
-          type: "cash",
-        },
-        {
-          createdAt: "2026-02-01T00:00:00.000Z",
-          currentBalance: "200",
-          currency: "JPY",
-          id: "account-recent",
-          name: "最近账户",
-          sortOrder: 10,
-          type: "bank",
-        },
-      ]),
+      listDashboardAccounts: vi
+        .fn()
+        .mockResolvedValue([
+          account("unused-low", "10", 0),
+          account("unused-high", "9000", 1),
+          account("previous-month", "0", 2),
+          account("current-once", "0", 3),
+          account("current-twice", "0", 4),
+          account("unused-same-a", "10", 5),
+          account("unused-same-b", "10", 6),
+        ]),
+      listDashboardAccountUsageCounts: vi.fn().mockResolvedValue(
+        new Map([
+          ["current-once", { currentMonthCount: 1, previousMonthCount: 9 }],
+          ["current-twice", { currentMonthCount: 2, previousMonthCount: 0 }],
+          ["previous-month", { currentMonthCount: 0, previousMonthCount: 3 }],
+        ]),
+      ),
     });
     const { service } = createService({ repository });
 
     const view = await service.getDashboard({ ledgerId });
 
     expect(view.monthLabel).toBe("2026年6月");
-    expect(view.accountSummaries.map((account) => account.id)).toEqual([
-      "account-recent",
-      "account-old",
+    expect(repository.listDashboardAccountUsageCounts).toHaveBeenCalledWith({
+      currentMonthStart: "2026-05-31T15:00:00.000Z",
+      ledgerId,
+      nextMonthStart: "2026-06-30T15:00:00.000Z",
+      previousMonthStart: "2026-04-30T15:00:00.000Z",
+    });
+    expect(view.accountSummaries.map((item) => item.id)).toEqual([
+      "current-twice",
+      "current-once",
+      "previous-month",
+      "unused-high",
+      "unused-low",
     ]);
   });
 

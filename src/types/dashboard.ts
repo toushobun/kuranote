@@ -8,7 +8,7 @@ export type DashboardAmountSummary = TransactionAmountSummary;
 export type DashboardAccountSummary = {
   id: string;
   name: string;
-  type: string;
+  iconUrl: string | null;
   currency: string;
   balance: number | string;
 };

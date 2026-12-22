@@ -142,11 +142,6 @@ export type TransactionDashboardMonthSource = {
   items: TransactionDashboardSummaryItem[];
 };
 
-type TransactionDashboardRecentAccountMovement = Pick<
-  TransactionPaymentDbRow,
-  "account_id" | "transaction_record_id"
->;
-
 export type TransactionRecordQuery = {
   includeAttachmentCount?: boolean;
   dateEnd?: string;
@@ -314,10 +309,6 @@ export interface TransactionDashboardRepository extends TransactionContextReposi
     dateStart: string;
     ledgerId: string;
   }): Promise<TransactionDashboardMonthSource>;
-  loadDashboardRecentlyUsedAccountIds(input: {
-    ledgerId: string;
-    limit: number;
-  }): Promise<string[]>;
 }
 
 export interface TransactionGroupRepository extends TransactionContextRepository {
@@ -984,76 +975,6 @@ export function createSupabaseTransactionRepository(
         .map((row) =>
           toTransactionPaymentDbRow(row as TransactionPaymentRepositoryRow),
         );
-    },
-
-    async loadDashboardRecentlyUsedAccountIds({ ledgerId, limit }) {
-      const { data: recordData, error: recordError } = await supabase
-        .from("transaction_record")
-        .select("id")
-        .eq("ledger_id", ledgerId)
-        .eq("status", "active")
-        .in("type", ["normal", "transfer", "balance_adjustment"])
-        .order("transaction_at", { ascending: false })
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .range(0, limit - 1);
-
-      if (recordError) {
-        logger.error(
-          "[transaction] failed to load dashboard recent account records",
-          {
-            databaseCode: recordError.code,
-            ledgerId,
-          },
-        );
-        throw toRepositoryError(
-          "transaction_dashboard_recent_accounts_load_failed",
-          transactionLoadErrorMessages.dashboardRecentAccountsLoadFailed,
-        );
-      }
-
-      const recordIds = (recordData ?? []).map((record) => record.id);
-      if (recordIds.length === 0) return [];
-
-      const { data: movementData, error: movementError } = await supabase
-        .from("transaction_account_movement")
-        .select("transaction_record_id, account_id")
-        .eq("ledger_id", ledgerId)
-        .in("transaction_record_id", recordIds)
-        .order("sort_order", { ascending: true })
-        .order("account_id", { ascending: true });
-
-      if (movementError) {
-        logger.error(
-          "[transaction] failed to load dashboard recent account movements",
-          {
-            databaseCode: movementError.code,
-            ledgerId,
-          },
-        );
-        throw toRepositoryError(
-          "transaction_dashboard_recent_accounts_load_failed",
-          transactionLoadErrorMessages.dashboardRecentAccountsLoadFailed,
-        );
-      }
-
-      const movements = (movementData ??
-        []) as TransactionDashboardRecentAccountMovement[];
-      const accountIdsByRecordId = new Map<string, string[]>();
-      for (const movement of movements) {
-        const accountIds =
-          accountIdsByRecordId.get(movement.transaction_record_id) ?? [];
-        accountIds.push(movement.account_id);
-        accountIdsByRecordId.set(movement.transaction_record_id, accountIds);
-      }
-
-      const recentlyUsedAccountIds = new Set<string>();
-      for (const recordId of recordIds) {
-        for (const accountId of accountIdsByRecordId.get(recordId) ?? []) {
-          recentlyUsedAccountIds.add(accountId);
-        }
-      }
-      return [...recentlyUsedAccountIds];
     },
 
     async loadDashboardMonthSource({ dateEnd, dateStart, ledgerId }) {

@@ -65,6 +65,45 @@ describe("createSupabaseStatisticsRepository", () => {
     );
   });
 
+  it("Dashboard 账户使用笔数通过 RPC 按当月 / 上月区间读取", async () => {
+    const accountId = "00000000-0000-4000-8000-000000000041";
+    const supabase = createSupabaseMock({
+      rpcResponse: {
+        data: [
+          {
+            account_id: accountId,
+            current_month_count: 2,
+            previous_month_count: 5,
+          },
+        ],
+      },
+    });
+    const repository = createSupabaseStatisticsRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(
+      repository.listDashboardAccountUsageCounts({
+        currentMonthStart: "2026-05-31T15:00:00.000Z",
+        ledgerId,
+        nextMonthStart: "2026-06-30T15:00:00.000Z",
+        previousMonthStart: "2026-04-30T15:00:00.000Z",
+      }),
+    ).resolves.toEqual(
+      new Map([[accountId, { currentMonthCount: 2, previousMonthCount: 5 }]]),
+    );
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      "list_dashboard_account_usage_counts",
+      {
+        p_current_month_start: "2026-05-31T15:00:00.000Z",
+        p_ledger_id: ledgerId,
+        p_next_month_start: "2026-06-30T15:00:00.000Z",
+        p_previous_month_start: "2026-04-30T15:00:00.000Z",
+      },
+    );
+  });
+
   it("月度统计没有交易时不会继续查询明细和关联主数据", async () => {
     const supabase = createSupabaseMock({ queryResponses: [{ data: [] }] });
     const repository = createSupabaseStatisticsRepository(

@@ -21,6 +21,31 @@ describe("DashboardMonthSummaryCard", () => {
     expect(screen.getByText("¥2,580")).toBeTruthy();
   });
 
+  it("账户有图标时显示账户头像图片，没有时显示名称文字", () => {
+    const { container } = render(
+      <DashboardMonthSummaryCard
+        accounts={[
+          createDashboardAccountSummary({
+            iconUrl: "https://example.com/bank.png",
+            id: "00000000-0000-4000-8000-000000008002",
+            name: "银行卡",
+          }),
+          createDashboardAccountSummary(),
+        ]}
+        hasLedger
+        monthLabel="2026年5月"
+      />,
+    );
+
+    const avatars = container.querySelectorAll(".EntityAvatar-root");
+    expect(avatars).toHaveLength(2);
+    expect(avatars[0].querySelector(".EntityAvatar-image")).toHaveAttribute(
+      "src",
+      "https://example.com/bank.png",
+    );
+    expect(avatars[1].querySelector(".EntityAvatar-image")).toBeNull();
+  });
+
   it("无账本时显示创建账本入口并保留插图位", () => {
     const onCreateLedger = vi.fn();
     render(
