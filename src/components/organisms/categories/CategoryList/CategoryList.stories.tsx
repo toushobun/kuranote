@@ -132,7 +132,7 @@ export const ChildSearch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByRole("textbox", { name: "搜索分类名称" }),
+      canvas.getByRole("textbox", { name: "搜索支出分类" }),
       "外食",
     );
     await expect(canvas.getByText("外食")).toBeVisible();
@@ -191,7 +191,7 @@ export const NoSearchResults: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByRole("textbox", { name: "搜索分类名称" }),
+      canvas.getByRole("textbox", { name: "搜索支出分类" }),
       "不存在",
     );
     await expect(canvas.getByText("没有找到匹配的分类")).toBeVisible();
@@ -202,7 +202,7 @@ export const SearchRestoresSorting: Story = {
   name: "清空搜索恢复折叠状态与拖动排序",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const search = canvas.getByRole("textbox", { name: "搜索分类名称" });
+    const search = canvas.getByRole("textbox", { name: "搜索支出分类" });
     await userEvent.type(search, "外食");
     await expect(
       canvas.getByRole("button", { name: "调整外食排序" }),
@@ -290,7 +290,7 @@ export const SystemIncome: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("tab", { name: "收入分类" }));
+    await userEvent.click(canvas.getByRole("button", { name: "收入" }));
     await userEvent.click(canvas.getByRole("button", { name: "展开特殊收入" }));
     await expect(canvas.getByText("退款")).toBeVisible();
     await expect(canvas.getByText("报销")).toBeVisible();

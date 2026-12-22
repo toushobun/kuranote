@@ -4,6 +4,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { merchantText } from "config/merchantText";
 import { merchantEditHref } from "config/paths";
 import { designTokens } from "theme/theme";
@@ -115,7 +116,7 @@ export function MerchantList({
         items={orderedMerchants.map((merchant) => merchant.id)}
         onReorder={submitOrder}
       >
-        <Stack data-testid="merchant-list" sx={{ gap: 1 }}>
+        <DataItemCardList data-testid="merchant-list">
           {orderedMerchants.map((merchant) => (
             <SortableItem key={merchant.id} id={merchant.id}>
               {(handleProps) => (
@@ -130,7 +131,7 @@ export function MerchantList({
               )}
             </SortableItem>
           ))}
-        </Stack>
+        </DataItemCardList>
       </SortableList>
       <MerchantFailureFeedback
         state={errorState}

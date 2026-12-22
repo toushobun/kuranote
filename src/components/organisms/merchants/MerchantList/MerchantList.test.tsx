@@ -16,6 +16,7 @@ import {
 
 import { merchantErrorCodes, merchantErrorMessages } from "internal/merchant";
 import { dragSortable, dropSortable, mockSortableRects } from "test/sortable";
+import { designTokens } from "theme/theme";
 import type { MerchantActionState } from "types/merchants";
 import { UserThemeProvider } from "theme/UserThemeProvider";
 
@@ -59,7 +60,7 @@ describe("MerchantList", () => {
     );
 
     expect(within(container).getByTestId("merchant-list")).toHaveStyle({
-      gap: "8px",
+      gap: `${designTokens.spacing.listItemGap * 8}px`,
     });
     expect(
       within(container).getByRole("heading", { name: "LIFE超市" }),

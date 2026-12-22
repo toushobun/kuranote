@@ -244,13 +244,14 @@ describe("CategoryList", () => {
     );
   });
 
-  it("搜索框位于 Tabs 之前，输入名称过滤列表，无匹配时显示搜索提示", () => {
+  it("收支切换位于搜索框之前，输入名称过滤列表，无匹配时显示搜索提示", () => {
     renderList();
-    const search = screen.getByRole("textbox", { name: "搜索分类名称" });
-    expect(search).toHaveAttribute("placeholder", "搜索分类名称");
+    const search = screen.getByRole("textbox", { name: "搜索支出分类" });
+    expect(search).toHaveAttribute("placeholder", "搜索支出分类");
     expect(
-      search.compareDocumentPosition(screen.getByRole("tablist")) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
+      search.compareDocumentPosition(
+        screen.getByRole("group", { name: "分类类型" }),
+      ) & Node.DOCUMENT_POSITION_PRECEDING,
     ).toBeTruthy();
     fireEvent.change(search, { target: { value: "购物" } });
     expect(screen.getByText("日常购物")).toBeInTheDocument();
@@ -277,7 +278,7 @@ describe("CategoryList", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "收起餐饮" }));
     fireEvent.click(screen.getByRole("button", { name: "展开日常购物" }));
-    const search = screen.getByRole("textbox", { name: "搜索分类名称" });
+    const search = screen.getByRole("textbox", { name: "搜索支出分类" });
     fireEvent.change(search, { target: { value: "外食" } });
     const forcedToggle = screen.getByRole("button", { name: "收起餐饮" });
     expect(forcedToggle).toBeDisabled();
@@ -306,7 +307,7 @@ describe("CategoryList", () => {
   it("搜索期间禁用排序手柄，清空后恢复排序", () => {
     renderList();
 
-    const search = screen.getByRole("textbox", { name: "搜索分类名称" });
+    const search = screen.getByRole("textbox", { name: "搜索支出分类" });
     fireEvent.change(search, { target: { value: "外食" } });
     for (const handle of screen.getAllByRole("button", {
       name: /^调整.+排序$/,
@@ -345,8 +346,8 @@ describe("CategoryList", () => {
   it("默认显示支出分类并折叠所有大分类", () => {
     renderList({}, false);
 
-    expect(screen.getByRole("tab", { name: "支出分类" })).toHaveAttribute(
-      "aria-selected",
+    expect(screen.getByRole("button", { name: "支出" })).toHaveAttribute(
+      "aria-pressed",
       "true",
     );
     expect(screen.getByText("餐饮")).toBeInTheDocument();
@@ -434,10 +435,29 @@ describe("CategoryList", () => {
   it("切换收入分类后显示收入列表", () => {
     renderList();
 
-    fireEvent.click(screen.getByRole("tab", { name: "收入分类" }));
+    fireEvent.click(screen.getByRole("button", { name: "收入" }));
 
     expect(screen.getByText("工资")).toBeInTheDocument();
     expect(screen.queryByText("餐饮")).toBeNull();
+    expect(
+      screen.getByRole("textbox", { name: "搜索收入分类" }),
+    ).toHaveAttribute("placeholder", "搜索收入分类");
+  });
+
+  it("大分类图标底色按收支方向着色", () => {
+    renderList();
+
+    const [expenseIcon] = screen.getAllByTestId("category-list-icon");
+    expect(getComputedStyle(expenseIcon).backgroundColor).toBe(
+      "var(--user-theme-negative-bg)",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "收入" }));
+
+    const [incomeIcon] = screen.getAllByTestId("category-list-icon");
+    expect(getComputedStyle(incomeIcon).backgroundColor).toBe(
+      "var(--user-theme-income-bg)",
+    );
   });
 
   it("默认常驻显示大分类和小分类的编辑与拖拽手柄，没有模式开关", () => {

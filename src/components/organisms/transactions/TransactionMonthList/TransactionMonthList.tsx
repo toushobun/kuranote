@@ -6,7 +6,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useTransition,
   type MouseEvent,
 } from "react";
 
@@ -29,6 +28,7 @@ import type {
   TransactionMonthPage,
   TransactionTimeGroupViewData,
 } from "types/transactions";
+import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { mergeUniqueById } from "utils/collections";
 import { getCurrencySymbol } from "utils/currency";
 import {
@@ -111,8 +111,8 @@ function TransactionMonthListContent({
   const [itemLoadErrorByGroupId, setItemLoadErrorByGroupId] = useState<
     Record<string, string>
   >({});
-  const [isGroupPending, startGroupTransition] = useTransition();
-  const [, startItemTransition] = useTransition();
+  const [isGroupPending, runGroupTask] = useBackgroundTask();
+  const [, runItemTask] = useBackgroundTask();
   const loadingGroupsRef = useRef(false);
   const loadingItemGroupIdsRef = useRef(new Set<string>());
   const [loadingItemGroupIds, setLoadingItemGroupIds] = useState<
@@ -132,7 +132,7 @@ function TransactionMonthListContent({
       setLoadingItemGroupIds((prev) => ({ ...prev, [group.id]: true }));
       setItemLoadErrorByGroupId((prev) => omitRecordKey(prev, group.id));
 
-      startItemTransition(async () => {
+      void runItemTask(async () => {
         try {
           const page = await loadGroupItemsAction(group.key, offset);
           setDateGroupsByGroupId((prev) => ({
@@ -157,12 +157,14 @@ function TransactionMonthListContent({
         }
       });
     },
-    [loadGroupItemsAction],
+    [loadGroupItemsAction, runItemTask],
   );
 
   const toggleGroup = useCallback(
-    (group: TransactionGroupSummaryItem) => {
+    (group: TransactionGroupSummaryItem, header: HTMLElement) => {
       const isExpanded = expandedGroupIds.has(group.id);
+
+      if (isExpanded) keepStickyHeaderInPlace(header);
 
       if (!isExpanded && !(group.id in dateGroupsByGroupId)) {
         loadGroupItems(group, 0);
@@ -258,7 +260,7 @@ function TransactionMonthListContent({
     const offset = nextGroupOffset;
     loadingGroupsRef.current = true;
     setGroupLoadError(null);
-    startGroupTransition(async () => {
+    void runGroupTask(async () => {
       try {
         const page = await loadMoreGroupsAction(offset);
         setGroups((prev) => mergeUniqueById(prev, page.groups));
@@ -269,7 +271,7 @@ function TransactionMonthListContent({
         loadingGroupsRef.current = false;
       }
     });
-  }, [isGroupPending, loadMoreGroupsAction, nextGroupOffset]);
+  }, [isGroupPending, loadMoreGroupsAction, nextGroupOffset, runGroupTask]);
 
   if (groups.length === 0) {
     return <EmptyState title="还没有记账记录。" />;
@@ -309,14 +311,18 @@ function TransactionMonthListContent({
               <Box
                 role="button"
                 tabIndex={0}
-                onClick={() => toggleGroup(group)}
+                onClick={(e) => toggleGroup(group, e.currentTarget)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    toggleGroup(group);
+                    toggleGroup(group, e.currentTarget);
                   }
                 }}
                 sx={{
+                  ...groupHeaderStickySx,
+                  borderBottom: isExpanded
+                    ? userThemeCardBorder
+                    : "1px solid transparent",
                   cursor: "pointer",
                   minHeight: 72,
                   outline: "none",
@@ -443,7 +449,6 @@ function TransactionMonthListContent({
                 <Stack
                   spacing={1.4}
                   sx={{
-                    borderTop: userThemeCardBorder,
                     pb: 0,
                     px: 0.75,
                     pt: 1.2,
@@ -500,6 +505,40 @@ function TransactionMonthListContent({
       ) : null}
     </Stack>
   );
+}
+
+// 展开的分组往下滑时，分组标题停在页面顶部（状态栏下方），随时可以点击收起。
+// 只在所属分组的范围内吸顶，滑到下一个分组时被下一个标题顶走。
+const groupHeaderStickySx = {
+  bgcolor: "var(--user-theme-tx-page-bg)",
+  position: "sticky",
+  top: "var(--app-safe-area-inset-top, 0px)",
+  zIndex: 2,
+  // 主屏幕 App 模式下状态栏一带也用同色盖住，避免滚动内容从标题上方透出。
+  "&::before": {
+    bgcolor: "inherit",
+    bottom: "100%",
+    content: '""',
+    height: "var(--app-safe-area-inset-top, 0px)",
+    left: 0,
+    position: "absolute",
+    right: 0,
+  },
+} as const;
+
+/**
+ * 在吸顶状态下收起分组时，先把页面滚到让分组从标题处开始，
+ * 标题留在原位，收起后画面停在这个分组上，不会跳到很远的地方。
+ */
+function keepStickyHeaderInPlace(header: HTMLElement) {
+  const group = header.parentElement;
+  if (!group) return;
+  const stickyTop = Number.parseFloat(globalThis.getComputedStyle(header).top);
+  const offset =
+    group.getBoundingClientRect().top -
+    (Number.isFinite(stickyTop) ? stickyTop : 0);
+  if (offset >= 0) return;
+  globalThis.scrollTo?.({ top: globalThis.scrollY + offset });
 }
 
 function SummaryLine({

@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { DataItemCard } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { accountPageMessages } from "config/accountMessages";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -61,7 +62,7 @@ export default function AccountsLoadingPage() {
               ))}
             </Stack>
 
-            <Stack spacing={0.9}>
+            <DataItemCardList>
               {Array.from({ length: accountLoadingRows }, (_, index) => (
                 <DataItemCard key={index}>
                   <Stack
@@ -81,7 +82,7 @@ export default function AccountsLoadingPage() {
                   </Stack>
                 </DataItemCard>
               ))}
-            </Stack>
+            </DataItemCardList>
           </Stack>
         </SettingsPageLayout>
       </Box>

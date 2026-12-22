@@ -14,22 +14,24 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { SoftCard } from "atoms/ui/SoftCard";
 import {
   categoryArchiveConfirmMessages,
   categoryArchiveMessages,
   categoryMoveMessages,
+  categoryPageMessages,
   categorySearchMessages,
   categorySystemMessages,
 } from "config/categoryMessages";
 import { actionPendingMessages } from "config/actionPendingMessages";
+import { transactionFlowLabels } from "config/transactionMessages";
+import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
 import {
@@ -38,6 +40,7 @@ import {
 } from "molecules/ui/SortableList/SortableItem";
 import { actionHoverInteractionSx } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
+import { transactionFlowColors } from "theme/transactionColors";
 import type {
   CategoryAction,
   CategoryActionState,
@@ -46,7 +49,6 @@ import type {
   Category,
   CategoryTreeItem,
 } from "types/categories";
-import type { TransactionType } from "types/transactions";
 
 import {
   CategoryChip,
@@ -131,7 +133,7 @@ function CategoryRowItem({
             data-testid="category-list-icon"
             sx={{
               alignItems: "center",
-              bgcolor: "var(--user-theme-icon-badge-bg)",
+              bgcolor: transactionFlowColors[category.type].background,
               borderRadius: `${designTokens.radius.sm}px`,
               display: "flex",
               flexShrink: 0,
@@ -319,6 +321,10 @@ export function CategoryList({
   useCategoryActionSuccess(archiveState, closeEditor);
   useCategoryActionSuccess(mergeState, closeEditor);
 
+  const searchPlaceholder = categorySearchMessages.placeholder(
+    transactionFlowLabels[selectedType],
+  );
+
   if (categories.length === 0) {
     return (
       <EmptyState
@@ -334,15 +340,20 @@ export function CategoryList({
 
   return (
     <Stack spacing={2.5}>
+      <FlowTypeTabs
+        ariaLabel={categoryPageMessages.typeTabsLabel}
+        onChange={setSelectedType}
+        value={selectedType}
+      />
       <SoftCard sx={{ borderRadius: `${designTokens.radius.full}px`, p: 0 }}>
         <TextField
           fullWidth
-          placeholder={categorySearchMessages.placeholder}
+          placeholder={searchPlaceholder}
           size="small"
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
           slotProps={{
-            htmlInput: { "aria-label": categorySearchMessages.placeholder },
+            htmlInput: { "aria-label": searchPlaceholder },
             input: {
               startAdornment: (
                 <InputAdornment position="start">
@@ -360,38 +371,13 @@ export function CategoryList({
           }}
         />
       </SoftCard>
-      <Tabs
-        aria-label="分类类型"
-        onChange={(_, value: TransactionType) => setSelectedType(value)}
-        sx={{
-          bgcolor: "var(--user-theme-segment-bg)",
-          borderRadius: `${designTokens.radius.full}px`,
-          minHeight: 48,
-          p: 0.5,
-          "& .MuiTab-root": {
-            borderRadius: `${designTokens.radius.full}px`,
-            minHeight: 40,
-            textTransform: "none",
-          },
-          "& .Mui-selected": {
-            bgcolor: "var(--user-theme-segment-selected-bg)",
-            color: "var(--user-theme-segment-selected-text) !important",
-          },
-          "& .MuiTabs-indicator": { display: "none" },
-        }}
-        value={selectedType}
-        variant="fullWidth"
-      >
-        <Tab label="支出分类" value="expense" />
-        <Tab label="收入分类" value="income" />
-      </Tabs>
 
       {visibleCategories.length === 0 ? (
         <EmptyState
           title={
             isSearching
               ? categorySearchMessages.emptyTitle
-              : `还没有${selectedType === "expense" ? "支出" : "收入"}分类`
+              : `还没有${transactionFlowLabels[selectedType]}分类`
           }
           description={
             isSearching
@@ -423,7 +409,7 @@ export function CategoryList({
           roots={visibleCategories}
         >
           {({ childIdsOf, draggingChildId, draggingRoots, dropParentId }) => (
-            <Stack spacing={0.9}>
+            <DataItemCardList>
               {visibleCategories.map((category) => {
                 const expanded =
                   !draggingRoots && renderedExpandedIds.has(category.id);
@@ -527,7 +513,7 @@ export function CategoryList({
                   </SortableItem>
                 );
               })}
-            </Stack>
+            </DataItemCardList>
           )}
         </CategoryTreeDnd>
       )}

@@ -54,6 +54,7 @@ KuraNote 是家庭共享的生活记录工具，不是企业后台，也不是�
 - `designTokens.radius.*`：圆角
 - `designTokens.shadow.*`：阴影
 - `designTokens.spacing.*`：页面和卡片间距语义
+- `designTokens.spacing.listItemGap`：一张张卡片排成的列表（账户、分类、商家、账本等）卡片之间的间距；新列表直接用 `atoms/ui/DataItemCardList`，不要各自写 `spacing`
 
 `designTokens.spacing.*` 的值为 MUI spacing 单位，使用时需要配合 `theme.spacing()`，或在 `sx` 中直接传入数字，让 MUI 自动换算。
 

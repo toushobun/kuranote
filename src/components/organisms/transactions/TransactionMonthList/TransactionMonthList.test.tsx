@@ -202,6 +202,46 @@ describe("TransactionMonthList", () => {
     expect(mayHeader).toHaveStyle({ paddingTop: "16px" });
   });
 
+  describe("展开月份的标题滚动时吸顶", () => {
+    function setupJuneGroupTop(top: number) {
+      const scrollTo = vi.fn();
+      vi.stubGlobal("scrollTo", scrollTo);
+      vi.stubGlobal("scrollY", 1000);
+      render(<TransactionMonthList timeGroupView={createView()} />);
+      const juneHeader = screen
+        .getByText("2026年6月")
+        .closest<HTMLElement>('[role="button"]');
+      if (!juneHeader?.parentElement) throw new Error("找不到 6 月标题");
+      vi.spyOn(
+        juneHeader.parentElement,
+        "getBoundingClientRect",
+      ).mockReturnValue({ top } as DOMRect);
+      return { juneHeader, scrollTo };
+    }
+
+    it("月份标题吸顶在状态栏下方", () => {
+      const { juneHeader } = setupJuneGroupTop(0);
+
+      expect(juneHeader).toHaveStyle({ position: "sticky" });
+    });
+
+    it("吸顶时收起月份，画面停在该月份标题处", () => {
+      const { juneHeader, scrollTo } = setupJuneGroupTop(-300);
+
+      fireEvent.click(juneHeader);
+
+      expect(scrollTo).toHaveBeenCalledWith({ top: 700 });
+    });
+
+    it("标题没有吸顶时收起月份，不改变滚动位置", () => {
+      const { juneHeader, scrollTo } = setupJuneGroupTop(40);
+
+      fireEvent.click(juneHeader);
+
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+  });
+
   describe("从记录页返回时恢复浏览状态（#1279）", () => {
     it("收起默认月份、展开其他月份后重新进入，恢复同样的展开状态", async () => {
       const loadGroupItemsAction = vi.fn(async () => ({

@@ -4,6 +4,7 @@ import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { categoryPageMessages } from "config/categoryMessages";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -44,7 +45,7 @@ export default function CategoriesLoadingPage() {
             <Skeleton height={48} variant="rounded" />
             <Skeleton width={160} />
 
-            <Stack spacing={0.9}>
+            <DataItemCardList>
               {categoryLoadingRows.map((row) => (
                 <DataItemCard
                   disablePadding
@@ -67,7 +68,7 @@ export default function CategoriesLoadingPage() {
                   </Stack>
                 </DataItemCard>
               ))}
-            </Stack>
+            </DataItemCardList>
           </Stack>
         </SettingsPageLayout>
       </Box>

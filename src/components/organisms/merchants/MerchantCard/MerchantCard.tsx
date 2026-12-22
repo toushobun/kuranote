@@ -9,10 +9,7 @@ import { alpha, type Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
-import {
-  NavigationFeedbackLink,
-  navigationFeedbackCardSx,
-} from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { designTokens } from "theme/theme";
@@ -107,7 +104,7 @@ export function MerchantCard({
   setPreferredAliasAction,
 }: MerchantCardProps) {
   return (
-    <DataItemCard sx={navigationFeedbackCardSx}>
+    <DataItemCard>
       <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
         <EntityAvatar
           kind="merchant"

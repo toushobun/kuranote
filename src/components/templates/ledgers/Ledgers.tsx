@@ -28,6 +28,7 @@ import { CreateButton } from "atoms/ui/CreateButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { ledgerPageMessages } from "config/ledgerMessages";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
@@ -189,7 +190,7 @@ export function LedgersTemplate({
             我的账本列表
           </Typography>
 
-          <Stack spacing={0.85}>
+          <DataItemCardList>
             {ledgers.map((ledger, index) => (
               <LedgerListItem
                 index={index}
@@ -211,7 +212,7 @@ export function LedgersTemplate({
                 setup={setupInProgress}
               />
             ) : null}
-          </Stack>
+          </DataItemCardList>
 
           {ledgers.length > 1 ? <LedgerSwitchHint /> : null}
         </Stack>
