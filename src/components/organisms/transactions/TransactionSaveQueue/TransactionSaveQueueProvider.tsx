@@ -54,14 +54,17 @@ function createBrowserQueue(submit: SubmitQueuedTransaction) {
 export function TransactionSaveQueueProvider({
   children,
   ledgerId,
+  queue: givenQueue,
   submit = submitQueuedTransaction,
 }: {
   children: ReactNode;
   ledgerId: string | null;
+  /** Storybook 等预先放好内容的队列；不传时用浏览器存储。 */
+  queue?: TransactionSaveQueue;
   submit?: SubmitQueuedTransaction;
 }) {
   const router = useRouter();
-  const [queue] = useState(() => createBrowserQueue(submit));
+  const [queue] = useState(() => givenQueue ?? createBrowserQueue(submit));
   const value = useMemo(() => ({ ledgerId, queue }), [ledgerId, queue]);
 
   useEffect(
