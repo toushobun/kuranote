@@ -5,6 +5,7 @@ import CancelRoundedIcon from "@mui/icons-material/CancelRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
 import IconButton from "@mui/material/IconButton";
 import InputBase from "@mui/material/InputBase";
 import Stack from "@mui/material/Stack";
@@ -79,12 +80,25 @@ export function TransactionSearchTemplate({
             onSubmit={search.submitSearch}
             sx={searchFormSx}
           >
-            <SearchRoundedIcon sx={searchIconSx} />
+            {search.isSearching ? (
+              <CircularProgress
+                aria-label={searchText.searchingLabel}
+                size={searchIconSize}
+                sx={searchProgressSx}
+              />
+            ) : (
+              <SearchRoundedIcon sx={searchIconSx} />
+            )}
             <InputBase
               autoFocus
               fullWidth
-              inputProps={{ "aria-label": searchText.inputLabel }}
-              onChange={(event) => search.setInputValue(event.target.value)}
+              inputProps={{
+                "aria-label": searchText.inputLabel,
+                // 绑在 input 本身，选字确定时读取输入框的文字。
+                onCompositionEnd: search.endComposition,
+                onCompositionStart: search.startComposition,
+              }}
+              onChange={search.changeInput}
               placeholder={searchText.placeholder}
               sx={searchInputSx}
               value={search.inputValue}
@@ -201,13 +215,14 @@ function SearchErrorState({ errorMessage }: { errorMessage: string }) {
 const searchText = {
   cancel: "取消",
   clearLabel: "清除搜索词",
-  guideDescription: "支持按商家名、备注、金额、成员搜索",
+  guideDescription: "支持按商家名（含别名）、备注、金额、成员搜索",
   guideTitle: "输入关键词，快速查找流水",
   inputLabel: "搜索关键词",
   noResultDescription: "换个关键词试试看吧",
   noResultTitle: "没有找到相关流水",
   placeholder: "商家、备注、金额、成员",
   resultCount: (count: number) => `共 ${count} 条结果`,
+  searchingLabel: "搜索中",
 } as const;
 
 const searchHeaderSx = {
@@ -241,10 +256,17 @@ const searchFormSx = {
   py: 0.45,
 };
 
+const searchIconSize = 19;
+
 const searchIconSx = {
   color: "text.secondary",
   flexShrink: 0,
-  fontSize: 19,
+  fontSize: searchIconSize,
+};
+
+const searchProgressSx = {
+  color: "text.secondary",
+  flexShrink: 0,
 };
 
 const searchInputSx = {
