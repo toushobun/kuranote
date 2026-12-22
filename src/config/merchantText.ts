@@ -34,30 +34,27 @@ export const merchantText = {
   archiveSuccess: "归档成功",
   categoryArchiveErrorTitle: "分类归档失败",
   categoryCreateErrorTitle: "分类新增失败",
-  categoryFilterAriaLabel: "商家分类筛选",
   untaggedCategory: "其他",
-  categoryFilterHint: "可按分类筛选商家",
-  categoryFilterItemAriaLabel: (name: string, merchantCount: number) =>
-    `${name}，${merchantCount} 个商家`,
   categoryIconLabel: "分类图标",
-  categoryKeywordEmpty: (keyword: string) =>
-    `没有找到与“${keyword}”及当前分类同时匹配的商家。`,
   categoryEmpty: "当前分类下还没有商家。",
   create: "新增商家",
+  createCategorySubmit: "新增",
+  saveCategorySubmit: "保存",
+  editCategoryLabel: (name: string) => `编辑${name}`,
+  editMerchantLabel: (name: string) => `编辑${name}`,
+  groupMerchantCount: (count: number) => `${count} 个商家`,
+  searchPlaceholder: "搜索商家名称、别名、备注",
+  searchAriaLabel: "搜索商家",
   createErrorTitle: "商家新增失败",
-  categoryManagement: "分类管理",
   categoryNameLabel: "分类名称",
   categoryReorderErrorTitle: "分类排序失败",
   categoryReorderFallback: "分类排序保存失败，请稍后重试。",
   categoryUpdateErrorTitle: "分类更新失败",
   edit: "编辑商家",
-  editCategory: "编辑",
   editCategoryTitle: "编辑分类",
   editErrorTitle: "商家更新失败",
   nameLabel: "商家名称",
   namePlaceholder: "例如：Amazon",
-  manageTags: "管理分类",
-  managementDone: "完成",
   tagsLabel: "商家分类",
   tagsHelper: "可选择多个分类，便于在商家列表中筛选。",
   tagsEmpty: "暂无可选分类，可在商家管理页新增。",
@@ -75,6 +72,26 @@ export const merchantText = {
   websiteHelper: "可先获取图标预览，保存表单后才会更新网址和图标。",
   websiteLabel: "商家网址",
   websitePlaceholder: "例如：https://www.example.com",
+} as const;
+
+/** 商家管理页的空状态。 */
+export const merchantEmptyText = {
+  noneAlt: "橙色遮阳棚的小店和门口的猫咪",
+  noneTitle: "还没有商家",
+  noneDescription: "添加常用商家，记账更快捷～",
+  noneReadonlyDescription: "当前账本还没有可查看的商家。",
+  createFirst: "添加第一个商家",
+  searchAlt: "拿着放大镜寻找商家的猫咪",
+  searchTitle: "没有找到匹配的商家",
+  searchDescription: (keyword: string) =>
+    `没有找到与“${keyword}”匹配的名称、别名或备注。`,
+} as const;
+
+/** 搜索商家时，命中的不是显示名时在小字里说明命中了什么。 */
+export const merchantSearchMatchText = {
+  formal: (text: string) => `正式名：${text}`,
+  alias: (text: string) => `别名：${text}`,
+  note: (text: string) => `备注：${text}`,
 } as const;
 
 /** 合并商家（#1237）。 */

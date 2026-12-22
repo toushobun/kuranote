@@ -32,7 +32,6 @@ import {
   validateMergeMerchantsForm,
   validateReorderMerchantTagsForm,
   validateReorderMerchantsForm,
-  validateSetPreferredMerchantAliasForm,
   validateUpdateMerchantForm,
   validateUpdateMerchantTagForm,
 } from "internal/merchant/schema";
@@ -254,31 +253,6 @@ export const loadMerchantMergeOptions: MerchantMergeOptionsLoadAction =
         "load merge options",
       );
     }
-  };
-
-export const setPreferredMerchantAlias: MerchantStateAction =
-  async function setPreferredMerchantAlias(_previousState, formData) {
-    const { currentLedger } = await requireCurrentUserAndLedger();
-    const validation = validateSetPreferredMerchantAliasForm(formData);
-    if (!validation.ok) return validationErrorState(validation.error);
-
-    try {
-      await (
-        await getMerchantService()
-      ).setPreferredAlias({
-        ledgerId: currentLedger.id,
-        ...validation.value,
-      });
-    } catch (error) {
-      return actionErrorState(
-        error,
-        merchantErrorCodes.aliasPreferredUpdateFailed,
-        "set preferred alias",
-      );
-    }
-
-    revalidateMerchantMutation(validation.value.merchantId);
-    return { success: merchantText.preferredSuccess };
   };
 
 export const createMerchantTag: MerchantTagStateAction =

@@ -15,6 +15,16 @@ export function orderItemsByIds<T extends { id: string }>(
   );
 }
 
+/**
+ * 只调整其中一部分项目的相对顺序：subsetIds 里的项目按新顺序依次填回它们原来占的位置，
+ * 其他项目位置不变。例：分组里拖动商家排序后写回全部商家的顺序。
+ */
+export function replaceSubsetOrder(ids: string[], subsetIds: string[]) {
+  const subset = new Set(subsetIds);
+  let next = 0;
+  return ids.map((id) => (subset.has(id) ? subsetIds[next++] : id));
+}
+
 export function useOptimisticReorder<T>({
   items,
   action,

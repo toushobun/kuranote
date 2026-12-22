@@ -4,6 +4,7 @@ import { useState } from "react";
 import { merchantErrorCodes, merchantErrorMessages } from "internal/merchant";
 import {
   orderItemsByIds,
+  replaceSubsetOrder,
   useOptimisticReorder,
 } from "molecules/ui/SortableList/useOptimisticReorder";
 import type {
@@ -38,9 +39,20 @@ export function useMerchantList({
     reorder.submitOrder(formData, (items) => orderItemsByIds(items, ids));
   }
 
+  /** 分组里拖动排序：只调整这一组商家的相对顺序，再提交全部商家的顺序。 */
+  function submitGroupOrder(groupIds: string[]) {
+    submitOrder(
+      replaceSubsetOrder(
+        reorder.orderedItems.map((merchant) => merchant.id),
+        groupIds,
+      ),
+    );
+  }
+
   return {
     orderedMerchants: reorder.orderedItems,
     disabled: sortingDisabled,
+    submitGroupOrder,
     submitOrder,
     errorState,
   };

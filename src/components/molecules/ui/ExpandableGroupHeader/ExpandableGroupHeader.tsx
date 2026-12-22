@@ -1,0 +1,116 @@
+"use client";
+
+import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRightRounded";
+import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import type { ReactNode } from "react";
+
+import { KuraItemIcon } from "atoms/icons";
+import type { KuraItemIconName } from "config/kuraItemIcons";
+import { expandableGroupText } from "config/expandableGroupText";
+import { actionHoverInteractionSx } from "theme/actionHoverSx";
+import { designTokens } from "theme/theme";
+
+type ExpandableGroupHeaderProps = {
+  /** 右侧的编辑、拖动等操作。 */
+  actions?: ReactNode;
+  /** 名称下方的小字（「N 个小分类」「N 个商家」等）。 */
+  caption?: ReactNode;
+  disabled?: boolean;
+  expanded: boolean;
+  icon: string | null;
+  iconFallback?: KuraItemIconName;
+  name: string;
+  onToggle: () => void;
+};
+
+/**
+ * 可展开分组的标题行：箭头、图标、名称与小字，点整行展开 / 收起。
+ * 分类管理的大分类、商家管理的商家分类共用。
+ */
+export function ExpandableGroupHeader({
+  actions,
+  caption,
+  disabled = false,
+  expanded,
+  icon,
+  iconFallback,
+  name,
+  onToggle,
+}: ExpandableGroupHeaderProps) {
+  return (
+    <Stack direction="row" sx={{ alignItems: "center" }}>
+      <ButtonBase
+        aria-expanded={expanded}
+        aria-label={expandableGroupText.toggleLabel(name, expanded)}
+        disabled={disabled}
+        onClick={onToggle}
+        sx={[toggleSx, actionHoverInteractionSx]}
+        type="button"
+      >
+        <KeyboardArrowRightRoundedIcon
+          aria-hidden="true"
+          sx={arrowSx(expanded)}
+        />
+        <Box aria-hidden="true" data-testid="group-header-icon" sx={iconSx}>
+          <KuraItemIcon fallback={iconFallback} name={icon} />
+        </Box>
+        <Box sx={{ flex: 1, minWidth: 0, pl: { xs: 0.75, sm: 0.25 } }}>
+          <Typography
+            noWrap
+            sx={{
+              fontSize: { xs: 16, sm: 17 },
+              fontWeight: 800,
+              lineHeight: 1.4,
+            }}
+          >
+            {name}
+          </Typography>
+          {caption}
+        </Box>
+      </ButtonBase>
+      {actions}
+    </Stack>
+  );
+}
+
+const toggleSx = {
+  alignItems: "center",
+  borderRadius: `${designTokens.radius.sm}px`,
+  color: "text.primary",
+  display: "flex",
+  flex: 1,
+  gap: { xs: 0.5, sm: 1 },
+  justifyContent: "flex-start",
+  minHeight: 60,
+  minWidth: 0,
+  py: 0.75,
+  textAlign: "left",
+} as const;
+
+const iconSx = {
+  alignItems: "center",
+  bgcolor: "var(--user-theme-icon-badge-bg)",
+  borderRadius: `${designTokens.radius.sm}px`,
+  display: "flex",
+  flexShrink: 0,
+  fontSize: "1.35rem",
+  height: 38,
+  justifyContent: "center",
+  width: 38,
+} as const;
+
+// 箭头随展开状态旋转，时长与折叠动画一致。
+function arrowSx(expanded: boolean) {
+  return {
+    color: "text.secondary",
+    flexShrink: 0,
+    mx: 0.5,
+    transform: expanded ? "rotate(90deg)" : "rotate(0deg)",
+    transition: `transform ${designTokens.motion.collapse}ms ease`,
+    ".Mui-disabled &": { color: "text.disabled" },
+    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+  } as const;
+}

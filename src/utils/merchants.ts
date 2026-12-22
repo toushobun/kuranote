@@ -1,3 +1,4 @@
+import { merchantSearchMatchText } from "config/merchantText";
 import type { MerchantSearchText } from "internal/merchant";
 import type { Merchant } from "types/merchants";
 
@@ -44,6 +45,22 @@ export function findMerchantKeywordMatch(
     firstMatch ??= entry;
   }
   return firstMatch;
+}
+
+/**
+ * 按关键词匹配商家；命中时返回结果，命中的不是显示名时附上说明小字（「别名：…」等）。
+ * 没命中返回 undefined。
+ */
+export function matchMerchantKeyword(
+  texts: readonly MerchantSearchText[],
+  keyword: string,
+  displayName: string,
+): { caption?: string } | undefined {
+  const match = findMerchantKeywordMatch(texts, keyword, displayName);
+  if (!match) return undefined;
+  return match.text === displayName
+    ? {}
+    : { caption: merchantSearchMatchText[match.kind](match.text) };
 }
 
 export function matchesMerchantKeyword(

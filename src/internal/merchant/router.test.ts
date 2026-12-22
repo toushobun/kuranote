@@ -65,7 +65,6 @@ function createService(
     mergeMerchants: vi.fn(),
     reorder: vi.fn(),
     reorderTags: vi.fn(),
-    setPreferredAlias: vi.fn(),
     updateMerchant: vi.fn(),
     updateTag: vi.fn(),
     ...overrides,

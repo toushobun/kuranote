@@ -76,10 +76,6 @@ export type MergeMerchantsServiceInput = MerchantLedgerInput & {
   targetMerchantId: string;
 };
 export type MerchantIconInput = MerchantLedgerInput & { websiteUrl: string };
-export type SetPreferredMerchantAliasServiceInput = MerchantLedgerInput & {
-  aliasId: string | null;
-  merchantId: string;
-};
 export type MerchantTagServiceInput = MerchantLedgerInput & { tagId: string };
 export type CreateMerchantTagServiceInput = MerchantLedgerInput & {
   icon: string;
@@ -121,9 +117,6 @@ export interface MerchantService extends MerchantQueryService {
     input: MerchantLedgerInput & { merchantIds: string[] },
   ): Promise<void>;
   reorderTags(input: MerchantLedgerInput & { tagIds: string[] }): Promise<void>;
-  setPreferredAlias(
-    input: SetPreferredMerchantAliasServiceInput,
-  ): Promise<void>;
   updateMerchant(input: UpdateMerchantServiceInput): Promise<void>;
   updateTag(input: UpdateMerchantTagServiceInput): Promise<void>;
 }
@@ -145,7 +138,6 @@ function permissionError(): AuthorizationError {
 
 function conflictError(
   code:
-    | typeof merchantErrorCodes.aliasPreferredUpdateFailed
     | typeof merchantErrorCodes.archiveFailed
     | typeof merchantErrorCodes.merchantMergeFailed
     | typeof merchantErrorCodes.merchantTagArchiveFailed
@@ -432,30 +424,6 @@ export function createMerchantService({
     async reorderTags({ ledgerId, tagIds }) {
       await requireLedgerRole(ledgerId, true);
       await merchantRepository.reorderTags(ledgerId, tagIds);
-    },
-
-    async setPreferredAlias({ aliasId, ledgerId, merchantId }) {
-      await requireLedgerRole(ledgerId, true);
-      await requireActiveMerchant(ledgerId, merchantId);
-
-      if (aliasId) {
-        const alias = await merchantRepository.findActiveAlias(aliasId);
-        if (!alias || alias.merchantId !== merchantId) {
-          throw new NotFoundError(
-            merchantErrorCodes.aliasInvalid,
-            getMerchantErrorMessage(merchantErrorCodes.aliasInvalid),
-          );
-        }
-      }
-
-      const updated = await merchantRepository.setPreferredAlias({
-        aliasId,
-        ledgerId,
-        merchantId,
-      });
-      if (!updated) {
-        throw conflictError(merchantErrorCodes.aliasPreferredUpdateFailed);
-      }
     },
 
     async updateMerchant(input) {

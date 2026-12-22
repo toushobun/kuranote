@@ -11,7 +11,6 @@ import { useNavigationTap } from "./useNavigationTap";
 
 const tapColor = `color-mix(in srgb, var(--user-theme-action-text, ${designTokens.color.brand.main}) ${designTokens.opacity.navigationTap * 100}%, transparent)`;
 const pressedSelector = '[data-navigation-pressed="true"]';
-const linkSelector = "[data-navigation-link]";
 
 export const navigationFeedbackLinkSx = {
   WebkitTapHighlightColor: "transparent",
@@ -25,14 +24,6 @@ export const navigationFeedbackLinkSx = {
     "& > .MuiPaper-root": {
       backgroundImage: `linear-gradient(${tapColor}, ${tapColor})`,
     },
-  },
-} as const;
-
-// 商家卡片内还有独立网址、别名和拖动操作，只让编辑链接触发整卡反馈。
-export const navigationFeedbackCardSx = {
-  [`&:has(${linkSelector}${pressedSelector})`]: {
-    backgroundImage: `linear-gradient(${tapColor}, ${tapColor})`,
-    [`& ${linkSelector}`]: { backgroundColor: "transparent" },
   },
 } as const;
 

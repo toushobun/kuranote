@@ -1,6 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { orderItemsByIds, useOptimisticReorder } from "./useOptimisticReorder";
+import {
+  orderItemsByIds,
+  replaceSubsetOrder,
+  useOptimisticReorder,
+} from "./useOptimisticReorder";
 
 type Item = { id: string; name: string };
 const items: Item[] = [
@@ -180,5 +184,25 @@ describe("orderItemsByIds", () => {
       ...added,
     ]);
     expect(source).toEqual([added[0], ...items, added[1]]);
+  });
+});
+
+describe("replaceSubsetOrder", () => {
+  it("只按新顺序填回部分项目原来的位置，其他项目不动", () => {
+    expect(replaceSubsetOrder(["a", "b", "c", "d", "e"], ["d", "b"])).toEqual([
+      "a",
+      "d",
+      "c",
+      "b",
+      "e",
+    ]);
+  });
+
+  it("部分项目顺序不变时结果与原顺序相同", () => {
+    expect(replaceSubsetOrder(["a", "b", "c"], ["a", "c"])).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
   });
 });
