@@ -41,7 +41,7 @@ describe("useLedgerSettingsSave", () => {
     expect(result.current.values.ledgerName).toBe("新账本");
   });
 
-  it("失败时保持原值", async () => {
+  it("失败时撤回原值", async () => {
     const action = vi.fn(async () => ({ error: "失败" }));
     const { result } = renderHook(() =>
       useLedgerSettingsSave({ action, ledger }),
@@ -60,7 +60,7 @@ describe("useLedgerSettingsSave", () => {
     expect(result.current.pendingField).toBeNull();
   });
 
-  it("保存中显示处理中的字段，并忽略重复提交", async () => {
+  it("保存中先显示新值与处理中的字段，并忽略重复提交", async () => {
     let resolve: (value: { success: string }) => void = () => {};
     const action = vi.fn(
       () =>
@@ -82,6 +82,10 @@ describe("useLedgerSettingsSave", () => {
 
     expect(result.current.pendingField).toBe(
       "transactionItemSpecialStatusEnabled",
+    );
+    // 保存中先显示新值。
+    expect(result.current.values.transactionItemSpecialStatusEnabled).toBe(
+      true,
     );
     let second = true;
     await act(async () => {
