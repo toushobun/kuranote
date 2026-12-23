@@ -15,9 +15,9 @@ import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { routePaths } from "config/paths";
 import {
-  activityEntityTypes,
+  activityFilterTypes,
+  type ActivityFilterType,
   type ActivityLogPage,
-  type ActivityTargetType,
 } from "internal/activityLog";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
 import { ActivityLogDetailDrawer } from "organisms/settings/ActivityLogDetailDrawer/ActivityLogDetailDrawer";
@@ -38,10 +38,9 @@ import {
 
 import { useActivityLog } from "./useActivityLog";
 
-const targetTypeFilters: (ActivityTargetType | null)[] = [
+const targetTypeFilters: (ActivityFilterType | null)[] = [
   null,
-  "transaction_record",
-  ...activityEntityTypes,
+  ...activityFilterTypes,
 ];
 
 export type ActivityLogTemplateProps = {

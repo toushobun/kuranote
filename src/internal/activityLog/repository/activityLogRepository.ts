@@ -7,17 +7,21 @@ import type {
   ActivityEntitySnapshot,
   ActivityEntitySummary,
   ActivityEntityType,
+  ActivityFilterType,
   ActivityLogCursor,
   ActivityLogNames,
   ActivityMember,
   ActivityRecordSnapshot,
   ActivityRecordSummary,
+  ActivitySettingSnapshot,
+  ActivitySettingSummary,
+  ActivitySettingType,
   ActivityTarget,
-  ActivityTargetType,
   ActivityUndoResult,
   ActivityUndoStatus,
   LedgerActivity,
 } from "internal/activityLog/entity/activityLog";
+import { activitySettingTypes } from "internal/activityLog/entity/activityLog";
 import {
   activityLogErrorCodes,
   activityLogErrorMessages,
@@ -38,7 +42,7 @@ export interface ActivityLogRepository {
     before: ActivityLogCursor | null;
     ledgerId: string;
     limit: number;
-    targetType: ActivityTargetType | null;
+    targetType: ActivityFilterType | null;
   }): Promise<LedgerActivity[]>;
   listMemberUserIds(ledgerId: string): Promise<string[]>;
   findMembers(
@@ -75,6 +79,15 @@ type ActivityTargetRow = {
       };
       before: ActivityEntitySnapshot | null;
       after: ActivityEntitySnapshot | null;
+    }
+  | {
+      targetType: ActivitySettingType;
+      summary: {
+        before: ActivitySettingSummary | null;
+        after: ActivitySettingSummary | null;
+      };
+      before: ActivitySettingSnapshot | null;
+      after: ActivitySettingSnapshot | null;
     }
 );
 
@@ -122,6 +135,26 @@ function toEntitySnapshot(
     : { ...snapshot, creditLimit: toNumber(snapshot.creditLimit) };
 }
 
+function toSettingSummary(
+  summary: ActivitySettingSummary | null,
+): ActivitySettingSummary | null {
+  return summary
+    ? {
+        ...summary,
+        failureCount: toNumber(summary.failureCount),
+        successCount: toNumber(summary.successCount),
+      }
+    : null;
+}
+
+function isSettingRow(
+  target: ActivityTargetRow,
+): target is Extract<ActivityTargetRow, { targetType: ActivitySettingType }> {
+  return (activitySettingTypes as readonly string[]).includes(
+    target.targetType,
+  );
+}
+
 function toTarget(target: ActivityTargetRow): ActivityTarget {
   const base = {
     change: target.change,
@@ -135,6 +168,16 @@ function toTarget(target: ActivityTargetRow): ActivityTarget {
       afterSnapshot: toSnapshot(target.after),
       before: toSummary(target.summary.before),
       beforeSnapshot: toSnapshot(target.before),
+      targetType: target.targetType,
+    };
+  }
+  if (isSettingRow(target)) {
+    return {
+      ...base,
+      after: toSettingSummary(target.summary.after),
+      afterSnapshot: target.after,
+      before: toSettingSummary(target.summary.before),
+      beforeSnapshot: target.before,
       targetType: target.targetType,
     };
   }

@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { routePaths } from "config/paths";
 import type { ActivityLogPage, ActivityUndoResult } from "internal/activityLog";
-import { activityEntityTypes } from "internal/activityLog/entity/activityLog";
+import { activityFilterTypes } from "internal/activityLog/entity/activityLog";
 import { activityLogErrorMessages } from "internal/activityLog/errors";
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
@@ -16,10 +16,7 @@ import type { ActionState } from "types/actions";
 
 const loadPageSchema = z.object({
   actorUserId: z.string().uuid().nullable(),
-  targetType: z
-    .enum(["transaction_record", ...activityEntityTypes])
-    .nullable()
-    .optional(),
+  targetType: z.enum(activityFilterTypes).nullable().optional(),
   before: z
     .object({
       createdAt: z.string().datetime({ offset: true }),

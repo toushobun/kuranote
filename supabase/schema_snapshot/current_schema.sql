@@ -1123,6 +1123,15 @@ begin
     ) then
         return;
     end if;
+    -- 自己的导入进行中：导入建 / 改的商家等由导入摘要代表。
+    if exists (
+        select 1 from public.import_job j
+        where j.ledger_id = v_ledger_id
+          and j.created_by = v_actor
+          and j.status in ('preparing', 'running')
+    ) then
+        return;
+    end if;
 
     v_change := case
         when not v_has_state then 'create'
@@ -1191,6 +1200,192 @@ $$;
 
 
 ALTER FUNCTION "public"."capture_entity_activity_trigger"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."capture_import_job_activity"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_activity_id uuid;
+    v_summary jsonb := public.import_job_activity_summary(new);
+    v_change text;
+begin
+    if new.finished_at is not null and old.finished_at is null then
+        update public.ledger_activity_target t
+        set summary = jsonb_build_object('before', null, 'after', v_summary)
+        where t.target_type = 'import' and t.target_id = new.id and t.change = 'create';
+        if found then
+            return null;
+        end if;
+        v_change := 'create';
+    elsif new.undone_at is not null and old.undone_at is null then
+        v_change := 'delete';
+    else
+        return null;
+    end if;
+
+    insert into public.ledger_activity (ledger_id, actor_user_id, tx_id)
+    values (new.ledger_id, coalesce(auth.uid(), new.created_by), pg_current_xact_id())
+    on conflict (tx_id, ledger_id) do update set tx_id = excluded.tx_id
+    returning id into v_activity_id;
+
+    insert into public.ledger_activity_target (activity_id, target_type, target_id, change, before, after, summary)
+    values (
+        v_activity_id,
+        'import',
+        new.id,
+        v_change,
+        null,
+        null,
+        jsonb_build_object(
+            'before', case when v_change = 'delete' then v_summary end,
+            'after', case when v_change = 'create' then v_summary end
+        )
+    )
+    on conflict do nothing;
+    return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."capture_import_job_activity"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."capture_setting_activity"("p_target_type" "text", "p_target_id" "uuid", "p_ledger_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_tx xid8 := pg_current_xact_id();
+    v_actor uuid := auth.uid();
+    v_state public.ledger_entity_activity_state;
+    v_has_state boolean;
+    v_after jsonb;
+    v_before jsonb;
+    v_change text;
+    v_activity_id uuid;
+begin
+    if p_target_id is null or p_ledger_id is null then
+        return;
+    end if;
+    -- 删账本时账本已不在，不处理。
+    if not exists (select 1 from public.ledger l where l.id = p_ledger_id) then
+        return;
+    end if;
+
+    select * into v_state
+    from public.ledger_entity_activity_state s
+    where s.target_type = p_target_type and s.target_id = p_target_id;
+    v_has_state := found;
+
+    if v_has_state and v_state.tx_id = v_tx then
+        return;
+    end if;
+
+    v_before := case when v_has_state then v_state.snapshot end;
+    v_after := public.ledger_setting_activity_snapshot(p_target_type, p_target_id);
+
+    if v_after is null then
+        -- 行已删除（如删掉待邀请成员时一起删的邀请）：丢掉快照，按删除处理。
+        delete from public.ledger_entity_activity_state s
+        where s.target_type = p_target_type and s.target_id = p_target_id;
+        if not v_has_state or p_target_type = 'ledger' then
+            return;
+        end if;
+    else
+        insert into public.ledger_entity_activity_state (target_type, target_id, ledger_id, snapshot, tx_id)
+        values (p_target_type, p_target_id, p_ledger_id, v_after, v_tx)
+        on conflict (target_type, target_id) do update
+            set snapshot = excluded.snapshot, tx_id = excluded.tx_id;
+    end if;
+
+    if v_actor is null then
+        return;
+    end if;
+    if v_before is not distinct from v_after then
+        return;
+    end if;
+    -- 建账本时一起建的所有者等不记录。
+    if exists (
+        select 1 from public.ledger l
+        where l.id = p_ledger_id and (l.created_at = now() or l.setup_status <> 'completed')
+    ) and p_target_type <> 'ledger' then
+        return;
+    end if;
+
+    v_change := case p_target_type
+        when 'ledger' then case when v_before is null then null else 'update' end
+        when 'member' then case
+            when v_after is null then
+                case when v_before ->> 'status' = 'active' then 'delete' end
+            when v_after ->> 'status' = 'active' and coalesce(v_before ->> 'status', '') <> 'active' then 'create'
+            when v_before ->> 'status' = 'active' and v_after ->> 'status' <> 'active' then 'delete'
+            when v_before ->> 'status' = 'active' and v_before ->> 'role' <> v_after ->> 'role' then 'update'
+        end
+        when 'invite' then case
+            when v_after is null then
+                case when v_before ->> 'status' = 'pending' then 'delete' end
+            when v_after ->> 'status' = 'pending' and v_before is null then 'create'
+            when v_before ->> 'status' = 'pending' and v_after ->> 'status' = 'revoked' then 'delete'
+        end
+    end;
+    -- 只改了昵称、邀请被接受（由成员加入记录）等不单独记录。
+    if v_change is null then
+        return;
+    end if;
+
+    insert into public.ledger_activity (ledger_id, actor_user_id, tx_id)
+    values (p_ledger_id, v_actor, v_tx)
+    on conflict (tx_id, ledger_id) do update set tx_id = excluded.tx_id
+    returning id into v_activity_id;
+
+    insert into public.ledger_activity_target (activity_id, target_type, target_id, change, before, after, summary)
+    values (
+        v_activity_id,
+        p_target_type,
+        p_target_id,
+        v_change,
+        v_before,
+        v_after,
+        jsonb_build_object(
+            'before', public.ledger_setting_activity_summary(v_before, v_after),
+            'after', public.ledger_setting_activity_summary(v_after, v_before)
+        )
+    )
+    on conflict do nothing;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."capture_setting_activity"("p_target_type" "text", "p_target_id" "uuid", "p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."capture_setting_activity_trigger"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_row jsonb := to_jsonb(coalesce(new, old));
+begin
+    case tg_table_name
+        when 'ledger' then
+            perform public.capture_setting_activity('ledger', (v_row ->> 'id')::uuid, (v_row ->> 'id')::uuid);
+        when 'ledger_member' then
+            perform public.capture_setting_activity(
+                'member', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
+            );
+        when 'ledger_invite' then
+            perform public.capture_setting_activity(
+                'invite', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
+            );
+    end case;
+    return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."capture_setting_activity_trigger"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."capture_transaction_activity_trigger"() RETURNS "trigger"
@@ -4316,45 +4511,6 @@ $$;
 ALTER FUNCTION "public"."import_job_active_records"("p_job_id" "uuid", "p_ledger_id" "uuid") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."import_job_linked_income_records"("p_job_id" "uuid", "p_ledger_id" "uuid") RETURNS TABLE("transaction_record_id" "uuid")
-    LANGUAGE "sql" STABLE
-    SET "search_path" TO 'pg_catalog', 'pg_temp'
-    AS $$
-    select distinct income_record.id
-    from public.import_job_active_records(p_job_id, p_ledger_id) active_row
-    join public.transaction_item target_item
-      on target_item.ledger_id = p_ledger_id
-     and target_item.transaction_record_id = active_row.transaction_record_id
-    join (
-        select refund_link.refunded_item_id as target_item_id,
-               refund_link.refund_income_item_id as income_item_id
-        from public.transaction_item_refund_link refund_link
-        where refund_link.ledger_id = p_ledger_id
-        union all
-        select reimbursement_link.target_expense_item_id,
-               reimbursement_link.reimbursement_income_item_id
-        from public.transaction_item_reimbursement_link reimbursement_link
-        where reimbursement_link.ledger_id = p_ledger_id
-    ) link_row
-      on link_row.target_item_id = target_item.id
-    join public.transaction_item income_item
-      on income_item.ledger_id = p_ledger_id
-     and income_item.id = link_row.income_item_id
-    join public.transaction_record income_record
-      on income_record.ledger_id = p_ledger_id
-     and income_record.id = income_item.transaction_record_id
-     and income_record.status = 'active'
-    where not exists (
-        select 1
-        from public.import_job_active_records(p_job_id, p_ledger_id) imported_row
-        where imported_row.transaction_record_id = income_record.id
-    );
-$$;
-
-
-ALTER FUNCTION "public"."import_job_linked_income_records"("p_job_id" "uuid", "p_ledger_id" "uuid") OWNER TO "postgres";
-
-
 CREATE TABLE IF NOT EXISTS "public"."import_job" (
     "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
     "ledger_id" "uuid" NOT NULL,
@@ -4395,6 +4551,61 @@ CREATE TABLE IF NOT EXISTS "public"."import_job" (
 
 
 ALTER TABLE "public"."import_job" OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."import_job_activity_summary"("p_job" "public"."import_job") RETURNS "jsonb"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select jsonb_build_object(
+        'name', p_job.file_name,
+        'role', null,
+        'successCount', p_job.success_count,
+        'failureCount', p_job.failure_count
+    );
+$$;
+
+
+ALTER FUNCTION "public"."import_job_activity_summary"("p_job" "public"."import_job") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."import_job_linked_income_records"("p_job_id" "uuid", "p_ledger_id" "uuid") RETURNS TABLE("transaction_record_id" "uuid")
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select distinct income_record.id
+    from public.import_job_active_records(p_job_id, p_ledger_id) active_row
+    join public.transaction_item target_item
+      on target_item.ledger_id = p_ledger_id
+     and target_item.transaction_record_id = active_row.transaction_record_id
+    join (
+        select refund_link.refunded_item_id as target_item_id,
+               refund_link.refund_income_item_id as income_item_id
+        from public.transaction_item_refund_link refund_link
+        where refund_link.ledger_id = p_ledger_id
+        union all
+        select reimbursement_link.target_expense_item_id,
+               reimbursement_link.reimbursement_income_item_id
+        from public.transaction_item_reimbursement_link reimbursement_link
+        where reimbursement_link.ledger_id = p_ledger_id
+    ) link_row
+      on link_row.target_item_id = target_item.id
+    join public.transaction_item income_item
+      on income_item.ledger_id = p_ledger_id
+     and income_item.id = link_row.income_item_id
+    join public.transaction_record income_record
+      on income_record.ledger_id = p_ledger_id
+     and income_record.id = income_item.transaction_record_id
+     and income_record.status = 'active'
+    where not exists (
+        select 1
+        from public.import_job_active_records(p_job_id, p_ledger_id) imported_row
+        where imported_row.transaction_record_id = income_record.id
+    );
+$$;
+
+
+ALTER FUNCTION "public"."import_job_linked_income_records"("p_job_id" "uuid", "p_ledger_id" "uuid") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."import_job_undo_available"("p_job" "public"."import_job") RETURNS boolean
@@ -5002,6 +5213,32 @@ $$;
 ALTER FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."ledger_activity_filter_group"("p_target_type" "text") RETURNS "text"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case
+        when p_target_type = 'import' then 'transaction_record'
+        when p_target_type in ('member', 'invite') then 'ledger'
+        else p_target_type
+    end;
+$$;
+
+
+ALTER FUNCTION "public"."ledger_activity_filter_group"("p_target_type" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_activity_log_only_type"("p_target_type" "text") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select p_target_type in ('ledger', 'member', 'invite', 'import');
+$$;
+
+
+ALTER FUNCTION "public"."ledger_activity_log_only_type"("p_target_type" "text") OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
     "activity_id" "uuid" NOT NULL,
     "target_type" "text" NOT NULL,
@@ -5011,7 +5248,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
     "after" "jsonb",
     "summary" "jsonb" NOT NULL,
     CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
-    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text"])))
+    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text"])))
 );
 
 
@@ -5054,6 +5291,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_target_undo_status"("p_acti
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     select case
+        when public.ledger_activity_log_only_type(p_target.target_type) then 'unsupported'
         when p_activity.undo_of is not null or p_activity.undone_at is not null then 'done'
         when p_target.after is null
              or p_activity.created_at < now() - make_interval(days => public.ledger_activity_undo_days())
@@ -5334,6 +5572,71 @@ $$;
 
 
 ALTER FUNCTION "public"."ledger_entity_activity_summary"("p_target_type" "text", "p_snapshot" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") RETURNS "jsonb"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case p_target_type
+        when 'ledger' then (
+            select jsonb_build_object(
+                'name', l.name,
+                'baseCurrency', l.base_currency,
+                'specialStatusEnabled', l.transaction_item_special_status_enabled,
+                'multiAccountPaymentEnabled', l.multi_account_payment_enabled
+            )
+            from public.ledger l
+            where l.id = p_target_id and l.setup_status = 'completed'
+        )
+        when 'member' then (
+            select jsonb_build_object(
+                'userId', lm.user_id,
+                'role', lm.role,
+                'status', lm.status,
+                'name', coalesce(setting.display_name, au.display_name)
+            )
+            from public.ledger_member lm
+            left join public.app_user au on au.id = lm.user_id
+            left join public.ledger_member_display_setting setting
+              on setting.ledger_id = lm.ledger_id and setting.user_id = lm.user_id
+            where lm.id = p_target_id
+        )
+        when 'invite' then (
+            select jsonb_build_object(
+                'role', li.role,
+                'status', case
+                    when li.accepted_at is not null then 'accepted'
+                    when li.revoked_at is not null then 'revoked'
+                    else 'pending'
+                end,
+                'name', p.display_name
+            )
+            from public.ledger_invite li
+            left join public.ledger_placeholder_member p on p.id = li.placeholder_id
+            where li.id = p_target_id
+        )
+    end;
+$$;
+
+
+ALTER FUNCTION "public"."ledger_setting_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_summary"("p_snapshot" "jsonb", "p_fallback" "jsonb") RETURNS "jsonb"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case when p_snapshot is null then null else jsonb_build_object(
+        'name', coalesce(p_snapshot ->> 'name', p_fallback ->> 'name', ''),
+        'role', p_snapshot ->> 'role',
+        'successCount', null,
+        'failureCount', null
+    ) end;
+$$;
+
+
+ALTER FUNCTION "public"."ledger_setting_activity_summary"("p_snapshot" "jsonb", "p_fallback" "jsonb") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."ledger_setup_abandonment_allows_delete"("p_ledger_id" "uuid") RETURNS boolean
@@ -6001,7 +6304,8 @@ begin
               p_target_type is null
               or exists (
                   select 1 from public.ledger_activity_target t4
-                  where t4.activity_id = a.id and t4.target_type = p_target_type
+                  where t4.activity_id = a.id
+                    and public.ledger_activity_filter_group(t4.target_type) = p_target_type
               )
           )
           and (
@@ -13521,7 +13825,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_entity_activity_state" (
     "ledger_id" "uuid" NOT NULL,
     "snapshot" "jsonb" NOT NULL,
     "tx_id" "xid8" NOT NULL,
-    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text"])))
+    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text"])))
 );
 
 
@@ -14732,11 +15036,19 @@ CREATE OR REPLACE TRIGGER "enqueue_deleted_transaction_attachment" AFTER DELETE 
 
 
 
+CREATE OR REPLACE TRIGGER "import_job_capture_activity" AFTER UPDATE OF "finished_at", "undone_at" ON "public"."import_job" FOR EACH ROW EXECUTE FUNCTION "public"."capture_import_job_activity"();
+
+
+
 CREATE OR REPLACE TRIGGER "import_job_unit_forget_activity" AFTER UPDATE OF "transaction_record_id" ON "public"."import_job_unit" FOR EACH ROW EXECUTE FUNCTION "public"."forget_import_job_unit_activity"();
 
 
 
 CREATE OR REPLACE TRIGGER "import_job_unit_record_import_source" AFTER UPDATE OF "transaction_record_id" ON "public"."import_job_unit" FOR EACH ROW EXECUTE FUNCTION "public"."record_import_job_unit_source"();
+
+
+
+CREATE CONSTRAINT TRIGGER "ledger_capture_activity" AFTER INSERT OR UPDATE ON "public"."ledger" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_setting_activity_trigger"();
 
 
 
@@ -14748,7 +15060,15 @@ CREATE OR REPLACE TRIGGER "ledger_guard_setup_state" BEFORE UPDATE OF "setup_sta
 
 
 
+CREATE CONSTRAINT TRIGGER "ledger_invite_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."ledger_invite" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_setting_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "ledger_member_assign_default_display_color" AFTER INSERT OR UPDATE OF "status" ON "public"."ledger_member" FOR EACH ROW EXECUTE FUNCTION "public"."assign_ledger_member_default_display_color"();
+
+
+
+CREATE CONSTRAINT TRIGGER "ledger_member_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."ledger_member" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_setting_activity_trigger"();
 
 
 
@@ -15925,6 +16245,18 @@ REVOKE ALL ON FUNCTION "public"."capture_entity_activity_trigger"() FROM PUBLIC;
 
 
 
+REVOKE ALL ON FUNCTION "public"."capture_import_job_activity"() FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."capture_setting_activity"("p_target_type" "text", "p_target_id" "uuid", "p_ledger_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."capture_setting_activity_trigger"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."capture_transaction_activity_trigger"() FROM PUBLIC;
 
 
@@ -16212,11 +16544,15 @@ REVOKE ALL ON FUNCTION "public"."import_job_active_records"("p_job_id" "uuid", "
 
 
 
-REVOKE ALL ON FUNCTION "public"."import_job_linked_income_records"("p_job_id" "uuid", "p_ledger_id" "uuid") FROM PUBLIC;
-
-
-
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."import_job" TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."import_job_activity_summary"("p_job" "public"."import_job") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."import_job_linked_income_records"("p_job_id" "uuid", "p_ledger_id" "uuid") FROM PUBLIC;
 
 
 
@@ -16272,6 +16608,14 @@ REVOKE ALL ON FUNCTION "public"."ledger_active_member_display_name_exists"("p_le
 
 
 
+REVOKE ALL ON FUNCTION "public"."ledger_activity_filter_group"("p_target_type" "text") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_activity_log_only_type"("p_target_type" "text") FROM PUBLIC;
+
+
+
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."ledger_activity_target" TO "service_role";
 GRANT SELECT ON TABLE "public"."ledger_activity_target" TO "authenticated";
 
@@ -16310,6 +16654,14 @@ REVOKE ALL ON FUNCTION "public"."ledger_entity_activity_snapshot"("p_target_type
 
 
 REVOKE ALL ON FUNCTION "public"."ledger_entity_activity_summary"("p_target_type" "text", "p_snapshot" "jsonb") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_setting_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_setting_activity_summary"("p_snapshot" "jsonb", "p_fallback" "jsonb") FROM PUBLIC;
 
 
 

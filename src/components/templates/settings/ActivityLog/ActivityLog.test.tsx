@@ -6,6 +6,7 @@ import { activityLogMessages as m } from "config/activityLogMessages";
 import {
   activityLogNow,
   activityLogPageFixture,
+  importActivity,
   merchantMergeActivity,
 } from "test/activityLogFixtures";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
@@ -201,5 +202,42 @@ describe("ActivityLogTemplate", () => {
     expect(
       within(dialog).getByText(m.confirm.title(m.undoActionLabels.merge)),
     ).toBeInTheDocument();
+  });
+
+  it("导入只显示一行摘要、没有撤回按钮；可按账本筛选", async () => {
+    const user = userEvent.setup();
+    const loadPageAction = vi.fn<LoadActivityLogPageAction>(async () => ({
+      page: activityLogPageFixture,
+    }));
+    render(
+      <ConfirmDialogTestProviders>
+        <ActivityLogTemplate
+          canUndo
+          initialPage={{
+            ...activityLogPageFixture,
+            activities: [importActivity],
+          }}
+          loadPageAction={loadPageAction}
+          now={activityLogNow}
+          undoAction={vi.fn<UndoLedgerActivityAction>()}
+        />
+      </ConfirmDialogTestProviders>,
+    );
+
+    expect(screen.getByText(m.verbs.setting.importCreate)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: m.undo }),
+    ).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: m.targetLabels.ledger }),
+    );
+    await waitFor(() =>
+      expect(loadPageAction).toHaveBeenCalledWith({
+        actorUserId: null,
+        before: null,
+        targetType: "ledger",
+      }),
+    );
   });
 });

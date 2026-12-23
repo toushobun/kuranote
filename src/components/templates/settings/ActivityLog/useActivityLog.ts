@@ -5,13 +5,13 @@ import { useCallback, useState } from "react";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import type {
   ActivityLogPage,
-  ActivityTargetType,
+  ActivityFilterType,
   LedgerActivity,
 } from "internal/activityLog";
 
 export type ActivityLogFilters = {
   actorUserId: string | null;
-  targetType: ActivityTargetType | null;
+  targetType: ActivityFilterType | null;
 };
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
