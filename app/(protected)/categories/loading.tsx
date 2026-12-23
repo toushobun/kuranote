@@ -1,16 +1,26 @@
 import Box from "@mui/material/Box";
-import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
+import { CreateButton } from "atoms/ui/CreateButton";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
-import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
-import { DataItemCardList } from "atoms/ui/DataItemCardList";
-import { categoryPageMessages } from "config/categoryMessages";
+import {
+  categoryCreateMessages,
+  categoryPageMessages,
+  categorySearchMessages,
+} from "config/categoryMessages";
 import { routePaths } from "config/paths";
-import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
-import { designTokens } from "theme/theme";
+import { transactionFlowLabels } from "config/transactionMessages";
+import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
+import { ExpandableGroupCardListSkeleton } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCardSkeleton";
+import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
+import {
+  SettingsPageLayout,
+  settingsPageActionButtonSx,
+} from "templates/layout/SettingsPageLayout";
 
-const categoryLoadingRows = [0, 1, 2] as const;
+const searchPlaceholder = categorySearchMessages.placeholder(
+  transactionFlowLabels.expense,
+);
 
 export default function CategoriesLoadingPage() {
   return (
@@ -22,12 +32,10 @@ export default function CategoriesLoadingPage() {
       >
         <SettingsPageLayout
           action={
-            <Skeleton
-              height={30}
-              sx={{ borderRadius: `${designTokens.radius.full}px` }}
-              variant="rounded"
-              width={104}
-            />
+            // 已知的按钮、切换与搜索框直接显示（加载中不能操作），只有列表用骨架。
+            <CreateButton disabled size="small" sx={settingsPageActionButtonSx}>
+              {categoryCreateMessages.title}
+            </CreateButton>
           }
           back={{
             href: routePaths.settings,
@@ -37,43 +45,21 @@ export default function CategoriesLoadingPage() {
           title={categoryPageMessages.title}
           toolbar={
             <Stack spacing={{ xs: 2, sm: 2.5 }}>
-              <Skeleton
-                height={46}
-                sx={{ borderRadius: `${designTokens.radius.full}px` }}
-                variant="rounded"
+              <FlowTypeTabs
+                ariaLabel={categoryPageMessages.typeTabsLabel}
+                disabled
+                value="expense"
               />
-              <Skeleton
-                height={40}
-                sx={{ borderRadius: `${designTokens.radius.full}px` }}
-                variant="rounded"
+              <ListSearchField
+                ariaLabel={searchPlaceholder}
+                disabled
+                placeholder={searchPlaceholder}
+                value=""
               />
             </Stack>
           }
         >
-          <DataItemCardList>
-            {categoryLoadingRows.map((row) => (
-              <DataItemCard
-                disablePadding
-                key={row}
-                sx={{ px: dataItemCardPadding }}
-              >
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{ alignItems: "center", minHeight: 60, py: 0.75 }}
-                >
-                  <Skeleton height={34} variant="circular" width={34} />
-                  <Skeleton height={38} variant="rounded" width={38} />
-                  <Stack spacing={0.75} sx={{ flex: 1 }}>
-                    <Skeleton width="42%" />
-                    <Skeleton width="28%" />
-                  </Stack>
-                  <Skeleton height={32} variant="circular" width={32} />
-                  <Skeleton height={32} variant="circular" width={32} />
-                </Stack>
-              </DataItemCard>
-            ))}
-          </DataItemCardList>
+          <ExpandableGroupCardListSkeleton count={4} />
         </SettingsPageLayout>
       </Box>
     </LoadingFade>

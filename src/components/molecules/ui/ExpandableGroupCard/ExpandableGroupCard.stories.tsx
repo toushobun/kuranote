@@ -6,6 +6,7 @@ import {
   ExpandableGroupCard,
   ExpandableGroupEmptyText,
 } from "./ExpandableGroupCard";
+import { ExpandableGroupCardListSkeleton } from "./ExpandableGroupCardSkeleton";
 
 const meta = {
   title: "Molecules/UI/ExpandableGroupCard",
@@ -46,4 +47,9 @@ export const Collapsed: Story = { name: "收起", args: { expanded: false } };
 export const DropTarget: Story = {
   name: "拖到收起的分组上",
   args: { dropTarget: true, expanded: false },
+};
+
+export const Skeleton: Story = {
+  name: "加载骨架",
+  render: () => <ExpandableGroupCardListSkeleton count={3} />,
 };

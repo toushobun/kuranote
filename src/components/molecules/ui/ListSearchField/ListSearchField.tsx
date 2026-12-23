@@ -11,7 +11,10 @@ import { designTokens } from "theme/theme";
 
 type ListSearchFieldProps = {
   ariaLabel: string;
-  onChange: (value: string) => void;
+  /** 加载画面里显示同一个搜索框但不能输入。 */
+  disabled?: boolean;
+  /** 加载画面（disabled）里可以不传。 */
+  onChange?: (value: string) => void;
   placeholder: string;
   /** 搜索框右边的按钮（如多选的「选择」）。 */
   trailing?: ReactNode;
@@ -21,6 +24,7 @@ type ListSearchFieldProps = {
 /** 管理列表页顶部的圆角搜索框。商家管理、分类管理共用。 */
 export function ListSearchField({
   ariaLabel,
+  disabled = false,
   onChange,
   placeholder,
   trailing,
@@ -37,8 +41,9 @@ export function ListSearchField({
         }}
       >
         <TextField
+          disabled={disabled}
           fullWidth
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange?.(event.target.value)}
           placeholder={placeholder}
           size="small"
           slotProps={{

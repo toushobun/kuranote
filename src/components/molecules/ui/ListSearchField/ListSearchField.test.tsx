@@ -23,4 +23,17 @@ describe("ListSearchField", () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith("麦");
     expect(screen.getByRole("button", { name: "选择" })).toBeInTheDocument();
   });
+
+  it("加载画面里显示同一个搜索框但不能输入", () => {
+    render(
+      <ListSearchField
+        ariaLabel="搜索商家"
+        disabled
+        placeholder="搜索商家名称"
+        value=""
+      />,
+    );
+
+    expect(screen.getByRole("searchbox", { name: "搜索商家" })).toBeDisabled();
+  });
 });
