@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r,i,a,o,s=e((()=>{t={bottomNavigation:1400,bottomSheet:1420,dialog:1500,dropdown:1520,snackbar:1580,tooltip:1600},n=t.dropdown+30,r=n+10,i=t.dialog+10,a=n+5,o=t.bottomSheet+10}));export{s as a,i,t as n,a as o,r,o as s,n as t};
