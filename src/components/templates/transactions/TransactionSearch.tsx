@@ -30,6 +30,7 @@ import {
   transactionPageContentSx,
   transactionPageFrameSx,
 } from "./transactionsPageLayout";
+import { TransactionsStickyHeader } from "./TransactionsStickyHeader";
 import { useTransactionSearch } from "./useTransactionSearch";
 
 export type TransactionSearchTemplateProps = {
@@ -63,64 +64,66 @@ export function TransactionSearchTemplate({
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
       <Stack spacing={2.2} sx={transactionPageContentSx}>
-        <Stack direction="row" sx={searchHeaderSx}>
-          <IconButton
-            aria-label={transactionPageMessages.backToTransactions}
-            component={Link}
-            href={routePaths.transactions}
-            sx={headerActionSx}
-          >
-            <ArrowBackRoundedIcon />
-          </IconButton>
+        <TransactionsStickyHeader>
+          <Stack direction="row" sx={searchHeaderSx}>
+            <IconButton
+              aria-label={transactionPageMessages.backToTransactions}
+              component={Link}
+              href={routePaths.transactions}
+              sx={headerActionSx}
+            >
+              <ArrowBackRoundedIcon />
+            </IconButton>
 
-          <Box
-            component="form"
-            onSubmit={search.submitSearch}
-            sx={searchFormSx}
-          >
-            {search.isSearching ? (
-              <CircularProgress
-                aria-label={searchText.searchingLabel}
-                size={searchIconSize}
-                sx={searchProgressSx}
+            <Box
+              component="form"
+              onSubmit={search.submitSearch}
+              sx={searchFormSx}
+            >
+              {search.isSearching ? (
+                <CircularProgress
+                  aria-label={searchText.searchingLabel}
+                  size={searchIconSize}
+                  sx={searchProgressSx}
+                />
+              ) : (
+                <SearchRoundedIcon sx={searchIconSx} />
+              )}
+              <InputBase
+                autoFocus
+                fullWidth
+                inputProps={{
+                  "aria-label": searchText.inputLabel,
+                  // 绑在 input 本身，选字确定时读取输入框的文字。
+                  onCompositionEnd: search.endComposition,
+                  onCompositionStart: search.startComposition,
+                }}
+                onChange={search.changeInput}
+                placeholder={searchText.placeholder}
+                sx={searchInputSx}
+                value={search.inputValue}
               />
-            ) : (
-              <SearchRoundedIcon sx={searchIconSx} />
-            )}
-            <InputBase
-              autoFocus
-              fullWidth
-              inputProps={{
-                "aria-label": searchText.inputLabel,
-                // 绑在 input 本身，选字确定时读取输入框的文字。
-                onCompositionEnd: search.endComposition,
-                onCompositionStart: search.startComposition,
-              }}
-              onChange={search.changeInput}
-              placeholder={searchText.placeholder}
-              sx={searchInputSx}
-              value={search.inputValue}
-            />
-            {search.inputValue ? (
-              <IconButton
-                aria-label={searchText.clearLabel}
-                onClick={search.clearSearch}
-                size="small"
-                sx={clearButtonSx}
-              >
-                <CancelRoundedIcon fontSize="small" />
-              </IconButton>
-            ) : null}
-          </Box>
+              {search.inputValue ? (
+                <IconButton
+                  aria-label={searchText.clearLabel}
+                  onClick={search.clearSearch}
+                  size="small"
+                  sx={clearButtonSx}
+                >
+                  <CancelRoundedIcon fontSize="small" />
+                </IconButton>
+              ) : null}
+            </Box>
 
-          <Button
-            component={Link}
-            href={routePaths.transactions}
-            sx={cancelButtonSx}
-          >
-            {searchText.cancel}
-          </Button>
-        </Stack>
+            <Button
+              component={Link}
+              href={routePaths.transactions}
+              sx={cancelButtonSx}
+            >
+              {searchText.cancel}
+            </Button>
+          </Stack>
+        </TransactionsStickyHeader>
 
         {isLoading ? (
           <SearchLoadingState />
