@@ -2,7 +2,7 @@
 
 import Button from "@mui/material/Button";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { designTokens } from "theme/theme";
 
@@ -10,6 +10,8 @@ type BottomNavButtonProps = {
   href: string;
   icon?: ReactNode;
   label: string;
+  /** 调用 preventDefault 即接管跳转（如带转场动画跳转），Link 不再跳转。 */
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   /** 真的开始站内跳转时调用（被未保存守卫拦下、新标签页打开时不调用）。 */
   onNavigate?: () => void;
   selected: boolean;
@@ -19,6 +21,7 @@ export function BottomNavButton({
   href,
   icon,
   label,
+  onClick,
   onNavigate,
   selected,
 }: BottomNavButtonProps) {
@@ -27,6 +30,7 @@ export function BottomNavButton({
       aria-current={selected ? "page" : undefined}
       component={Link}
       href={href}
+      onClick={onClick}
       onNavigate={onNavigate}
       size="small"
       variant="text"
