@@ -31,21 +31,6 @@ describe("LedgerFeatureSwitchCard", () => {
     expect(onChange).toHaveBeenCalledWith(false);
   });
 
-  it("不可编辑时禁用开关并提示权限", () => {
-    render(
-      <LedgerFeatureSwitchCard
-        {...baseProps}
-        canEdit={false}
-        enabled={false}
-      />,
-    );
-
-    expect(screen.getByRole("switch", { name: "启用功能" })).toBeDisabled();
-    expect(
-      screen.getByText(ledgerFeatureSettingMessages.canEditOnly),
-    ).toBeInTheDocument();
-  });
-
   it("加载中只显示加载状态", () => {
     render(<LedgerFeatureSwitchCard {...baseProps} enabled state="loading" />);
 

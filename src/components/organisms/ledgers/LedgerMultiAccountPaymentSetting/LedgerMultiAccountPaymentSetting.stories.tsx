@@ -32,8 +32,3 @@ export const Disabled: Story = {
   name: "关闭",
   args: { enabled: false },
 };
-
-export const MemberReadonly: Story = {
-  name: "普通成员只读",
-  args: { canEdit: false },
-};

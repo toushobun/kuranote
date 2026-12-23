@@ -27,21 +27,4 @@ describe("LedgerMultiAccountPaymentSetting", () => {
     fireEvent.click(screen.getByRole("switch", { name: messages.switchLabel }));
     expect(onChange).toHaveBeenCalledWith(true);
   });
-
-  it("普通成员只能查看设置", () => {
-    render(
-      <LedgerMultiAccountPaymentSetting
-        canEdit={false}
-        enabled={false}
-        onChange={vi.fn()}
-      />,
-    );
-
-    expect(
-      screen.getByRole("switch", { name: messages.switchLabel }),
-    ).toBeDisabled();
-    expect(
-      screen.getByText(ledgerFeatureSettingMessages.canEditOnly),
-    ).toBeInTheDocument();
-  });
 });

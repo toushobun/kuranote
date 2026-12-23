@@ -25,6 +25,10 @@ import { useId } from "react";
 import { ledgerDeletionMessages as messages } from "config/ledgerDeletionMessages";
 import { routePaths } from "config/paths";
 import { FailureFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import {
+  SettingsEntryButton,
+  SettingsEntryGroupCard,
+} from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import { typographyStyles } from "theme/typographyTokens";
 import type { LoadLedgerDeletionImpactAction } from "types/ledgers";
 import {
@@ -85,23 +89,15 @@ export function LedgerDeletion({
   ];
   return (
     <>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-        <DeleteOutlineRoundedIcon color="error" />
-        <Box sx={{ flex: 1 }}>
-          <Typography sx={{ fontWeight: 700 }}>{messages.title}</Typography>
-          <Typography variant="body2" color="textSecondary">
-            {messages.description}
-          </Typography>
-        </Box>
-        <Button
-          color="error"
-          variant="outlined"
-          type="button"
+      <SettingsEntryGroupCard label={messages.title}>
+        <SettingsEntryButton
+          icon={DeleteOutlineRoundedIcon}
+          isLast
+          label={messages.title}
           onClick={flow.show}
-        >
-          {messages.delete}
-        </Button>
-      </Stack>
+          tone="danger"
+        />
+      </SettingsEntryGroupCard>
       <BottomSheetDialog
         open={flow.open}
         onClose={flow.close}
