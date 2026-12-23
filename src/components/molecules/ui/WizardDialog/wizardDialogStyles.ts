@@ -1,4 +1,5 @@
 import type { Theme } from "@mui/material/styles";
+import { statusBarBlurClearance } from "theme/statusBarBlur";
 import { designTokens } from "theme/theme";
 
 // 不带 "use client"：加载骨架等服务端组件也能复用同一外框尺寸与标题栏。
@@ -17,8 +18,7 @@ export function enterlessTransitionDuration(theme: Theme) {
 }
 
 // 有顶部安全区时增加间距，避开 App 模式状态栏下方的模糊区域；无安全区仍为 8px。
-export const fullScreenHeaderPaddingTop =
-  "calc(env(safe-area-inset-top, 0px) + max(8px, min(32px, env(safe-area-inset-top, 0px))))";
+export const fullScreenHeaderPaddingTop = `calc(env(safe-area-inset-top, 0px) + max(8px, ${statusBarBlurClearance}))`;
 
 export const wizardDialogHeaderSx = {
   borderBottom: "1px solid",

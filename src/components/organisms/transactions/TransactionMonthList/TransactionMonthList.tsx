@@ -20,6 +20,7 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
 import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionSharedPaymentNote";
 import { TransactionGroupList } from "organisms/transactions/TransactionGroupList/TransactionGroupList";
+import { statusBarBlurClearance } from "theme/statusBarBlur";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 import type {
@@ -41,6 +42,11 @@ import { formatNumber, formatUnsignedCurrencyAmount } from "utils/transactions";
 
 import { mergeTransactionDateGroups } from "./transactionMonthListUtils";
 import { useTransactionListViewState } from "./useTransactionListViewState";
+import {
+  groupHeaderAttribute,
+  readStickyTop,
+  useStuckGroupHeaders,
+} from "./useStuckGroupHeaders";
 
 type TransactionMonthListProps = {
   loadGroupItemsAction?: (
@@ -247,6 +253,9 @@ function TransactionMonthListContent({
     [expandedGroupIds, viewState],
   );
 
+  const listRef = useRef<HTMLDivElement>(null);
+  useStuckGroupHeaders(listRef, [...expandedGroupIds].join("|"));
+
   const loadMoreGroups = useCallback(() => {
     if (
       nextGroupOffset === null ||
@@ -278,7 +287,11 @@ function TransactionMonthListContent({
   }
 
   return (
-    <Stack onClickCapture={rememberScrollBeforeOpen} spacing={1.1}>
+    <Stack
+      onClickCapture={rememberScrollBeforeOpen}
+      ref={listRef}
+      spacing={1.1}
+    >
       <Box>
         {groups.map((group, groupIndex) => {
           const isExpanded = expandedGroupIds.has(group.id);
@@ -310,6 +323,8 @@ function TransactionMonthListContent({
             >
               <Box
                 role="button"
+                aria-expanded={isExpanded}
+                {...{ [groupHeaderAttribute]: "" }}
                 tabIndex={0}
                 onClick={(e) => toggleGroup(group, e.currentTarget)}
                 onKeyDown={(e) => {
@@ -508,13 +523,25 @@ function TransactionMonthListContent({
   );
 }
 
-// 展开的分组往下滑时，分组标题停在页面顶部（状态栏下方），随时可以点击收起。
+// 展开的分组往下滑时，分组标题停在页面顶部，随时可以点击收起。
 // 只在所属分组的范围内吸顶，滑到下一个分组时被下一个标题顶走。
+// App 模式下停在状态栏模糊区域下方，吸顶时（data-stuck）用同色盖住标题上方，不透出滚动内容。
+const groupHeaderStickyTop = `calc(env(safe-area-inset-top, 0px) + ${statusBarBlurClearance})`;
+
 const groupHeaderStickySx = {
   bgcolor: "var(--user-theme-tx-page-bg)",
   position: "sticky",
-  top: "var(--app-safe-area-inset-top, 0px)",
+  top: groupHeaderStickyTop,
   zIndex: 2,
+  "&[data-stuck]::before": {
+    bgcolor: "inherit",
+    bottom: "100%",
+    content: '""',
+    height: groupHeaderStickyTop,
+    left: 0,
+    position: "absolute",
+    right: 0,
+  },
 } as const;
 
 /**
@@ -524,10 +551,7 @@ const groupHeaderStickySx = {
 function keepStickyHeaderInPlace(header: HTMLElement) {
   const group = header.parentElement;
   if (!group) return;
-  const stickyTop = Number.parseFloat(globalThis.getComputedStyle(header).top);
-  const offset =
-    group.getBoundingClientRect().top -
-    (Number.isFinite(stickyTop) ? stickyTop : 0);
+  const offset = group.getBoundingClientRect().top - readStickyTop(header);
   if (offset >= 0) return;
   globalThis.scrollTo?.({ top: globalThis.scrollY + offset });
 }
