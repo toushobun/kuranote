@@ -70,6 +70,16 @@ export const Default: Story = {
   name: "账本设置页",
 };
 
+export const SpecialStatusEnabled: Story = {
+  name: "已开启明细特殊状态",
+  args: {
+    ledger: {
+      ...meta.args.ledger,
+      transactionItemSpecialStatusEnabled: true,
+    },
+  },
+};
+
 export const MultiAccountPaymentHasRecords: Story = {
   name: "关闭多账户付款被拒绝（已有多账户记录）",
   args: {
