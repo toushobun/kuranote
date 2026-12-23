@@ -9,6 +9,7 @@ import {
   isPlainLeftClick,
   useNavigationTransitionClick,
 } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
+import { mergePressHandlers, useLongPress } from "lib/react/useLongPress";
 import { designTokens } from "theme/theme";
 
 import { useNavigationPress } from "./useNavigationPress";
@@ -29,12 +30,21 @@ export const navigationFeedbackLinkSx = {
   },
 } as const;
 
+// 能长按的链接：iPhone 上不弹出链接预览菜单，也不选中文字。
+const longPressLinkSx = {
+  userSelect: "none",
+  WebkitTouchCallout: "none",
+  WebkitUserSelect: "none",
+} as const;
+
 type NavigationFeedbackLinkProps = {
   href: string;
   children?: ReactNode;
   sx?: SxProps<Theme>;
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  /** 长按时调用（如进入多选，#1327）；长按后的这次点击不跳转。 */
+  onLongPress?: () => void;
 };
 
 function navigatesAway(event: MouseEvent, href: string) {
@@ -55,12 +65,26 @@ export function NavigationFeedbackLink({
   href,
   children,
   sx,
+  onLongPress,
   ...props
 }: NavigationFeedbackLinkProps) {
   const { pressed, hold, release, handlers } = useNavigationPress();
+  const longPress = useLongPress(
+    onLongPress
+      ? () => {
+          release();
+          onLongPress();
+        }
+      : undefined,
+  );
   const pushForward = useNavigationTransitionClick(href, "forward");
 
   function handleClick(event: MouseEvent) {
+    if (longPress.consumeClick()) {
+      event.preventDefault();
+      release();
+      return;
+    }
     if (!navigatesAway(event, href)) {
       release();
       return;
@@ -75,8 +99,12 @@ export function NavigationFeedbackLink({
       href={href}
       disableRipple
       data-navigation-pressed={pressed || undefined}
-      sx={[...(Array.isArray(sx) ? sx : [sx]), navigationFeedbackLinkSx]}
-      {...handlers}
+      sx={[
+        ...(Array.isArray(sx) ? sx : [sx]),
+        navigationFeedbackLinkSx,
+        Boolean(onLongPress) && longPressLinkSx,
+      ]}
+      {...mergePressHandlers(handlers, longPress.handlers)}
       onClick={handleClick}
       {...props}
     >

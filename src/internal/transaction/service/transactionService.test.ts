@@ -47,6 +47,7 @@ function createRepository(
     }),
     findUserSummaries: vi.fn().mockResolvedValue([]),
     listActiveMemberIds: vi.fn().mockResolvedValue([]),
+    listActiveRecordCreators: vi.fn().mockResolvedValue([]),
     listItems: vi.fn().mockResolvedValue([]),
     listPayments: vi.fn().mockResolvedValue([]),
     loadFilteredPage: vi.fn().mockResolvedValue({
@@ -62,6 +63,7 @@ function createRepository(
     updateBalanceAdjustment: vi.fn(),
     updateTransfer: vi.fn(),
     void: vi.fn(),
+    voidMany: vi.fn().mockResolvedValue([]),
     ...overrides,
   };
 }
@@ -1762,5 +1764,82 @@ describe("创建余额变更（导入）", () => {
       service.createBalanceAdjustment({ ...input, ...patch }),
     ).rejects.toMatchObject({ code, name: ValidationError.name });
     expect(repository.createBalanceAdjustment).not.toHaveBeenCalled();
+  });
+});
+
+describe("批量删除明细（#1327）", () => {
+  const ids = [
+    "00000000-0000-4000-8000-000000013271",
+    "00000000-0000-4000-8000-000000013272",
+    "00000000-0000-4000-8000-000000013273",
+    "00000000-0000-4000-8000-000000013274",
+  ];
+
+  it("成员只删自己记的记录，其余按原因计数", async () => {
+    const repository = createRepository({
+      listActiveRecordCreators: vi.fn().mockResolvedValue([
+        { created_by: userId, id: ids[0] },
+        { created_by: userId, id: ids[1] },
+        { created_by: otherUserId, id: ids[2] },
+      ]),
+      voidMany: vi.fn().mockResolvedValue([
+        { outcome: "deleted", record_id: ids[0] },
+        { outcome: "linked", record_id: ids[1] },
+      ]),
+    });
+    const { service } = createService("member", repository);
+
+    await expect(
+      service.voidMany({ ledgerId, transactionRecordIds: ids }),
+    ).resolves.toEqual({
+      deletedCount: 1,
+      skipped: { accountArchived: 0, forbidden: 1, linked: 1, notFound: 1 },
+    });
+    expect(repository.voidMany).toHaveBeenCalledWith(ledgerId, [
+      ids[0],
+      ids[1],
+    ]);
+  });
+
+  it("管理员可以删除别人记的记录", async () => {
+    const repository = createRepository({
+      listActiveRecordCreators: vi
+        .fn()
+        .mockResolvedValue([{ created_by: otherUserId, id: ids[0] }]),
+      voidMany: vi
+        .fn()
+        .mockResolvedValue([
+          { outcome: "account_archived", record_id: ids[0] },
+        ]),
+    });
+    const { service } = createService("owner", repository);
+
+    await expect(
+      service.voidMany({ ledgerId, transactionRecordIds: [ids[0]] }),
+    ).resolves.toEqual({
+      deletedCount: 0,
+      skipped: { accountArchived: 1, forbidden: 0, linked: 0, notFound: 0 },
+    });
+  });
+
+  it("一笔都不能删时不调用删除", async () => {
+    const repository = createRepository({
+      listActiveRecordCreators: vi
+        .fn()
+        .mockResolvedValue([{ created_by: otherUserId, id: ids[0] }]),
+    });
+    const { service } = createService("member", repository);
+
+    await service.voidMany({ ledgerId, transactionRecordIds: [ids[0]] });
+
+    expect(repository.voidMany).not.toHaveBeenCalled();
+  });
+
+  it("只读成员不能删除", async () => {
+    const { service } = createService("viewer");
+
+    await expect(
+      service.voidMany({ ledgerId, transactionRecordIds: [ids[0]] }),
+    ).rejects.toBeInstanceOf(AuthorizationError);
   });
 });

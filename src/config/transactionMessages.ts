@@ -34,3 +34,17 @@ export const transactionBottomEditorDrawerMessages = {
   done: "完成",
   close: (title: string) => `关闭${title}编辑`,
 } as const;
+
+/** 明细多选后批量删除（#1327）。 */
+export const transactionBatchDeleteMessages = {
+  confirmTitle: (count: number) => `删除 ${count} 笔记录？`,
+  deleted: (count: number) => `已删除 ${count} 笔`,
+  nothingDeleted: "没有删除任何记录",
+  skipped: {
+    accountArchived: (count: number) => `${count} 笔的账户已归档，没有删除`,
+    forbidden: (count: number) => `${count} 笔是别人记的，没有删除`,
+    linked: (count: number) => `${count} 笔有退款或报销关联，没有删除`,
+    notFound: (count: number) => `${count} 笔已经被删除`,
+  },
+  unit: "笔",
+} as const;
