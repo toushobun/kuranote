@@ -53,6 +53,7 @@ function createContainer(
     account: {} as RequestContainer["account"],
     auth: { service },
     category: {} as RequestContainer["category"],
+    activityLog: {} as RequestContainer["activityLog"],
     dataImport: {} as RequestContainer["dataImport"],
     dataExport: {} as RequestContainer["dataExport"],
     ledger: {} as RequestContainer["ledger"],

@@ -9,8 +9,12 @@ const deleteBatchSize = 100;
 
 export interface AttachmentCleanupRepository {
   deleteUnclaimedBefore(cutoff: string): Promise<number>;
-  deleteOnSoftDeletedRecords(): Promise<number>;
-  deleteQueuedFiles(): Promise<{ removed: number; failed: number }>;
+  /** 只清理删除时间早于 cutoff 的记录上的照片（撤回删除期间保留）。 */
+  deleteOnSoftDeletedRecords(cutoff: string): Promise<number>;
+  /** 只删除早于 cutoff 进入待删队列的文件（撤回修改期间保留）。 */
+  deleteQueuedFiles(
+    cutoff: string,
+  ): Promise<{ removed: number; failed: number }>;
 }
 
 /**
@@ -45,13 +49,14 @@ export function createAttachmentCleanupRepository(
       return deleted?.length ?? 0;
     },
 
-    async deleteOnSoftDeletedRecords() {
+    async deleteOnSoftDeletedRecords(cutoff) {
       // 用 inner join 直接筛选含附件且状态已删除的记录，
       // 不会因为数据库里存在大量已清理的软删除交易而饿死新任务。
       const { data, error } = await supabase
         .from("transaction_attachment")
         .select("id, transaction_record!inner(status)")
         .eq("transaction_record.status", "deleted")
+        .lt("transaction_record.deleted_at", cutoff)
         .order("created_at", { ascending: true })
         .limit(maxPerStep);
       if (error) throw new Error("attachment_cleanup_deleted_query_failed");
@@ -66,10 +71,11 @@ export function createAttachmentCleanupRepository(
       return ids.length;
     },
 
-    async deleteQueuedFiles() {
+    async deleteQueuedFiles(cutoff) {
       const { data, error } = await supabase
         .from("transaction_attachment_storage_deletion")
         .select("id,storage_path,thumbnail_path")
+        .lt("created_at", cutoff)
         .order("created_at", { ascending: true })
         .limit(maxPerStep);
       if (error) throw new Error("attachment_cleanup_queue_query_failed");

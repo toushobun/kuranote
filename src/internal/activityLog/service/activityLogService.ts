@@ -1,0 +1,98 @@
+import type {
+  ActivityLogCursor,
+  ActivityLogPage,
+  ActivityUndoResult,
+  LedgerActivity,
+} from "internal/activityLog/entity/activityLog";
+import type { ActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
+
+/** 一页的条数。 */
+export const activityLogPageSize = 30;
+
+export type ActivityLogService = {
+  listActivities(input: {
+    actorUserId: string | null;
+    before: ActivityLogCursor | null;
+  }): Promise<ActivityLogPage>;
+  undo(activityId: string): Promise<ActivityUndoResult>;
+};
+
+type ActivityLogServiceDependencies = {
+  ledgerId: string;
+  repository: ActivityLogRepository;
+};
+
+/** 记录上引用的商家、分类、账户与操作人，一次查出名称。 */
+export function collectActivityReferences(activities: LedgerActivity[]) {
+  const accountIds = new Set<string>();
+  const categoryIds = new Set<string>();
+  const merchantIds = new Set<string>();
+  const userIds = new Set<string>();
+  for (const activity of activities) {
+    if (activity.actorUserId) userIds.add(activity.actorUserId);
+    if (activity.undoneBy) userIds.add(activity.undoneBy);
+    for (const target of activity.targets) {
+      for (const summary of [target.before, target.after]) {
+        if (summary?.merchantId) merchantIds.add(summary.merchantId);
+        if (summary?.accountId) accountIds.add(summary.accountId);
+      }
+      for (const snapshot of [target.beforeSnapshot, target.afterSnapshot]) {
+        if (!snapshot) continue;
+        if (snapshot.merchantId) merchantIds.add(snapshot.merchantId);
+        snapshot.items.forEach((item) => {
+          if (item.categoryId) categoryIds.add(item.categoryId);
+          if (item.accountId) accountIds.add(item.accountId);
+        });
+        snapshot.payments.forEach((payment) =>
+          accountIds.add(payment.accountId),
+        );
+      }
+    }
+  }
+  return {
+    accountIds: [...accountIds],
+    categoryIds: [...categoryIds],
+    merchantIds: [...merchantIds],
+    userIds: [...userIds],
+  };
+}
+
+export function createActivityLogService({
+  ledgerId,
+  repository,
+}: ActivityLogServiceDependencies): ActivityLogService {
+  return {
+    async listActivities({ actorUserId, before }) {
+      const [activities, memberUserIds] = await Promise.all([
+        repository.loadPage({
+          actorUserId,
+          before,
+          ledgerId,
+          limit: activityLogPageSize,
+        }),
+        repository.listMemberUserIds(ledgerId),
+      ]);
+      const { userIds, ...nameIds } = collectActivityReferences(activities);
+      const [members, names] = await Promise.all([
+        repository.findMembers(ledgerId, [...memberUserIds, ...userIds]),
+        repository.findNames(nameIds),
+      ]);
+      const last = activities.at(-1);
+      return {
+        activities,
+        members: Object.fromEntries(
+          members.map((member) => [member.userId, member]),
+        ),
+        names,
+        nextCursor:
+          last && activities.length === activityLogPageSize
+            ? { createdAt: last.createdAt, id: last.id }
+            : null,
+      };
+    },
+
+    undo(activityId) {
+      return repository.undo(activityId);
+    },
+  };
+}

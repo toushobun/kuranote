@@ -12,6 +12,8 @@ import { createDataExportService } from "internal/dataExport/service/dataExportS
 import { createSupabaseAccountRepository } from "internal/account/repository/accountRepository";
 import { createAccountImportService } from "internal/account/service/accountImportService";
 import { createCategoryImportService } from "internal/category/service/categoryImportService";
+import { createSupabaseActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
+import { createActivityLogService } from "internal/activityLog/service/activityLogService";
 import { createDataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
 import { createSupabaseImportJobRepository } from "internal/dataImport/repository/importJobRepository";
 import { createImportJobService } from "internal/dataImport/service/importJobService";
@@ -112,6 +114,11 @@ export type RequestContainer = {
   };
   readonly dataExport: {
     readonly service: ReturnType<typeof createDataExportService>;
+  };
+  readonly activityLog: {
+    createService(
+      ledgerId: string,
+    ): ReturnType<typeof createActivityLogService>;
   };
   readonly dataImport: {
     createExecutionService(
@@ -385,6 +392,19 @@ export function createRequestContainer(
         };
       }
       return dataExportContainer;
+    },
+
+    get activityLog() {
+      return {
+        createService: (ledgerId: string) =>
+          createActivityLogService({
+            ledgerId,
+            repository: createSupabaseActivityLogRepository(
+              dependencies.supabase,
+              dependencies.logger,
+            ),
+          }),
+      };
     },
 
     get dataImport() {

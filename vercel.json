@@ -6,6 +6,10 @@
   },
   "crons": [
     {
+      "path": "/api/cron/activity-cleanup",
+      "schedule": "45 2 * * *"
+    },
+    {
       "path": "/api/cron/attachment-cleanup",
       "schedule": "0 2 * * *"
     },

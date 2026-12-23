@@ -11,7 +11,7 @@ function repository(): AttachmentCleanupRepository {
 }
 
 describe("runAttachmentCleanup", () => {
-  it("只清理已超过 24 小时的草稿并依次执行软删和队列阶段", async () => {
+  it("草稿超过 24 小时、已删除记录与待删文件超过 7 天才清理", async () => {
     const repo = repository();
     const summary = await runAttachmentCleanup(
       repo,
@@ -20,8 +20,12 @@ describe("runAttachmentCleanup", () => {
     expect(repo.deleteUnclaimedBefore).toHaveBeenCalledWith(
       "2026-11-17T10:00:00.000Z",
     );
-    expect(repo.deleteOnSoftDeletedRecords).toHaveBeenCalledOnce();
-    expect(repo.deleteQueuedFiles).toHaveBeenCalledOnce();
+    expect(repo.deleteOnSoftDeletedRecords).toHaveBeenCalledWith(
+      "2026-11-11T10:00:00.000Z",
+    );
+    expect(repo.deleteQueuedFiles).toHaveBeenCalledWith(
+      "2026-11-11T10:00:00.000Z",
+    );
     expect(summary).toEqual({
       pendingDeleted: 2,
       softDeleted: 3,

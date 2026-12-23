@@ -220,8 +220,16 @@ select is(
     '收入失活前目标处于已结清状态'
 );
 
--- ALTER TABLE 不允许存在挂起的触发器事件，先立即执行付款明细的延迟校验。
-set constraints public.validate_transaction_record_payments immediate;
+-- ALTER TABLE 不允许存在挂起的触发器事件，先立即执行付款明细的延迟校验与操作记录捕获。
+set constraints
+    public.validate_transaction_record_payments,
+    public.transaction_record_capture_activity,
+    public.transaction_item_capture_activity,
+    public.transaction_payment_capture_activity,
+    public.transaction_attachment_capture_activity,
+    public.transaction_item_refund_link_capture_activity,
+    public.transaction_item_reimbursement_link_capture_activity
+immediate;
 alter table public.transaction_record
 disable trigger transaction_record_prevent_linked_void;
 

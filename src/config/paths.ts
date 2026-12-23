@@ -13,6 +13,7 @@ export const routePaths = {
   merchantsNew: "/merchants/new",
   register: "/register",
   settings: "/settings",
+  settingsActivity: "/settings/activity",
   settingsData: "/settings/data",
   settingsDataExport: "/settings/data/export",
   settingsDataImport: "/settings/data/import",

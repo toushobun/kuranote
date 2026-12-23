@@ -16,6 +16,7 @@ function fixture({
   });
   const queueDelete = vi.fn().mockResolvedValue({ error: null });
   const selectQuery = {
+    lt: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
     limit: vi.fn().mockResolvedValue({ data: queuedRows, error: null }),
   };
@@ -35,17 +36,26 @@ function fixture({
     from,
     remove,
     queueDelete,
+    selectQuery,
   };
 }
+
+const cutoff = "2026-11-11T10:00:00.000Z";
 
 describe("照片文件删除队列", () => {
   it("空队列不访问 Storage", async () => {
     const { repo, remove } = fixture();
-    await expect(repo.deleteQueuedFiles()).resolves.toEqual({
+    await expect(repo.deleteQueuedFiles(cutoff)).resolves.toEqual({
       removed: 0,
       failed: 0,
     });
     expect(remove).not.toHaveBeenCalled();
+  });
+
+  it("只取早于撤回期限进入队列的文件", async () => {
+    const { repo, selectQuery } = fixture();
+    await repo.deleteQueuedFiles(cutoff);
+    expect(selectQuery.lt).toHaveBeenCalledWith("created_at", cutoff);
   });
 
   it("Storage 成功后才移除待删队列", async () => {
@@ -58,7 +68,7 @@ describe("照片文件删除队列", () => {
         },
       ],
     });
-    await expect(repo.deleteQueuedFiles()).resolves.toEqual({
+    await expect(repo.deleteQueuedFiles(cutoff)).resolves.toEqual({
       removed: 1,
       failed: 0,
     });
@@ -80,7 +90,7 @@ describe("照片文件删除队列", () => {
       ],
       removeFailed: true,
     });
-    await expect(repo.deleteQueuedFiles()).resolves.toEqual({
+    await expect(repo.deleteQueuedFiles(cutoff)).resolves.toEqual({
       removed: 0,
       failed: 1,
     });
@@ -95,7 +105,7 @@ describe("照片文件删除队列", () => {
       thumbnail_path: `ledger/${index}_thumb.jpg`,
     }));
     const { repo, remove } = fixture({ queuedRows: rows });
-    await expect(repo.deleteQueuedFiles()).resolves.toEqual({
+    await expect(repo.deleteQueuedFiles(cutoff)).resolves.toEqual({
       removed: 235,
       failed: 0,
     });
