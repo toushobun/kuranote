@@ -127,6 +127,31 @@ describe("TransactionRowLink 左滑删除（#1387）", () => {
     expect(deleteOne).toHaveBeenCalledWith("record-1");
   });
 
+  it("能复制的记录左滑时「复制」在「删除」前面，打开记一笔", () => {
+    render(
+      <ListRowDeleteContext.Provider value={vi.fn()}>
+        <TransactionRowLink
+          copyHref="/transactions/new?copyFrom=record-1"
+          href="/transactions/record-1/edit"
+          item={createTransactionListItem({
+            id: "record-1",
+            merchant_name: "便利店",
+          })}
+        />
+      </ListRowDeleteContext.Provider>,
+    );
+
+    swipeRow(screen.getByRole("link", { name: /便利店/ }), 300, 100);
+
+    const copy = screen.getByRole("link", { name: "复制" });
+    expect(copy).toHaveAttribute("href", "/transactions/new?copyFrom=record-1");
+    expect(
+      copy.compareDocumentPosition(
+        screen.getByRole("button", { name: "删除" }),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("还在上传的记录与不能删除的列表（如首页）不能左滑", () => {
     render(
       <>

@@ -146,6 +146,25 @@ export function transactionsNewEntryHref({
   });
 }
 
+/** 明细左滑「复制」（#1387）：带着这条记录的内容打开记一笔。 */
+export const transactionCopyFromParam = "copyFrom";
+
+export function transactionCopyHref({
+  method,
+  recordId,
+  returnTo,
+}: {
+  method: TransactionEntryMethod;
+  recordId: string;
+  returnTo?: string | null;
+}) {
+  return routeWithQuery(routePaths.transactionsNew, {
+    [transactionEntryMethodParam]: method === "merchant" ? null : method,
+    [transactionCopyFromParam]: recordId,
+    returnTo,
+  });
+}
+
 // 新增记账流程在浏览器端读取的推荐查询（#948）。
 export const transactionEntryApiPaths = {
   merchantEntrySuggestions: (ledgerId: string, merchantId: string) =>

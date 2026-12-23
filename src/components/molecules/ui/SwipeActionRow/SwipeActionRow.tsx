@@ -3,6 +3,7 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import type { SxProps, Theme } from "@mui/material/styles";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
@@ -16,9 +17,12 @@ const { easing } = designTokens.motion.navigationPush;
 export type SwipeAction = {
   key: string;
   label: string;
-  onClick: () => void;
   tone: "delete" | "neutral";
-};
+} & (
+  | { href?: never; onClick: () => void }
+  /** 打开另一个页面的操作（如复制后打开记一笔）。 */
+  | { href: string; onClick?: never }
+);
 
 /**
  * 列表行左滑露出快捷操作（#1387）。没有操作时原样显示内容。
@@ -68,9 +72,12 @@ function SwipeActionRowInner({
         {actions.map((action) => (
           <ButtonBase
             key={action.key}
+            {...(action.href
+              ? { component: Link, href: action.href }
+              : { component: "button" })}
             onClick={() => {
               close();
-              action.onClick();
+              action.onClick?.();
             }}
             sx={[
               actionButtonSx,

@@ -10,5 +10,6 @@ export const listSelectionMessages = {
 
 /** 列表行左滑快捷操作（#1387）的按钮文案。 */
 export const listRowSwipeMessages = {
+  copy: "复制",
   delete: "删除",
 } as const;

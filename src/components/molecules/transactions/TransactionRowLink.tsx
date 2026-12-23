@@ -6,6 +6,7 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import { listRowSwipeMessages } from "config/listSelectionMessages";
 import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import {
@@ -23,6 +24,8 @@ import { userThemeCardBorder } from "theme/userThemeCardSx";
 import type { TransactionRowItem } from "types/transactions";
 
 type TransactionRowLinkProps = {
+  /** 左滑「复制」打开的记一笔地址（#1387）；不能复制的记录不传。 */
+  copyHref?: string;
   href: string;
   item: TransactionRowItem;
   showDivider?: boolean;
@@ -33,6 +36,7 @@ type TransactionRowLinkProps = {
  * 不在 <a> 里面嵌套 <button>。44px 点击区域不增加列表行高。
  */
 export function TransactionRowLink({
+  copyHref,
   href,
   item,
   showDivider = false,
@@ -50,7 +54,20 @@ export function TransactionRowLink({
   const rowLabel = `${labelId} ${linkLabelIds.merchant} ${linkLabelIds.amount}`;
   // 还在上传的记录不能多选删除。
   const selectable = useSelectableItem(item.id, !item.uploadStatus);
-  const swipeActions = useListRowDeleteActions(item.id, !item.uploadStatus);
+  const deleteActions = useListRowDeleteActions(item.id, !item.uploadStatus);
+  // 能左滑操作的列表里（明细、搜索结果），「复制」排在「删除」前面。
+  const swipeActions =
+    deleteActions.length > 0 && copyHref
+      ? [
+          {
+            key: "copy",
+            label: listRowSwipeMessages.copy,
+            href: copyHref,
+            tone: "neutral" as const,
+          },
+          ...deleteActions,
+        ]
+      : deleteActions;
   const ledgerId = item.attachmentLedgerId;
   const hasPhotos =
     Boolean(ledgerId) &&
