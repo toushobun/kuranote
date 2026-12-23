@@ -1,6 +1,3 @@
-/** 批量删除明细（#1327）一次最多删除的笔数，与数据库 void_transactions 的上限一致。 */
-export const transactionBatchVoidLimit = 500;
-
 /** 批量删除的结果：删了几笔，没删的按原因计数。 */
 export type TransactionBatchVoidSummary = {
   deletedCount: number;

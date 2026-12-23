@@ -42,6 +42,7 @@ function createContainer(
     category: {
       service: {
         archive: vi.fn(),
+        archiveMany: vi.fn(),
         create: vi.fn(),
         findSummariesByIds: vi.fn(),
         getCategoriesView: vi.fn(),

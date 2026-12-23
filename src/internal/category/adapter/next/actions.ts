@@ -19,12 +19,17 @@ import {
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
+import { parseBatchIds } from "internal/shared/schema/batchIds";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
 import type {
   CategoryActionState,
   CategoryRecordCountsLoadAction,
 } from "types/categories";
+import type {
+  BatchArchiveActionState,
+  BatchArchiveSummary,
+} from "types/listSelection";
 
 function validationErrorState(
   code: CategoryValidationErrorCode,
@@ -138,6 +143,39 @@ export async function archiveCategory(
 
   revalidateCategoryMutation();
   return { success: categorySuccessMessages.archive };
+}
+
+/** 分类管理多选删除小分类（#1327）：留在原页面，列表随缓存失效刷新。 */
+export async function archiveCategories(
+  categoryIds: string[],
+): Promise<BatchArchiveActionState> {
+  const validation = parseBatchIds(
+    categoryIds,
+    categoryErrorCodes.categoryInvalid,
+  );
+  if (!validation.ok) return validationErrorState(validation.error);
+
+  const { currentLedger, userId } = await requireCurrentUserAndLedger();
+
+  let summary: BatchArchiveSummary;
+  try {
+    summary = await (
+      await getCategoryService()
+    ).archiveMany({
+      categoryIds: validation.value,
+      ledgerId: currentLedger.id,
+      userId,
+    });
+  } catch (error) {
+    return actionErrorState(
+      error,
+      categoryErrorCodes.archiveFailed,
+      "archive categories",
+    );
+  }
+
+  if (summary.deletedCount > 0) revalidateCategoryMutation();
+  return { summary, successKey: crypto.randomUUID() };
 }
 
 export async function reorderCategories(

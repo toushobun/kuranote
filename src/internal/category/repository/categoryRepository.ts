@@ -103,7 +103,8 @@ export type UpdateCategoryDetailsInput = {
 export type ArchiveCategoryInput = {
   archivedAt: string;
   archivedBy: string;
-  categoryId: string;
+  categoryIds: string[];
+  /** 同时归档这些分类下的小分类（归档大分类时）。 */
   includeChildren: boolean;
   ledgerId: string;
 };
@@ -115,6 +116,11 @@ export interface CategoryRepository {
     ledgerId: string;
   }): Promise<CategoryRecord | null>;
   findActiveByLedgerId(ledgerId: string): Promise<CategoryData[]>;
+  /** 多选删除（#1327）：所选分类中仍有效的那些。 */
+  findActiveByIds(input: {
+    categoryIds: string[];
+    ledgerId: string;
+  }): Promise<CategoryRecord[]>;
   findByIdsWithParents(
     ledgerId: string,
     categoryIds: string[],
@@ -391,9 +397,10 @@ export function createSupabaseCategoryRepository(
         .eq("ledger_id", input.ledgerId)
         .eq("is_archived", false);
 
+      const ids = input.categoryIds.join(",");
       query = input.includeChildren
-        ? query.or(`id.eq.${input.categoryId},parent_id.eq.${input.categoryId}`)
-        : query.eq("id", input.categoryId);
+        ? query.or(`id.in.(${ids}),parent_id.in.(${ids})`)
+        : query.in("id", input.categoryIds);
       const { count, error } = await query;
 
       if (error) {
@@ -403,7 +410,7 @@ export function createSupabaseCategoryRepository(
           "[category] failed to archive category",
           error,
           {
-            categoryId: input.categoryId,
+            categoryCount: input.categoryIds.length,
             ledgerId: input.ledgerId,
           },
         );
@@ -432,6 +439,27 @@ export function createSupabaseCategoryRepository(
       }
 
       return data ? toCategoryRecord(data as CategoryRecordRow) : null;
+    },
+
+    async findActiveByIds({ categoryIds, ledgerId }) {
+      const { data, error } = await supabase
+        .from("category")
+        .select("id, parent_id, type, system_key")
+        .in("id", categoryIds)
+        .eq("ledger_id", ledgerId)
+        .eq("is_archived", false);
+
+      if (error) {
+        throwRepositoryError(
+          "category_load_failed",
+          categoryLoadErrorMessages.categoriesLoadFailed,
+          "[category] failed to load categories by ids",
+          error,
+          { categoryCount: categoryIds.length, ledgerId },
+        );
+      }
+
+      return ((data ?? []) as CategoryRecordRow[]).map(toCategoryRecord);
     },
 
     async findActiveByLedgerId(ledgerId) {

@@ -12,7 +12,6 @@ import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
 import { designTokens } from "theme/theme";
 
 export type LedgerFeatureSwitchCardProps = {
-  canEdit?: boolean;
   /** 开关行下方的补充内容（预览、说明等），由各功能按开关状态决定。 */
   children?: ReactNode;
   description?: ReactNode;
@@ -26,9 +25,8 @@ export type LedgerFeatureSwitchCardProps = {
   switchLabel: string;
 };
 
-/** 账本功能开关卡片：特殊状态、多账户付款等账本级功能共用的布局与只读提示。 */
+/** 账本功能开关卡片：创建账本向导中特殊状态、多账户付款等账本级功能共用的布局。 */
 export function LedgerFeatureSwitchCard({
-  canEdit = true,
   children,
   description,
   enabled,
@@ -83,19 +81,12 @@ export function LedgerFeatureSwitchCard({
               </Box>
               <Switch
                 checked={enabled}
-                disabled={!canEdit}
                 onChange={(event) => onChange(event.target.checked)}
                 slotProps={{ input: { "aria-label": switchLabel } }}
               />
             </Stack>
 
             {children}
-
-            {!canEdit ? (
-              <Typography color="textSecondary" variant="caption">
-                {ledgerFeatureSettingMessages.canEditOnly}
-              </Typography>
-            ) : null}
           </Stack>
         ) : null}
       </SoftCard>

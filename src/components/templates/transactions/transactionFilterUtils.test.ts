@@ -63,7 +63,7 @@ describe("transactionFilterUtils 持有人（#909）", () => {
 });
 
 describe("buildActiveFilterChips（#1310）", () => {
-  it("按类型、日期、分类、商家、分组的顺序生成条件标签", () => {
+  it("按类型、日期、商家、分类、分组的顺序生成条件标签", () => {
     expect(
       buildActiveFilterChips(
         {
@@ -79,12 +79,12 @@ describe("buildActiveFilterChips（#1310）", () => {
     ).toEqual([
       { key: "recordType", label: "支出" },
       { key: "date", label: "2026年12月" },
-      { iconName: "coffee", key: "category", label: "饮食 / 咖啡" },
       {
         avatar: { iconUrl: null, id: "seven", kind: "merchant" },
         key: "merchantId",
         label: "7-Eleven",
       },
+      { iconName: "coffee", key: "category", label: "饮食 / 咖啡" },
       { key: "groupBy", label: "按日显示" },
     ]);
   });

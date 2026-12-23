@@ -21,6 +21,7 @@ describe("LedgerPlaceholderMemberRow", () => {
     render(
       <LedgerPlaceholderMemberRow
         canManage
+        isLast
         onClick={vi.fn()}
         row={{ invite: null, placeholder }}
       />,
@@ -31,10 +32,11 @@ describe("LedgerPlaceholderMemberRow", () => {
     ).toBeVisible();
   });
 
-  it("已生成链接时显示等待加入、角色与创建时间", () => {
+  it("已生成链接时显示等待加入", () => {
     render(
       <LedgerPlaceholderMemberRow
         canManage
+        isLast
         onClick={vi.fn()}
         row={{ invite, placeholder }}
       />,
@@ -43,20 +45,20 @@ describe("LedgerPlaceholderMemberRow", () => {
     expect(
       screen.getByRole("button", { name: "奶奶，等待加入" }),
     ).toBeVisible();
-    expect(screen.getByText(/^只读（Viewer） · /)).toBeInTheDocument();
+    expect(screen.getByText("等待加入")).toBeVisible();
   });
 
-  it("非管理者只看到占位摘要，不显示邀请状态", () => {
+  it("非管理者只看到待邀请，不显示邀请状态", () => {
     render(
       <LedgerPlaceholderMemberRow
         canManage={false}
+        isLast
         onClick={vi.fn()}
         row={{ invite: null, placeholder }}
       />,
     );
 
     expect(screen.getByRole("button", { name: "奶奶，待邀请" })).toBeVisible();
-    expect(screen.getByText("可作为账户持有人，不计入成员数")).toBeVisible();
     expect(screen.queryByText("未生成链接")).toBeNull();
   });
 
@@ -65,6 +67,7 @@ describe("LedgerPlaceholderMemberRow", () => {
     render(
       <LedgerPlaceholderMemberRow
         canManage
+        isLast
         onClick={onClick}
         row={{ invite: null, placeholder }}
       />,

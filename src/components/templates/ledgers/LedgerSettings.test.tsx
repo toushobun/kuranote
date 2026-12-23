@@ -3,12 +3,12 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
-import { type ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
 import { loadLedgerDeletionImpactWith } from "test/ledgerDeletion";
 import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacing";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
@@ -75,102 +75,159 @@ const view: LedgerSettingsView = {
   placeholderMembers: [],
 };
 
+function renderSettings(
+  props: Partial<ComponentProps<typeof LedgerSettingsTemplate>> = {},
+) {
+  return renderWithUserTheme(
+    <LedgerSettingsTemplate
+      {...view}
+      errorMessage={null}
+      inviteAction={inviteAction}
+      updateLedgerSettingsAction={vi.fn(async () => {})}
+      {...props}
+    />,
+  );
+}
+
+function submittedFields(action: ReturnType<typeof vi.fn>) {
+  const data = action.mock.calls[0]?.[0] as FormData;
+  return Object.fromEntries(data.entries());
+}
+
 describe("LedgerSettingsTemplate", () => {
-  it("显示账本设置标题和当前使用状态", () => {
-    const { container } = renderWithUserTheme(
-      <LedgerSettingsTemplate
-        {...view}
-        errorMessage={null}
-        inviteAction={inviteAction}
-        updateLedgerSettingsAction={vi.fn(async () => {})}
-      />,
-    );
+  it("顶部显示账本名称、成员数、货币与使用中", () => {
+    renderSettings();
 
     expect(
-      within(container).getByRole("heading", { name: "账本设置" }),
+      screen.getByRole("heading", { name: "账本设置" }),
     ).toBeInTheDocument();
-    expect(within(container).getByText("当前使用中")).toBeInTheDocument();
-    expectFirstVisibleStackChildHasNoTopMargin(
-      container
-        .querySelector('input[name="intent"][value="ledger"]')
-        ?.closest("form"),
-    );
+    const summary = screen.getByRole("region", { name: "家庭账本" });
+    expect(
+      within(summary).getByRole("heading", { name: "家庭账本" }),
+    ).toBeInTheDocument();
+    expect(within(summary).getByText("成员 2 人 · JPY")).toBeInTheDocument();
+    expect(within(summary).getByText("使用中")).toBeInTheDocument();
   });
 
-  it("显示基础信息和成员列表，且不显示我的设置与危险操作", () => {
-    const { container } = renderWithUserTheme(
-      <LedgerSettingsTemplate
-        {...view}
-        errorMessage={null}
-        inviteAction={inviteAction}
-        updateLedgerSettingsAction={vi.fn(async () => {})}
-      />,
-    );
-
-    expect(screen.getByLabelText("账本名称")).toHaveValue("家庭账本");
-    expect(within(container).getByText("JPY 日元")).toBeInTheDocument();
-    expect(within(container).getByText("DENG SONGWEN")).toBeInTheDocument();
-    expect(within(container).getByText("配偶")).toBeInTheDocument();
-    expect(within(container).queryByText("我的设置")).not.toBeInTheDocument();
-    expect(within(container).queryByText("危险操作")).not.toBeInTheDocument();
-  });
-
-  it("明细特殊状态关闭时仍显示已有账本的关闭说明", () => {
-    renderWithUserTheme(
-      <LedgerSettingsTemplate
-        {...view}
-        errorMessage={null}
-        inviteAction={inviteAction}
-        updateLedgerSettingsAction={vi.fn(async () => {})}
-      />,
-    );
+  it("显示基础信息、记账功能和成员列表，不显示整页保存栏", () => {
+    renderSettings();
 
     expect(
-      screen.getByRole("switch", { name: "启用特殊状态" }),
+      screen.getByRole("button", { name: /账本名称.*家庭账本/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /默认货币.*JPY 日元/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "明细特殊状态" }),
     ).not.toBeChecked();
+    expect(screen.getByRole("button", { name: /DENG SONGWEN/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /配偶.*成员/ })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "保存修改" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "取消" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("多账户付款开关以已保存的值初始化，切换后随表单提交", () => {
-    const { container } = renderWithUserTheme(
-      <LedgerSettingsTemplate
-        {...view}
-        errorMessage={null}
-        inviteAction={inviteAction}
-        ledger={{ ...view.ledger, multiAccountPaymentEnabled: true }}
-        updateLedgerSettingsAction={vi.fn(async () => {})}
-      />,
-    );
-    const toggle = screen.getByRole("switch", {
-      name: ledgerFeatureSettingMessages.multiAccountPayment.switchLabel,
+  it("修改账本名称后立即保存全部账本字段", async () => {
+    const action = vi.fn(async () => ({ success: "ok" }));
+    renderSettings({ updateLedgerSettingsAction: action });
+
+    fireEvent.click(screen.getByRole("button", { name: /账本名称/ }));
+    const dialog = screen.getByRole("dialog", { name: "账本名称" });
+    fireEvent.change(within(dialog).getByLabelText("账本名称"), {
+      target: { value: "  新家  " },
     });
-    const hiddenInput = container.querySelector<HTMLInputElement>(
-      'input[name="multiAccountPaymentEnabled"]',
+    fireEvent.click(within(dialog).getByRole("button", { name: "保存" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "账本名称" }),
+      ).not.toBeInTheDocument(),
     );
+    expect(submittedFields(action)).toEqual({
+      baseCurrency: "JPY",
+      intent: "ledger",
+      ledgerId: view.ledger.id,
+      ledgerName: "新家",
+      multiAccountPaymentEnabled: "false",
+      transactionItemSpecialStatusEnabled: "false",
+    });
+    expect(screen.getByRole("heading", { name: "新家" })).toBeInTheDocument();
+    expect(screen.getByText("保存成功")).toBeInTheDocument();
+  });
+
+  it("账本名称没有变化时不能保存", () => {
+    renderSettings();
+
+    fireEvent.click(screen.getByRole("button", { name: /账本名称/ }));
+
+    expect(
+      within(screen.getByRole("dialog", { name: "账本名称" })).getByRole(
+        "button",
+        { name: "保存" },
+      ),
+    ).toBeDisabled();
+  });
+
+  it("拨动开关立即保存，失败时恢复原值", async () => {
+    const action = vi.fn(async () => ({ error: "失败" }));
+    renderSettings({
+      ledger: { ...view.ledger, multiAccountPaymentEnabled: true },
+      updateLedgerSettingsAction: action,
+    });
+    const toggle = screen.getByRole("switch", { name: "多账户付款" });
 
     expect(toggle).toBeChecked();
-    expect(hiddenInput).toHaveValue("true");
+    fireEvent.click(toggle);
+
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    expect(submittedFields(action)).toMatchObject({
+      multiAccountPaymentEnabled: "false",
+    });
+    await waitFor(() => expect(toggle).not.toBeDisabled());
+    expect(toggle).toBeChecked();
+  });
+
+  it("拨动开关保存成功后保持新值", async () => {
+    const action = vi.fn(async () => ({ success: "ok" }));
+    renderSettings({ updateLedgerSettingsAction: action });
+    const toggle = screen.getByRole("switch", { name: "明细特殊状态" });
 
     fireEvent.click(toggle);
 
-    expect(toggle).not.toBeChecked();
-    expect(hiddenInput).toHaveValue("false");
+    await waitFor(() => expect(toggle).toBeChecked());
+    expect(submittedFields(action)).toMatchObject({
+      transactionItemSpecialStatusEnabled: "true",
+    });
   });
 
   it("关闭多账户付款被拒绝时显示保存失败原因", () => {
     const message =
       "账本内仍有使用多个账户的记录，请先把这些记录改为单个账户后再关闭该功能。";
-    renderWithUserTheme(
-      <LedgerSettingsTemplate
-        {...view}
-        errorKey="multi-account-payment-has-records"
-        errorMessage={message}
-        inviteAction={inviteAction}
-        ledger={{ ...view.ledger, multiAccountPaymentEnabled: true }}
-        updateLedgerSettingsAction={vi.fn(async () => {})}
-      />,
-    );
+    renderSettings({
+      errorKey: "multi-account-payment-has-records",
+      errorMessage: message,
+      ledger: { ...view.ledger, multiAccountPaymentEnabled: true },
+    });
 
     expect(screen.getByText(message)).toBeInTheDocument();
+  });
+
+  it("没有修改权限时只显示值，开关不可用，也没有邀请入口", () => {
+    renderSettings({ canEditLedger: false });
+
+    expect(
+      screen.queryByRole("button", { name: /账本名称/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("JPY 日元")).toBeVisible();
+    expect(screen.getByRole("switch", { name: "明细特殊状态" })).toBeDisabled();
+    expect(screen.getByRole("switch", { name: "多账户付款" })).toBeDisabled();
+    expect(
+      screen.queryByRole("button", { name: /邀请成员/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("点击成员后显示成员设置弹窗", () => {
@@ -221,11 +278,7 @@ describe("LedgerSettingsTemplate", () => {
     fireEvent.click(screen.getByRole("button", { name: /配偶/ }));
 
     expect(screen.getByLabelText("粉樱")).toBeDisabled();
-    expect(
-      screen
-        .getAllByRole("button", { name: "保存修改" })
-        .every((button) => button.hasAttribute("disabled")),
-    ).toBe(true);
+    expect(screen.getByRole("button", { name: "保存修改" })).toBeDisabled();
   });
 
   it("普通成员可以编辑自己的当前账本昵称和个性色，但不能编辑权限", () => {
@@ -256,31 +309,7 @@ describe("LedgerSettingsTemplate", () => {
       "aria-disabled",
       "true",
     );
-    expect(
-      screen
-        .getAllByRole("button", { name: "保存修改" })
-        .some((button) => !button.hasAttribute("disabled")),
-    ).toBe(true);
-  });
-
-  it("保存按钮和取消按钮显示正确", () => {
-    const action = vi.fn(async () => {});
-
-    const { container } = renderWithUserTheme(
-      <LedgerSettingsTemplate
-        {...view}
-        errorMessage={null}
-        inviteAction={inviteAction}
-        updateLedgerSettingsAction={action}
-      />,
-    );
-
-    expect(
-      within(container).getByRole("button", { name: "保存修改" }),
-    ).toBeInTheDocument();
-    expect(
-      within(container).getByRole("link", { name: "取消" }),
-    ).toHaveAttribute("href", "/ledgers");
+    expect(screen.getByRole("button", { name: "保存修改" })).toBeEnabled();
   });
 
   it("传入错误信息时显示失败反馈", () => {
@@ -320,7 +349,7 @@ describe("LedgerSettingsTemplate", () => {
         />,
       );
 
-      expect(screen.getAllByRole("button", { name: /^邀请成员/ })).toHaveLength(
+      expect(screen.getAllByRole("button", { name: "邀请成员" })).toHaveLength(
         1,
       );
       expect(
@@ -332,7 +361,7 @@ describe("LedgerSettingsTemplate", () => {
       expect(screen.getByLabelText(/修改名字/)).toHaveValue("奶奶");
     });
 
-    it("普通成员只读看到占位摘要", () => {
+    it("普通成员只看到待邀请", () => {
       renderWithUserTheme(
         <LedgerSettingsTemplate
           {...view}
@@ -347,14 +376,13 @@ describe("LedgerSettingsTemplate", () => {
       expect(
         screen.getByRole("button", { name: "奶奶，待邀请" }),
       ).toBeVisible();
-      expect(screen.getByRole("button", { name: /^邀请成员/ })).toBeDisabled();
     });
   });
 });
 
-describe("LedgerSettingsTemplate 危险操作", () => {
+describe("LedgerSettingsTemplate 删除账本", () => {
   it.each(["owner", "admin", "member", "viewer"] as const)(
-    "仅 owner 显示危险区：%s",
+    "仅 owner 显示删除账本：%s",
     (role) => {
       renderWithUserTheme(
         <LedgerSettingsTemplate
@@ -367,7 +395,7 @@ describe("LedgerSettingsTemplate 危险操作", () => {
           updateLedgerSettingsAction={async () => {}}
         />,
       );
-      expect(Boolean(screen.queryByRole("heading", { name: "危险操作" }))).toBe(
+      expect(Boolean(screen.queryByRole("button", { name: "删除账本" }))).toBe(
         role === "owner",
       );
     },

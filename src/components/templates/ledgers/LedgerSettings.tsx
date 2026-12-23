@@ -2,45 +2,45 @@
 
 import AdminPanelSettingsRoundedIcon from "@mui/icons-material/AdminPanelSettingsRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import CurrencyYenRoundedIcon from "@mui/icons-material/CurrencyYenRounded";
-import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import PaletteRoundedIcon from "@mui/icons-material/PaletteRounded";
+import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
-import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
+import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
-import { alpha } from "@mui/material/styles";
 import Stack from "@mui/material/Stack";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import {
+  createElement,
   startTransition,
   useEffect,
   useEffectEvent,
   useId,
   useRef,
   useState,
+  type ElementType,
   type ReactNode,
 } from "react";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
-import { SoftCard } from "atoms/ui/SoftCard";
-import { ledgerDeletionMessages } from "config/ledgerDeletionMessages";
 import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
-import { ListRowButton } from "molecules/ui/ListRowButton";
+import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
 import {
   FailureFeedbackDialog,
   SuccessFeedbackDialog,
 } from "molecules/ui/OperationFeedbackDialogs";
+import { SectionCard } from "molecules/ui/SectionCard";
 import {
   BackLayerScope,
   useSelectBackLayer,
@@ -48,15 +48,24 @@ import {
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { AccountFormDialogShell } from "organisms/accounts/AccountFormDialogShell/AccountFormDialogShell";
+import {
+  LedgerBasicInfoDialog,
+  type LedgerBasicInfoField,
+} from "organisms/ledgers/LedgerBasicInfoDialog/LedgerBasicInfoDialog";
 import { LedgerDeletion } from "organisms/ledgers/LedgerDeletion/LedgerDeletion";
 import type { DeleteLedgerAction } from "organisms/ledgers/LedgerDeletion/useLedgerDeletion";
 import { LedgerInviteEntry } from "organisms/ledgers/LedgerInviteEntry/LedgerInviteEntry";
-import { LedgerMultiAccountPaymentSetting } from "organisms/ledgers/LedgerMultiAccountPaymentSetting/LedgerMultiAccountPaymentSetting";
-import { LedgerSpecialStatusSetting } from "organisms/ledgers/LedgerSpecialStatusSetting/LedgerSpecialStatusSetting";
+import { getLedgerIcon } from "organisms/ledgers/ledgerIcon/ledgerIcon";
 import {
   bottomNavigationLayout,
   stackedFeedbackBottomOffset,
 } from "organisms/navigation/bottomNavigationLayout";
+import {
+  SettingsEntryButton,
+  SettingsEntryGroupCard,
+  SettingsSwitchEntry,
+  SettingsValueEntry,
+} from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
@@ -69,15 +78,17 @@ import {
   ledgerRoleOptions,
   type LedgerInviteStateAction,
   type LedgerPlaceholderMemberActions,
-  type LedgerSettingsActionState,
   type LedgerSettingsMember,
   type LedgerSettingsView,
   type LoadLedgerDeletionImpactAction,
 } from "types/ledgers";
 
-type SettingsAction = (
-  data: FormData,
-) => Promise<LedgerSettingsActionState | void>;
+import {
+  useLedgerSettingsSave,
+  type LedgerSettingsSaveAction,
+} from "./useLedgerSettingsSave";
+
+type SettingsAction = LedgerSettingsSaveAction;
 
 function useSettingsForm({
   fields,
@@ -88,7 +99,7 @@ function useSettingsForm({
   fields: Record<string, string>;
   action: SettingsAction;
   onSaved: () => void;
-  onClose?: () => void;
+  onClose: () => void;
 }) {
   const formId = useId();
   const [baseline, setBaseline] = useState(() => Object.values(fields));
@@ -101,7 +112,7 @@ function useSettingsForm({
       (value, index) => value !== baseline[index],
     ),
     saveFormId: formId,
-    layer: onClose ? 0 : null,
+    layer: 0,
     onClose,
   });
 
@@ -153,6 +164,8 @@ type LedgerSettingsTemplateProps = LedgerSettingsView & {
   errorMessage: string | null;
   inviteAction: LedgerInviteStateAction;
   inviteToken?: string | null;
+  /** 账本在账本管理列表中的位置，用于取与列表一致的账本图标。 */
+  iconIndex?: number;
   /** 只有 owner/admin 会传入；其他成员只读占位摘要。 */
   placeholderMemberActions?: LedgerPlaceholderMemberActions | null;
   saveResult?: LedgerSettingsSaveResult | null;
@@ -170,6 +183,7 @@ export function LedgerSettingsTemplate(props: LedgerSettingsTemplateProps) {
 function LedgerSettingsContent({
   canEditLedger,
   deleteLedgerAction,
+  iconIndex = 0,
   loadDeletionImpactAction,
   currentUser,
   errorKey = null,
@@ -190,28 +204,18 @@ function LedgerSettingsContent({
   const [previousSaveResult, setPreviousSaveResult] = useState(saveResult);
   const [selectedMember, setSelectedMember] =
     useState<LedgerSettingsMember | null>(null);
-  const [ledgerName, setLedgerName] = useState(ledger.name);
-  const [baseCurrency, setBaseCurrency] = useState(ledger.baseCurrency);
-  const [specialStatusEnabled, setSpecialStatusEnabled] = useState(
-    ledger.transactionItemSpecialStatusEnabled ?? false,
+  const [editingField, setEditingField] = useState<LedgerBasicInfoField | null>(
+    null,
   );
-  const [multiAccountPaymentEnabled, setMultiAccountPaymentEnabled] = useState(
-    ledger.multiAccountPaymentEnabled ?? false,
-  );
-  const currencyMenu = useSelectBackLayer(1);
-  const form = useSettingsForm({
-    fields: {
-      ledgerName,
-      baseCurrency,
-      transactionItemSpecialStatusEnabled: String(specialStatusEnabled),
-      multiAccountPaymentEnabled: String(multiAccountPaymentEnabled),
-    },
+  const settings = useLedgerSettingsSave({
     action: updateLedgerSettingsAction,
-    onSaved: () => setIsSaveSuccessOpen(true),
+    ledger,
   });
   const enqueuedErrorKeysRef = useRef(new Set<string>());
   const errorFeedbackIdRef = useRef(0);
   const clearResultParam = useClearQueryParam("result");
+  const LedgerIcon = getLedgerIcon(ledger.name, iconIndex);
+  const hasRowsAfterMembers = canEditLedger || placeholderMembers.length > 0;
 
   useEffect(() => {
     if (errorMessage === null || errorKey === null) return;
@@ -247,6 +251,12 @@ function LedgerSettingsContent({
     if (saveResult !== null) clearResultParam();
   }
 
+  async function saveBasicInfo(field: LedgerBasicInfoField, value: string) {
+    const saved = await settings.save({ [field]: value });
+    if (saved) setIsSaveSuccessOpen(true);
+    return saved;
+  }
+
   return (
     <SettingsPageLayout
       back={{
@@ -255,171 +265,152 @@ function LedgerSettingsContent({
       }}
       title={ledgerSettingsPageMessages.title}
     >
-      <Stack
-        component="form"
-        action={form.submit}
-        id={form.formId}
-        spacing={1.45}
-        sx={formSx}
-        useFlexGap
-      >
-        <input name="intent" type="hidden" value="ledger" />
-        <input name="ledgerId" type="hidden" value={ledger.id} />
-
-        {ledger.isCurrent ? (
-          <Chip
-            color="success"
-            icon={<CheckRoundedIcon />}
-            label="当前使用中"
-            sx={statusChipSx}
-          />
-        ) : null}
-
-        <SettingsSection title="基础信息">
-          <SoftCard sx={sectionCardSx}>
-            <Stack spacing={1.5}>
-              <SettingsField icon={<HomeRoundedIcon />} label="账本名称">
-                <TextField
-                  autoComplete="off"
-                  disabled={!canEditLedger || form.pending}
-                  fullWidth
-                  name="ledgerName"
-                  onChange={(event) => setLedgerName(event.target.value)}
-                  required
-                  slotProps={{ htmlInput: { "aria-label": "账本名称" } }}
-                  value={ledgerName}
-                />
-              </SettingsField>
-
-              <SettingsDivider />
-
-              <SettingsField icon={<CurrencyYenRoundedIcon />} label="默认货币">
-                <TextField
-                  disabled={!canEditLedger || form.pending}
-                  fullWidth
-                  name="baseCurrency"
-                  onChange={(event) => setBaseCurrency(event.target.value)}
-                  required
-                  select
-                  slotProps={{
-                    htmlInput: { "aria-label": "默认货币" },
-                    select: currencyMenu,
-                  }}
-                  value={baseCurrency}
-                >
-                  {ledgerCurrencyOptions.map((option) => (
-                    <MenuItem key={option.value} value={option.value}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                  {!ledgerCurrencyOptions.some(
-                    (option) => option.value === ledger.baseCurrency,
-                  ) ? (
-                    <MenuItem value={ledger.baseCurrency}>
-                      {ledger.baseCurrency}
-                    </MenuItem>
-                  ) : null}
-                </TextField>
-              </SettingsField>
-
-              {!canEditLedger ? (
-                <HelperText>
-                  只有管理员或所有者可以修改账本名称与默认货币。
-                </HelperText>
-              ) : null}
+      <Stack spacing={1.25} sx={pageSx}>
+        <SectionCard
+          component="section"
+          aria-label={settings.values.ledgerName}
+        >
+          <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
+            <Box sx={summaryIconSx}>{createElement(LedgerIcon)}</Box>
+            <Stack spacing={0.4} sx={{ flex: 1, minWidth: 0 }}>
+              <Typography component="h2" noWrap sx={summaryNameSx}>
+                {settings.values.ledgerName}
+              </Typography>
+              <Typography color="textSecondary" variant="body2">
+                {ledgerSettingsPageMessages.summary(
+                  members.length,
+                  settings.values.baseCurrency,
+                )}
+              </Typography>
             </Stack>
-          </SoftCard>
-        </SettingsSection>
-
-        <input
-          name="transactionItemSpecialStatusEnabled"
-          type="hidden"
-          value={String(specialStatusEnabled)}
-        />
-        <LedgerSpecialStatusSetting
-          canEdit={canEditLedger && !form.pending}
-          enabled={specialStatusEnabled}
-          onChange={setSpecialStatusEnabled}
-        />
-
-        <input
-          name="multiAccountPaymentEnabled"
-          type="hidden"
-          value={String(multiAccountPaymentEnabled)}
-        />
-        <LedgerMultiAccountPaymentSetting
-          canEdit={canEditLedger && !form.pending}
-          enabled={multiAccountPaymentEnabled}
-          onChange={setMultiAccountPaymentEnabled}
-        />
-
-        <SettingsSection title="成员">
-          <SoftCard sx={sectionCardSx}>
-            <Stack spacing={1.25}>
-              {members.map((member, index) => (
-                <MemberRow
-                  isLast={index === members.length - 1}
-                  key={member.userId}
-                  member={member}
-                  onClick={() => setSelectedMember(member)}
-                />
-              ))}
-              <Box aria-hidden="true" sx={memberNoteDividerSx} />
-              <LedgerInviteEntry
-                action={inviteAction}
-                canInvite={canEditLedger}
-                ledgerId={ledger.id}
-                ledgerName={ledger.name}
-                placeholderMemberActions={placeholderMemberActions}
-                placeholderMembers={placeholderMembers}
-                token={inviteToken}
+            {ledger.isCurrent ? (
+              <Chip
+                label={ledgerSettingsPageMessages.current}
+                size="small"
+                sx={currentChipSx}
               />
-            </Stack>
-          </SoftCard>
-        </SettingsSection>
+            ) : null}
+          </Stack>
+        </SectionCard>
+
+        <SettingsEntryGroupCard label={ledgerSettingsPageMessages.basicInfo}>
+          {basicInfoFields.map(({ field, icon }, index) => {
+            const label = ledgerSettingsPageMessages[field];
+            const value =
+              field === "baseCurrency"
+                ? getCurrencyLabel(settings.values.baseCurrency)
+                : settings.values.ledgerName;
+            const isLast = index === basicInfoFields.length - 1;
+
+            return canEditLedger ? (
+              <SettingsEntryButton
+                icon={icon}
+                isLast={isLast}
+                key={field}
+                label={label}
+                onClick={() => setEditingField(field)}
+                trailing={value}
+              />
+            ) : (
+              <SettingsValueEntry
+                icon={icon}
+                isLast={isLast}
+                key={field}
+                label={label}
+                value={value}
+              />
+            );
+          })}
+        </SettingsEntryGroupCard>
+
+        <SettingsEntryGroupCard
+          label={ledgerSettingsPageMessages.features}
+          showLabel
+        >
+          <SettingsSwitchEntry
+            checked={settings.values.transactionItemSpecialStatusEnabled}
+            description={ledgerSettingsPageMessages.specialStatusDescription}
+            disabled={!canEditLedger || settings.pendingField !== null}
+            icon={ReceiptLongOutlinedIcon}
+            isLast={false}
+            label={ledgerSettingsPageMessages.specialStatus}
+            onChange={(checked) =>
+              void settings.save(
+                { transactionItemSpecialStatusEnabled: checked },
+                "transactionItemSpecialStatusEnabled",
+              )
+            }
+            pending={
+              settings.pendingField === "transactionItemSpecialStatusEnabled"
+            }
+          />
+          <SettingsSwitchEntry
+            checked={settings.values.multiAccountPaymentEnabled}
+            disabled={!canEditLedger || settings.pendingField !== null}
+            icon={PaymentsOutlinedIcon}
+            isLast
+            label={ledgerSettingsPageMessages.multiAccountPayment}
+            onChange={(checked) =>
+              void settings.save(
+                { multiAccountPaymentEnabled: checked },
+                "multiAccountPaymentEnabled",
+              )
+            }
+            pending={settings.pendingField === "multiAccountPaymentEnabled"}
+          />
+        </SettingsEntryGroupCard>
+
+        <SettingsEntryGroupCard
+          label={ledgerSettingsPageMessages.members}
+          showLabel
+        >
+          {members.map((member, index) => (
+            <SettingsEntryButton
+              isLast={!hasRowsAfterMembers && index === members.length - 1}
+              key={member.userId}
+              label={member.displayName}
+              leading={
+                <LedgerMemberAvatar
+                  avatarUrl={member.avatarUrl}
+                  displayColor={member.displayColor}
+                />
+              }
+              onClick={() => setSelectedMember(member)}
+              trailing={ledgerRoleLabels[member.role]}
+              trailingTone="secondary"
+            />
+          ))}
+          <LedgerInviteEntry
+            action={inviteAction}
+            canInvite={canEditLedger}
+            ledgerId={ledger.id}
+            ledgerName={ledger.name}
+            placeholderMemberActions={placeholderMemberActions}
+            placeholderMembers={placeholderMembers}
+            token={inviteToken}
+          />
+        </SettingsEntryGroupCard>
 
         {ledger.currentUserRole === "owner" &&
         deleteLedgerAction &&
         loadDeletionImpactAction ? (
-          <SettingsSection title={ledgerDeletionMessages.section} danger>
-            <SoftCard
-              sx={{
-                ...sectionCardSx,
-                border: "1px solid",
-                borderColor: "error.light",
-                bgcolor: (theme) => alpha(theme.palette.error.main, 0.04),
-              }}
-            >
-              <LedgerDeletion
-                ledger={ledger}
-                action={deleteLedgerAction}
-                loadImpact={loadDeletionImpactAction}
-              />
-            </SoftCard>
-          </SettingsSection>
+          <LedgerDeletion
+            ledger={ledger}
+            action={deleteLedgerAction}
+            loadImpact={loadDeletionImpactAction}
+          />
         ) : null}
-
-        <Stack direction="row" spacing={1.5} sx={actionBarSx}>
-          <Button
-            component={Link}
-            fullWidth
-            href={routePaths.ledgers}
-            sx={cancelButtonSx}
-            variant="outlined"
-          >
-            取消
-          </Button>
-          <PrimaryActionButton
-            disabled={!canEditLedger}
-            pending={form.pending}
-            pendingLabel={actionPendingMessages.save}
-            fullWidth
-            type="submit"
-          >
-            保存修改
-          </PrimaryActionButton>
-        </Stack>
       </Stack>
+
+      {editingField ? (
+        <LedgerBasicInfoDialog
+          field={editingField}
+          initialValue={settings.values[editingField]}
+          key={editingField}
+          onClose={() => setEditingField(null)}
+          onSubmit={(value) => saveBasicInfo(editingField, value)}
+        />
+      ) : null}
 
       <MemberSettingsDialog
         canManageMembers={canEditLedger}
@@ -431,7 +422,6 @@ function LedgerSettingsContent({
         updateLedgerSettingsAction={updateLedgerSettingsAction}
       />
 
-      <UnsavedChangesDialog {...form.guard.dialogProps} />
       {errorFeedbacks.map((feedback, index) => (
         <FailureFeedbackDialog
           aboveModal
@@ -440,7 +430,7 @@ function LedgerSettingsContent({
           key={feedback.id}
           onClose={() => closeErrorFeedback(feedback.id)}
           open
-          title="账本设置保存失败"
+          title={ledgerSettingsPageMessages.saveFailed}
         />
       ))}
       <SuccessFeedbackDialog
@@ -454,36 +444,18 @@ function LedgerSettingsContent({
   );
 }
 
-function SettingsSection({
-  children,
-  title,
-  danger = false,
-}: {
-  children: ReactNode;
-  title: string;
-  danger?: boolean;
-}) {
+const basicInfoFields = [
+  { field: "ledgerName", icon: EditOutlinedIcon },
+  { field: "baseCurrency", icon: CurrencyYenRoundedIcon },
+] as const satisfies readonly {
+  field: LedgerBasicInfoField;
+  icon: ElementType<SvgIconProps>;
+}[];
+
+function getCurrencyLabel(currency: string) {
   return (
-    <Stack component="section" spacing={0.9}>
-      <Typography
-        component="h2"
-        sx={{
-          ...sectionTitleSx,
-          ...(danger
-            ? {
-                color: "error.main",
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-              }
-            : {}),
-        }}
-      >
-        {danger && <WarningRoundedIcon />}
-        {title}
-      </Typography>
-      {children}
-    </Stack>
+    ledgerCurrencyOptions.find((option) => option.value === currency)?.label ??
+    currency
   );
 }
 
@@ -526,57 +498,6 @@ function HelperText({ children }: { children: ReactNode }) {
       <Typography variant="body2" sx={{ fontWeight: 500 }}>
         {children}
       </Typography>
-    </Stack>
-  );
-}
-
-function MemberRow({
-  isLast,
-  member,
-  onClick,
-}: {
-  isLast: boolean;
-  member: LedgerSettingsMember;
-  onClick: () => void;
-}) {
-  const colorToken = themeColorTokens[member.displayColor];
-
-  return (
-    <Stack spacing={1.15}>
-      <ListRowButton
-        avatar={
-          member.avatarUrl ? (
-            <Box
-              alt=""
-              component="img"
-              src={member.avatarUrl}
-              sx={memberAvatarImageSx}
-            />
-          ) : (
-            <PersonRoundedIcon />
-          )
-        }
-        avatarSx={memberAvatarSx(colorToken.accent, colorToken.accentSoft)}
-        onClick={onClick}
-        subtitle={
-          member.email ? (
-            <Typography color="textSecondary" noWrap variant="body2">
-              {member.email}
-            </Typography>
-          ) : null
-        }
-        title={member.displayName}
-        trailing={
-          <>
-            <Chip
-              label={ledgerRoleLabels[member.role]}
-              sx={roleChipSx(member.role)}
-            />
-            <ChevronRightRoundedIcon sx={memberChevronSx} />
-          </>
-        }
-      />
-      {!isLast ? <SettingsDivider /> : null}
     </Stack>
   );
 }
@@ -842,37 +763,6 @@ function getVisibleColorOptions(currentColor: ThemeColorKey) {
     : ([currentColor, ...ledgerMemberColorOptions] as const);
 }
 
-const formSx = {
-  pb: `calc(${bottomNavigationLayout.shellPaddingBottom} + 24px)`,
-};
-
-const statusChipSx = {
-  ...typographyStyles.chipBadge,
-  alignSelf: "flex-start",
-  bgcolor: "var(--user-theme-business-completed-bg)",
-  color: "var(--user-theme-business-completed-text)",
-  fontSize: 14,
-  fontWeight: 800,
-  height: 34,
-  px: 0.6,
-  "& .MuiChip-icon": {
-    color: "inherit",
-    fontSize: 20,
-  },
-};
-
-const sectionTitleSx = {
-  ...typographyStyles.cardTitle,
-  fontSize: { xs: 18, sm: 19 },
-  fontWeight: 900,
-  px: 0.35,
-};
-
-const sectionCardSx = {
-  borderRadius: `${designTokens.radius.lg}px`,
-  p: { xs: 1.5, sm: 1.75 },
-};
-
 const iconBoxSx = {
   alignItems: "center",
   bgcolor: "var(--user-theme-icon-badge-bg)",
@@ -900,12 +790,6 @@ const dividerSx = {
   ml: 7.35,
 };
 
-const memberNoteDividerSx = {
-  borderTop: "1px solid",
-  borderColor: "divider",
-  ml: 7.35,
-};
-
 const helperTextSx = {
   alignItems: "center",
   color: "text.secondary",
@@ -920,55 +804,6 @@ const helperIconSx = {
   "& .MuiSvgIcon-root": {
     fontSize: 18,
   },
-};
-
-function memberAvatarSx(accent: string, accentSoft: string) {
-  return {
-    alignItems: "center",
-    bgcolor: accentSoft,
-    border: "1px solid",
-    borderColor: accent,
-    borderRadius: "50%",
-    color: accent,
-    display: "inline-flex",
-    flexShrink: 0,
-    height: 44,
-    justifyContent: "center",
-    overflow: "hidden",
-    width: 44,
-    "& .MuiSvgIcon-root": {
-      fontSize: 26,
-    },
-  } as const;
-}
-
-const memberAvatarImageSx = {
-  display: "block",
-  height: "100%",
-  objectFit: "cover",
-  width: "100%",
-};
-
-function roleChipSx(role: LedgerSettingsMember["role"]) {
-  const isAdmin = role === "owner" || role === "admin";
-
-  return {
-    ...typographyStyles.chipBadge,
-    bgcolor: isAdmin
-      ? "var(--user-theme-business-completed-bg)"
-      : "action.hover",
-    color: isAdmin
-      ? "var(--user-theme-business-completed-text)"
-      : "text.secondary",
-    flexShrink: 0,
-    fontWeight: 800,
-  } as const;
-}
-
-const memberChevronSx = {
-  color: "text.secondary",
-  flexShrink: 0,
-  fontSize: 24,
 };
 
 const dialogHeaderSx = {
@@ -1037,21 +872,42 @@ function colorSwatchSx(accent: string) {
   } as const;
 }
 
-const actionBarSx = {
-  bgcolor: "background.paper",
-  bottom: 0,
-  left: 0,
-  mx: { xs: -0.75 },
-  px: { xs: 1.5, sm: 2 },
-  py: { xs: 1.2, sm: 1.4 },
-  position: "sticky",
-  zIndex: 1,
-};
-
 const cancelButtonSx = {
   borderColor: "var(--user-theme-action-text)",
   borderRadius: `${designTokens.radius.full}px`,
   color: "text.secondary",
   fontWeight: 900,
   minHeight: 48,
+};
+
+const pageSx = {
+  pb: `calc(${bottomNavigationLayout.shellPaddingBottom} + 24px)`,
+};
+
+const summaryIconSx = {
+  alignItems: "center",
+  bgcolor: "var(--user-theme-icon-badge-bg)",
+  borderRadius: "50%",
+  color: "var(--user-theme-icon-badge-color)",
+  display: "inline-flex",
+  flexShrink: 0,
+  height: 56,
+  justifyContent: "center",
+  width: 56,
+  "& .MuiSvgIcon-root": {
+    fontSize: 30,
+  },
+};
+
+const summaryNameSx = {
+  ...typographyStyles.cardTitle,
+  fontSize: 20,
+};
+
+const currentChipSx = {
+  ...typographyStyles.chipBadge,
+  bgcolor: "var(--user-theme-business-completed-bg)",
+  color: "var(--user-theme-business-completed-text)",
+  flexShrink: 0,
+  fontWeight: 800,
 };

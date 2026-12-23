@@ -1,4 +1,5 @@
 import { canManageMasterData } from "internal/ledger";
+import type { BatchArchiveSummary } from "internal/shared/entity/batchArchive";
 import {
   categoryErrorCodes,
   categoryErrorMessages,
@@ -113,6 +114,12 @@ export type ActiveCategorySummary = CategorySummary &
 
 export interface CategoryService extends CategoryQueryService {
   archive(input: ArchiveCategoryInput): Promise<void>;
+  /** 多选删除小分类（#1327）：系统分类、大分类、已经被删除的跳过并计数。 */
+  archiveMany(input: {
+    categoryIds: string[];
+    ledgerId: string;
+    userId: string;
+  }): Promise<BatchArchiveSummary>;
   create(input: CreateCategoryInput): Promise<string>;
   getCategoriesView(input: {
     ledgerId: string;
@@ -231,7 +238,7 @@ export function createCategoryService({
           categoryRepository.archive({
             archivedAt: new Date().toISOString(),
             archivedBy: userId,
-            categoryId,
+            categoryIds: [categoryId],
             includeChildren: category.parentId === null,
             ledgerId,
           }),
@@ -240,6 +247,35 @@ export function createCategoryService({
       if (archivedCount === 0) {
         throw conflictError(categoryErrorCodes.archiveFailed);
       }
+    },
+
+    async archiveMany({ categoryIds, ledgerId, userId }) {
+      await requireManagePermission(ledgerId, userId);
+
+      const archivableIds = (
+        await withOperationError(categoryErrorCodes.archiveFailed, () =>
+          categoryRepository.findActiveByIds({ categoryIds, ledgerId }),
+        )
+      )
+        .filter((category) => category.parentId !== null && !category.systemKey)
+        .map((category) => category.id);
+      const deletedCount =
+        archivableIds.length === 0
+          ? 0
+          : await withOperationError(categoryErrorCodes.archiveFailed, () =>
+              categoryRepository.archive({
+                archivedAt: new Date().toISOString(),
+                archivedBy: userId,
+                categoryIds: archivableIds,
+                includeChildren: false,
+                ledgerId,
+              }),
+            );
+
+      return {
+        deletedCount,
+        skippedCount: categoryIds.length - deletedCount,
+      };
     },
 
     async create(input) {

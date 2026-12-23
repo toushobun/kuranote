@@ -192,6 +192,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
     "&:hover": { bgcolor: "action.hover" },
   },
   ```
+- 底部导航栏固定在屏幕最下方（`appZIndex.bottomNavigation`），会盖住同层级以下的所有内容。页面内容由 `AppShell` 统一留出底部空间；自己写的固定 / 贴底元素（底部抽屉、贴底按钮、提示条等）必须显示在导航栏之上或避开它：底部抽屉用共用 `BottomSheetDrawer`（默认已在导航栏之上），贴底按钮与提示条用 `bottomNavigationLayout` 的偏移量。新页面、新弹层做完要在带底部导航的真实页面里确认最下面的内容没被挡住。
 
 ## 交互反馈
 
