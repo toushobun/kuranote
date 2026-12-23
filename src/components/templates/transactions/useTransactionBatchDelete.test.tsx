@@ -79,8 +79,11 @@ describe("useTransactionBatchDelete", () => {
 
     await waitFor(() => expect(onDeleted).toHaveBeenCalled());
     expect(deleteAction).toHaveBeenCalledWith(["a", "b"]);
-    expect(result.current.selection.active).toBe(false);
-    expect(result.current.feedback?.title).toBe("已删除 2 笔");
+    // 退出多选与结果提示是异步提交的状态更新，onDeleted 同步先被调用，要等渲染完成再断言。
+    await waitFor(() => {
+      expect(result.current.selection.active).toBe(false);
+      expect(result.current.feedback?.title).toBe("已删除 2 笔");
+    });
   });
 
   it("删除失败时留在确认弹窗显示错误，仍在多选中", async () => {

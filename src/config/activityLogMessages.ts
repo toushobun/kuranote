@@ -96,6 +96,9 @@ export const activityLogMessages = {
     role: "角色",
   },
   switchValues: { on: "开启", off: "关闭" },
+  /** 列表里账本设置的改动：「多账户付款 关闭 → 开启」。 */
+  settingChangeText: (row: { label: string; before: string; after: string }) =>
+    `${row.label} ${row.before} → ${row.after}`,
   importCounts: (success: number, failure: number) =>
     failure > 0
       ? `成功 ${success} 笔，失败 ${failure} 笔`

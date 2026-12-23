@@ -8,8 +8,10 @@ export const openApiTags = {
   category: "分类",
   merchant: "商家",
   transaction: "记账",
+  recurring: "定期记账",
   statistics: "统计",
   exchangeRate: "汇率",
+  activity: "操作记录",
   user: "我的",
   auth: "登录",
 } as const;

@@ -329,6 +329,14 @@ function settingTargetText(target: ActivitySettingTarget) {
   if (target.targetType === "ledger") {
     const before = target.before?.name;
     const after = target.after?.name;
+    const rows =
+      target.beforeSnapshot && target.afterSnapshot
+        ? buildSettingDiffRows(target.beforeSnapshot, target.afterSnapshot)
+        : [];
+    const others = rows.filter((row) => row.label !== m.diffLabels.name);
+    if (others.length > 0) {
+      return others.map(m.settingChangeText).join("、");
+    }
     return before && after && before !== after ? `${before} → ${after}` : name;
   }
   if (target.targetType === "member" && target.change === "update") {

@@ -46,11 +46,11 @@ describe("DashboardRecentTransactions", () => {
 
     expect(screen.getByRole("link", { name: /超市/ })).toHaveAttribute(
       "href",
-      "/transactions/other-member-record/edit",
+      "/transactions/other-member-record/edit?returnTo=%2Fdashboard",
     );
     expect(screen.getByRole("link", { name: /便利店/ })).toHaveAttribute(
       "href",
-      "/transactions/own-record/edit",
+      "/transactions/own-record/edit?returnTo=%2Fdashboard",
     );
   });
 

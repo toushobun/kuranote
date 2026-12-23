@@ -16,6 +16,7 @@ export function RecurringEntriesSkeleton() {
   return (
     <LoadingFade>
       <SettingsPageLayout
+        stickyHeader
         action={
           <Skeleton
             height={30}

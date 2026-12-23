@@ -767,57 +767,23 @@ async function checkCategoryCreate(browser) {
   return finishSession(session);
 }
 async function checkLedgerSettings(browser) {
+  // 账本基础信息与开关改为即时保存，页面本身不再有草稿；只验证成员设置弹窗的守卫。
   const session = await newSession(browser, "账本设置", "ledger-settings-page");
-  const { page, record, baseline } = session;
-  const name = page.getByRole("textbox", { name: "账本名称" });
-  await name.fill("保留账本草稿");
-  await position(page, "sentinel");
+  const { page, record } = session;
   await page.getByRole("button", { name: /验证成员/ }).click();
-  await page.getByRole("textbox", { name: "当前账本昵称" }).fill("已保存成员");
   const member = page.getByRole("dialog").filter({ hasText: "成员设置" });
+  const nickname = member.getByRole("textbox", { name: "当前账本昵称" });
+  await nickname.fill("成员草稿");
+  await browserBack(page);
+  await cancel(page);
+  assert.equal(await nickname.inputValue(), "成员草稿");
+  await record("成员设置：返回时提示未保存并保留草稿");
+
+  await nickname.fill("已保存成员");
   await member.getByRole("button", { name: "保存修改" }).click();
   await member.waitFor({ state: "hidden" });
-  await position(page, "sentinel");
-  await browserBack(page);
-  await cancel(page);
-  assert.equal(await name.inputValue(), "保留账本草稿");
-  await record("成员保存触发 revalidatePath 后仍保护账本草稿");
-
-  await page.getByRole("link", { name: "返回账本管理" }).click();
-  await cancel(page);
-  await page
-    .getByRole("navigation")
-    .getByRole("link", { name: "首页", exact: true })
-    .click();
-  await cancel(page);
-  await dismissReloadPrompt(page);
-  assert.equal(await name.inputValue(), "保留账本草稿");
-  await record("账本设置：页面返回、底部导航和刷新均保护草稿");
-
-  await name.fill("失败的账本名称");
-  await page.getByRole("button", { name: "保存修改" }).click();
-  await page.getByText("账本设置验证失败", { exact: true }).waitFor();
-  await browserBack(page);
-  await cancel(page);
-  assert.equal(await name.inputValue(), "失败的账本名称");
-  await record("账本设置保存失败后继续保护");
-
-  await name.fill("保存账本名称");
-  await browserBack(page);
-  await page.getByRole("button", { name: "保存并退出", exact: true }).click();
-  await page.waitForURL(sourceUrl);
-  await page.getByRole("heading", { name: "离开守卫兼容性验证" }).waitFor();
-  const returned = await record("账本设置确认保存后只返回来源一次");
-  assert.equal(returned.currentIndex, baseline.currentIndex - 1);
-  await page.goForward({ waitUntil: "commit" });
-  await name.waitFor();
-  assert.equal(await name.inputValue(), "验证账本");
-  await forwardPastInactiveSentinel(page);
-  const forwarded = await record(
-    "账本设置确认保存后可正常前进，失效哨兵不恢复草稿",
-  );
-  assert.equal(forwarded.currentIndex, baseline.currentIndex);
-  assert.equal(forwarded.length, returned.length);
+  await position(page, "base");
+  await record("成员设置保存后关闭弹窗，不再保护");
   return finishSession(session);
 }
 async function checkLedgerSetup(browser) {
@@ -1084,7 +1050,6 @@ async function checkUntouched(browser) {
       "edit-balance-adjustment-form",
       (page) => openAndCloseReceiptNote(page, "盘点"),
     ],
-    ["账本设置", "ledger-settings-page"],
   ];
   const result = {};
   for (const [link, formId, touch] of pages) {

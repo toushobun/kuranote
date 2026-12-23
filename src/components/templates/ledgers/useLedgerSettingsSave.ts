@@ -52,7 +52,7 @@ export function buildLedgerSettingsFormData(
 
 /**
  * 账本设置即时保存：每次改动都带上全部账本字段提交（Server Action 按整组校验）。
- * 保存中锁定，成功后以提交值为准；失败保持原值，失败原因由页面的错误反馈显示。
+ * 保存中先显示新值并锁定，成功后以提交值为准；失败撤回原值，失败原因由页面的错误反馈显示。
  */
 export function useLedgerSettingsSave({
   action,
@@ -63,6 +63,10 @@ export function useLedgerSettingsSave({
 }) {
   const [values, setValues] = useState(() => toValues(ledger));
   const [pendingField, setPendingField] = useState<PendingField | null>(null);
+  // 保存中先显示新值（开关立刻拨过去），失败后撤回。
+  const [optimistic, setOptimistic] = useState<Partial<LedgerSettingsValues>>(
+    {},
+  );
   const savingRef = useRef(false);
 
   async function save(
@@ -72,6 +76,7 @@ export function useLedgerSettingsSave({
     if (savingRef.current) return false;
     savingRef.current = true;
     setPendingField(field);
+    setOptimistic(patch);
     const next = { ...values, ...patch };
 
     try {
@@ -82,8 +87,9 @@ export function useLedgerSettingsSave({
     } finally {
       savingRef.current = false;
       setPendingField(null);
+      setOptimistic({});
     }
   }
 
-  return { pendingField, save, values };
+  return { pendingField, save, values: { ...values, ...optimistic } };
 }

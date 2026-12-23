@@ -7,6 +7,7 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { DataItemCard } from "atoms/ui/DataItemCard";
@@ -129,23 +130,22 @@ function ActivityLogDetail({
                   : getSingleTargetText(single, names)}
               </Typography>
               {diffRows.length ? <Divider /> : null}
-              {diffRows.map((row) => (
-                <Stack
-                  direction="row"
-                  key={row.label}
-                  spacing={1}
-                  sx={{ alignItems: "center", py: 1 }}
-                >
-                  <Typography sx={diffLabelSx} variant="body2">
-                    {row.label}
-                  </Typography>
-                  <Typography sx={diffBeforeSx}>{row.before}</Typography>
-                  <ArrowForwardRoundedIcon sx={diffArrowSx} />
-                  <Typography sx={{ fontWeight: 700, minWidth: 0 }}>
-                    {row.after}
-                  </Typography>
-                </Stack>
-              ))}
+              {diffRows.length ? (
+                <Box sx={diffGridSx}>
+                  {diffRows.map((row) => (
+                    <Fragment key={row.label}>
+                      <Typography sx={diffLabelSx} variant="body2">
+                        {row.label}
+                      </Typography>
+                      <Typography sx={diffBeforeSx}>{row.before}</Typography>
+                      <ArrowForwardRoundedIcon sx={diffArrowSx} />
+                      <Typography sx={{ fontWeight: 700, minWidth: 0 }}>
+                        {row.after}
+                      </Typography>
+                    </Fragment>
+                  ))}
+                </Box>
+              ) : null}
             </>
           ) : (
             <Stack divider={<Divider />}>
@@ -190,10 +190,18 @@ function ActivityLogDetail({
   );
 }
 
+/** 改前改后按列对齐：项目名按最长的一项占一行宽度，不折行。 */
+const diffGridSx = {
+  alignItems: "center",
+  columnGap: 1,
+  display: "grid",
+  gridTemplateColumns: "max-content minmax(0, auto) auto minmax(0, 1fr)",
+  rowGap: 2,
+  py: 1,
+} as const;
 const diffLabelSx = {
   color: "text.secondary",
-  flexShrink: 0,
-  width: 56,
+  whiteSpace: "nowrap",
 } as const;
 const diffBeforeSx = {
   color: "text.secondary",
@@ -202,6 +210,5 @@ const diffBeforeSx = {
 } as const;
 const diffArrowSx = {
   color: "text.secondary",
-  flexShrink: 0,
   fontSize: 18,
 } as const;

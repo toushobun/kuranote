@@ -6,9 +6,9 @@ import { designTokens } from "theme/theme";
 const { pressMoveThreshold } = designTokens.motion.navigationPush;
 
 /**
- * 列表项按下即变淡；滑动超过阈值或手势被系统取消（开始滚动）时恢复。
+ * 列表项按下即上色；滑动超过阈值或手势被系统取消（开始滚动）时恢复。
  * 抬手先恢复，真正跳转时由调用方 `hold()` 保持到页面被替换，
- * 这样未保存守卫在捕获阶段拦下点击时不会一直停在变淡状态。
+ * 这样未保存守卫在捕获阶段拦下点击时不会一直停在按下状态。
  */
 export function useNavigationPress() {
   const [pressed, setPressed] = useState(false);

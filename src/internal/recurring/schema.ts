@@ -100,3 +100,56 @@ export const recurringEntryInputSchema = z
       input.template.transferAmount > 0,
     { path: ["dueAction"] },
   ) satisfies z.ZodType<RecurringEntryInput>;
+
+// ---- 定期记账 API ----
+
+export const recurringLedgerParamsSchema = z.object({
+  ledgerId: z.string().uuid(),
+});
+
+export const recurringEntryParamsSchema = recurringLedgerParamsSchema.extend({
+  entryId: z.string().uuid(),
+});
+
+export const skipRecurringOccurrenceRequestSchema = z.object({
+  dueDate: isoDate,
+});
+
+export const previewRecurringDatesRequestSchema = z.object({
+  schedule: recurringScheduleSchema,
+});
+
+const recurringEntryViewSchema = z.object({
+  autoTime: z.string(),
+  canEdit: z.boolean(),
+  createdBy: z.string().uuid(),
+  dueAction: z.enum(recurringDueActions),
+  enabled: z.boolean(),
+  generateFrom: isoDate,
+  id: z.string().uuid(),
+  name: z.string().nullable(),
+  nextDueDate: isoDate.nullable(),
+  pendingDates: z.array(isoDate),
+  schedule: recurringScheduleSchema,
+  template: recurringTemplateSchema,
+});
+
+export const recurringEntryListResponseSchema = z.object({
+  entries: z.array(recurringEntryViewSchema),
+});
+export const recurringEntryResponseSchema = recurringEntryViewSchema;
+export const createdRecurringEntryResponseSchema = z.object({
+  id: z.string().uuid(),
+});
+export const recurringDatesResponseSchema = z.object({
+  dates: z.array(isoDate),
+});
+export const okResponseSchema = z.object({ ok: z.literal(true) });
+export const errorResponseSchema = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    requestId: z.string().optional(),
+    status: z.number().int(),
+  }),
+});

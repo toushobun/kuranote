@@ -21,6 +21,7 @@ export default function AccountsLoadingPage() {
         role="status"
       >
         <SettingsPageLayout
+          stickyHeader
           action={
             <Skeleton
               height={30}
