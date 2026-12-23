@@ -2,6 +2,7 @@ import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
 import { transactionResultValues } from "config/paths";
+import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import {
   loadStep4TransactionGroupItems,
   loadStep4TransactionGroupPage,
@@ -62,6 +63,7 @@ export default async function TransactionsPage({
 
   return (
     <TransactionsTemplate
+      deleteTransactionsAction={voidTransactions}
       errorMessage={loadErrorMessage}
       filterOptions={filterOptions}
       initialFilters={filters}

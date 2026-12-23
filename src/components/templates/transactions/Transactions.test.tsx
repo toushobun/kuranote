@@ -34,10 +34,12 @@ const { routerPushMock, routerReplaceMock } = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/transactions",
   useRouter: () => ({
     push: routerPushMock,
     replace: routerReplaceMock,
   }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock(
@@ -138,10 +140,12 @@ function buildEmptyGroupView(
 }
 
 function renderPage({
+  deleteTransactionsAction,
   errorMessage = null,
   loadGroupViewAction,
   saveResult = null,
 }: {
+  deleteTransactionsAction?: () => Promise<object>;
   errorMessage?: string | null;
   loadGroupViewAction?: (
     groupBy: TransactionGroupBy,
@@ -151,6 +155,7 @@ function renderPage({
 } = {}) {
   return render(
     <TransactionsTemplate
+      deleteTransactionsAction={deleteTransactionsAction}
       errorMessage={errorMessage}
       filterOptions={filterOptions}
       loadGroupItemsAction={loadGroupItemsAction}
@@ -215,6 +220,37 @@ describe("TransactionsTemplate", () => {
     expect(
       within(container).getByRole("button", { name: "筛选" }),
     ).toBeInTheDocument();
+  });
+
+  it("没有批量删除时不显示「选择」", () => {
+    renderPage();
+
+    expect(
+      screen.queryByRole("button", { name: "选择" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("点「选择」进入多选：标题换成已选笔数，底部显示删除按钮", () => {
+    renderPage({ deleteTransactionsAction: vi.fn() });
+
+    fireEvent.click(screen.getByRole("button", { name: "选择" }));
+
+    expect(
+      screen.getByRole("heading", { name: "已选 0 笔" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "筛选" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "删除 0 笔" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "退出选择" }));
+
+    expect(
+      screen.getByRole("heading", { name: "小票明细" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "删除 0 笔" }),
+    ).not.toBeInTheDocument();
   });
 
   it("点击搜索入口进入搜索页", () => {

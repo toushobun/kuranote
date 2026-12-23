@@ -32,6 +32,7 @@ import {
   updateUserProfileRequestSchema,
   userProfileResponseSchema,
 } from "internal/user/schema";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -39,6 +40,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const getCurrentUserProfileRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "我的资料",
   method: "get",
   path: "/me",
   responses: {
@@ -51,6 +54,8 @@ export const getCurrentUserProfileRoute = createRoute({
 });
 
 export const updateCurrentUserProfileRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "修改我的资料",
   method: "patch",
   path: "/me",
   request: {
@@ -70,6 +75,8 @@ export const updateCurrentUserProfileRoute = createRoute({
 });
 
 export const saveTemporaryMemoRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "保存临时备忘录",
   method: "put",
   path: "/me/temporary-memo",
   request: {
@@ -91,6 +98,8 @@ export const saveTemporaryMemoRoute = createRoute({
 });
 
 export const requestTemporaryMemoFileUploadRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "申请上传备忘录文件",
   method: "post",
   path: "/me/temporary-memo/files/upload-requests",
   request: {
@@ -112,6 +121,8 @@ export const requestTemporaryMemoFileUploadRoute = createRoute({
 });
 
 export const confirmTemporaryMemoFileUploadRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "确认备忘录文件上传完成",
   method: "post",
   path: "/me/temporary-memo/files/{fileId}/confirm",
   request: { params: temporaryMemoFileParamsSchema },
@@ -127,6 +138,8 @@ export const confirmTemporaryMemoFileUploadRoute = createRoute({
 });
 
 export const deleteTemporaryMemoFileRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "删除备忘录文件",
   method: "delete",
   path: "/me/temporary-memo/files/{fileId}",
   request: { params: temporaryMemoFileParamsSchema },
@@ -142,6 +155,8 @@ export const deleteTemporaryMemoFileRoute = createRoute({
 });
 
 export const getTemporaryMemoFileDownloadRoute = createRoute({
+  tags: [openApiTags.user],
+  summary: "下载备忘录文件",
   method: "get",
   path: "/me/temporary-memo/files/{fileId}/download",
   request: { params: temporaryMemoFileParamsSchema },

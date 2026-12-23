@@ -217,6 +217,17 @@ check "普通成员看别人的记录显示 forbidden" "forbidden" \
 check "普通成员撤回别人的记录被跳过" "activity_undo_unavailable" \
   "$(undo "${member_id}" "${batch_activity}" 2>&1 | grep -o 'activity_undo_unavailable' | head -n 1 || true)"
 
+# 批量删除（#1327）= 一条操作，撤回时一起恢复
+batch_a="$(query "select id from public.transaction_record where note = '${marker} 批量A'")"
+batch_b="$(query "select id from public.transaction_record where note = '${marker} 批量B'")"
+run_as "${owner_id}" "select count(*) from public.void_transactions('${ledger_id}', array['${batch_a}', '${batch_b}']::uuid[]);" >/dev/null
+batch_delete_activity="$(latest_activity "${batch_a}")"
+check "批量删除合成一条操作，两笔都是 delete" "2" \
+  "$(query "select count(*) from public.ledger_activity_target where activity_id = '${batch_delete_activity}' and change = 'delete'")"
+undo "${owner_id}" "${batch_delete_activity}" >/dev/null
+check "撤回批量删除后两笔都恢复" "2" \
+  "$(query "select count(*) from public.transaction_record where id in ('${batch_a}', '${batch_b}') and status = 'active'")"
+
 # 导入的记录不逐笔记录
 job_id="$(query "insert into public.import_job (ledger_id, created_by, source, file_name, status)
                  values ('${ledger_id}', '${owner_id}', 'excel', '${marker}.xlsx', 'running') returning id")"

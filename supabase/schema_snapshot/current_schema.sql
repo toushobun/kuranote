@@ -4823,6 +4823,18 @@ $$;
 ALTER FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."keep_api_connection_warm"() RETURNS "void"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+end;
+$$;
+
+
+ALTER FUNCTION "public"."keep_api_connection_warm"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") RETURNS boolean
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5872,13 +5884,15 @@ base_items as (
       )
 ),
 record_profiles as (
+    -- 记录级收支判定用窗口函数直接算在每条明细上（#1346）：原来先按记录汇总再 join 回明细，
+    -- 两个 CTE 都没有统计信息，规划器选了逐行比较的嵌套循环，1700 笔记录就要 2 秒以上。
     select
-        record_id,
-        bool_or(category_type = 'expense') as has_expense,
-        bool_or(category_type = 'income') as has_income,
-        sum(signed_amount) as net_amount
-    from base_items
-    group by record_id
+        bi.*,
+        bool_or(bi.category_type = 'expense') over record_window as has_expense,
+        bool_or(bi.category_type = 'income') over record_window as has_income,
+        sum(bi.signed_amount) over record_window as net_amount
+    from base_items bi
+    window record_window as (partition by bi.record_id)
 ),
 record_payments as (
     select
@@ -5905,8 +5919,7 @@ shared_records as (
 ),
 matched_items as (
     select bi.*
-    from base_items bi
-    join record_profiles rp on rp.record_id = bi.record_id
+    from record_profiles bi
     cross join filter_flags ff
     where (
         p_record_type = 'all'
@@ -5914,22 +5927,22 @@ matched_items as (
         or (
             p_record_type = 'income'
             and (
-                rp.net_amount > 0
+                bi.net_amount > 0
                 or (
-                    rp.net_amount = 0
-                    and rp.has_income
-                    and not rp.has_expense
+                    bi.net_amount = 0
+                    and bi.has_income
+                    and not bi.has_expense
                 )
             )
         )
         or (
             p_record_type = 'expense'
             and (
-                rp.net_amount < 0
+                bi.net_amount < 0
                 or (
-                    rp.net_amount = 0
-                    and rp.has_expense
-                    and not rp.has_income
+                    bi.net_amount = 0
+                    and bi.has_expense
+                    and not bi.has_income
                 )
             )
         )
@@ -12633,6 +12646,122 @@ $$;
 ALTER FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) RETURNS TABLE("record_id" "uuid", "outcome" "text")
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_record_id uuid;
+    v_detail text;
+    v_message text;
+begin
+    if auth.uid() is null then
+        raise exception 'not_authenticated'
+            using errcode = '28000', detail = 'not_authenticated';
+    end if;
+
+    if not public.current_user_can_write_ledger(p_ledger_id) then
+        raise exception 'ledger_forbidden'
+            using errcode = '42501', detail = 'ledger_forbidden';
+    end if;
+
+    if coalesce(cardinality(p_transaction_record_ids), 0) not between 1 and 500 then
+        raise exception 'transaction_batch_size_invalid'
+            using errcode = '22023', detail = 'transaction_batch_size_invalid';
+    end if;
+
+    for v_record_id in
+        select requested.id
+        from (
+            select distinct requested_id as id
+            from unnest(p_transaction_record_ids) requested_id
+            where requested_id is not null
+        ) requested
+        order by
+            case when exists (
+                select 1
+                from public.transaction_item income_item
+                where income_item.ledger_id = p_ledger_id
+                  and income_item.transaction_record_id = requested.id
+                  and (
+                      exists (
+                          select 1
+                          from public.transaction_item_refund_link refund_link
+                          where refund_link.ledger_id = income_item.ledger_id
+                            and refund_link.refund_income_item_id = income_item.id
+                      )
+                      or exists (
+                          select 1
+                          from public.transaction_item_reimbursement_link reimbursement_link
+                          where reimbursement_link.ledger_id = income_item.ledger_id
+                            and reimbursement_link.reimbursement_income_item_id = income_item.id
+                      )
+                  )
+            ) then 0 else 1 end,
+            requested.id
+    loop
+        record_id := v_record_id;
+        begin
+            perform public.void_transaction(p_ledger_id, v_record_id);
+            outcome := 'deleted';
+        exception
+            when sqlstate 'P0001' or sqlstate '22023' then
+                get stacked diagnostics
+                    v_detail = pg_exception_detail,
+                    v_message = message_text;
+                outcome := case coalesce(nullif(v_detail, ''), v_message)
+                    when 'linked_transaction_edit_forbidden' then 'linked'
+                    when 'balance_adjustment_account_archived' then 'account_archived'
+                    when 'transaction_not_found' then 'not_found'
+                end;
+                if outcome is null then
+                    raise;
+                end if;
+        end;
+        return next;
+    end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."warm_api_connections"() RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_url text;
+    v_key text;
+begin
+    select s.decrypted_secret into v_url
+    from vault.decrypted_secrets s
+    where s.name = 'keep_warm_api_url';
+    select s.decrypted_secret into v_key
+    from vault.decrypted_secrets s
+    where s.name = 'keep_warm_api_key';
+
+    if v_url is null or v_key is null then
+        return;
+    end if;
+
+    -- 6 条并发：一次页面读取通常同时发出多条查询，只保温 1 条连接不够。
+    for i in 1..6 loop
+        perform net.http_post(
+            url := v_url || '/rest/v1/rpc/keep_api_connection_warm',
+            headers := jsonb_build_object('apikey', v_key, 'Content-Type', 'application/json'),
+            body := '{}'::jsonb,
+            timeout_milliseconds := 5000
+        );
+    end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."warm_api_connections"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."website_icon_object_key"("p_website_url" "text") RETURNS "text"
     LANGUAGE "sql" IMMUTABLE PARALLEL SAFE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -15571,6 +15700,12 @@ REVOKE ALL ON FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) F
 
 
 
+REVOKE ALL ON FUNCTION "public"."keep_api_connection_warm"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."keep_api_connection_warm"() TO "anon";
+GRANT ALL ON FUNCTION "public"."keep_api_connection_warm"() TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") FROM PUBLIC;
 
 
@@ -16014,6 +16149,15 @@ GRANT ALL ON FUNCTION "public"."void_transaction"("p_ledger_id" "uuid", "p_trans
 
 
 REVOKE ALL ON FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."warm_api_connections"() FROM PUBLIC;
 
 
 

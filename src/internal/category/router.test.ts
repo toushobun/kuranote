@@ -91,6 +91,29 @@ function createApp(
 describe("category router", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("读取分类列表返回 200 与记账可选分类", async () => {
+    const categories = [
+      {
+        icon_name: "dining",
+        id: categoryId,
+        name: "餐饮",
+        parent_id: null,
+        system_key: null,
+        type: "expense",
+      },
+    ];
+    const listActiveSummaries = vi.fn().mockResolvedValue(categories);
+    const app = createApp(createContainer({ listActiveSummaries }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/categories`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ categories });
+    expect(listActiveSummaries).toHaveBeenCalledWith({ ledgerId, userId });
+  });
+
   it("创建分类时校验参数、调用 Service、返回 201 并刷新分类页", async () => {
     const create = vi.fn();
     const app = createApp(createContainer({ create }));

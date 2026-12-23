@@ -3,9 +3,11 @@
 import { useId, useRef, useState } from "react";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import { SelectionMark } from "atoms/ui/SelectionMark/SelectionMark";
 import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import {
@@ -13,6 +15,7 @@ import {
   transactionBackLayerLevels,
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { TransactionRow } from "molecules/transactions/TransactionRow";
+import { useSelectableItem } from "organisms/listSelection/useListSelection";
 import { ReceiptPhotoViewer } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
 import type { ReceiptPhotoPreview } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
@@ -44,6 +47,8 @@ export function TransactionRowLink({
     amount: `${labelId}-amount`,
   };
   const rowLabel = `${labelId} ${linkLabelIds.merchant} ${linkLabelIds.amount}`;
+  // 还在上传的记录不能多选删除。
+  const selectable = useSelectableItem(item.id, !item.uploadStatus);
   const ledgerId = item.attachmentLedgerId;
   const hasPhotos =
     Boolean(ledgerId) &&
@@ -82,9 +87,30 @@ export function TransactionRowLink({
     setLoading(false);
   }
 
+  if (selectable?.active) {
+    return (
+      <ButtonBase
+        aria-checked={selectable.selected}
+        disableRipple
+        onClick={selectable.toggle}
+        role="checkbox"
+        sx={[...rowSx, selectableRowSx]}
+      >
+        <SelectionMark checked={selectable.selected} />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <TransactionRow item={item} showAccount showTime />
+        </Box>
+      </ButtonBase>
+    );
+  }
+
   if (!hasPhotos) {
     return (
-      <NavigationFeedbackLink href={href} sx={rowSx}>
+      <NavigationFeedbackLink
+        href={href}
+        onLongPress={selectable?.enter}
+        sx={rowSx}
+      >
         <TransactionRow item={item} showAccount showTime />
       </NavigationFeedbackLink>
     );
@@ -93,7 +119,9 @@ export function TransactionRowLink({
   return (
     <Box
       sx={[
-        { position: "relative" },
+        // isolation：行内的叠放层级（整行链接 1、照片按钮 2）只在这一行里比较，
+        // 不会盖到列表上吸顶的月份标题。
+        { isolation: "isolate", position: "relative" },
         showDivider && { borderBottom: userThemeCardBorder },
       ]}
     >
@@ -103,6 +131,7 @@ export function TransactionRowLink({
       <NavigationFeedbackLink
         aria-labelledby={rowLabel}
         href={href}
+        onLongPress={selectable?.enter}
         sx={{
           ...transactionRowLinkSx,
           position: "absolute",
@@ -154,3 +183,11 @@ const transactionRowLinkSx = {
   width: "100%",
   textDecoration: "none",
 };
+
+const selectableRowSx = {
+  alignItems: "center",
+  display: "flex",
+  gap: 1,
+  pl: 0.5,
+  WebkitTapHighlightColor: "transparent",
+} as const;

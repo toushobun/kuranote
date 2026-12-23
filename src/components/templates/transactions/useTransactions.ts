@@ -85,6 +85,8 @@ export function useTransactions({
     string | null
   >(null);
   const [isPending, runTask] = useBackgroundTask();
+  // 批量删除后重新读取列表时加一，让明细列表重新挂载（按保存的展开与滚动位置恢复）。
+  const [viewVersion, setViewVersion] = useState(0);
   const latestRequestIdRef = useRef(0);
 
   const appliedFilterKey = useMemo(
@@ -221,6 +223,23 @@ export function useTransactions({
     applyFromPage(groupView.groupBy, removeActiveFilter(appliedFilters, key));
   }
 
+  /**
+   * 批量删除等改动后，按当前分组与筛选重新读取列表（不显示骨架）。
+   * 读取失败时保留原来的分组，列表重新挂载后各分组内容仍会重新读取。
+   */
+  async function refreshView() {
+    if (loadGroupViewAction) {
+      try {
+        setGroupView(
+          await loadGroupViewAction(groupView.groupBy, appliedFilters),
+        );
+      } catch {
+        // 分组合计读取失败不影响下面重新读取各分组的明细。
+      }
+    }
+    setViewVersion((version) => version + 1);
+  }
+
   function openFilterDialog() {
     setDraftGroupBy(groupView.groupBy);
     setDraftFilters(appliedFilters);
@@ -266,9 +285,11 @@ export function useTransactions({
     onChangeDraftFilters: setDraftFilters,
     onChangeDraftGroupBy: setDraftGroupBy,
     openFilterDialog,
+    refreshView,
     removeFilter,
     resetDraftFilters,
     showFilterEmptyState,
+    viewVersion,
   };
 }
 

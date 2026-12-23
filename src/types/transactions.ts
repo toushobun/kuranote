@@ -4,6 +4,7 @@ import type { MerchantEntryOptions } from "internal/merchant";
 import type {
   FrequentMerchant,
   TransactionActionErrorCode,
+  TransactionBatchVoidSummary,
   TransactionBusinessStatus,
   TransactionRecordStorageType,
   TransactionSpecialStatusFilterValue,
@@ -17,6 +18,17 @@ import type { MerchantTag } from "types/merchants";
 export type TransactionActionState = ActionState & {
   errorCode?: TransactionActionErrorCode;
 };
+
+/** 批量删除明细（#1327）的结果。 */
+export type TransactionBatchVoidActionState = ActionState & {
+  summary?: TransactionBatchVoidSummary;
+};
+
+export type TransactionBatchVoidAction = (
+  transactionRecordIds: string[],
+) => Promise<TransactionBatchVoidActionState>;
+
+export type { TransactionBatchVoidSummary };
 
 export type TransactionStateAction = (
   previousState: TransactionActionState,

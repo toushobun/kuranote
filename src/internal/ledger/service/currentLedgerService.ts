@@ -5,7 +5,10 @@ import {
   type CurrentLedgerErrorCode,
 } from "internal/ledger/errors/currentLedger";
 import type { CurrentLedger } from "internal/ledger/entity/currentLedger";
-import type { CurrentLedgerRepository } from "internal/ledger/repository/currentLedgerRepository";
+import type {
+  CurrentLedgerContextRepository,
+  CurrentLedgerRepository,
+} from "internal/ledger/repository/currentLedgerRepository";
 import {
   AppError,
   ConflictError,
@@ -18,7 +21,13 @@ export type SwitchCurrentLedgerInput = {
 };
 
 export type CurrentLedgerServiceDependencies = {
-  currentLedgerRepository: CurrentLedgerRepository;
+  currentLedgerRepository: CurrentLedgerRepository &
+    CurrentLedgerContextRepository;
+};
+
+export type AccessibleLedgerList = {
+  currentLedgerId: string | null;
+  ledgers: CurrentLedger[];
 };
 
 export type CurrentLedgerService = {
@@ -26,6 +35,11 @@ export type CurrentLedgerService = {
     ledgerId: string;
     userId: string;
   }): Promise<CurrentLedger>;
+  /** 当前用户可用的账本与当前账本（API 读取用）。 */
+  listAccessibleLedgers(input: {
+    email: string | null;
+    userId: string;
+  }): Promise<AccessibleLedgerList>;
   switch(input: SwitchCurrentLedgerInput): Promise<void>;
 };
 
@@ -59,6 +73,17 @@ export function createCurrentLedgerService({
         );
       }
       return ledger;
+    },
+
+    async listAccessibleLedgers({ email, userId }) {
+      const context = await currentLedgerRepository.getContext(
+        userId,
+        email ?? "",
+      );
+      return {
+        currentLedgerId: context.currentLedger?.id ?? null,
+        ledgers: context.ledgers,
+      };
     },
 
     async switch({ ledgerId, userId }) {
