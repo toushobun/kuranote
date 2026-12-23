@@ -17,6 +17,18 @@ type CreateCategoryRequest = z.infer<typeof createCategoryRequestSchema>;
 type UpdateCategoryRequest = z.infer<typeof updateCategoryRequestSchema>;
 type ReorderCategoriesRequest = z.infer<typeof reorderCategoriesRequestSchema>;
 
+export const listCategoriesHandler = async (
+  c: ControllerContext<{ param: CategoryLedgerParams }>,
+) => {
+  const userId = requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  const { ledgerId } = c.req.valid("param");
+  const categories = await c
+    .get("container")
+    .category.service.listActiveSummaries({ ledgerId, userId });
+
+  return c.json({ categories }, 200);
+};
+
 export const createCategoryHandler = async (
   c: ControllerContext<{
     json: CreateCategoryRequest;

@@ -15,7 +15,7 @@ import Portal from "@mui/material/Portal";
 import Snackbar from "@mui/material/Snackbar";
 import type { SxProps, Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
@@ -24,6 +24,7 @@ import { designTokens } from "theme/theme";
 import { confirmDialogZIndex } from "theme/zIndex";
 import type { UserThemeKey } from "theme/userThemeTokens";
 import type { ActionState } from "types/actions";
+import { preloadImage } from "utils/preloadImage";
 
 const dialogText = {
   cancel: "取消",
@@ -33,17 +34,33 @@ const dialogText = {
 
 const deleteIllustrationByTheme = {
   amberWarmth:
-    "/assets/kura-delete-confirm/delete_illustration_amber_warmth.png",
+    "/assets/kura-delete-confirm/delete_illustration_amber_warmth.webp",
   deepSeaStarlight:
-    "/assets/kura-delete-confirm/delete_illustration_deep_sea.png",
+    "/assets/kura-delete-confirm/delete_illustration_deep_sea.webp",
   emeraldMorning:
-    "/assets/kura-delete-confirm/delete_illustration_emerald_morning.png",
-  flameRed: "/assets/kura-delete-confirm/delete_illustration_crimson_flame.png",
+    "/assets/kura-delete-confirm/delete_illustration_emerald_morning.webp",
+  flameRed:
+    "/assets/kura-delete-confirm/delete_illustration_crimson_flame.webp",
   lavenderDream:
-    "/assets/kura-delete-confirm/delete_illustration_lavender_dream.png",
+    "/assets/kura-delete-confirm/delete_illustration_lavender_dream.webp",
   sakuraStory:
-    "/assets/kura-delete-confirm/delete_illustration_sakura_story.png",
+    "/assets/kura-delete-confirm/delete_illustration_sakura_story.webp",
 } satisfies Record<UserThemeKey, string>;
+
+/**
+ * 提前下载当前主题的删除确认插画：弹窗打开时插画与文字同时出现，
+ * 不用等打开后才去请求图片。
+ */
+export function usePreloadDeleteIllustration() {
+  const { themeKey } = useUserTheme();
+  const illustrationSrc = deleteIllustrationByTheme[themeKey];
+
+  useEffect(() => {
+    preloadImage(illustrationSrc);
+  }, [illustrationSrc]);
+
+  return illustrationSrc;
+}
 
 export type FeedbackDialogProps = {
   aboveModal?: boolean;
@@ -304,8 +321,7 @@ export function DeleteConfirmationDialog({
   pendingLabel = actionPendingMessages.remove,
   ...props
 }: DeleteConfirmationDialogProps) {
-  const { themeKey } = useUserTheme();
-  const illustrationSrc = deleteIllustrationByTheme[themeKey];
+  const illustrationSrc = usePreloadDeleteIllustration();
 
   return (
     <ConfirmationDialog
@@ -319,6 +335,7 @@ export function DeleteConfirmationDialog({
             alt=""
             aria-hidden="true"
             component="img"
+            decoding="sync"
             src={illustrationSrc}
             sx={confirmationIllustrationSx}
           />

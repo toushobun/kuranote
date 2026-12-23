@@ -1,11 +1,7 @@
 "use client";
 
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
@@ -37,6 +33,7 @@ import {
 import { TransactionActiveFilterBar } from "./TransactionActiveFilterBar/TransactionActiveFilterBar";
 import { TransactionFilterSheet } from "./TransactionFilterSheet/TransactionFilterSheet";
 import { transactionFilterMessages } from "./transactionFilterConfig";
+import { TransactionsPageHeader } from "./TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
 import {
   transactionPageContentSx,
@@ -150,38 +147,11 @@ export function TransactionsTemplate({
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
       <Stack spacing={2.2} sx={transactionPageContentSx}>
-        <Stack
-          direction="row"
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
-        >
-          <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-            {transactionPageMessages.title}
-          </Typography>
-
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-            <IconButton
-              aria-label="搜索"
-              onClick={openSearchPage}
-              sx={headerActionSx}
-            >
-              <SearchRoundedIcon />
-            </IconButton>
-            <IconButton
-              aria-label="筛选"
-              onClick={openFilterDialog}
-              sx={headerActionSx}
-            >
-              <Badge
-                color="warning"
-                invisible={!hasActiveDisplaySettings}
-                overlap="circular"
-                variant="dot"
-              >
-                <FilterAltOutlinedIcon />
-              </Badge>
-            </IconButton>
-          </Stack>
-        </Stack>
+        <TransactionsPageHeader
+          hasActiveDisplaySettings={hasActiveDisplaySettings}
+          onFilter={openFilterDialog}
+          onSearch={openSearchPage}
+        />
 
         {displayContentLoading ? (
           <Stack spacing={1.3}>
@@ -271,20 +241,3 @@ export function TransactionsTemplate({
     </Box>
   );
 }
-
-const headerActionSx = {
-  "@media (hover: hover)": {
-    "&:hover": {
-      bgcolor: "var(--user-theme-badge-bg)",
-    },
-  },
-  color: "text.primary",
-  height: 40,
-  p: 0,
-  transition: "background-color 120ms ease, transform 120ms ease",
-  width: 40,
-  "&:active": {
-    bgcolor: "var(--user-theme-field-card-selected-bg)",
-    transform: "translateY(1px)",
-  },
-};
