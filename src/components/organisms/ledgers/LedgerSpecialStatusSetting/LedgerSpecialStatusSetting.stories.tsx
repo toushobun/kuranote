@@ -27,11 +27,6 @@ export const Disabled: Story = {
   args: { enabled: false },
 };
 
-export const MemberReadonly: Story = {
-  name: "普通成员只读",
-  args: { canEdit: false },
-};
-
 export const Loading: Story = {
   name: "加载状态",
   args: { state: "loading" },

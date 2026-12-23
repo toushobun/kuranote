@@ -4846,6 +4846,18 @@ $$;
 ALTER FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."keep_api_connection_warm"() RETURNS "void"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+end;
+$$;
+
+
+ALTER FUNCTION "public"."keep_api_connection_warm"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") RETURNS boolean
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5655,7 +5667,7 @@ ALTER FUNCTION "public"."load_filtered_transaction_page"("p_ledger_id" "uuid", "
 
 
 CREATE OR REPLACE FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) RETURNS TABLE("merchant_id" "uuid", "record_count" bigint)
-    LANGUAGE "sql" STABLE
+    LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     with counted as (
@@ -5753,7 +5765,7 @@ ALTER FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit"
 
 
 CREATE OR REPLACE FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) RETURNS "jsonb"
-    LANGUAGE "sql" STABLE
+    LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     with candidates as (
@@ -12738,6 +12750,41 @@ $$;
 ALTER FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."warm_api_connections"() RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_url text;
+    v_key text;
+begin
+    select s.decrypted_secret into v_url
+    from vault.decrypted_secrets s
+    where s.name = 'keep_warm_api_url';
+    select s.decrypted_secret into v_key
+    from vault.decrypted_secrets s
+    where s.name = 'keep_warm_api_key';
+
+    if v_url is null or v_key is null then
+        return;
+    end if;
+
+    -- 6 条并发：一次页面读取通常同时发出多条查询，只保温 1 条连接不够。
+    for i in 1..6 loop
+        perform net.http_post(
+            url := v_url || '/rest/v1/rpc/keep_api_connection_warm',
+            headers := jsonb_build_object('apikey', v_key, 'Content-Type', 'application/json'),
+            body := '{}'::jsonb,
+            timeout_milliseconds := 5000
+        );
+    end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."warm_api_connections"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."website_icon_object_key"("p_website_url" "text") RETURNS "text"
     LANGUAGE "sql" IMMUTABLE PARALLEL SAFE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -15688,6 +15735,12 @@ REVOKE ALL ON FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) F
 
 
 
+REVOKE ALL ON FUNCTION "public"."keep_api_connection_warm"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."keep_api_connection_warm"() TO "anon";
+GRANT ALL ON FUNCTION "public"."keep_api_connection_warm"() TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") FROM PUBLIC;
 
 
@@ -16136,6 +16189,10 @@ REVOKE ALL ON FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uu
 
 REVOKE ALL ON FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."warm_api_connections"() FROM PUBLIC;
 
 
 

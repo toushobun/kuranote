@@ -13,6 +13,8 @@ import {
   SettingsEntryButton,
   SettingsEntryGroupCard,
   SettingsExpandableEntry,
+  SettingsSwitchEntry,
+  SettingsValueEntry,
 } from "./SettingsEntryList";
 
 afterEach(() => {
@@ -30,6 +32,96 @@ describe("SettingsEntryGroupCard", () => {
     expect(
       within(screen.getByRole("region", { name: "管理" })).getByText("条目"),
     ).toBeInTheDocument();
+  });
+});
+
+describe("SettingsEntryGroupCard 小标题", () => {
+  it("showLabel 时在卡片上方显示分组名称", () => {
+    render(
+      <SettingsEntryGroupCard label="成员" showLabel>
+        <span>条目</span>
+      </SettingsEntryGroupCard>,
+    );
+
+    expect(screen.getByText("成员")).toBeVisible();
+    expect(screen.getByRole("region", { name: "成员" })).toBeInTheDocument();
+  });
+});
+
+describe("SettingsEntryButton 前置内容与语气", () => {
+  it("传入 leading 时替代默认图标，action 语气不显示箭头", () => {
+    const onClick = vi.fn();
+    render(
+      <SettingsEntryButton
+        isLast
+        label="邀请成员"
+        leading={<span data-testid="leading" />}
+        onClick={onClick}
+        tone="action"
+      />,
+    );
+
+    const button = screen.getByRole("button", { name: "邀请成员" });
+    expect(within(button).getByTestId("leading")).toBeInTheDocument();
+    expect(
+      button.querySelector("[data-testid='ChevronRightRoundedIcon']"),
+    ).toBeNull();
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("SettingsValueEntry", () => {
+  it("只读显示标签与值，不可点击", () => {
+    render(
+      <SettingsValueEntry
+        icon={PaletteOutlinedIcon}
+        isLast
+        label="默认货币"
+        value="JPY 日元"
+      />,
+    );
+
+    expect(screen.getByText("默认货币")).toBeVisible();
+    expect(screen.getByText("JPY 日元")).toBeVisible();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("SettingsSwitchEntry", () => {
+  it("以标签作为开关名称并回传状态", () => {
+    const onChange = vi.fn();
+    render(
+      <SettingsSwitchEntry
+        checked={false}
+        description="可标记待报销的支出"
+        icon={PaletteOutlinedIcon}
+        isLast
+        label="明细特殊状态"
+        onChange={onChange}
+      />,
+    );
+
+    expect(screen.getByText("可标记待报销的支出")).toBeVisible();
+    fireEvent.click(screen.getByRole("switch", { name: "明细特殊状态" }));
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("处理中锁定开关", () => {
+    render(
+      <SettingsSwitchEntry
+        checked
+        icon={PaletteOutlinedIcon}
+        isLast
+        label="多账户付款"
+        onChange={vi.fn()}
+        pending
+      />,
+    );
+
+    const toggle = screen.getByRole("switch", { name: "多账户付款" });
+    expect(toggle).toBeDisabled();
+    expect(toggle).toHaveAttribute("aria-busy", "true");
   });
 });
 

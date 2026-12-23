@@ -4,6 +4,7 @@ import {
   addMerchantPresets,
   loadMerchantPresets,
   archiveMerchantTag,
+  archiveMerchants,
   createMerchantTag,
   reorderMerchantTags,
   reorderMerchants,
@@ -39,6 +40,7 @@ export default async function MerchantsPage({
       archiveAction={archiveMerchantTag}
       canManageMerchants={view.canManageMerchants}
       createAction={createMerchantTag}
+      deleteMerchantsAction={archiveMerchants}
       ledgerId={view.ledgerId}
       merchants={view.merchants}
       saveResult={

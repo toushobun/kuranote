@@ -13,7 +13,7 @@ import {
 } from "config/transactionMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
-import { ListSelectionDeleteBar } from "organisms/listSelection/ListSelectionDeleteBar";
+import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { ListSelectionContext } from "organisms/listSelection/useListSelection";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -37,6 +37,7 @@ import {
 import { TransactionActiveFilterBar } from "./TransactionActiveFilterBar/TransactionActiveFilterBar";
 import { TransactionFilterSheet } from "./TransactionFilterSheet/TransactionFilterSheet";
 import { transactionFilterMessages } from "./transactionFilterConfig";
+import { TransactionsStickyHeader } from "./TransactionsStickyHeader";
 import { TransactionsPageHeader } from "./TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
 import {
@@ -76,6 +77,8 @@ type TransactionsTemplateProps = {
     filters: TransactionFilters,
   ) => Promise<TransactionTimeGroupViewData>;
   loadMoreGroupsAction?: (offset: number) => Promise<TransactionGroupPage>;
+  /** 从统计页排行点进来时的返回目标（#1337）。 */
+  returnTo?: string;
   saveResult?: TransactionSaveResult | null;
   timeGroupView: TransactionTimeGroupViewData;
 };
@@ -91,6 +94,7 @@ export function TransactionsTemplate({
   loadGroupItemsAction,
   loadGroupViewAction,
   loadMoreGroupsAction,
+  returnTo,
   saveResult = null,
   timeGroupView,
 }: TransactionsTemplateProps) {
@@ -137,6 +141,7 @@ export function TransactionsTemplate({
     loadGroupItemsAction,
     loadGroupViewAction,
     loadMoreGroupsAction,
+    returnTo,
     timeGroupView,
   });
 
@@ -181,19 +186,22 @@ export function TransactionsTemplate({
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
       <Stack spacing={2.2} sx={transactionPageContentSx}>
-        {selection.active ? (
-          <ListSelectionHeader
-            selection={selection}
-            unit={transactionBatchDeleteMessages.unit}
-          />
-        ) : (
-          <TransactionsPageHeader
-            hasActiveDisplaySettings={hasActiveDisplaySettings}
-            onFilter={openFilterDialog}
-            onSearch={openSearchPage}
-            onSelect={canSelect ? () => selection.enter() : undefined}
-          />
-        )}
+        <TransactionsStickyHeader>
+          {selection.active ? (
+            <ListSelectionHeader
+              selection={selection}
+              unit={transactionBatchDeleteMessages.unit}
+            />
+          ) : (
+            <TransactionsPageHeader
+              hasActiveDisplaySettings={hasActiveDisplaySettings}
+              onFilter={openFilterDialog}
+              onSearch={openSearchPage}
+              onSelect={canSelect ? () => selection.enter() : undefined}
+              returnTo={returnTo}
+            />
+          )}
+        </TransactionsStickyHeader>
 
         {displayContentLoading ? (
           <Stack spacing={1.3}>
@@ -283,20 +291,10 @@ export function TransactionsTemplate({
           open={isSaveSuccessOpen}
           title={saveSuccessDialogText.title}
         />
-        <SuccessFeedbackDialog
-          bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-          description={batchDelete.feedback?.description}
-          onClose={batchDelete.closeFeedback}
-          open={batchDelete.feedback !== null}
-          title={batchDelete.feedback?.title ?? ""}
+        <ListBatchDeleteControls
+          batchDelete={batchDelete}
+          unit={transactionBatchDeleteMessages.unit}
         />
-        {selection.active ? (
-          <ListSelectionDeleteBar
-            count={selection.selectedIds.length}
-            onDelete={() => void batchDelete.requestDelete()}
-            unit={transactionBatchDeleteMessages.unit}
-          />
-        ) : null}
       </Stack>
     </Box>
   );

@@ -1,6 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  ListSelectionContext,
+  useListSelectionState,
+} from "organisms/listSelection/useListSelection";
 import { createMerchantRow } from "test/mocks/merchants";
 
 import { MerchantRow } from "./MerchantRow";
@@ -53,5 +57,45 @@ describe("MerchantRow", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByText("麦当劳")).toBeInTheDocument();
+  });
+});
+
+describe("MerchantRow 多选（#1327）", () => {
+  function SelectableRows({ canManage }: { canManage: boolean }) {
+    const selection = useListSelectionState();
+    return (
+      <ListSelectionContext.Provider value={selection}>
+        <button onClick={() => selection.enter()} type="button">
+          选择
+        </button>
+        <span>{`已选 ${selection.selectedIds.join(",")}`}</span>
+        <MerchantRow
+          canManageMerchants={canManage}
+          handleProps={{}}
+          merchant={merchant}
+        />
+      </ListSelectionContext.Provider>
+    );
+  }
+
+  it("选择模式下整行变成勾选框，拖动把手藏起来", () => {
+    render(<SelectableRows canManage />);
+
+    fireEvent.click(screen.getByRole("button", { name: "选择" }));
+    const row = screen.getByRole("checkbox", { name: /麦当劳/ });
+    expect(
+      screen.queryByRole("button", { name: "调整麦当劳排序" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(row);
+    expect(row).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText("已选 m-1")).toBeInTheDocument();
+  });
+
+  it("不能管理商家时不能选", () => {
+    render(<SelectableRows canManage={false} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "选择" }));
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
 });

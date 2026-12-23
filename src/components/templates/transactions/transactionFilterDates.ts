@@ -15,7 +15,7 @@ export function getDatePresetRange(
     const year = currentMonth.slice(0, 4);
     return { dateFrom: `${year}-01-01`, dateTo: `${year}-12-31` };
   }
-  return monthRange(
+  return getMonthDateRange(
     preset === "thisMonth" ? currentMonth : shiftMonth(currentMonth, -1),
   );
 }
@@ -41,7 +41,7 @@ export function detectDatePreset(
 export function formatDateRangeLabel({ dateFrom, dateTo }: DateRange) {
   if (dateFrom && dateTo) {
     const month = dateFrom.slice(0, 7);
-    const wholeMonth = monthRange(month);
+    const wholeMonth = getMonthDateRange(month);
     if (wholeMonth.dateFrom === dateFrom && wholeMonth.dateTo === dateTo) {
       return `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
     }
@@ -53,7 +53,8 @@ export function formatDateRangeLabel({ dateFrom, dateTo }: DateRange) {
   return `${formatDate(dateFrom) ?? "开始"}〜${formatDate(dateTo) ?? "结束"}`;
 }
 
-function monthRange(month: string): Required<DateRange> {
+/** 某月（YYYY-MM）的第一天到最后一天。 */
+export function getMonthDateRange(month: string): Required<DateRange> {
   const [year, monthNumber] = month.split("-").map(Number);
   const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   return { dateFrom: `${month}-01`, dateTo: `${month}-${lastDay}` };

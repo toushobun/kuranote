@@ -38,6 +38,8 @@ import {
   SortableItem,
   type SortableHandleProps,
 } from "molecules/ui/SortableList/SortableItem";
+import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
+import { useListSelectionActive } from "organisms/listSelection/useListSelection";
 import { designTokens } from "theme/theme";
 import { transactionFlowColors } from "theme/transactionColors";
 import type {
@@ -62,6 +64,8 @@ import { useCategoryList } from "./useCategoryList";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
+  /** 传入时搜索框右边显示「选择」，进入多选删除（#1327）。 */
+  onEnterSelection?: () => void;
   archivePending?: boolean;
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
@@ -204,6 +208,7 @@ export function CategoryList({
   mergePending = false,
   mergeState = initialArchiveState,
   moveCategoryAction,
+  onEnterSelection,
   onMoveFeedback,
   onReorderError,
   reorderCategoryAction,
@@ -211,6 +216,7 @@ export function CategoryList({
   updatePending = false,
   updateState,
 }: CategoryListProps) {
+  const selecting = useListSelectionActive();
   const {
     closeEditor,
     editingCategory,
@@ -274,32 +280,44 @@ export function CategoryList({
         onChange={setSelectedType}
         value={selectedType}
       />
-      <SoftCard sx={{ borderRadius: `${designTokens.radius.full}px`, p: 0 }}>
-        <TextField
-          fullWidth
-          placeholder={searchPlaceholder}
-          size="small"
-          value={searchQuery}
-          onChange={(event) => setSearchQuery(event.target.value)}
-          slotProps={{
-            htmlInput: { "aria-label": searchPlaceholder },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchRoundedIcon color="action" />
-                </InputAdornment>
-              ),
-            },
-          }}
+      <Stack direction="row" spacing={1}>
+        <SoftCard
           sx={{
-            "& .MuiOutlinedInput-notchedOutline": { border: 0 },
-            "& .MuiOutlinedInput-root": {
-              borderRadius: `${designTokens.radius.full}px`,
-              px: 0.75,
-            },
+            borderRadius: `${designTokens.radius.full}px`,
+            flex: 1,
+            minWidth: 0,
+            p: 0,
           }}
-        />
-      </SoftCard>
+        >
+          <TextField
+            fullWidth
+            placeholder={searchPlaceholder}
+            size="small"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            slotProps={{
+              htmlInput: { "aria-label": searchPlaceholder },
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon color="action" />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            sx={{
+              "& .MuiOutlinedInput-notchedOutline": { border: 0 },
+              "& .MuiOutlinedInput-root": {
+                borderRadius: `${designTokens.radius.full}px`,
+                px: 0.75,
+              },
+            }}
+          />
+        </SoftCard>
+        {onEnterSelection && !selecting ? (
+          <ListSelectionEnterButton onClick={onEnterSelection} />
+        ) : null}
+      </Stack>
 
       {visibleCategories.length === 0 ? (
         isSearching ? (
@@ -312,7 +330,9 @@ export function CategoryList({
       ) : (
         <CategoryTreeDnd
           key={selectedType}
-          disabled={isPending || isSearching || !canManageCategories}
+          disabled={
+            isPending || isSearching || selecting || !canManageCategories
+          }
           expandedIds={renderedExpandedIds}
           onMoveChild={submitCategoryMove}
           onReorderChildren={(parentId, ids) =>

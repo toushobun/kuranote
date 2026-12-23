@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import { routePaths } from "config/paths";
 import { GoogleAuthSection } from "molecules/auth/GoogleAuthSection";
 import { LoginForm } from "organisms/auth/LoginForm/LoginForm";
+import { appName } from "config/appName";
 
 type LoginTemplateProps = {
   action: Parameters<typeof LoginForm>[0]["action"];
@@ -43,7 +44,7 @@ export function LoginTemplate({
           }}
         >
           <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            KuraNote
+            {appName}
           </Typography>
           <Typography color="textSecondary" sx={{ mt: 1, mb: 4 }}>
             登录后开始使用记账功能
