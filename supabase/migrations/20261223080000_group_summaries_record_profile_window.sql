@@ -1,4 +1,4 @@
--- #1346 -- 明细页（按月等分组）打开要等 2〜3 秒：load_transaction_group_summaries_with_special_status 里
+-- #1346：明细页（按月等分组）打开要等 2〜3 秒：load_transaction_group_summaries_with_special_status 里
 -- matched_items 把明细与按记录汇总的 record_profiles 做 join，两边都是 CTE、没有统计信息，
 -- 规划器选了带过滤条件的嵌套循环（明细数 × 记录数次比较）。改成在明细上用窗口函数直接算出
 -- 记录级收支判定，去掉这次 join；参数、返回值与计算口径不变。
