@@ -1,5 +1,6 @@
 "use client";
 
+import QrCode2RoundedIcon from "@mui/icons-material/QrCode2Rounded";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -38,7 +39,8 @@ export function LedgerInviteQrCode({
 
   if (!qrData) {
     return (
-      <Stack role="status" sx={emptyContainerSx}>
+      <Stack role="status" spacing={0.75} sx={emptyContainerSx}>
+        <QrCode2RoundedIcon aria-hidden="true" sx={emptyIconSx} />
         <Typography color="textSecondary" sx={centeredTextSx} variant="body2">
           {emptyMessage}
         </Typography>
@@ -100,8 +102,14 @@ const emptyContainerSx = {
   borderColor: "divider",
   borderRadius: `${designTokens.radius.xl}px`,
   justifyContent: "center",
+  minHeight: 168,
   px: 2,
-  py: 2,
+  py: 2.5,
+};
+
+const emptyIconSx = {
+  color: "text.disabled",
+  fontSize: 56,
 };
 
 const centeredTextSx = {
