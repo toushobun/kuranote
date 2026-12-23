@@ -24,13 +24,21 @@ const GLYPH_REPLACEMENTS: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 // 「合計」字距大时常被拆认成「合 言十」「合售十」等。
+// 医院等的「請求金額」比「合計」更接近实付，先找它。
+const BILLED_LABEL = /(?:請求金額|ご請求額|お支払金額)/;
 const TOTAL_LABEL = /合\s*(?:計|计|言\s*十|售\s*十|營\s*十|官\s*十|营\s*十)/;
 const SUBTOTAL_LABEL =
-  /(?:小|税|対象|点数)\s*(?:合\s*)?(?:計|计|言\s*十|官\s*十|营\s*十)|小\s*(?:叶|营十|官十)|獲得|ポイント/;
-const PAYMENT_LABEL = /(?:支払|クレジット|電子マネー|金額|お買上)/;
-const AMOUNT = /-?\d{1,3}(?:[,，.。]\d{3})+(?!\d)|-?\d+/g;
+  /(?:小|税|対象|点数|保険外|保険)\s*(?:合\s*)?(?:計|计|言\s*十|官\s*十|营\s*十)|小\s*(?:叶|营十|官十)|獲得|ポイント/;
+const PAYMENT_LABEL = /(?:支払|クレジット|電子マネー|金額)/;
+// 「お買上商品数：12」「買上点数 30点」等是件数，不是金额。
+const COUNT_LABEL = /(?:点数|商品数|\d\s*点)/;
+const AMOUNT = /-?\d{1,3}(?: ?[,，.。] ?\d{3})+(?!\d)|-?\d+/g;
 const DATE =
   /(20\d{2})\s*[年/.\-]\s*(\d{1,2})\s*[月/.\-]\s*(\d{1,2})(?=\D|$|\d{1,2}\s*[:：])/;
+// 医院、药局等常用和历：令和8年10月31日（令和元年=2019年）。
+const REIWA_DATE =
+  /令\s*和\s*(\d{1,2}|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/;
+const REIWA_FIRST_YEAR = 2018;
 const TIME = /(\d{1,2})\s*[:：]\s*(\d{2})/;
 const REGISTRATION = /T\s*((?:\d\s*){13})(?!\d)/;
 const NON_STORE_LINE =
@@ -44,12 +52,12 @@ export function normalizeReceiptText(text: string): string {
 }
 
 export function parseAmount(raw: string): number | null {
-  const digits = raw.replace(/[,，.。]/g, "");
+  const digits = raw.replace(/[\s,，.。]/g, "");
   if (!/^-?\d+$/.test(digits)) return null;
   return Number(digits);
 }
 
-const YEN_AMOUNT = /[¥\\]\s*(-?\d{1,3}(?:[,，.。]\d{3})+(?!\d)|-?\d+)/g;
+const YEN_AMOUNT = /[¥\\]\s*(-?\d{1,3}(?: ?[,，.。] ?\d{3})+(?!\d)|-?\d+)/g;
 
 /** 行内的金额（带「¥」的优先），position 选第一个或最后一个。 */
 function amountInLine(line: string, position: "first" | "last"): number | null {
@@ -62,10 +70,13 @@ function amountInLine(line: string, position: "first" | "last"): number | null {
   );
 }
 
-function findTotal(lines: string[]): number | null {
+function findLabeledAmount(
+  lines: string[],
+  labelPattern: RegExp,
+): number | null {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
-    const label = TOTAL_LABEL.exec(line);
+    const label = labelPattern.exec(line);
     if (!label || SUBTOTAL_LABEL.test(line)) continue;
     // 两栏拼成一行时标签后面可能跟着别的金额，取标签之后的第一个。
     const afterLabel = line.slice(label.index + label[0].length);
@@ -74,31 +85,67 @@ function findTotal(lines: string[]): number | null {
       amountInLine(lines[index + 1] ?? "", "first");
     if (amount !== null && amount > 0) return amount;
   }
+  return null;
+}
+
+function findTotal(lines: string[]): number | null {
+  const labeled =
+    findLabeledAmount(lines, BILLED_LABEL) ??
+    findLabeledAmount(lines, TOTAL_LABEL);
+  if (labeled !== null) return labeled;
   // 没有「合計」行时，用支付行里出现最多的金额。
   const counts = new Map<number, number>();
   for (const line of lines) {
-    if (!PAYMENT_LABEL.test(line)) continue;
+    if (!PAYMENT_LABEL.test(line) || COUNT_LABEL.test(line)) continue;
     const amount = amountInLine(line, "last");
     if (amount !== null && amount > 0)
       counts.set(amount, (counts.get(amount) ?? 0) + 1);
   }
+  // 次数相同时取较大的金额（支付行里的零碎数字多是积分、找零）。
   let best: number | null = null;
   for (const [amount, count] of counts) {
-    if (best === null || count > (counts.get(best) ?? 0)) best = amount;
+    const bestCount = best === null ? 0 : (counts.get(best) ?? 0);
+    if (
+      best === null ||
+      count > bestCount ||
+      (count === bestCount && amount > best)
+    ) {
+      best = amount;
+    }
   }
   return best;
 }
 
+/** 公历或令和日期，返回 [年, 月, 日] 与日期在行内结束的位置。 */
+function matchDate(
+  line: string,
+): { parts: [string, string, string]; end: number } | null {
+  const western = DATE.exec(line);
+  if (western) {
+    return {
+      parts: [western[1], western[2], western[3]],
+      end: western.index + western[0].length,
+    };
+  }
+  const reiwa = REIWA_DATE.exec(line);
+  if (!reiwa) return null;
+  const era = reiwa[1] === "元" ? 1 : Number(reiwa[1]);
+  return {
+    parts: [String(REIWA_FIRST_YEAR + era), reiwa[2], reiwa[3]],
+    end: reiwa.index + reiwa[0].length,
+  };
+}
+
 function findDateTime(lines: string[]): Pick<ReceiptFields, "date" | "time"> {
   for (const line of lines) {
-    const match = DATE.exec(line);
+    const match = matchDate(line);
     if (!match) continue;
-    const [, year, month, day] = match;
+    const [year, month, day] = match.parts;
     const monthNumber = Number(month);
     const dayNumber = Number(day);
     if (monthNumber < 1 || monthNumber > 12 || dayNumber < 1 || dayNumber > 31)
       continue;
-    const timeMatch = TIME.exec(line.slice(match.index + match[0].length));
+    const timeMatch = TIME.exec(line.slice(match.end));
     return {
       date: `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`,
       time: timeMatch

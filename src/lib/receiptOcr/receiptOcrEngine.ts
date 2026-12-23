@@ -4,7 +4,11 @@ import {
   type ReceiptFields,
   extractReceiptFields,
 } from "./extractReceiptFields";
-import { estimateSkewDegrees, isSideways } from "./receiptImageAngle";
+import {
+  estimateSkewDegrees,
+  isSideways,
+  textRegion,
+} from "./receiptImageAngle";
 
 // 模型随 npm 包发布（Apache-2.0），由 jsDelivr 提供，首次下载后浏览器缓存。
 const MODEL_BASE_URL =
@@ -15,9 +19,9 @@ const RECEIPT_OCR_MODEL = {
   charactersDictionary: `${MODEL_BASE_URL}/recognition/ppocrv5_dict.txt`,
 };
 
-// 小图放大两倍（小字更容易认出），大图缩到长边 2400px（控制手机内存与耗时）。
-const SMALL_IMAGE_LONG_SIDE = 1600;
+// 送去识别的图长边上限 2400px（控制手机内存与耗时）；小票在照片里偏小时裁出来最多放大 2 倍。
 const MAX_LONG_SIDE = 2400;
+const MAX_UPSCALE = 2;
 const SKEW_SAMPLE_LONG_SIDE = 1000;
 
 export type ReceiptOcrResult = {
@@ -93,20 +97,30 @@ function grayscaleSample(source: HTMLCanvasElement) {
   return { gray, width: canvas.width, height: canvas.height };
 }
 
-async function drawPhoto(file: Blob) {
-  const bitmap = await createImageBitmap(file);
-  const longSide = Math.max(bitmap.width, bitmap.height);
-  const scale =
-    longSide < SMALL_IMAGE_LONG_SIDE
-      ? 2
-      : Math.min(1, MAX_LONG_SIDE / longSide);
-  const { canvas, context } = createCanvas(
-    bitmap.width * scale,
-    bitmap.height * scale,
+type Region = { x: number; y: number; width: number; height: number };
+
+/** 把照片的 region 部分画到新 canvas 上，长边不超过 MAX_LONG_SIDE、放大不超过 MAX_UPSCALE 倍。 */
+function drawRegion(bitmap: ImageBitmap, region: Region) {
+  const scale = Math.min(
+    MAX_UPSCALE,
+    MAX_LONG_SIDE / Math.max(region.width, region.height),
   );
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas;
+  const { canvas, context } = createCanvas(
+    region.width * scale,
+    region.height * scale,
+  );
+  context.drawImage(
+    bitmap,
+    region.x,
+    region.y,
+    region.width,
+    region.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  return { canvas, scale };
 }
 
 function confidenceScore(
@@ -120,8 +134,25 @@ function confidenceScore(
 export async function recognizeReceipt(file: Blob): Promise<ReceiptOcrResult> {
   const service = await loadReceiptOcr();
   const prepareStart = performance.now();
-  const photo = await drawPhoto(file);
-  const { boxes } = await service.detect(photo);
+  const bitmap = await createImageBitmap(file);
+  const whole = { x: 0, y: 0, width: bitmap.width, height: bitmap.height };
+  const overview = drawRegion(bitmap, whole);
+  const { boxes } = await service.detect(overview.canvas);
+  // 只保留有文字的那一块（小票在照片里偏小时，裁出来放大后小字更容易认出）。
+  const found = textRegion(
+    boxes,
+    overview.canvas.width,
+    overview.canvas.height,
+  );
+  const photo = found
+    ? drawRegion(bitmap, {
+        x: found.x / overview.scale,
+        y: found.y / overview.scale,
+        width: found.width / overview.scale,
+        height: found.height / overview.scale,
+      }).canvas
+    : overview.canvas;
+  bitmap.close();
   // 横拿的照片先顺时针转 90°；转反了（270°）的情况在识别后比较置信度再决定。
   const quarterTurn = isSideways(boxes) ? 90 : 0;
   const upright = quarterTurn === 0 ? photo : rotateCanvas(photo, quarterTurn);

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { estimateSkewDegrees, isSideways } from "./receiptImageAngle";
+import {
+  estimateSkewDegrees,
+  isSideways,
+  textRegion,
+} from "./receiptImageAngle";
 
 /** 白底上画几条按 degrees 逆时针倾斜的黑色横线（模拟歪着拍的文字行）。 */
 function tiltedLines(degrees: number) {
@@ -33,23 +37,34 @@ describe("estimateSkewDegrees", () => {
   );
 });
 
+function box(width: number, height: number, x = 0, y = 0) {
+  return { x, y, width, height };
+}
+
 describe("isSideways", () => {
   it("横长文字框多时不是横拿", () => {
-    expect(
-      isSideways([
-        { width: 200, height: 30 },
-        { width: 20, height: 40 },
-      ]),
-    ).toBe(false);
+    expect(isSideways([box(200, 30), box(20, 40)])).toBe(false);
   });
 
   it("竖长文字框面积多时是横拿", () => {
-    expect(
-      isSideways([
-        { width: 30, height: 200 },
-        { width: 30, height: 180 },
-        { width: 100, height: 30 },
-      ]),
-    ).toBe(true);
+    expect(isSideways([box(30, 200), box(30, 180), box(100, 30)])).toBe(true);
+  });
+});
+
+describe("textRegion", () => {
+  it("只框住文字集中的区域，去掉隔得很远的零散文字框并留余白", () => {
+    const lines = Array.from({ length: 30 }, (_, index) =>
+      box(100, 10, 400, 300 + index * 20),
+    );
+    const region = textRegion([...lines, box(80, 20, 10, 10)], 1200, 2000);
+    expect(region).not.toBeNull();
+    expect(region!.x).toBeGreaterThan(380);
+    expect(region!.y).toBeGreaterThan(250);
+    expect(region!.x + region!.width).toBeLessThan(530);
+    expect(region!.y + region!.height).toBeLessThan(950);
+  });
+
+  it("文字框太少时用整张照片", () => {
+    expect(textRegion([box(100, 10, 0, 0)], 1200, 2000)).toBeNull();
   });
 });

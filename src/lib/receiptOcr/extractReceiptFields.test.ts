@@ -42,6 +42,10 @@ describe("extractReceiptFields", () => {
     expect(extractReceiptFields(text).total).toBe(6649);
   });
 
+  it("千位分隔符前后有空格时也当作一个金额", () => {
+    expect(extractReceiptFields("合 計 QUICPay支 ￥ 3, 326").total).toBe(3326);
+  });
+
   it("合计金额在下一行时取下一行", () => {
     expect(extractReceiptFields("合計\n¥6,649").total).toBe(6649);
   });
@@ -56,6 +60,30 @@ describe("extractReceiptFields", () => {
       "\n",
     );
     expect(extractReceiptFields(text).total).toBe(1467);
+  });
+
+  it("不把「お買上商品数」等件数当作金额", () => {
+    const text = ["お買上商品数：12", "QUICPay支払 ¥3,326"].join("\n");
+    expect(extractReceiptFields(text).total).toBe(3326);
+  });
+
+  it("有「請求金額」时优先取它，不取「保険外合計」", () => {
+    const text = ["保険外合計 300", "合計金額 5,480", "請求金額 5,480円"].join(
+      "\n",
+    );
+    expect(extractReceiptFields(text).total).toBe(5480);
+  });
+
+  it("认出令和日期", () => {
+    expect(extractReceiptFields("発行日 令和08年10月31日").date).toBe(
+      "2026-10-31",
+    );
+    expect(extractReceiptFields("令和元年5月1日").date).toBe("2019-05-01");
+  });
+
+  it("支付行金额出现次数相同时取较大的", () => {
+    const text = ["QUICPay支払 ¥1", "お買上金額 ¥8,388"].join("\n");
+    expect(extractReceiptFields(text).total).toBe(8388);
   });
 
   it("日期与时间粘在一起时也能分开", () => {
