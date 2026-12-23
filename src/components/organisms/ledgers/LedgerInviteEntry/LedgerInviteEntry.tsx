@@ -204,11 +204,11 @@ export function LedgerInviteEntry({
           </DialogTitle>
           <DialogContent>
             <Stack spacing={2} sx={{ pt: 0.5 }}>
-              <Typography color="textSecondary" variant="body2">
-                {draftPlaceholderId
-                  ? placeholderMemberText.generateInviteDescription
-                  : placeholderMemberText.inviteDialogDescription}
-              </Typography>
+              {draftToken ? null : (
+                <Typography color="textSecondary" variant="body2">
+                  {placeholderMemberText.inviteDialogDescription}
+                </Typography>
+              )}
 
               {/* 「邀请成员」必须填写名字；为已有待邀请成员生成链接时带上其 ID。 */}
               {draftToken ? null : draftPlaceholderId ? (
@@ -241,6 +241,7 @@ export function LedgerInviteEntry({
               {draftToken && draftPlaceholder ? (
                 <LedgerInviteIdentityNotice
                   name={draftPlaceholder.displayName}
+                  viewer="inviter"
                 />
               ) : null}
               <LedgerInviteQrCode ledgerName={ledgerName} link={draftLink} />
@@ -303,6 +304,7 @@ export function LedgerInviteEntry({
                   {selectedInvitePlaceholder ? (
                     <LedgerInviteIdentityNotice
                       name={selectedInvitePlaceholder.displayName}
+                      viewer="inviter"
                     />
                   ) : null}
                   <LedgerInviteQrCode

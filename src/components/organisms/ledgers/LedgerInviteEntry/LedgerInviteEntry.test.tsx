@@ -250,9 +250,7 @@ describe("LedgerInviteEntry 邀请成员入口", () => {
       within(dialog).getByDisplayValue(/\/invite\/invite-token/),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(
-        "邀请你以「爷爷」的身份加入账本。加入后，记在「爷爷」名下的账户与记录会归到你名下。",
-      ),
+      within(dialog).getByText("「爷爷」加入后，名下的账户和记录归 TA 的账号"),
     ).toBeInTheDocument();
     expect(within(dialog).queryByLabelText(/名字/)).toBeNull();
     expect(await screen.findByText("邀请链接已创建")).toBeInTheDocument();
@@ -329,9 +327,7 @@ describe("LedgerInviteEntry 邀请成员入口", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     openInviteDialog();
-    expect(
-      screen.getByDisplayValue("生成后将在这里显示邀请链接"),
-    ).toBeInTheDocument();
+    expect(screen.getByDisplayValue("待生成")).toBeInTheDocument();
     expect(screen.getByLabelText(/名字/)).toHaveValue("");
     expect(
       screen.getByRole("button", { name: /选择邀请权限/ }),
@@ -426,9 +422,7 @@ describe("LedgerInviteEntry 待邀请成员", () => {
       expect.stringContaining("/invite/bound-token"),
     );
     expect(
-      within(details).getByText(
-        "邀请你以「奶奶」的身份加入账本。加入后，记在「奶奶」名下的账户与记录会归到你名下。",
-      ),
+      within(details).getByText("「奶奶」加入后，名下的账户和记录归 TA 的账号"),
     ).toBeInTheDocument();
     fireEvent.click(within(details).getByRole("button", { name: "复制链接" }));
     await waitFor(() =>
@@ -605,8 +599,6 @@ describe("LedgerInviteEntry 待邀请成员", () => {
     });
     const details = openBoundInviteDetails("外婆");
 
-    expect(
-      within(details).getByText(/以「外婆」的身份加入账本/),
-    ).toBeInTheDocument();
+    expect(within(details).getByText(/「外婆」加入后/)).toBeInTheDocument();
   });
 });

@@ -1,6 +1,5 @@
 "use client";
 
-import QrCode2RoundedIcon from "@mui/icons-material/QrCode2Rounded";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -8,6 +7,7 @@ import { useMemo } from "react";
 
 import { createQrMatrix, qrMatrixToPath } from "lib/qr/qrCode";
 import { designTokens } from "theme/theme";
+import { placeholderMemberText } from "config/placeholderMemberText";
 
 const qrMargin = 4;
 
@@ -18,7 +18,7 @@ export type LedgerInviteQrCodeProps = {
 };
 
 export function LedgerInviteQrCode({
-  emptyMessage = "生成邀请链接后将在这里显示二维码",
+  emptyMessage = placeholderMemberText.notGeneratedLabel,
   ledgerName,
   link,
 }: LedgerInviteQrCodeProps) {
@@ -38,8 +38,7 @@ export function LedgerInviteQrCode({
 
   if (!qrData) {
     return (
-      <Stack role="status" spacing={0.75} sx={emptyContainerSx}>
-        <QrCode2RoundedIcon aria-hidden="true" sx={emptyIconSx} />
+      <Stack role="status" sx={emptyContainerSx}>
         <Typography color="textSecondary" sx={centeredTextSx} variant="body2">
           {emptyMessage}
         </Typography>
@@ -101,14 +100,8 @@ const emptyContainerSx = {
   borderColor: "divider",
   borderRadius: `${designTokens.radius.xl}px`,
   justifyContent: "center",
-  minHeight: 168,
   px: 2,
-  py: 2.5,
-};
-
-const emptyIconSx = {
-  color: "text.disabled",
-  fontSize: 56,
+  py: 2,
 };
 
 const centeredTextSx = {
