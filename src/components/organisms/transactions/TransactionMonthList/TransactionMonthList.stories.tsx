@@ -12,6 +12,7 @@ import type {
 } from "types/transactions";
 
 import { TransactionMonthList } from "./TransactionMonthList";
+import { transactionListPageDecorator } from "organisms/transactions/transactionListStoryDecorator";
 
 function createItem(
   index: number,
@@ -276,6 +277,7 @@ function createMonthGroup({
 const meta = {
   title: "Organisms/Transactions/TransactionMonthList",
   component: TransactionMonthList,
+  decorators: [transactionListPageDecorator],
   args: {
     loadGroupItemsAction,
     loadMoreGroupsAction,

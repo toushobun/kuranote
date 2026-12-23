@@ -367,6 +367,51 @@ describe("操作记录显示", () => {
     ]);
   });
 
+  it("账本设置：列表里直接写出改了哪一项", () => {
+    const toggled = ledgerActivity({
+      targets: [
+        settingTarget({
+          afterSnapshot: {
+            baseCurrency: "CNY",
+            multiAccountPaymentEnabled: true,
+            name: "家庭账本",
+            specialStatusEnabled: false,
+          },
+          before: {
+            failureCount: null,
+            name: "家庭账本",
+            role: null,
+            successCount: null,
+          },
+          after: {
+            failureCount: null,
+            name: "家庭账本",
+            role: null,
+            successCount: null,
+          },
+        }),
+      ],
+    });
+    expect(getActivityTargetText(toggled, activityNames)).toBe(
+      "默认货币 JPY → CNY、多账户付款 关闭 → 开启",
+    );
+    // 快照过期后只剩账本名。
+    expect(
+      getActivityTargetText(
+        ledgerActivity({
+          targets: [
+            settingTarget({
+              afterSnapshot: null,
+              before: null,
+              beforeSnapshot: null,
+            }),
+          ],
+        }),
+        activityNames,
+      ),
+    ).toBe("我们的账本");
+  });
+
   it("成员：加入、改角色、移除与自己退出", () => {
     const member = (overrides: Parameters<typeof settingTarget>[0]) =>
       settingTarget({
