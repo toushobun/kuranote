@@ -1,5 +1,6 @@
 "use client";
 
+import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
@@ -12,6 +13,8 @@ import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import type { DashboardRecentTransaction } from "types/dashboard";
+
+const recentCardPaddingX = 1.2;
 
 type DashboardRecentTransactionsProps = {
   hasLedger?: boolean;
@@ -57,8 +60,10 @@ export function DashboardRecentTransactions({
         sx={{
           borderRadius: `${designTokens.radius.lg}px`,
           overflow: "hidden",
-          px: 1.2,
+          px: recentCardPaddingX,
           py: 0,
+          // 记录行按下颜色左右贴到卡片边缘。
+          [navigationPressBleedVar]: `${recentCardPaddingX * 8}px`,
         }}
       >
         {!hasLedger ? (
