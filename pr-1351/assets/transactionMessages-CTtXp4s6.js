@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r,i,a=e((()=>{t={expense:`支出`,income:`收入`},n={title:`小票明细`,backToTransactions:`返回明细页`,filterLabel:`筛选`,searchLabel:`搜索`},r={created:{title:`记账成功`},deleted:{title:`删除成功`},updated:{title:`保存成功`}},i={done:`完成`,close:e=>`关闭${e}编辑`}}));export{r as a,n as i,i as n,t as r,a as t};
