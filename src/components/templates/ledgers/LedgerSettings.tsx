@@ -330,7 +330,10 @@ function LedgerSettingsContent({
           <SettingsSwitchEntry
             checked={settings.values.transactionItemSpecialStatusEnabled}
             description={ledgerSettingsPageMessages.specialStatusDescription}
-            disabled={!canEditLedger || settings.pendingField !== null}
+            disabled={
+              !canEditLedger ||
+              settings.pendingField === "multiAccountPaymentEnabled"
+            }
             icon={ReceiptLongOutlinedIcon}
             isLast={false}
             label={ledgerSettingsPageMessages.specialStatus}
@@ -346,7 +349,10 @@ function LedgerSettingsContent({
           />
           <SettingsSwitchEntry
             checked={settings.values.multiAccountPaymentEnabled}
-            disabled={!canEditLedger || settings.pendingField !== null}
+            disabled={
+              !canEditLedger ||
+              settings.pendingField === "transactionItemSpecialStatusEnabled"
+            }
             icon={PaymentsOutlinedIcon}
             isLast
             label={ledgerSettingsPageMessages.multiAccountPayment}

@@ -204,7 +204,7 @@ type SettingsSwitchEntryProps = {
   isLast: boolean;
   label: string;
   onChange: (checked: boolean) => void;
-  /** 即时保存中：锁定开关并在左侧显示小转圈。 */
+  /** 即时保存中：开关保持原样式（已拨到新值），忽略再次拨动，并在左侧显示小转圈。 */
   pending?: boolean;
 };
 
@@ -249,9 +249,11 @@ export function SettingsSwitchEntry({
       ) : null}
       <Switch
         checked={checked}
-        disabled={disabled || pending}
+        disabled={disabled}
         edge="end"
-        onChange={(event) => onChange(event.target.checked)}
+        onChange={(event) => {
+          if (!pending) onChange(event.target.checked);
+        }}
         slotProps={{
           input: { "aria-busy": pending, "aria-labelledby": labelId },
         }}

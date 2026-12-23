@@ -183,12 +183,13 @@ describe("LedgerSettingsTemplate", () => {
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
 
+    // 点下去立刻拨过去，保存失败后撤回。
+    expect(toggle).not.toBeChecked();
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     expect(submittedFields(action)).toMatchObject({
       multiAccountPaymentEnabled: "false",
     });
-    await waitFor(() => expect(toggle).not.toBeDisabled());
-    expect(toggle).toBeChecked();
+    await waitFor(() => expect(toggle).toBeChecked());
   });
 
   it("拨动开关保存成功后保持新值", async () => {
@@ -198,7 +199,9 @@ describe("LedgerSettingsTemplate", () => {
 
     fireEvent.click(toggle);
 
-    await waitFor(() => expect(toggle).toBeChecked());
+    expect(toggle).toBeChecked();
+    await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
+    expect(toggle).toBeChecked();
     expect(submittedFields(action)).toMatchObject({
       transactionItemSpecialStatusEnabled: "true",
     });
