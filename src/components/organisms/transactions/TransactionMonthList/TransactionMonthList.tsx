@@ -472,8 +472,12 @@ function TransactionMonthListContent({
                     pb: 0,
                     px: monthContentPaddingX,
                     pt: 1.2,
-                    // 记录行按下颜色左右贴到这一层的边缘。
+                    // 记录行按下颜色：手机上左右一直盖到屏幕边缘（整行），
+                    // 电脑端贴到这一层的边缘。50% 是 ::before 所在行的宽度，行在屏幕中居中。
                     [navigationPressBleedVar]: `${monthContentPaddingX * 8}px`,
+                    "@media (max-width: 599.95px)": {
+                      [navigationPressBleedVar]: "calc(50vw - 50%)",
+                    },
                   }}
                 >
                   {dateGroups ? (
