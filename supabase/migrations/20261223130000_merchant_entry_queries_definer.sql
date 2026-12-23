@@ -4,7 +4,11 @@
 -- 改为 security definer 绕开逐行 RLS；结果与权限（anon 不可调用、非成员返回空）不变。
 begin;
 
-alter function public.load_frequent_transaction_merchants(uuid, integer) security definer;
-alter function public.load_merchant_entry_history(uuid, uuid, integer) security definer;
+alter function public.load_frequent_transaction_merchants(uuid, integer)
+    security definer
+    set search_path = pg_catalog, pg_temp;
+alter function public.load_merchant_entry_history(uuid, uuid, integer)
+    security definer
+    set search_path = pg_catalog, pg_temp;
 
 commit;
