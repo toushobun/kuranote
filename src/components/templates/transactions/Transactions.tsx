@@ -11,7 +11,6 @@ import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { routePaths } from "config/paths";
 import {
   transactionPageMessages,
@@ -194,8 +193,7 @@ export function TransactionsTemplate({
                 onRemove={removeFilter}
               />
             ) : null}
-            {/* 进入页面用骨架；同页切换筛选只显示转圈。 */}
-            {isLoading ? <TransactionsSkeleton /> : <InlineLoading />}
+            <TransactionsSkeleton />
           </Stack>
         ) : errorMessage ? (
           <EmptyState
