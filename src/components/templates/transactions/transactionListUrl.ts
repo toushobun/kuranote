@@ -1,4 +1,5 @@
 import { routePaths } from "config/paths";
+import { getTransactionListReturnTo } from "lib/navigation/transactionReturnTo";
 import {
   defaultTransactionFilters,
   type TransactionFilterRecordType,
@@ -22,6 +23,8 @@ import {
 export type TransactionListDisplaySettings = {
   filters: TransactionFilters;
   groupBy: TransactionGroupBy;
+  /** 从统计页点进来时的返回目标（#1337），只接受统计页。 */
+  returnTo?: string;
 };
 
 type TransactionListSearchParams = Record<
@@ -44,6 +47,7 @@ const paramKeys = {
   merchantId: "merchant",
   parentCategoryId: "parentCategory",
   recordType: "type",
+  returnTo: "returnTo",
   specialStatuses: "status",
 } as const;
 
@@ -68,6 +72,7 @@ const specialStatusValues = new Set<string>(
 export function transactionsListHref({
   filters,
   groupBy,
+  returnTo,
 }: TransactionListDisplaySettings) {
   const searchParams = new URLSearchParams();
   if (groupBy !== defaultGroupBy) {
@@ -91,6 +96,8 @@ export function transactionsListHref({
       filters.specialStatuses.join(","),
     );
   }
+
+  if (returnTo) searchParams.set(paramKeys.returnTo, returnTo);
 
   const query = searchParams.toString();
   return query
@@ -141,5 +148,6 @@ export function parseTransactionListDisplaySettings(
       groupBy && groupByValues.has(groupBy)
         ? (groupBy as TransactionGroupBy)
         : defaultGroupBy,
+    returnTo: getTransactionListReturnTo(read(paramKeys.returnTo)) ?? undefined,
   };
 }

@@ -361,6 +361,33 @@ describe("TransactionsTemplate", () => {
     expect(chip("支出")).toBeInTheDocument();
   });
 
+  it("从统计页点进来时显示返回统计，改筛选后网址仍保留返回目标（#1337）", async () => {
+    const loadGroupViewAction = createLoadGroupViewAction();
+    render(
+      <TransactionsTemplate
+        errorMessage={null}
+        filterOptions={filterOptions}
+        initialFilters={{ recordType: "expense" }}
+        loadGroupViewAction={loadGroupViewAction}
+        returnTo="/statistics?month=2026-12"
+        timeGroupView={timeGroupView}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "返回统计" })).toHaveAttribute(
+      "href",
+      "/statistics?month=2026-12",
+    );
+
+    fireEvent.click(chip("支出"));
+
+    await waitFor(() => {
+      expect(globalThis.location.search).toBe(
+        "?returnTo=%2Fstatistics%3Fmonth%3D2026-12",
+      );
+    });
+  });
+
   it("普通筛选在明细页显示条件标签", async () => {
     const loadGroupViewAction = createLoadGroupViewAction();
     renderPage({ loadGroupViewAction });

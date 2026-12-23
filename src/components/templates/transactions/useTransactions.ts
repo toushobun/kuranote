@@ -12,7 +12,10 @@ import type {
 } from "types/transactions";
 import { defaultTransactionFilters } from "types/transactions";
 
-import { transactionsListHref } from "./transactionListUrl";
+import {
+  transactionsListHref,
+  type TransactionListDisplaySettings,
+} from "./transactionListUrl";
 import { transactionFilterMessages } from "./transactionFilterConfig";
 import {
   buildActiveFilterChips,
@@ -26,6 +29,8 @@ export type UseTransactionsParams = {
   filterOptions: TransactionFilterOptions;
   /** 网址里带的筛选（#1279），由服务端校验后与 timeGroupView 一起读取。 */
   initialFilters?: TransactionFilters;
+  /** 从统计页点进来时的返回目标（#1337），改筛选时保留在网址里。 */
+  returnTo?: string;
   isLoading: boolean;
   loadFilteredGroupItemsAction?: (
     groupBy: TransactionGroupBy,
@@ -57,6 +62,7 @@ type ApplyGroupAndFiltersOptions = {
 export function useTransactions({
   filterOptions,
   initialFilters = defaultTransactionFilters,
+  returnTo,
   isLoading,
   loadFilteredGroupItemsAction,
   loadFilteredGroupsAction,
@@ -150,7 +156,7 @@ export function useTransactions({
     options: ApplyGroupAndFiltersOptions = {},
   ) {
     if (!loadGroupViewAction) {
-      replaceListUrl(nextGroupBy, nextFilters);
+      replaceListUrl({ filters: nextFilters, groupBy: nextGroupBy, returnTo });
       setAppliedFilters(nextFilters);
       setDraftFilters(nextFilters);
       setDraftGroupBy(nextGroupBy);
@@ -171,7 +177,11 @@ export function useTransactions({
 
         if (latestRequestIdRef.current !== requestId) return;
 
-        replaceListUrl(nextGroupBy, nextFilters);
+        replaceListUrl({
+          filters: nextFilters,
+          groupBy: nextGroupBy,
+          returnTo,
+        });
         setGroupView(nextView);
         setAppliedFilters(nextFilters);
         setDraftFilters(nextFilters);
@@ -266,13 +276,6 @@ export function useTransactions({
  * 应用后的分组与筛选写进网址（#1279）：只换网址不重新读取页面，
  * 从记录页返回或刷新时由服务端按网址恢复。
  */
-function replaceListUrl(
-  groupBy: TransactionGroupBy,
-  filters: TransactionFilters,
-) {
-  globalThis.history.replaceState(
-    null,
-    "",
-    transactionsListHref({ filters, groupBy }),
-  );
+function replaceListUrl(settings: TransactionListDisplaySettings) {
+  globalThis.history.replaceState(null, "", transactionsListHref(settings));
 }

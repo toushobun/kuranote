@@ -11,6 +11,7 @@ import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { routePaths } from "config/paths";
 import {
   transactionPageMessages,
@@ -72,6 +73,8 @@ type TransactionsTemplateProps = {
     filters: TransactionFilters,
   ) => Promise<TransactionTimeGroupViewData>;
   loadMoreGroupsAction?: (offset: number) => Promise<TransactionGroupPage>;
+  /** 从统计页排行点进来时的返回目标（#1337）。 */
+  returnTo?: string;
   saveResult?: TransactionSaveResult | null;
   timeGroupView: TransactionTimeGroupViewData;
 };
@@ -86,6 +89,7 @@ export function TransactionsTemplate({
   loadGroupItemsAction,
   loadGroupViewAction,
   loadMoreGroupsAction,
+  returnTo,
   saveResult = null,
   timeGroupView,
 }: TransactionsTemplateProps) {
@@ -130,6 +134,7 @@ export function TransactionsTemplate({
     loadGroupItemsAction,
     loadGroupViewAction,
     loadMoreGroupsAction,
+    returnTo,
     timeGroupView,
   });
 
@@ -154,9 +159,17 @@ export function TransactionsTemplate({
           direction="row"
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
-          <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-            {transactionPageMessages.title}
-          </Typography>
+          <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+            {returnTo ? (
+              <PageBackButton
+                aria-label={transactionPageMessages.backToStatistics}
+                href={returnTo}
+              />
+            ) : null}
+            <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
+              {transactionPageMessages.title}
+            </Typography>
+          </Stack>
 
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
             <IconButton

@@ -17,3 +17,12 @@ export function getTransactionReturnTo(value: unknown): string | null {
   const pathname = path.split(/[?#]/, 1)[0];
   return returnToPaths.has(pathname) ? path : null;
 }
+
+/**
+ * 明细列表的返回目标（#1337）：从统计页排行点进明细时带上，只接受统计页。
+ */
+export function getTransactionListReturnTo(value: unknown): string | null {
+  const path = getSafeNextPath(value);
+  if (!path) return null;
+  return path.split(/[?#]/, 1)[0] === routePaths.statistics ? path : null;
+}
