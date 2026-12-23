@@ -10,7 +10,10 @@ describe("getTransactionReturnTo", () => {
     "/transactions",
     "/transactions?group=merchant&type=expense",
     "/transactions/search?q=%E5%92%96%E5%95%A1",
-  ])("接受明细页与搜索页：%s", (value) => {
+    "/dashboard",
+    "/settings/activity",
+    "/settings/pending-uploads",
+  ])("接受点进来的站内页面：%s", (value) => {
     expect(getTransactionReturnTo(value)).toBe(value);
   });
 
@@ -20,9 +23,9 @@ describe("getTransactionReturnTo", () => {
     "https://example.com/transactions",
     "//example.com/transactions",
     "/transactions/new",
-    "/settings",
-    "/transactionsx",
-  ])("其他网址视为没有：%s", (value) => {
+    "/transactions/new?method=transfer",
+    "/transactions/abc/edit",
+  ])("站外网址与记账页自身视为没有：%s", (value) => {
     expect(getTransactionReturnTo(value)).toBeNull();
   });
 });

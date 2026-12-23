@@ -147,7 +147,17 @@ describe("BottomNavigationBar", () => {
     ).toBeNull();
   });
 
-  it("新增记录按钮链接到新增记账页面", () => {
+  it("新增记录按钮链接到新增记账页面，并带上当前页面作为关闭后的去向", () => {
+    mockedPathname = "/dashboard";
+    const { container } = renderBottomNavigationBar();
+
+    expect(
+      within(container).getByLabelText("新增记录").getAttribute("href"),
+    ).toBe("/transactions/new?returnTo=%2Fdashboard");
+  });
+
+  it("在记账页上时新增记录按钮不带去向", () => {
+    mockedPathname = "/transactions/new";
     const { container } = renderBottomNavigationBar();
 
     expect(

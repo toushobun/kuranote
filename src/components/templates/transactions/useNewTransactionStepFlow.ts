@@ -1,7 +1,8 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
+import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import type { TransactionEntryMethod } from "types/transactions";
 import { useMerchantEntrySuggestions } from "./useMerchantEntrySuggestions";
 
@@ -13,12 +14,13 @@ export function useNewTransactionStepFlow({
 }: {
   initialMethod: TransactionEntryMethod;
   ledgerId: string;
-  /** 不传时关闭回到明细页。 */
+  /** 不传时关闭回到点进来的页面（网址的 returnTo，#1373），没有时回明细页。 */
   onClose?: () => void;
   /** 叠在其他页面上打开时（定期记账设置内容，#1350）不改地址。 */
   syncMethodUrl?: boolean;
 }) {
   const router = useRouter();
+  const returnTo = getTransactionReturnTo(useSearchParams()?.get("returnTo"));
   const [method, setMethod] = useState(initialMethod);
   const { suggestions, suggestionsMerchantId, selectSuggestionMerchant } =
     useMerchantEntrySuggestions({ ledgerId });
@@ -31,7 +33,7 @@ export function useNewTransactionStepFlow({
     window.history.replaceState(
       window.history.state,
       "",
-      transactionsNewEntryHref({ method: next }),
+      transactionsNewEntryHref({ method: next, returnTo }),
     );
   }
 
@@ -45,7 +47,8 @@ export function useNewTransactionStepFlow({
       setPresetsOpen(false);
       router.refresh();
     },
-    onClose: onClose ?? (() => router.push(routePaths.transactions)),
+    onClose:
+      onClose ?? (() => router.push(returnTo ?? routePaths.transactions)),
     onMethodChange: changeMethod,
     flowHandlers: {
       onMerchantSelect: selectSuggestionMerchant,

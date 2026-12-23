@@ -216,7 +216,10 @@ function PendingUploadCard({
             <Button
               component={Link}
               fullWidth
-              href={transactionEditHref(item.targetRecordId)}
+              href={transactionEditHref(
+                item.targetRecordId,
+                routePaths.settingsPendingUploads,
+              )}
               variant="outlined"
             >
               {m.openRecord}

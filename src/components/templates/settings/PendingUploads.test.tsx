@@ -96,7 +96,7 @@ describe("PendingUploadsTemplate", () => {
       within(rejected).getByRole("link", { name: "打开记录" }),
     ).toHaveAttribute(
       "href",
-      "/transactions/00000000-0000-4000-8000-000000009001/edit",
+      "/transactions/00000000-0000-4000-8000-000000009001/edit?returnTo=%2Fsettings%2Fpending-uploads",
     );
     await userEvent.click(
       within(rejected).getByRole("button", { name: "立即重试" }),

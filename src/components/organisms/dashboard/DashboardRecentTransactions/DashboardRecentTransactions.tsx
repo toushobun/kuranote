@@ -74,7 +74,7 @@ export function DashboardRecentTransactions({
               .slice(0, dashboardRecentTransactionCount)
               .map((item) => (
                 <TransactionRowLink
-                  href={transactionEditHref(item.id)}
+                  href={transactionEditHref(item.id, routePaths.dashboard)}
                   item={item}
                   key={item.id}
                 />
