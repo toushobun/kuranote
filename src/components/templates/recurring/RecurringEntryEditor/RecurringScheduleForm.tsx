@@ -19,7 +19,6 @@ import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { routePaths } from "config/paths";
 import { recurringMessages as m } from "config/recurringMessages";
-import { appZIndex } from "theme/zIndex";
 import {
   recurringDueActions,
   recurringFrequencies,
@@ -316,7 +315,6 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
       </OptionDrawer>
       <BottomEditorDrawer
         closeLabel={m.close}
-        zIndex={appZIndex.bottomSheet}
         onClose={() => setDrawer(null)}
         open={drawer === "start"}
         title={m.start}
@@ -342,7 +340,6 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
       </BottomEditorDrawer>
       <BottomEditorDrawer
         closeLabel={m.close}
-        zIndex={appZIndex.bottomSheet}
         onClose={() => setDrawer(null)}
         open={drawer === "end"}
         title={m.end}
@@ -451,7 +448,6 @@ function OptionDrawer({
   return (
     <BottomEditorDrawer
       closeLabel={m.close}
-      zIndex={appZIndex.bottomSheet}
       onClose={onClose}
       open={open}
       title={title}

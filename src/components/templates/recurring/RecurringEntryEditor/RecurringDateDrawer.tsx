@@ -7,7 +7,6 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { recurringMessages as m } from "config/recurringMessages";
-import { appZIndex } from "theme/zIndex";
 import {
   recurringHolidayShifts,
   type RecurringSchedule,
@@ -40,7 +39,6 @@ export function RecurringDateDrawer({
   return (
     <BottomEditorDrawer
       closeLabel={m.close}
-      zIndex={appZIndex.bottomSheet}
       onClose={onClose}
       open={open}
       title={m.date}
