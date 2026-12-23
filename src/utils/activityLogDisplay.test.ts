@@ -8,8 +8,10 @@ import {
   activityTarget,
   entitySnapshot,
   entityTarget,
+  importActivity,
   ledgerActivity,
   merchantMergeActivity,
+  settingTarget,
   updateTarget,
 } from "test/activityLogFixtures";
 
@@ -325,5 +327,138 @@ describe("操作记录显示", () => {
         label: m.diffLabels.creditLimit,
       },
     ]);
+  });
+
+  it("账本设置：动作、对象、改前改后，不能撤回也不显示原因", () => {
+    const activity = ledgerActivity({ targets: [settingTarget()] });
+    expect(getActivityShape(activity).kind).toBe("settings");
+    expect(getActivityVerb(activity)).toBe(m.verbs.setting.ledgerUpdate);
+    expect(getActivityTargetText(activity, activityNames)).toBe(
+      "家庭账本 → 我们的账本",
+    );
+    expect(getActivityUndoView(activity)).toEqual({ kind: "none" });
+    expect(buildTargetDiffRows(settingTarget(), activityNames)).toEqual([
+      { after: "我们的账本", before: "家庭账本", label: m.diffLabels.name },
+    ]);
+    expect(
+      buildTargetDiffRows(
+        settingTarget({
+          afterSnapshot: {
+            baseCurrency: "JPY",
+            multiAccountPaymentEnabled: true,
+            name: "家庭账本",
+            specialStatusEnabled: false,
+          },
+          beforeSnapshot: {
+            baseCurrency: "JPY",
+            multiAccountPaymentEnabled: false,
+            name: "家庭账本",
+            specialStatusEnabled: false,
+          },
+        }),
+        activityNames,
+      ),
+    ).toEqual([
+      {
+        after: m.switchValues.on,
+        before: m.switchValues.off,
+        label: m.diffLabels.multiAccountPayment,
+      },
+    ]);
+  });
+
+  it("成员：加入、改角色、移除与自己退出", () => {
+    const member = (overrides: Parameters<typeof settingTarget>[0]) =>
+      settingTarget({
+        after: {
+          failureCount: null,
+          name: "小美",
+          role: "admin",
+          successCount: null,
+        },
+        afterSnapshot: {
+          name: "小美",
+          role: "admin",
+          status: "active",
+          userId: "user-b",
+        },
+        before: {
+          failureCount: null,
+          name: "小美",
+          role: "member",
+          successCount: null,
+        },
+        beforeSnapshot: {
+          name: "小美",
+          role: "member",
+          status: "active",
+          userId: "user-b",
+        },
+        targetId: "member-b",
+        targetType: "member",
+        ...overrides,
+      });
+    const roleChange = ledgerActivity({ targets: [member({})] });
+    expect(getActivityVerb(roleChange)).toBe(m.verbs.setting.memberRole);
+    expect(getActivityTargetText(roleChange, activityNames)).toBe(
+      "小美 · 成员 → 管理员",
+    );
+    expect(buildTargetDiffRows(member({}), activityNames)).toEqual([
+      { after: "管理员", before: "成员", label: m.diffLabels.role },
+    ]);
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [member({ change: "create" })] }),
+      ),
+    ).toBe(m.verbs.setting.memberJoin);
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [member({ change: "delete" })] }),
+      ),
+    ).toBe(m.verbs.setting.memberRemove);
+    expect(
+      getActivityVerb(
+        ledgerActivity({
+          actorUserId: "user-b",
+          targets: [member({ change: "delete" })],
+        }),
+      ),
+    ).toBe(m.verbs.setting.memberLeave);
+  });
+
+  it("邀请与导入", () => {
+    const invite = settingTarget({
+      after: {
+        failureCount: null,
+        name: "小明",
+        role: "member",
+        successCount: null,
+      },
+      afterSnapshot: null,
+      before: null,
+      beforeSnapshot: null,
+      change: "create",
+      targetType: "invite",
+    });
+    const inviteActivity = ledgerActivity({ targets: [invite] });
+    expect(getActivityVerb(inviteActivity)).toBe(m.verbs.setting.inviteCreate);
+    expect(getActivityTargetText(inviteActivity, activityNames)).toBe(
+      "小明 · 成员",
+    );
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [{ ...invite, change: "delete" }] }),
+      ),
+    ).toBe(m.verbs.setting.inviteRevoke);
+
+    expect(getActivityVerb(importActivity)).toBe(m.verbs.setting.importCreate);
+    expect(getActivityTargetText(importActivity, activityNames)).toBe(
+      `随手记.xlsx · ${m.importCounts(120, 3)}`,
+    );
+    expect(m.importCounts(5, 0)).toBe("成功 5 笔");
+    expect(getSingleTargetText(importActivity.targets[0], activityNames)).toBe(
+      "导入 · 随手记.xlsx",
+    );
+    expect(activityTouchesRecords(importActivity)).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ export type {
   ActivityEntitySummary,
   ActivityEntityTarget,
   ActivityEntityType,
+  ActivityFilterType,
   ActivityLogCursor,
   ActivityLogNames,
   ActivityLogPage,
@@ -11,6 +12,10 @@ export type {
   ActivityRecordSnapshot,
   ActivityRecordSummary,
   ActivityRecordTarget,
+  ActivitySettingSnapshot,
+  ActivitySettingSummary,
+  ActivitySettingTarget,
+  ActivitySettingType,
   ActivityTarget,
   ActivityTargetType,
   ActivityUndoResult,
@@ -19,7 +24,11 @@ export type {
 } from "internal/activityLog/entity/activityLog";
 export {
   activityEntityTypes,
+  activityFilterTypes,
+  activitySettingTypes,
+  isEntityTarget,
   isRecordTarget,
+  isSettingTarget,
 } from "internal/activityLog/entity/activityLog";
 export {
   activityLogErrorCodes,

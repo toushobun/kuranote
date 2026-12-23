@@ -415,6 +415,7 @@ jobs:
           bash supabase/tests/database/account_currency_lock_concurrency.sh
           bash supabase/tests/database/ledger_activity.sh
           bash supabase/tests/database/ledger_activity_entities.sh
+          bash supabase/tests/database/ledger_activity_settings.sh
 
       - name: Check required configuration
         if: steps.scope.outputs.run == 'true'

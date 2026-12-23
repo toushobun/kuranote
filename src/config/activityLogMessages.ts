@@ -34,6 +34,17 @@ export const activityLogMessages = {
       merge: (label: string) => `合并了${label}`,
       move: "移动了分类",
     },
+    setting: {
+      ledgerUpdate: "修改了账本设置",
+      memberJoin: "加入了账本",
+      memberLeave: "退出了账本",
+      memberRemove: "移除了成员",
+      memberRole: "修改了成员角色",
+      inviteCreate: "邀请了成员",
+      inviteRevoke: "取消了邀请",
+      importCreate: "导入了记录",
+      importUndo: "撤回了导入",
+    },
   },
   /** 对象种类（筛选与动作文案）。 */
   targetLabels: {
@@ -41,6 +52,10 @@ export const activityLogMessages = {
     merchant: "商家",
     category: "分类",
     account: "账户",
+    ledger: "账本",
+    member: "成员",
+    invite: "邀请",
+    import: "导入",
   },
   allTypes: "全部",
   entityChangeVerbs: {
@@ -74,7 +89,16 @@ export const activityLogMessages = {
     creditLimit: "额度",
     holders: "持有人",
     website: "网址",
+    baseCurrency: "默认货币",
+    specialStatus: "明细特殊状态",
+    multiAccountPayment: "多账户付款",
+    role: "角色",
   },
+  switchValues: { on: "开启", off: "关闭" },
+  importCounts: (success: number, failure: number) =>
+    failure > 0
+      ? `成功 ${success} 笔，失败 ${failure} 笔`
+      : `成功 ${success} 笔`,
   dayOfMonth: (day: number) => `每月 ${day} 日`,
   holderCount: (count: number) => `${count} 人`,
   photoCount: (count: number) => `${count} 张`,
