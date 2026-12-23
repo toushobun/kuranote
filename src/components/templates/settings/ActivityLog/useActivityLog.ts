@@ -3,7 +3,16 @@
 import { useCallback, useState } from "react";
 
 import { activityLogMessages as m } from "config/activityLogMessages";
-import type { ActivityLogPage, LedgerActivity } from "internal/activityLog";
+import type {
+  ActivityLogPage,
+  ActivityTargetType,
+  LedgerActivity,
+} from "internal/activityLog";
+
+export type ActivityLogFilters = {
+  actorUserId: string | null;
+  targetType: ActivityTargetType | null;
+};
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import type {
@@ -11,6 +20,7 @@ import type {
   UndoLedgerActivityAction,
 } from "types/activityLog";
 import {
+  activityTouchesRecords,
   getActivityUndoLabel,
   getActivityUndoView,
 } from "utils/activityLogDisplay";
@@ -47,17 +57,17 @@ export function useActivityLog({
 }) {
   const confirm = useConfirmDialog();
   const [page, setPage] = useState(initialPage);
-  const [actorUserId, setActorUserId] = useState<string | null>(null);
+  const [filters, setFilters] = useState<ActivityLogFilters>({
+    actorUserId: null,
+    targetType: null,
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, runTask] = useBackgroundTask();
 
   const reload = useCallback(
-    async (nextActorUserId: string | null) => {
-      const state = await loadPageAction({
-        actorUserId: nextActorUserId,
-        before: null,
-      });
+    async (nextFilters: ActivityLogFilters) => {
+      const state = await loadPageAction({ ...nextFilters, before: null });
       if (state.page) {
         // 成员列表保留全部，切换筛选后菜单里的人不会变少。
         const loaded = state.page;
@@ -73,19 +83,20 @@ export function useActivityLog({
     [loadPageAction],
   );
 
-  const changeActor = useCallback(
-    (nextActorUserId: string | null) => {
-      setActorUserId(nextActorUserId);
-      void runTask(() => reload(nextActorUserId));
+  const changeFilters = useCallback(
+    (change: Partial<ActivityLogFilters>) => {
+      const next = { ...filters, ...change };
+      setFilters(next);
+      void runTask(() => reload(next));
     },
-    [reload, runTask],
+    [filters, reload, runTask],
   );
 
   const loadMore = useCallback(() => {
     const before = page.nextCursor;
     if (!before) return;
     void runTask(async () => {
-      const state = await loadPageAction({ actorUserId, before });
+      const state = await loadPageAction({ ...filters, before });
       if (state.page) {
         const loaded = state.page;
         setPage((current) => mergeActivityLogPages(current, loaded));
@@ -94,7 +105,7 @@ export function useActivityLog({
         setLoadError(state.error ?? m.loadMoreFailed);
       }
     });
-  }, [actorUserId, loadPageAction, page.nextCursor, runTask]);
+  }, [filters, loadPageAction, page.nextCursor, runTask]);
 
   const undo = useCallback(
     async (activity: LedgerActivity) => {
@@ -105,7 +116,7 @@ export function useActivityLog({
         action: async () => {
           const state = await undoAction(activity.id);
           if (!state.result) return state.error ?? m.loadMoreFailed;
-          await reload(actorUserId);
+          await reload(filters);
           return null;
         },
         confirmLabel: batch
@@ -114,21 +125,23 @@ export function useActivityLog({
         description:
           view.blockedCount > 0
             ? m.confirm.partial(view.blockedCount)
-            : m.confirm.balanceChanges,
+            : activityTouchesRecords(activity)
+              ? m.confirm.balanceChanges
+              : undefined,
         pendingLabel: m.confirm.pending,
         title: m.confirm.title(getActivityUndoLabel(activity)),
       });
       if (accepted) setSelectedId(null);
     },
-    [actorUserId, confirm, reload, undoAction],
+    [confirm, filters, reload, undoAction],
   );
 
   const selected =
     page.activities.find((activity) => activity.id === selectedId) ?? null;
 
   return {
-    actorUserId,
-    changeActor,
+    changeFilters,
+    filters,
     closeDetail: () => setSelectedId(null),
     loadError,
     loadMore,
