@@ -307,3 +307,35 @@ describe("category router", () => {
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });
+
+describe("categoryRouter 批量删除", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("去重后批量归档小分类，返回删除与跳过的数量", async () => {
+    const archiveMany = vi
+      .fn()
+      .mockResolvedValue({ deletedCount: 1, skippedCount: 1 });
+    const app = createApp(createContainer({ archiveMany }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/categories/batch-delete`,
+      {
+        body: JSON.stringify({ categoryIds: [categoryId, categoryId] }),
+        headers,
+        method: "POST",
+      },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      deletedCount: 1,
+      skippedCount: 1,
+    });
+    expect(archiveMany).toHaveBeenCalledWith({
+      categoryIds: [categoryId],
+      ledgerId,
+      userId,
+    });
+    expect(revalidatePath).toHaveBeenCalledWith(routePaths.categories);
+  });
+});

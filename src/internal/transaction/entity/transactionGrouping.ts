@@ -1,25 +1,32 @@
 import type { TransactionSpecialStatusFilterValue } from "internal/transaction/entity/transactionSpecialStatus";
 
-export type TransactionGroupBy =
-  | "year"
-  | "quarter"
-  | "month"
-  | "week"
-  | "day"
-  | "merchant"
-  | "account"
-  | "parentCategory"
-  | "category"
-  | "member"
-  | "holder"
-  | "specialStatus";
+export const transactionGroupByValues = [
+  "year",
+  "quarter",
+  "month",
+  "week",
+  "day",
+  "merchant",
+  "account",
+  "parentCategory",
+  "category",
+  "member",
+  "holder",
+  "specialStatus",
+] as const;
+
+export type TransactionGroupBy = (typeof transactionGroupByValues)[number];
+
+export const transactionFilterRecordTypes = [
+  "all",
+  "income",
+  "expense",
+  "refundableExpense",
+  "transfer",
+] as const;
 
 export type TransactionFilterRecordType =
-  | "all"
-  | "income"
-  | "expense"
-  | "refundableExpense"
-  | "transfer";
+  (typeof transactionFilterRecordTypes)[number];
 
 export type TransactionFilters = {
   accountId?: string;

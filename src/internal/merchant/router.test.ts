@@ -411,3 +411,51 @@ describe("merchant router", () => {
     expect(list).not.toHaveBeenCalled();
   });
 });
+
+describe("merchantRouter 批量删除", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("去重后批量归档，返回删除与跳过的数量", async () => {
+    const archiveMerchants = vi
+      .fn()
+      .mockResolvedValue({ deletedCount: 1, skippedCount: 0 });
+    const app = createApp(createService({ archiveMerchants }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchants/batch-delete`,
+      {
+        body: JSON.stringify({ merchantIds: [merchantId, merchantId] }),
+        headers: writeHeaders,
+        method: "POST",
+      },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      deletedCount: 1,
+      skippedCount: 0,
+    });
+    expect(archiveMerchants).toHaveBeenCalledWith({
+      ledgerId,
+      merchantIds: [merchantId],
+    });
+    expect(revalidatePath).toHaveBeenCalledWith(routePaths.merchants);
+  });
+
+  it("id 列表为空时返回 400", async () => {
+    const archiveMerchants = vi.fn();
+    const app = createApp(createService({ archiveMerchants }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchants/batch-delete`,
+      {
+        body: JSON.stringify({ merchantIds: [] }),
+        headers: writeHeaders,
+        method: "POST",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(archiveMerchants).not.toHaveBeenCalled();
+  });
+});

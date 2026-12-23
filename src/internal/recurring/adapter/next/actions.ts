@@ -1,9 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { routePaths } from "config/paths";
+import { revalidateRecurringMutation } from "internal/recurring/adapter/next/revalidate";
 import { getRecurringService } from "internal/recurring/adapter/next/recurringServiceContext";
 import { recurringErrorMessages } from "internal/recurring/errors";
 import {
@@ -34,8 +33,7 @@ async function runRecurringAction(
     });
     return createErrorState(fallbackMessage);
   }
-  revalidatePath(routePaths.recurring);
-  revalidatePath(routePaths.dashboard);
+  revalidateRecurringMutation();
   return { success: "ok" };
 }
 

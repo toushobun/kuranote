@@ -151,6 +151,14 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 与「外科手术式修改」的关系：review 结论不受“不清理原有死码”的限制，发现即判定；若结论为 **改** 但超出当前 PR 范围，需在 review 结论中写明并拆出 follow-up Issue，而不是降级为“可改可不改”。
 - Review 最终输出一份“尽可能减少维护成本”的结果清单：逐条列出问题、结论（改 / 不改）与理由，作者据此直接执行，不需要再次判断。
 
+## API 与 Swagger
+
+- 网页上能做的记账相关操作（新增、修改、删除、批量操作、明细查询 / 筛选 / 搜索、各类设置），都要同时提供 HTTP API，并出现在 Swagger 文档（`/api/docs`，由 `/api/openapi.json` 生成）里。网页本身仍按「后端规则」用 Server Component 直连 Service、Server Action 写入；API 是给外部程序（以后包括 GPT）调用的同一套能力。
+- 新功能或给现有功能加新操作时，同一个 PR 内在对应模块的 `router.ts` 增加 Route（新模块要在 `moduleRegistry.ts` 登记），Controller 只调用与 Server Action 相同的 Service，不另写一套业务逻辑。
+- 每个 Route 必须写 `tags`（取自 `internal/shared/http/openApiTags.ts`，新分组在那里加）与中文 `summary`，参数或返回不直观时补一句 `description`；请求与响应用 zod schema 声明。
+- 按 `ledgerId` 操作账本的接口先用 `internal/shared/http/accessibleLedger` 的 `requireAccessibleLedger` 确认成员资格；写接口挂 `sameOriginMiddleware`，写入成功后调用与 Server Action 相同的 revalidate 函数。
+- 新 Route 要登记进 `routeRegistry.test.ts`，并补 Router 测试（成功状态码、参数校验失败 400、Service 调用参数）。
+
 ## 依赖管理
 
 - 能用 MUI、Supabase 或现有依赖解决的，禁止引入新 npm 包。

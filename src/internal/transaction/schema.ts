@@ -16,8 +16,14 @@ import {
   type TransactionType,
 } from "internal/transaction/entity/transactionType";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
-import { parseBatchIds } from "internal/shared/schema/batchIds";
+import { batchIdsSchema, parseBatchIds } from "internal/shared/schema/batchIds";
 import {
+  transactionFilterRecordTypes,
+  transactionGroupByValues,
+  unassignedAccountHolderId,
+} from "internal/transaction/entity/transactionGrouping";
+import {
+  transactionSpecialStatuses,
   transactionWritableSpecialStatuses,
   type TransactionSpecialStatus,
 } from "internal/transaction/entity/transactionSpecialStatus";
@@ -794,3 +800,131 @@ export function parseTransactionBatchVoidInput(
   const ids = parseBatchIds(input, transactionErrorCodes.voidInvalid);
   return ids.ok ? valid({ transactionRecordIds: ids.value }) : ids;
 }
+
+// ---- 明细查询 API（#1341 后续）：与明细页同一套分组、筛选与搜索 ----
+
+const isoDateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .openapi({ example: "2026-12-01" });
+const pageOffsetSchema = z.coerce.number().int().min(0).default(0);
+
+/** 筛选条件：与明细页「筛选」一致；specialStatuses 用逗号分隔多个值。 */
+export const transactionFilterQuerySchema = z.object({
+  accountId: z.string().uuid().optional(),
+  categoryId: z.string().uuid().optional(),
+  dateFrom: isoDateSchema.optional(),
+  dateTo: isoDateSchema.optional(),
+  holderId: z
+    .union([z.string().uuid(), z.literal(unassignedAccountHolderId)])
+    .optional(),
+  memberId: z.string().uuid().optional(),
+  merchantId: z.string().uuid().optional(),
+  parentCategoryId: z.string().uuid().optional(),
+  recordType: z.enum(transactionFilterRecordTypes).default("all"),
+  specialStatuses: z
+    .string()
+    .optional()
+    .transform((value) => (value ? value.split(",") : undefined))
+    .pipe(z.array(z.enum(transactionSpecialStatuses)).optional())
+    .openapi({ type: "string", example: "pendingReimbursement" }),
+});
+
+export const transactionGroupListQuerySchema =
+  transactionFilterQuerySchema.extend({
+    groupBy: z.enum(transactionGroupByValues).default("month"),
+    ledgerId: z.string().uuid(),
+    offset: pageOffsetSchema,
+  });
+
+export const transactionGroupKeyParamsSchema = z.object({
+  groupKey: z.string().min(1).max(100),
+});
+
+export const transactionSearchQuerySchema = z.object({
+  ledgerId: z.string().uuid(),
+  offset: pageOffsetSchema,
+  q: z.string().trim().min(1).max(100),
+});
+
+export const transactionSearchMonthParamsSchema = z.object({
+  monthKey: z
+    .string()
+    .regex(/^\d{4}-\d{2}$/)
+    .openapi({ example: "2026-12" }),
+});
+
+export const transactionBatchVoidRequestSchema = z.object({
+  ledgerId: z.string().uuid(),
+  transactionRecordIds: batchIdsSchema,
+});
+
+const amountSummarySchema = z.looseObject({
+  balance: z.string(),
+  currency: z.string(),
+  expense: z.string(),
+  income: z.string(),
+  missingRateCount: z.number().int().optional(),
+});
+
+const transactionGroupSummarySchema = z.looseObject({
+  id: z.string(),
+  key: z.string(),
+  label: z.string(),
+  summary: amountSummarySchema,
+  transactionCount: z.number().int(),
+});
+
+const transactionListItemSchema = z.looseObject({
+  account_currency: z.string(),
+  account_name: z.string(),
+  amount: z.string(),
+  categoryItems: z.array(
+    z.looseObject({
+      amount: z.string(),
+      categoryName: z.string(),
+      parentCategoryName: z.string().nullable(),
+    }),
+  ),
+  id: z.string().uuid(),
+  merchant_name: z.string().nullable(),
+  note: z.string().nullable(),
+  transaction_at: z.string(),
+  type: z.string(),
+});
+
+export const transactionGroupPageResponseSchema = z.object({
+  groupBy: z.enum(transactionGroupByValues),
+  groups: z.array(transactionGroupSummarySchema),
+  nextOffset: z.number().int().nullable(),
+});
+
+export const transactionItemPageResponseSchema = z.object({
+  groups: z.array(
+    z.object({
+      date: z.string(),
+      items: z.array(transactionListItemSchema),
+      label: z.string(),
+      summary: amountSummarySchema,
+    }),
+  ),
+  nextOffset: z.number().int().nullable(),
+});
+
+export const transactionDetailResponseSchema = z.object({
+  canDelete: z.boolean(),
+  editRestriction: z
+    .enum(["archivedAccount", "linked", "permission"])
+    .nullable(),
+  initialValues: z.looseObject({}),
+});
+
+export const transactionBatchVoidResponseSchema = z.object({
+  deletedCount: z.number().int(),
+  skipped: z.object({
+    accountArchived: z.number().int(),
+    forbidden: z.number().int(),
+    linked: z.number().int(),
+    notFound: z.number().int(),
+  }),
+});
