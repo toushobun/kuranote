@@ -1,3 +1,4 @@
+import { activityLogMessages } from "config/activityLogMessages";
 import {
   accountFormMessages,
   accountPageMessages,
@@ -90,6 +91,13 @@ export const noLedgerMessages = {
       back: {
         href: routePaths.settings,
         label: categoryPageMessages.backToSettings,
+      },
+    },
+    activity: {
+      title: activityLogMessages.title,
+      back: {
+        href: routePaths.settings,
+        label: activityLogMessages.backToSettings,
       },
     },
     data: {

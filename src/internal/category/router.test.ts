@@ -54,6 +54,7 @@ function createContainer(
         ...overrides,
       },
     },
+    activityLog: {} as RequestContainer["activityLog"],
     dataImport: {} as RequestContainer["dataImport"],
     dataExport: {} as RequestContainer["dataExport"],
     ledger: {} as RequestContainer["ledger"],

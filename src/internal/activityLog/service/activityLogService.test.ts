@@ -1,0 +1,117 @@
+import { describe, expect, it, vi } from "vitest";
+
+import type { ActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
+import {
+  activityMembers,
+  activityNames,
+  ledgerActivity,
+  updateTarget,
+} from "test/activityLogFixtures";
+
+import {
+  activityLogPageSize,
+  collectActivityReferences,
+  createActivityLogService,
+} from "./activityLogService";
+
+function createRepository(
+  overrides: Partial<ActivityLogRepository> = {},
+): ActivityLogRepository {
+  return {
+    findMembers: vi.fn().mockResolvedValue(Object.values(activityMembers)),
+    findNames: vi.fn().mockResolvedValue(activityNames),
+    listMemberUserIds: vi.fn().mockResolvedValue(["user-a"]),
+    loadPage: vi.fn().mockResolvedValue([]),
+    undo: vi.fn().mockResolvedValue({ skipped: 0, undone: 1 }),
+    ...overrides,
+  };
+}
+
+describe("collectActivityReferences", () => {
+  it("从摘要和快照里收集商家、分类、账户与操作人", () => {
+    expect(
+      collectActivityReferences([
+        ledgerActivity({
+          targets: [updateTarget],
+          undoneBy: "user-b",
+        }),
+      ]),
+    ).toEqual({
+      accountIds: ["account-cash", "account-card"],
+      categoryIds: ["category-food"],
+      merchantIds: ["merchant-family"],
+      userIds: ["user-a", "user-b"],
+    });
+  });
+});
+
+describe("activityLogService", () => {
+  it("读取一页并附上成员（含已离开的操作人）与名称", async () => {
+    const activity = ledgerActivity({ actorUserId: "user-b" });
+    const repository = createRepository({
+      loadPage: vi.fn().mockResolvedValue([activity]),
+    });
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository,
+    });
+
+    const page = await service.listActivities({
+      actorUserId: null,
+      before: null,
+    });
+
+    expect(repository.loadPage).toHaveBeenCalledWith({
+      actorUserId: null,
+      before: null,
+      ledgerId: "ledger-1",
+      limit: activityLogPageSize,
+    });
+    expect(repository.findMembers).toHaveBeenCalledWith("ledger-1", [
+      "user-a",
+      "user-b",
+    ]);
+    expect(page.members["user-b"]?.name).toBe("小美");
+    expect(page.names).toBe(activityNames);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it("一页读满时给出下一页的位置", async () => {
+    const activities = Array.from({ length: activityLogPageSize }, (_, index) =>
+      ledgerActivity({
+        createdAt: `2026-12-23T00:${String(index).padStart(2, "0")}:00.000Z`,
+        id: `activity-${index}`,
+      }),
+    );
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository: createRepository({
+        loadPage: vi.fn().mockResolvedValue(activities),
+      }),
+    });
+
+    const page = await service.listActivities({
+      actorUserId: "user-a",
+      before: null,
+    });
+
+    expect(page.nextCursor).toEqual({
+      createdAt: activities.at(-1)!.createdAt,
+      id: activities.at(-1)!.id,
+    });
+  });
+
+  it("撤回交给仓储", async () => {
+    const repository = createRepository();
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository,
+    });
+
+    await expect(service.undo("activity-1")).resolves.toEqual({
+      skipped: 0,
+      undone: 1,
+    });
+    expect(repository.undo).toHaveBeenCalledWith("activity-1");
+  });
+});

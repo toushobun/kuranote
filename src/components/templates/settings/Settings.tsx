@@ -4,6 +4,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
+import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import ImportExportOutlinedIcon from "@mui/icons-material/ImportExportOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
@@ -15,6 +16,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useMemo, useState, type ElementType } from "react";
 
 import { accountPageMessages } from "config/accountMessages";
+import { activityLogMessages } from "config/activityLogMessages";
 import { categoryPageMessages } from "config/categoryMessages";
 import { dataImportExportPageMessages } from "config/dataImportExportMessages";
 import { ledgerPageMessages } from "config/ledgerMessages";
@@ -99,6 +101,12 @@ function createSettingsEntryGroups(
           icon: ImportExportOutlinedIcon,
           kind: "link",
           label: dataImportExportPageMessages.title,
+        },
+        {
+          href: routePaths.settingsActivity,
+          icon: HistoryRoundedIcon,
+          kind: "link",
+          label: activityLogMessages.title,
         },
         {
           href: routePaths.settingsPendingUploads,

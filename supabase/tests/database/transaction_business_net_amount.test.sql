@@ -304,8 +304,16 @@ select is(
 
 -- 当前产品禁止作废已关联交易；测试中只绕过该入口保护以构造历史失效数据，
 -- 验证派生视图不会让失效关联继续影响业务净额。
--- ALTER TABLE 不允许存在挂起的触发器事件，先立即执行付款明细的延迟校验。
-set constraints public.validate_transaction_record_payments immediate;
+-- ALTER TABLE 不允许存在挂起的触发器事件，先立即执行付款明细的延迟校验与操作记录捕获。
+set constraints
+    public.validate_transaction_record_payments,
+    public.transaction_record_capture_activity,
+    public.transaction_item_capture_activity,
+    public.transaction_payment_capture_activity,
+    public.transaction_attachment_capture_activity,
+    public.transaction_item_refund_link_capture_activity,
+    public.transaction_item_reimbursement_link_capture_activity
+immediate;
 alter table public.transaction_record
 disable trigger transaction_record_prevent_linked_void;
 
