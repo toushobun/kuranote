@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{a as t,d as n}from"./paths-p_7D0QY7.js";import{n as r,t as i}from"./safeNextPath-DlEeJJ5a.js";function a(e){let t=i(e);if(!t)return null;let n=t.split(/[?#]/,1)[0];return o.test(n)?null:t}var o,s=e((()=>{t(),r(),o=RegExp(`^${n.transactions}/(?:new|[^/]+/edit)$`)}));export{s as n,a as t};
