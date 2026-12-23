@@ -1,10 +1,11 @@
 import type { MetadataRoute } from "next";
+import { appDescription, appName } from "config/appName";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     background_color: "#FDF8F0",
     categories: ["finance", "lifestyle", "productivity"],
-    description: "KuraNote 家庭生活记录工具",
+    description: appDescription,
     display: "standalone",
     icons: [
       {
@@ -24,10 +25,10 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
       },
     ],
-    name: "KuraNote",
+    name: appName,
     orientation: "portrait",
     scope: "/",
-    short_name: "KuraNote",
+    short_name: appName,
     start_url: "/",
     theme_color: "#FDF8F0",
   };
