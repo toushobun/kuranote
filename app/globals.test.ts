@@ -47,9 +47,9 @@ describe("globals.css", () => {
     expect(safeAreaDefinitions).not.toMatch(/(?:44|47|59)px/);
   });
 
-  it("页面横向裁切用 clip，不把 html / body 变成滚动容器（明细月份标题吸顶）", () => {
-    expect(globalCss).toMatch(
-      /@supports \(overflow: clip\)\s*\{\s*html,\s*body\s*\{[^}]*overflow-x:\s*clip;/,
-    );
+  it("只在 html 上隐藏横向溢出，body 不设 overflow，避免变成滚动容器（明细月份标题吸顶）", () => {
+    expect(globalCss).toMatch(/html\s*\{[^}]*overflow-x:\s*hidden;/);
+    expect(globalCss).not.toMatch(/body\s*\{[^}]*overflow/);
+    expect(globalCss).not.toContain("overflow: clip");
   });
 });
