@@ -10,7 +10,12 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 import { KuraIcon, type KuraIconName } from "atoms/icons";
-import { bottomNavigationRouteGroups, routePaths } from "config/paths";
+import {
+  bottomNavigationRouteGroups,
+  routePaths,
+  transactionsNewEntryHref,
+} from "config/paths";
+import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
 import { navigationFixedLayerName } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
@@ -148,7 +153,11 @@ export function BottomNavigationBar({
               component={Link}
               disableFocusRipple
               disableRipple
-              href={routePaths.transactionsNew}
+              // 关闭记一笔后回到当前页面（#1373）。
+              href={transactionsNewEntryHref({
+                method: "merchant",
+                returnTo: getTransactionReturnTo(currentPathname),
+              })}
               onNavigate={() => setPendingHref(routePaths.transactionsNew)}
               variant="text"
               sx={{

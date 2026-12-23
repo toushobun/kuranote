@@ -132,13 +132,17 @@ export const transactionRetryRequestParam = "retryRequest";
 export function transactionsNewEntryHref({
   method,
   retryRequestId,
+  returnTo,
 }: {
   method: TransactionEntryMethod;
   retryRequestId?: string;
+  /** 关闭记一笔后回到的页面（#1373）。 */
+  returnTo?: string | null;
 }) {
   return routeWithQuery(routePaths.transactionsNew, {
     [transactionEntryMethodParam]: method === "merchant" ? null : method,
     [transactionRetryRequestParam]: retryRequestId,
+    returnTo,
   });
 }
 
