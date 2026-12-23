@@ -52,7 +52,7 @@ export function ActivityLogRow({
           avatarUrl={actor?.avatarUrl}
           color={actor?.color ?? null}
           name={actorName}
-          seed={actorUserId ?? actorName}
+          seed={actor?.userId ?? actorUserId ?? actorName}
         />
         <Stack
           spacing={0.25}

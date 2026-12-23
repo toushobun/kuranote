@@ -55,6 +55,8 @@ export interface ActivityLogRepository {
     merchantIds: readonly string[];
   }): Promise<ActivityLogNames>;
   undo(activityId: string): Promise<ActivityUndoResult>;
+  /** 这些记录里，由定期记账「自动记下」写入的。 */
+  findRecurringAutoRecordIds(recordIds: readonly string[]): Promise<string[]>;
 }
 
 type ActivityTargetRow = {
@@ -91,7 +93,7 @@ type ActivityTargetRow = {
     }
 );
 
-type ActivityRow = Omit<LedgerActivity, "targets"> & {
+type ActivityRow = Omit<LedgerActivity, "recurringAuto" | "targets"> & {
   targets: ActivityTargetRow[];
 };
 
@@ -194,6 +196,7 @@ function toTarget(target: ActivityTargetRow): ActivityTarget {
 export function toLedgerActivity(row: ActivityRow): LedgerActivity {
   return {
     ...row,
+    recurringAuto: false,
     targetCount: Number(row.targetCount),
     targets: row.targets.map(toTarget),
   };
@@ -255,6 +258,19 @@ export function createSupabaseActivityLogRepository(
       });
       if (error) throw loadFailed("load activities", error.code);
       return ((data ?? []) as ActivityRow[]).map(toLedgerActivity);
+    },
+
+    async findRecurringAutoRecordIds(recordIds) {
+      if (recordIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("recurring_entry_occurrence")
+        .select("transaction_record_id")
+        .eq("auto", true)
+        .in("transaction_record_id", [...recordIds]);
+      if (error) throw loadFailed("load recurring auto records", error.code);
+      return (
+        (data ?? []) as { transaction_record_id: string | null }[]
+      ).flatMap((row) => row.transaction_record_id ?? []);
     },
 
     async listMemberUserIds(ledgerId) {

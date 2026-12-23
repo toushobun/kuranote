@@ -81,6 +81,12 @@ select is((select holiday_shift from public.recurring_entry where id = pg_temp.u
 insert into public.recurring_entry_occurrence(recurring_entry_id, due_date, status)
 values (pg_temp.u(10), '2026-11-30', 'skipped');
 select is((select count(*)::integer from public.recurring_entry_occurrence where recurring_entry_id = pg_temp.u(10)), 1, '可以跳过待记账');
+select is(pg_temp.err(format(
+  'insert into public.recurring_entry_occurrence(recurring_entry_id, due_date, status, auto) values (%L, %L, %L, true)',
+  pg_temp.u(10), '2026-10-31', 'recorded')) <> 'ok', true, '用户不能标成自动记下');
+select is((select name from public.recurring_entry where id = pg_temp.u(10)), null, '默认没有名字');
+select is((select enabled from public.recurring_entry where id = pg_temp.u(10)), true, '默认启用');
+select is((select auto_time from public.recurring_entry where id = pg_temp.u(10)), '12:00'::time, '默认 12:00 自动记下');
 
 reset role;
 select diag('自动记下');
@@ -93,6 +99,8 @@ select is(
    join public.recurring_entry_occurrence o on o.transaction_record_id = r.id
    where o.recurring_entry_id = pg_temp.u(10) and o.due_date = '2026-12-30'),
   pg_temp.s(34), '记录的记账人是规则创建人');
+select is((select auto from public.recurring_entry_occurrence
+  where recurring_entry_id = pg_temp.u(10) and due_date = '2026-12-30'), true, '自动记下的标成 auto');
 select is(
   (select sum(amount)::integer from public.transaction_item ti
    join public.recurring_entry_occurrence o on o.transaction_record_id = ti.transaction_record_id
@@ -107,7 +115,10 @@ select isnt(public.create_recurring_entry_transaction(pg_temp.u(11), '2026-12-28
     'amount', 52300, 'toAmount', null, 'feeAmount', null, 'note', null)), null, '写入转账');
 select is((select count(*)::integer from public.transaction_record where ledger_id = pg_temp.u(1)), 2, '共写入 2 笔');
 
-update public.recurring_entry set due_action = 'remind' where id = pg_temp.u(11);
+update public.recurring_entry set enabled = false where id = pg_temp.u(11);
+select is(public.create_recurring_entry_transaction(pg_temp.u(11), '2027-01-27', '2027-01-27T00:00:00+09:00',
+  jsonb_build_object('type', 'transfer')), null, '关掉的规则不自动写入');
+update public.recurring_entry set enabled = true, due_action = 'remind' where id = pg_temp.u(11);
 select is(public.create_recurring_entry_transaction(pg_temp.u(11), '2027-01-27', '2027-01-27T00:00:00+09:00',
   jsonb_build_object('type', 'transfer')), null, '「提醒我记账」的规则不自动写入');
 

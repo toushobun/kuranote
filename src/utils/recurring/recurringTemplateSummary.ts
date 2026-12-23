@@ -22,6 +22,8 @@ export type RecurringTemplateSummary = {
     toneKey: string;
   };
   currency: string;
+  /** 大致内容：分类（转账为空）。 */
+  detail: string;
   title: string;
 };
 
@@ -45,16 +47,23 @@ export function summarizeRecurringTemplate(
         toneKey: template.transferTargetAccountId,
       },
       currency: from?.currency ?? to?.currency ?? "",
+      detail: "",
       title: `${from?.name ?? ""} → ${toName}`,
     };
   }
   const merchant = lookups.merchants.find(
     (item) => item.id === template.merchantId,
   );
-  const category = lookups.categories.find(
-    (item) => item.id === template.items[0]?.categoryId,
-  );
-  const title = merchant?.name ?? category?.name ?? m.noMerchant;
+  const categoryNames = [
+    ...new Set(
+      template.items.flatMap(
+        (item) =>
+          lookups.categories.find((category) => category.id === item.categoryId)
+            ?.name ?? [],
+      ),
+    ),
+  ];
+  const title = merchant?.name ?? categoryNames[0] ?? m.noMerchant;
   return {
     amount: templateAmount(template),
     avatar: {
@@ -64,6 +73,7 @@ export function summarizeRecurringTemplate(
       toneKey: template.merchantId ?? title,
     },
     currency: account(template.payments[0]?.accountId ?? "")?.currency ?? "",
+    detail: m.categoryList(categoryNames),
     title,
   };
 }

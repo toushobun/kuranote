@@ -196,12 +196,23 @@ export function groupActivitiesByDay(
   return groups;
 }
 
-export function getActivityMember(
+/** 操作人：定期记账自动记下的显示为「定期记账」。 */
+export function getActivityActor(
   members: Record<string, ActivityMember>,
-  userId: string | null,
+  activity: Pick<LedgerActivity, "actorUserId" | "recurringAuto">,
 ): ActivityMember | null {
-  return userId ? (members[userId] ?? null) : null;
+  if (activity.recurringAuto) {
+    return {
+      avatarUrl: null,
+      color: null,
+      name: m.recurringActor,
+      userId: recurringActorSeed,
+    };
+  }
+  return activity.actorUserId ? (members[activity.actorUserId] ?? null) : null;
 }
+
+const recurringActorSeed = "recurring-entry";
 
 function settingVerb(
   target: ActivitySettingTarget,

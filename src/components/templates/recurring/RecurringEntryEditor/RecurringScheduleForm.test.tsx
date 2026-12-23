@@ -6,27 +6,27 @@ import { describe, expect, it, vi } from "vitest";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import { routerMock } from "test/mocks/navigation";
 
-import { cardEntry, recurringLookups } from "../recurringFixtures";
+import { cardEntry, draftOf, recurringLookups } from "../recurringFixtures";
 import type { RecurringEntryDraft } from "./RecurringEntryEditor";
 import { RecurringScheduleForm } from "./RecurringScheduleForm";
 
 function Harness({
+  initial,
+  isNew,
   previewAction,
   saveAction,
 }: {
+  initial: RecurringEntryDraft;
+  isNew: boolean;
   previewAction: (schedule: unknown) => Promise<string[]>;
   saveAction: (id: string | null, input: unknown) => Promise<object>;
 }) {
-  const [draft, setDraft] = useState<RecurringEntryDraft>({
-    dueAction: cardEntry.dueAction,
-    schedule: cardEntry.schedule,
-    template: cardEntry.template,
-  });
+  const [draft, setDraft] = useState<RecurringEntryDraft>(initial);
   return (
     <RecurringScheduleForm
       deleteAction={vi.fn(async () => ({}))}
-      draft={{ ...draft, template: cardEntry.template }}
-      entry={cardEntry}
+      draft={draft}
+      entry={isNew ? null : cardEntry}
       lookups={recurringLookups}
       onChange={setDraft}
       onEditContent={vi.fn()}
@@ -37,12 +37,21 @@ function Harness({
   );
 }
 
-function renderForm() {
+function renderForm({
+  initial = draftOf(cardEntry),
+  isNew = false,
+}: { initial?: RecurringEntryDraft; isNew?: boolean } = {}) {
   const previewAction = vi.fn(async () => ["2026-12-28", "2027-01-27"]);
   const saveAction = vi.fn(async () => ({ success: "ok" }));
-  render(<Harness previewAction={previewAction} saveAction={saveAction} />, {
-    wrapper: ConfirmDialogTestProviders,
-  });
+  render(
+    <Harness
+      initial={initial}
+      isNew={isNew}
+      previewAction={previewAction}
+      saveAction={saveAction}
+    />,
+    { wrapper: ConfirmDialogTestProviders },
+  );
   return { previewAction, saveAction };
 }
 
@@ -78,11 +87,62 @@ describe("RecurringScheduleForm", () => {
     await userEvent.click(await screen.findByRole("button", { name: "保存" }));
     await waitFor(() =>
       expect(saveAction).toHaveBeenCalledWith(cardEntry.id, {
+        autoTime: "12:00",
         dueAction: "remind",
+        enabled: true,
+        name: null,
         schedule: expect.objectContaining({ frequency: "weekly", weekday: 3 }),
         template: cardEntry.template,
       }),
     );
     expect(routerMock.push).toHaveBeenCalledWith("/recurring");
+  });
+
+  it("可以起名字、关掉，自动记下时选记账时间", async () => {
+    const { saveAction } = renderForm();
+    await userEvent.click(screen.getByRole("button", { name: /^名称/ }));
+    const input = await screen.findByRole("textbox", { name: "名称" });
+    await userEvent.type(input, "信用卡还款");
+    await userEvent.click(screen.getByRole("button", { name: "确定" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("信用卡还款")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("switch", { name: "启用" }));
+
+    expect(screen.queryByRole("button", { name: /^记账时间/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /^到期时/ }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: "自动记下" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^记账时间/ }),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "18:00" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByText("18:00")).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+    await waitFor(() =>
+      expect(saveAction).toHaveBeenCalledWith(
+        cardEntry.id,
+        expect.objectContaining({
+          autoTime: "18:00",
+          dueAction: "auto",
+          enabled: false,
+          name: "信用卡还款",
+        }),
+      ),
+    );
+  });
+
+  it("新增时没设内容不能保存", async () => {
+    const { saveAction } = renderForm({
+      initial: { ...draftOf(cardEntry), template: null },
+      isNew: true,
+    });
+    await userEvent.click(screen.getByRole("button", { name: "设置记账内容" }));
+    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+    expect(await screen.findByText("请先设置记账内容。")).toBeVisible();
+    expect(saveAction).not.toHaveBeenCalled();
   });
 });

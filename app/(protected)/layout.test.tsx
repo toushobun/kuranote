@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getCurrentLedgerContext: vi.fn(),
+  scheduleRecurringAutoEntries: vi.fn(),
   ProtectedLayoutShell: vi.fn(() => null),
   TransactionSaveQueueProvider: vi.fn(() => null),
 }));
@@ -20,6 +21,10 @@ vi.mock(
   "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider",
   () => ({ TransactionSaveQueueProvider: mocks.TransactionSaveQueueProvider }),
 );
+
+vi.mock("internal/recurring/adapter/next/recurringAutoOnVisit", () => ({
+  scheduleRecurringAutoEntries: mocks.scheduleRecurringAutoEntries,
+}));
 
 vi.mock("internal/user/adapter/next/actions", () => ({
   updatePickerColumns: vi.fn(),
@@ -50,6 +55,7 @@ describe("ProtectedLayout", () => {
     })) as ReactElement<Record<string, unknown>>;
 
     expect(mocks.getCurrentLedgerContext).toHaveBeenCalledOnce();
+    expect(mocks.scheduleRecurringAutoEntries).toHaveBeenCalledWith("ledger-1");
     expect(result.type).toBe(mocks.TransactionSaveQueueProvider);
     expect(result.props.ledgerId).toBe("ledger-1");
     const shell = getShell(result);
