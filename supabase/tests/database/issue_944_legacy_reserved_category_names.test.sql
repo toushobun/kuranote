@@ -3,6 +3,8 @@ set local search_path = public, extensions;
 select plan(8);
 
 -- 模拟规则引入前已存在的普通报销分类，不修改或迁移存量分类。
+-- ALTER TABLE 不允许存在挂起的触发器事件，先立即执行操作记录捕获。
+set constraints public.category_capture_activity immediate;
 alter table public.category disable trigger category_guard_system;
 insert into public.category (id, ledger_id, parent_id, type, name, sort_order) values
 ('00000000-0000-4000-8000-000000009441', '00000000-0000-4000-8000-000000000032', null, 'income', 'review 收入', 0),

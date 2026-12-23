@@ -6,15 +6,22 @@ import {
   activityNames,
   activitySnapshot,
   activityTarget,
+  entitySnapshot,
+  entityTarget,
   ledgerActivity,
+  merchantMergeActivity,
   updateTarget,
 } from "test/activityLogFixtures";
 
 import {
   buildActivityDiffRows,
+  buildEntityDiffRows,
+  buildTargetDiffRows,
   formatActivityDateTime,
   formatActivityTime,
+  activityTouchesRecords,
   getActivityBlockedReason,
+  getActivityShape,
   getActivityTargetHeading,
   getActivityTargetText,
   getActivityUndoLabel,
@@ -139,11 +146,7 @@ describe("操作记录显示", () => {
   });
 
   it("修改详情只列出有变化的项目", () => {
-    const rows = buildActivityDiffRows(
-      updateTarget.beforeSnapshot!,
-      updateTarget.afterSnapshot!,
-      activityNames,
-    );
+    const rows = buildTargetDiffRows(updateTarget, activityNames);
 
     expect(rows).toEqual([
       { after: "¥1,580", before: "¥1,280", label: m.diffLabels.amount },
@@ -174,6 +177,153 @@ describe("操作记录显示", () => {
       [m.diffLabels.category, "餐饮", "日用品"],
       [m.diffLabels.note, m.emptyValue, "牛奶"],
       [m.diffLabels.photos, m.photoCount(0), m.photoCount(1)],
+    ]);
+  });
+
+  it("商家改名：动作、对象与改前改后", () => {
+    const activity = ledgerActivity({ targets: [entityTarget()] });
+
+    expect(getActivityVerb(activity)).toBe(m.verbs.entity.update("商家"));
+    expect(getActivityTargetText(activity, activityNames)).toBe(
+      "FamilyMart → 全家",
+    );
+    expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.update);
+    expect(activityTouchesRecords(activity)).toBe(false);
+    expect(buildTargetDiffRows(entityTarget(), activityNames)).toEqual([
+      { after: "全家", before: "FamilyMart", label: m.diffLabels.name },
+    ]);
+    expect(getActivityTargetHeading(entityTarget(), activityNames)).toBe(
+      "商家 · 全家",
+    );
+  });
+
+  it("合并商家：显示被合并方 → 保留方与影响的记录数", () => {
+    expect(getActivityShape(merchantMergeActivity).kind).toBe("merge");
+    expect(getActivityVerb(merchantMergeActivity)).toBe(
+      m.verbs.entity.merge("商家"),
+    );
+    expect(getActivityTargetText(merchantMergeActivity, activityNames)).toBe(
+      `全家 → 7-Eleven · ${m.recordCount(2)}`,
+    );
+    expect(getActivityUndoLabel(merchantMergeActivity)).toBe(
+      m.undoActionLabels.merge,
+    );
+    expect(activityTouchesRecords(merchantMergeActivity)).toBe(true);
+    expect(
+      getSingleTargetText(merchantMergeActivity.targets[0], activityNames),
+    ).toBe(`商家 · 全家${m.archivedSuffix}`);
+  });
+
+  it("移动分类：显示原大分类 → 新大分类", () => {
+    const activity = ledgerActivity({
+      targets: [
+        entityTarget({
+          after: {
+            archived: false,
+            kind: "expense",
+            name: "咖啡",
+            parentId: "category-life",
+          },
+          before: {
+            archived: false,
+            kind: "expense",
+            name: "咖啡",
+            parentId: "category-eat",
+          },
+          targetType: "category",
+        }),
+      ],
+    });
+
+    expect(getActivityVerb(activity)).toBe(m.verbs.entity.move);
+    expect(getActivityTargetText(activity, activityNames)).toBe(
+      "咖啡 · 饮食 → 生活",
+    );
+  });
+
+  it("一次归档多个分类", () => {
+    const archived = (name: string, id: string) =>
+      entityTarget({
+        after: { archived: true, kind: "expense", name, parentId: null },
+        before: { archived: false, kind: "expense", name, parentId: null },
+        change: "delete",
+        targetId: id,
+        targetType: "category",
+      });
+    const activity = ledgerActivity({
+      targets: [archived("饮食", "c1"), archived("早餐", "c2")],
+    });
+
+    expect(getActivityVerb(activity)).toBe(
+      m.verbs.entity.many(m.entityChangeVerbs.delete, 2, "分类"),
+    );
+    expect(getActivityTargetText(activity, activityNames)).toBe("饮食、早餐");
+    expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.batch);
+  });
+
+  it("商家等不能撤回的原因", () => {
+    expect(
+      getActivityBlockedReason(entityTarget({ undoStatus: "forbidden" })),
+    ).toBe(m.undoUnavailable.entityForbidden);
+    expect(
+      getActivityBlockedReason(entityTarget({ undoStatus: "changed" })),
+    ).toBe(m.undoUnavailable.entityChanged);
+  });
+
+  it("分类与账户的改前改后", () => {
+    expect(
+      buildEntityDiffRows(
+        entitySnapshot({
+          aliases: undefined,
+          note: undefined,
+          parentId: "category-eat",
+          tagIds: undefined,
+          type: "expense",
+          websiteUrl: undefined,
+        }),
+        entitySnapshot({
+          aliases: undefined,
+          note: undefined,
+          parentId: "category-life",
+          tagIds: undefined,
+          type: "expense",
+          websiteUrl: undefined,
+        }),
+        activityNames,
+      ),
+    ).toEqual([{ after: "生活", before: "饮食", label: m.diffLabels.parent }]);
+
+    const account = (overrides: Parameters<typeof entitySnapshot>[0]) =>
+      entitySnapshot({
+        aliases: undefined,
+        closingDay: null,
+        creditLimit: null,
+        currency: "JPY",
+        holders: [],
+        name: "信用卡",
+        note: undefined,
+        paymentDueDay: null,
+        tagIds: undefined,
+        type: "credit_card",
+        ...overrides,
+      });
+    expect(
+      buildEntityDiffRows(
+        account({}),
+        account({ closingDay: 15, creditLimit: 300000 }),
+        activityNames,
+      ),
+    ).toEqual([
+      {
+        after: m.dayOfMonth(15),
+        before: m.emptyValue,
+        label: m.diffLabels.closingDay,
+      },
+      {
+        after: "¥300,000",
+        before: m.emptyValue,
+        label: m.diffLabels.creditLimit,
+      },
     ]);
   });
 });

@@ -13,15 +13,16 @@ import { DataItemCard } from "atoms/ui/DataItemCard";
 import { MemberAvatar } from "atoms/ui/MemberAvatar/MemberAvatar";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { routePaths, transactionEditHref } from "config/paths";
-import type {
-  ActivityLogNames,
-  ActivityMember,
-  LedgerActivity,
+import {
+  isRecordTarget,
+  type ActivityLogNames,
+  type ActivityMember,
+  type LedgerActivity,
 } from "internal/activityLog";
 import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import {
-  buildActivityDiffRows,
+  buildTargetDiffRows,
   formatActivityDateTime,
   getActivityBlockedReason,
   getActivityTargetHeading,
@@ -79,14 +80,7 @@ function ActivityLogDetail({
   const verb = getActivityVerb(activity);
   const undoView = getActivityUndoView(activity);
   const single = activity.targetCount === 1 ? activity.targets[0] : null;
-  const diffRows =
-    single?.change === "update" && single.beforeSnapshot && single.afterSnapshot
-      ? buildActivityDiffRows(
-          single.beforeSnapshot,
-          single.afterSnapshot,
-          names,
-        )
-      : [];
+  const diffRows = single ? buildTargetDiffRows(single, names) : [];
   const blockedReason =
     undoView.kind === "blocked"
       ? getActivityBlockedReason(undoView.target)
@@ -96,6 +90,7 @@ function ActivityLogDetail({
   // 删除操作、已撤回的新增，记录已不在，不给链接。
   const viewHref =
     single &&
+    isRecordTarget(single) &&
     !activity.undoneAt &&
     !activity.undoOf &&
     single.change !== "delete"
