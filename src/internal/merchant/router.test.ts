@@ -45,6 +45,7 @@ function createService(
 ): MerchantService {
   return {
     archiveMerchant: vi.fn(),
+    archiveMerchants: vi.fn(),
     archiveTag: vi.fn(),
     assertCanManage: vi.fn(),
     createMerchant: vi.fn(),

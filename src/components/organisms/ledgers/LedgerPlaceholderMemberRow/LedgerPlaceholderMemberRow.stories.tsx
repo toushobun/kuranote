@@ -9,6 +9,7 @@ const meta = {
   component: LedgerPlaceholderMemberRow,
   args: {
     canManage: true,
+    isLast: true,
     onClick: () => {},
     row: { invite: null, placeholder },
   },

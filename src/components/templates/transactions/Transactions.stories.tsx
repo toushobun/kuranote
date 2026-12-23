@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { CSSProperties } from "react";
+import { expect, userEvent, within } from "storybook/test";
+
+import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 
 import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
 import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
@@ -360,7 +363,21 @@ function createThemePreviewStyle(themeKey: (typeof userThemeKeys)[number]) {
 const meta = {
   title: "Templates/Transactions/TransactionsTemplate",
   component: TransactionsTemplate,
+  decorators: [
+    (Story) => (
+      <ConfirmDialogProvider>
+        <Story />
+      </ConfirmDialogProvider>
+    ),
+  ],
   args: {
+    deleteTransactionsAction: async (ids: string[]) => ({
+      successKey: "story",
+      summary: {
+        deletedCount: ids.length,
+        skipped: { accountArchived: 0, forbidden: 0, linked: 0, notFound: 0 },
+      },
+    }),
     errorMessage: null,
     loadGroupItemsAction,
     loadMoreGroupsAction,
@@ -375,6 +392,18 @@ export const Default: Story = {
   name: "小票明细页：按月分组 / 默认展开最新月",
 };
 
+export const Selecting: Story = {
+  name: "多选：点「选择」后勾选两笔",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "选择" }));
+    const rows = await canvas.findAllByRole("checkbox");
+    await userEvent.click(rows[0]);
+    await userEvent.click(rows[2]);
+    await expect(canvas.getByText("已选 2 笔")).toBeInTheDocument();
+  },
+};
+
 export const Filtered: Story = {
   name: "已筛选：条件标签可单独去掉",
   args: {
@@ -383,6 +412,19 @@ export const Filtered: Story = {
       dateTo: "2026-12-31",
       recordType: "expense",
     },
+  },
+};
+
+export const FromStatistics: Story = {
+  name: "从统计页排行点进来：显示返回统计",
+  args: {
+    initialFilters: {
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+      merchantId: "00000000-0000-4000-8000-000000000201",
+      recordType: "expense",
+    },
+    returnTo: "/statistics?month=2026-12&ranking=merchant",
   },
 };
 

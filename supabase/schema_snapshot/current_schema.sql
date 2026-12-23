@@ -1064,6 +1064,135 @@ $$;
 ALTER FUNCTION "public"."calculate_transaction_item_remaining_offset_amount"("p_ledger_id" "uuid", "p_target_expense_item_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."capture_entity_activity"("p_target_type" "text", "p_target_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_tx xid8 := pg_current_xact_id();
+    v_actor uuid := auth.uid();
+    v_ledger_id uuid;
+    v_state public.ledger_entity_activity_state;
+    v_has_state boolean;
+    v_after jsonb;
+    v_change text;
+    v_activity_id uuid;
+    v_undo_of uuid := nullif(current_setting('kuranote.activity_undo_of', true), '')::uuid;
+begin
+    if p_target_id is null then
+        return;
+    end if;
+
+    v_ledger_id := case p_target_type
+        when 'merchant' then (select m.ledger_id from public.merchant m where m.id = p_target_id)
+        when 'category' then (select c.ledger_id from public.category c where c.id = p_target_id)
+        when 'account' then (select a.ledger_id from public.account a where a.id = p_target_id)
+    end;
+    if v_ledger_id is null then
+        return;
+    end if;
+
+    select * into v_state
+    from public.ledger_entity_activity_state s
+    where s.target_type = p_target_type and s.target_id = p_target_id;
+    v_has_state := found;
+
+    -- 同一事务里同一个对象只处理一次。
+    if v_has_state and v_state.tx_id = v_tx then
+        return;
+    end if;
+
+    v_after := public.ledger_entity_activity_snapshot(p_target_type, p_target_id);
+
+    insert into public.ledger_entity_activity_state (target_type, target_id, ledger_id, snapshot, tx_id)
+    values (p_target_type, p_target_id, v_ledger_id, v_after, v_tx)
+    on conflict (target_type, target_id) do update
+        set snapshot = excluded.snapshot, tx_id = excluded.tx_id;
+
+    if v_actor is null then
+        return;
+    end if;
+    if v_has_state and v_state.snapshot = v_after then
+        return;
+    end if;
+    -- 建账本（含完成设置向导）时一起建的分类、账户、商家不逐个记录。
+    if not v_has_state and exists (
+        select 1 from public.ledger l
+        where l.id = v_ledger_id
+          and (l.setup_status <> 'completed' or l.created_at = now() or l.updated_at = now())
+    ) then
+        return;
+    end if;
+
+    v_change := case
+        when not v_has_state then 'create'
+        when not coalesce((v_state.snapshot ->> 'archived')::boolean, false)
+             and coalesce((v_after ->> 'archived')::boolean, false) then 'delete'
+        when coalesce((v_state.snapshot ->> 'archived')::boolean, false)
+             and not coalesce((v_after ->> 'archived')::boolean, false) then 'restore'
+        else 'update'
+    end;
+    if v_change = 'create' and coalesce((v_after ->> 'archived')::boolean, false) then
+        return;
+    end if;
+
+    insert into public.ledger_activity (ledger_id, actor_user_id, tx_id, undo_of)
+    values (v_ledger_id, v_actor, v_tx, v_undo_of)
+    on conflict (tx_id, ledger_id) do update set tx_id = excluded.tx_id
+    returning id into v_activity_id;
+
+    insert into public.ledger_activity_target (activity_id, target_type, target_id, change, before, after, summary)
+    values (
+        v_activity_id,
+        p_target_type,
+        p_target_id,
+        v_change,
+        case when v_has_state then v_state.snapshot end,
+        v_after,
+        jsonb_build_object(
+            'before', public.ledger_entity_activity_summary(
+                p_target_type, case when v_has_state then v_state.snapshot end
+            ),
+            'after', public.ledger_entity_activity_summary(p_target_type, v_after)
+        )
+    )
+    on conflict do nothing;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."capture_entity_activity"("p_target_type" "text", "p_target_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."capture_entity_activity_trigger"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_row jsonb := to_jsonb(coalesce(new, old));
+begin
+    case tg_table_name
+        when 'merchant' then
+            perform public.capture_entity_activity('merchant', (v_row ->> 'id')::uuid);
+        when 'merchant_alias' then
+            perform public.capture_entity_activity('merchant', (v_row ->> 'merchant_id')::uuid);
+        when 'merchant_tag_links' then
+            perform public.capture_entity_activity('merchant', (v_row ->> 'merchant_id')::uuid);
+        when 'category' then
+            perform public.capture_entity_activity('category', (v_row ->> 'id')::uuid);
+        when 'account' then
+            perform public.capture_entity_activity('account', (v_row ->> 'id')::uuid);
+        when 'account_holder' then
+            perform public.capture_entity_activity('account', (v_row ->> 'account_id')::uuid);
+    end case;
+    return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."capture_entity_activity_trigger"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."capture_transaction_activity_trigger"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -1130,7 +1259,6 @@ begin
     where s.transaction_record_id = p_record_id;
     v_has_state := found;
 
-    -- 同一事务里同一笔记录只处理一次（每行写入都会触发一次）。
     if v_has_state and v_state.tx_id = v_tx then
         return;
     end if;
@@ -1142,7 +1270,6 @@ begin
     on conflict (transaction_record_id) do update
         set snapshot = excluded.snapshot, tx_id = excluded.tx_id;
 
-    -- 服务端后台处理（Cron 等）没有操作人，不记录。
     if v_actor is null then
         return;
     end if;
@@ -1150,10 +1277,10 @@ begin
         return;
     end if;
     -- 只记录这次操作直接改到的记录；被关联记录连带重算状态的不单独记录。
-    if v_record.updated_at <> now() then
+    if v_record.updated_at <> now()
+       and not (v_has_state and public.transaction_record_activity_reference_only(v_state.snapshot, v_after)) then
         return;
     end if;
-    -- 撤回导入时逐笔删除的记录由导入记录自己负责。
     if exists (
         select 1
         from public.import_job_unit u
@@ -3110,6 +3237,22 @@ $$;
 ALTER FUNCTION "public"."delete_ledger"("p_ledger_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."delete_ledger_activity_on_ledger_delete"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+    delete from public.ledger_activity where ledger_id = old.id;
+    delete from public.transaction_record_activity_state where ledger_id = old.id;
+    delete from public.ledger_entity_activity_state where ledger_id = old.id;
+    return old;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."delete_ledger_activity_on_ledger_delete"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."delete_ledger_placeholder_member"("p_ledger_id" "uuid", "p_placeholder_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -4891,6 +5034,18 @@ $$;
 ALTER FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."keep_api_connection_warm"() RETURNS "void"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+end;
+$$;
+
+
+ALTER FUNCTION "public"."keep_api_connection_warm"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") RETURNS boolean
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -4915,6 +5070,38 @@ $$;
 ALTER FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
+    "activity_id" "uuid" NOT NULL,
+    "target_type" "text" NOT NULL,
+    "target_id" "uuid" NOT NULL,
+    "change" "text" NOT NULL,
+    "before" "jsonb",
+    "after" "jsonb",
+    "summary" "jsonb" NOT NULL,
+    CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
+    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text"])))
+);
+
+
+ALTER TABLE "public"."ledger_activity_target" OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_activity_target_undo_phase"("p_target" "public"."ledger_activity_target") RETURNS integer
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case
+        when p_target.target_type = 'transaction_record' then 2
+        when p_target.change in ('create', 'restore') then 3
+        when p_target.change = 'update' then 0
+        else 1
+    end;
+$$;
+
+
+ALTER FUNCTION "public"."ledger_activity_target_undo_phase"("p_target" "public"."ledger_activity_target") OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."ledger_activity" (
     "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
     "ledger_id" "uuid" NOT NULL,
@@ -4930,22 +5117,6 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity" (
 ALTER TABLE "public"."ledger_activity" OWNER TO "postgres";
 
 
-CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
-    "activity_id" "uuid" NOT NULL,
-    "target_type" "text" NOT NULL,
-    "target_id" "uuid" NOT NULL,
-    "change" "text" NOT NULL,
-    "before" "jsonb",
-    "after" "jsonb",
-    "summary" "jsonb" NOT NULL,
-    CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
-    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = 'transaction_record'::"text"))
-);
-
-
-ALTER TABLE "public"."ledger_activity_target" OWNER TO "postgres";
-
-
 CREATE OR REPLACE FUNCTION "public"."ledger_activity_target_undo_status"("p_activity" "public"."ledger_activity", "p_target" "public"."ledger_activity_target") RETURNS "text"
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -4955,8 +5126,24 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_target_undo_status"("p_acti
         when p_target.after is null
              or p_activity.created_at < now() - make_interval(days => public.ledger_activity_undo_days())
             then 'expired'
-        when coalesce((p_target.before ->> 'linked')::boolean, false)
-             or coalesce((p_target.after ->> 'linked')::boolean, false)
+        -- 商家、分类、账户：之后又被改过的不能撤；只有管理员能撤。
+        when p_target.target_type <> 'transaction_record' then case
+            when not exists (
+                select 1
+                from public.ledger_entity_activity_state s
+                where s.target_type = p_target.target_type
+                  and s.target_id = p_target.target_id
+                  and s.snapshot = p_target.after
+            ) then 'changed'
+            when not public.current_user_can_manage_ledger(p_activity.ledger_id) then 'forbidden'
+            else 'ok'
+        end
+        -- 只换了商家 / 分类（合并）的记录，有退款报销关联也能改回。
+        when not public.transaction_record_activity_reference_only(p_target.before, p_target.after)
+             and (
+                 coalesce((p_target.before ->> 'linked')::boolean, false)
+                 or coalesce((p_target.after ->> 'linked')::boolean, false)
+             )
             then 'linked'
         when not exists (
             select 1
@@ -4964,7 +5151,6 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_target_undo_status"("p_acti
             where s.transaction_record_id = p_target.target_id
               and s.snapshot = p_target.after
         ) then 'changed'
-        -- 权限与修改记录相同：管理员，或普通成员自己记的。
         when not exists (
             select 1
             from public.transaction_record tr
@@ -5123,6 +5309,99 @@ $$;
 
 
 ALTER FUNCTION "public"."ledger_deletion_allows_delete"("p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_entity_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_snapshot jsonb;
+begin
+    if p_target_type = 'merchant' then
+        select jsonb_build_object(
+            'name', m.name,
+            'note', m.note,
+            'websiteUrl', m.website_url,
+            'archived', m.is_archived,
+            'aliases', coalesce((
+                select jsonb_agg(jsonb_build_object(
+                    'id', ma.id, 'alias', ma.alias, 'preferred', ma.is_preferred
+                ) order by ma.sort_order, ma.created_at, ma.id)
+                from public.merchant_alias ma
+                where ma.merchant_id = m.id and not ma.is_archived
+            ), '[]'::jsonb),
+            'tagIds', coalesce((
+                select jsonb_agg(l.tag_id order by l.tag_id)
+                from public.merchant_tag_links l
+                where l.merchant_id = m.id
+            ), '[]'::jsonb)
+        )
+        into v_snapshot
+        from public.merchant m
+        where m.id = p_target_id;
+    elsif p_target_type = 'category' then
+        select jsonb_build_object(
+            'type', c.type,
+            'parentId', c.parent_id,
+            'name', c.name,
+            'iconName', c.icon_name,
+            'color', c.color,
+            'archived', c.is_archived
+        )
+        into v_snapshot
+        from public.category c
+        where c.id = p_target_id;
+    elsif p_target_type = 'account' then
+        select jsonb_build_object(
+            'name', a.name,
+            'type', a.type,
+            'currency', a.currency,
+            'closingDay', a.closing_day,
+            'paymentDueDay', a.payment_due_day,
+            'creditLimit', a.credit_limit,
+            'websiteUrl', a.website_url,
+            'archived', a.is_archived,
+            'holders', coalesce((
+                select jsonb_agg(jsonb_build_object(
+                    'userId', h.user_id,
+                    'placeholderId', h.placeholder_id,
+                    'role', h.role,
+                    'shareRatio', h.share_ratio
+                ) order by h.role, h.user_id, h.placeholder_id)
+                from public.account_holder h
+                where h.account_id = a.id
+            ), '[]'::jsonb)
+        )
+        into v_snapshot
+        from public.account a
+        where a.id = p_target_id;
+    end if;
+    return v_snapshot;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."ledger_entity_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_entity_activity_summary"("p_target_type" "text", "p_snapshot" "jsonb") RETURNS "jsonb"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case when p_snapshot is null then null else jsonb_build_object(
+        'name', p_snapshot ->> 'name',
+        'archived', coalesce((p_snapshot ->> 'archived')::boolean, false),
+        'kind', case p_target_type
+            when 'category' then p_snapshot ->> 'type'
+            when 'account' then p_snapshot ->> 'type'
+        end,
+        'parentId', case when p_target_type = 'category' then p_snapshot -> 'parentId' end
+    ) end;
+$$;
+
+
+ALTER FUNCTION "public"."ledger_entity_activity_summary"("p_target_type" "text", "p_snapshot" "jsonb") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."ledger_setup_abandonment_allows_delete"("p_ledger_id" "uuid") RETURNS boolean
@@ -5700,7 +5979,7 @@ ALTER FUNCTION "public"."load_filtered_transaction_page"("p_ledger_id" "uuid", "
 
 
 CREATE OR REPLACE FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) RETURNS TABLE("merchant_id" "uuid", "record_count" bigint)
-    LANGUAGE "sql" STABLE
+    LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     with counted as (
@@ -5728,7 +6007,7 @@ $$;
 ALTER FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer DEFAULT 30, "p_before_created_at" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_before_id" "uuid" DEFAULT NULL::"uuid", "p_actor_user_id" "uuid" DEFAULT NULL::"uuid") RETURNS "jsonb"
+CREATE OR REPLACE FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer DEFAULT 30, "p_before_created_at" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_before_id" "uuid" DEFAULT NULL::"uuid", "p_actor_user_id" "uuid" DEFAULT NULL::"uuid", "p_target_type" "text" DEFAULT NULL::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -5755,7 +6034,7 @@ begin
                 'undoOf', a.undo_of,
                 'undoneAt', a.undone_at,
                 'undoneBy', a.undone_by,
-                'targetCount', (select count(*) from public.ledger_activity_target t where t.activity_id = a.id),
+                'targetCount', target_count.n,
                 'targets', (
                     select coalesce(jsonb_agg(jsonb_build_object(
                         'targetType', t.target_type,
@@ -5763,24 +6042,36 @@ begin
                         'change', t.change,
                         'summary', t.summary,
                         'undoStatus', public.ledger_activity_target_undo_status(a, t),
-                        -- 改前 / 改后只给单个对象的操作（详情里显示对比）。
-                        'before', case when target_count.n = 1 then t.before end,
-                        'after', case when target_count.n = 1 then t.after end
-                    ) order by t.target_id), '[]'::jsonb)
+                        -- 改前 / 改后只给单个对象的操作，以及合并里的商家 / 分类（详情里显示对比）。
+                        'before', case
+                            when target_count.n = 1 or t.target_type <> 'transaction_record' then t.before
+                        end,
+                        'after', case
+                            when target_count.n = 1 or t.target_type <> 'transaction_record' then t.after
+                        end
+                    ) order by t.target_type = 'transaction_record', t.target_id), '[]'::jsonb)
                     from (
-                        select * from public.ledger_activity_target t2
+                        select t2.*
+                        from public.ledger_activity_target t2
                         where t2.activity_id = a.id
-                        order by t2.target_id
+                        order by t2.target_type = 'transaction_record', t2.target_id
                         limit 50
                     ) t
-                    cross join (
-                        select count(*) as n from public.ledger_activity_target t3 where t3.activity_id = a.id
-                    ) target_count
                 )
             ) as row_data
         from public.ledger_activity a
+        cross join lateral (
+            select count(*) as n from public.ledger_activity_target t3 where t3.activity_id = a.id
+        ) target_count
         where a.ledger_id = p_ledger_id
           and (p_actor_user_id is null or a.actor_user_id = p_actor_user_id)
+          and (
+              p_target_type is null
+              or exists (
+                  select 1 from public.ledger_activity_target t4
+                  where t4.activity_id = a.id and t4.target_type = p_target_type
+              )
+          )
           and (
               p_before_created_at is null
               or (a.created_at, a.id) < (p_before_created_at, p_before_id)
@@ -5794,11 +6085,11 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid") OWNER TO "postgres";
+ALTER FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) RETURNS "jsonb"
-    LANGUAGE "sql" STABLE
+    LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     with candidates as (
@@ -8221,6 +8512,158 @@ $$;
 ALTER FUNCTION "public"."restore_transaction_record_attachments"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_snapshot" "jsonb") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."revert_entity_snapshot"("p_target_type" "text", "p_target_id" "uuid", "p_before" "jsonb") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_user_id uuid := auth.uid();
+    v_archived boolean := coalesce((p_before ->> 'archived')::boolean, false);
+    v_alias_ids uuid[];
+    v_alias jsonb;
+    v_ledger_id uuid;
+begin
+    if p_target_type = 'merchant' then
+        select coalesce(array_agg((a ->> 'id')::uuid), '{}')
+        into v_alias_ids
+        from jsonb_array_elements(p_before -> 'aliases') a;
+
+        -- 先归档改前没有的别名，释放名称；首选别名最后再设。
+        update public.merchant_alias
+        set is_archived = true, archived_at = now(), archived_by = v_user_id,
+            is_preferred = false, updated_by = v_user_id
+        where merchant_id = p_target_id
+          and not is_archived
+          and not (id = any (v_alias_ids));
+        update public.merchant_alias
+        set is_preferred = false, updated_by = v_user_id
+        where merchant_id = p_target_id and is_preferred;
+
+        if not v_archived then
+            perform public.set_entity_archived('merchant', p_target_id, false);
+        end if;
+        update public.merchant
+        set name = p_before ->> 'name',
+            note = p_before ->> 'note',
+            website_url = p_before ->> 'websiteUrl',
+            updated_by = v_user_id
+        where id = p_target_id;
+
+        for v_alias in select * from jsonb_array_elements(p_before -> 'aliases')
+        loop
+            update public.merchant_alias
+            set is_archived = false, archived_at = null, archived_by = null,
+                is_preferred = coalesce((v_alias ->> 'preferred')::boolean, false),
+                updated_by = v_user_id
+            where id = (v_alias ->> 'id')::uuid and merchant_id = p_target_id;
+        end loop;
+
+        delete from public.merchant_tag_links l
+        where l.merchant_id = p_target_id
+          and not exists (
+              select 1 from jsonb_array_elements_text(p_before -> 'tagIds') t
+              where t::uuid = l.tag_id
+          );
+        insert into public.merchant_tag_links (merchant_id, tag_id)
+        select p_target_id, t::uuid
+        from jsonb_array_elements_text(p_before -> 'tagIds') t
+        join public.merchant_tags mt on mt.id = t::uuid and not mt.is_archived
+        where not exists (
+            select 1 from public.merchant_tag_links l
+            where l.merchant_id = p_target_id and l.tag_id = t::uuid
+        );
+
+        if v_archived then
+            perform public.set_entity_archived('merchant', p_target_id, true);
+        end if;
+    elsif p_target_type = 'category' then
+        if not v_archived then
+            perform public.set_entity_archived('category', p_target_id, false);
+        end if;
+        update public.category
+        set type = p_before ->> 'type',
+            parent_id = (p_before ->> 'parentId')::uuid,
+            name = p_before ->> 'name',
+            icon_name = p_before ->> 'iconName',
+            color = p_before ->> 'color',
+            updated_by = v_user_id
+        where id = p_target_id;
+        if v_archived then
+            perform public.set_entity_archived('category', p_target_id, true);
+        end if;
+    elsif p_target_type = 'account' then
+        select a.ledger_id into v_ledger_id from public.account a where a.id = p_target_id;
+        if not v_archived then
+            perform public.set_entity_archived('account', p_target_id, false);
+        end if;
+        update public.account
+        set name = p_before ->> 'name',
+            type = p_before ->> 'type',
+            currency = p_before ->> 'currency',
+            closing_day = (p_before ->> 'closingDay')::integer,
+            payment_due_day = (p_before ->> 'paymentDueDay')::integer,
+            credit_limit = (p_before ->> 'creditLimit')::numeric,
+            website_url = p_before ->> 'websiteUrl',
+            updated_by = v_user_id
+        where id = p_target_id;
+
+        -- 持有人与快照不同时整组换回。
+        if (public.ledger_entity_activity_snapshot('account', p_target_id) -> 'holders')
+           is distinct from (p_before -> 'holders') then
+            delete from public.account_holder where account_id = p_target_id;
+            insert into public.account_holder (
+                ledger_id, account_id, user_id, placeholder_id, role, share_ratio, created_by, updated_by
+            )
+            select v_ledger_id, p_target_id,
+                   (h ->> 'userId')::uuid, (h ->> 'placeholderId')::uuid,
+                   h ->> 'role', (h ->> 'shareRatio')::numeric, v_user_id, v_user_id
+            from jsonb_array_elements(p_before -> 'holders') h;
+        end if;
+        if v_archived then
+            perform public.set_entity_archived('account', p_target_id, true);
+        end if;
+    end if;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."revert_entity_snapshot"("p_target_type" "text", "p_target_id" "uuid", "p_before" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."revert_transaction_record_references"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_before" "jsonb") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_item jsonb;
+begin
+    update public.transaction_record tr
+    set merchant_id = (p_before ->> 'merchantId')::uuid,
+        updated_by = auth.uid()
+    where tr.id = p_record_id
+      and tr.ledger_id = p_ledger_id
+      and tr.merchant_id is distinct from (p_before ->> 'merchantId')::uuid;
+
+    -- 与合并分类相同：允许改有关联的明细的分类。
+    perform set_config('kuranote.category_merge_flow', 'on', true);
+    for v_item in select * from jsonb_array_elements(p_before -> 'items')
+    loop
+        update public.transaction_item ti
+        set category_id = (v_item ->> 'categoryId')::uuid,
+            updated_by = auth.uid()
+        where ti.id = (v_item ->> 'id')::uuid
+          and ti.transaction_record_id = p_record_id
+          and ti.ledger_id = p_ledger_id
+          and ti.category_id is distinct from (v_item ->> 'categoryId')::uuid;
+    end loop;
+    perform set_config('kuranote.category_merge_flow', 'off', true);
+end;
+$$;
+
+
+ALTER FUNCTION "public"."revert_transaction_record_references"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_before" "jsonb") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."revert_transaction_record_update"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_before" "jsonb") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -8380,6 +8823,42 @@ $$;
 
 
 ALTER FUNCTION "public"."set_account_initial_current_balance"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."set_entity_archived"("p_target_type" "text", "p_target_id" "uuid", "p_archived" boolean) RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_user_id uuid := auth.uid();
+begin
+    if p_target_type = 'merchant' then
+        update public.merchant
+        set is_archived = p_archived,
+            archived_at = case when p_archived then now() end,
+            archived_by = case when p_archived then v_user_id end,
+            updated_by = v_user_id
+        where id = p_target_id and is_archived is distinct from p_archived;
+    elsif p_target_type = 'category' then
+        update public.category
+        set is_archived = p_archived,
+            archived_at = case when p_archived then now() end,
+            archived_by = case when p_archived then v_user_id end,
+            updated_by = v_user_id
+        where id = p_target_id and is_archived is distinct from p_archived;
+    elsif p_target_type = 'account' then
+        update public.account
+        set is_archived = p_archived,
+            archived_at = case when p_archived then now() end,
+            archived_by = case when p_archived then v_user_id end,
+            updated_by = v_user_id
+        where id = p_target_id and is_archived is distinct from p_archived;
+    end if;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."set_entity_archived"("p_target_type" "text", "p_target_id" "uuid", "p_archived" boolean) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."set_ledger_member_display_setting_audit_user"() RETURNS "trigger"
@@ -8748,6 +9227,31 @@ $$;
 
 
 ALTER FUNCTION "public"."transaction_payment_account_ids"("p_ledger_id" "uuid", "p_payments" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."transaction_record_activity_reference_only"("p_before" "jsonb", "p_after" "jsonb") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select p_before is not null
+       and p_after is not null
+       and p_before <> p_after
+       and (p_before - 'merchantId' - 'items') = (p_after - 'merchantId' - 'items')
+       and jsonb_array_length(p_before -> 'items') = jsonb_array_length(p_after -> 'items')
+       and not exists (
+           select 1
+           from jsonb_array_elements(p_before -> 'items') b
+           where not exists (
+               select 1
+               from jsonb_array_elements(p_after -> 'items') a
+               where a ->> 'id' = b ->> 'id'
+                 and (a - 'categoryId') = (b - 'categoryId')
+           )
+       );
+$$;
+
+
+ALTER FUNCTION "public"."transaction_record_activity_reference_only"("p_before" "jsonb", "p_after" "jsonb") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."transaction_record_activity_snapshot"("p_record_id" "uuid") RETURNS "jsonb"
@@ -9174,7 +9678,6 @@ begin
         raise exception 'ledger_forbidden' using errcode = '42501', detail = 'ledger_forbidden';
     end if;
 
-    -- 与记账写入相同的账本锁，避免与同时进行的修改交错。
     perform 1 from public.ledger l where l.id = v_activity.ledger_id for update;
     select * into v_activity from public.ledger_activity a where a.id = p_activity_id for update;
 
@@ -9190,17 +9693,29 @@ begin
     for v_target in
         select * from public.ledger_activity_target t
         where t.activity_id = p_activity_id
-        order by t.target_id
+        order by public.ledger_activity_target_undo_phase(t), t.target_type, t.target_id
     loop
         if public.ledger_activity_target_undo_status(v_activity, v_target) <> 'ok' then
             v_skipped := v_skipped + 1;
             continue;
         end if;
         begin
-            if v_target.change in ('create', 'restore') then
+            if v_target.target_type <> 'transaction_record' then
+                if v_target.change in ('create', 'restore') then
+                    perform public.set_entity_archived(v_target.target_type, v_target.target_id, true);
+                else
+                    perform public.revert_entity_snapshot(
+                        v_target.target_type, v_target.target_id, v_target.before
+                    );
+                end if;
+            elsif v_target.change in ('create', 'restore') then
                 perform public.void_transaction(v_activity.ledger_id, v_target.target_id);
             elsif v_target.change = 'delete' then
                 perform public.restore_transaction_record(v_activity.ledger_id, v_target.target_id);
+            elsif public.transaction_record_activity_reference_only(v_target.before, v_target.after) then
+                perform public.revert_transaction_record_references(
+                    v_activity.ledger_id, v_target.target_id, v_target.before
+                );
             else
                 perform public.revert_transaction_record_update(
                     v_activity.ledger_id, v_target.target_id, v_target.before
@@ -9208,7 +9723,7 @@ begin
             end if;
             v_undone := v_undone + 1;
         exception when others then
-            -- 权限不足、账户已归档、分类商家已归档等：这一笔保持现状。
+            -- 名称重复、账户已有记录不能改币种等：这一项保持现状。
             v_skipped := v_skipped + 1;
         end;
     end loop;
@@ -12702,6 +13217,122 @@ $$;
 ALTER FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) RETURNS TABLE("record_id" "uuid", "outcome" "text")
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_record_id uuid;
+    v_detail text;
+    v_message text;
+begin
+    if auth.uid() is null then
+        raise exception 'not_authenticated'
+            using errcode = '28000', detail = 'not_authenticated';
+    end if;
+
+    if not public.current_user_can_write_ledger(p_ledger_id) then
+        raise exception 'ledger_forbidden'
+            using errcode = '42501', detail = 'ledger_forbidden';
+    end if;
+
+    if coalesce(cardinality(p_transaction_record_ids), 0) not between 1 and 500 then
+        raise exception 'transaction_batch_size_invalid'
+            using errcode = '22023', detail = 'transaction_batch_size_invalid';
+    end if;
+
+    for v_record_id in
+        select requested.id
+        from (
+            select distinct requested_id as id
+            from unnest(p_transaction_record_ids) requested_id
+            where requested_id is not null
+        ) requested
+        order by
+            case when exists (
+                select 1
+                from public.transaction_item income_item
+                where income_item.ledger_id = p_ledger_id
+                  and income_item.transaction_record_id = requested.id
+                  and (
+                      exists (
+                          select 1
+                          from public.transaction_item_refund_link refund_link
+                          where refund_link.ledger_id = income_item.ledger_id
+                            and refund_link.refund_income_item_id = income_item.id
+                      )
+                      or exists (
+                          select 1
+                          from public.transaction_item_reimbursement_link reimbursement_link
+                          where reimbursement_link.ledger_id = income_item.ledger_id
+                            and reimbursement_link.reimbursement_income_item_id = income_item.id
+                      )
+                  )
+            ) then 0 else 1 end,
+            requested.id
+    loop
+        record_id := v_record_id;
+        begin
+            perform public.void_transaction(p_ledger_id, v_record_id);
+            outcome := 'deleted';
+        exception
+            when sqlstate 'P0001' or sqlstate '22023' then
+                get stacked diagnostics
+                    v_detail = pg_exception_detail,
+                    v_message = message_text;
+                outcome := case coalesce(nullif(v_detail, ''), v_message)
+                    when 'linked_transaction_edit_forbidden' then 'linked'
+                    when 'balance_adjustment_account_archived' then 'account_archived'
+                    when 'transaction_not_found' then 'not_found'
+                end;
+                if outcome is null then
+                    raise;
+                end if;
+        end;
+        return next;
+    end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."warm_api_connections"() RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_url text;
+    v_key text;
+begin
+    select s.decrypted_secret into v_url
+    from vault.decrypted_secrets s
+    where s.name = 'keep_warm_api_url';
+    select s.decrypted_secret into v_key
+    from vault.decrypted_secrets s
+    where s.name = 'keep_warm_api_key';
+
+    if v_url is null or v_key is null then
+        return;
+    end if;
+
+    -- 6 条并发：一次页面读取通常同时发出多条查询，只保温 1 条连接不够。
+    for i in 1..6 loop
+        perform net.http_post(
+            url := v_url || '/rest/v1/rpc/keep_api_connection_warm',
+            headers := jsonb_build_object('apikey', v_key, 'Content-Type', 'application/json'),
+            body := '{}'::jsonb,
+            timeout_milliseconds := 5000
+        );
+    end loop;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."warm_api_connections"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."website_icon_object_key"("p_website_url" "text") RETURNS "text"
     LANGUAGE "sql" IMMUTABLE PARALLEL SAFE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -12950,6 +13581,19 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_deletion_context" (
 
 
 ALTER TABLE "public"."ledger_deletion_context" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."ledger_entity_activity_state" (
+    "target_type" "text" NOT NULL,
+    "target_id" "uuid" NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "snapshot" "jsonb" NOT NULL,
+    "tx_id" "xid8" NOT NULL,
+    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text"])))
+);
+
+
+ALTER TABLE "public"."ledger_entity_activity_state" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."ledger_invite" (
@@ -13638,6 +14282,11 @@ ALTER TABLE ONLY "public"."ledger_deletion_context"
 
 
 
+ALTER TABLE ONLY "public"."ledger_entity_activity_state"
+    ADD CONSTRAINT "ledger_entity_activity_state_pkey" PRIMARY KEY ("target_type", "target_id");
+
+
+
 ALTER TABLE ONLY "public"."ledger_invite"
     ADD CONSTRAINT "ledger_invite_pkey" PRIMARY KEY ("id");
 
@@ -13937,6 +14586,10 @@ CREATE INDEX "ledger_activity_undo_of_idx" ON "public"."ledger_activity" USING "
 
 
 
+CREATE INDEX "ledger_entity_activity_state_ledger_idx" ON "public"."ledger_entity_activity_state" USING "btree" ("ledger_id");
+
+
+
 CREATE INDEX "ledger_invite_ledger_id_created_at_idx" ON "public"."ledger_invite" USING "btree" ("ledger_id", "created_at" DESC);
 
 
@@ -14101,6 +14754,10 @@ CREATE INDEX "transaction_record_active_idx" ON "public"."transaction_record" US
 
 
 
+CREATE INDEX "transaction_record_activity_state_ledger_idx" ON "public"."transaction_record_activity_state" USING "btree" ("ledger_id");
+
+
+
 CREATE INDEX "transaction_record_ledger_transaction_at_idx" ON "public"."transaction_record" USING "btree" ("ledger_id", "transaction_at" DESC, "id" DESC);
 
 
@@ -14113,7 +14770,15 @@ CREATE INDEX "transaction_record_merchant_id_idx" ON "public"."transaction_recor
 
 
 
+CREATE CONSTRAINT TRIGGER "account_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."account" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "account_currency_locked_by_transactions" BEFORE UPDATE OF "currency" ON "public"."account" FOR EACH ROW WHEN (("new"."currency" IS DISTINCT FROM "old"."currency")) EXECUTE FUNCTION "public"."prevent_account_currency_change_with_transactions"();
+
+
+
+CREATE CONSTRAINT TRIGGER "account_holder_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."account_holder" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
 
 
 
@@ -14173,6 +14838,10 @@ CREATE OR REPLACE TRIGGER "budget_validate_category" BEFORE INSERT OR UPDATE ON 
 
 
 
+CREATE CONSTRAINT TRIGGER "category_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."category" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "category_guard_system" BEFORE INSERT OR DELETE OR UPDATE ON "public"."category" FOR EACH ROW EXECUTE FUNCTION "public"."guard_system_category"();
 
 
@@ -14202,6 +14871,10 @@ CREATE OR REPLACE TRIGGER "import_job_unit_forget_activity" AFTER UPDATE OF "tra
 
 
 CREATE OR REPLACE TRIGGER "import_job_unit_record_import_source" AFTER UPDATE OF "transaction_record_id" ON "public"."import_job_unit" FOR EACH ROW EXECUTE FUNCTION "public"."record_import_job_unit_source"();
+
+
+
+CREATE OR REPLACE TRIGGER "ledger_delete_activity" AFTER DELETE ON "public"."ledger" FOR EACH ROW EXECUTE FUNCTION "public"."delete_ledger_activity_on_ledger_delete"();
 
 
 
@@ -14265,6 +14938,10 @@ CREATE OR REPLACE TRIGGER "ledger_validate_special_status_disable" BEFORE UPDATE
 
 
 
+CREATE CONSTRAINT TRIGGER "merchant_alias_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."merchant_alias" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "merchant_alias_prevent_identity_change" BEFORE UPDATE ON "public"."merchant_alias" FOR EACH ROW EXECUTE FUNCTION "public"."prevent_merchant_alias_identity_change"();
 
 
@@ -14277,11 +14954,19 @@ CREATE OR REPLACE TRIGGER "merchant_alias_set_updated_at" BEFORE UPDATE ON "publ
 
 
 
+CREATE CONSTRAINT TRIGGER "merchant_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."merchant" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "merchant_require_management_permission" BEFORE INSERT OR DELETE OR UPDATE ON "public"."merchant" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_ledger_management_permission"('ledger_id');
 
 
 
 CREATE OR REPLACE TRIGGER "merchant_set_updated_at" BEFORE UPDATE ON "public"."merchant" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
+
+
+
+CREATE CONSTRAINT TRIGGER "merchant_tag_links_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."merchant_tag_links" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
 
 
 
@@ -14576,11 +15261,6 @@ ALTER TABLE ONLY "public"."import_job_unit"
 
 ALTER TABLE ONLY "public"."ledger_activity"
     ADD CONSTRAINT "ledger_activity_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "public"."app_user"("id") ON DELETE SET NULL;
-
-
-
-ALTER TABLE ONLY "public"."ledger_activity"
-    ADD CONSTRAINT "ledger_activity_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
 
 
 
@@ -14905,11 +15585,6 @@ ALTER TABLE ONLY "public"."transaction_payment"
 
 
 ALTER TABLE ONLY "public"."transaction_record_activity_state"
-    ADD CONSTRAINT "transaction_record_activity_state_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
-
-
-
-ALTER TABLE ONLY "public"."transaction_record_activity_state"
     ADD CONSTRAINT "transaction_record_activity_state_transaction_record_id_fkey" FOREIGN KEY ("transaction_record_id") REFERENCES "public"."transaction_record"("id") ON DELETE CASCADE;
 
 
@@ -15084,6 +15759,9 @@ CREATE POLICY "ledger_activity_target_member_read" ON "public"."ledger_activity_
 
 
 ALTER TABLE "public"."ledger_deletion_context" ENABLE ROW LEVEL SECURITY;
+
+
+ALTER TABLE "public"."ledger_entity_activity_state" ENABLE ROW LEVEL SECURITY;
 
 
 ALTER TABLE "public"."ledger_invite" ENABLE ROW LEVEL SECURITY;
@@ -15431,6 +16109,14 @@ REVOKE ALL ON FUNCTION "public"."calculate_transaction_item_remaining_offset_amo
 
 
 
+REVOKE ALL ON FUNCTION "public"."capture_entity_activity"("p_target_type" "text", "p_target_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."capture_entity_activity_trigger"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."capture_transaction_activity_trigger"() FROM PUBLIC;
 
 
@@ -15606,6 +16292,10 @@ GRANT ALL ON FUNCTION "public"."delete_ledger"("p_ledger_id" "uuid") TO "authent
 
 
 
+REVOKE ALL ON FUNCTION "public"."delete_ledger_activity_on_ledger_delete"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."delete_ledger_placeholder_member"("p_ledger_id" "uuid", "p_placeholder_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."delete_ledger_placeholder_member"("p_ledger_id" "uuid", "p_placeholder_id" "uuid") TO "authenticated";
 
@@ -15769,17 +16459,27 @@ REVOKE ALL ON FUNCTION "public"."is_valid_transfer_amount"("p_amount" numeric) F
 
 
 
+REVOKE ALL ON FUNCTION "public"."keep_api_connection_warm"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."keep_api_connection_warm"() TO "anon";
+GRANT ALL ON FUNCTION "public"."keep_api_connection_warm"() TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."ledger_active_member_display_name_exists"("p_ledger_id" "uuid", "p_display_name" "text") FROM PUBLIC;
-
-
-
-GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."ledger_activity" TO "service_role";
-GRANT SELECT ON TABLE "public"."ledger_activity" TO "authenticated";
 
 
 
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."ledger_activity_target" TO "service_role";
 GRANT SELECT ON TABLE "public"."ledger_activity_target" TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_activity_target_undo_phase"("p_target" "public"."ledger_activity_target") FROM PUBLIC;
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."ledger_activity" TO "service_role";
+GRANT SELECT ON TABLE "public"."ledger_activity" TO "authenticated";
 
 
 
@@ -15799,6 +16499,14 @@ REVOKE ALL ON FUNCTION "public"."ledger_default_categories"() FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION "public"."ledger_deletion_allows_delete"("p_ledger_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."ledger_deletion_allows_delete"("p_ledger_id" "uuid") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_entity_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_entity_activity_summary"("p_target_type" "text", "p_snapshot" "jsonb") FROM PUBLIC;
 
 
 
@@ -15859,8 +16567,8 @@ GRANT ALL ON FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_i
 
 
 
-REVOKE ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid") TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text") TO "authenticated";
 
 
 
@@ -16008,12 +16716,24 @@ REVOKE ALL ON FUNCTION "public"."restore_transaction_record_attachments"("p_ledg
 
 
 
+REVOKE ALL ON FUNCTION "public"."revert_entity_snapshot"("p_target_type" "text", "p_target_id" "uuid", "p_before" "jsonb") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."revert_transaction_record_references"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_before" "jsonb") FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."revert_transaction_record_update"("p_ledger_id" "uuid", "p_record_id" "uuid", "p_before" "jsonb") FROM PUBLIC;
 
 
 
 REVOKE ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."revoke_ledger_invite"("p_ledger_id" "uuid", "p_invite_id" "uuid") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."set_entity_archived"("p_target_type" "text", "p_target_id" "uuid", "p_archived" boolean) FROM PUBLIC;
 
 
 
@@ -16048,6 +16768,10 @@ REVOKE ALL ON FUNCTION "public"."transaction_offset_merchant_history"("p_ledger_
 
 
 REVOKE ALL ON FUNCTION "public"."transaction_payment_account_ids"("p_ledger_id" "uuid", "p_payments" "jsonb") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."transaction_record_activity_reference_only"("p_before" "jsonb", "p_after" "jsonb") FROM PUBLIC;
 
 
 
@@ -16215,6 +16939,15 @@ REVOKE ALL ON FUNCTION "public"."void_transaction_locked_impl"("p_ledger_id" "uu
 
 
 
+REVOKE ALL ON FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."void_transactions"("p_ledger_id" "uuid", "p_transaction_record_ids" "uuid"[]) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."warm_api_connections"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."website_icon_object_key"("p_website_url" "text") FROM PUBLIC;
 
 
@@ -16259,6 +16992,10 @@ GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."exchange_rate" TO "service_
 
 
 GRANT SELECT,INSERT,UPDATE ON TABLE "public"."import_job_unit" TO "authenticated";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."ledger_entity_activity_state" TO "service_role";
 
 
 

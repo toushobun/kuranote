@@ -18,9 +18,13 @@ import {
   performSaveEditTransaction,
   performUpdateBalanceAdjustment,
   performVoidTransaction,
+  performVoidTransactions,
   type TransactionWriteContext,
 } from "internal/transaction/adapter/next/transactionWrites";
-import type { TransactionActionState } from "types/transactions";
+import type {
+  TransactionActionState,
+  TransactionBatchVoidActionState,
+} from "types/transactions";
 
 async function getWriteContext(): Promise<TransactionWriteContext> {
   const { currentLedger } = await requireCurrentUserAndLedger();
@@ -73,6 +77,20 @@ export async function voidTransaction(
   if (!outcome.ok) return outcome.state;
   revalidateTransactionMutation();
   redirect(transactionsResultHref(transactionResultValues.deleted));
+}
+
+/** 明细多选后批量删除（#1327）：留在原页面，由页面刷新列表。 */
+export async function voidTransactions(
+  transactionRecordIds: string[],
+): Promise<TransactionBatchVoidActionState> {
+  const state = await performVoidTransactions(
+    transactionRecordIds,
+    getWriteContext,
+  );
+  if (state.summary && state.summary.deletedCount > 0) {
+    revalidateTransactionMutation();
+  }
+  return state;
 }
 
 export async function updateBalanceAdjustmentTransaction(

@@ -16,6 +16,7 @@ import {
   type TransactionType,
 } from "internal/transaction/entity/transactionType";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
+import { parseBatchIds } from "internal/shared/schema/batchIds";
 import {
   transactionWritableSpecialStatuses,
   type TransactionSpecialStatus,
@@ -781,4 +782,15 @@ export function parseTransactionAttachmentIds(
     return { ok: false };
   }
   return { ok: true, value: parsed.data };
+}
+
+/** 批量删除明细（#1327）：要删除的记录 id，去掉重复。 */
+export function parseTransactionBatchVoidInput(
+  input: unknown,
+): ValidationResult<
+  { transactionRecordIds: string[] },
+  VoidTransactionValidationErrorCode
+> {
+  const ids = parseBatchIds(input, transactionErrorCodes.voidInvalid);
+  return ids.ok ? valid({ transactionRecordIds: ids.value }) : ids;
 }

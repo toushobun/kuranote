@@ -58,6 +58,8 @@ export const designTokens = {
       maxWait: 400,
       pressRelease: 150,
       pressMoveThreshold: 8,
+      // 长按列表项进入多选（#1327）。
+      longPressDelay: 500,
     },
     actionButton: {
       pendingDelay: 150,

@@ -2,12 +2,14 @@
 
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import InputAdornment from "@mui/material/InputAdornment";
+import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { useDeferredValue, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { SoftCard } from "atoms/ui/SoftCard";
 import {
+  merchantBatchDeleteMessages,
   merchantMergeText,
   merchantPageMessages,
   merchantText,
@@ -15,6 +17,11 @@ import {
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { routePaths } from "config/paths";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
+import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
+import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
+import { useBatchArchiveDelete } from "organisms/listSelection/useListBatchDelete";
+import { ListSelectionContext } from "organisms/listSelection/useListSelection";
 import { MerchantAddSheet } from "organisms/merchants/MerchantAddSheet/MerchantAddSheet";
 import { MerchantEmptyState } from "organisms/merchants/MerchantEmptyState/MerchantEmptyState";
 import { MerchantGroupList } from "organisms/merchants/MerchantGroupList/MerchantGroupList";
@@ -36,6 +43,7 @@ import type {
   MerchantTagReorderAction,
   MerchantTagStateAction,
 } from "types/merchants";
+import type { BatchArchiveAction } from "types/listSelection";
 import { normalizeSearchText } from "utils/merchants";
 
 export type MerchantsTemplateProps = {
@@ -45,6 +53,8 @@ export type MerchantsTemplateProps = {
   archiveAction: MerchantTagStateAction;
   canManageMerchants?: boolean;
   createAction: MerchantTagStateAction;
+  /** 多选删除商家（#1327）。 */
+  deleteMerchantsAction?: BatchArchiveAction;
   ledgerId: string;
   merchants: Merchant[];
   saveResult?:
@@ -67,6 +77,7 @@ export function MerchantsTemplate({
   archiveAction,
   canManageMerchants = true,
   createAction,
+  deleteMerchantsAction,
   ledgerId,
   merchants,
   saveResult = null,
@@ -91,6 +102,11 @@ export function MerchantsTemplate({
   }
 
   const hasMerchants = merchants.length > 0;
+  const batchDelete = useBatchArchiveDelete({
+    deleteAction: canManageMerchants ? deleteMerchantsAction : undefined,
+    messages: merchantBatchDeleteMessages,
+  });
+  const { selection } = batchDelete;
 
   return (
     <>
@@ -110,66 +126,88 @@ export function MerchantsTemplate({
           href: routePaths.settings,
           label: merchantPageMessages.backToSettings,
         }}
+        header={
+          selection.active ? (
+            <ListSelectionHeader
+              selection={selection}
+              unit={merchantBatchDeleteMessages.unit}
+            />
+          ) : undefined
+        }
         title={merchantPageMessages.title}
       >
         {hasMerchants ? (
-          <SoftCard
-            sx={{ borderRadius: `${designTokens.radius.full}px`, p: 0 }}
-          >
-            <TextField
-              fullWidth
-              onChange={(event) => setKeyword(event.target.value)}
-              placeholder={merchantText.searchPlaceholder}
-              size="small"
-              slotProps={{
-                htmlInput: {
-                  "aria-label": merchantText.searchAriaLabel,
-                  enterKeyHint: "search",
-                },
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchRoundedIcon color="action" />
-                    </InputAdornment>
-                  ),
-                },
-              }}
+          <Stack direction="row" spacing={1}>
+            <SoftCard
               sx={{
-                "& .MuiOutlinedInput-notchedOutline": { border: 0 },
-                "& .MuiOutlinedInput-root": {
-                  borderRadius: `${designTokens.radius.full}px`,
-                  px: 0.75,
-                },
+                borderRadius: `${designTokens.radius.full}px`,
+                flex: 1,
+                minWidth: 0,
+                p: 0,
               }}
-              type="search"
-              value={keyword}
-            />
-          </SoftCard>
+            >
+              <TextField
+                fullWidth
+                onChange={(event) => setKeyword(event.target.value)}
+                placeholder={merchantText.searchPlaceholder}
+                size="small"
+                slotProps={{
+                  htmlInput: {
+                    "aria-label": merchantText.searchAriaLabel,
+                    enterKeyHint: "search",
+                  },
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchRoundedIcon color="action" />
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+                sx={{
+                  "& .MuiOutlinedInput-notchedOutline": { border: 0 },
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: `${designTokens.radius.full}px`,
+                    px: 0.75,
+                  },
+                }}
+                type="search"
+                value={keyword}
+              />
+            </SoftCard>
+            {batchDelete.enabled && !selection.active ? (
+              <ListSelectionEnterButton onClick={() => selection.enter()} />
+            ) : null}
+          </Stack>
         ) : (
           <MerchantEmptyState
             canManageMerchants={canManageMerchants}
             onCreate={() => setAddView("sheet")}
           />
         )}
-        {isSearching ? (
-          <MerchantSearchResults
-            canManageMerchants={canManageMerchants}
-            keyword={deferredKeyword}
-            merchants={merchants}
-          />
-        ) : hasMerchants || (canManageMerchants && tags.length > 0) ? (
-          <MerchantGroupList
-            archiveTagAction={archiveAction}
-            canManageMerchants={canManageMerchants}
-            createTagAction={createAction}
-            ledgerId={ledgerId}
-            merchants={merchants}
-            reorderMerchantsAction={reorderMerchantsAction}
-            reorderTagsAction={reorderAction}
-            tags={tags}
-            updateTagAction={updateAction}
-          />
-        ) : null}
+        <ListSelectionContext.Provider
+          value={batchDelete.enabled ? selection : null}
+        >
+          {isSearching ? (
+            <MerchantSearchResults
+              canManageMerchants={canManageMerchants}
+              keyword={deferredKeyword}
+              merchants={merchants}
+            />
+          ) : hasMerchants || (canManageMerchants && tags.length > 0) ? (
+            <MerchantGroupList
+              archiveTagAction={archiveAction}
+              canManageMerchants={canManageMerchants}
+              createTagAction={createAction}
+              ledgerId={ledgerId}
+              merchants={merchants}
+              reorderMerchantsAction={reorderMerchantsAction}
+              reorderTagsAction={reorderAction}
+              tags={tags}
+              updateTagAction={updateAction}
+            />
+          ) : null}
+        </ListSelectionContext.Provider>
       </SettingsPageLayout>
       <MerchantAddSheet
         open={addView === "sheet" && canManageMerchants}
@@ -186,6 +224,10 @@ export function MerchantsTemplate({
           onClose={() => setAddView(null)}
         />
       ) : null}
+      <ListBatchDeleteControls
+        batchDelete={batchDelete}
+        unit={merchantBatchDeleteMessages.unit}
+      />
       <SuccessFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={closeSaveSuccessDialog}

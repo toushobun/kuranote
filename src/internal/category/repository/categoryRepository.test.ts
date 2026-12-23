@@ -161,14 +161,37 @@ describe("createSupabaseCategoryRepository", () => {
       repository.archive({
         archivedAt: "2026-07-21T00:00:00.000Z",
         archivedBy: userId,
-        categoryId,
+        categoryIds: [categoryId],
         includeChildren: true,
         ledgerId,
       }),
     ).resolves.toBe(2);
     expect(supabase.queries[0].calls).toContainEqual({
-      args: [`id.eq.${categoryId},parent_id.eq.${categoryId}`],
+      args: [`id.in.(${categoryId}),parent_id.in.(${categoryId})`],
       method: "or",
+    });
+  });
+  it("多选删除（#1327）用一条 update 归档所选小分类", async () => {
+    const supabase = createSupabaseMock({
+      queryResponses: [{ count: 2 }],
+    });
+    const repository = createSupabaseCategoryRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+    await expect(
+      repository.archive({
+        archivedAt: "2026-07-21T00:00:00.000Z",
+        archivedBy: userId,
+        categoryIds: [categoryId, secondCategoryId],
+        includeChildren: false,
+        ledgerId,
+      }),
+    ).resolves.toBe(2);
+    expect(supabase.from).toHaveBeenCalledOnce();
+    expect(supabase.queries[0].calls).toContainEqual({
+      args: ["id", [categoryId, secondCategoryId]],
+      method: "in",
     });
   });
   it("一次排序只调用一个事务型 RPC 且不逐条更新", async () => {

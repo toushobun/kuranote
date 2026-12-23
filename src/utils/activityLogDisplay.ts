@@ -1,13 +1,20 @@
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
-import type {
-  ActivityLogNames,
-  ActivityMember,
-  ActivityRecordSnapshot,
-  ActivityRecordSummary,
-  ActivityTarget,
-  LedgerActivity,
+import {
+  isRecordTarget,
+  type ActivityEntitySnapshot,
+  type ActivityEntityTarget,
+  type ActivityEntityType,
+  type ActivityLogNames,
+  type ActivityMember,
+  type ActivityRecordSnapshot,
+  type ActivityRecordSummary,
+  type ActivityRecordTarget,
+  type ActivityTarget,
+  type LedgerActivity,
 } from "internal/activityLog";
+import { accountTypeOptions } from "internal/account";
+import { transactionFlowLabels } from "config/transactionMessages";
 import { formatAmount } from "utils/accounts";
 
 const partsFormat = new Intl.DateTimeFormat("zh-CN", {
@@ -50,27 +57,105 @@ export function formatActivityDateTime(value: string, now: Date = new Date()) {
   return `${formatDayLabel(new Date(value), now)} ${formatActivityTime(value)}`;
 }
 
-/** 单个对象的标题行：商家名（或账户周转 / 余额变更）· 记录日期。 */
+function entityName(target: ActivityEntityTarget) {
+  return (target.after ?? target.before)?.name ?? "";
+}
+
+/** 单个对象的标题行：商家名（或账户周转 / 余额变更）· 记录日期；商家等为「商家 · 全家」。 */
 export function getActivityTargetHeading(
   target: ActivityTarget,
   names: ActivityLogNames,
 ) {
+  if (!isRecordTarget(target)) {
+    return `${m.targetLabels[target.targetType]} · ${entityName(target)}`;
+  }
   const summary = target.after ?? target.before;
   if (!summary) return "";
   const parts = timeParts(new Date(summary.transactionAt));
   return `${summaryTitle(summary, names)} · ${parts.month}月${parts.day}日`;
 }
 
-/** 批量操作详情里每一笔：「全家 · ¥1,280」。 */
+/** 多个对象的详情里每一行：「全家 · ¥1,280」「商家 · 全家（已归档）」。 */
 export function getSingleTargetText(
   target: ActivityTarget,
   names: ActivityLogNames,
 ) {
+  if (!isRecordTarget(target)) {
+    const archived =
+      target.change === "delete" ||
+      (target.change === "update" && target.after?.archived);
+    return `${m.targetLabels[target.targetType]} · ${entityName(target)}${
+      archived ? m.archivedSuffix : ""
+    }`;
+  }
   const summary = target.after ?? target.before;
   if (!summary) return "";
   const amount = summaryAmount(summary, names);
   const title = summaryTitle(summary, names);
   return amount ? `${title} · ${amount}` : title;
+}
+
+export type ActivityShape =
+  | { kind: "records"; targets: ActivityRecordTarget[] }
+  | {
+      kind: "merge";
+      entityType: ActivityEntityType;
+      removed: ActivityEntityTarget;
+      kept: ActivityEntityTarget | null;
+      recordCount: number;
+    }
+  | { kind: "move"; target: ActivityEntityTarget }
+  | {
+      kind: "entities";
+      entityType: ActivityEntityType;
+      targets: ActivityEntityTarget[];
+    };
+
+/** 看这次操作是记录的增删改、合并、移动分类，还是商家 / 分类 / 账户的增删改。 */
+export function getActivityShape(activity: LedgerActivity): ActivityShape {
+  const entities = activity.targets.filter(
+    (target): target is ActivityEntityTarget => !isRecordTarget(target),
+  );
+  const records = activity.targets.filter(isRecordTarget);
+  if (entities.length === 0) return { kind: "records", targets: records };
+
+  const removed = entities.find((target) => target.change === "delete");
+  const kept = removed
+    ? (entities.find(
+        (target) =>
+          target.change === "update" &&
+          target.targetType === removed.targetType,
+      ) ?? null)
+    : null;
+  const recordUpdates = records.filter((target) => target.change === "update");
+  if (removed && (kept || recordUpdates.length > 0) && entities.length <= 2) {
+    return {
+      entityType: removed.targetType,
+      kept,
+      kind: "merge",
+      recordCount: activity.targetCount - entities.length,
+      removed,
+    };
+  }
+
+  const [first] = entities;
+  if (
+    entities.length === 1 &&
+    first.targetType === "category" &&
+    first.change === "update" &&
+    first.before &&
+    first.after &&
+    first.before.parentId !== first.after.parentId
+  ) {
+    return { kind: "move", target: first };
+  }
+  return {
+    entityType: first.targetType,
+    kind: "entities",
+    targets: entities.filter(
+      (target) => target.targetType === first.targetType,
+    ),
+  };
 }
 
 /** 按天分组（今天 / 昨天 / 12月20日），保持原有顺序。 */
@@ -102,9 +187,26 @@ export function getActivityMember(
   return userId ? (members[userId] ?? null) : null;
 }
 
-/** 「修改了记录」「删除了 12 笔记录」等动作文案。 */
+/** 「修改了记录」「删除了 12 笔记录」「合并了商家」等动作文案。 */
 export function getActivityVerb(activity: LedgerActivity) {
   if (activity.undoOf) return m.verbs.undo;
+  const shape = getActivityShape(activity);
+  if (shape.kind === "merge")
+    return m.verbs.entity.merge(m.targetLabels[shape.entityType]);
+  if (shape.kind === "move") return m.verbs.entity.move;
+  if (shape.kind === "entities") {
+    const label = m.targetLabels[shape.entityType];
+    const changes = new Set(shape.targets.map((target) => target.change));
+    const [change] = changes;
+    if (shape.targets.length === 1 || changes.size !== 1) {
+      return m.verbs.entity[shape.targets[0].change](label);
+    }
+    return m.verbs.entity.many(
+      m.entityChangeVerbs[change],
+      shape.targets.length,
+      label,
+    );
+  }
   const changes = new Set(activity.targets.map((target) => target.change));
   if (activity.targetCount === 1) return m.verbs[activity.targets[0].change];
   if (changes.size === 1) {
@@ -116,11 +218,27 @@ export function getActivityVerb(activity: LedgerActivity) {
   return m.verbs.batch(activity.targetCount);
 }
 
-/** 撤回确认弹窗标题里的「修改」「删除」等。 */
+/** 撤回确认弹窗标题里的「修改」「删除」「合并」等。 */
 export function getActivityUndoLabel(activity: LedgerActivity) {
+  const shape = getActivityShape(activity);
+  if (shape.kind === "merge") return m.undoActionLabels.merge;
+  if (shape.kind === "move") return m.undoActionLabels.move;
+  if (shape.kind === "entities") {
+    const change = shape.targets[0].change;
+    return shape.targets.length > 1
+      ? m.undoActionLabels.batch
+      : change === "delete"
+        ? m.undoActionLabels.archive
+        : m.undoActionLabels[change];
+  }
   return activity.targetCount === 1
     ? m.undoActionLabels[activity.targets[0].change]
     : m.undoActionLabels.batch;
+}
+
+/** 撤回会不会动到记录（决定确认弹窗是否提醒余额变化）。 */
+export function activityTouchesRecords(activity: LedgerActivity) {
+  return activity.targets.some(isRecordTarget);
 }
 
 function summaryTitle(summary: ActivityRecordSummary, names: ActivityLogNames) {
@@ -144,13 +262,40 @@ function summaryAmount(
   return formatAmount(summary.amount, currency ?? "JPY");
 }
 
-/** 列表第二行：「全家 · ¥1,280 → ¥1,580」「12 笔记录」。 */
+/** 列表第二行：「全家 · ¥1,280 → ¥1,580」「12 笔记录」「全家 → 7-Eleven · 12 笔记录」。 */
 export function getActivityTargetText(
   activity: LedgerActivity,
   names: ActivityLogNames,
 ) {
+  const shape = getActivityShape(activity);
+  if (shape.kind === "merge") {
+    const from = shape.removed.before?.name ?? entityName(shape.removed);
+    const to = shape.kept ? entityName(shape.kept) : null;
+    const text = to ? `${from} → ${to}` : from;
+    return shape.recordCount > 0
+      ? `${text} · ${m.recordCount(shape.recordCount)}`
+      : text;
+  }
+  if (shape.kind === "move") {
+    const parent = (id: string | null) =>
+      (id ? names.categories[id] : null) ?? m.emptyValue;
+    return `${entityName(shape.target)} · ${parent(
+      shape.target.before?.parentId ?? null,
+    )} → ${parent(shape.target.after?.parentId ?? null)}`;
+  }
+  if (shape.kind === "entities") {
+    if (shape.targets.length === 1) {
+      const [target] = shape.targets;
+      const before = target.before?.name;
+      const after = target.after?.name;
+      return target.change === "update" && before && after && before !== after
+        ? `${before} → ${after}`
+        : entityName(target);
+    }
+    return shape.targets.map(entityName).join("、");
+  }
   if (activity.targetCount !== 1) return m.recordCount(activity.targetCount);
-  const target = activity.targets[0];
+  const target = shape.targets[0];
   const summary = target.after ?? target.before;
   if (!summary) return "";
   const title = summaryTitle(summary, names);
@@ -194,13 +339,18 @@ export function getActivityUndoView(
 
 /** 不能撤回的原因（一句话）。 */
 export function getActivityBlockedReason(target: ActivityTarget) {
+  const entity = !isRecordTarget(target);
   switch (target.undoStatus) {
     case "changed":
-      return m.undoUnavailable.changed;
+      return entity
+        ? m.undoUnavailable.entityChanged
+        : m.undoUnavailable.changed;
     case "linked":
       return m.undoUnavailable.linked;
     case "forbidden":
-      return m.undoUnavailable.forbidden;
+      return entity
+        ? m.undoUnavailable.entityForbidden
+        : m.undoUnavailable.forbidden;
     case "expired":
       return m.undoUnavailable.expired;
     default:
@@ -313,4 +463,142 @@ export function buildActivityDiffRows(
     },
   ];
   return rows.filter((row) => row.before !== row.after);
+}
+
+const accountTypeLabels: Record<string, string> = Object.fromEntries(
+  accountTypeOptions.map((option) => [option.value, option.label]),
+);
+
+/** 商家 / 分类 / 账户修改详情的「改前 → 改后」，只列有变化的项目。 */
+export function buildEntityDiffRows(
+  before: ActivityEntitySnapshot,
+  after: ActivityEntitySnapshot,
+  names: ActivityLogNames,
+): ActivityDiffRow[] {
+  const value = (text: string | number | null | undefined) =>
+    text === null || text === undefined || text === ""
+      ? m.emptyValue
+      : String(text);
+  const day = (dayOfMonth: number | null | undefined) =>
+    dayOfMonth ? m.dayOfMonth(dayOfMonth) : m.emptyValue;
+  const aliases = (snapshot: ActivityEntitySnapshot) =>
+    value(snapshot.aliases?.map((alias) => alias.alias).join("、"));
+  const parent = (id: string | null | undefined) =>
+    value(id ? names.categories[id] : null);
+  const flow = (type: string | undefined) =>
+    value(
+      type === "expense" || type === "income"
+        ? transactionFlowLabels[type]
+        : type,
+    );
+  const accountType = (type: string | undefined) =>
+    value(type ? (accountTypeLabels[type] ?? type) : null);
+  const creditLimit = (snapshot: ActivityEntitySnapshot) =>
+    snapshot.creditLimit === null || snapshot.creditLimit === undefined
+      ? m.emptyValue
+      : formatAmount(snapshot.creditLimit, snapshot.currency ?? "JPY");
+  const holders = (snapshot: ActivityEntitySnapshot) =>
+    m.holderCount(snapshot.holders?.length ?? 0);
+
+  const rows: (ActivityDiffRow & { present: boolean })[] = [
+    {
+      after: value(after.name),
+      before: value(before.name),
+      label: m.diffLabels.name,
+      present: true,
+    },
+    {
+      after: aliases(after),
+      before: aliases(before),
+      label: m.diffLabels.aliases,
+      present: after.aliases !== undefined,
+    },
+    {
+      after: parent(after.parentId),
+      before: parent(before.parentId),
+      label: m.diffLabels.parent,
+      present: after.parentId !== undefined,
+    },
+    {
+      after: flow(after.type),
+      before: flow(before.type),
+      label: m.diffLabels.flow,
+      present: after.parentId !== undefined,
+    },
+    {
+      after: accountType(after.type),
+      before: accountType(before.type),
+      label: m.diffLabels.accountType,
+      present: after.currency !== undefined,
+    },
+    {
+      after: value(after.currency),
+      before: value(before.currency),
+      label: m.diffLabels.currency,
+      present: after.currency !== undefined,
+    },
+    {
+      after: day(after.closingDay),
+      before: day(before.closingDay),
+      label: m.diffLabels.closingDay,
+      present: after.closingDay !== undefined,
+    },
+    {
+      after: day(after.paymentDueDay),
+      before: day(before.paymentDueDay),
+      label: m.diffLabels.paymentDueDay,
+      present: after.paymentDueDay !== undefined,
+    },
+    {
+      after: creditLimit(after),
+      before: creditLimit(before),
+      label: m.diffLabels.creditLimit,
+      present: after.creditLimit !== undefined,
+    },
+    {
+      after: holders(after),
+      before: holders(before),
+      label: m.diffLabels.holders,
+      present: after.holders !== undefined,
+    },
+    {
+      after: value(after.note),
+      before: value(before.note),
+      label: m.diffLabels.note,
+      present: after.note !== undefined,
+    },
+    {
+      after: value(after.websiteUrl),
+      before: value(before.websiteUrl),
+      label: m.diffLabels.website,
+      present: after.websiteUrl !== undefined,
+    },
+  ];
+  return rows
+    .filter((row) => row.present && row.before !== row.after)
+    .map(({ after: next, before: previous, label }) => ({
+      after: next,
+      before: previous,
+      label,
+    }));
+}
+
+/** 单个对象修改的「改前 → 改后」（记录或商家等）。 */
+export function buildTargetDiffRows(
+  target: ActivityTarget,
+  names: ActivityLogNames,
+): ActivityDiffRow[] {
+  if (target.change !== "update") return [];
+  if (isRecordTarget(target)) {
+    return target.beforeSnapshot && target.afterSnapshot
+      ? buildActivityDiffRows(
+          target.beforeSnapshot,
+          target.afterSnapshot,
+          names,
+        )
+      : [];
+  }
+  return target.beforeSnapshot && target.afterSnapshot
+    ? buildEntityDiffRows(target.beforeSnapshot, target.afterSnapshot, names)
+    : [];
 }

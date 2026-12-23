@@ -65,7 +65,7 @@ describe("RegisterTemplate", () => {
     const { container } = render(<RegisterTemplate {...defaultProps} />);
 
     expect(
-      within(container).getByRole("heading", { name: "KuraNote" }),
+      within(container).getByRole("heading", { name: "暮记" }),
     ).toBeTruthy();
   });
 

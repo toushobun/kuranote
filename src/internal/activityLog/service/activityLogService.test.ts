@@ -66,6 +66,7 @@ describe("activityLogService", () => {
       before: null,
       ledgerId: "ledger-1",
       limit: activityLogPageSize,
+      targetType: null,
     });
     expect(repository.findMembers).toHaveBeenCalledWith("ledger-1", [
       "user-a",

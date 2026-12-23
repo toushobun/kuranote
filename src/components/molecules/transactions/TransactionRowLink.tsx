@@ -13,6 +13,8 @@ import {
   transactionBackLayerLevels,
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { TransactionRow } from "molecules/transactions/TransactionRow";
+import { SelectableRow } from "organisms/listSelection/SelectableRow";
+import { useSelectableItem } from "organisms/listSelection/useListSelection";
 import { ReceiptPhotoViewer } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
 import type { ReceiptPhotoPreview } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
@@ -44,6 +46,8 @@ export function TransactionRowLink({
     amount: `${labelId}-amount`,
   };
   const rowLabel = `${labelId} ${linkLabelIds.merchant} ${linkLabelIds.amount}`;
+  // 还在上传的记录不能多选删除。
+  const selectable = useSelectableItem(item.id, !item.uploadStatus);
   const ledgerId = item.attachmentLedgerId;
   const hasPhotos =
     Boolean(ledgerId) &&
@@ -82,9 +86,27 @@ export function TransactionRowLink({
     setLoading(false);
   }
 
+  if (selectable?.active) {
+    return (
+      <SelectableRow
+        onToggle={selectable.toggle}
+        selected={selectable.selected}
+        sx={rowSx}
+      >
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <TransactionRow item={item} showAccount showTime />
+        </Box>
+      </SelectableRow>
+    );
+  }
+
   if (!hasPhotos) {
     return (
-      <NavigationFeedbackLink href={href} sx={rowSx}>
+      <NavigationFeedbackLink
+        href={href}
+        onLongPress={selectable?.enter}
+        sx={rowSx}
+      >
         <TransactionRow item={item} showAccount showTime />
       </NavigationFeedbackLink>
     );
@@ -105,6 +127,7 @@ export function TransactionRowLink({
       <NavigationFeedbackLink
         aria-labelledby={rowLabel}
         href={href}
+        onLongPress={selectable?.enter}
         sx={{
           ...transactionRowLinkSx,
           position: "absolute",

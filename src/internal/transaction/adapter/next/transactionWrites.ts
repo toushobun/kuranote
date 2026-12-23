@@ -26,8 +26,12 @@ import {
   validateTransactionForm,
   validateUpdateTransferTransactionForm,
   validateVoidTransactionForm,
+  parseTransactionBatchVoidInput,
 } from "internal/transaction/schema";
-import type { TransactionActionState } from "types/transactions";
+import type {
+  TransactionActionState,
+  TransactionBatchVoidActionState,
+} from "types/transactions";
 
 /** 一次记账写入需要的当前账本与请求级交易服务；表单校验通过后才读取。 */
 export type TransactionWriteContext = {
@@ -223,6 +227,29 @@ export async function performVoidTransaction(
     transactionAt: null,
     transactionRecordId: validation.value.transactionRecordId,
   };
+}
+
+/** 批量删除明细（#1327）。成功时带上删了几笔、跳过几笔。 */
+export async function performVoidTransactions(
+  transactionRecordIds: unknown,
+  loadContext: LoadTransactionWriteContext,
+): Promise<TransactionBatchVoidActionState> {
+  const validation = parseTransactionBatchVoidInput(transactionRecordIds);
+  if (!validation.ok) {
+    return createErrorState(
+      voidTransactionValidationErrorMessages[validation.error],
+    );
+  }
+  const { currentLedger, transaction } = await loadContext();
+  try {
+    const summary = await transaction.service.voidMany({
+      ledgerId: currentLedger.id,
+      ...validation.value,
+    });
+    return { summary, successKey: crypto.randomUUID() };
+  } catch (error) {
+    return failed(error, transactionActionErrorMessages.voidFailed).state;
+  }
 }
 
 export async function performUpdateBalanceAdjustment(

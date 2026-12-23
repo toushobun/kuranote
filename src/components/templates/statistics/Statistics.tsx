@@ -9,7 +9,10 @@ import NextLink from "next/link";
 import { useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
-import { statisticsPageMessages } from "config/statisticsMessages";
+import {
+  statisticsPageMessages,
+  type StatisticsRankingKind,
+} from "config/statisticsMessages";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { StatisticsDailyChart } from "organisms/statistics/StatisticsDailyChart/StatisticsDailyChart";
@@ -17,23 +20,44 @@ import { StatisticsRankingCard } from "organisms/statistics/StatisticsRankingCar
 import { StatisticsShareChart } from "organisms/statistics/StatisticsShareChart/StatisticsShareChart";
 import { StatisticsSummaryCard } from "organisms/statistics/StatisticsSummaryCard/StatisticsSummaryCard";
 import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
-import { mainPageGutterInsetSx } from "templates/layout/mainPageGutter";
 import { designTokens } from "theme/theme";
 import type { StatisticsFlowType, StatisticsViewData } from "types/statistics";
 import { buildShareSlices } from "utils/statistics";
 
-type StatisticsTemplateProps = StatisticsViewData;
+import {
+  statisticsPageContentSpacing,
+  statisticsPageContentSx,
+} from "./statisticsPageLayout";
+import { rankingTransactionsHref } from "./statisticsUrl";
+
+type StatisticsTemplateProps = StatisticsViewData & {
+  /** 网址里的收支方向与排行页签（从明细页返回时恢复，#1337）。 */
+  initialFlowType?: StatisticsFlowType;
+  initialRankingKind?: StatisticsRankingKind;
+};
 
 export function StatisticsTemplate({
   elapsedDayCount,
+  initialFlowType = "expense",
+  initialRankingKind = "category",
+  month,
   monthLabel,
   nextMonth,
   previousMonth,
   summary,
-  ...flows
+  expense,
+  income,
 }: StatisticsTemplateProps) {
   // 切换月份时页面组件不会重新挂载，收支方向保持用户上次的选择。
-  const [flowType, setFlowType] = useState<StatisticsFlowType>("expense");
+  const [flowType, setFlowType] = useState(initialFlowType);
+  const [rankingKind, setRankingKind] = useState(initialRankingKind);
+  const flows = { expense, income };
+  const itemHref = (kind: StatisticsRankingKind, itemId: string) =>
+    rankingTransactionsHref(
+      { flow: flowType, month, ranking: rankingKind },
+      kind,
+      itemId,
+    );
   const flow = flows[flowType];
   const total = summary[flowType];
   const slices = buildShareSlices(
@@ -44,7 +68,7 @@ export function StatisticsTemplate({
     flow.categoryRanking.length > 0 || flow.merchantRanking.length > 0;
 
   return (
-    <Stack spacing={2} sx={pageContentSx}>
+    <Stack spacing={statisticsPageContentSpacing} sx={statisticsPageContentSx}>
       <Stack
         direction="row"
         spacing={1}
@@ -104,6 +128,7 @@ export function StatisticsTemplate({
             <StatisticsShareChart
               centerLabel={statisticsPageMessages.shareCenterLabels[flowType]}
               currency={summary.currency}
+              sliceHref={(slice) => itemHref("category", slice.id)}
               slices={slices}
               total={total}
             />
@@ -114,7 +139,10 @@ export function StatisticsTemplate({
             emptyDescription={
               statisticsPageMessages.emptyRankingDescriptions[flowType]
             }
+            itemHref={itemHref}
+            kind={rankingKind}
             merchantRanking={flow.merchantRanking}
+            onKindChange={setRankingKind}
             total={total}
           />
         </>
@@ -129,18 +157,6 @@ export function StatisticsTemplate({
     </Stack>
   );
 }
-
-const pageContentSx = {
-  ...mainPageGutterInsetSx,
-  px: {
-    xs: 0,
-    sm: designTokens.spacing.page.desktop,
-  },
-  py: {
-    xs: designTokens.spacing.page.mobile,
-    sm: designTokens.spacing.page.desktop,
-  },
-};
 
 const monthSwitcherSx = {
   alignItems: "center",

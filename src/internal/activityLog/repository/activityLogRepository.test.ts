@@ -87,11 +87,13 @@ describe("toLedgerActivity", () => {
       undoneBy: null,
     });
 
+    const [target] = activity.targets;
+    if (target.targetType !== "transaction_record") throw new Error("type");
     expect(activity.targetCount).toBe(1);
-    expect(activity.targets[0].after?.amount).toBe(1580);
-    expect(activity.targets[0].afterSnapshot?.items[0].amount).toBe(1580);
-    expect(activity.targets[0].afterSnapshot?.payments[0].amount).toBe(1580);
-    expect(activity.targets[0].beforeSnapshot).toBeNull();
+    expect(target.after?.amount).toBe(1580);
+    expect(target.afterSnapshot?.items[0].amount).toBe(1580);
+    expect(target.afterSnapshot?.payments[0].amount).toBe(1580);
+    expect(target.beforeSnapshot).toBeNull();
   });
 });
 
@@ -104,6 +106,7 @@ describe("createSupabaseActivityLogRepository", () => {
       before: { createdAt: "2026-12-23T00:00:00Z", id: "a" },
       ledgerId: "ledger-1",
       limit: 30,
+      targetType: "merchant",
     });
 
     expect(rpc).toHaveBeenCalledWith("load_ledger_activities", {
@@ -112,6 +115,7 @@ describe("createSupabaseActivityLogRepository", () => {
       p_before_id: "a",
       p_ledger_id: "ledger-1",
       p_limit: 30,
+      p_target_type: "merchant",
     });
   });
 

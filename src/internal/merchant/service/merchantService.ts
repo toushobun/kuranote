@@ -1,4 +1,5 @@
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
+import type { BatchArchiveSummary } from "internal/shared/entity/batchArchive";
 import { canManageMasterData } from "internal/ledger";
 import {
   requireActiveLedgerMemberRole,
@@ -70,6 +71,9 @@ export type UpdateMerchantServiceInput = Omit<
 export type ArchiveMerchantServiceInput = MerchantLedgerInput & {
   merchantId: string;
 };
+export type ArchiveMerchantsServiceInput = MerchantLedgerInput & {
+  merchantIds: string[];
+};
 export type MergeMerchantsServiceInput = MerchantLedgerInput & {
   name: string;
   sourceMerchantId: string;
@@ -100,6 +104,10 @@ export interface MerchantQueryService {
 
 export interface MerchantService extends MerchantQueryService {
   archiveMerchant(input: ArchiveMerchantServiceInput): Promise<void>;
+  /** 多选删除（#1327）：已经被删除的跳过并计数。 */
+  archiveMerchants(
+    input: ArchiveMerchantsServiceInput,
+  ): Promise<BatchArchiveSummary>;
   archiveTag(input: MerchantTagServiceInput): Promise<void>;
   assertCanManage(input: MerchantLedgerInput): Promise<void>;
   createMerchant(input: CreateMerchantServiceInput): Promise<string>;
@@ -277,14 +285,24 @@ export function createMerchantService({
     async archiveMerchant({ ledgerId, merchantId }) {
       const { userId } = await requireLedgerRole(ledgerId, true);
       await requireActiveMerchant(ledgerId, merchantId);
-      const archived = await merchantRepository.archiveMerchant({
+      const archivedCount = await merchantRepository.archiveMerchants({
         ledgerId,
-        merchantId,
+        merchantIds: [merchantId],
         userId,
       });
-      if (!archived) {
+      if (archivedCount !== 1) {
         throw conflictError(merchantErrorCodes.archiveFailed);
       }
+    },
+
+    async archiveMerchants({ ledgerId, merchantIds }) {
+      const { userId } = await requireLedgerRole(ledgerId, true);
+      const deletedCount = await merchantRepository.archiveMerchants({
+        ledgerId,
+        merchantIds,
+        userId,
+      });
+      return { deletedCount, skippedCount: merchantIds.length - deletedCount };
     },
 
     async archiveTag({ ledgerId, tagId }) {

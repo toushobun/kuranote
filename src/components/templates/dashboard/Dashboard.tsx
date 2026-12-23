@@ -14,7 +14,6 @@ import { IconBadge } from "atoms/ui/IconBadge";
 import { routePaths } from "config/paths";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { DashboardMonthSummaryCard } from "organisms/dashboard/DashboardMonthSummaryCard/DashboardMonthSummaryCard";
 import { DashboardRecentTransactions } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
@@ -31,9 +30,11 @@ import type {
 } from "types/ledgers";
 import { formatAmount } from "utils/accounts";
 
-import { mainPageFullBleedSx } from "templates/layout/mainPageGutter";
-
-import { dashboardHeroLayout as heroLayout } from "./dashboardLayout";
+import {
+  dashboardContentFrameSx,
+  dashboardHeroLayout as heroLayout,
+} from "./dashboardLayout";
+import { appName } from "config/appName";
 
 const incomeColor = "var(--user-theme-income-amount)";
 const expenseColor = "var(--user-theme-negative-amount)";
@@ -115,22 +116,7 @@ function DashboardContentFrame({ children }: { children: ReactNode }) {
     <SectionCard
       component="section"
       data-testid="dashboard-fullscreen-frame"
-      sx={{
-        background: "var(--user-theme-page-bg)",
-        border: 0,
-        borderRadius: heroLayout.containerBorderRadius,
-        boxShadow: "none",
-        mb: bottomNavigationLayout.shellPaddingBottomOffset,
-        minHeight: "100dvh",
-        ...mainPageFullBleedSx,
-        // AppShell Container 的 py: 4，此处用负 margin 抵消使首页内容从顶部开始。
-        mt: -4,
-        overflow: "hidden",
-        px: heroLayout.containerPadding,
-        pb: bottomNavigationLayout.dashboardContentPaddingBottom,
-        pt: heroLayout.containerPadding,
-        position: "relative",
-      }}
+      sx={dashboardContentFrameSx}
     >
       <DashboardHeroBackground />
       <Stack spacing={1.8} sx={{ position: "relative", zIndex: 2 }}>
@@ -275,7 +261,7 @@ function DashboardWelcomeHero({
           textShadow: "none",
         }}
       >
-        KuraNote
+        {appName}
       </Typography>
       <Stack
         spacing={heroLayout.greetingSpacing}

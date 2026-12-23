@@ -5,8 +5,10 @@ import Typography from "@mui/material/Typography";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
-import { dashboardHeroLayout as heroLayout } from "templates/dashboard/dashboardLayout";
+import {
+  dashboardContentFrameSx,
+  dashboardHeroLayout as heroLayout,
+} from "templates/dashboard/dashboardLayout";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 
@@ -17,7 +19,7 @@ export default function DashboardLoadingPage() {
         role="status"
         aria-label="页面数据加载中"
         aria-busy="true"
-        sx={dashboardLoadingFrameSx}
+        sx={dashboardContentFrameSx}
       >
         <DashboardHeroBackgroundSkeleton />
         <Stack spacing={1.8} sx={{ position: "relative", zIndex: 2 }}>
@@ -207,23 +209,6 @@ function RecentTransactionsSkeleton() {
     </Stack>
   );
 }
-
-const dashboardLoadingFrameSx = {
-  background: "var(--user-theme-page-bg)",
-  border: 0,
-  borderRadius: heroLayout.containerBorderRadius,
-  boxShadow: "none",
-  mb: bottomNavigationLayout.shellPaddingBottomOffset,
-  minHeight: "100dvh",
-  mx: { xs: -2, sm: "calc(50% - 50vw)" },
-  mt: -4,
-  overflow: "hidden",
-  px: heroLayout.containerPadding,
-  pb: bottomNavigationLayout.dashboardContentPaddingBottom,
-  pt: heroLayout.containerPadding,
-  position: "relative",
-  width: { xs: "calc(100% + 32px)", sm: "100vw" },
-};
 
 const summaryGridSx = {
   display: "grid",

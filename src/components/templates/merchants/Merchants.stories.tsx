@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { userEvent, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 
 import {
   createMerchantAliasRow,
   createMerchantRow,
 } from "@/test/mocks/merchants";
 
+import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { createMerchantPresetOptions } from "test/mocks/merchantPresets";
 
 import { MerchantsTemplate } from "./Merchants";
@@ -70,11 +71,22 @@ const merchants = [
 const meta = {
   title: "Templates/Merchants/MerchantsTemplate",
   component: MerchantsTemplate,
+  decorators: [
+    (Story) => (
+      <ConfirmDialogProvider>
+        <Story />
+      </ConfirmDialogProvider>
+    ),
+  ],
   args: {
     loadPresetsAction: async () => ({ options: createMerchantPresetOptions() }),
     addPresetsAction: async () => ({}),
     archiveAction: tagAction,
     createAction: tagAction,
+    deleteMerchantsAction: async (ids: string[]) => ({
+      successKey: "story",
+      summary: { deletedCount: ids.length, skippedCount: 0 },
+    }),
     ledgerId: "ledger-1",
     merchants,
     reorderAction,
@@ -87,6 +99,19 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = { name: "按分类分组" };
+
+export const Selecting: Story = {
+  name: "多选：点「选择」后勾选商家",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "选择" }));
+    await userEvent.click(canvas.getByRole("button", { name: /超市/ }));
+    await userEvent.click(
+      await canvas.findByRole("checkbox", { name: /来福/ }),
+    );
+    await expect(canvas.getByText("已选 1 个商家")).toBeInTheDocument();
+  },
+};
 
 export const Searching: Story = {
   name: "搜索别名",

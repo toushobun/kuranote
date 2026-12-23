@@ -40,6 +40,7 @@ import {
   createSuccessState,
   redirectAfterGuardedSave,
 } from "internal/shared/adapter/next/actionState";
+import { parseBatchIds } from "internal/shared/schema/batchIds";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
 import { getSafeNextPath } from "lib/navigation/safeNextPath";
@@ -52,6 +53,10 @@ import type {
   MerchantReorderAction,
   MerchantTagStateAction,
 } from "types/merchants";
+import type {
+  BatchArchiveActionState,
+  BatchArchiveSummary,
+} from "types/listSelection";
 
 async function getMerchantService() {
   const dependencies = await createServerRequestDependencies();
@@ -195,6 +200,37 @@ export const archiveMerchant: MerchantStateAction =
     revalidateMerchantMutation();
     redirect(merchantsResultHref(merchantResultValues.archived));
   };
+
+/** 商家管理多选删除（#1327）：留在原页面，列表随缓存失效刷新。 */
+export async function archiveMerchants(
+  merchantIds: string[],
+): Promise<BatchArchiveActionState> {
+  const { currentLedger } = await requireCurrentUserAndLedger();
+  const validation = parseBatchIds(
+    merchantIds,
+    merchantErrorCodes.merchantInvalid,
+  );
+  if (!validation.ok) return validationErrorState(validation.error);
+
+  let summary: BatchArchiveSummary;
+  try {
+    summary = await (
+      await getMerchantService()
+    ).archiveMerchants({
+      ledgerId: currentLedger.id,
+      merchantIds: validation.value,
+    });
+  } catch (error) {
+    return actionErrorState(
+      error,
+      merchantErrorCodes.archiveFailed,
+      "archive merchants",
+    );
+  }
+
+  if (summary.deletedCount > 0) revalidateMerchantMutation();
+  return { summary, successKey: crypto.randomUUID() };
+}
 
 /** 合并到账本里的商家，或（表单带 presetKey 时）先按预设添加再合并（#1250）。 */
 export const mergeMerchants: MerchantStateAction =
