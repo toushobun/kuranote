@@ -15,6 +15,7 @@ export default function ImportJobHistoryLoading() {
   return (
     <LoadingFade>
       <SettingsPageLayout
+        stickyHeader
         back={{
           href: routePaths.settingsData,
           label: dataTransferBackMessages.backToEntry,

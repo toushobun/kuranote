@@ -23,6 +23,7 @@ export default function LedgersLoadingPage() {
         role="status"
       >
         <SettingsPageLayout
+          stickyHeader
           action={
             // 新增账本打开向导需要页面就绪，加载中显示禁用状态的同一按钮
             <CreateButton disabled size="small" sx={settingsPageActionButtonSx}>

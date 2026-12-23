@@ -50,6 +50,7 @@ export function PendingUploadsTemplate() {
 
   return (
     <SettingsPageLayout
+      stickyHeader
       back={{ href: routePaths.settings, label: m.backToSettings }}
       title={m.pageTitle}
     >

@@ -12,6 +12,7 @@ export default function SettingsActivityLoading() {
   return (
     <LoadingFade>
       <SettingsPageLayout
+        stickyHeader
         back={{ href: routePaths.settings, label: m.backToSettings }}
         title={m.title}
       >
