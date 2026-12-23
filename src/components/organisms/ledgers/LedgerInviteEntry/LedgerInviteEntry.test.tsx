@@ -599,8 +599,6 @@ describe("LedgerInviteEntry 待邀请成员", () => {
     });
     const details = openBoundInviteDetails("外婆");
 
-    expect(
-      within(details).getByText(/「外婆」加入后/),
-    ).toBeInTheDocument();
+    expect(within(details).getByText(/「外婆」加入后/)).toBeInTheDocument();
   });
 });
