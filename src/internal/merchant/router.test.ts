@@ -86,6 +86,7 @@ function createApp(
       auth: {} as RequestContainer["auth"],
       category: {} as RequestContainer["category"],
       activityLog: {} as RequestContainer["activityLog"],
+      recurring: {} as RequestContainer["recurring"],
       dataImport: {} as RequestContainer["dataImport"],
       dataExport: {} as RequestContainer["dataExport"],
       ledger: {} as RequestContainer["ledger"],

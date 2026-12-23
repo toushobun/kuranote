@@ -14,6 +14,9 @@ import { createAccountImportService } from "internal/account/service/accountImpo
 import { createCategoryImportService } from "internal/category/service/categoryImportService";
 import { createSupabaseActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
 import { createActivityLogService } from "internal/activityLog/service/activityLogService";
+import { createSupabaseRecurringEntryRepository } from "internal/recurring/repository/recurringEntryRepository";
+import { createRecurringEntryService } from "internal/recurring/service/recurringEntryService";
+import { isRestDay } from "lib/holidays/holidayCalendar";
 import { createDataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
 import { createSupabaseImportJobRepository } from "internal/dataImport/repository/importJobRepository";
 import { createImportJobService } from "internal/dataImport/service/importJobService";
@@ -119,6 +122,12 @@ export type RequestContainer = {
     createService(
       ledgerId: string,
     ): ReturnType<typeof createActivityLogService>;
+  };
+  readonly recurring: {
+    createService(
+      currentLedger: CurrentLedger,
+      userId: string,
+    ): ReturnType<typeof createRecurringEntryService>;
   };
   readonly dataImport: {
     createExecutionService(
@@ -403,6 +412,21 @@ export function createRequestContainer(
               dependencies.supabase,
               dependencies.logger,
             ),
+          }),
+      };
+    },
+
+    get recurring() {
+      return {
+        createService: (currentLedger: CurrentLedger, userId: string) =>
+          createRecurringEntryService({
+            currentLedger,
+            isRestDay,
+            repository: createSupabaseRecurringEntryRepository(
+              dependencies.supabase,
+              dependencies.logger,
+            ),
+            userId,
           }),
       };
     },

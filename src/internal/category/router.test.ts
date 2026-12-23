@@ -56,6 +56,7 @@ function createContainer(
       },
     },
     activityLog: {} as RequestContainer["activityLog"],
+    recurring: {} as RequestContainer["recurring"],
     dataImport: {} as RequestContainer["dataImport"],
     dataExport: {} as RequestContainer["dataExport"],
     ledger: {} as RequestContainer["ledger"],

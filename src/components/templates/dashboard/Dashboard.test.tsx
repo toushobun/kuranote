@@ -47,7 +47,7 @@ describe("DashboardTemplate", () => {
     renderDashboard();
 
     const accountIcon = screen.getByText("现金钱包").previousElementSibling;
-    const quickActionIcon = screen.getByText("快速记账").previousElementSibling;
+    const quickActionIcon = screen.getByText("定期记账").previousElementSibling;
 
     expect(accountIcon).toHaveClass("EntityAvatar-root");
     expect(getComputedStyle(quickActionIcon as Element).borderRadius).toBe(
@@ -63,7 +63,7 @@ describe("DashboardTemplate", () => {
     expect(screen.getByText("本月支出")).toBeInTheDocument();
     expect(screen.getByText("账户余额")).toBeInTheDocument();
     expect(screen.getByText("现金钱包")).toBeInTheDocument();
-    expect(screen.getByText("快速记账")).toBeInTheDocument();
+    expect(screen.getByText("定期记账")).toBeInTheDocument();
     expect(screen.getByText("拍照记账")).toBeInTheDocument();
     expect(screen.getAllByText("敬请期待")).toHaveLength(2);
     expect(screen.getByText("近期记录")).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("DashboardTemplate", () => {
       "早呀，今天也好好记录",
       "本月收入",
       "账户余额",
-      "快速记账",
+      "定期记账",
       "近期记录",
     ];
     const positions = labels.map((label) => content.indexOf(label));

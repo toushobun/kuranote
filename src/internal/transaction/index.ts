@@ -108,3 +108,5 @@ export type { TransactionBatchVoidSummary } from "./entity/transactionBatchVoid"
 export { loadTransactionRecordLedgerRates } from "./repository/transactionRecordRateRepository";
 
 export { toTransactionTimestamp } from "./util/transactionTimestamp";
+export { toTransactionItemRpcPayload } from "internal/transaction/util/transactionItemRpcPayload";
+export { toTransactionPaymentRpcPayload } from "internal/transaction/util/transactionPaymentRpcPayload";
