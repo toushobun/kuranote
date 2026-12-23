@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
@@ -11,6 +12,8 @@ import type { StatisticsShareSlice } from "utils/statistics";
 type StatisticsShareChartProps = {
   centerLabel: string;
   currency: string;
+  /** 点图例进入该分类的明细（#1337）；「其他」不能点。 */
+  sliceHref: (slice: StatisticsShareSlice) => string;
   slices: readonly StatisticsShareSlice[];
   total: string;
 };
@@ -37,6 +40,7 @@ function getShareSliceColor(slice: StatisticsShareSlice, index: number) {
 export function StatisticsShareChart({
   centerLabel,
   currency,
+  sliceHref,
   slices,
   total,
 }: StatisticsShareChartProps) {
@@ -107,27 +111,39 @@ export function StatisticsShareChart({
           </Stack>
         </Box>
         <Stack component="ul" spacing={1} sx={legendSx}>
-          {slices.map((slice, index) => (
-            <Stack
-              component="li"
-              direction="row"
-              key={slice.id}
-              spacing={1}
-              sx={{ alignItems: "center", minWidth: 0 }}
-            >
-              <Box
-                aria-hidden
-                sx={{
-                  ...legendDotSx,
-                  backgroundColor: getShareSliceColor(slice, index),
-                }}
-              />
-              <Typography noWrap sx={legendNameSx}>
-                {slice.name}
-              </Typography>
-              <Typography sx={legendPercentSx}>{slice.percent}%</Typography>
-            </Stack>
-          ))}
+          {slices.map((slice, index) => {
+            const content = (
+              <>
+                <Box
+                  aria-hidden
+                  sx={{
+                    ...legendDotSx,
+                    backgroundColor: getShareSliceColor(slice, index),
+                  }}
+                />
+                <Typography noWrap sx={legendNameSx}>
+                  {slice.name}
+                </Typography>
+                <Typography sx={legendPercentSx}>{slice.percent}%</Typography>
+              </>
+            );
+            return (
+              <Box component="li" key={slice.id} sx={{ minWidth: 0 }}>
+                {slice.isOther ? (
+                  <Stack direction="row" spacing={1} sx={legendItemSx}>
+                    {content}
+                  </Stack>
+                ) : (
+                  <NavigationFeedbackLink
+                    href={sliceHref(slice)}
+                    sx={legendLinkSx}
+                  >
+                    {content}
+                  </NavigationFeedbackLink>
+                )}
+              </Box>
+            );
+          })}
         </Stack>
       </Stack>
     </SectionCard>
@@ -188,6 +204,21 @@ const legendSx = {
   m: 0,
   minWidth: 0,
   p: 0,
+};
+
+const legendItemSx = {
+  alignItems: "center",
+  minWidth: 0,
+};
+
+const legendLinkSx = {
+  ...legendItemSx,
+  color: "inherit",
+  display: "flex",
+  gap: 1,
+  justifyContent: "flex-start",
+  textAlign: "left",
+  width: "100%",
 };
 
 const legendDotSx = {

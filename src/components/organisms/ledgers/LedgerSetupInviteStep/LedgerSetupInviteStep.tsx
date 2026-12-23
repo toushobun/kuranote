@@ -5,7 +5,6 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { SoftCard } from "atoms/ui/SoftCard";
 import { ledgerSetupInviteMessages } from "config/ledgerSetupMessages";
 import { placeholderMemberText } from "config/placeholderMemberText";
 import { ErrorState } from "molecules/ui/ErrorState";
@@ -15,6 +14,7 @@ import { LedgerInviteEntry } from "organisms/ledgers/LedgerInviteEntry/LedgerInv
 import { LedgerInvitePendingProvider } from "organisms/ledgers/LedgerInvitePendingContext/LedgerInvitePendingContext";
 import { WizardStepLayout } from "molecules/ui/WizardDialog/WizardStepLayout";
 import type { LedgerSetupWizardStepProps } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStepTypes";
+import { SettingsEntryGroupCard } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import { designTokens } from "theme/theme";
 import { typographyStyles } from "theme/typographyTokens";
 
@@ -76,18 +76,16 @@ export function LedgerSetupInviteStep({
           <LedgerInvitePendingProvider
             pendingInvites={step.members.pendingInvites}
           >
-            <SoftCard sx={cardSx}>
-              <Stack spacing={1.25}>
-                <LedgerInviteEntry
-                  action={step.inviteAction}
-                  canInvite
-                  ledgerId={ledgerId}
-                  ledgerName={ledgerName}
-                  placeholderMemberActions={step.placeholderMemberActions}
-                  placeholderMembers={step.members.placeholderMembers}
-                />
-              </Stack>
-            </SoftCard>
+            <SettingsEntryGroupCard label={messages.title}>
+              <LedgerInviteEntry
+                action={step.inviteAction}
+                canInvite
+                ledgerId={ledgerId}
+                ledgerName={ledgerName}
+                placeholderMemberActions={step.placeholderMemberActions}
+                placeholderMembers={step.members.placeholderMembers}
+              />
+            </SettingsEntryGroupCard>
           </LedgerInvitePendingProvider>
         )}
 
@@ -108,9 +106,4 @@ const titleSx = {
   ...typographyStyles.cardTitle,
   fontSize: 20,
   fontWeight: 900,
-};
-
-const cardSx = {
-  borderRadius: `${designTokens.radius.lg}px`,
-  p: { xs: 1.5, sm: 1.75 },
 };

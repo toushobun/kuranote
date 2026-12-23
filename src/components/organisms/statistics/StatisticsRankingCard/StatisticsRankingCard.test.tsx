@@ -1,6 +1,9 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+
+import type { StatisticsRankingKind } from "config/statisticsMessages";
 
 import { StatisticsRankingCard } from "./StatisticsRankingCard";
 
@@ -38,15 +41,22 @@ function renderCard(
     },
   ],
 ) {
-  return render(
-    <StatisticsRankingCard
-      categoryRanking={categoryRanking}
-      currency="JPY"
-      emptyDescription="这个月还没有支出记录。"
-      merchantRanking={merchantRanking}
-      total="1000"
-    />,
-  );
+  function StatefulCard() {
+    const [kind, setKind] = useState<StatisticsRankingKind>("category");
+    return (
+      <StatisticsRankingCard
+        categoryRanking={categoryRanking}
+        currency="JPY"
+        emptyDescription="这个月还没有支出记录。"
+        itemHref={(itemKind, itemId) => `/transactions?${itemKind}=${itemId}`}
+        kind={kind}
+        merchantRanking={merchantRanking}
+        onKindChange={setKind}
+        total="1000"
+      />
+    );
+  }
+  return render(<StatefulCard />);
 }
 
 describe("StatisticsRankingCard", () => {
@@ -69,6 +79,21 @@ describe("StatisticsRankingCard", () => {
     expect(
       screen.getByRole("progressbar", { name: "超市 25%" }),
     ).toBeInTheDocument();
+  });
+
+  it("每一项链接到对应的明细（#1337）", async () => {
+    const user = userEvent.setup();
+    renderCard();
+
+    expect(screen.getByRole("link", { name: /食费 \/ 外食/ })).toHaveAttribute(
+      "href",
+      "/transactions?category=c1",
+    );
+    await user.click(screen.getByRole("button", { name: "商家" }));
+    expect(screen.getByRole("link", { name: /超市/ })).toHaveAttribute(
+      "href",
+      "/transactions?merchant=m1",
+    );
   });
 
   it("当前排行没有数据时显示说明", async () => {

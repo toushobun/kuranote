@@ -19,19 +19,6 @@ describe("LedgerSpecialStatusSetting", () => {
     expect(onChange).toHaveBeenCalledWith(false);
   });
 
-  it("普通成员只能查看设置", () => {
-    render(
-      <LedgerSpecialStatusSetting
-        canEdit={false}
-        enabled={false}
-        onChange={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByRole("switch", { name: "启用特殊状态" })).toBeDisabled();
-    expect(screen.getByText(/只有管理员或所有者/)).toBeInTheDocument();
-  });
-
   it("关闭状态不显示徽标预览", () => {
     render(<LedgerSpecialStatusSetting enabled={false} onChange={vi.fn()} />);
 

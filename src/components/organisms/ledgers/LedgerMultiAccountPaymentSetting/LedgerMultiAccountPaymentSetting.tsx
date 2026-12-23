@@ -10,7 +10,7 @@ const messages = ledgerFeatureSettingMessages.multiAccountPayment;
 
 type LedgerMultiAccountPaymentSettingProps = Pick<
   LedgerFeatureSwitchCardProps,
-  "canEdit" | "enabled" | "onChange" | "onRetry" | "state"
+  "enabled" | "onChange" | "onRetry" | "state"
 >;
 
 /** 账本「多账户付款」开关（#931）：开启后记账表单才能添加多个付款账户。 */

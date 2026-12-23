@@ -1,8 +1,5 @@
 export const ledgerDeletionMessages = {
-  section: "危险操作",
   title: "删除账本",
-  description: "永久删除此账本及其中的全部明细、账户、商家和成员，无法恢复。",
-  delete: "删除",
   impactTitle: (name: string) => `删除「${name}」？`,
   counts: (parts: string[]) => `将永久删除 ${parts.join("、")}`,
   items: (count: number) => `${count.toLocaleString()} 条明细`,

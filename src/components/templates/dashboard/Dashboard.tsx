@@ -33,6 +33,7 @@ import { formatAmount } from "utils/accounts";
 import { mainPageFullBleedSx } from "templates/layout/mainPageGutter";
 
 import { dashboardHeroLayout as heroLayout } from "./dashboardLayout";
+import { appName } from "config/appName";
 
 const incomeColor = "var(--user-theme-income-amount)";
 const expenseColor = "var(--user-theme-negative-amount)";
@@ -274,7 +275,7 @@ function DashboardWelcomeHero({
           textShadow: "none",
         }}
       >
-        KuraNote
+        {appName}
       </Typography>
       <Stack
         spacing={heroLayout.greetingSpacing}

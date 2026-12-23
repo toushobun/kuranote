@@ -28,7 +28,7 @@ const refundPreviewChips = [
 
 type LedgerSpecialStatusSettingProps = Pick<
   LedgerFeatureSwitchCardProps,
-  "canEdit" | "enabled" | "onChange" | "onRetry" | "state"
+  "enabled" | "onChange" | "onRetry" | "state"
 >;
 
 export function LedgerSpecialStatusSetting({

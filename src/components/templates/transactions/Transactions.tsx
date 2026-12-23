@@ -77,6 +77,8 @@ type TransactionsTemplateProps = {
     filters: TransactionFilters,
   ) => Promise<TransactionTimeGroupViewData>;
   loadMoreGroupsAction?: (offset: number) => Promise<TransactionGroupPage>;
+  /** 从统计页排行点进来时的返回目标（#1337）。 */
+  returnTo?: string;
   saveResult?: TransactionSaveResult | null;
   timeGroupView: TransactionTimeGroupViewData;
 };
@@ -92,6 +94,7 @@ export function TransactionsTemplate({
   loadGroupItemsAction,
   loadGroupViewAction,
   loadMoreGroupsAction,
+  returnTo,
   saveResult = null,
   timeGroupView,
 }: TransactionsTemplateProps) {
@@ -138,6 +141,7 @@ export function TransactionsTemplate({
     loadGroupItemsAction,
     loadGroupViewAction,
     loadMoreGroupsAction,
+    returnTo,
     timeGroupView,
   });
 
@@ -194,6 +198,7 @@ export function TransactionsTemplate({
               onFilter={openFilterDialog}
               onSearch={openSearchPage}
               onSelect={canSelect ? () => selection.enter() : undefined}
+              returnTo={returnTo}
             />
           )}
         </TransactionsStickyHeader>

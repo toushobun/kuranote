@@ -41,7 +41,8 @@ export default async function TransactionsPage({
   ]);
   if (noLedgerPage) return noLedgerPage;
   // 网址里的分组与筛选（#1279）：从记录页返回时恢复。
-  const { filters, groupBy } = parseTransactionListDisplaySettings(params);
+  const { filters, groupBy, returnTo } =
+    parseTransactionListDisplaySettings(params);
 
   let timeGroupView: TransactionTimeGroupViewData = {
     ...emptyTimeGroupView,
@@ -69,6 +70,7 @@ export default async function TransactionsPage({
       loadFilteredGroupItemsAction={loadStep4TransactionGroupItems}
       loadFilteredGroupsAction={loadStep4TransactionGroupPage}
       loadGroupViewAction={loadStep4TransactionGroupView}
+      returnTo={returnTo}
       saveResult={getTransactionSaveResult(
         typeof params.result === "string" ? params.result : undefined,
       )}
