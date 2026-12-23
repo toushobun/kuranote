@@ -2,7 +2,7 @@
 
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
-import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
+import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import WbSunnyRoundedIcon from "@mui/icons-material/WbSunnyRounded";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -11,6 +11,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
+import { routePaths } from "config/paths";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -440,9 +441,10 @@ function DashboardSummaryPill({
 function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
   const actions: QuickAction[] = [
     {
-      icon: <ReceiptLongRoundedIcon fontSize="small" />,
-      id: "quick-entry",
-      label: "快速记账",
+      href: routePaths.recurring,
+      icon: <EventRepeatRoundedIcon fontSize="small" />,
+      id: "recurring-entry",
+      label: "定期记账",
       requiresLedger: true,
     },
     {

@@ -2406,6 +2406,74 @@ $$;
 ALTER FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."create_recurring_entry_transaction"("p_recurring_entry_id" "uuid", "p_due_date" "date", "p_transaction_at" timestamp with time zone, "p_payload" "jsonb") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_entry public.recurring_entry%rowtype;
+    v_record_id uuid;
+begin
+    select * into v_entry
+    from public.recurring_entry
+    where id = p_recurring_entry_id
+    for update;
+
+    if not found or v_entry.due_action <> 'auto' then
+        return null;
+    end if;
+
+    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status)
+    values (p_recurring_entry_id, p_due_date, 'recorded')
+    on conflict do nothing;
+    if not found then
+        return null;
+    end if;
+
+    -- 只在本事务内把当前用户切换为规则创建人，auth.uid() 与创建人自己调用时相同。
+    perform set_config(
+        'request.jwt.claims',
+        jsonb_build_object('sub', v_entry.created_by, 'role', 'authenticated')::text,
+        true
+    );
+    perform set_config('request.jwt.claim.sub', v_entry.created_by::text, true);
+
+    if p_payload ->> 'type' = 'transfer' then
+        v_record_id := public.create_transfer_transaction(
+            v_entry.ledger_id,
+            p_transaction_at,
+            (p_payload ->> 'amount')::numeric,
+            (p_payload ->> 'fromAccountId')::uuid,
+            (p_payload ->> 'toAccountId')::uuid,
+            p_payload ->> 'note',
+            (p_payload ->> 'toAmount')::numeric,
+            (p_payload ->> 'feeAmount')::numeric
+        );
+    else
+        v_record_id := public.create_transaction(
+            v_entry.ledger_id,
+            p_payload ->> 'type',
+            p_transaction_at,
+            p_payload -> 'items',
+            p_payload -> 'payments',
+            (p_payload ->> 'merchantId')::uuid,
+            p_payload ->> 'note'
+        );
+    end if;
+
+    update public.recurring_entry_occurrence
+    set transaction_record_id = v_record_id
+    where recurring_entry_id = p_recurring_entry_id
+      and due_date = p_due_date;
+
+    return v_record_id;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."create_recurring_entry_transaction"("p_recurring_entry_id" "uuid", "p_due_date" "date", "p_transaction_at" timestamp with time zone, "p_payload" "jsonb") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."create_transaction"("p_ledger_id" "uuid", "p_type" "text", "p_transaction_at" timestamp with time zone, "p_items" "jsonb", "p_payments" "jsonb", "p_merchant_id" "uuid" DEFAULT NULL::"uuid", "p_note" "text" DEFAULT NULL::"text") RETURNS "uuid"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -13034,6 +13102,54 @@ CREATE TABLE IF NOT EXISTS "public"."merchant_tags" (
 ALTER TABLE "public"."merchant_tags" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "created_by" "uuid" NOT NULL,
+    "frequency" "text" NOT NULL,
+    "day_rule" "text" DEFAULT 'fixed'::"text" NOT NULL,
+    "day_of_month" smallint,
+    "month" smallint,
+    "weekday" smallint,
+    "holiday_shift" "text" DEFAULT 'next'::"text" NOT NULL,
+    "holiday_country" "text" NOT NULL,
+    "due_action" "text" NOT NULL,
+    "start_date" "date" NOT NULL,
+    "end_date" "date",
+    "generate_from" "date" NOT NULL,
+    "template" "jsonb" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "recurring_entry_check" CHECK ((("end_date" IS NULL) OR ("end_date" >= "start_date"))),
+    CONSTRAINT "recurring_entry_check1" CHECK (((("frequency" = 'monthly'::"text") AND (("day_rule" <> 'fixed'::"text") OR ("day_of_month" IS NOT NULL))) OR (("frequency" = 'weekly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("weekday" IS NOT NULL)) OR (("frequency" = 'yearly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("month" IS NOT NULL) AND ("day_of_month" IS NOT NULL)))),
+    CONSTRAINT "recurring_entry_day_of_month_check" CHECK ((("day_of_month" >= 1) AND ("day_of_month" <= 31))),
+    CONSTRAINT "recurring_entry_day_rule_check" CHECK (("day_rule" = ANY (ARRAY['fixed'::"text", 'first_workday'::"text", 'last_workday'::"text"]))),
+    CONSTRAINT "recurring_entry_due_action_check" CHECK (("due_action" = ANY (ARRAY['auto'::"text", 'remind'::"text"]))),
+    CONSTRAINT "recurring_entry_frequency_check" CHECK (("frequency" = ANY (ARRAY['monthly'::"text", 'weekly'::"text", 'yearly'::"text"]))),
+    CONSTRAINT "recurring_entry_holiday_country_check" CHECK (("holiday_country" = ANY (ARRAY['jp'::"text", 'cn'::"text"]))),
+    CONSTRAINT "recurring_entry_holiday_shift_check" CHECK (("holiday_shift" = ANY (ARRAY['next'::"text", 'previous'::"text", 'none'::"text"]))),
+    CONSTRAINT "recurring_entry_month_check" CHECK ((("month" >= 1) AND ("month" <= 12))),
+    CONSTRAINT "recurring_entry_template_check" CHECK ((("jsonb_typeof"("template") = 'object'::"text") AND (("template" ->> 'type'::"text") = ANY (ARRAY['expense'::"text", 'income'::"text", 'transfer'::"text"])))),
+    CONSTRAINT "recurring_entry_weekday_check" CHECK ((("weekday" >= 0) AND ("weekday" <= 6)))
+);
+
+
+ALTER TABLE "public"."recurring_entry" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."recurring_entry_occurrence" (
+    "recurring_entry_id" "uuid" NOT NULL,
+    "due_date" "date" NOT NULL,
+    "status" "text" NOT NULL,
+    "transaction_record_id" "uuid",
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "recurring_entry_occurrence_status_check" CHECK (("status" = ANY (ARRAY['recorded'::"text", 'skipped'::"text"])))
+);
+
+
+ALTER TABLE "public"."recurring_entry_occurrence" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."temporary_memo" (
     "user_id" "uuid" NOT NULL,
     "content" "text" NOT NULL,
@@ -13592,6 +13708,16 @@ ALTER TABLE ONLY "public"."merchant_tags"
 
 
 
+ALTER TABLE ONLY "public"."recurring_entry_occurrence"
+    ADD CONSTRAINT "recurring_entry_occurrence_pkey" PRIMARY KEY ("recurring_entry_id", "due_date");
+
+
+
+ALTER TABLE ONLY "public"."recurring_entry"
+    ADD CONSTRAINT "recurring_entry_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."temporary_memo_file"
     ADD CONSTRAINT "temporary_memo_file_pkey" PRIMARY KEY ("id");
 
@@ -13907,6 +14033,14 @@ CREATE INDEX "merchant_tags_active_order_idx" ON "public"."merchant_tags" USING 
 
 
 
+CREATE INDEX "recurring_entry_auto_idx" ON "public"."recurring_entry" USING "btree" ("due_action") WHERE ("due_action" = 'auto'::"text");
+
+
+
+CREATE INDEX "recurring_entry_ledger_idx" ON "public"."recurring_entry" USING "btree" ("ledger_id", "created_at");
+
+
+
 CREATE INDEX "temporary_memo_file_user_created_idx" ON "public"."temporary_memo_file" USING "btree" ("user_id", "created_at", "id");
 
 
@@ -14160,6 +14294,10 @@ CREATE OR REPLACE TRIGGER "merchant_tag_links_validate_ledger" BEFORE INSERT OR 
 
 
 CREATE OR REPLACE TRIGGER "merchant_tags_require_management_permission" BEFORE INSERT OR DELETE OR UPDATE ON "public"."merchant_tags" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_ledger_management_permission"('ledger_id');
+
+
+
+CREATE OR REPLACE TRIGGER "recurring_entry_set_updated_at" BEFORE UPDATE ON "public"."recurring_entry" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
 
@@ -14641,6 +14779,26 @@ ALTER TABLE ONLY "public"."merchant"
 
 
 
+ALTER TABLE ONLY "public"."recurring_entry"
+    ADD CONSTRAINT "recurring_entry_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."recurring_entry"
+    ADD CONSTRAINT "recurring_entry_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."recurring_entry_occurrence"
+    ADD CONSTRAINT "recurring_entry_occurrence_recurring_entry_id_fkey" FOREIGN KEY ("recurring_entry_id") REFERENCES "public"."recurring_entry"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."recurring_entry_occurrence"
+    ADD CONSTRAINT "recurring_entry_occurrence_transaction_record_id_fkey" FOREIGN KEY ("transaction_record_id") REFERENCES "public"."transaction_record"("id") ON DELETE SET NULL;
+
+
+
 ALTER TABLE ONLY "public"."temporary_memo_file"
     ADD CONSTRAINT "temporary_memo_file_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
 
@@ -15053,6 +15211,40 @@ CREATE POLICY "merchant_update_admin" ON "public"."merchant" FOR UPDATE TO "auth
 
 
 
+ALTER TABLE "public"."recurring_entry" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "recurring_entry_member_read" ON "public"."recurring_entry" FOR SELECT TO "authenticated" USING ("public"."current_user_is_active_ledger_member"("ledger_id"));
+
+
+
+ALTER TABLE "public"."recurring_entry_occurrence" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "recurring_entry_occurrence_member_read" ON "public"."recurring_entry_occurrence" FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM "public"."recurring_entry" "e"
+  WHERE (("e"."id" = "recurring_entry_occurrence"."recurring_entry_id") AND "public"."current_user_is_active_ledger_member"("e"."ledger_id")))));
+
+
+
+CREATE POLICY "recurring_entry_occurrence_writer_insert" ON "public"."recurring_entry_occurrence" FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
+   FROM "public"."recurring_entry" "e"
+  WHERE (("e"."id" = "recurring_entry_occurrence"."recurring_entry_id") AND "public"."current_user_can_write_ledger"("e"."ledger_id")))));
+
+
+
+CREATE POLICY "recurring_entry_owner_delete" ON "public"."recurring_entry" FOR DELETE TO "authenticated" USING (("public"."current_user_can_write_ledger"("ledger_id") AND (("created_by" = "auth"."uid"()) OR "public"."current_user_has_ledger_role"("ledger_id", ARRAY['owner'::"text", 'admin'::"text"]))));
+
+
+
+CREATE POLICY "recurring_entry_owner_update" ON "public"."recurring_entry" FOR UPDATE TO "authenticated" USING (("public"."current_user_can_write_ledger"("ledger_id") AND (("created_by" = "auth"."uid"()) OR "public"."current_user_has_ledger_role"("ledger_id", ARRAY['owner'::"text", 'admin'::"text"])))) WITH CHECK ("public"."current_user_can_write_ledger"("ledger_id"));
+
+
+
+CREATE POLICY "recurring_entry_writer_insert" ON "public"."recurring_entry" FOR INSERT TO "authenticated" WITH CHECK ((("created_by" = "auth"."uid"()) AND "public"."current_user_can_write_ledger"("ledger_id")));
+
+
+
 ALTER TABLE "public"."temporary_memo" ENABLE ROW LEVEL SECURITY;
 
 
@@ -15333,6 +15525,11 @@ GRANT ALL ON FUNCTION "public"."create_merchant_tag"("p_ledger_id" "uuid", "p_na
 
 REVOKE ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."create_recurring_entry_transaction"("p_recurring_entry_id" "uuid", "p_due_date" "date", "p_transaction_at" timestamp with time zone, "p_payload" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."create_recurring_entry_transaction"("p_recurring_entry_id" "uuid", "p_due_date" "date", "p_transaction_at" timestamp with time zone, "p_payload" "jsonb") TO "service_role";
 
 
 
@@ -16105,6 +16302,16 @@ GRANT UPDATE("name") ON TABLE "public"."merchant_tags" TO "authenticated";
 
 
 GRANT UPDATE("icon") ON TABLE "public"."merchant_tags" TO "authenticated";
+
+
+
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE "public"."recurring_entry" TO "authenticated";
+GRANT SELECT ON TABLE "public"."recurring_entry" TO "service_role";
+
+
+
+GRANT SELECT,INSERT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "service_role";
 
 
 
