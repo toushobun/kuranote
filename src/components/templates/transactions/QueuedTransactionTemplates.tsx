@@ -68,9 +68,12 @@ function useReceiptLookups({
  * 其他行为与原组件相同；action / deleteAction 只在队列不可用时直接调用。
  */
 export function QueuedNewTransactionStepFlow({
+  copyDraft,
   recurringOccurrence,
   ...props
 }: ComponentProps<typeof NewTransactionStepFlow> & {
+  /** 明细左滑「复制」（#1387）：带入原记录的内容。 */
+  copyDraft?: TransactionRetryDraft | null;
   /** 从定期记账「待记账」打开（#1350）：带入内容，保存后标记这次已记账并回到定期记账。 */
   recurringOccurrence?: RecurringOccurrenceDraft | null;
 }) {
@@ -115,7 +118,9 @@ export function QueuedNewTransactionStepFlow({
           ? () => router.push(routePaths.recurring)
           : props.onClose
       }
-      retryDraft={retry.draft ?? recurringOccurrence?.draft ?? null}
+      retryDraft={
+        retry.draft ?? recurringOccurrence?.draft ?? copyDraft ?? null
+      }
     />
   );
 }

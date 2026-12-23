@@ -5,6 +5,7 @@ import {
   type NewTransactionEntrySearchParams,
 } from "./newTransactionEntry";
 import { notFound } from "next/navigation";
+import { buildTransactionCopyDraft } from "./transactionCopyDraft";
 
 import { getCurrentLedgerOrRedirect } from "internal/ledger/adapter/next/currentLedger";
 import { createRequestContainer } from "internal/container";
@@ -82,6 +83,18 @@ export async function loadEditTransactionView(transactionRecordId: string) {
   ]);
   if (!view) notFound();
   return { ...view, frequentMerchants };
+}
+
+/** 明细左滑「复制」（#1387）：读出原记录带到记一笔；找不到或不能复制时按普通新增处理。 */
+export async function loadTransactionCopyDraft(transactionRecordId?: string) {
+  if (!transactionRecordId || !uuidPattern.test(transactionRecordId))
+    return null;
+  const { currentLedger, service } = await getContext();
+  const view = await service.getEditEntryView(
+    currentLedger,
+    transactionRecordId,
+  );
+  return view ? buildTransactionCopyDraft(view.initialValues) : null;
 }
 
 export async function loadTransactionFilterOptions() {

@@ -59,6 +59,19 @@ export const designTokens = {
       // 长按列表项进入多选（#1327）。
       longPressDelay: 500,
     },
+    // 列表行左滑露出快捷操作（#1387）。
+    swipeActions: {
+      // 每个操作按钮的宽度（px）。
+      actionWidth: 76,
+      // 从屏幕左缘这么近开始的手势留给系统返回，不算左滑（px）。
+      edgeIgnore: 24,
+      // 横向位移至少是纵向的这么多倍才算左滑，一旦判定就锁住不再滚动。
+      directionRatio: 0.8,
+      // 按钮全部露出后继续左拉，按钮变宽的比例（阻力）。
+      overStretch: 0.5,
+      // 松手后收回 / 打开 / 按钮弹回原宽的时长（ms）。
+      settle: 250,
+    },
     // 底部导航切换主页面：按导航顺序整页左右滑动（#1383）。
     navigationTab: {
       duration: 320,

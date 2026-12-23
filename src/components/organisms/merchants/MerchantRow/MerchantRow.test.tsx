@@ -1,10 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import { swipeRow } from "@/test/swipeRow";
 
 import {
   ListSelectionContext,
   useListSelectionState,
 } from "organisms/listSelection/useListSelection";
+import { ListRowDeleteContext } from "organisms/listSelection/useListRowDelete";
 import { createMerchantRow } from "test/mocks/merchants";
 
 import { MerchantRow } from "./MerchantRow";
@@ -97,5 +100,34 @@ describe("MerchantRow 多选（#1327）", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "选择" }));
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
+});
+
+describe("MerchantRow 左滑删除（#1387）", () => {
+  it("左滑露出删除，点了删除这个商家；从拖动把手开始不左滑", () => {
+    const deleteOne = vi.fn();
+    render(
+      <ListRowDeleteContext.Provider value={deleteOne}>
+        <MerchantRow canManageMerchants handleProps={{}} merchant={merchant} />
+      </ListRowDeleteContext.Provider>,
+    );
+
+    swipeRow(screen.getByRole("button", { name: "调整麦当劳排序" }), 300, 200);
+    expect(screen.queryByRole("button", { name: "删除" })).toBeNull();
+
+    swipeRow(screen.getByRole("link", { name: "编辑麦当劳" }), 300, 200);
+    fireEvent.click(screen.getByRole("button", { name: "删除" }));
+
+    expect(deleteOne).toHaveBeenCalledWith("m-1");
+  });
+
+  it("不能管理商家时不能左滑", () => {
+    render(
+      <ListRowDeleteContext.Provider value={vi.fn()}>
+        <MerchantRow canManageMerchants={false} merchant={merchant} />
+      </ListRowDeleteContext.Provider>,
+    );
+
+    expect(screen.queryByText("删除")).not.toBeInTheDocument();
   });
 });

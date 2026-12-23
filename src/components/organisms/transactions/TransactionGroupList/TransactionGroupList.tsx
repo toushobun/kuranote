@@ -7,12 +7,19 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { routePaths, transactionEditHref } from "config/paths";
+import {
+  routePaths,
+  transactionCopyHref,
+  transactionEditHref,
+} from "config/paths";
 import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
-import type { TransactionDateGroup } from "types/transactions";
+import type {
+  TransactionDateGroup,
+  TransactionRowItem,
+} from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import {
   formatDateLabel,
@@ -84,6 +91,7 @@ export function TransactionGroupList({
           <Box>
             {group.items.map((item, itemIndex) => (
               <TransactionRowLink
+                copyHref={copyHrefFor(item, returnTo)}
                 href={
                   item.uploadStatus
                     ? routePaths.settingsPendingUploads
@@ -99,6 +107,16 @@ export function TransactionGroupList({
       ))}
     </Stack>
   );
+}
+
+/** 左滑「复制」（#1387）：还在上传的记录与余额调整不能复制。 */
+function copyHrefFor(item: TransactionRowItem, returnTo: string | null) {
+  if (item.uploadStatus || item.type === "balance_adjustment") return undefined;
+  return transactionCopyHref({
+    method: item.type === "transfer" ? "transfer" : "merchant",
+    recordId: item.id,
+    returnTo,
+  });
 }
 
 /** 记录页「返回」回到当前的明细 / 搜索结果（含筛选与搜索词，#1279）。 */

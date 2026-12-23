@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   loadReceiptCreationView: vi.fn(),
   loadRefundPickerPage: vi.fn(),
   loadReimbursementPickerPage: vi.fn(),
+  loadTransactionCopyDraft: vi.fn(),
   NewTransactionStepFlow: vi.fn(() => null),
   TransactionPermissionDenied: vi.fn(() => null),
   NewTransactionVisualFrame: vi.fn(() => null),
@@ -40,6 +41,7 @@ vi.mock("internal/transaction/adapter/next/loadTransactionViews", () => ({
   loadNewTransactionView: mocks.loadNewTransactionView,
   loadRefundPickerPage: mocks.loadRefundPickerPage,
   loadReimbursementPickerPage: mocks.loadReimbursementPickerPage,
+  loadTransactionCopyDraft: mocks.loadTransactionCopyDraft,
 }));
 
 vi.mock("templates/transactions/TransactionFormPage", () => ({
@@ -111,6 +113,19 @@ describe("TransactionsNewPage", () => {
     vi.clearAllMocks();
     mocks.loadNewTransactionView.mockResolvedValue(baseView);
     mocks.loadReceiptCreationView.mockResolvedValue(null);
+    mocks.loadTransactionCopyDraft.mockResolvedValue(null);
+  });
+
+  it("左滑「复制」打开时带入原记录的内容（#1387）", async () => {
+    const copyDraft = { kind: "normal", values: { merchantId: "m-1" } };
+    mocks.loadTransactionCopyDraft.mockResolvedValue(copyDraft);
+
+    const { template } = await renderPage({ copyFrom: transactionRecordId });
+
+    expect(mocks.loadTransactionCopyDraft).toHaveBeenCalledWith(
+      transactionRecordId,
+    );
+    expect(template.props.copyDraft).toBe(copyDraft);
   });
 
   it("带 editId 的旧 URL 会跳转到专用编辑路由", async () => {
