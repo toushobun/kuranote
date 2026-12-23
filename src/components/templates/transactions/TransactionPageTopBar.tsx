@@ -13,7 +13,7 @@ import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 
 /**
  * 新增 / 编辑记账页的顶栏：返回明细、居中标题、右侧操作。离开确认由页面的公共守卫统一处理。
- * 从搜索结果或筛选后的明细进入时（网址带 returnTo），返回原来的结果（#1279）。
+ * 网址带 returnTo 时返回点进来的页面（首页、搜索结果、筛选后的明细、操作记录等，#1279）。
  */
 export function TransactionPageTopBar({
   action,
