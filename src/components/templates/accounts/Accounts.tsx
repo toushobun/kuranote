@@ -76,6 +76,7 @@ export function AccountsTemplate({
 
   return (
     <SettingsPageLayout
+      stickyHeader
       action={
         canManageAccounts ? (
           <CreateButton

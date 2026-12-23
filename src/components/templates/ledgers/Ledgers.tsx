@@ -137,6 +137,7 @@ export function LedgersTemplate({
 
   return (
     <SettingsPageLayout
+      stickyHeader
       action={
         <CreateButton
           onClick={() => setupWizard.openWizard("create")}

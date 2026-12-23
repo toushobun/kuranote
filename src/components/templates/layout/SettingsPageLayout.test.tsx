@@ -77,4 +77,41 @@ describe("SettingsPageLayout", () => {
       "MuiContainer-maxWidthXs",
     );
   });
+
+  it("stickyHeader 时标题行与 toolbar 一起固定，内容不固定", () => {
+    const { container } = render(
+      <SettingsPageLayout
+        stickyHeader
+        title="操作记录"
+        toolbar={<p>筛选一排</p>}
+      >
+        <p>页面内容</p>
+      </SettingsPageLayout>,
+    );
+    const view = within(container);
+    const stickyRow = view.getByText("筛选一排").parentElement;
+
+    expect(stickyRow).toHaveStyle({ position: "sticky" });
+    expect(stickyRow).toContainElement(
+      view.getByRole("heading", { name: "操作记录" }),
+    );
+    expect(stickyRow).not.toContainElement(view.getByText("页面内容"));
+  });
+
+  it("未传 stickyHeader 时标题行不固定", () => {
+    const { container } = render(
+      <SettingsPageLayout title="个人资料">
+        <p>页面内容</p>
+      </SettingsPageLayout>,
+    );
+    const heading = within(container).getByRole("heading", {
+      name: "个人资料",
+    });
+
+    let element: HTMLElement | null = heading;
+    while (element && getComputedStyle(element).position !== "sticky") {
+      element = element.parentElement;
+    }
+    expect(element).toBeNull();
+  });
 });

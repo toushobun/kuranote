@@ -30,6 +30,7 @@ export const transactionErrorCodes = {
   permissionDenied: "permission_denied",
   specialStatusInvalid: "special_status_invalid",
   typeInvalid: "type_invalid",
+  recordNotFound: "record_not_found",
   updateFailed: "update_failed",
   updateInvalid: "update_invalid",
   voidFailed: "void_failed",

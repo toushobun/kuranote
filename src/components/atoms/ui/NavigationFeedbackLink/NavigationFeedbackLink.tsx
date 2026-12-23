@@ -10,23 +10,51 @@ import {
   useNavigationTransitionClick,
 } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { mergePressHandlers, useLongPress } from "lib/react/useLongPress";
+import { rowPressColors } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
 
 import { useNavigationPress } from "./useNavigationPress";
 
 const { pressRelease } = designTokens.motion.navigationPush;
 
+/** 列表容器的左右内边距：按下颜色往两侧延伸这么多，贴到卡片 / 列表边缘。 */
+export const navigationPressBleedVar = "--navigation-press-bleed";
+
 export const navigationFeedbackLinkSx = {
   WebkitTapHighlightColor: "transparent",
-  transition: `opacity ${pressRelease}ms ease-out`,
+  // 按下颜色画在 ::before 上、内容之下（isolation 让 z-index -1 不跑出链接）。
+  isolation: "isolate",
+  "&::before": {
+    backgroundColor: rowPressColors.pressed,
+    borderRadius: "inherit",
+    content: '""',
+    inset: `0 calc(-1 * var(${navigationPressBleedVar}, 0px))`,
+    opacity: 0,
+    pointerEvents: "none",
+    position: "absolute",
+    transition: `opacity ${pressRelease}ms ease-out`,
+    zIndex: -1,
+    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+  },
+  "@media (hover: hover)": {
+    // 悬停为按下的一半深度（文字色 5%）。
+    "&:hover::before": {
+      opacity: designTokens.opacity.rowHover / designTokens.opacity.rowPressed,
+    },
+  },
   "&:focus-visible, &.Mui-focusVisible": {
     outline: "2px solid var(--user-theme-action-text, currentColor)",
     outlineOffset: "-2px",
   },
-  // 按下时只让内容变淡，不画背景块：点击框大小形状各不相同也不会别扭。
-  '&[data-navigation-pressed="true"]': {
-    opacity: designTokens.opacity.navigationPressed,
+  // 与展开行同一种按下颜色（文字色 10% 的状态层），盖满整行 / 整张卡片。
+  '&[data-navigation-pressed="true"]::before': {
+    opacity: 1,
     transition: "none",
+  },
+  // 账户卡片本身有不透明的纸面背景，颜色叠在纸面上（不画 ::before，免得圆角外露出方角）。
+  "&:has(> .MuiPaper-root)::before": { display: "none" },
+  '&[data-navigation-pressed="true"] > .MuiPaper-root': {
+    backgroundImage: `linear-gradient(${rowPressColors.pressed}, ${rowPressColors.pressed})`,
   },
 } as const;
 
@@ -58,8 +86,8 @@ function navigatesAway(event: MouseEvent, href: string) {
 }
 
 /**
- * 进入下一页的列表项 / 卡片共用链接：按下内容变淡，点击后新页从右推入。
- * 不延迟跳转；变淡保持到当前页被替换（守卫取消、同一页面时恢复）。
+ * 进入下一页的列表项 / 卡片共用链接：按下整行叠暖棕状态层，点击后新页从右推入。
+ * 不延迟跳转；颜色保持到当前页被替换（守卫取消、同一页面时恢复）。
  */
 export function NavigationFeedbackLink({
   href,

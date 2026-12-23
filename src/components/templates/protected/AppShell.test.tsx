@@ -125,11 +125,12 @@ describe("AppShell", () => {
   });
 
   it("新增记录按钮链接到新增记账页面", () => {
+    mockedPathname = "/dashboard";
     const { container } = renderAppShell();
 
     expect(
       within(container).getByLabelText("新增记录").getAttribute("href"),
-    ).toBe("/transactions/new");
+    ).toBe("/transactions/new?returnTo=%2Fdashboard");
   });
 
   it("内容里有盖住底部导航的全屏层时，main 抬到底部导航之上", () => {

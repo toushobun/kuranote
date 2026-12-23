@@ -16,4 +16,17 @@ describe("TransactionsLoadingPage", () => {
       within(container).getByRole("heading", { name: "小票明细" }),
     ).toBeInTheDocument();
   });
+
+  it("加载中顶部一排也固定置顶", () => {
+    const { container } = render(<TransactionsLoadingPage />);
+    const heading = within(container).getByRole("heading", {
+      name: "小票明细",
+    });
+    let element: HTMLElement | null = heading;
+    while (element && getComputedStyle(element).position !== "sticky") {
+      element = element.parentElement;
+    }
+
+    expect(element).not.toBeNull();
+  });
 });

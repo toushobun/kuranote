@@ -384,3 +384,187 @@ describe("商家记账只读接口", () => {
     },
   );
 });
+
+describe("transactionRouter 明细查询 API", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const groupPage = { groupBy: "month", groups: [], nextOffset: null };
+  const itemPage = { groups: [], nextOffset: null };
+
+  it("分组列表按筛选条件读取，确认账本成员资格", async () => {
+    const getGroupPage = vi.fn().mockResolvedValue(groupPage);
+    const { app, getAccessibleLedger } = createApp({ getGroupPage });
+
+    const response = await app.request(
+      `/transactions/groups?ledgerId=${ledgerId}&groupBy=category&offset=20&recordType=expense&merchantId=${merchantId}&dateFrom=2026-12-01&dateTo=2026-12-31&specialStatuses=pendingReimbursement,reimbursed`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(groupPage);
+    expect(getAccessibleLedger).toHaveBeenCalledWith({ ledgerId, userId });
+    expect(getGroupPage).toHaveBeenCalledWith(currentLedger, "category", 20, {
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+      merchantId,
+      recordType: "expense",
+      specialStatuses: ["pendingReimbursement", "reimbursed"],
+    });
+  });
+
+  it("分组列表默认按月、全部类型、从头读取", async () => {
+    const getGroupPage = vi.fn().mockResolvedValue(groupPage);
+    const { app } = createApp({ getGroupPage });
+
+    const response = await app.request(
+      `/transactions/groups?ledgerId=${ledgerId}`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(getGroupPage).toHaveBeenCalledWith(currentLedger, "month", 0, {
+      recordType: "all",
+    });
+  });
+
+  it("筛选值不合法时返回 400 且不读取", async () => {
+    const getGroupPage = vi.fn();
+    const { app } = createApp({ getGroupPage });
+
+    const response = await app.request(
+      `/transactions/groups?ledgerId=${ledgerId}&specialStatuses=unknown`,
+    );
+
+    expect(response.status).toBe(400);
+    expect(getGroupPage).not.toHaveBeenCalled();
+  });
+
+  it("读取某一组的明细", async () => {
+    const getGroupItems = vi.fn().mockResolvedValue(itemPage);
+    const { app } = createApp({ getGroupItems });
+
+    const response = await app.request(
+      `/transactions/groups/2026-12/items?ledgerId=${ledgerId}&offset=10`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(itemPage);
+    expect(getGroupItems).toHaveBeenCalledWith(
+      currentLedger,
+      "month",
+      "2026-12",
+      10,
+      { recordType: "all" },
+    );
+  });
+
+  it("搜索明细与搜索结果某月明细", async () => {
+    const getSearchGroupPage = vi.fn().mockResolvedValue(groupPage);
+    const getSearchGroupItems = vi.fn().mockResolvedValue(itemPage);
+    const { app } = createApp({ getSearchGroupItems, getSearchGroupPage });
+
+    const groups = await app.request(
+      `/transactions/search/groups?ledgerId=${ledgerId}&q=${encodeURIComponent(" 优衣库 ")}`,
+    );
+    const items = await app.request(
+      `/transactions/search/groups/2026-12/items?ledgerId=${ledgerId}&q=${encodeURIComponent("优衣库")}`,
+    );
+
+    expect(groups.status).toBe(200);
+    expect(items.status).toBe(200);
+    expect(getSearchGroupPage).toHaveBeenCalledWith(currentLedger, "优衣库", 0);
+    expect(getSearchGroupItems).toHaveBeenCalledWith(
+      currentLedger,
+      "优衣库",
+      "2026-12",
+      0,
+    );
+  });
+
+  it("读取记录详情只返回修改需要的内容", async () => {
+    const getEditView = vi.fn().mockResolvedValue({
+      accountOptions: [],
+      canDelete: true,
+      editRestriction: null,
+      initialValues: { note: "午饭" },
+    });
+    const { app } = createApp({ getEditView });
+
+    const response = await app.request(
+      `/transactions/${transactionRecordId}?ledgerId=${ledgerId}`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      canDelete: true,
+      editRestriction: null,
+      initialValues: { note: "午饭" },
+    });
+    expect(getEditView).toHaveBeenCalledWith(
+      currentLedger,
+      transactionRecordId,
+    );
+  });
+
+  it("记录不存在时返回 404", async () => {
+    const { app } = createApp({ getEditView: vi.fn().mockResolvedValue(null) });
+
+    const response = await app.request(
+      `/transactions/${transactionRecordId}?ledgerId=${ledgerId}`,
+    );
+
+    expect(response.status).toBe(404);
+    const body = await response.json();
+    expect(body.error).toMatchObject({
+      code: transactionErrorCodes.recordNotFound,
+      requestId: "request-1",
+      status: 404,
+    });
+  });
+
+  it("批量删除去重后调用 Service，有删除时刷新缓存", async () => {
+    const summary = {
+      deletedCount: 1,
+      skipped: { accountArchived: 0, forbidden: 0, linked: 1, notFound: 0 },
+    };
+    const voidMany = vi.fn().mockResolvedValue(summary);
+    const { app } = createApp({ voidMany });
+
+    const response = await app.request("/transactions/batch-delete", {
+      body: JSON.stringify({
+        ledgerId,
+        transactionRecordIds: [
+          transactionRecordId,
+          transactionRecordId,
+          merchantId,
+        ],
+      }),
+      headers: {
+        "content-type": "application/json",
+        origin: "http://localhost",
+      },
+      method: "POST",
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(summary);
+    expect(voidMany).toHaveBeenCalledWith({
+      ledgerId,
+      transactionRecordIds: [transactionRecordId, merchantId],
+    });
+    expect(mocks.revalidateTransactionMutation).toHaveBeenCalled();
+  });
+
+  it("不是账本成员时返回 404 且不读取", async () => {
+    const getGroupPage = vi.fn();
+    const { app, getAccessibleLedger } = createApp({ getGroupPage });
+    getAccessibleLedger.mockRejectedValue(
+      new NotFoundError("ledger_invalid", "账本不存在或无权访问。"),
+    );
+
+    const response = await app.request(
+      `/transactions/groups?ledgerId=${ledgerId}`,
+    );
+
+    expect(response.status).toBe(404);
+    expect(getGroupPage).not.toHaveBeenCalled();
+  });
+});

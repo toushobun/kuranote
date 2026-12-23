@@ -107,21 +107,24 @@ describe("SettingsSwitchEntry", () => {
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
-  it("处理中锁定开关", () => {
+  it("处理中忽略再次拨动，开关保持可见状态", () => {
+    const onChange = vi.fn();
     render(
       <SettingsSwitchEntry
         checked
         icon={PaletteOutlinedIcon}
         isLast
         label="多账户付款"
-        onChange={vi.fn()}
+        onChange={onChange}
         pending
       />,
     );
 
     const toggle = screen.getByRole("switch", { name: "多账户付款" });
-    expect(toggle).toBeDisabled();
+    expect(toggle).not.toBeDisabled();
     expect(toggle).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(toggle);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });
 

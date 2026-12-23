@@ -29,7 +29,11 @@ import { flowFixture } from "test/mocks/transactionStepFlow";
 import { NewTransactionStepFlow } from "./NewTransactionStepFlow";
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+let searchParams = new URLSearchParams();
+vi.mock("next/navigation", () => ({
+  useRouter: () => router,
+  useSearchParams: () => searchParams,
+}));
 vi.mock(
   "organisms/merchants/MerchantPresetLauncher/MerchantPresetLauncher",
   () => ({
@@ -340,6 +344,25 @@ describe("NewTransactionStepFlow", () => {
     await waitFor(() =>
       expect(router.push).toHaveBeenCalledWith("/transactions"),
     );
+  });
+
+  it("从首页打开时关闭回到首页，切换方式后仍保留来源页（#1373）", async () => {
+    searchParams = new URLSearchParams({ returnTo: "/dashboard" });
+    try {
+      setup();
+      click("切换方式");
+      click("账户周转");
+      await screen.findByRole("heading", { name: "账户周转" });
+      expect(replacedUrls()).toContain(
+        "/transactions/new?method=transfer&returnTo=%2Fdashboard",
+      );
+      click("关闭记账");
+      await waitFor(() =>
+        expect(router.push).toHaveBeenCalledWith("/dashboard"),
+      );
+    } finally {
+      searchParams = new URLSearchParams();
+    }
   });
 
   it("切换方式只在浏览器端换成转账小票并替换地址，后退一次离开记一笔", async () => {

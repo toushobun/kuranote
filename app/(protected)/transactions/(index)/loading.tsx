@@ -4,6 +4,7 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
 import { TransactionsPageHeader } from "templates/transactions/TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "templates/transactions/TransactionsSkeleton";
+import { TransactionsStickyHeader } from "templates/transactions/TransactionsStickyHeader";
 import {
   transactionPageContentSx,
   transactionPageFrameSx,
@@ -20,7 +21,9 @@ export default function TransactionsLoadingPage() {
         sx={transactionPageFrameSx}
       >
         <Stack spacing={2.2} sx={transactionPageContentSx}>
-          <TransactionsPageHeader />
+          <TransactionsStickyHeader>
+            <TransactionsPageHeader />
+          </TransactionsStickyHeader>
 
           <TransactionsSkeleton />
         </Stack>

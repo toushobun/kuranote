@@ -1,3 +1,5 @@
+// 与 App 相同的全局样式（页面背景、明细页浅色背景等），画面和真实页面一致。
+import "../app/globals.css";
 import { UnsavedChangesGuardProvider } from "../src/components/providers/UnsavedChangesGuardProvider/UnsavedChangesGuardProvider";
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";

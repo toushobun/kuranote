@@ -71,67 +71,71 @@ export function ActivityLogTemplate({
     ? (page.members[actorUserId]?.name ?? m.unknownMember)
     : m.allMembers;
 
+  const filterRow = (
+    <Stack
+      direction="row"
+      spacing={0.75}
+      sx={{ overflowX: "auto", pb: 0.25, scrollbarWidth: "none" }}
+    >
+      {targetTypeFilters.map((type) => (
+        <Chip
+          color={type === targetType ? "primary" : "default"}
+          key={type ?? "all"}
+          label={type ? m.targetLabels[type] : m.allTypes}
+          onClick={() => {
+            if (type !== targetType) log.changeFilters({ targetType: type });
+          }}
+          variant={type === targetType ? "filled" : "outlined"}
+        />
+      ))}
+      {members.length > 1 ? (
+        <>
+          <Button
+            aria-haspopup="menu"
+            color={actorUserId ? "primary" : "inherit"}
+            endIcon={<ArrowDropDownRoundedIcon />}
+            onClick={(event) => setFilterAnchor(event.currentTarget)}
+            size="small"
+            sx={{ borderRadius: 999, flexShrink: 0, ml: "auto" }}
+            variant="outlined"
+          >
+            {filterLabel}
+          </Button>
+          <Menu
+            anchorEl={filterAnchor}
+            onClose={() => setFilterAnchor(null)}
+            open={filterAnchor !== null}
+          >
+            {[
+              { name: m.allMembers, userId: null as string | null },
+              ...members,
+            ].map((member) => (
+              <MenuItem
+                key={member.userId ?? "all"}
+                onClick={() => {
+                  setFilterAnchor(null);
+                  if (member.userId !== actorUserId)
+                    log.changeFilters({ actorUserId: member.userId });
+                }}
+                selected={member.userId === actorUserId}
+              >
+                {member.name}
+              </MenuItem>
+            ))}
+          </Menu>
+        </>
+      ) : null}
+    </Stack>
+  );
+
   return (
     <SettingsPageLayout
+      stickyHeader
       back={{ href: routePaths.settings, label: m.backToSettings }}
       title={m.title}
+      toolbar={filterRow}
     >
       <Stack spacing={1.5}>
-        <Stack
-          direction="row"
-          spacing={0.75}
-          sx={{ overflowX: "auto", pb: 0.25, scrollbarWidth: "none" }}
-        >
-          {targetTypeFilters.map((type) => (
-            <Chip
-              color={type === targetType ? "primary" : "default"}
-              key={type ?? "all"}
-              label={type ? m.targetLabels[type] : m.allTypes}
-              onClick={() => {
-                if (type !== targetType)
-                  log.changeFilters({ targetType: type });
-              }}
-              variant={type === targetType ? "filled" : "outlined"}
-            />
-          ))}
-          {members.length > 1 ? (
-            <>
-              <Button
-                aria-haspopup="menu"
-                color={actorUserId ? "primary" : "inherit"}
-                endIcon={<ArrowDropDownRoundedIcon />}
-                onClick={(event) => setFilterAnchor(event.currentTarget)}
-                size="small"
-                sx={{ borderRadius: 999, flexShrink: 0, ml: "auto" }}
-                variant="outlined"
-              >
-                {filterLabel}
-              </Button>
-              <Menu
-                anchorEl={filterAnchor}
-                onClose={() => setFilterAnchor(null)}
-                open={filterAnchor !== null}
-              >
-                {[
-                  { name: m.allMembers, userId: null as string | null },
-                  ...members,
-                ].map((member) => (
-                  <MenuItem
-                    key={member.userId ?? "all"}
-                    onClick={() => {
-                      setFilterAnchor(null);
-                      if (member.userId !== actorUserId)
-                        log.changeFilters({ actorUserId: member.userId });
-                    }}
-                    selected={member.userId === actorUserId}
-                  >
-                    {member.name}
-                  </MenuItem>
-                ))}
-              </Menu>
-            </>
-          ) : null}
-        </Stack>
         {page.activities.length === 0 && !log.loading ? (
           <Typography
             color="textSecondary"

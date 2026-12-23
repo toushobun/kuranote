@@ -52,6 +52,11 @@ export const updateUserProfileRequestSchema = z
     transactionColorScheme: transactionColorSchemeSchema.optional(),
     merchantPickerColumns: pickerColumnsSchema.optional(),
     categoryPickerColumns: pickerColumnsSchema.optional(),
+    homeGreetingEnabled: z.boolean().optional(),
+    homeGreetingHolidayCountries: z
+      .array(z.enum(homeGreetingHolidayCountries))
+      .max(homeGreetingHolidayCountries.length)
+      .optional(),
   })
   .refine(
     (input) =>
@@ -60,7 +65,9 @@ export const updateUserProfileRequestSchema = z
       input.themeKey !== undefined ||
       input.transactionColorScheme !== undefined ||
       input.merchantPickerColumns !== undefined ||
-      input.categoryPickerColumns !== undefined,
+      input.categoryPickerColumns !== undefined ||
+      input.homeGreetingEnabled !== undefined ||
+      input.homeGreetingHolidayCountries !== undefined,
     { message: userErrorMessages.profileUpdateRequired },
   );
 

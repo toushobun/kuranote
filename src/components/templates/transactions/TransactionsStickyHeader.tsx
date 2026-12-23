@@ -6,6 +6,8 @@ import Box from "@mui/material/Box";
 
 import { transactionListStickyTopVar } from "organisms/transactions/TransactionMonthList/transactionListStickyTop";
 
+import { createStickyPageHeaderSx } from "templates/layout/stickyPageHeaderSx";
+
 import { transactionPagePaddingTop } from "./transactionsPageLayout";
 
 /**
@@ -51,23 +53,12 @@ export function TransactionsStickyHeader({
   );
 }
 
-const stickyHeaderSx = {
-  bgcolor: "var(--user-theme-tx-page-bg)",
-  position: "sticky",
-  // 与页面顶部内边距一致（AppShell 顶部安全区 + 明细页 pt），停在原位。
+// 与页面顶部内边距一致（AppShell 顶部安全区 + 明细页 pt），停在原位。
+const stickyHeaderSx = createStickyPageHeaderSx({
+  background: { bgcolor: "var(--user-theme-tx-page-bg)" },
+  coverHeight: "100vh",
   top: {
-    xs: `calc(env(safe-area-inset-top, 0px) + ${transactionPagePaddingTop.xs})`,
     sm: `calc(env(safe-area-inset-top, 0px) + ${transactionPagePaddingTop.sm})`,
+    xs: `calc(env(safe-area-inset-top, 0px) + ${transactionPagePaddingTop.xs})`,
   },
-  zIndex: 3,
-  // 盖住这一排上方（状态栏一带），滚动内容不从上面透出。
-  "&::before": {
-    bgcolor: "inherit",
-    bottom: "100%",
-    content: '""',
-    height: "100vh",
-    left: 0,
-    position: "absolute",
-    right: 0,
-  },
-} as const;
+});

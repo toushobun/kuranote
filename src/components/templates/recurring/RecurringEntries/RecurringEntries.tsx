@@ -79,6 +79,7 @@ export function RecurringEntriesTemplate({
 
   return (
     <SettingsPageLayout
+      stickyHeader
       action={
         canWrite ? (
           <CreateButton

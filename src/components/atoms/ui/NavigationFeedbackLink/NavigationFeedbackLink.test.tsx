@@ -3,9 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { designTokens } from "theme/theme";
 
+import { rowPressColors } from "theme/actionHoverSx";
+
 import {
   NavigationFeedbackLink,
   navigationFeedbackLinkSx,
+  navigationPressBleedVar,
 } from "./NavigationFeedbackLink";
 
 const { pressMoveThreshold } = designTokens.motion.navigationPush;
@@ -38,20 +41,26 @@ describe("NavigationFeedbackLink", () => {
     expect(renderLink()).toHaveAttribute("href", "/accounts");
   });
 
-  it("按下立刻变淡，样式只改透明度、不画背景块或波纹", () => {
+  it("按下立刻叠文字色状态层（与展开行同色），不用波纹", () => {
     const link = renderLink();
     pointer(link, "down");
     expect(link).toHaveAttribute("data-navigation-pressed", "true");
     expect(link.querySelector(".MuiTouchRipple-root")).toBeNull();
+    expect(navigationFeedbackLinkSx["&::before"].backgroundColor).toBe(
+      rowPressColors.pressed,
+    );
     expect(
-      navigationFeedbackLinkSx['&[data-navigation-pressed="true"]'],
-    ).toEqual({
-      opacity: designTokens.opacity.navigationPressed,
-      transition: "none",
-    });
+      navigationFeedbackLinkSx['&[data-navigation-pressed="true"]::before'],
+    ).toEqual({ opacity: 1, transition: "none" });
   });
 
-  it("正常点击后保持变淡，直到页面被替换", () => {
+  it("按下颜色按列表容器的内边距向两侧延伸", () => {
+    expect(navigationFeedbackLinkSx["&::before"].inset).toBe(
+      `0 calc(-1 * var(${navigationPressBleedVar}, 0px))`,
+    );
+  });
+
+  it("正常点击后保持按下颜色，直到页面被替换", () => {
     const link = renderLink();
     pointer(link, "down");
     pointer(link, "up");
@@ -85,7 +94,7 @@ describe("NavigationFeedbackLink", () => {
     expect(link).not.toHaveAttribute("data-navigation-pressed");
   });
 
-  it("点击当前页面或修饰键点击时不保持变淡", () => {
+  it("点击当前页面或修饰键点击时不保持按下颜色", () => {
     const link = renderLink(window.location.pathname + window.location.search);
     fireEvent.click(link);
     expect(link).not.toHaveAttribute("data-navigation-pressed");

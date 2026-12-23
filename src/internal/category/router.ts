@@ -3,6 +3,7 @@ import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import type { AppEnv } from "internal/appEnv";
 import {
   archiveCategoryHandler,
+  batchArchiveCategoriesHandler,
   createCategoryHandler,
   listCategoriesHandler,
   reorderCategoriesHandler,
@@ -10,6 +11,7 @@ import {
 } from "internal/category/controller/categoryController";
 import {
   activeCategoriesResponseSchema,
+  batchArchiveCategoriesRequestSchema,
   categoryLedgerParamsSchema,
   categoryParamsSchema,
   createCategoryRequestSchema,
@@ -25,6 +27,7 @@ import {
 } from "internal/shared/http/openApiErrorResponses";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
 import { openApiTags } from "internal/shared/http/openApiTags";
+import { batchArchiveSummarySchema } from "internal/shared/schema/batchIds";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -135,6 +138,29 @@ export const reorderCategoriesRoute = createRoute({
   },
 });
 
+export const batchArchiveCategoriesRoute = createRoute({
+  tags: [openApiTags.category],
+  summary: "批量删除（归档）小分类",
+  description: "大分类、系统分类和已经删除的分类跳过并计数。",
+  method: "post",
+  path: "/{ledgerId}/categories/batch-delete",
+  request: {
+    params: categoryLedgerParamsSchema,
+    body: {
+      content: {
+        "application/json": { schema: batchArchiveCategoriesRequestSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: { "application/json": { schema: batchArchiveSummarySchema } },
+      description: "处理完成",
+    },
+    ...errorResponses,
+  },
+});
+
 export const categoryRouter = new OpenAPIHono<AppEnv>();
 
 categoryRouter.use("*", sameOriginMiddleware);
@@ -143,3 +169,7 @@ categoryRouter.openapi(createCategoryRoute, createCategoryHandler);
 categoryRouter.openapi(updateCategoryRoute, updateCategoryHandler);
 categoryRouter.openapi(archiveCategoryRoute, archiveCategoryHandler);
 categoryRouter.openapi(reorderCategoriesRoute, reorderCategoriesHandler);
+categoryRouter.openapi(
+  batchArchiveCategoriesRoute,
+  batchArchiveCategoriesHandler,
+);
