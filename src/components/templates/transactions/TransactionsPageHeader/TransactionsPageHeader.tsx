@@ -6,6 +6,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
+import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { listSelectionMessages } from "config/listSelectionMessages";
 import { transactionPageMessages } from "config/transactionMessages";
 
@@ -15,21 +16,32 @@ export function TransactionsPageHeader({
   onFilter,
   onSearch,
   onSelect,
+  returnTo,
 }: {
   hasActiveDisplaySettings?: boolean;
   onFilter?: () => void;
   onSearch?: () => void;
   /** 传入时显示「选择」，进入多选（#1327）。 */
   onSelect?: () => void;
+  /** 从统计页点进来时的返回目标，有则标题左边显示返回按钮（#1337）。 */
+  returnTo?: string;
 }) {
   return (
     <Stack
       direction="row"
       sx={{ alignItems: "center", justifyContent: "space-between" }}
     >
-      <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-        {transactionPageMessages.title}
-      </Typography>
+      <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+        {returnTo ? (
+          <PageBackButton
+            aria-label={transactionPageMessages.backToStatistics}
+            href={returnTo}
+          />
+        ) : null}
+        <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
+          {transactionPageMessages.title}
+        </Typography>
+      </Stack>
 
       <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
         {onSelect ? (

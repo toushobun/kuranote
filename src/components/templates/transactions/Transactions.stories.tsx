@@ -415,6 +415,19 @@ export const Filtered: Story = {
   },
 };
 
+export const FromStatistics: Story = {
+  name: "从统计页排行点进来：显示返回统计",
+  args: {
+    initialFilters: {
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+      merchantId: "00000000-0000-4000-8000-000000000201",
+      recordType: "expense",
+    },
+    returnTo: "/statistics?month=2026-12&ranking=merchant",
+  },
+};
+
 export const Empty: Story = {
   name: "无流水",
   args: {

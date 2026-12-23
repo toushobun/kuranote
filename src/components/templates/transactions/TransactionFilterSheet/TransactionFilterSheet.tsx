@@ -233,15 +233,6 @@ function FilterSheetContent({
 
       <Box sx={rowCardSx}>
         <FilterPickRow
-          icon={category ? <KuraItemIcon name={category.iconName} /> : null}
-          label={m.category}
-          onClear={() =>
-            change({ categoryId: undefined, parentCategoryId: undefined })
-          }
-          onOpen={() => onOpenPicker("category")}
-          value={category ? formatCategoryLabel(category) : undefined}
-        />
-        <FilterPickRow
           icon={
             merchant ? (
               <EntityAvatar
@@ -257,6 +248,15 @@ function FilterSheetContent({
           onClear={() => change({ merchantId: undefined })}
           onOpen={() => onOpenPicker("merchant")}
           value={merchant?.name}
+        />
+        <FilterPickRow
+          icon={category ? <KuraItemIcon name={category.iconName} /> : null}
+          label={m.category}
+          onClear={() =>
+            change({ categoryId: undefined, parentCategoryId: undefined })
+          }
+          onOpen={() => onOpenPicker("category")}
+          value={category ? formatCategoryLabel(category) : undefined}
         />
         <FilterPickRow
           icon={

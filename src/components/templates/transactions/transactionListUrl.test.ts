@@ -33,6 +33,7 @@ describe("transactionListUrl", () => {
         ],
       },
       groupBy: "merchant" as const,
+      returnTo: "/statistics?month=2026-01&flow=income",
     };
     const href = transactionsListHref(settings);
     const params = Object.fromEntries(
@@ -51,11 +52,13 @@ describe("transactionListUrl", () => {
         group: "unknown",
         holder: "someone",
         status: "reimbursed,unknown,reimbursed",
+        returnTo: "/settings",
         type: "refundableExpense",
       }),
     ).toEqual({
       filters: { recordType: "all", specialStatuses: ["reimbursed"] },
       groupBy: "month",
+      returnTo: undefined,
     });
   });
 
