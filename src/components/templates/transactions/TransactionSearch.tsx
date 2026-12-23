@@ -15,10 +15,8 @@ import Link from "next/link";
 import { routePaths } from "config/paths";
 import { transactionPageMessages } from "config/transactionMessages";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
-import {
-  SearchIllustration,
-  type SearchIllustrationVariant,
-} from "molecules/ui/SearchIllustration";
+import { SearchIllustration } from "molecules/ui/SearchIllustration";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { designTokens } from "theme/theme";
 import type {
@@ -129,16 +127,9 @@ export function TransactionSearchTemplate({
         ) : errorMessage ? (
           <SearchErrorState errorMessage={errorMessage} />
         ) : !initialQuery ? (
-          <SearchEmptyState
-            illustrationVariant="guide"
-            title={searchText.guideTitle}
-          />
+          <SearchGuideState title={searchText.guideTitle} />
         ) : !hasResults ? (
-          <SearchEmptyState
-            description={searchText.noResultDescription}
-            illustrationVariant="empty"
-            title={searchText.noResultTitle}
-          />
+          <SearchNoResults />
         ) : (
           <Stack spacing={1.3}>
             <Typography sx={resultCountSx}>
@@ -166,22 +157,11 @@ export function TransactionSearchTemplate({
   );
 }
 
-function SearchEmptyState({
-  description,
-  illustrationVariant,
-  title,
-}: {
-  description?: string;
-  illustrationVariant: SearchIllustrationVariant;
-  title: string;
-}) {
+function SearchGuideState({ title }: { title: string }) {
   return (
     <Stack spacing={1.2} sx={emptyStateSx}>
-      <SearchIllustration variant={illustrationVariant} />
+      <SearchIllustration variant="guide" />
       <Typography sx={emptyTitleSx}>{title}</Typography>
-      {description ? (
-        <Typography sx={emptyDescriptionSx}>{description}</Typography>
-      ) : null}
     </Stack>
   );
 }
@@ -218,8 +198,6 @@ const searchText = {
   clearLabel: "清除搜索词",
   guideTitle: "可搜商家、备注、金额、成员",
   inputLabel: "搜索关键词",
-  noResultDescription: "换个关键词试试看吧",
-  noResultTitle: "没有找到相关流水",
   placeholder: "商家、备注、金额、成员",
   resultCount: (count: number) => `共 ${count} 条结果`,
   searchingLabel: "搜索中",

@@ -2,7 +2,7 @@
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { merchantText } from "config/merchantText";
-import { MerchantEmptyState } from "organisms/merchants/MerchantEmptyState/MerchantEmptyState";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { MerchantRow } from "organisms/merchants/MerchantRow/MerchantRow";
 import type { Merchant } from "types/merchants";
 import { getMerchantSearchTexts, matchMerchantKeyword } from "utils/merchants";
@@ -39,7 +39,7 @@ export function MerchantSearchResults({
   });
 
   if (results.length === 0) {
-    return <MerchantEmptyState keyword={keyword.trim()} kind="search" />;
+    return <SearchNoResults />;
   }
 
   return (

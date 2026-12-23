@@ -7,8 +7,7 @@ import { ErrorState } from "molecules/ui/ErrorState";
 import { PageHeader } from "templates/layout/PageHeader";
 import { PageShell } from "templates/layout/PageShell";
 
-const editTransactionLoadErrorDescription =
-  "这笔记账暂时无法读取。不存在或无权限的记录仍会显示 404，本提示表示读取过程中发生了未预期错误。";
+const editTransactionLoadErrorDescription = "请稍后再试。";
 
 type TransactionEditErrorPageProps = {
   error: Error & { digest?: string };

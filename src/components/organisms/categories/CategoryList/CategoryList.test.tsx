@@ -257,7 +257,7 @@ describe("CategoryList", () => {
     expect(screen.getByText("日常购物")).toBeInTheDocument();
     expect(screen.queryByText("餐饮")).toBeNull();
     fireEvent.change(search, { target: { value: "不存在" } });
-    expect(screen.getByText("没有找到匹配的分类")).toBeInTheDocument();
+    expect(screen.getByText("无搜索结果")).toBeInTheDocument();
     fireEvent.change(search, { target: { value: "" } });
     expect(screen.getByText("餐饮")).toBeInTheDocument();
     expect(screen.getByText("外食")).toBeInTheDocument();

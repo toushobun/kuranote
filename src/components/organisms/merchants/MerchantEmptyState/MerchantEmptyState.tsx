@@ -8,18 +8,16 @@ import { merchantEmptyText } from "config/merchantText";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { designTokens } from "theme/theme";
 
-type MerchantEmptyStateProps =
-  | {
-      canManageMerchants: boolean;
-      kind: "none";
-      onCreate?: () => void;
-    }
-  | { keyword: string; kind: "search" };
+type MerchantEmptyStateProps = {
+  canManageMerchants: boolean;
+  onCreate?: () => void;
+};
 
-/** 商家管理页的空状态：还没有商家，或搜索没有结果。 */
-export function MerchantEmptyState(props: MerchantEmptyStateProps) {
-  const isSearch = props.kind === "search";
-
+/** 商家管理页的空状态：还没有商家。 */
+export function MerchantEmptyState({
+  canManageMerchants,
+  onCreate,
+}: MerchantEmptyStateProps) {
   return (
     <Stack
       spacing={1.5}
@@ -31,12 +29,8 @@ export function MerchantEmptyState(props: MerchantEmptyStateProps) {
       }}
     >
       <ThemedIllustration
-        alt={isSearch ? merchantEmptyText.searchAlt : merchantEmptyText.noneAlt}
-        assetPath={
-          isSearch
-            ? "/assets/kura-search/search_illustration"
-            : "/assets/kura-merchant-empty/merchant_empty"
-        }
+        alt={merchantEmptyText.noneAlt}
+        assetPath="/assets/kura-merchant-empty/merchant_empty"
         sx={{
           height: "auto",
           maxWidth: "100%",
@@ -45,18 +39,11 @@ export function MerchantEmptyState(props: MerchantEmptyStateProps) {
         }}
       />
       <Typography component="h2" variant="h5" sx={{ fontWeight: 900 }}>
-        {isSearch ? merchantEmptyText.searchTitle : merchantEmptyText.noneTitle}
+        {merchantEmptyText.noneTitle}
       </Typography>
-      {isSearch || !props.canManageMerchants ? (
-        <Typography color="textSecondary">
-          {isSearch
-            ? merchantEmptyText.searchDescription(props.keyword)
-            : merchantEmptyText.noneReadonlyDescription}
-        </Typography>
-      ) : null}
-      {!isSearch && props.canManageMerchants ? (
+      {canManageMerchants ? (
         <Button
-          onClick={props.onCreate}
+          onClick={onCreate}
           size="large"
           sx={{
             borderRadius: `${designTokens.radius.full}px`,
@@ -68,7 +55,11 @@ export function MerchantEmptyState(props: MerchantEmptyStateProps) {
         >
           {merchantEmptyText.createFirst}
         </Button>
-      ) : null}
+      ) : (
+        <Typography color="textSecondary">
+          {merchantEmptyText.noneReadonlyDescription}
+        </Typography>
+      )}
     </Stack>
   );
 }

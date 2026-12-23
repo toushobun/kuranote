@@ -32,7 +32,7 @@ import { transactionFlowLabels } from "config/transactionMessages";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
-import { SearchIllustration } from "molecules/ui/SearchIllustration";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { ExpandableGroupHeader } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import {
   SortableItem,
@@ -264,16 +264,7 @@ export function CategoryList({
   );
 
   if (categories.length === 0) {
-    return (
-      <EmptyState
-        title="还没有分类"
-        description={
-          canManageCategories
-            ? "先新增一个大分类，再在它下面新增小分类。"
-            : "当前账本还没有可查看的分类。"
-        }
-      />
-    );
+    return <EmptyState title="还没有分类" />;
   }
 
   return (
@@ -311,17 +302,13 @@ export function CategoryList({
       </SoftCard>
 
       {visibleCategories.length === 0 ? (
-        <EmptyState
-          title={
-            isSearching
-              ? categorySearchMessages.emptyTitle
-              : `还没有${transactionFlowLabels[selectedType]}分类`
-          }
-          description={isSearching ? undefined : "新增分类后会显示在这里。"}
-          illustration={
-            isSearching ? <SearchIllustration variant="empty" /> : undefined
-          }
-        />
+        isSearching ? (
+          <SearchNoResults />
+        ) : (
+          <EmptyState
+            title={`还没有${transactionFlowLabels[selectedType]}分类`}
+          />
+        )
       ) : (
         <CategoryTreeDnd
           key={selectedType}

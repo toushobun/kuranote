@@ -25,6 +25,7 @@ import type {
 } from "types/transactions";
 
 import { transactionFilterMessages as m } from "../transactionFilterConfig";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 type CategorySelection = Pick<
   TransactionFilters,
@@ -165,9 +166,13 @@ function CategoryPickerContent({
         value={keyword}
       />
       {(searching ? matched : parents).length === 0 ? (
-        <Typography sx={{ py: 6, textAlign: "center" }}>
-          {searching ? m.categoryNotFound(keyword.trim()) : m.noCategories}
-        </Typography>
+        searching ? (
+          <SearchNoResults />
+        ) : (
+          <Typography sx={{ py: 6, textAlign: "center" }}>
+            {m.noCategories}
+          </Typography>
+        )
       ) : (
         <SectionGridPicker
           key={searching ? "search" : "sections"}

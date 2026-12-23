@@ -18,6 +18,7 @@ import {
   loadCandidatePage,
   offPageCandidate,
 } from "./transactionLinkCandidateFixtures";
+import { UserThemeProvider } from "theme/UserThemeProvider";
 
 const visibleCallbacks: Array<
   (entries: { isIntersecting: boolean }[]) => void
@@ -55,6 +56,7 @@ function renderPanel(
     <TransactionOffsetEntryContext.Provider value={source}>
       <Harness />
     </TransactionOffsetEntryContext.Provider>,
+    { wrapper: UserThemeProvider },
   );
 }
 function toggleSettled(count: number) {
@@ -797,7 +799,7 @@ describe("TransactionLinkCandidatePanel", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索原支出" }), {
       target: { value: "不存在的消费" },
     });
-    expect(await screen.findByText("没有找到可关联的支出。")).toBeVisible();
+    expect(await screen.findByText("无搜索结果")).toBeVisible();
   });
 
   it("编辑初始选中项置顶于所有组之上，服务端组计数扣除该项", async () => {

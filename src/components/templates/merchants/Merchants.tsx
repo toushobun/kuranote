@@ -148,7 +148,6 @@ export function MerchantsTemplate({
         ) : (
           <MerchantEmptyState
             canManageMerchants={canManageMerchants}
-            kind="none"
             onCreate={() => setAddView("sheet")}
           />
         )}
