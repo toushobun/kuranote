@@ -24,6 +24,7 @@ import {
   standardMutationErrorStatuses,
 } from "internal/shared/http/openApiErrorResponses";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -31,6 +32,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const listMerchantsRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "商家列表",
   method: "get",
   path: "/{ledgerId}/merchants",
   request: {
@@ -47,6 +50,8 @@ export const listMerchantsRoute = createRoute({
 });
 
 export const listMerchantOptionsRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "商家候选（记账用）",
   method: "get",
   path: "/{ledgerId}/merchants/options",
   request: { params: merchantLedgerParamsSchema },
@@ -62,6 +67,8 @@ export const listMerchantOptionsRoute = createRoute({
 });
 
 export const createMerchantRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "新增商家",
   method: "post",
   path: "/{ledgerId}/merchants",
   request: {
@@ -80,6 +87,8 @@ export const createMerchantRoute = createRoute({
 });
 
 export const updateMerchantRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "修改商家",
   method: "patch",
   path: "/{ledgerId}/merchants/{merchantId}",
   request: {
@@ -98,6 +107,8 @@ export const updateMerchantRoute = createRoute({
 });
 
 export const archiveMerchantRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "删除（归档）商家",
   method: "delete",
   path: "/{ledgerId}/merchants/{merchantId}",
   request: { params: merchantParamsSchema },

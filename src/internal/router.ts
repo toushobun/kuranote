@@ -2,6 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 
 import type { AppEnv } from "internal/appEnv";
 import { internalModules } from "internal/moduleRegistry";
+import { mountApiDocs } from "internal/shared/http/apiDocs";
 import {
   errorHandlingMiddleware,
   openApiValidationErrorHook,
@@ -12,9 +13,11 @@ import { requestContextMiddleware } from "internal/shared/middleware/requestCont
  * Master Router：挂载全局 middleware、统一异常处理、统一 404，
  * 并把每个业务模块的 Router 挂载到各自的 basePath 下。
  */
+const apiBasePath = "/api";
+
 export const apiRouter = new OpenAPIHono<AppEnv>({
   defaultHook: openApiValidationErrorHook,
-}).basePath("/api");
+}).basePath(apiBasePath);
 
 apiRouter.use("*", requestContextMiddleware);
 apiRouter.onError(errorHandlingMiddleware);
@@ -36,5 +39,7 @@ apiRouter.notFound((c) =>
 for (const internalModule of internalModules) {
   apiRouter.route(internalModule.basePath, internalModule.router);
 }
+
+mountApiDocs(apiRouter, apiBasePath);
 
 export type ApiRouterType = typeof apiRouter;

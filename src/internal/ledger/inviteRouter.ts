@@ -9,6 +9,7 @@ import {
 } from "internal/ledger/schema";
 import { createOpenApiErrorResponses } from "internal/shared/http/openApiErrorResponses";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -23,6 +24,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const acceptLedgerInviteRoute = createRoute({
+  tags: [openApiTags.ledger],
+  summary: "接受邀请加入账本",
   method: "post",
   path: "/accept",
   request: {

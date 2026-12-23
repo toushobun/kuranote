@@ -79,6 +79,20 @@ export const pendingLedgerInvitesResponseSchema = z.object({
   ),
 });
 
+export const accessibleLedgersResponseSchema = z.object({
+  currentLedgerId: uuidSchema.nullable(),
+  ledgers: z.array(
+    z.object({
+      baseCurrency: z.string(),
+      currentUserRole: memberRoleSchema,
+      id: uuidSchema,
+      multiAccountPaymentEnabled: z.boolean().optional(),
+      name: z.string(),
+      transactionItemSpecialStatusEnabled: z.boolean().optional(),
+    }),
+  ),
+});
+
 export const errorResponseSchema = z.object({
   error: z.object({
     code: z.string(),

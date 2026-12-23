@@ -10,8 +10,11 @@ import {
   dailyExchangeRateResponseSchema,
   exchangeRateErrorResponseSchema,
 } from "./schema";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 export const getDailyExchangeRateRoute = createRoute({
+  tags: [openApiTags.exchangeRate],
+  summary: "某日汇率",
   method: "get",
   path: "/daily",
   request: { query: dailyExchangeRateQuerySchema },

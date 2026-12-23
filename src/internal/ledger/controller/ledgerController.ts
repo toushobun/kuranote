@@ -25,6 +25,18 @@ type CreateLedgerInviteRequest = z.infer<
 >;
 type LedgerInviteParams = z.infer<typeof ledgerInviteParamsSchema>;
 
+export const listAccessibleLedgersHandler = async (c: ControllerContext) => {
+  const { auth } = c.get("requestDependencies");
+  const userId = requireAuthenticatedUserId(auth);
+  const result = await c
+    .get("container")
+    .ledger.currentLedgerService.listAccessibleLedgers({
+      email: auth.email,
+      userId,
+    });
+  return c.json(result, 200);
+};
+
 export const createLedgerHandler = async (
   c: ControllerContext<{ json: CreateLedgerRequest }>,
 ) => {
