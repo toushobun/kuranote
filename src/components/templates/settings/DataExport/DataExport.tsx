@@ -20,6 +20,8 @@ import {
 import { routePaths } from "config/paths";
 import { FailureFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { rowPressSx } from "theme/actionHoverSx";
+import { designTokens } from "theme/theme";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type { DataExportAction } from "types/dataExport";
 import { useState } from "react";
@@ -65,12 +67,17 @@ export function DataExportTemplate({
             </Typography>
             <ButtonBase
               aria-expanded={datesOpen}
+              disableRipple
               disabled={isExporting}
               onClick={() => setDatesOpen((open) => !open)}
               sx={{
+                ...rowPressSx,
                 justifyContent: "space-between",
-                width: "100%",
-                borderRadius: 1,
+                // 按下的灰色左右贴到卡片边缘，文字位置不变（&& 提高优先级，盖过 Stack 子元素的 margin: 0）。
+                "&&": { mx: -designTokens.spacing.card },
+                px: designTokens.spacing.card,
+                width: "auto",
+                borderRadius: 0,
                 py: 1,
                 textAlign: "left",
                 gap: 1,

@@ -10,7 +10,8 @@ import type { ReactNode } from "react";
 import { KuraItemIcon } from "atoms/icons";
 import type { KuraItemIconName } from "config/kuraItemIcons";
 import { expandableGroupText } from "config/expandableGroupText";
-import { actionHoverInteractionSx } from "theme/actionHoverSx";
+import { dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { rowPressWithinSx } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
 
 type ExpandableGroupHeaderProps = {
@@ -44,13 +45,15 @@ export function ExpandableGroupHeader({
   onToggle,
 }: ExpandableGroupHeaderProps) {
   return (
-    <Stack direction="row" sx={{ alignItems: "center" }}>
+    <Stack direction="row" sx={rowSx}>
       <ButtonBase
         aria-expanded={expanded}
         aria-label={expandableGroupText.toggleLabel(name, expanded)}
+        data-group-toggle=""
+        disableRipple
         disabled={disabled}
         onClick={onToggle}
-        sx={[toggleSx, actionHoverInteractionSx]}
+        sx={toggleSx}
         type="button"
       >
         <KeyboardArrowRightRoundedIcon
@@ -95,9 +98,19 @@ export const expandableGroupContentInset = {
   sm: `${arrowSize + (arrowMarginX * 2 + toggleGap.sm) * 8}px`,
 } as const;
 
+/**
+ * 按下 / 悬停的颜色盖满整张卡片的这一行（左右贴到卡片边缘，含右侧操作区），
+ * 不只框住文字部分。行放在 `DataItemCard`（左右内边距 `dataItemCardPadding`）里使用。
+ */
+const rowSx = {
+  alignItems: "center",
+  mx: { xs: -dataItemCardPadding.xs, sm: -dataItemCardPadding.sm },
+  px: dataItemCardPadding,
+  ...rowPressWithinSx("> [data-group-toggle]"),
+} as const;
+
 const toggleSx = {
   alignItems: "center",
-  borderRadius: `${designTokens.radius.sm}px`,
   color: "text.primary",
   display: "flex",
   flex: 1,
