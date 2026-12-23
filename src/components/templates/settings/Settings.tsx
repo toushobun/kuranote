@@ -37,6 +37,7 @@ import {
 import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
+import { appName } from "config/appName";
 
 type SettingsEntryBase = {
   icon: ElementType<SvgIconProps>;
@@ -134,7 +135,7 @@ function createSettingsEntryGroups(
           kind: "comingSoon",
           label: "帮助与反馈",
         },
-        { icon: InfoOutlinedIcon, kind: "comingSoon", label: "关于 KuraNote" },
+        { icon: InfoOutlinedIcon, kind: "comingSoon", label: `关于${appName}` },
       ],
     },
   ];

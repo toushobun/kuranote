@@ -4,15 +4,16 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { RootLayoutShell } from "templates/root/RootLayoutShell";
+import { appDescription, appName } from "config/appName";
 
 export const metadata: Metadata = {
-  applicationName: "KuraNote",
+  applicationName: appName,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "KuraNote",
+    title: appName,
   },
-  description: "KuraNote 家庭生活记录工具",
+  description: appDescription,
   formatDetection: {
     telephone: false,
   },
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
-  title: "KuraNote",
+  title: appName,
 };
 
 export const viewport: Viewport = {
