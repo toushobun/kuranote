@@ -46,6 +46,18 @@ describe("TransactionRowLink 小票照片", () => {
     );
   });
 
+  it("有照片的行自成叠放层，照片图标不会盖到吸顶的月份标题", () => {
+    render(
+      <TransactionRowLink
+        href="/transactions/record-1/edit"
+        item={createTransactionListItem(photoRecord)}
+      />,
+    );
+
+    const row = screen.getByRole("link").parentElement;
+    expect(row).toHaveStyle({ isolation: "isolate" });
+  });
+
   it("点击照片图标只打开预览，不进入记录；加载 URL 延迟到点击后", async () => {
     mocks.loadReceiptPhotos.mockResolvedValue([
       {

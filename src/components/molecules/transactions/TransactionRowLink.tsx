@@ -93,7 +93,9 @@ export function TransactionRowLink({
   return (
     <Box
       sx={[
-        { position: "relative" },
+        // isolation：行内的叠放层级（整行链接 1、照片按钮 2）只在这一行里比较，
+        // 不会盖到列表上吸顶的月份标题。
+        { isolation: "isolate", position: "relative" },
         showDivider && { borderBottom: userThemeCardBorder },
       ]}
     >
