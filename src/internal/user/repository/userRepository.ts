@@ -243,9 +243,7 @@ export function createSupabaseUserRepository(
     },
 
     async getOwnEntryTimeSpan() {
-      const { data, error } = await supabase
-        .rpc("get_own_entry_time_span")
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_own_entry_time_span");
 
       if (error) {
         logger.error("[user] failed to load own entry time span", {
@@ -258,7 +256,11 @@ export function createSupabaseUserRepository(
         );
       }
 
-      const row = (data ?? {}) as Record<string, unknown>;
+      // 聚合函数总是返回 1 行；没有记录时两列都是 null。
+      const row: Record<string, unknown> =
+        Array.isArray(data) && typeof data[0] === "object" && data[0] !== null
+          ? data[0]
+          : {};
       return {
         firstCreatedAt: toNullableString(row.first_created_at),
         lastCreatedAt: toNullableString(row.last_created_at),

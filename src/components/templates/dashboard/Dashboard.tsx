@@ -177,6 +177,7 @@ function DashboardHeroPanel({
     <Stack spacing={0}>
       <DashboardWelcomeHero
         greeting={greeting}
+        hasLedger={hasLedger}
         hasSetupInProgress={continueSetup !== null}
       />
 
@@ -254,18 +255,18 @@ function DashboardHeroBackground() {
 
 function DashboardWelcomeHero({
   greeting,
+  hasLedger,
   hasSetupInProgress,
 }: {
   greeting: HomeGreetingContext | null;
+  hasLedger: boolean;
   hasSetupInProgress: boolean;
 }) {
   const homeGreeting = useHomeGreeting(greeting);
   // 有账本时问候语在浏览器里按手机时间决定，决定前先用默认语占住位置。
-  const text =
-    homeGreeting ??
-    (greeting
-      ? homeGreetingDefault
-      : getNoLedgerWelcomeText(hasSetupInProgress));
+  const text = hasLedger
+    ? (homeGreeting ?? homeGreetingDefault)
+    : getNoLedgerWelcomeText(hasSetupInProgress);
   const isPendingGreeting = greeting !== null && homeGreeting === null;
 
   return (

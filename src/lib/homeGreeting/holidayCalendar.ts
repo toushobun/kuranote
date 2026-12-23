@@ -129,7 +129,12 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
     countdown: "major",
     startDateKey: fixedDate(12, 25),
   },
-  { countries: ["JP", "US"], countdown: "none", key: "yearEnd", startDateKey: fixedDate(12, 31) },
+  {
+    countries: ["JP", "US"],
+    countdown: "none",
+    key: "yearEnd",
+    startDateKey: fixedDate(12, 31),
+  },
 ];
 
 /**

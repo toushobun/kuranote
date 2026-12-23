@@ -2,7 +2,7 @@ import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import type { ComponentProps } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createDashboardAmountSummary,
@@ -58,7 +58,7 @@ describe("DashboardTemplate", () => {
   it("显示首页手账模块", () => {
     renderDashboard();
 
-    expect(screen.getByText("早呀，今天也好好记录")).toBeInTheDocument();
+    expect(screen.getByText("今天也来记一笔吧")).toBeInTheDocument();
     expect(screen.getByText("本月收入")).toBeInTheDocument();
     expect(screen.getByText("本月支出")).toBeInTheDocument();
     expect(screen.getByText("账户余额")).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe("DashboardTemplate", () => {
 
     const content = container.textContent ?? "";
     const labels = [
-      "早呀，今天也好好记录",
+      "今天也来记一笔吧",
       "本月收入",
       "账户余额",
       "快速记账",
@@ -236,9 +236,55 @@ describe("DashboardTemplate", () => {
       },
     });
 
-    expect(screen.getByText("早呀，今天也好好记录")).toBeInTheDocument();
+    expect(screen.getByText("今天也来记一笔吧")).toBeInTheDocument();
     expect(
       screen.queryByRole("region", { name: /还没创建完/ }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("首页问候语", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      window.localStorage.clear();
+    });
+
+    it("关闭问候语时显示默认语和小标题", () => {
+      renderDashboard({
+        greeting: {
+          enabled: false,
+          firstEntryAt: null,
+          holidays: [],
+          lastEntryAt: null,
+        },
+      });
+
+      expect(screen.getByText("今天也来记一笔吧")).toBeInTheDocument();
+      expect(screen.getByText("✍️")).toBeInTheDocument();
+      expect(screen.getByText("每一笔小票都是生活的线索")).toBeInTheDocument();
+    });
+
+    it("节日当天显示节日问候", () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date(2026, 11, 25, 10));
+
+      renderDashboard({
+        greeting: {
+          enabled: true,
+          firstEntryAt: null,
+          holidays: [
+            {
+              countdownDays: [],
+              days: 1,
+              key: "christmas",
+              startDateKey: "2026-12-25",
+            },
+          ],
+          lastEntryAt: null,
+        },
+      });
+
+      expect(screen.getByText("圣诞快乐")).toBeInTheDocument();
+      expect(screen.getByText("🎄")).toBeInTheDocument();
+    });
   });
 });

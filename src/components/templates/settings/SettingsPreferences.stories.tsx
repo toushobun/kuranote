@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userErrorMessages, type UserThemeKey } from "internal/user";
 import type { ThemeKeyActionState } from "types/user";
 
+import { echoHomeGreetingSettingsAction } from "organisms/settings/HomeGreetingSettings/homeGreetingSettingsTestUtils";
+
 import { SettingsPreferencesTemplate } from "./SettingsPreferences";
 
 const meta = {
@@ -13,17 +15,7 @@ const meta = {
   },
   args: {
     homeGreetingSettings: { enabled: true, holidayCountries: ["CN"] },
-    updateHomeGreetingSettingsAction: async (_state, formData) => ({
-      settings: {
-        enabled: formData.get("enabled") === "true",
-        holidayCountries: formData
-          .getAll("holidayCountries")
-          .filter(
-            (country): country is "CN" | "JP" | "US" =>
-              country === "CN" || country === "JP" || country === "US",
-          ),
-      },
-    }),
+    updateHomeGreetingSettingsAction: echoHomeGreetingSettingsAction,
     updateThemeKeyAction: async (
       _state: ThemeKeyActionState,
       formData: FormData,

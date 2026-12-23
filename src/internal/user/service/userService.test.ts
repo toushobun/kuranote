@@ -196,6 +196,31 @@ describe("createUserService", () => {
     });
   });
 
+  it("更新当前用户的问候语设置", async () => {
+    const updateProfile = vi.fn().mockResolvedValue(activeProfile);
+    const repository = createRepository({
+      findById: vi.fn().mockResolvedValue(activeProfile),
+      updateProfile,
+    });
+    const service = createUserService({
+      avatarStorageRepository: createAvatarStorageRepository(),
+      currentUserId: userId,
+      userRepository: repository,
+    });
+
+    await service.updateCurrentProfile({
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: [],
+    });
+
+    expect(updateProfile).toHaveBeenCalledWith({
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: [],
+      updatedBy: userId,
+      userId,
+    });
+  });
+
   it("只更新选中的商家选择器列数", async () => {
     const updateProfile = vi.fn().mockResolvedValue({
       ...activeProfile,
@@ -329,6 +354,38 @@ describe("createUserService", () => {
       updatedBy: userId,
       userId,
     });
+  });
+});
+
+describe("createUserService.getOwnEntryTimeSpan", () => {
+  it("未登录时拒绝读取", async () => {
+    const repository = createRepository();
+    const service = createUserService({
+      avatarStorageRepository: createAvatarStorageRepository(),
+      currentUserId: null,
+      userRepository: repository,
+    });
+
+    await expect(service.getOwnEntryTimeSpan()).rejects.toBeInstanceOf(
+      AuthenticationError,
+    );
+    expect(repository.getOwnEntryTimeSpan).not.toHaveBeenCalled();
+  });
+
+  it("返回本人亲手记账的最早与最近时间", async () => {
+    const span = {
+      firstCreatedAt: "2025-03-10T03:00:00Z",
+      lastCreatedAt: "2026-12-20T03:00:00Z",
+    };
+    const service = createUserService({
+      avatarStorageRepository: createAvatarStorageRepository(),
+      currentUserId: userId,
+      userRepository: createRepository({
+        getOwnEntryTimeSpan: vi.fn().mockResolvedValue(span),
+      }),
+    });
+
+    await expect(service.getOwnEntryTimeSpan()).resolves.toEqual(span);
   });
 });
 
