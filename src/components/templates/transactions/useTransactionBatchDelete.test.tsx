@@ -1,0 +1,126 @@
+import {
+  act,
+  fireEvent,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import { ConfirmDialogTestProviders } from "@/test/ConfirmDialogTestProviders";
+
+import {
+  toTransactionBatchDeleteFeedback,
+  useTransactionBatchDelete,
+} from "./useTransactionBatchDelete";
+
+const noneSkipped = {
+  accountArchived: 0,
+  forbidden: 0,
+  linked: 0,
+  notFound: 0,
+};
+
+function wrapper({ children }: { children: ReactNode }) {
+  return <ConfirmDialogTestProviders>{children}</ConfirmDialogTestProviders>;
+}
+
+describe("toTransactionBatchDeleteFeedback", () => {
+  it("全部删除时只说删了几笔", () => {
+    expect(
+      toTransactionBatchDeleteFeedback({
+        deletedCount: 3,
+        skipped: noneSkipped,
+      }),
+    ).toEqual({ description: null, title: "已删除 3 笔" });
+  });
+
+  it("没删的按原因各一句", () => {
+    expect(
+      toTransactionBatchDeleteFeedback({
+        deletedCount: 0,
+        skipped: { accountArchived: 1, forbidden: 2, linked: 3, notFound: 4 },
+      }),
+    ).toEqual({
+      description:
+        "3 笔有退款或报销关联，没有删除；1 笔的账户已归档，没有删除；2 笔是别人记的，没有删除；4 笔已经被删除",
+      title: "没有删除任何记录",
+    });
+  });
+});
+
+describe("useTransactionBatchDelete", () => {
+  function selectTwo(result: {
+    current: ReturnType<typeof useTransactionBatchDelete>;
+  }) {
+    // 只有显示出来的行才能选：模拟两行登记。
+    act(() => {
+      result.current.selection.register("a");
+      result.current.selection.register("b");
+    });
+    act(() => result.current.selection.enter("a"));
+    act(() => result.current.selection.toggle("b"));
+  }
+
+  it("确认后删除所选记录，退出多选并通知页面刷新", async () => {
+    const deleteAction = vi.fn().mockResolvedValue({
+      summary: { deletedCount: 2, skipped: noneSkipped },
+    });
+    const onDeleted = vi.fn();
+    const { result } = renderHook(
+      () => useTransactionBatchDelete({ deleteAction, onDeleted }),
+      { wrapper },
+    );
+    selectTwo(result);
+
+    act(() => void result.current.requestDelete());
+    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(deleteAction).toHaveBeenCalledWith(["a", "b"]);
+    expect(result.current.selection.active).toBe(false);
+    expect(result.current.feedback?.title).toBe("已删除 2 笔");
+  });
+
+  it("删除失败时留在确认弹窗显示错误，仍在多选中", async () => {
+    const deleteAction = vi
+      .fn()
+      .mockResolvedValue({ error: "交易删除失败，请稍后重试。" });
+    const onDeleted = vi.fn();
+    const { result } = renderHook(
+      () => useTransactionBatchDelete({ deleteAction, onDeleted }),
+      { wrapper },
+    );
+    selectTwo(result);
+
+    act(() => void result.current.requestDelete());
+    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+    expect(
+      await screen.findByText("交易删除失败，请稍后重试。"),
+    ).toBeInTheDocument();
+    expect(onDeleted).not.toHaveBeenCalled();
+    expect(result.current.selection.active).toBe(true);
+  });
+
+  it("一笔都没删掉时不刷新列表", async () => {
+    const deleteAction = vi.fn().mockResolvedValue({
+      summary: { deletedCount: 0, skipped: { ...noneSkipped, linked: 2 } },
+    });
+    const onDeleted = vi.fn();
+    const { result } = renderHook(
+      () => useTransactionBatchDelete({ deleteAction, onDeleted }),
+      { wrapper },
+    );
+    selectTwo(result);
+
+    act(() => void result.current.requestDelete());
+    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+    await waitFor(() =>
+      expect(result.current.feedback?.title).toBe("没有删除任何记录"),
+    );
+    expect(onDeleted).not.toHaveBeenCalled();
+  });
+});
