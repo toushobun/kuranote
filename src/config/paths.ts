@@ -11,6 +11,8 @@ export const routePaths = {
   login: "/login",
   merchants: "/merchants",
   merchantsNew: "/merchants/new",
+  recurring: "/recurring",
+  recurringNew: "/recurring/new",
   register: "/register",
   settings: "/settings",
   settingsActivity: "/settings/activity",
@@ -208,4 +210,28 @@ export function merchantsResultHref(
 
 export function merchantEditHref(merchantId: string) {
   return `${routePaths.merchants}/${encodeURIComponent(merchantId)}/edit`;
+}
+
+export function recurringEditHref(recurringEntryId: string) {
+  return `${routePaths.recurring}/${recurringEntryId}`;
+}
+
+// 从定期记账「待记账」打开记一笔（#1350）：带入规则内容与到期日。
+export const recurringEntryParam = "recurring";
+export const recurringDueDateParam = "due";
+
+export function recurringPendingEntryHref({
+  dueDate,
+  method,
+  recurringEntryId,
+}: {
+  dueDate: string;
+  method: TransactionEntryMethod;
+  recurringEntryId: string;
+}) {
+  return routeWithQuery(routePaths.transactionsNew, {
+    [transactionEntryMethodParam]: method === "merchant" ? null : method,
+    [recurringEntryParam]: recurringEntryId,
+    [recurringDueDateParam]: dueDate,
+  });
 }

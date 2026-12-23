@@ -1,7 +1,9 @@
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
+  isEntityTarget,
   isRecordTarget,
+  isSettingTarget,
   type ActivityEntitySnapshot,
   type ActivityEntityTarget,
   type ActivityEntityType,
@@ -10,11 +12,14 @@ import {
   type ActivityRecordSnapshot,
   type ActivityRecordSummary,
   type ActivityRecordTarget,
+  type ActivitySettingSnapshot,
+  type ActivitySettingTarget,
   type ActivityTarget,
   type LedgerActivity,
 } from "internal/activityLog";
 import { accountTypeOptions } from "internal/account";
 import { transactionFlowLabels } from "config/transactionMessages";
+import { ledgerRoleLabels } from "types/ledgers";
 import { formatAmount } from "utils/accounts";
 
 const partsFormat = new Intl.DateTimeFormat("zh-CN", {
@@ -57,8 +62,13 @@ export function formatActivityDateTime(value: string, now: Date = new Date()) {
   return `${formatDayLabel(new Date(value), now)} ${formatActivityTime(value)}`;
 }
 
-function entityName(target: ActivityEntityTarget) {
+function entityName(target: ActivityEntityTarget | ActivitySettingTarget) {
   return (target.after ?? target.before)?.name ?? "";
+}
+
+function roleLabel(role: string | null | undefined) {
+  if (!role) return m.emptyValue;
+  return ledgerRoleLabels[role as keyof typeof ledgerRoleLabels] ?? role;
 }
 
 /** 单个对象的标题行：商家名（或账户周转 / 余额变更）· 记录日期；商家等为「商家 · 全家」。 */
@@ -80,6 +90,9 @@ export function getSingleTargetText(
   target: ActivityTarget,
   names: ActivityLogNames,
 ) {
+  if (isSettingTarget(target)) {
+    return `${m.targetLabels[target.targetType]} · ${entityName(target)}`;
+  }
   if (!isRecordTarget(target)) {
     const archived =
       target.change === "delete" ||
@@ -109,14 +122,17 @@ export type ActivityShape =
       kind: "entities";
       entityType: ActivityEntityType;
       targets: ActivityEntityTarget[];
-    };
+    }
+  | { kind: "settings"; target: ActivitySettingTarget };
 
 /** 看这次操作是记录的增删改、合并、移动分类，还是商家 / 分类 / 账户的增删改。 */
 export function getActivityShape(activity: LedgerActivity): ActivityShape {
-  const entities = activity.targets.filter(
-    (target): target is ActivityEntityTarget => !isRecordTarget(target),
-  );
+  const entities = activity.targets.filter(isEntityTarget);
   const records = activity.targets.filter(isRecordTarget);
+  const [setting] = activity.targets.filter(isSettingTarget);
+  if (setting && entities.length === 0 && records.length === 0) {
+    return { kind: "settings", target: setting };
+  }
   if (entities.length === 0) return { kind: "records", targets: records };
 
   const removed = entities.find((target) => target.change === "delete");
@@ -187,10 +203,38 @@ export function getActivityMember(
   return userId ? (members[userId] ?? null) : null;
 }
 
+function settingVerb(
+  target: ActivitySettingTarget,
+  actorUserId: string | null,
+) {
+  const verbs = m.verbs.setting;
+  switch (target.targetType) {
+    case "ledger":
+      return verbs.ledgerUpdate;
+    case "member":
+      if (target.change === "update") return verbs.memberRole;
+      if (target.change === "delete") {
+        const userId = target.beforeSnapshot?.userId;
+        return userId && userId === actorUserId
+          ? verbs.memberLeave
+          : verbs.memberRemove;
+      }
+      return verbs.memberJoin;
+    case "invite":
+      return target.change === "delete"
+        ? verbs.inviteRevoke
+        : verbs.inviteCreate;
+    case "import":
+      return target.change === "delete" ? verbs.importUndo : verbs.importCreate;
+  }
+}
+
 /** 「修改了记录」「删除了 12 笔记录」「合并了商家」等动作文案。 */
 export function getActivityVerb(activity: LedgerActivity) {
   if (activity.undoOf) return m.verbs.undo;
   const shape = getActivityShape(activity);
+  if (shape.kind === "settings")
+    return settingVerb(shape.target, activity.actorUserId);
   if (shape.kind === "merge")
     return m.verbs.entity.merge(m.targetLabels[shape.entityType]);
   if (shape.kind === "move") return m.verbs.entity.move;
@@ -221,6 +265,7 @@ export function getActivityVerb(activity: LedgerActivity) {
 /** 撤回确认弹窗标题里的「修改」「删除」「合并」等。 */
 export function getActivityUndoLabel(activity: LedgerActivity) {
   const shape = getActivityShape(activity);
+  if (shape.kind === "settings") return m.undoActionLabels.update;
   if (shape.kind === "merge") return m.undoActionLabels.merge;
   if (shape.kind === "move") return m.undoActionLabels.move;
   if (shape.kind === "entities") {
@@ -262,12 +307,35 @@ function summaryAmount(
   return formatAmount(summary.amount, currency ?? "JPY");
 }
 
+function settingTargetText(target: ActivitySettingTarget) {
+  const name = entityName(target);
+  if (target.targetType === "import") {
+    const summary = target.after ?? target.before;
+    return summary
+      ? `${name} · ${m.importCounts(summary.successCount ?? 0, summary.failureCount ?? 0)}`
+      : name;
+  }
+  if (target.targetType === "ledger") {
+    const before = target.before?.name;
+    const after = target.after?.name;
+    return before && after && before !== after ? `${before} → ${after}` : name;
+  }
+  if (target.targetType === "member" && target.change === "update") {
+    return `${name} · ${roleLabel(target.before?.role)} → ${roleLabel(target.after?.role)}`;
+  }
+  if (target.targetType === "invite") {
+    return `${name} · ${roleLabel((target.after ?? target.before)?.role)}`;
+  }
+  return name;
+}
+
 /** 列表第二行：「全家 · ¥1,280 → ¥1,580」「12 笔记录」「全家 → 7-Eleven · 12 笔记录」。 */
 export function getActivityTargetText(
   activity: LedgerActivity,
   names: ActivityLogNames,
 ) {
   const shape = getActivityShape(activity);
+  if (shape.kind === "settings") return settingTargetText(shape.target);
   if (shape.kind === "merge") {
     const from = shape.removed.before?.name ?? entityName(shape.removed);
     const to = shape.kept ? entityName(shape.kept) : null;
@@ -332,7 +400,10 @@ export function getActivityUndoView(
     };
   }
   const blocked = activity.targets.find(
-    (target) => target.undoStatus !== "expired" && target.undoStatus !== "done",
+    (target) =>
+      target.undoStatus !== "expired" &&
+      target.undoStatus !== "done" &&
+      target.undoStatus !== "unsupported",
   );
   return blocked ? { kind: "blocked", target: blocked } : { kind: "none" };
 }
@@ -583,6 +654,55 @@ export function buildEntityDiffRows(
     }));
 }
 
+/** 账本设置、成员角色修改详情的「改前 → 改后」，只列有变化的项目。 */
+export function buildSettingDiffRows(
+  before: ActivitySettingSnapshot,
+  after: ActivitySettingSnapshot,
+): ActivityDiffRow[] {
+  const value = (text: string | null | undefined) => text || m.emptyValue;
+  const toggle = (enabled: boolean | undefined) =>
+    enabled ? m.switchValues.on : m.switchValues.off;
+  const rows: (ActivityDiffRow & { present: boolean })[] = [
+    {
+      after: value(after.name),
+      before: value(before.name),
+      label: m.diffLabels.name,
+      present: after.baseCurrency !== undefined,
+    },
+    {
+      after: value(after.baseCurrency),
+      before: value(before.baseCurrency),
+      label: m.diffLabels.baseCurrency,
+      present: after.baseCurrency !== undefined,
+    },
+    {
+      after: toggle(after.specialStatusEnabled),
+      before: toggle(before.specialStatusEnabled),
+      label: m.diffLabels.specialStatus,
+      present: after.specialStatusEnabled !== undefined,
+    },
+    {
+      after: toggle(after.multiAccountPaymentEnabled),
+      before: toggle(before.multiAccountPaymentEnabled),
+      label: m.diffLabels.multiAccountPayment,
+      present: after.multiAccountPaymentEnabled !== undefined,
+    },
+    {
+      after: roleLabel(after.role),
+      before: roleLabel(before.role),
+      label: m.diffLabels.role,
+      present: after.role !== undefined && after.status !== undefined,
+    },
+  ];
+  return rows
+    .filter((row) => row.present && row.before !== row.after)
+    .map(({ after: next, before: previous, label }) => ({
+      after: next,
+      before: previous,
+      label,
+    }));
+}
+
 /** 单个对象修改的「改前 → 改后」（记录或商家等）。 */
 export function buildTargetDiffRows(
   target: ActivityTarget,
@@ -596,6 +716,11 @@ export function buildTargetDiffRows(
           target.afterSnapshot,
           names,
         )
+      : [];
+  }
+  if (isSettingTarget(target)) {
+    return target.beforeSnapshot && target.afterSnapshot
+      ? buildSettingDiffRows(target.beforeSnapshot, target.afterSnapshot)
       : [];
   }
   return target.beforeSnapshot && target.afterSnapshot

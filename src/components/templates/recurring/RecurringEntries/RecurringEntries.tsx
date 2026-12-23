@@ -1,0 +1,288 @@
+"use client";
+
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
+import { useMemo, type ReactNode } from "react";
+
+import { CreateButton } from "atoms/ui/CreateButton";
+import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCardList } from "atoms/ui/DataItemCardList";
+import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import {
+  recurringEditHref,
+  recurringPendingEntryHref,
+  routePaths,
+} from "config/paths";
+import { recurringMessages as m } from "config/recurringMessages";
+import { recurringOccurrenceFields } from "internal/recurring";
+import type { RecurringEntryView } from "internal/recurring";
+import { EmptyState } from "molecules/ui/EmptyState";
+import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
+import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
+import {
+  SettingsPageLayout,
+  settingsPageActionButtonSx,
+} from "templates/layout/SettingsPageLayout";
+import { designTokens } from "theme/theme";
+import type { ActionState } from "types/actions";
+import { formatAmount } from "utils/accounts";
+import {
+  formatDueDateShort,
+  formatSchedule,
+} from "utils/recurring/recurringFormat";
+import {
+  summarizeRecurringTemplate,
+  type RecurringTemplateLookups,
+} from "utils/recurring/recurringTemplateSummary";
+
+type RecurringEntriesTemplateProps = {
+  canWrite: boolean;
+  entries: RecurringEntryView[];
+  lookups: RecurringTemplateLookups;
+  skipAction: (id: string, dueDate: string) => Promise<ActionState>;
+};
+
+type PendingItem = { dueDate: string; entry: RecurringEntryView };
+
+/** 本机还在上传的记一笔里，从待记账打开的那些（上传完成前先不显示在待记账里）。 */
+function useQueuedOccurrenceKeys() {
+  const items = useTransactionSaveQueueItems();
+  return useMemo(() => {
+    const keys = new Set<string>();
+    for (const item of items) {
+      const fields = new Map(item.fields);
+      const id = fields.get(recurringOccurrenceFields.entryId);
+      const dueDate = fields.get(recurringOccurrenceFields.dueDate);
+      if (id && dueDate) keys.add(`${id}:${dueDate}`);
+    }
+    return keys;
+  }, [items]);
+}
+
+/** 定期记账列表（#1350）：上面是到期待记的，下面是全部规则。 */
+export function RecurringEntriesTemplate({
+  canWrite,
+  entries,
+  lookups,
+  skipAction,
+}: RecurringEntriesTemplateProps) {
+  const queuedKeys = useQueuedOccurrenceKeys();
+  const pending = entries
+    .flatMap((entry) =>
+      entry.pendingDates.map((dueDate): PendingItem => ({ dueDate, entry })),
+    )
+    .filter((item) => !queuedKeys.has(`${item.entry.id}:${item.dueDate}`))
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+  return (
+    <SettingsPageLayout
+      action={
+        canWrite ? (
+          <CreateButton
+            href={routePaths.recurringNew}
+            size="small"
+            sx={settingsPageActionButtonSx}
+          >
+            {m.create}
+          </CreateButton>
+        ) : null
+      }
+      back={{ href: routePaths.dashboard, label: m.backToHome }}
+      title={m.title}
+    >
+      {entries.length === 0 ? (
+        <EmptyState title={m.empty} />
+      ) : (
+        <Stack spacing={2.5}>
+          {pending.length > 0 ? (
+            <RecurringSection title={m.pendingSection}>
+              <DataItemCardList>
+                {pending.map((item) => (
+                  <PendingRow
+                    canWrite={canWrite}
+                    item={item}
+                    key={`${item.entry.id}:${item.dueDate}`}
+                    lookups={lookups}
+                    skipAction={skipAction}
+                  />
+                ))}
+              </DataItemCardList>
+            </RecurringSection>
+          ) : null}
+          <RecurringSection title={m.allSection}>
+            <DataItemCardList>
+              {entries.map((entry) => (
+                <EntryRow entry={entry} key={entry.id} lookups={lookups} />
+              ))}
+            </DataItemCardList>
+          </RecurringSection>
+        </Stack>
+      )}
+    </SettingsPageLayout>
+  );
+}
+
+function RecurringSection({
+  children,
+  title,
+}: {
+  children: ReactNode;
+  title: string;
+}) {
+  return (
+    <Stack aria-label={title} component="section" spacing={1}>
+      <Typography sx={{ fontWeight: 800, px: 0.5 }}>{title}</Typography>
+      {children}
+    </Stack>
+  );
+}
+
+function EntryRow({
+  entry,
+  lookups,
+}: {
+  entry: RecurringEntryView;
+  lookups: RecurringTemplateLookups;
+}) {
+  const summary = summarizeRecurringTemplate(entry.template, lookups);
+  const content = (
+    <>
+      <EntityAvatar
+        iconUrl={summary.avatar.iconUrl}
+        kind={summary.avatar.kind}
+        name={summary.avatar.name}
+        size={40}
+        toneKey={summary.avatar.toneKey}
+      />
+      <Stack sx={{ flex: 1, minWidth: 0, textAlign: "left" }}>
+        <Typography noWrap sx={titleSx}>
+          {summary.title}
+        </Typography>
+        <Typography noWrap sx={secondarySx}>
+          {formatSchedule(entry.schedule)}
+        </Typography>
+      </Stack>
+      <Stack sx={{ alignItems: "flex-end", flexShrink: 0 }}>
+        <Typography sx={amountSx}>
+          {formatAmount(summary.amount, summary.currency)}
+        </Typography>
+        {entry.nextDueDate ? (
+          <Typography sx={secondarySx}>
+            {formatDueDateShort(entry.nextDueDate)}
+          </Typography>
+        ) : null}
+      </Stack>
+    </>
+  );
+  return (
+    <DataItemCard disablePadding>
+      {entry.canEdit ? (
+        <NavigationFeedbackLink href={recurringEditHref(entry.id)} sx={rowSx}>
+          {content}
+        </NavigationFeedbackLink>
+      ) : (
+        <Box sx={rowSx}>{content}</Box>
+      )}
+    </DataItemCard>
+  );
+}
+
+function PendingRow({
+  canWrite,
+  item,
+  lookups,
+  skipAction,
+}: {
+  canWrite: boolean;
+  item: PendingItem;
+  lookups: RecurringTemplateLookups;
+  skipAction: RecurringEntriesTemplateProps["skipAction"];
+}) {
+  const confirm = useConfirmDialog();
+  const summary = summarizeRecurringTemplate(item.entry.template, lookups);
+
+  function skip() {
+    void confirm({
+      action: async () =>
+        (await skipAction(item.entry.id, item.dueDate)).error ?? null,
+      cancelLabel: m.cancel,
+      confirmLabel: m.skipConfirmLabel,
+      title: m.skipConfirmTitle,
+    });
+  }
+
+  return (
+    <DataItemCard sx={pendingCardSx}>
+      <Stack direction="row" spacing={1.3} sx={{ alignItems: "center" }}>
+        <EntityAvatar
+          iconUrl={summary.avatar.iconUrl}
+          kind={summary.avatar.kind}
+          name={summary.avatar.name}
+          size={40}
+          toneKey={summary.avatar.toneKey}
+        />
+        <Stack sx={{ flex: 1, minWidth: 0 }}>
+          <Typography noWrap sx={titleSx}>
+            {summary.title}
+          </Typography>
+          <Typography noWrap sx={secondarySx}>
+            {formatDueDateShort(item.dueDate)}
+          </Typography>
+        </Stack>
+        {canWrite ? (
+          <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
+            <Button
+              onClick={skip}
+              size="small"
+              sx={{ color: "text.secondary", minWidth: 0 }}
+            >
+              {m.skip}
+            </Button>
+            <Button
+              href={recurringPendingEntryHref({
+                dueDate: item.dueDate,
+                method:
+                  item.entry.template.type === "transfer"
+                    ? "transfer"
+                    : "merchant",
+                recurringEntryId: item.entry.id,
+              })}
+              size="small"
+              sx={recordButtonSx}
+              variant="contained"
+            >
+              {m.record}
+            </Button>
+          </Stack>
+        ) : null}
+      </Stack>
+    </DataItemCard>
+  );
+}
+
+const rowSx = {
+  alignItems: "center",
+  display: "flex",
+  gap: 1.3,
+  justifyContent: "flex-start",
+  p: dataItemCardPadding,
+  width: "100%",
+} as const;
+
+const titleSx = { fontSize: 15, fontWeight: 800 } as const;
+const secondarySx = { color: "text.secondary", fontSize: 12.5 } as const;
+const amountSx = { fontSize: 15, fontWeight: 800 } as const;
+
+const pendingCardSx = {
+  borderColor: "primary.main",
+} as const;
+
+const recordButtonSx = {
+  borderRadius: `${designTokens.radius.full}px`,
+  fontWeight: 800,
+  px: 2,
+  whiteSpace: "nowrap",
+} as const;

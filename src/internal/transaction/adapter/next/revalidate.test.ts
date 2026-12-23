@@ -19,6 +19,7 @@ describe("revalidateTransactionMutation", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith(
       routePaths.transactionsNew,
     );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(routePaths.recurring);
     expect(mocks.revalidatePath).toHaveBeenCalledWith(
       transactionEditPagePath,
       "page",

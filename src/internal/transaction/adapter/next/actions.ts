@@ -11,6 +11,7 @@ import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { redirectAfterGuardedSave } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
+import { markRecurringOccurrenceFromForm } from "internal/recurring/adapter/next/recurringOccurrenceFields";
 import { revalidateTransactionMutation } from "internal/transaction/adapter/next/revalidate";
 import {
   performCreateTransaction,
@@ -47,6 +48,7 @@ export async function createTransaction(
 ): Promise<TransactionActionState> {
   const outcome = await performCreateTransaction(formData, getWriteContext);
   if (!outcome.ok) return outcome.state;
+  await markRecurringOccurrenceFromForm(formData, outcome.transactionRecordId);
   revalidateTransactionMutation();
   return redirectAfterGuardedSave(
     formData,

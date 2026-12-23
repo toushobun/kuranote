@@ -6,6 +6,7 @@ import type {
   ActivityEntityTarget,
   ActivityRecordSnapshot,
   ActivityRecordTarget,
+  ActivitySettingTarget,
   LedgerActivity,
 } from "internal/activityLog";
 
@@ -234,5 +235,58 @@ export const merchantMergeActivity = ledgerActivity({
     }),
     activityTarget({ change: "update", targetId: "record-m1" }),
     activityTarget({ change: "update", targetId: "record-m2" }),
+  ],
+});
+
+/** 账本设置 / 成员 / 邀请 / 导入（只记录）：默认是账本改名「家庭账本」→「我们的账本」。 */
+export function settingTarget(
+  overrides: Partial<ActivitySettingTarget> = {},
+): ActivitySettingTarget {
+  const ledgerSnapshot = {
+    baseCurrency: "JPY",
+    multiAccountPaymentEnabled: false,
+    specialStatusEnabled: false,
+  };
+  return {
+    after: {
+      failureCount: null,
+      name: "我们的账本",
+      role: null,
+      successCount: null,
+    },
+    afterSnapshot: { ...ledgerSnapshot, name: "我们的账本" },
+    before: {
+      failureCount: null,
+      name: "家庭账本",
+      role: null,
+      successCount: null,
+    },
+    beforeSnapshot: { ...ledgerSnapshot, name: "家庭账本" },
+    change: "update",
+    targetId: "ledger-1",
+    targetType: "ledger",
+    undoStatus: "unsupported",
+    ...overrides,
+  };
+}
+
+/** 鄧导入了「随手记.xlsx」：成功 120 笔、失败 3 笔。 */
+export const importActivity = ledgerActivity({
+  id: "activity-import",
+  targets: [
+    settingTarget({
+      after: {
+        failureCount: 3,
+        name: "随手记.xlsx",
+        role: null,
+        successCount: 120,
+      },
+      afterSnapshot: null,
+      before: null,
+      beforeSnapshot: null,
+      change: "create",
+      targetId: "import-1",
+      targetType: "import",
+    }),
   ],
 });

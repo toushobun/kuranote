@@ -105,6 +105,8 @@ select pg_temp.act(null);
 update public.ledger_member_display_setting set display_name = '八号自定义'
 where ledger_id = pg_temp.lid(1) and user_id = pg_temp.uid(8);
 -- 显示设置已存在时 trigger 不覆盖：暂停退出时的清理 trigger，保留旧设置后重新加入。
+-- ALTER TABLE 前先让操作记录的延迟捕获立即执行（不能有待处理的触发器事件）。
+set constraints public.ledger_member_capture_activity, public.ledger_invite_capture_activity, public.ledger_capture_activity immediate;
 alter table public.ledger_member disable trigger ledger_member_display_setting_cleanup_on_member_leave;
 update public.ledger_member set status = 'removed', removed_at = now(), joined_at = null
 where ledger_id = pg_temp.lid(1) and user_id = pg_temp.uid(8) and status = 'active';

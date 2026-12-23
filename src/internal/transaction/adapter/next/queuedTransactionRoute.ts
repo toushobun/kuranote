@@ -19,6 +19,7 @@ import {
   type TransactionWriteOutcome,
 } from "internal/transaction/adapter/next/transactionWrites";
 import { queuedTransactionErrorMessages } from "internal/transaction/errors";
+import { markRecurringOccurrenceFromForm } from "internal/recurring/adapter/next/recurringOccurrenceFields";
 
 const performers: Record<
   QueuedTransactionOperation,
@@ -78,9 +79,19 @@ export async function submitQueuedTransactionOperation(
     };
   }
 
-  const transaction = createRequestContainer(
-    await createRequestDependencies({ clientRequestId: requestId }),
-  ).transaction;
+  const dependencies = await createRequestDependencies({
+    clientRequestId: requestId,
+  });
+  const transaction = createRequestContainer(dependencies).transaction;
+  const formData = new FormData();
+  for (const [name, value] of fields) formData.append(name, value);
+  // 从定期记账「待记账」打开的新增：保存成功后记下这次已处理（重发时也补记）。
+  const appliedCreate = async (recordId: string | null) => {
+    if (operation === "create") {
+      await markRecurringOccurrenceFromForm(formData, recordId, dependencies);
+    }
+    return applied(recordId);
+  };
   const findApplied = async () => {
     try {
       return {
@@ -99,19 +110,19 @@ export async function submitQueuedTransactionOperation(
       status: "retry",
     };
   }
-  if (before.recordId) return applied(before.recordId);
+  if (before.recordId) return appliedCreate(before.recordId);
 
-  const formData = new FormData();
-  for (const [name, value] of fields) formData.append(name, value);
   const outcome = await performers[operation](formData, async () => ({
     currentLedger,
     transaction,
   }));
-  if (outcome.ok) return applied(outcome.transactionRecordId);
+  if (outcome.ok) return appliedCreate(outcome.transactionRecordId);
 
   // 同一请求并发重发时，另一次可能已经写入；再确认一次，避免把成功的保存报成失败。
   const after = await findApplied();
-  if (!("error" in after) && after.recordId) return applied(after.recordId);
+  if (!("error" in after) && after.recordId) {
+    return appliedCreate(after.recordId);
+  }
 
   const error =
     outcome.state.error ?? queuedTransactionErrorMessages.lookupFailed;

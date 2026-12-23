@@ -1,7 +1,7 @@
 import type {
   ActivityLogCursor,
   ActivityLogPage,
-  ActivityTargetType,
+  ActivityFilterType,
   ActivityUndoResult,
 } from "internal/activityLog";
 
@@ -10,7 +10,7 @@ import type { ActionState } from "./actions";
 export type LoadActivityLogPageAction = (input: {
   actorUserId: string | null;
   before: ActivityLogCursor | null;
-  targetType?: ActivityTargetType | null;
+  targetType?: ActivityFilterType | null;
 }) => Promise<ActionState & { page?: ActivityLogPage }>;
 
 export type UndoLedgerActivityAction = (

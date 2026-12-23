@@ -95,6 +95,47 @@ describe("toLedgerActivity", () => {
     expect(target.afterSnapshot?.payments[0].amount).toBe(1580);
     expect(target.beforeSnapshot).toBeNull();
   });
+
+  it("导入摘要的笔数转成数字", () => {
+    const activity = toLedgerActivity({
+      actorUserId: "user-a",
+      createdAt: "2026-12-23T00:00:00Z",
+      id: "a",
+      targetCount: 1,
+      targets: [
+        {
+          after: null,
+          before: null,
+          change: "create",
+          summary: {
+            after: {
+              failureCount: "2" as unknown as number,
+              name: "随手记.xlsx",
+              role: null,
+              successCount: "120" as unknown as number,
+            },
+            before: null,
+          },
+          targetId: "job",
+          targetType: "import",
+          undoStatus: "unsupported",
+        },
+      ],
+      undoOf: null,
+      undoneAt: null,
+      undoneBy: null,
+    });
+
+    const [target] = activity.targets;
+    if (target.targetType !== "import") throw new Error("type");
+    expect(target.after).toEqual({
+      failureCount: 2,
+      name: "随手记.xlsx",
+      role: null,
+      successCount: 120,
+    });
+    expect(target.afterSnapshot).toBeNull();
+  });
 });
 
 describe("createSupabaseActivityLogRepository", () => {

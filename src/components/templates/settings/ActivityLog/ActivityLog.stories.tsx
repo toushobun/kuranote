@@ -5,8 +5,10 @@ import {
   activityLogNow,
   activityLogPageFixture,
   entityTarget,
+  importActivity,
   ledgerActivity,
   merchantMergeActivity,
+  settingTarget,
 } from "test/activityLogFixtures";
 
 import { ActivityLogTemplate } from "./ActivityLog";
@@ -54,6 +56,43 @@ export const Entities: Story = {
           targets: [entityTarget()],
         }),
         ...activityLogPageFixture.activities,
+      ],
+    },
+  },
+};
+export const Settings: Story = {
+  name: "账本设置、成员与导入",
+  args: {
+    initialPage: {
+      ...activityLogPageFixture,
+      activities: [
+        importActivity,
+        ledgerActivity({
+          createdAt: "2026-12-23T01:30:00.000Z",
+          id: "activity-ledger",
+          targets: [settingTarget()],
+        }),
+        ledgerActivity({
+          actorUserId: "user-b",
+          createdAt: "2026-12-23T01:00:00.000Z",
+          id: "activity-join",
+          targets: [
+            settingTarget({
+              after: {
+                failureCount: null,
+                name: "小美",
+                role: "member",
+                successCount: null,
+              },
+              afterSnapshot: null,
+              before: null,
+              beforeSnapshot: null,
+              change: "create",
+              targetId: "member-b",
+              targetType: "member",
+            }),
+          ],
+        }),
       ],
     },
   },

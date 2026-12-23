@@ -7,7 +7,10 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
-import { PageShell } from "templates/layout/PageShell";
+import {
+  statisticsPageContentSpacing,
+  statisticsPageContentSx,
+} from "templates/statistics/statisticsPageLayout";
 import { designTokens } from "theme/theme";
 
 const cardSx = { borderRadius: `${designTokens.radius.xl}px` };
@@ -16,7 +19,10 @@ export default function StatisticsLoadingPage() {
   return (
     <LoadingFade>
       <Box role="status" aria-label="页面数据加载中" aria-busy="true">
-        <PageShell>
+        <Stack
+          spacing={statisticsPageContentSpacing}
+          sx={statisticsPageContentSx}
+        >
           {/* 标题与月份切换 */}
           <Stack
             direction="row"
@@ -74,7 +80,7 @@ export default function StatisticsLoadingPage() {
               </Stack>
             </Stack>
           </SectionCard>
-        </PageShell>
+        </Stack>
       </Box>
     </LoadingFade>
   );
