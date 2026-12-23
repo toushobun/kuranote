@@ -60,13 +60,14 @@ export function StatisticsTemplate({
       kind,
       itemId,
     );
-  // 点排行进明细前记下滚动位置，从明细返回时恢复（像返回上一页）。
+  // 记住滚动位置：从明细返回、或从底部导航再点回统计时恢复。
   const rememberScroll = useReturnScrollRestore(
     statisticsViewHref({
       flow: initialFlowType,
       month,
       ranking: initialRankingKind,
     }),
+    statisticsViewHref({ flow: flowType, month, ranking: rankingKind }),
   );
   const rememberScrollBeforeOpen = (event: MouseEvent<HTMLElement>) => {
     const href =
