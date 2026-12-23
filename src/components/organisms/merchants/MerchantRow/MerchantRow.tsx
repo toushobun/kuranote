@@ -10,6 +10,8 @@ import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/Navigati
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { merchantText } from "config/merchantText";
 import { merchantEditHref } from "config/paths";
+import { SelectableRow } from "organisms/listSelection/SelectableRow";
+import { useSelectableItem } from "organisms/listSelection/useListSelection";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { designTokens } from "theme/theme";
@@ -31,6 +33,8 @@ export function MerchantRow({
   handleProps,
   merchant,
 }: MerchantRowProps) {
+  // 多选删除（#1327）只给能管理商家的人。
+  const selectable = useSelectableItem(merchant.id, canManageMerchants);
   const content = (
     <>
       <EntityAvatar
@@ -61,6 +65,18 @@ export function MerchantRow({
       </Box>
     </>
   );
+  if (selectable?.active) {
+    return (
+      <SelectableRow
+        onToggle={selectable.toggle}
+        selected={selectable.selected}
+        sx={rowSx}
+      >
+        {content}
+      </SelectableRow>
+    );
+  }
+
   let trailing: ReactNode = null;
   if (canManageMerchants && handleProps) {
     trailing = (
@@ -81,6 +97,7 @@ export function MerchantRow({
         <NavigationFeedbackLink
           aria-label={merchantText.editMerchantLabel(merchant.display_name)}
           href={merchantEditHref(merchant.id)}
+          onLongPress={selectable?.enter}
           sx={rowSx}
         >
           {content}

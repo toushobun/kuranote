@@ -100,3 +100,8 @@ export function useSelectableItem(id: string, enabled = true) {
     toggle: () => selection.toggle(id),
   };
 }
+
+/** 所在列表是否正在多选：多选时隐藏编辑、排序、新增等入口。 */
+export function useListSelectionActive() {
+  return Boolean(useContext(ListSelectionContext)?.active);
+}

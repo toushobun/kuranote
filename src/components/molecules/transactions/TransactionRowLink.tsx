@@ -3,11 +3,9 @@
 import { useId, useRef, useState } from "react";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { SelectionMark } from "atoms/ui/SelectionMark/SelectionMark";
 import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import {
@@ -15,6 +13,7 @@ import {
   transactionBackLayerLevels,
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { TransactionRow } from "molecules/transactions/TransactionRow";
+import { SelectableRow } from "organisms/listSelection/SelectableRow";
 import { useSelectableItem } from "organisms/listSelection/useListSelection";
 import { ReceiptPhotoViewer } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
 import type { ReceiptPhotoPreview } from "organisms/transactions/ReceiptParts/ReceiptPhotoViewer";
@@ -89,18 +88,15 @@ export function TransactionRowLink({
 
   if (selectable?.active) {
     return (
-      <ButtonBase
-        aria-checked={selectable.selected}
-        disableRipple
-        onClick={selectable.toggle}
-        role="checkbox"
-        sx={[...rowSx, selectableRowSx]}
+      <SelectableRow
+        onToggle={selectable.toggle}
+        selected={selectable.selected}
+        sx={rowSx}
       >
-        <SelectionMark checked={selectable.selected} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <TransactionRow item={item} showAccount showTime />
         </Box>
-      </ButtonBase>
+      </SelectableRow>
     );
   }
 
@@ -183,11 +179,3 @@ const transactionRowLinkSx = {
   width: "100%",
   textDecoration: "none",
 };
-
-const selectableRowSx = {
-  alignItems: "center",
-  display: "flex",
-  gap: 1,
-  pl: 0.5,
-  WebkitTapHighlightColor: "transparent",
-} as const;

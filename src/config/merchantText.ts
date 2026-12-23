@@ -119,3 +119,13 @@ export const merchantMergeText = {
   errorTitle: "商家合并失败",
   success: "合并成功",
 } as const;
+
+/** 商家管理多选删除（#1327）。 */
+export const merchantBatchDeleteMessages = {
+  confirmDescription: "删除后不会出现在新的记账选项中，既有记录仍会保留。",
+  confirmTitle: (count: number) => `删除 ${count} 个商家？`,
+  deleted: (count: number) => `已删除 ${count} 个商家`,
+  nothingDeleted: "没有删除任何商家",
+  skipped: (count: number) => `${count} 个商家已经被删除`,
+  unit: "个商家",
+} as const;

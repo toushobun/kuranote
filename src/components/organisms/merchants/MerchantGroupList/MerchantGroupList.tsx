@@ -20,6 +20,7 @@ import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle
 import { SortableItem } from "molecules/ui/SortableList/SortableItem";
 import { SortableList } from "molecules/ui/SortableList/SortableList";
 import { MerchantFailureFeedback } from "organisms/merchants/MerchantFailureFeedback/MerchantFailureFeedback";
+import { useListSelectionActive } from "organisms/listSelection/useListSelection";
 import { MerchantRow } from "organisms/merchants/MerchantRow/MerchantRow";
 import { designTokens } from "theme/theme";
 import type {
@@ -84,6 +85,9 @@ export function MerchantGroupList({
     reorderAction: reorderMerchantsAction,
   });
   const expansion = useMerchantGroupExpansion(ledgerId);
+  // 多选删除商家时只留展开收起，分类的编辑、排序、新增先藏起来。
+  const selecting = useListSelectionActive();
+  const canEditTags = canManageMerchants && !selecting;
   const untaggedMerchants = merchantList.orderedMerchants.filter(
     (merchant) => merchant.tags.length === 0,
   );
@@ -102,7 +106,7 @@ export function MerchantGroupList({
   return (
     <DataItemCardList>
       <SortableList
-        disabled={tagManager.isPending || !canManageMerchants}
+        disabled={tagManager.isPending || !canEditTags}
         items={tagManager.orderedTags.map((tag) => tag.id)}
         onReorder={tagManager.submitOrder}
       >
@@ -117,7 +121,7 @@ export function MerchantGroupList({
                   {(handleProps) => (
                     <MerchantGroupCard
                       actions={
-                        canManageMerchants ? (
+                        canEditTags ? (
                           <>
                             <IconButton
                               aria-label={merchantText.editCategoryLabel(
@@ -165,7 +169,7 @@ export function MerchantGroupList({
           {renderMerchants(untaggedMerchants)}
         </MerchantGroupCard>
       ) : null}
-      {canManageMerchants ? (
+      {canEditTags ? (
         <Button
           onClick={() => setEditorTarget({ kind: "create" })}
           startIcon={<AddRoundedIcon />}

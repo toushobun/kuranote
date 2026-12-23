@@ -13,7 +13,7 @@ import {
 } from "config/transactionMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
-import { ListSelectionDeleteBar } from "organisms/listSelection/ListSelectionDeleteBar";
+import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { ListSelectionContext } from "organisms/listSelection/useListSelection";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -283,20 +283,10 @@ export function TransactionsTemplate({
           open={isSaveSuccessOpen}
           title={saveSuccessDialogText.title}
         />
-        <SuccessFeedbackDialog
-          bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-          description={batchDelete.feedback?.description}
-          onClose={batchDelete.closeFeedback}
-          open={batchDelete.feedback !== null}
-          title={batchDelete.feedback?.title ?? ""}
+        <ListBatchDeleteControls
+          batchDelete={batchDelete}
+          unit={transactionBatchDeleteMessages.unit}
         />
-        {selection.active ? (
-          <ListSelectionDeleteBar
-            count={selection.selectedIds.length}
-            onDelete={() => void batchDelete.requestDelete()}
-            unit={transactionBatchDeleteMessages.unit}
-          />
-        ) : null}
       </Stack>
     </Box>
   );

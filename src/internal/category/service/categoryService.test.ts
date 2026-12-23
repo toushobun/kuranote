@@ -31,6 +31,7 @@ function createRepository(
       parentId: null,
       type: "expense",
     }),
+    findActiveByIds: vi.fn().mockResolvedValue([]),
     findActiveByLedgerId: vi.fn().mockResolvedValue([]),
     findByIdsWithParents: vi.fn().mockResolvedValue([]),
     findActiveRootById: vi.fn().mockResolvedValue({
@@ -365,10 +366,56 @@ describe("createCategoryService", () => {
     expect(repository.archive).toHaveBeenCalledWith({
       archivedAt: expect.any(String),
       archivedBy: userId,
-      categoryId,
+      categoryIds: [categoryId],
       includeChildren: true,
       ledgerId,
     });
+  });
+
+  it("多选删除（#1327）只归档普通小分类，系统分类、大分类、已删除的跳过", async () => {
+    const systemChildId = "00000000-0000-4000-8000-000000000105";
+    const missingId = "00000000-0000-4000-8000-000000000106";
+    const repository = createRepository({
+      archive: vi.fn().mockResolvedValue(1),
+      findActiveByIds: vi.fn().mockResolvedValue([
+        { id: categoryId, parentId, type: "expense" },
+        {
+          id: systemChildId,
+          parentId,
+          systemKey: "transfer_fee",
+          type: "expense",
+        },
+        { id: secondCategoryId, parentId: null, type: "expense" },
+      ]),
+    });
+    const service = createService(repository);
+    const categoryIds = [
+      categoryId,
+      systemChildId,
+      secondCategoryId,
+      missingId,
+    ];
+
+    await expect(
+      service.archiveMany({ categoryIds, ledgerId, userId }),
+    ).resolves.toEqual({ deletedCount: 1, skippedCount: 3 });
+    expect(repository.archive).toHaveBeenCalledWith({
+      archivedAt: expect.any(String),
+      archivedBy: userId,
+      categoryIds: [categoryId],
+      includeChildren: false,
+      ledgerId,
+    });
+  });
+
+  it("多选删除没有可删的分类时不写入", async () => {
+    const repository = createRepository();
+    const service = createService(repository);
+
+    await expect(
+      service.archiveMany({ categoryIds: [categoryId], ledgerId, userId }),
+    ).resolves.toEqual({ deletedCount: 0, skippedCount: 1 });
+    expect(repository.archive).not.toHaveBeenCalled();
   });
 
   it("分类归档或更新在前置检查后未命中时返回 409", async () => {
