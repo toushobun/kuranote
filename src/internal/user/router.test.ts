@@ -57,6 +57,7 @@ function createContainer(
     user: {
       service: {
         getCurrentProfile: vi.fn(),
+        getOwnEntryTimeSpan: vi.fn(),
         listCurrentLedgerDisplayNames: vi.fn(),
         syncDisplayName: vi.fn(),
         updateCurrentAvatar: vi.fn(),

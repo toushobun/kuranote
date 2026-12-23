@@ -4374,6 +4374,29 @@ $$;
 ALTER FUNCTION "public"."get_or_create_transfer_fee_category"("p_ledger_id" "uuid", "p_user_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."get_own_entry_time_span"() RETURNS TABLE("first_created_at" timestamp with time zone, "last_created_at" timestamp with time zone)
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select min(tr.created_at), max(tr.created_at)
+    from public.transaction_record tr
+    where tr.created_by = (select auth.uid())
+      and tr.status = 'active'
+      and not exists (
+          select 1
+          from public.transaction_record_import_source s
+          where s.transaction_record_id = tr.id
+      );
+$$;
+
+
+ALTER FUNCTION "public"."get_own_entry_time_span"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."get_own_entry_time_span"() IS '首页问候语用：本人亲手记的有效记录（不含导入）的最早与最近录入时间。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."guard_balance_adjustment_item"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -13722,10 +13745,13 @@ CREATE TABLE IF NOT EXISTS "public"."app_user" (
     "theme_key" "text" DEFAULT 'amberWarmth'::"text" NOT NULL,
     "merchant_picker_columns" smallint DEFAULT 4 NOT NULL,
     "category_picker_columns" smallint DEFAULT 4 NOT NULL,
+    "home_greeting_enabled" boolean DEFAULT true NOT NULL,
+    "home_greeting_holiday_countries" "text"[] DEFAULT ARRAY['CN'::"text"] NOT NULL,
     CONSTRAINT "app_user_avatar_url_check" CHECK ((("avatar_url" IS NULL) OR ("avatar_url" ~ '^https://'::"text"))),
     CONSTRAINT "app_user_category_picker_columns_check" CHECK (("category_picker_columns" = ANY (ARRAY[3, 4]))),
     CONSTRAINT "app_user_display_name_check" CHECK ((("length"(TRIM(BOTH FROM "display_name")) >= 1) AND ("length"(TRIM(BOTH FROM "display_name")) <= 100))),
     CONSTRAINT "app_user_email_length_check" CHECK ((("email" IS NULL) OR ("length"("email") <= 255))),
+    CONSTRAINT "app_user_home_greeting_holiday_countries_check" CHECK ((("home_greeting_holiday_countries" <@ ARRAY['CN'::"text", 'JP'::"text", 'US'::"text"]) AND ("cardinality"("home_greeting_holiday_countries") <= 3))),
     CONSTRAINT "app_user_merchant_picker_columns_check" CHECK (("merchant_picker_columns" = ANY (ARRAY[3, 4]))),
     CONSTRAINT "app_user_status_check" CHECK (("status" = ANY (ARRAY['active'::"text", 'disabled'::"text"]))),
     CONSTRAINT "app_user_theme_key_check" CHECK (("theme_key" = ANY (ARRAY['amberWarmth'::"text", 'lavenderDream'::"text", 'emeraldMorning'::"text", 'sakuraStory'::"text", 'deepSeaStarlight'::"text", 'flameRed'::"text"]))),
@@ -15059,6 +15085,10 @@ CREATE INDEX "transaction_record_active_idx" ON "public"."transaction_record" US
 
 
 CREATE INDEX "transaction_record_activity_state_ledger_idx" ON "public"."transaction_record_activity_state" USING "btree" ("ledger_id");
+
+
+
+CREATE INDEX "transaction_record_created_by_created_at_idx" ON "public"."transaction_record" USING "btree" ("created_by", "created_at") WHERE ("status" = 'active'::"text");
 
 
 
@@ -16718,6 +16748,11 @@ REVOKE ALL ON FUNCTION "public"."get_next_ledger_member_display_color"("p_ledger
 
 
 REVOKE ALL ON FUNCTION "public"."get_or_create_transfer_fee_category"("p_ledger_id" "uuid", "p_user_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."get_own_entry_time_span"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."get_own_entry_time_span"() TO "authenticated";
 
 
 

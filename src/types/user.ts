@@ -1,4 +1,8 @@
-import type { TransactionColorScheme, UserThemeKey } from "internal/user";
+import type {
+  HomeGreetingHolidayCountry,
+  TransactionColorScheme,
+  UserThemeKey,
+} from "internal/user";
 import type { ActionState } from "types/actions";
 
 export type PickerColumnsActionState = ActionState;
@@ -38,3 +42,17 @@ export type AvatarAction = (
   previousState: AvatarActionState,
   formData: FormData,
 ) => Promise<AvatarActionState>;
+
+export type HomeGreetingSettings = {
+  enabled: boolean;
+  holidayCountries: HomeGreetingHolidayCountry[];
+};
+
+export type HomeGreetingSettingsActionState = ActionState & {
+  settings?: HomeGreetingSettings;
+};
+
+export type HomeGreetingSettingsAction = (
+  previousState: HomeGreetingSettingsActionState,
+  formData: FormData,
+) => Promise<HomeGreetingSettingsActionState>;

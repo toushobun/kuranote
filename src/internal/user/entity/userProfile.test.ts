@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  resolveHomeGreetingHolidayCountries,
   resolveTransactionColorScheme,
   resolveUserThemeKey,
 } from "internal/user/entity/userProfile";
@@ -36,5 +37,18 @@ describe("resolveUserThemeKey", () => {
       isFallback: true,
       value: "amberWarmth",
     });
+  });
+});
+
+describe("resolveHomeGreetingHolidayCountries", () => {
+  it("只保留认识的国家并按中国、日本、美国排序", () => {
+    expect(resolveHomeGreetingHolidayCountries(["US", "KR", "CN"])).toEqual([
+      "CN",
+      "US",
+    ]);
+  });
+
+  it("不是数组时视为一个都没选", () => {
+    expect(resolveHomeGreetingHolidayCountries(null)).toEqual([]);
   });
 });
