@@ -49,7 +49,6 @@ export const transactionFilterMessages = {
   allParentCategory: (name: string) => `全部${name}`,
   apply: "查看结果",
   category: "分类",
-  categoryNotFound: (keyword: string) => `没有找到“${keyword}”`,
   categoryPickerTitle: "选择分类",
   categorySearchPlaceholder: "搜索分类",
   categorySearchResult: (count: number) => `搜索结果 · ${count} 个`,

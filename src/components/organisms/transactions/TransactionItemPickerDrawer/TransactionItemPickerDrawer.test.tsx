@@ -17,6 +17,7 @@ import {
 } from "test/embeddedPageOverlay";
 import { routerMock } from "test/mocks/navigation";
 import { TransactionItemPickerDrawer } from "./TransactionItemPickerDrawer";
+import { UserThemeProvider } from "theme/UserThemeProvider";
 
 vi.mock("next/navigation", () => import("test/mocks/navigation"));
 
@@ -367,13 +368,14 @@ describe("TransactionItemPickerDrawer", () => {
         pickerCategoryId=""
         pickerErrors={{ category: "请选择分类" }}
       />,
+      { wrapper: UserThemeProvider },
     );
     expect(screen.getByText("请先新增分类。")).toBeVisible();
     expect(screen.getByText("请选择分类")).toBeVisible();
     fireEvent.change(screen.getByRole("textbox", { name: "搜索小分类" }), {
       target: { value: "早餐" },
     });
-    expect(screen.getByText("没有匹配的小分类")).toBeVisible();
+    expect(screen.getByText("无搜索结果")).toBeVisible();
     expect(screen.getByText("请选择分类")).toBeVisible();
   });
 

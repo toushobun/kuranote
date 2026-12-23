@@ -46,4 +46,10 @@ describe("globals.css", () => {
     expect(safeAreaDefinitions).toContain("env(safe-area-inset-bottom, 0px)");
     expect(safeAreaDefinitions).not.toMatch(/(?:44|47|59)px/);
   });
+
+  it("页面横向裁切用 clip，不把 html / body 变成滚动容器（明细月份标题吸顶）", () => {
+    expect(globalCss).toMatch(
+      /@supports \(overflow: clip\)\s*\{\s*html,\s*body\s*\{[^}]*overflow-x:\s*clip;/,
+    );
+  });
 });

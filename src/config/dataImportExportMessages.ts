@@ -89,7 +89,7 @@ export const dataImportFormatDescriptionMessages = {
 } as const;
 
 export const dataImportFileFieldMessages = {
-  description: "支持 300MB 以内的 Excel 文件，可以直接使用导出的文件。",
+  description: "支持 300MB 以内的 Excel 文件",
   chooseFileButton: "选择文件",
   reselectButton: "重新选择",
   checking: "正在检查…",

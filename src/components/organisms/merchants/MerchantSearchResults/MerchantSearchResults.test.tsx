@@ -77,9 +77,6 @@ describe("MerchantSearchResults", () => {
       { wrapper: UserThemeProvider },
     );
 
-    expect(screen.getByText("没有找到匹配的商家")).toBeInTheDocument();
-    expect(
-      screen.getByText("没有找到与“不存在”匹配的名称、别名或备注。"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("无搜索结果")).toBeInTheDocument();
   });
 });

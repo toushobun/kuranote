@@ -137,7 +137,7 @@ describe("MerchantStep", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "星野咖啡" },
     });
-    expect(screen.getByText("没有找到“星野咖啡”")).toBeInTheDocument();
+    expect(screen.getByText("无搜索结果")).toBeInTheDocument();
     click("新增商家“星野咖啡”");
     expect(props.onAddMerchant).toHaveBeenCalledWith("星野咖啡");
   });
@@ -173,7 +173,7 @@ describe("MerchantStep", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "搜索商家" }), {
       target: { value: "星野咖啡" },
     });
-    expect(screen.getByText("没有找到“星野咖啡”")).toBeInTheDocument();
+    expect(screen.getByText("无搜索结果")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /新增商家/ }),
     ).not.toBeInTheDocument();

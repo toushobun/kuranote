@@ -194,7 +194,7 @@ export const NoSearchResults: Story = {
       canvas.getByRole("textbox", { name: "搜索支出分类" }),
       "不存在",
     );
-    await expect(canvas.getByText("没有找到匹配的分类")).toBeVisible();
+    await expect(canvas.getByText("无搜索结果")).toBeVisible();
   },
 };
 

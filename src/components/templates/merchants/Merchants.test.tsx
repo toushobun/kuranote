@@ -241,7 +241,7 @@ describe("MerchantsTemplate", () => {
       target: { value: "不存在" },
     });
 
-    expect(await screen.findByText("没有找到匹配的商家")).toBeInTheDocument();
+    expect(await screen.findByText("无搜索结果")).toBeInTheDocument();
     expect(screen.getByLabelText("搜索商家")).toHaveValue("不存在");
   });
 

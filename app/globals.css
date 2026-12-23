@@ -14,6 +14,14 @@ body {
   overflow-x: hidden;
 }
 
+@supports (overflow: clip) {
+  html,
+  body {
+    /* hidden 会让 body 变成滚动容器，页面里的吸顶标题（明细月份）无法贴着窗口顶部；clip 只裁切不滚动。 */
+    overflow-x: clip;
+  }
+}
+
 html {
   /* 文档画布统一铺设固定背景，安全区和滚动内容不再重复绘制渐变。 */
   background: var(--user-theme-page-bg) fixed;

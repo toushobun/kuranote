@@ -32,6 +32,7 @@ import {
 } from "./transactionLinkCandidateUtils";
 import { CandidateMonthSelector } from "./CandidateMonthSelector";
 import { candidateInMonth, toTokyoCandidateMonth } from "./candidateMonth";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 type TransactionLinkCandidatePanelProps = {
   pinInitialSelection?: boolean;
@@ -348,9 +349,13 @@ export function TransactionLinkCandidatePanel(
       )}
       {loading ? <CircularProgress size={24} /> : null}
       {page && showEmptyMessage ? (
-        <Typography color="textSecondary" variant="body2">
-          {searching ? m.noSearchResults : m.monthEmpty}
-        </Typography>
+        searching ? (
+          <SearchNoResults />
+        ) : (
+          <Typography color="textSecondary" variant="body2">
+            {m.monthEmpty}
+          </Typography>
+        )
       ) : null}
       {error ? <Button onClick={retry}>{m.retry}</Button> : null}
       {page && settledCount > 0 ? (
