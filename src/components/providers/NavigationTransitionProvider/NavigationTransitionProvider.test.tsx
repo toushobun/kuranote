@@ -6,6 +6,7 @@ import { designTokens } from "theme/theme";
 
 import {
   NavigationTransitionProvider,
+  navigationTransitionStyles,
   useNavigationTransitionClick,
 } from "./NavigationTransitionProvider";
 import type { NavigationDirection } from "./NavigationTransitionProvider";
@@ -169,5 +170,19 @@ describe("useNavigationTransitionClick", () => {
     render(<TestLink href="/accounts" />);
     const event = fireEvent.click(screen.getByRole("link", { name: "目标" }));
     expect(event).toBe(true);
+  });
+});
+
+describe("navigationTransitionStyles", () => {
+  it("返回动画与进入同一条缓动曲线，不用 reverse 倒放", () => {
+    const backRules = Object.entries(navigationTransitionStyles).filter(
+      ([selector]) => selector.includes('="back"]::view-transition'),
+    );
+    expect(backRules).toHaveLength(2);
+    for (const [, rule] of backRules) {
+      const { animation } = rule as { animation: string };
+      expect(animation).not.toContain("reverse");
+      expect(animation).toContain(designTokens.motion.navigationPush.easing);
+    }
   });
 });

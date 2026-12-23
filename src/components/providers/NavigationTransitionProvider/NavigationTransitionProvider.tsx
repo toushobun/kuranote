@@ -33,7 +33,7 @@ const slide = `${duration}ms ${easing} both`;
 const forward = `html[${directionAttribute}="forward"]`;
 const back = `html[${directionAttribute}="back"]`;
 
-const navigationTransitionStyles = {
+export const navigationTransitionStyles = {
   "@keyframes navigationPushIn": {
     from: { transform: "translateX(100%)" },
     to: { transform: "translateX(0)" },
@@ -41,6 +41,16 @@ const navigationTransitionStyles = {
   "@keyframes navigationPushUnder": {
     from: { transform: "translateX(0)" },
     to: { transform: `translateX(${underOffset})` },
+  },
+  // 返回用单独的关键帧，不用 reverse：reverse 会把缓动曲线也倒过来（先慢后快），
+  // 退出显得拖沓。单独写才能和进入同一条曲线（先快后缓）。
+  "@keyframes navigationPopOut": {
+    from: { transform: "translateX(0)" },
+    to: { transform: "translateX(100%)" },
+  },
+  "@keyframes navigationPopUnder": {
+    from: { transform: `translateX(${underOffset})` },
+    to: { transform: "translateX(0)" },
   },
   [`${forward}::view-transition-old(root)`]: {
     animation: `navigationPushUnder ${slide}`,
@@ -51,12 +61,12 @@ const navigationTransitionStyles = {
   },
   // 返回：旧页在上层向右滑出，下面的页面从左侧回到原位。
   [`${back}::view-transition-old(root)`]: {
-    animation: `navigationPushIn ${slide} reverse`,
+    animation: `navigationPopOut ${slide}`,
     boxShadow: "-6px 0 18px rgba(0, 0, 0, 0.08)",
     zIndex: 1,
   },
   [`${back}::view-transition-new(root)`]: {
-    animation: `navigationPushUnder ${slide} reverse`,
+    animation: `navigationPopUnder ${slide}`,
   },
   // 推入本身就是出场动画，骨架不再叠加淡入（只改时长，不会在动画结束后重播）。
   [`html[${directionAttribute}] [data-loading-fade]`]: {
