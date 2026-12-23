@@ -3470,6 +3470,24 @@ $$;
 ALTER FUNCTION "public"."ensure_ledger_placeholder_members"("p_ledger_id" "uuid", "p_display_names" "text"[]) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."entry_habit_tier"("p_record_id" "uuid", "p_created_by" "uuid") RETURNS integer
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case
+        when exists (
+            select 1 from public.transaction_record_import_source s
+            where s.transaction_record_id = p_record_id
+        ) then null
+        when p_created_by is not distinct from (select auth.uid()) then 1
+        else 2
+    end;
+$$;
+
+
+ALTER FUNCTION "public"."entry_habit_tier"("p_record_id" "uuid", "p_created_by" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."exchange_rate_on"("p_from" "text", "p_to" "text", "p_date" "date") RETURNS numeric
     LANGUAGE "plpgsql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5323,13 +5341,24 @@ CREATE OR REPLACE FUNCTION "public"."load_frequent_transaction_merchants"("p_led
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select r.merchant_id, count(*) as record_count
-    from public.transaction_record r
-    join public.merchant m on m.id = r.merchant_id and m.ledger_id = r.ledger_id
-    where r.ledger_id = p_ledger_id and r.status = 'active'
-      and not m.is_archived and public.current_user_is_active_ledger_member(p_ledger_id)
-    group by r.merchant_id
-    order by record_count desc, r.merchant_id
+    with counted as (
+        select r.merchant_id,
+            count(*) filter (where t.tier = 1) as own_count,
+            count(*) filter (where t.tier = 2) as other_count
+        from public.transaction_record r
+        join public.merchant m on m.id = r.merchant_id and m.ledger_id = r.ledger_id
+        cross join lateral (select public.entry_habit_tier(r.id, r.created_by) as tier) t
+        where r.ledger_id = p_ledger_id and r.status = 'active'
+          and not m.is_archived and public.current_user_is_active_ledger_member(p_ledger_id)
+          and t.tier is not null
+        group by r.merchant_id
+    )
+    select c.merchant_id,
+        case when c.own_count > 0 then c.own_count else c.other_count end as record_count
+    from counted c
+    order by (c.own_count > 0) desc,
+        case when c.own_count > 0 then c.own_count else c.other_count end desc,
+        c.merchant_id
     limit greatest(p_limit, 0);
 $$;
 
@@ -5341,6 +5370,21 @@ CREATE OR REPLACE FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" 
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
+    with candidates as (
+        select r.id, r.transaction_at, r.created_at, t.tier
+        from public.transaction_record r
+        cross join lateral (select public.entry_habit_tier(r.id, r.created_by) as tier) t
+        where r.ledger_id = p_ledger_id and r.merchant_id = p_merchant_id
+          and r.status = 'active'
+          and public.current_user_is_active_ledger_member(p_ledger_id)
+          and t.tier is not null
+    ), picked as (
+        select c.id, c.transaction_at, c.created_at
+        from candidates c
+        where c.tier = (select min(tier) from candidates)
+        order by c.transaction_at desc, c.created_at desc, c.id desc
+        limit greatest(p_limit, 0)
+    )
     select coalesce(jsonb_agg(jsonb_build_object(
         'id', r.id,
         'payments', (
@@ -5361,15 +5405,7 @@ CREATE OR REPLACE FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" 
               and c.parent_id is not null and not c.is_archived
         )
     ) order by r.transaction_at desc, r.created_at desc, r.id desc), '[]'::jsonb)
-    from (
-        select id, transaction_at, created_at
-        from public.transaction_record
-        where ledger_id = p_ledger_id and merchant_id = p_merchant_id
-          and status = 'active'
-          and public.current_user_is_active_ledger_member(p_ledger_id)
-        order by transaction_at desc, created_at desc, id desc
-        limit greatest(p_limit, 0)
-    ) r;
+    from picked r;
 $$;
 
 
@@ -5908,13 +5944,18 @@ begin
   if source_account is null then return null; end if;
 
   -- 先用原商家索引定位关联历史，首次报销才聚合账本的报销关联。
+  -- 关联历史按记账人习惯：先看自己亲手记的，没有再看其他成员亲手记的；导入的不算。
   select h.merchant_id into preferred_merchant
-    from public.transaction_offset_merchant_history(p_ledger_id, p_kind, source.merchant_id) h
+    from (select h0.*, min(h0.habit_tier) over () as best_tier
+      from public.transaction_offset_merchant_history(p_ledger_id, p_kind, source.merchant_id) h0) h
+    where h.habit_tier = h.best_tier
     group by h.merchant_id
     order by count(*) desc, max(h.transaction_at) desc, h.merchant_id limit 1;
   if preferred_merchant is null and p_kind = 'reimbursement' then
     select h.merchant_id into preferred_merchant
-      from public.transaction_offset_merchant_history(p_ledger_id, p_kind) h
+      from (select h0.*, min(h0.habit_tier) over () as best_tier
+        from public.transaction_offset_merchant_history(p_ledger_id, p_kind) h0) h
+      where h.habit_tier = h.best_tier
       group by h.merchant_id
       order by count(*) desc, max(h.transaction_at) desc, h.merchant_id limit 1;
   end if;
@@ -6930,6 +6971,30 @@ $$;
 
 
 ALTER FUNCTION "public"."record_account_initial_balance"("p_account_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."record_import_job_unit_source"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+    if new.transaction_record_id is null
+       or new.transaction_record_id is not distinct from old.transaction_record_id then
+        return null;
+    end if;
+    -- 记录必须属于导入任务所在的账本。
+    insert into public.transaction_record_import_source (transaction_record_id, ledger_id, source)
+    select r.id, r.ledger_id, job.source
+    from public.import_job job
+    join public.transaction_record r on r.id = new.transaction_record_id and r.ledger_id = job.ledger_id
+    where job.id = new.job_id
+    on conflict (transaction_record_id) do nothing;
+    return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."record_import_job_unit_source"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."refresh_account_name_scope"() RETURNS "trigger"
@@ -8011,7 +8076,7 @@ $$;
 ALTER FUNCTION "public"."transaction_link_allocations_for_targets"("p_ledger_id" "uuid", "p_target_ids" "uuid"[]) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."transaction_offset_merchant_history"("p_ledger_id" "uuid", "p_kind" "text", "p_source_merchant_id" "uuid" DEFAULT NULL::"uuid") RETURNS TABLE("source_merchant_id" "uuid", "merchant_id" "uuid", "transaction_at" timestamp with time zone)
+CREATE OR REPLACE FUNCTION "public"."transaction_offset_merchant_history"("p_ledger_id" "uuid", "p_kind" "text", "p_source_merchant_id" "uuid" DEFAULT NULL::"uuid") RETURNS TABLE("source_merchant_id" "uuid", "merchant_id" "uuid", "transaction_at" timestamp with time zone, "habit_tier" integer)
     LANGUAGE "sql" STABLE
     AS $$
   with links as not materialized (
@@ -8030,7 +8095,7 @@ CREATE OR REPLACE FUNCTION "public"."transaction_offset_merchant_history"("p_led
     union
     select l.target_id from links l where p_source_merchant_id is null
   )
-  select er.merchant_id, ir.merchant_id, ir.transaction_at
+  select er.merchant_id, ir.merchant_id, ir.transaction_at, public.entry_habit_tier(ir.id, ir.created_by)
     from targets t
     join public.transaction_item e on e.id = t.id and e.ledger_id = p_ledger_id
     join public.transaction_record er on er.id = e.transaction_record_id and er.ledger_id = p_ledger_id and er.status = 'active'
@@ -12580,6 +12645,18 @@ CREATE OR REPLACE VIEW "public"."transaction_item_with_refund_and_manual_settlem
 ALTER VIEW "public"."transaction_item_with_refund_and_manual_settlement" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."transaction_record_import_source" (
+    "transaction_record_id" "uuid" NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "source" "text" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "transaction_record_import_source_source_check" CHECK (("source" = ANY (ARRAY['excel'::"text", 'suishouji'::"text"])))
+);
+
+
+ALTER TABLE "public"."transaction_record_import_source" OWNER TO "postgres";
+
+
 CREATE OR REPLACE VIEW "public"."transaction_record_ledger_rate" WITH ("security_invoker"='true') AS
  SELECT "tr"."ledger_id",
     "tr"."id" AS "record_id",
@@ -12852,6 +12929,11 @@ ALTER TABLE ONLY "public"."transaction_payment"
 
 ALTER TABLE ONLY "public"."transaction_record"
     ADD CONSTRAINT "transaction_record_id_ledger_id_unique" UNIQUE ("id", "ledger_id");
+
+
+
+ALTER TABLE ONLY "public"."transaction_record_import_source"
+    ADD CONSTRAINT "transaction_record_import_source_pkey" PRIMARY KEY ("transaction_record_id");
 
 
 
@@ -13217,6 +13299,10 @@ CREATE OR REPLACE TRIGGER "category_validate_parent" BEFORE INSERT OR UPDATE ON 
 
 
 CREATE OR REPLACE TRIGGER "enqueue_deleted_transaction_attachment" AFTER DELETE ON "public"."transaction_attachment" FOR EACH ROW EXECUTE FUNCTION "public"."enqueue_transaction_attachment_deletion"();
+
+
+
+CREATE OR REPLACE TRIGGER "import_job_unit_record_import_source" AFTER UPDATE OF "transaction_record_id" ON "public"."import_job_unit" FOR EACH ROW EXECUTE FUNCTION "public"."record_import_job_unit_source"();
 
 
 
@@ -13856,6 +13942,16 @@ ALTER TABLE ONLY "public"."transaction_record"
 
 
 
+ALTER TABLE ONLY "public"."transaction_record_import_source"
+    ADD CONSTRAINT "transaction_record_import_source_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."transaction_record_import_source"
+    ADD CONSTRAINT "transaction_record_import_source_transaction_record_id_fkey" FOREIGN KEY ("transaction_record_id") REFERENCES "public"."transaction_record"("id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "public"."transaction_record"
     ADD CONSTRAINT "transaction_record_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE RESTRICT;
 
@@ -14208,6 +14304,13 @@ CREATE POLICY "transaction_payment_select_active_record" ON "public"."transactio
 ALTER TABLE "public"."transaction_record" ENABLE ROW LEVEL SECURITY;
 
 
+ALTER TABLE "public"."transaction_record_import_source" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "transaction_record_import_source_member_read" ON "public"."transaction_record_import_source" FOR SELECT TO "authenticated" USING ("public"."current_user_is_active_ledger_member"("ledger_id"));
+
+
+
 CREATE POLICY "transaction_record_insert_writer" ON "public"."transaction_record" FOR INSERT TO "authenticated" WITH CHECK (("public"."current_user_can_write_ledger"("ledger_id") AND ("status" = 'active'::"text") AND ("created_by" = ( SELECT "auth"."uid"() AS "uid")) AND (("merchant_id" IS NULL) OR (EXISTS ( SELECT 1
    FROM "public"."merchant" "m"
   WHERE (("m"."id" = "transaction_record"."merchant_id") AND ("m"."ledger_id" = "transaction_record"."ledger_id") AND ("m"."is_archived" = false)))))));
@@ -14493,6 +14596,11 @@ GRANT ALL ON FUNCTION "public"."ensure_ledger_placeholder_members"("p_ledger_id"
 
 
 
+REVOKE ALL ON FUNCTION "public"."entry_habit_tier"("p_record_id" "uuid", "p_created_by" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."entry_habit_tier"("p_record_id" "uuid", "p_created_by" "uuid") TO "authenticated";
+
+
+
 REVOKE ALL ON FUNCTION "public"."exchange_rate_on"("p_from" "text", "p_to" "text", "p_date" "date") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."exchange_rate_on"("p_from" "text", "p_to" "text", "p_date" "date") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."exchange_rate_on"("p_from" "text", "p_to" "text", "p_date" "date") TO "service_role";
@@ -14762,6 +14870,10 @@ REVOKE ALL ON FUNCTION "public"."recalculate_transaction_item_settlement_status"
 
 
 REVOKE ALL ON FUNCTION "public"."record_account_initial_balance"("p_account_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."record_import_job_unit_source"() FROM PUBLIC;
 
 
 
@@ -15141,6 +15253,10 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_w
 
 GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund_and_manual_settlement" TO "authenticated";
 GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."transaction_item_with_refund_and_manual_settlement" TO "service_role";
+
+
+
+GRANT SELECT ON TABLE "public"."transaction_record_import_source" TO "authenticated";
 
 
 
