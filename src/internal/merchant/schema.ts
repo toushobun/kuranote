@@ -1,5 +1,7 @@
 import { z } from "@hono/zod-openapi";
 
+import { batchIdsSchema } from "internal/shared/schema/batchIds";
+
 import { merchantTagIconValues } from "config/merchantTagIcons";
 import {
   merchantAliasMaxLength,
@@ -522,6 +524,10 @@ export const merchantListResponseSchema = z.object({
 export const merchantOptionsResponseSchema = z.object({
   merchants: z.array(merchantSummarySchema),
 });
+export const batchArchiveMerchantsRequestSchema = z.object({
+  merchantIds: batchIdsSchema,
+});
+
 export const okResponseSchema = z.object({ ok: z.literal(true) });
 export const errorResponseSchema = z.object({
   error: z.object({

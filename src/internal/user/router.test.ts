@@ -154,6 +154,31 @@ describe("user router", () => {
     );
   });
 
+  it("更新问候语设置时同时刷新 App 偏好设置页", async () => {
+    const updateCurrentProfile = vi.fn().mockResolvedValue({
+      ...profile,
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: ["JP"],
+    });
+    const app = createApp(createContainer({ updateCurrentProfile }));
+
+    const response = await app.request("https://kuranote.example/users/me", {
+      body: JSON.stringify({
+        homeGreetingEnabled: false,
+        homeGreetingHolidayCountries: ["JP"],
+      }),
+      headers: sameOriginHeaders,
+      method: "PATCH",
+    });
+
+    expect(response.status).toBe(200);
+    expect(updateCurrentProfile).toHaveBeenCalledWith({
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: ["JP"],
+    });
+    expect(revalidatePath).toHaveBeenCalledWith(routePaths.settingsPreferences);
+  });
+
   it("更新请求没有字段时返回 400 且不调用 Service 或缓存失效", async () => {
     const updateCurrentProfile = vi.fn();
     const app = createApp(createContainer({ updateCurrentProfile }));

@@ -1,10 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { routePaths } from "config/paths";
 import type { ActivityLogPage, ActivityUndoResult } from "internal/activityLog";
+import { revalidateActivityUndo } from "internal/activityLog/adapter/next/revalidate";
 import { activityFilterTypes } from "internal/activityLog/entity/activityLog";
 import { activityLogErrorMessages } from "internal/activityLog/errors";
 import { createRequestContainer } from "internal/container";
@@ -80,14 +79,6 @@ export async function undoLedgerActivity(
     activityLogErrorMessages.undoFailed,
     async (service) => ({ result: await service.undo(parsed.data) }),
   );
-  if ("result" in state) {
-    [
-      routePaths.dashboard,
-      routePaths.accounts,
-      routePaths.transactions,
-      routePaths.statistics,
-      routePaths.settingsActivity,
-    ].forEach((path) => revalidatePath(path));
-  }
+  if ("result" in state) revalidateActivityUndo();
   return state;
 }

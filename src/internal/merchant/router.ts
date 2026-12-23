@@ -3,12 +3,14 @@ import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
 import type { AppEnv } from "internal/appEnv";
 import {
   archiveMerchantHandler,
+  batchArchiveMerchantsHandler,
   createMerchantHandler,
   listMerchantOptionsHandler,
   listMerchantsHandler,
   updateMerchantHandler,
 } from "internal/merchant/controller/merchantController";
 import {
+  batchArchiveMerchantsRequestSchema,
   createMerchantRequestSchema,
   errorResponseSchema,
   merchantLedgerParamsSchema,
@@ -25,6 +27,7 @@ import {
 } from "internal/shared/http/openApiErrorResponses";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
 import { openApiTags } from "internal/shared/http/openApiTags";
+import { batchArchiveSummarySchema } from "internal/shared/schema/batchIds";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -121,6 +124,29 @@ export const archiveMerchantRoute = createRoute({
   },
 });
 
+export const batchArchiveMerchantsRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "批量删除（归档）商家",
+  description: "已经删除的商家跳过并计数。",
+  method: "post",
+  path: "/{ledgerId}/merchants/batch-delete",
+  request: {
+    params: merchantLedgerParamsSchema,
+    body: {
+      content: {
+        "application/json": { schema: batchArchiveMerchantsRequestSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: { "application/json": { schema: batchArchiveSummarySchema } },
+      description: "处理完成",
+    },
+    ...errorResponses,
+  },
+});
+
 export const merchantRouter = new OpenAPIHono<AppEnv>();
 
 merchantRouter.use("*", sameOriginMiddleware);
@@ -129,3 +155,7 @@ merchantRouter.openapi(listMerchantOptionsRoute, listMerchantOptionsHandler);
 merchantRouter.openapi(createMerchantRoute, createMerchantHandler);
 merchantRouter.openapi(updateMerchantRoute, updateMerchantHandler);
 merchantRouter.openapi(archiveMerchantRoute, archiveMerchantHandler);
+merchantRouter.openapi(
+  batchArchiveMerchantsRoute,
+  batchArchiveMerchantsHandler,
+);

@@ -2,6 +2,7 @@ import type { z } from "@hono/zod-openapi";
 
 import { revalidateCategoryMutation } from "internal/category/adapter/next/revalidate";
 import {
+  batchArchiveCategoriesRequestSchema,
   categoryLedgerParamsSchema,
   categoryParamsSchema,
   createCategoryRequestSchema,
@@ -99,4 +100,20 @@ export const reorderCategoriesHandler = async (
   revalidateCategoryMutation();
 
   return c.json({ ok: true as const }, 200);
+};
+
+export const batchArchiveCategoriesHandler = async (
+  c: ControllerContext<{
+    json: z.infer<typeof batchArchiveCategoriesRequestSchema>;
+    param: CategoryLedgerParams;
+  }>,
+) => {
+  const userId = requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  const summary = await c.get("container").category.service.archiveMany({
+    categoryIds: [...new Set(c.req.valid("json").categoryIds)],
+    ledgerId: c.req.valid("param").ledgerId,
+    userId,
+  });
+  if (summary.deletedCount > 0) revalidateCategoryMutation();
+  return c.json(summary, 200);
 };
