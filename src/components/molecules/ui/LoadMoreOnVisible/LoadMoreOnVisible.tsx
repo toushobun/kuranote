@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
-import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
+
+import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 
 /** 页尾进入当前滚动容器的可视范围时加载下一页。 */
 export function LoadMoreOnVisible({
@@ -54,11 +55,8 @@ export function LoadMoreOnVisible({
   if (!enabled) return null;
 
   return (
-    <Stack
-      ref={sentinelRef}
-      sx={{ alignItems: "center", minHeight: 40, py: 1 }}
-    >
-      {isLoading ? <CircularProgress size={22} /> : null}
+    <Stack ref={sentinelRef} sx={{ minHeight: 40 }}>
+      {isLoading ? <InlineLoading /> : null}
     </Stack>
   );
 }

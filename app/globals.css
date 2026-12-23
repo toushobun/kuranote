@@ -11,18 +11,12 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  overflow-x: hidden;
-}
-
-@supports (overflow: clip) {
-  html,
-  body {
-    /* hidden 会让 body 变成滚动容器，页面里的吸顶标题（明细月份）无法贴着窗口顶部；clip 只裁切不滚动。 */
-    overflow-x: clip;
-  }
 }
 
 html {
+  /* 只在 html 上隐藏横向溢出（作用到整个视口）。body 若也设 overflow 会变成滚动容器，
+     吸顶标题（明细月份）无法贴着窗口顶部；clip 疑似让 iPhone 桌面 App 里的折叠动画闪烁，也不用（#1285）。 */
+  overflow-x: hidden;
   /* 文档画布统一铺设固定背景，安全区和滚动内容不再重复绘制渐变。 */
   background: var(--user-theme-page-bg) fixed;
 }

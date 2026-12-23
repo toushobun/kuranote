@@ -5,7 +5,6 @@ import ExpandLessRoundedIcon from "@mui/icons-material/ExpandLessRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
@@ -15,6 +14,7 @@ import {
   isLinkCandidateSettled,
 } from "internal/transaction";
 import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
+import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { mergeUniqueById } from "utils/collections";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
 import { TransactionLinkCandidateCards } from "../TransactionLinkCandidateCards/TransactionLinkCandidateCards";
@@ -347,7 +347,7 @@ export function TransactionLinkCandidatePanel(
           );
         })
       )}
-      {loading ? <CircularProgress size={24} /> : null}
+      {loading ? <InlineLoading /> : null}
       {page && showEmptyMessage ? (
         searching ? (
           <SearchNoResults />
@@ -373,7 +373,7 @@ export function TransactionLinkCandidatePanel(
                 candidates={settledCandidates}
                 {...cardProps}
               />
-              {settledLoading ? <CircularProgress size={24} /> : null}
+              {settledLoading ? <InlineLoading /> : null}
               <LoadMoreOnVisible
                 enabled={settledPage?.nextOffset != null && !settledError}
                 isLoading={settledLoading}

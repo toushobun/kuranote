@@ -13,6 +13,7 @@ import {
   ConfirmationDialog,
   DeleteConfirmationDialog,
   type ConfirmationDialogProps,
+  usePreloadDeleteIllustration,
 } from "molecules/ui/OperationFeedbackDialogs";
 
 export type ConfirmDialogOptions = Pick<
@@ -47,6 +48,8 @@ export function ConfirmDialogProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const resolveRef = useRef<((result: boolean) => void) | null>(null);
   const pendingRef = useRef(false);
+  // 全站共用的确认弹窗随 AppShell 常驻，进 App 后就把删除插画准备好。
+  usePreloadDeleteIllustration();
 
   const confirm = useCallback((nextOptions: ConfirmDialogOptions) => {
     return new Promise<boolean>((resolve) => {

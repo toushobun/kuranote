@@ -7,6 +7,8 @@ export const transactionFlowLabels = {
 export const transactionPageMessages = {
   title: "小票明细",
   backToTransactions: "返回明细页",
+  filterLabel: "筛选",
+  searchLabel: "搜索",
 } as const;
 
 /** 记账保存、删除成功后的提示（直接保存与后台上传共用）。 */

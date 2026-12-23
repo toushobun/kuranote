@@ -72,9 +72,11 @@ function ConcurrentConfirmTrigger() {
 
 function renderProvider() {
   return render(
-    <ConfirmDialogProvider>
-      <ConfirmDialogTrigger />
-    </ConfirmDialogProvider>,
+    <UserThemeProvider>
+      <ConfirmDialogProvider>
+        <ConfirmDialogTrigger />
+      </ConfirmDialogProvider>
+    </UserThemeProvider>,
   );
 }
 
@@ -132,9 +134,11 @@ describe("ConfirmDialogProvider", () => {
 
   it("新的 confirm 调用会将前一个未完成调用按取消处理", async () => {
     render(
-      <ConfirmDialogProvider>
-        <ConcurrentConfirmTrigger />
-      </ConfirmDialogProvider>,
+      <UserThemeProvider>
+        <ConfirmDialogProvider>
+          <ConcurrentConfirmTrigger />
+        </ConfirmDialogProvider>
+      </UserThemeProvider>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "连续打开确认" }));

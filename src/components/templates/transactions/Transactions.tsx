@@ -1,21 +1,14 @@
 "use client";
 
-import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { routePaths } from "config/paths";
-import { listSelectionMessages } from "config/listSelectionMessages";
 import {
   transactionBatchDeleteMessages,
-  transactionPageMessages,
   transactionSaveResultMessages,
 } from "config/transactionMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -44,6 +37,7 @@ import {
 import { TransactionActiveFilterBar } from "./TransactionActiveFilterBar/TransactionActiveFilterBar";
 import { TransactionFilterSheet } from "./TransactionFilterSheet/TransactionFilterSheet";
 import { transactionFilterMessages } from "./transactionFilterConfig";
+import { TransactionsPageHeader } from "./TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
 import {
   transactionPageContentSx,
@@ -193,46 +187,12 @@ export function TransactionsTemplate({
             unit={transactionBatchDeleteMessages.unit}
           />
         ) : (
-          <Stack
-            direction="row"
-            sx={{ alignItems: "center", justifyContent: "space-between" }}
-          >
-            <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-              {transactionPageMessages.title}
-            </Typography>
-
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-              {canSelect ? (
-                <Button
-                  onClick={() => selection.enter()}
-                  sx={headerTextActionSx}
-                >
-                  {listSelectionMessages.enter}
-                </Button>
-              ) : null}
-              <IconButton
-                aria-label="搜索"
-                onClick={openSearchPage}
-                sx={headerActionSx}
-              >
-                <SearchRoundedIcon />
-              </IconButton>
-              <IconButton
-                aria-label="筛选"
-                onClick={openFilterDialog}
-                sx={headerActionSx}
-              >
-                <Badge
-                  color="warning"
-                  invisible={!hasActiveDisplaySettings}
-                  overlap="circular"
-                  variant="dot"
-                >
-                  <FilterAltOutlinedIcon />
-                </Badge>
-              </IconButton>
-            </Stack>
-          </Stack>
+          <TransactionsPageHeader
+            hasActiveDisplaySettings={hasActiveDisplaySettings}
+            onFilter={openFilterDialog}
+            onSearch={openSearchPage}
+            onSelect={canSelect ? () => selection.enter() : undefined}
+          />
         )}
 
         {displayContentLoading ? (
@@ -341,27 +301,3 @@ export function TransactionsTemplate({
     </Box>
   );
 }
-
-const headerTextActionSx = {
-  fontSize: 16,
-  fontWeight: 900,
-  minWidth: 0,
-  px: 1,
-};
-
-const headerActionSx = {
-  "@media (hover: hover)": {
-    "&:hover": {
-      bgcolor: "var(--user-theme-badge-bg)",
-    },
-  },
-  color: "text.primary",
-  height: 40,
-  p: 0,
-  transition: "background-color 120ms ease, transform 120ms ease",
-  width: 40,
-  "&:active": {
-    bgcolor: "var(--user-theme-field-card-selected-bg)",
-    transform: "translateY(1px)",
-  },
-};
