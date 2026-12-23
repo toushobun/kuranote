@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r=e((()=>{t={expense:{background:`var(--user-theme-negative-bg)`,text:`var(--user-theme-negative-amount)`},income:{background:`var(--user-theme-income-bg)`,text:`var(--user-theme-income-amount)`}},n=`var(--user-theme-tx-accent)`}));export{n,t as r,r as t};
