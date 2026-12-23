@@ -33,42 +33,47 @@ export default function CategoriesLoadingPage() {
             href: routePaths.settings,
             label: categoryPageMessages.backToSettings,
           }}
+          stickyHeader
           title={categoryPageMessages.title}
+          toolbar={
+            <Stack spacing={{ xs: 2, sm: 2.5 }}>
+              <Skeleton
+                height={46}
+                sx={{ borderRadius: `${designTokens.radius.full}px` }}
+                variant="rounded"
+              />
+              <Skeleton
+                height={40}
+                sx={{ borderRadius: `${designTokens.radius.full}px` }}
+                variant="rounded"
+              />
+            </Stack>
+          }
         >
-          <Stack spacing={2.5}>
-            <Skeleton
-              height={40}
-              variant="rounded"
-              sx={{ borderRadius: `${designTokens.radius.full}px` }}
-            />
-            <Skeleton height={48} variant="rounded" />
-            <Skeleton width={160} />
-
-            <DataItemCardList>
-              {categoryLoadingRows.map((row) => (
-                <DataItemCard
-                  disablePadding
-                  key={row}
-                  sx={{ px: dataItemCardPadding }}
+          <DataItemCardList>
+            {categoryLoadingRows.map((row) => (
+              <DataItemCard
+                disablePadding
+                key={row}
+                sx={{ px: dataItemCardPadding }}
+              >
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ alignItems: "center", minHeight: 60, py: 0.75 }}
                 >
-                  <Stack
-                    direction="row"
-                    spacing={1}
-                    sx={{ alignItems: "center", minHeight: 60, py: 0.75 }}
-                  >
-                    <Skeleton height={34} variant="circular" width={34} />
-                    <Skeleton height={38} variant="rounded" width={38} />
-                    <Stack spacing={0.75} sx={{ flex: 1 }}>
-                      <Skeleton width="42%" />
-                      <Skeleton width="28%" />
-                    </Stack>
-                    <Skeleton height={32} variant="circular" width={32} />
-                    <Skeleton height={32} variant="circular" width={32} />
+                  <Skeleton height={34} variant="circular" width={34} />
+                  <Skeleton height={38} variant="rounded" width={38} />
+                  <Stack spacing={0.75} sx={{ flex: 1 }}>
+                    <Skeleton width="42%" />
+                    <Skeleton width="28%" />
                   </Stack>
-                </DataItemCard>
-              ))}
-            </DataItemCardList>
-          </Stack>
+                  <Skeleton height={32} variant="circular" width={32} />
+                  <Skeleton height={32} variant="circular" width={32} />
+                </Stack>
+              </DataItemCard>
+            ))}
+          </DataItemCardList>
         </SettingsPageLayout>
       </Box>
     </LoadingFade>

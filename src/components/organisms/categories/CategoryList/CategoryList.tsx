@@ -28,12 +28,10 @@ import {
   categoryArchiveMessages,
   categoryMoveMessages,
   categoryPageMessages,
-  categorySearchMessages,
   categorySystemMessages,
 } from "config/categoryMessages";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { transactionFlowLabels } from "config/transactionMessages";
-import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -43,13 +41,11 @@ import {
 } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCard";
 import { useGroupExpansion } from "molecules/ui/ExpandableGroupCard/useGroupExpansion";
 import { expandableGroupContentRowBleedSx } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
-import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import {
   SortableItem,
   type SortableHandleProps,
 } from "molecules/ui/SortableList/SortableItem";
-import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
 import { useListSelectionActive } from "organisms/listSelection/useListSelection";
 import { designTokens } from "theme/theme";
 import { transactionFlowColors } from "theme/transactionColors";
@@ -68,16 +64,17 @@ import { CategoryMergeSection } from "../CategoryMergeSection/CategoryMergeSecti
 import { CategoryRow } from "../CategoryRow/CategoryRow";
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
 import { CategoryParentDropZone, CategoryTreeDnd } from "./CategoryTreeDnd";
+import type { CategoryListFilters } from "./CategoryListToolbar";
 import { useCategoryList } from "./useCategoryList";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
-  /** 传入时搜索框右边显示「选择」，进入多选删除（#1327）。 */
-  onEnterSelection?: () => void;
   archivePending?: boolean;
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
   categories: CategoryTreeItem[];
+  /** 顶部的支出/收入与搜索词（CategoryListToolbar 在页面顶部固定的一排里）。 */
+  filters: Pick<CategoryListFilters, "searchQuery" | "selectedType">;
   /** 展开状态按账本记在本次浏览里。 */
   ledgerId: string;
   loadRecordCountsAction: CategoryRecordCountsLoadAction;
@@ -178,13 +175,13 @@ export function CategoryList({
   archiveState = initialArchiveState,
   canManageCategories = true,
   categories,
+  filters,
   loadRecordCountsAction,
   mergeCategoryAction,
   mergePending = false,
   mergeState = initialArchiveState,
   ledgerId,
   moveCategoryAction,
-  onEnterSelection,
   onMoveFeedback,
   onReorderError,
   reorderCategoryAction,
@@ -193,6 +190,7 @@ export function CategoryList({
   updateState,
 }: CategoryListProps) {
   const selecting = useListSelectionActive();
+  const { selectedType } = filters;
   const {
     closeEditor,
     editingCategory,
@@ -200,21 +198,18 @@ export function CategoryList({
     editingName,
     isEditorOpen,
     isSearching,
-    searchQuery,
-    setSearchQuery,
     isPending,
     openEditor,
     editorDirty,
     resetEditor,
-    selectedType,
     setEditingIconName,
     setEditingName,
-    setSelectedType,
     submitCategoryMove,
     submitCategoryOrder,
     searchResults,
     visibleCategories,
   } = useCategoryList({
+    ...filters,
     categories,
     moveCategoryAction,
     onMoveFeedback,
@@ -241,33 +236,12 @@ export function CategoryList({
   useCategoryActionSuccess(archiveState, closeEditor);
   useCategoryActionSuccess(mergeState, closeEditor);
 
-  const searchPlaceholder = categorySearchMessages.placeholder(
-    transactionFlowLabels[selectedType],
-  );
-
   if (categories.length === 0) {
     return <EmptyState title="还没有分类" />;
   }
 
   return (
     <Stack spacing={2.5}>
-      <FlowTypeTabs
-        ariaLabel={categoryPageMessages.typeTabsLabel}
-        onChange={setSelectedType}
-        value={selectedType}
-      />
-      <ListSearchField
-        ariaLabel={searchPlaceholder}
-        onChange={setSearchQuery}
-        placeholder={searchPlaceholder}
-        trailing={
-          onEnterSelection && !selecting ? (
-            <ListSelectionEnterButton onClick={onEnterSelection} />
-          ) : null
-        }
-        value={searchQuery}
-      />
-
       {isSearching ? (
         searchResults.length === 0 ? (
           <SearchNoResults />

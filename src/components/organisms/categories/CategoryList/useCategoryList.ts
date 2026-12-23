@@ -24,6 +24,8 @@ type UseCategoryListParams = {
   onMoveFeedback: (state: CategoryActionState) => void;
   onReorderError: (state: CategoryActionState) => void;
   reorderCategoryAction: CategoryReorderAction;
+  searchQuery: string;
+  selectedType: TransactionType;
 };
 
 /** 小分类移到其他大分类：从原大分类拿出，按 orderedIds 排进目标大分类。 */
@@ -93,6 +95,8 @@ export function useCategoryList({
   onMoveFeedback,
   onReorderError,
   reorderCategoryAction,
+  searchQuery,
+  selectedType,
 }: UseCategoryListParams) {
   const {
     orderedItems: orderedCategories,
@@ -104,8 +108,6 @@ export function useCategoryList({
     onError: onReorderError,
     fallbackMessage: "分类排序保存失败，请稍后重试。",
   });
-  const [selectedType, setSelectedType] = useState<TransactionType>("expense");
-  const [searchQuery, setSearchQuery] = useState("");
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [editingName, setEditingName] = useState("");
   const [editingIconName, setEditingIconName] =
@@ -208,16 +210,12 @@ export function useCategoryList({
     editingName,
     isEditorOpen,
     isSearching,
-    searchQuery,
-    setSearchQuery,
     isPending,
     openEditor,
     editorDirty,
     resetEditor,
-    selectedType,
     setEditingIconName,
     setEditingName,
-    setSelectedType,
     submitCategoryMove,
     submitCategoryOrder,
     searchResults,

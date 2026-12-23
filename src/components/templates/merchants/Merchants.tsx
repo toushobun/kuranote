@@ -129,21 +129,25 @@ export function MerchantsTemplate({
             />
           ) : undefined
         }
+        stickyHeader
         title={merchantPageMessages.title}
+        toolbar={
+          hasMerchants ? (
+            <ListSearchField
+              ariaLabel={merchantText.searchAriaLabel}
+              onChange={setKeyword}
+              placeholder={merchantText.searchPlaceholder}
+              trailing={
+                batchDelete.enabled && !selection.active ? (
+                  <ListSelectionEnterButton onClick={() => selection.enter()} />
+                ) : null
+              }
+              value={keyword}
+            />
+          ) : null
+        }
       >
-        {hasMerchants ? (
-          <ListSearchField
-            ariaLabel={merchantText.searchAriaLabel}
-            onChange={setKeyword}
-            placeholder={merchantText.searchPlaceholder}
-            trailing={
-              batchDelete.enabled && !selection.active ? (
-                <ListSelectionEnterButton onClick={() => selection.enter()} />
-              ) : null
-            }
-            value={keyword}
-          />
-        ) : (
+        {hasMerchants ? null : (
           <MerchantEmptyState
             canManageMerchants={canManageMerchants}
             onCreate={() => setAddView("sheet")}

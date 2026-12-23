@@ -1,8 +1,26 @@
+import Stack from "@mui/material/Stack";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 
 import { CategoryList } from "./CategoryList";
+import {
+  CategoryListToolbar,
+  useCategoryListFilters,
+} from "./CategoryListToolbar";
+
+/** 页面上支出/收入与搜索框在顶部固定的一排里，这里一起显示。 */
+function CategoryListWithToolbar(
+  props: Omit<Parameters<typeof CategoryList>[0], "filters">,
+) {
+  const filters = useCategoryListFilters();
+  return (
+    <Stack spacing={2.5}>
+      <CategoryListToolbar filters={filters} />
+      <CategoryList {...props} filters={filters} />
+    </Stack>
+  );
+}
 
 const categories = [
   {
@@ -68,7 +86,7 @@ const categories = [
 
 const meta = {
   title: "Organisms/Categories/CategoryList",
-  component: CategoryList,
+  component: CategoryListWithToolbar,
   decorators: [
     (Story) => (
       <ConfirmDialogProvider>
@@ -88,7 +106,7 @@ const meta = {
     reorderCategoryAction: async () => ({}),
     updateCategoryAction: async () => {},
   },
-} satisfies Meta<typeof CategoryList>;
+} satisfies Meta<typeof CategoryListWithToolbar>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

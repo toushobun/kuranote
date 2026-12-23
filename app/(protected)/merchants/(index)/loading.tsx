@@ -26,18 +26,20 @@ export default function MerchantsLoading() {
           href: routePaths.settings,
           label: merchantPageMessages.backToSettings,
         }}
+        stickyHeader
         title={merchantPageMessages.title}
+        toolbar={
+          <SectionCard
+            sx={{ borderRadius: `${designTokens.radius.full}px`, p: 0.75 }}
+          >
+            <Skeleton
+              height={32}
+              sx={{ borderRadius: `${designTokens.radius.full}px` }}
+              variant="rounded"
+            />
+          </SectionCard>
+        }
       >
-        <SectionCard
-          sx={{ borderRadius: `${designTokens.radius.full}px`, p: 0.75 }}
-        >
-          <Skeleton
-            height={32}
-            sx={{ borderRadius: `${designTokens.radius.full}px` }}
-            variant="rounded"
-          />
-        </SectionCard>
-
         <DataItemCardList>
           {skeletonGroups.map((key) => (
             <Skeleton

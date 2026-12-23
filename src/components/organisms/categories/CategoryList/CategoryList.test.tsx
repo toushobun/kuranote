@@ -28,6 +28,10 @@ import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacin
 import { findKuraItemIcon } from "test/kuraItemIcon";
 
 import { CategoryList } from "./CategoryList";
+import {
+  CategoryListToolbar,
+  useCategoryListFilters,
+} from "./CategoryListToolbar";
 import { toParentDropId } from "./categoryTreeOrder";
 
 const expenseRootId = "00000000-0000-4000-8000-000000000101";
@@ -84,7 +88,20 @@ function expandFirstCategoryIfNeeded(expandFirst: boolean) {
   if (toggle) fireEvent.click(toggle);
 }
 
-function defaultListProps(): Parameters<typeof CategoryList>[0] {
+type ListProps = Omit<Parameters<typeof CategoryList>[0], "filters">;
+
+/** 页面上支出/收入与搜索框在顶部固定的一排里，测试里一起渲染。 */
+function CategoryListWithToolbar(props: ListProps) {
+  const filters = useCategoryListFilters();
+  return (
+    <>
+      <CategoryListToolbar filters={filters} />
+      <CategoryList {...props} filters={filters} />
+    </>
+  );
+}
+
+function defaultListProps(): ListProps {
   return {
     archiveCategoryAction: vi.fn(async () => {}),
     categories,
@@ -99,13 +116,10 @@ function defaultListProps(): Parameters<typeof CategoryList>[0] {
   };
 }
 
-function renderList(
-  overrides: Partial<Parameters<typeof CategoryList>[0]> = {},
-  expandFirst = true,
-) {
+function renderList(overrides: Partial<ListProps> = {}, expandFirst = true) {
   const result = render(
     <ConfirmDialogTestProviders>
-      <CategoryList {...defaultListProps()} {...overrides} />
+      <CategoryListWithToolbar {...defaultListProps()} {...overrides} />
     </ConfirmDialogTestProviders>,
   );
 
@@ -115,13 +129,13 @@ function renderList(
 }
 
 function renderListWithTheme(
-  overrides: Partial<Parameters<typeof CategoryList>[0]> = {},
+  overrides: Partial<ListProps> = {},
   expandFirst = true,
 ) {
   const result = render(
     <ThemeProvider theme={theme}>
       <ConfirmDialogTestProviders>
-        <CategoryList {...defaultListProps()} {...overrides} />
+        <CategoryListWithToolbar {...defaultListProps()} {...overrides} />
       </ConfirmDialogTestProviders>
     </ThemeProvider>,
   );

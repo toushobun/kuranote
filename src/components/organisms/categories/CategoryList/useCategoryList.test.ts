@@ -5,6 +5,7 @@ import { categoryMoveMessages } from "config/categoryMessages";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
 import type { CategoryReorderAction, CategoryTreeItem } from "types/categories";
 
+import { useCategoryListFilters } from "./CategoryListToolbar";
 import { applyCategoryMove, useCategoryList } from "./useCategoryList";
 
 const categories: CategoryTreeItem[] = [
@@ -37,14 +38,20 @@ function renderCategoryListHook(
 ) {
   return {
     ...renderHook(
-      ({ categoryItems }: { categoryItems: CategoryTreeItem[] }) =>
-        useCategoryList({
-          categories: categoryItems,
-          moveCategoryAction: vi.fn(async () => ({})),
-          onMoveFeedback: vi.fn(),
-          onReorderError,
-          reorderCategoryAction,
-        }),
+      ({ categoryItems }: { categoryItems: CategoryTreeItem[] }) => {
+        const filters = useCategoryListFilters();
+        return {
+          ...filters,
+          ...useCategoryList({
+            ...filters,
+            categories: categoryItems,
+            moveCategoryAction: vi.fn(async () => ({})),
+            onMoveFeedback: vi.fn(),
+            onReorderError,
+            reorderCategoryAction,
+          }),
+        };
+      },
       { initialProps: { categoryItems: initialCategories } },
     ),
     onReorderError,
@@ -368,6 +375,8 @@ describe("useCategoryList", () => {
       const { result } = renderHook(() =>
         useCategoryList({
           categories: withChild,
+          searchQuery: "",
+          selectedType: "expense",
           moveCategoryAction,
           onMoveFeedback,
           onReorderError: vi.fn(),
