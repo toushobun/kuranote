@@ -1329,6 +1329,11 @@ begin
             when v_after ->> 'status' = 'pending' and v_before is null then 'create'
             when v_before ->> 'status' = 'pending' and v_after ->> 'status' = 'revoked' then 'delete'
         end
+        when 'recurring' then case
+            when v_before is null then 'create'
+            when v_after is null then 'delete'
+            else 'update'
+        end
     end;
     -- 只改了昵称、邀请被接受（由成员加入记录）等不单独记录。
     if v_change is null then
@@ -1378,6 +1383,10 @@ begin
         when 'ledger_invite' then
             perform public.capture_setting_activity(
                 'invite', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
+            );
+        when 'recurring_entry' then
+            perform public.capture_setting_activity(
+                'recurring', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
             );
     end case;
     return null;
@@ -5309,7 +5318,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_filter_group"("p_target_typ
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     select case
-        when p_target_type = 'import' then 'transaction_record'
+        when p_target_type in ('import', 'recurring') then 'transaction_record'
         when p_target_type in ('member', 'invite') then 'ledger'
         else p_target_type
     end;
@@ -5323,7 +5332,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_log_only_type"("p_target_ty
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select p_target_type in ('ledger', 'member', 'invite', 'import');
+    select p_target_type in ('ledger', 'member', 'invite', 'import', 'recurring');
 $$;
 
 
@@ -5339,7 +5348,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
     "after" "jsonb",
     "summary" "jsonb" NOT NULL,
     CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
-    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text"])))
+    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text", 'recurring'::"text"])))
 );
 
 
@@ -5706,6 +5715,24 @@ CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_snapshot"("p_target
             from public.ledger_invite li
             left join public.ledger_placeholder_member p on p.id = li.placeholder_id
             where li.id = p_target_id
+        )
+        -- 定期记账：生成起始日（关掉再开时自动调整）不算修改；记什么、日期规则只比较是否改过。
+        when 'recurring' then (
+            select jsonb_build_object(
+                'name', e.name,
+                'enabled', e.enabled,
+                'frequency', e.frequency,
+                'dueAction', e.due_action,
+                'autoTime', to_char(e.auto_time, 'HH24:MI'),
+                'endDate', e.end_date,
+                'schedule', md5(jsonb_build_array(
+                    e.day_rule, e.day_of_month, e.month, e.weekday,
+                    e.holiday_shift, e.holiday_country, e.start_date
+                )::text),
+                'content', md5(e.template::text)
+            )
+            from public.recurring_entry e
+            where e.id = p_target_id
         )
     end;
 $$;
@@ -13919,7 +13946,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_entity_activity_state" (
     "ledger_id" "uuid" NOT NULL,
     "snapshot" "jsonb" NOT NULL,
     "tx_id" "xid8" NOT NULL,
-    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text"])))
+    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'recurring'::"text"])))
 );
 
 
@@ -15334,6 +15361,10 @@ CREATE OR REPLACE TRIGGER "merchant_tag_links_validate_ledger" BEFORE INSERT OR 
 
 
 CREATE OR REPLACE TRIGGER "merchant_tags_require_management_permission" BEFORE INSERT OR DELETE OR UPDATE ON "public"."merchant_tags" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_ledger_management_permission"('ledger_id');
+
+
+
+CREATE CONSTRAINT TRIGGER "recurring_entry_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."recurring_entry" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_setting_activity_trigger"();
 
 
 

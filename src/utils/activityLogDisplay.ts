@@ -19,6 +19,7 @@ import {
 } from "internal/activityLog";
 import { accountTypeOptions } from "internal/account";
 import { transactionFlowLabels } from "config/transactionMessages";
+import { recurringMessages } from "config/recurringMessages";
 import { ledgerRoleLabels } from "types/ledgers";
 import { formatAmount } from "utils/accounts";
 
@@ -63,7 +64,15 @@ export function formatActivityDateTime(value: string, now: Date = new Date()) {
 }
 
 function entityName(target: ActivityEntityTarget | ActivitySettingTarget) {
-  return (target.after ?? target.before)?.name ?? "";
+  const name = (target.after ?? target.before)?.name ?? "";
+  return !name && target.targetType === "recurring" ? m.unnamed : name;
+}
+
+function recurringLabel(
+  labels: Record<string, string>,
+  key: string | undefined,
+) {
+  return key ? (labels[key] ?? key) : m.emptyValue;
 }
 
 function roleLabel(role: string | null | undefined) {
@@ -237,6 +246,21 @@ function settingVerb(
         : verbs.inviteCreate;
     case "import":
       return target.change === "delete" ? verbs.importUndo : verbs.importCreate;
+    case "recurring": {
+      if (target.change === "create") return verbs.recurringCreate;
+      if (target.change === "delete") return verbs.recurringDelete;
+      const before = target.beforeSnapshot;
+      const after = target.afterSnapshot;
+      if (before && after && before.enabled !== after.enabled) {
+        const others = buildSettingDiffRows(before, after).filter(
+          (row) => row.label !== m.diffLabels.enabled,
+        );
+        if (others.length === 0) {
+          return after.enabled ? verbs.recurringEnable : verbs.recurringDisable;
+        }
+      }
+      return verbs.recurringUpdate;
+    }
   }
 }
 
@@ -326,14 +350,17 @@ function settingTargetText(target: ActivitySettingTarget) {
       ? `${name} · ${m.importCounts(summary.successCount ?? 0, summary.failureCount ?? 0)}`
       : name;
   }
-  if (target.targetType === "ledger") {
+  if (target.targetType === "ledger" || target.targetType === "recurring") {
     const before = target.before?.name;
     const after = target.after?.name;
     const rows =
       target.beforeSnapshot && target.afterSnapshot
         ? buildSettingDiffRows(target.beforeSnapshot, target.afterSnapshot)
         : [];
-    const others = rows.filter((row) => row.label !== m.diffLabels.name);
+    const others = rows.filter(
+      (row) =>
+        row.label !== m.diffLabels.name && row.label !== m.diffLabels.enabled,
+    );
     if (others.length > 0) {
       return others.map(m.settingChangeText).join("、");
     }
@@ -686,7 +713,8 @@ export function buildSettingDiffRows(
       after: value(after.name),
       before: value(before.name),
       label: m.diffLabels.name,
-      present: after.baseCurrency !== undefined,
+      present:
+        after.baseCurrency !== undefined || after.frequency !== undefined,
     },
     {
       after: value(after.baseCurrency),
@@ -712,6 +740,42 @@ export function buildSettingDiffRows(
       label: m.diffLabels.role,
       present: after.role !== undefined && after.status !== undefined,
     },
+    {
+      after: toggle(after.enabled),
+      before: toggle(before.enabled),
+      label: m.diffLabels.enabled,
+      present: after.enabled !== undefined,
+    },
+    {
+      after: recurringLabel(recurringMessages.frequencies, after.frequency),
+      before: recurringLabel(recurringMessages.frequencies, before.frequency),
+      label: m.diffLabels.frequency,
+      present: after.frequency !== undefined,
+    },
+    {
+      after: recurringLabel(recurringMessages.dueActions, after.dueAction),
+      before: recurringLabel(recurringMessages.dueActions, before.dueAction),
+      label: m.diffLabels.dueAction,
+      present: after.dueAction !== undefined,
+    },
+    {
+      after: value(after.autoTime),
+      before: value(before.autoTime),
+      label: m.diffLabels.autoTime,
+      present: after.autoTime !== undefined,
+    },
+    {
+      after: after.endDate ?? recurringMessages.noEnd,
+      before: before.endDate ?? recurringMessages.noEnd,
+      label: m.diffLabels.endDate,
+      present: after.endDate !== undefined,
+    },
+    ...(["schedule", "content"] as const).map((key) => ({
+      after: after[key] === before[key] ? "" : m.changedValues.after,
+      before: after[key] === before[key] ? "" : m.changedValues.before,
+      label: m.diffLabels[key],
+      present: after[key] !== undefined,
+    })),
   ];
   return rows
     .filter((row) => row.present && row.before !== row.after)
