@@ -440,17 +440,26 @@ export const entryAnniversaryGreeting = {
   title: (years: number) => string;
 };
 
-/** 倒计时的提前天数与小标题。 */
-export const holidayCountdownSubtitles = {
-  30: "可以慢慢计划起来了",
-  14: "想去哪儿、买什么，先记下来",
-  7: "期待一下吧",
-  3: "准备得怎么样了？",
-  2: "就快到了",
-  1: "今晚早点休息",
-} as const;
+/** 倒计时提前的天数：1 个月、2 周、1 周、3 天、2 天、1 天。 */
+export const holidayCountdownDayOptions = [30, 14, 7, 3, 2, 1] as const;
 
-export type HolidayCountdownDays = keyof typeof holidayCountdownSubtitles;
+export type HolidayCountdownDays = (typeof holidayCountdownDayOptions)[number];
+
+/** 倒计时的小标题：所有节日共用，按时间段每段 2 句轮换。 */
+export function formatHolidayCountdownSubtitles(
+  name: string,
+): TimeSlotSubtitles<readonly [string, string]> {
+  return [
+    [`离${name}不远了，先去睡吧`, `梦里先过个${name}`],
+    [`天快亮了，${name}也近了`, `再眯一会儿，${name}在等你`],
+    [`早上好，${name}越来越近`, "带着期待，开始今天"],
+    [`${name}想怎么过？先想想`, "想买的东西，先记进清单"],
+    [`午饭后，规划一下${name}吧`, `${name}的预算，留好了吗？`],
+    [`再忙也想想${name}吧`, `下班路上，盘算一下${name}`],
+    [`今晚定一下${name}的计划？`, `离${name}又近了一天`],
+    [`早点睡，${name}就更近了`, `数着日子，等${name}`],
+  ];
+}
 
 export function formatHolidayCountdownTitle(
   name: string,
