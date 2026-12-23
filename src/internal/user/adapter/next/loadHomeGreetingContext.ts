@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 import { serverFallbackTimeZone } from "config/dateTime";
 import { createRequestContainer } from "internal/container";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
@@ -43,6 +45,8 @@ export async function loadHomeGreetingContext(): Promise<HomeGreetingContext> {
       lastEntryAt: entrySpan.lastCreatedAt,
     };
   } catch (error) {
+    // 登录跳转、动态渲染标记等 Next.js 内部信号照常抛出。
+    unstable_rethrow(error);
     console.error("[user] home greeting context load failed", {
       errorName: error instanceof Error ? error.name : "unknown",
     });

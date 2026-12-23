@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // chinese-days 的 ES 版本被标成 CommonJS，Turbopack 打包会报错；只在服务端用，交给 Node 直接加载（#1352）。
+  serverExternalPackages: ["chinese-days"],
   experimental: {
     // 30 秒内来回切换页面直接用客户端路由缓存；写操作经 Server Action 的
     // revalidatePath 或客户端 router.refresh() 清空缓存，保存后的页面一定是最新的（#1171）。
