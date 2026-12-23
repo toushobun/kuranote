@@ -1,20 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 
-import { cardEntry, recurringLookups } from "../recurringFixtures";
+import { cardEntry, draftOf, recurringLookups } from "../recurringFixtures";
 import type { RecurringEntryDraft } from "./RecurringEntryEditor";
 import { RecurringScheduleForm } from "./RecurringScheduleForm";
 
 function ScheduleFormDemo() {
-  const [draft, setDraft] = useState<RecurringEntryDraft>({
-    dueAction: cardEntry.dueAction,
-    schedule: cardEntry.schedule,
-    template: cardEntry.template,
-  });
+  const [draft, setDraft] = useState<RecurringEntryDraft>(() =>
+    draftOf(cardEntry),
+  );
   return (
     <RecurringScheduleForm
       deleteAction={async () => ({})}
-      draft={{ ...draft, template: cardEntry.template }}
+      draft={draft}
       entry={cardEntry}
       lookups={recurringLookups}
       onChange={setDraft}

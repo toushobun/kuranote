@@ -197,6 +197,8 @@ export type ActivityMember = {
 export type LedgerActivity = {
   id: string;
   actorUserId: string | null;
+  /** 定期记账「自动记下」写入的记录：记账人显示为「定期记账」。 */
+  recurringAuto: boolean;
   createdAt: string;
   undoOf: string | null;
   undoneAt: string | null;

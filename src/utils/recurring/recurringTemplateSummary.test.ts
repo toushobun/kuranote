@@ -49,6 +49,7 @@ describe("summarizeRecurringTemplate", () => {
         toneKey: id(2),
       },
       currency: "JPY",
+      detail: "",
       title: "三井住友银行 → 三井住友卡",
     });
   });
@@ -64,6 +65,7 @@ describe("summarizeRecurringTemplate", () => {
     expect(summarizeRecurringTemplate(template, lookups)).toMatchObject({
       amount: 85000,
       currency: "JPY",
+      detail: "房租",
       title: "東急住宅リース",
     });
     expect(

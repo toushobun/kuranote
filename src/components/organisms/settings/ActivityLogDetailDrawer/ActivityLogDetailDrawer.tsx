@@ -106,7 +106,7 @@ function ActivityLogDetail({
             avatarUrl={actor?.avatarUrl}
             color={actor?.color ?? null}
             name={actorName}
-            seed={activity.actorUserId ?? actorName}
+            seed={actor?.userId ?? activity.actorUserId ?? actorName}
             size={32}
           />
           <Typography>

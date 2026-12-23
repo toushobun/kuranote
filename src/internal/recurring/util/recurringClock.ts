@@ -20,10 +20,21 @@ export function todayIn(country: RecurringHolidayCountry, now = new Date()) {
   }).format(now);
 }
 
-/** 到期日当地 0 点，作为自动记下的记账时间。 */
+/** 当地现在的时刻（HH:MM）。 */
+export function timeIn(country: RecurringHolidayCountry, now = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    hourCycle: "h23",
+    minute: "2-digit",
+    timeZone: timeZones[country],
+  }).format(now);
+}
+
+/** 到期日当地的某个时刻（默认 0 点），作为记账时间。 */
 export function dueDateTransactionAt(
   country: RecurringHolidayCountry,
   dueDate: string,
+  time = "00:00",
 ) {
-  return `${dueDate}T00:00:00${utcOffsets[country]}`;
+  return `${dueDate}T${time}:00${utcOffsets[country]}`;
 }

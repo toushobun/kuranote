@@ -2741,12 +2741,12 @@ begin
     where id = p_recurring_entry_id
     for update;
 
-    if not found or v_entry.due_action <> 'auto' then
+    if not found or v_entry.due_action <> 'auto' or not v_entry.enabled then
         return null;
     end if;
 
-    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status)
-    values (p_recurring_entry_id, p_due_date, 'recorded')
+    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status, auto)
+    values (p_recurring_entry_id, p_due_date, 'recorded', true)
     on conflict do nothing;
     if not found then
         return null;
@@ -14094,6 +14094,9 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
     "template" "jsonb" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "name" "text",
+    "enabled" boolean DEFAULT true NOT NULL,
+    "auto_time" time without time zone DEFAULT '12:00:00'::time without time zone NOT NULL,
     CONSTRAINT "recurring_entry_check" CHECK ((("end_date" IS NULL) OR ("end_date" >= "start_date"))),
     CONSTRAINT "recurring_entry_check1" CHECK (((("frequency" = 'monthly'::"text") AND (("day_rule" <> 'fixed'::"text") OR ("day_of_month" IS NOT NULL))) OR (("frequency" = 'weekly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("weekday" IS NOT NULL)) OR (("frequency" = 'yearly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("month" IS NOT NULL) AND ("day_of_month" IS NOT NULL)))),
     CONSTRAINT "recurring_entry_day_of_month_check" CHECK ((("day_of_month" >= 1) AND ("day_of_month" <= 31))),
@@ -14103,6 +14106,7 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
     CONSTRAINT "recurring_entry_holiday_country_check" CHECK (("holiday_country" = ANY (ARRAY['jp'::"text", 'cn'::"text"]))),
     CONSTRAINT "recurring_entry_holiday_shift_check" CHECK (("holiday_shift" = ANY (ARRAY['next'::"text", 'previous'::"text", 'none'::"text"]))),
     CONSTRAINT "recurring_entry_month_check" CHECK ((("month" >= 1) AND ("month" <= 12))),
+    CONSTRAINT "recurring_entry_name_check" CHECK ((("name" IS NULL) OR (("char_length"("name") >= 1) AND ("char_length"("name") <= 50)))),
     CONSTRAINT "recurring_entry_template_check" CHECK ((("jsonb_typeof"("template") = 'object'::"text") AND (("template" ->> 'type'::"text") = ANY (ARRAY['expense'::"text", 'income'::"text", 'transfer'::"text"])))),
     CONSTRAINT "recurring_entry_weekday_check" CHECK ((("weekday" >= 0) AND ("weekday" <= 6)))
 );
@@ -14117,6 +14121,7 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry_occurrence" (
     "status" "text" NOT NULL,
     "transaction_record_id" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "auto" boolean DEFAULT false NOT NULL,
     CONSTRAINT "recurring_entry_occurrence_status_check" CHECK (("status" = ANY (ARRAY['recorded'::"text", 'skipped'::"text"])))
 );
 
@@ -17434,8 +17439,24 @@ GRANT SELECT ON TABLE "public"."recurring_entry" TO "service_role";
 
 
 
-GRANT SELECT,INSERT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
 GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "service_role";
+
+
+
+GRANT INSERT("recurring_entry_id") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("due_date") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("status") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("transaction_record_id") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
 
 
 

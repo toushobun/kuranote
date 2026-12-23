@@ -7,6 +7,10 @@ export type {
   RecurringTransferTemplate,
 } from "internal/recurring/entity/recurringEntry";
 export {
+  recurringDefaultAutoTime,
+  recurringNameMaxLength,
+} from "internal/recurring/entity/recurringEntry";
+export {
   recurringDayRules,
   recurringDueActions,
   recurringFrequencies,

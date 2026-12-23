@@ -4,14 +4,15 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState, type ComponentProps } from "react";
 
 import { routePaths } from "config/paths";
-import type {
-  RecurringDueAction,
-  RecurringEntryInput,
-  RecurringEntryView,
-  RecurringHolidayCountry,
-  RecurringSchedule,
-  RecurringTemplate,
+import {
+  recurringDefaultAutoTime,
+  type RecurringEntryInput,
+  type RecurringEntryView,
+  type RecurringHolidayCountry,
+  type RecurringSchedule,
+  type RecurringTemplate,
 } from "internal/recurring";
+import { ReceiptTemplateModeProvider } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { NewTransactionStepFlow } from "templates/transactions/NewTransactionStepFlow";
 import { NewTransactionVisualFrame } from "templates/transactions/NewTransactionVisualFrame";
 import type { ActionState } from "types/actions";
@@ -46,27 +47,31 @@ export type RecurringEntryEditorProps = {
   ) => Promise<ActionState>;
 };
 
-export type RecurringEntryDraft = {
-  dueAction: RecurringDueAction;
-  schedule: RecurringSchedule;
+export type RecurringEntryDraft = Omit<RecurringEntryInput, "template"> & {
   template: RecurringTemplate | null;
 };
 
 /**
- * 定期记账新增 / 编辑（#1350）：「记什么」直接用记一笔小票设定（新增时先打开），
- * 保存小票回到「什么时候」设定规则。
+ * 定期记账新增 / 编辑（#1350）：先显示规则页，「记什么」点开记一笔小票设定（不含日期、照片），
+ * 保存小票回到规则页。
  */
 export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
   const router = useRouter();
   const [draft, setDraft] = useState<RecurringEntryDraft>(() =>
     props.entry
       ? {
+          autoTime: props.entry.autoTime,
           dueAction: props.entry.dueAction,
+          enabled: props.entry.enabled,
+          name: props.entry.name,
           schedule: props.entry.schedule,
           template: props.entry.template,
         }
       : {
+          autoTime: recurringDefaultAutoTime,
           dueAction: "remind",
+          enabled: true,
+          name: null,
           schedule: defaultRecurringSchedule(
             props.defaults.today,
             props.defaults.holidayCountry,
@@ -74,7 +79,7 @@ export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
           template: null,
         },
   );
-  const [editingContent, setEditingContent] = useState(!props.entry);
+  const [editingContent, setEditingContent] = useState(false);
   const template = draft.template;
 
   const captureAction = useCallback(
@@ -88,26 +93,25 @@ export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
     [],
   );
 
-  if (editingContent || !template) {
+  if (editingContent) {
     return (
       <NewTransactionVisualFrame fullScreenEntry>
-        <NewTransactionStepFlow
-          {...props.flow}
-          action={captureAction}
-          initialMethod={
-            template?.type === "transfer" ? "transfer" : "merchant"
-          }
-          onClose={() => {
-            if (template) setEditingContent(false);
-            else router.push(routePaths.recurring);
-          }}
-          retryDraft={
-            template
-              ? templateToDraft(template, new Date().toISOString())
-              : null
-          }
-          syncMethodUrl={false}
-        />
+        <ReceiptTemplateModeProvider>
+          <NewTransactionStepFlow
+            {...props.flow}
+            action={captureAction}
+            initialMethod={
+              template?.type === "transfer" ? "transfer" : "merchant"
+            }
+            onClose={() => setEditingContent(false)}
+            retryDraft={
+              template
+                ? templateToDraft(template, new Date().toISOString())
+                : null
+            }
+            syncMethodUrl={false}
+          />
+        </ReceiptTemplateModeProvider>
       </NewTransactionVisualFrame>
     );
   }
@@ -115,7 +119,7 @@ export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
   return (
     <RecurringScheduleForm
       deleteAction={props.deleteAction}
-      draft={{ ...draft, template }}
+      draft={draft}
       entry={props.entry}
       lookups={{
         accounts: props.flow.accountOptions,

@@ -7,13 +7,14 @@ import {
   recurringHolidayCountries,
   recurringHolidayShifts,
 } from "internal/recurring/entity/recurringSchedule";
-import type {
-  RecurringEntryInput,
-  RecurringTemplate,
+import {
+  recurringNameMaxLength,
+  type RecurringEntryInput,
+  type RecurringTemplate,
 } from "internal/recurring/entity/recurringEntry";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const amount = z.number().positive().finite();
+const amount = z.number().nonnegative().finite();
 const note = z.string().max(1000).nullable();
 
 export const recurringScheduleSchema = z
@@ -82,8 +83,20 @@ export const recurringTemplateSchema = z.discriminatedUnion("type", [
   }),
 ]) satisfies z.ZodType<RecurringTemplate>;
 
-export const recurringEntryInputSchema = z.object({
-  dueAction: z.enum(recurringDueActions),
-  schedule: recurringScheduleSchema,
-  template: recurringTemplateSchema,
-}) satisfies z.ZodType<RecurringEntryInput>;
+export const recurringEntryInputSchema = z
+  .object({
+    name: z.string().trim().min(1).max(recurringNameMaxLength).nullable(),
+    enabled: z.boolean(),
+    dueAction: z.enum(recurringDueActions),
+    autoTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    schedule: recurringScheduleSchema,
+    template: recurringTemplateSchema,
+  })
+  // 转账 0 只能「提醒我记账」时再填，不能自动记下。
+  .refine(
+    (input) =>
+      input.dueAction !== "auto" ||
+      input.template.type !== "transfer" ||
+      input.template.transferAmount > 0,
+    { path: ["dueAction"] },
+  ) satisfies z.ZodType<RecurringEntryInput>;

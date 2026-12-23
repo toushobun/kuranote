@@ -112,6 +112,7 @@ export default async function TransactionsNewPage({
                         recurring.entry.schedule.holidayCountry,
                         recurring.dueDate,
                       ),
+                      { zeroAsEmpty: true },
                     ),
                     dueDate: recurring.dueDate,
                     entryId: recurring.entry.id,

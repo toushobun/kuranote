@@ -21,6 +21,7 @@ import { ReceiptIssueAlerts } from "organisms/transactions/ReceiptParts/ReceiptI
 import { ReceiptNoteSection } from "organisms/transactions/ReceiptParts/ReceiptNoteSection";
 import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
 import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/ReceiptSubmitButton";
+import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { ReceiptTimeButton } from "organisms/transactions/ReceiptParts/ReceiptTimeButton";
 import { sumAmountTexts } from "organisms/transactions/TransactionForm/TransactionForm.utils";
 import { designTokens } from "theme/theme";
@@ -65,6 +66,7 @@ type TransferReceiptProps = {
  */
 export function TransferReceipt(props: TransferReceiptProps) {
   const readOnly = !!props.readOnly;
+  const templateMode = useReceiptTemplateMode();
   const creation = useReceiptCreation();
   const w = useTransferReceipt({
     accountOptions: props.accountOptions,
@@ -165,16 +167,18 @@ export function TransferReceipt(props: TransferReceiptProps) {
                 />
                 <TransferAccountSide {...sideProps("target")} />
               </Stack>
-              <ReceiptTimeButton
-                date={dateTime.date}
-                time={dateTime.time}
-                onDateChange={dateTime.setDate}
-                onTimeChange={dateTime.setTime}
-                open={w.timeOpen}
-                onOpenChange={w.setTimeOpen}
-                error={w.isMarked("time")}
-                readOnly={readOnly}
-              />
+              {!templateMode && (
+                <ReceiptTimeButton
+                  date={dateTime.date}
+                  time={dateTime.time}
+                  onDateChange={dateTime.setDate}
+                  onTimeChange={dateTime.setTime}
+                  open={w.timeOpen}
+                  onOpenChange={w.setTimeOpen}
+                  error={w.isMarked("time")}
+                  readOnly={readOnly}
+                />
+              )}
             </Stack>
             <ReceiptAmountRow
               label={w.crossCurrency ? t.sourceAmount : t.amount}

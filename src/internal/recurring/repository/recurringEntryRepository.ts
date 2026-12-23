@@ -17,6 +17,9 @@ import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 type RecurringEntryRow = {
   id: string;
   created_by: string;
+  name: string | null;
+  enabled: boolean;
+  auto_time: string;
   frequency: RecurringEntry["schedule"]["frequency"];
   day_rule: RecurringEntry["schedule"]["dayRule"];
   day_of_month: number | null;
@@ -39,17 +42,20 @@ export type RecurringOccurrence = {
 export type RecurringOccurrenceStatus = "recorded" | "skipped";
 
 const entryColumns =
-  "id, created_by, frequency, day_rule, day_of_month, month, weekday, holiday_shift, holiday_country, due_action, start_date, end_date, generate_from, template";
+  "id, created_by, name, enabled, auto_time, frequency, day_rule, day_of_month, month, weekday, holiday_shift, holiday_country, due_action, start_date, end_date, generate_from, template";
 
 /** 数据库行转为规则；内容格式不对（被手动改坏等）的规则不返回，避免整页读取失败。 */
 function toEntry(row: RecurringEntryRow): RecurringEntry | null {
   const template = recurringTemplateSchema.safeParse(row.template);
   if (!template.success) return null;
   return {
+    autoTime: row.auto_time.slice(0, 5),
     createdBy: row.created_by,
     dueAction: row.due_action,
+    enabled: row.enabled,
     generateFrom: row.generate_from,
     id: row.id,
+    name: row.name,
     schedule: {
       dayOfMonth: row.day_of_month,
       dayRule: row.day_rule,
@@ -68,14 +74,17 @@ function toEntry(row: RecurringEntryRow): RecurringEntry | null {
 function toRow(input: RecurringEntryInput) {
   const { schedule } = input;
   return {
+    auto_time: input.autoTime,
     day_of_month: schedule.dayOfMonth,
     day_rule: schedule.dayRule,
     due_action: input.dueAction,
+    enabled: input.enabled,
     end_date: schedule.endDate,
     frequency: schedule.frequency,
     holiday_country: schedule.holidayCountry,
     holiday_shift: schedule.holidayShift,
     month: schedule.month,
+    name: input.name,
     start_date: schedule.startDate,
     template: input.template,
     weekday: schedule.weekday,
@@ -261,7 +270,10 @@ export function createSupabaseRecurringEntryRepository(
 }
 
 export interface RecurringAutoRepository {
-  listAutoEntries(): Promise<(RecurringEntry & { ledgerId: string })[]>;
+  /** 启用中的「自动记下」规则；给了账本时只读这个账本的。 */
+  listAutoEntries(
+    ledgerId?: string,
+  ): Promise<(RecurringEntry & { ledgerId: string })[]>;
   listOccurrences(
     entryIds: readonly string[],
     fromDate: string,
@@ -274,16 +286,19 @@ export interface RecurringAutoRepository {
   }): Promise<string | null>;
 }
 
-/** 每日 Cron 用（service_role）：读取全部「自动记下」规则，以创建人身份写入记录。 */
+/** 自动记下用（service_role）：读取「自动记下」规则，以创建人身份写入记录。 */
 export function createRecurringAutoRepository(
   supabase: SupabaseClient,
 ): RecurringAutoRepository {
   return {
-    async listAutoEntries() {
-      const { data, error } = await supabase
+    async listAutoEntries(ledgerId) {
+      let query = supabase
         .from("recurring_entry")
         .select(`${entryColumns}, ledger_id`)
-        .eq("due_action", "auto");
+        .eq("due_action", "auto")
+        .eq("enabled", true);
+      if (ledgerId) query = query.eq("ledger_id", ledgerId);
+      const { data, error } = await query;
       if (error) throw new Error("recurring_auto_list_failed");
       return ((data ?? []) as (RecurringEntryRow & { ledger_id: string })[])
         .map((row) => {

@@ -15,7 +15,7 @@ export const recurringMessages = {
   backToList: "返回定期记账",
   loading: "定期记账读取中",
   pendingSection: "待记账",
-  allSection: "全部",
+
   empty: "还没有定期记账",
   record: "记一笔",
   skip: "跳过",
@@ -33,6 +33,10 @@ export const recurringMessages = {
   date: "日期",
   holidayCountry: "节假日",
   dueAction: "到期时",
+  autoTime: "记账时间",
+  name: "名称",
+  enabled: "启用",
+  disabledBadge: "已关闭",
   start: "开始",
   end: "结束",
   noEnd: "不结束",
@@ -54,6 +58,11 @@ export const recurringMessages = {
   yearLabel: (year: number) => `${year}年`,
   monthLabel: (month: number) => `${month}月`,
   yearMonth: (year: number, month: number) => `${year}年${month}月`,
+  hourLabel: (hour: number) => `${hour}:00`,
+  categoryList: (names: readonly string[]) =>
+    names.length > 2
+      ? `${names.slice(0, 2).join("、")}等${names.length}项`
+      : names.join("、"),
   frequencies: {
     monthly: "每月",
     weekly: "每周",

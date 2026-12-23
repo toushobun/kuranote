@@ -13,6 +13,7 @@ export const activityLogMessages = {
   close: "关闭",
   loadMoreFailed: "读取失败，请稍后重试。",
   unknownMember: "已离开的成员",
+  recurringActor: "定期记账",
   recordCount: (count: number) => `${count} 笔记录`,
   verbs: {
     create: "新增了记录",

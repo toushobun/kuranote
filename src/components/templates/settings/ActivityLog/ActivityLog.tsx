@@ -29,7 +29,7 @@ import type {
 } from "types/activityLog";
 import {
   formatActivityTime,
-  getActivityMember,
+  getActivityActor,
   getActivityTargetText,
   getActivityUndoView,
   getActivityVerb,
@@ -158,10 +158,7 @@ export function ActivityLogTemplate({
                       <Fragment key={activity.id}>
                         {index > 0 ? <Divider /> : null}
                         <ActivityLogRow
-                          actor={getActivityMember(
-                            page.members,
-                            activity.actorUserId,
-                          )}
+                          actor={getActivityActor(page.members, activity)}
                           actorUserId={activity.actorUserId}
                           canUndo={canUndo && view.kind === "available"}
                           onOpen={() => log.openDetail(activity.id)}
@@ -200,9 +197,7 @@ export function ActivityLogTemplate({
       <ActivityLogDetailDrawer
         activity={log.selected}
         actor={
-          log.selected
-            ? getActivityMember(page.members, log.selected.actorUserId)
-            : null
+          log.selected ? getActivityActor(page.members, log.selected) : null
         }
         canUndo={canUndo}
         names={page.names}

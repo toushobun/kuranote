@@ -18,7 +18,11 @@ import type {
   TransactionAccountOption,
   TransferDraftValues,
 } from "types/transactions";
-import { isValidPositiveMoneyText } from "utils/transactionAmountInput";
+import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
+import {
+  isValidMoneyText,
+  isValidPositiveMoneyText,
+} from "utils/transactionAmountInput";
 
 import { useEditTransactionDirty } from "../EditTransactionDirtyContext/EditTransactionDirtyContext";
 import {
@@ -109,6 +113,10 @@ export function useTransferReceipt({
   const target = accountOptions.find((account) => account.id === targetId);
   const currency = source?.currency ?? target?.currency ?? "";
   const targetCurrency = target?.currency ?? "";
+  // 定期记账的内容：转账金额可以是 0，每次记账时再填。
+  const isValidAmount = useReceiptTemplateMode()
+    ? isValidMoneyText
+    : isValidPositiveMoneyText;
   const crossCurrency =
     !!source && !!target && source.currency !== target.currency;
   const tokyoDate = transactionDateInTokyo(dateTime.transactionAtValue);
@@ -196,7 +204,7 @@ export function useTransferReceipt({
           },
         ]
       : []),
-    ...(!isValidPositiveMoneyText(amount, { currency })
+    ...(!isValidAmount(amount, { currency })
       ? [
           {
             id: "amount",
@@ -212,7 +220,7 @@ export function useTransferReceipt({
         ]
       : []),
     ...(crossCurrency &&
-    !isValidPositiveMoneyText(effectiveTargetAmount, {
+    !isValidAmount(effectiveTargetAmount, {
       currency: targetCurrency,
     })
       ? [

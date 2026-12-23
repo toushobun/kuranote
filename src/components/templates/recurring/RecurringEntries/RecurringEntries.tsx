@@ -17,8 +17,11 @@ import {
   routePaths,
 } from "config/paths";
 import { recurringMessages as m } from "config/recurringMessages";
-import { recurringOccurrenceFields } from "internal/recurring";
-import type { RecurringEntryView } from "internal/recurring";
+import {
+  recurringDueActions,
+  recurringOccurrenceFields,
+  type RecurringEntryView,
+} from "internal/recurring";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
@@ -62,7 +65,12 @@ function useQueuedOccurrenceKeys() {
   }, [items]);
 }
 
-/** 定期记账列表（#1350）：上面是到期待记的，下面是全部规则。 */
+/** 名称：自己起的名字，没有时用商家或账户。 */
+function entryTitle(entry: RecurringEntryView, title: string) {
+  return entry.name ?? title;
+}
+
+/** 定期记账列表（#1350）：上面是到期待记的，下面按「自动记下」「提醒我记账」分开。 */
 export function RecurringEntriesTemplate({
   canWrite,
   entries,
@@ -112,13 +120,20 @@ export function RecurringEntriesTemplate({
               </DataItemCardList>
             </RecurringSection>
           ) : null}
-          <RecurringSection title={m.allSection}>
-            <DataItemCardList>
-              {entries.map((entry) => (
-                <EntryRow entry={entry} key={entry.id} lookups={lookups} />
-              ))}
-            </DataItemCardList>
-          </RecurringSection>
+          {recurringDueActions.map((dueAction) => {
+            const group = entries.filter(
+              (entry) => entry.dueAction === dueAction,
+            );
+            return group.length > 0 ? (
+              <RecurringSection key={dueAction} title={m.dueActions[dueAction]}>
+                <DataItemCardList>
+                  {group.map((entry) => (
+                    <EntryRow entry={entry} key={entry.id} lookups={lookups} />
+                  ))}
+                </DataItemCardList>
+              </RecurringSection>
+            ) : null;
+          })}
         </Stack>
       )}
     </SettingsPageLayout>
@@ -148,6 +163,12 @@ function EntryRow({
   lookups: RecurringTemplateLookups;
 }) {
   const summary = summarizeRecurringTemplate(entry.template, lookups);
+  const detail = [
+    formatSchedule(entry.schedule),
+    entry.name ? summary.title : summary.detail,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const content = (
     <>
       <EntityAvatar
@@ -159,17 +180,19 @@ function EntryRow({
       />
       <Stack sx={{ flex: 1, minWidth: 0, textAlign: "left" }}>
         <Typography noWrap sx={titleSx}>
-          {summary.title}
+          {entryTitle(entry, summary.title)}
         </Typography>
         <Typography noWrap sx={secondarySx}>
-          {formatSchedule(entry.schedule)}
+          {detail}
         </Typography>
       </Stack>
       <Stack sx={{ alignItems: "flex-end", flexShrink: 0 }}>
         <Typography sx={amountSx}>
           {formatAmount(summary.amount, summary.currency)}
         </Typography>
-        {entry.nextDueDate ? (
+        {!entry.enabled ? (
+          <Typography sx={secondarySx}>{m.disabledBadge}</Typography>
+        ) : entry.nextDueDate ? (
           <Typography sx={secondarySx}>
             {formatDueDateShort(entry.nextDueDate)}
           </Typography>
@@ -178,7 +201,10 @@ function EntryRow({
     </>
   );
   return (
-    <DataItemCard disablePadding>
+    <DataItemCard
+      disablePadding
+      sx={entry.enabled ? undefined : disabledCardSx}
+    >
       {entry.canEdit ? (
         <NavigationFeedbackLink href={recurringEditHref(entry.id)} sx={rowSx}>
           {content}
@@ -226,7 +252,7 @@ function PendingRow({
         />
         <Stack sx={{ flex: 1, minWidth: 0 }}>
           <Typography noWrap sx={titleSx}>
-            {summary.title}
+            {entryTitle(item.entry, summary.title)}
           </Typography>
           <Typography noWrap sx={secondarySx}>
             {formatDueDateShort(item.dueDate)}
@@ -275,6 +301,8 @@ const rowSx = {
 const titleSx = { fontSize: 15, fontWeight: 800 } as const;
 const secondarySx = { color: "text.secondary", fontSize: 12.5 } as const;
 const amountSx = { fontSize: 15, fontWeight: 800 } as const;
+
+const disabledCardSx = { opacity: 0.55 } as const;
 
 const pendingCardSx = {
   borderColor: "primary.main",
