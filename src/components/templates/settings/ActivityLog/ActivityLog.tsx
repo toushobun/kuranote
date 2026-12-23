@@ -1,14 +1,10 @@
 "use client";
 
-import ArrowDropDownRoundedIcon from "@mui/icons-material/ArrowDropDownRounded";
-import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
@@ -20,6 +16,7 @@ import {
   type ActivityLogPage,
 } from "internal/activityLog";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
+import { ActivityMemberFilter } from "organisms/settings/ActivityMemberFilter/ActivityMemberFilter";
 import { ActivityLogDetailDrawer } from "organisms/settings/ActivityLogDetailDrawer/ActivityLogDetailDrawer";
 import { ActivityLogRow } from "organisms/settings/ActivityLogRow/ActivityLogRow";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -65,11 +62,7 @@ export function ActivityLogTemplate({
   const { page } = log;
   const groups = groupActivitiesByDay(page.activities, now);
   const members = Object.values(page.members);
-  const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
   const { actorUserId, targetType } = log.filters;
-  const filterLabel = actorUserId
-    ? (page.members[actorUserId]?.name ?? m.unknownMember)
-    : m.allMembers;
 
   const filterRow = (
     <Stack
@@ -88,43 +81,6 @@ export function ActivityLogTemplate({
           variant={type === targetType ? "filled" : "outlined"}
         />
       ))}
-      {members.length > 1 ? (
-        <>
-          <Button
-            aria-haspopup="menu"
-            color={actorUserId ? "primary" : "inherit"}
-            endIcon={<ArrowDropDownRoundedIcon />}
-            onClick={(event) => setFilterAnchor(event.currentTarget)}
-            size="small"
-            sx={{ borderRadius: 999, flexShrink: 0, ml: "auto" }}
-            variant="outlined"
-          >
-            {filterLabel}
-          </Button>
-          <Menu
-            anchorEl={filterAnchor}
-            onClose={() => setFilterAnchor(null)}
-            open={filterAnchor !== null}
-          >
-            {[
-              { name: m.allMembers, userId: null as string | null },
-              ...members,
-            ].map((member) => (
-              <MenuItem
-                key={member.userId ?? "all"}
-                onClick={() => {
-                  setFilterAnchor(null);
-                  if (member.userId !== actorUserId)
-                    log.changeFilters({ actorUserId: member.userId });
-                }}
-                selected={member.userId === actorUserId}
-              >
-                {member.name}
-              </MenuItem>
-            ))}
-          </Menu>
-        </>
-      ) : null}
     </Stack>
   );
 
@@ -132,6 +88,15 @@ export function ActivityLogTemplate({
     <SettingsPageLayout
       stickyHeader
       back={{ href: routePaths.settings, label: m.backToSettings }}
+      action={
+        members.length > 1 ? (
+          <ActivityMemberFilter
+            members={members}
+            onChange={(userId) => log.changeFilters({ actorUserId: userId })}
+            value={actorUserId}
+          />
+        ) : undefined
+      }
       title={m.title}
       toolbar={filterRow}
     >
