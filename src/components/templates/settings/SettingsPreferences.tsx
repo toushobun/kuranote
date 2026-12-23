@@ -3,8 +3,10 @@
 import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
+import WavingHandOutlinedIcon from "@mui/icons-material/WavingHandOutlined";
 import { useState } from "react";
 
+import { homeGreetingSettingsMessages } from "config/homeGreetingMessages";
 import { routePaths } from "config/paths";
 import {
   settingsPreferencesEntryMessages,
@@ -12,23 +14,33 @@ import {
 } from "config/settingsMessages";
 import { TransactionColorSchemePicker } from "molecules/theme/TransactionColorSchemePicker/TransactionColorSchemePicker";
 import { UserThemePicker } from "molecules/theme/UserThemePicker";
+import { HomeGreetingSettings } from "organisms/settings/HomeGreetingSettings/HomeGreetingSettings";
 import {
   SettingsComingSoonToast,
   SettingsEntryButton,
   SettingsEntryGroupCard,
   SettingsExpandableEntry,
 } from "organisms/settings/SettingsEntryList/SettingsEntryList";
-import type { ThemeKeyAction, TransactionColorSchemeAction } from "types/user";
+import type {
+  HomeGreetingSettings as HomeGreetingSettingsValue,
+  HomeGreetingSettingsAction,
+  ThemeKeyAction,
+  TransactionColorSchemeAction,
+} from "types/user";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
-type ExpandablePreferenceEntry = "theme" | "transactionColors";
+type ExpandablePreferenceEntry = "theme" | "transactionColors" | "homeGreeting";
 
 type SettingsPreferencesTemplateProps = {
+  homeGreetingSettings: HomeGreetingSettingsValue;
+  updateHomeGreetingSettingsAction: HomeGreetingSettingsAction;
   updateThemeKeyAction: ThemeKeyAction;
   updateTransactionColorSchemeAction: TransactionColorSchemeAction;
 };
 
 export function SettingsPreferencesTemplate({
+  homeGreetingSettings,
+  updateHomeGreetingSettingsAction,
   updateThemeKeyAction,
   updateTransactionColorSchemeAction,
 }: SettingsPreferencesTemplateProps) {
@@ -69,6 +81,18 @@ export function SettingsPreferencesTemplate({
         >
           <TransactionColorSchemePicker
             action={updateTransactionColorSchemeAction}
+          />
+        </SettingsExpandableEntry>
+        <SettingsExpandableEntry
+          expanded={expandedEntry === "homeGreeting"}
+          icon={WavingHandOutlinedIcon}
+          isLast={false}
+          label={homeGreetingSettingsMessages.entry}
+          onToggle={() => toggleExpandedEntry("homeGreeting")}
+        >
+          <HomeGreetingSettings
+            action={updateHomeGreetingSettingsAction}
+            initialSettings={homeGreetingSettings}
           />
         </SettingsExpandableEntry>
         <SettingsEntryButton

@@ -11,6 +11,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
+import { homeGreetingDefault } from "config/homeGreetingMessages";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -23,6 +24,7 @@ import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizar
 import { designTokens } from "theme/theme";
 import { typographyStyles } from "theme/typographyTokens";
 import type { DashboardViewData } from "types/dashboard";
+import type { HomeGreetingContext } from "lib/homeGreeting/resolveHomeGreeting";
 import type {
   LedgerSetupAbandonAction,
   LedgerSetupInProgressSummary,
@@ -33,6 +35,7 @@ import { formatAmount } from "utils/accounts";
 import { mainPageFullBleedSx } from "templates/layout/mainPageGutter";
 
 import { dashboardHeroLayout as heroLayout } from "./dashboardLayout";
+import { useHomeGreeting } from "./useHomeGreeting";
 
 const incomeColor = "var(--user-theme-income-amount)";
 const expenseColor = "var(--user-theme-negative-amount)";
@@ -54,6 +57,8 @@ type QuickAction = {
 
 type DashboardTemplateProps = {
   data: DashboardViewData;
+  /** 有账本时首页大标题下方的问候语；没有账本时不读取。 */
+  greeting?: HomeGreetingContext | null;
   /** 没有已完成账本时的创建中账本；有已完成账本时不读取，为 null。 */
   setupInProgress?: LedgerSetupInProgressSummary | null;
   setupWizardActions: LedgerSetupWizardLauncherActions;
@@ -61,6 +66,7 @@ type DashboardTemplateProps = {
 
 export function DashboardTemplate({
   data,
+  greeting = null,
   setupInProgress = null,
   setupWizardActions,
 }: DashboardTemplateProps) {
@@ -79,6 +85,7 @@ export function DashboardTemplate({
         balance={monthSummary.balance}
         continueSetup={continueSetup}
         expense={monthSummary.expense}
+        greeting={hasLedger ? greeting : null}
         missingRateCount={monthSummary.missingRateCount}
         currency={monthSummary.currency}
         hasLedger={hasLedger}
@@ -145,6 +152,7 @@ function DashboardHeroPanel({
   balance,
   continueSetup,
   expense,
+  greeting,
   missingRateCount,
   currency,
   hasLedger,
@@ -157,6 +165,7 @@ function DashboardHeroPanel({
   balance: string;
   continueSetup: LedgerSetupInProgressSummary | null;
   expense: string;
+  greeting: HomeGreetingContext | null;
   missingRateCount?: number;
   currency: string;
   hasLedger: boolean;
@@ -167,7 +176,7 @@ function DashboardHeroPanel({
   return (
     <Stack spacing={0}>
       <DashboardWelcomeHero
-        hasLedger={hasLedger}
+        greeting={greeting}
         hasSetupInProgress={continueSetup !== null}
       />
 
@@ -244,13 +253,20 @@ function DashboardHeroBackground() {
 }
 
 function DashboardWelcomeHero({
-  hasLedger,
+  greeting,
   hasSetupInProgress,
 }: {
-  hasLedger: boolean;
+  greeting: HomeGreetingContext | null;
   hasSetupInProgress: boolean;
 }) {
-  const { greeting, subtitle } = getWelcomeText(hasLedger, hasSetupInProgress);
+  const homeGreeting = useHomeGreeting(greeting);
+  // 有账本时问候语在浏览器里按手机时间决定，决定前先用默认语占住位置。
+  const text =
+    homeGreeting ??
+    (greeting
+      ? homeGreetingDefault
+      : getNoLedgerWelcomeText(hasSetupInProgress));
+  const isPendingGreeting = greeting !== null && homeGreeting === null;
 
   return (
     <Stack
@@ -277,11 +293,13 @@ function DashboardWelcomeHero({
         KuraNote
       </Typography>
       <Stack
+        aria-hidden={isPendingGreeting || undefined}
         spacing={heroLayout.greetingSpacing}
         sx={{
           flex: 1,
           justifyContent: "center",
           pl: heroLayout.greetingPaddingLeft,
+          visibility: isPendingGreeting ? "hidden" : "visible",
         }}
       >
         <Box sx={{ alignItems: "center", display: "flex", gap: 0.5 }}>
@@ -293,50 +311,52 @@ function DashboardWelcomeHero({
               textShadow: "0 1px 8px var(--user-theme-card-bg)",
             }}
           >
-            {greeting}
+            {text.title}
           </Typography>
-          <WbSunnyRoundedIcon
-            sx={{
-              color: "warning.main",
-              fontSize: heroLayout.greetingFontSize,
-            }}
-          />
+          {text.emoji ? (
+            <Typography
+              component="span"
+              sx={{ fontSize: heroLayout.greetingFontSize, lineHeight: 1 }}
+            >
+              {text.emoji}
+            </Typography>
+          ) : (
+            <WbSunnyRoundedIcon
+              sx={{
+                color: "warning.main",
+                fontSize: heroLayout.greetingFontSize,
+              }}
+            />
+          )}
         </Box>
-        {subtitle ? (
-          <Typography
-            sx={{
-              ...typographyStyles.body,
-              color: secondaryText,
-              fontSize: heroLayout.subtitleFontSize,
-              textShadow: "0 1px 8px var(--user-theme-card-bg)",
-            }}
-          >
-            {subtitle}
-          </Typography>
-        ) : null}
+        <Typography
+          sx={{
+            ...typographyStyles.body,
+            color: secondaryText,
+            fontSize: heroLayout.subtitleFontSize,
+            textShadow: "0 1px 8px var(--user-theme-card-bg)",
+          }}
+        >
+          {text.subtitle}
+        </Typography>
       </Stack>
     </Stack>
   );
 }
 
-function getWelcomeText(
-  hasLedger: boolean,
-  hasSetupInProgress: boolean,
-): { greeting: string; subtitle?: string } {
-  if (hasLedger) {
-    return { greeting: "早呀，今天也好好记录" };
-  }
-
+function getNoLedgerWelcomeText(hasSetupInProgress: boolean) {
   if (hasSetupInProgress) {
     return {
-      greeting: ledgerSetupEntryMessages.dashboardTitle,
+      emoji: null,
       subtitle: ledgerSetupEntryMessages.dashboardSubtitle,
+      title: ledgerSetupEntryMessages.dashboardTitle,
     };
   }
 
   return {
-    greeting: "先创建你的第一个账本",
+    emoji: null,
     subtitle: "创建账本后，就可以开始了",
+    title: "先创建你的第一个账本",
   };
 }
 

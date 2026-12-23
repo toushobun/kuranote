@@ -12,6 +12,18 @@ const meta = {
     userTheme: { initialThemeKey: "emeraldMorning" },
   },
   args: {
+    homeGreetingSettings: { enabled: true, holidayCountries: ["CN"] },
+    updateHomeGreetingSettingsAction: async (_state, formData) => ({
+      settings: {
+        enabled: formData.get("enabled") === "true",
+        holidayCountries: formData
+          .getAll("holidayCountries")
+          .filter(
+            (country): country is "CN" | "JP" | "US" =>
+              country === "CN" || country === "JP" || country === "US",
+          ),
+      },
+    }),
     updateThemeKeyAction: async (
       _state: ThemeKeyActionState,
       formData: FormData,

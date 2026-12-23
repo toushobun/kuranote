@@ -14,7 +14,7 @@ export default function SettingsPreferencesLoading() {
         title={messages.title}
       >
         <Box role="status" aria-label={messages.loading} aria-busy="true">
-          <SettingsEntryGroupSkeleton count={3} />
+          <SettingsEntryGroupSkeleton count={4} />
         </Box>
       </SettingsPageLayout>
     </LoadingFade>

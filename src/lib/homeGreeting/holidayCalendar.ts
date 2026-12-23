@@ -1,23 +1,34 @@
 import { getSolarDateFromLunar } from "chinese-days";
 
-import type { HolidayKey } from "config/homeGreetingMessages";
+import type {
+  HolidayCountdownDays,
+  HolidayKey,
+} from "config/homeGreetingMessages";
 import type { HomeGreetingHolidayCountry } from "internal/user";
 import { shiftDateKey } from "utils/transactions";
 
 /** 某一年里一个节日的日期：从 startDateKey 起连续 days 天。 */
 export type HolidayOccurrence = {
+  /** 提前这些天数时显示倒计时。 */
+  countdownDays: readonly HolidayCountdownDays[];
   days: number;
   key: HolidayKey;
-  /** 大节日提前 1 个月 / 2 周 / 1 周 / 3 / 2 / 1 天倒计时，其他节日只提前 3 / 2 / 1 天。 */
-  major: boolean;
   startDateKey: string;
 };
 
+/** 大节日提前 1 个月 / 2 周 / 1 周 / 3 / 2 / 1 天倒计时，其他节日只提前 3 / 2 / 1 天。 */
+const countdownDaysByKind = {
+  major: [30, 14, 7, 3, 2, 1],
+  minor: [3, 2, 1],
+  // 12/31 前一天已有圣诞、当天之后就是元旦，不另做倒计时。
+  none: [],
+} as const satisfies Record<string, readonly HolidayCountdownDays[]>;
+
 type HolidayDefinition = {
   countries: readonly HomeGreetingHolidayCountry[];
+  countdown?: keyof typeof countdownDaysByKind;
   days?: number;
   key: HolidayKey;
-  major?: boolean;
   startDateKey: (year: number) => string | null;
 };
 
@@ -46,7 +57,7 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
   {
     countries: ["CN", "JP", "US"],
     key: "newYear",
-    major: true,
+    countdown: "major",
     startDateKey: fixedDate(1, 1),
   },
   {
@@ -60,7 +71,7 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
   {
     countries: ["CN"],
     key: "springFestival",
-    major: true,
+    countdown: "major",
     startDateKey: lunarDate(1, 1),
   },
   { countries: ["CN"], key: "lanternFestival", startDateKey: lunarDate(1, 15) },
@@ -74,13 +85,13 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
   {
     countries: ["CN"],
     key: "midAutumnFestival",
-    major: true,
+    countdown: "major",
     startDateKey: lunarDate(8, 15),
   },
   {
     countries: ["CN"],
     key: "nationalDay",
-    major: true,
+    countdown: "major",
     startDateKey: fixedDate(10, 1),
   },
   { countries: ["JP"], key: "hinamatsuri", startDateKey: fixedDate(3, 3) },
@@ -88,7 +99,7 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
     countries: ["JP"],
     days: 7,
     key: "goldenWeek",
-    major: true,
+    countdown: "major",
     startDateKey: fixedDate(4, 29),
   },
   { countries: ["JP"], key: "tanabata", startDateKey: fixedDate(7, 7) },
@@ -96,7 +107,7 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
     countries: ["JP"],
     days: 4,
     key: "obon",
-    major: true,
+    countdown: "major",
     startDateKey: fixedDate(8, 13),
   },
   {
@@ -109,16 +120,16 @@ const holidayDefinitions: readonly HolidayDefinition[] = [
   {
     countries: ["US"],
     key: "thanksgiving",
-    major: true,
+    countdown: "major",
     startDateKey: thanksgivingDate,
   },
   {
     countries: ["JP", "US"],
     key: "christmas",
-    major: true,
+    countdown: "major",
     startDateKey: fixedDate(12, 25),
   },
-  { countries: ["JP", "US"], key: "yearEnd", startDateKey: fixedDate(12, 31) },
+  { countries: ["JP", "US"], countdown: "none", key: "yearEnd", startDateKey: fixedDate(12, 31) },
 ];
 
 /**
@@ -140,9 +151,10 @@ export function listHolidayOccurrences(
       return startDateKey
         ? [
             {
+              countdownDays:
+                countdownDaysByKind[definition.countdown ?? "minor"],
               days: definition.days ?? 1,
               key: definition.key,
-              major: definition.major ?? false,
               startDateKey,
             },
           ]
