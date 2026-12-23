@@ -275,7 +275,10 @@ function DashboardWelcomeHero({
           backgroundImage: "var(--user-theme-title-gradient)",
           color: "transparent",
           fontSize: heroLayout.titleFontSize,
+          left: heroLayout.titleOffsetLeft,
+          position: "relative",
           textShadow: "none",
+          top: heroLayout.titleOffsetTop,
         }}
       >
         {appName}
