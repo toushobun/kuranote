@@ -27,6 +27,9 @@ export const designTokens = {
   },
   size: {
     buttonMinHeight: 40,
+    // 同页继续加载的居中小转圈（InlineLoading）。
+    inlineLoadingSpinner: 22,
+    inlineLoadingMinHeight: 56,
   },
   radius: {
     sm: 8,

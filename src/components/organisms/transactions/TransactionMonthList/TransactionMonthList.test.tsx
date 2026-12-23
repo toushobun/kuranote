@@ -521,6 +521,25 @@ describe("TransactionMonthList", () => {
     expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-06", 0);
   });
 
+  it("展开分组读取中显示加载中转圈，不显示骨架", async () => {
+    render(
+      <TransactionMonthList
+        loadGroupItemsAction={() => new Promise<TransactionMonthPage>(() => {})}
+        loadMoreGroupsAction={async () => emptyGroupPage}
+        timeGroupView={createView({
+          initialDateGroupsByGroupId: {},
+          initialExpandedGroupId: undefined,
+        })}
+      />,
+    );
+
+    fireEvent.click(screen.getByText("2026年6月"));
+
+    expect(
+      await screen.findByRole("progressbar", { name: "读取中…" }),
+    ).toBeInTheDocument();
+  });
+
   it("分组内流水加载失败时显示局部错误和重试按钮，点击重试再次调用", async () => {
     const loadGroupItemsAction = vi
       .fn()

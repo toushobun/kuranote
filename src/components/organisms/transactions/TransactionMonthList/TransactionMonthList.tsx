@@ -28,6 +28,7 @@ import type {
   TransactionMonthPage,
   TransactionTimeGroupViewData,
 } from "types/transactions";
+import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { mergeUniqueById } from "utils/collections";
 import { getCurrencySymbol } from "utils/currency";
@@ -466,7 +467,7 @@ function TransactionMonthListContent({
                     )
                   ) : null}
 
-                  {isItemLoading && !dateGroups ? <GroupItemsSkeleton /> : null}
+                  {isItemLoading && !dateGroups ? <InlineLoading /> : null}
 
                   <LoadMoreOnVisible
                     enabled={
@@ -618,24 +619,6 @@ function InlineLoadError({
       >
         重试
       </Button>
-    </Stack>
-  );
-}
-
-function GroupItemsSkeleton() {
-  return (
-    <Stack spacing={1.2} sx={{ px: 0.4 }}>
-      {[0, 1].map((index) => (
-        <Box
-          key={index}
-          sx={{
-            bgcolor: "var(--user-theme-receipt-bg)",
-            borderRadius: `${designTokens.radius.xl}px`,
-            height: 82,
-            opacity: 0.72,
-          }}
-        />
-      ))}
     </Stack>
   );
 }

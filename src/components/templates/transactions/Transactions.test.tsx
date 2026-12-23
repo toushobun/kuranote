@@ -403,6 +403,10 @@ describe("TransactionsTemplate", () => {
       expect(loadGroupViewAction).toHaveBeenCalledTimes(2);
       expect(queryChip("支出")).toBeNull();
     });
+    // 同页切换筛选只显示转圈，列表位置不换成骨架。
+    expect(
+      screen.getByRole("progressbar", { name: "读取中…" }),
+    ).toBeInTheDocument();
 
     deferredView.resolve(buildGroupView("month"));
 
