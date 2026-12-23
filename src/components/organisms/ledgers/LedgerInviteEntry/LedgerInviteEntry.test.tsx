@@ -114,11 +114,10 @@ describe("LedgerInviteEntry 邀请成员入口", () => {
     expect(screen.queryByRole("button", { name: /添加待邀请成员/ })).toBeNull();
   });
 
-  it("非管理者看到只读说明且入口不可用", () => {
+  it("非管理者不显示邀请成员入口", () => {
     renderEntry({ canInvite: false });
 
-    expect(screen.getByRole("button", { name: /^邀请成员/ })).toBeDisabled();
-    expect(screen.getByText("仅管理员或所有者可以邀请成员")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^邀请成员/ })).toBeNull();
   });
 
   it("弹框必须填写名字，默认 Member 且可切换 Admin", async () => {
@@ -378,13 +377,15 @@ describe("LedgerInviteEntry 待邀请成员", () => {
     expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
-  it("已生成链接的行显示角色与创建时间", () => {
+  it("已生成链接的行显示等待加入", () => {
     renderEntry({
       pendingInvites: [{ ...boundInvite, role: "viewer" }],
       placeholderMembers: [grandma],
     });
 
-    expect(screen.getByText(/^只读（Viewer） · /)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "奶奶，等待加入" }),
+    ).toBeVisible();
   });
 
   it("非管理者只能看到占位摘要，没有管理入口也拿不到链接", () => {

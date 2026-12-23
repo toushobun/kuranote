@@ -1,0 +1,43 @@
+import ChildCareRoundedIcon from "@mui/icons-material/ChildCareRounded";
+import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import LuggageRoundedIcon from "@mui/icons-material/LuggageRounded";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
+import type { ElementType } from "react";
+
+type LedgerIconOption = {
+  icon: ElementType<SvgIconProps>;
+  keyword: string;
+};
+
+const ledgerIconOptions: readonly LedgerIconOption[] = [
+  { icon: HomeRoundedIcon, keyword: "家" },
+  { icon: ChildCareRoundedIcon, keyword: "育儿" },
+  { icon: LuggageRoundedIcon, keyword: "旅行" },
+];
+
+const ledgerFallbackIcons = [
+  HomeRoundedIcon,
+  LuggageRoundedIcon,
+  ChildCareRoundedIcon,
+  EditNoteRoundedIcon,
+] as const;
+
+/**
+ * 账本图标：名称含关键字时用对应图标，否则按账本在列表中的位置轮换。
+ * 账本管理列表与账本设置页共用，保证点进去看到的是同一个图标。
+ */
+export function getLedgerIcon(
+  ledgerName: string,
+  index: number,
+): ElementType<SvgIconProps> {
+  const matched = ledgerIconOptions.find((option) =>
+    ledgerName.includes(option.keyword),
+  );
+
+  if (matched) {
+    return matched.icon;
+  }
+
+  return ledgerFallbackIcons[index % ledgerFallbackIcons.length];
+}
