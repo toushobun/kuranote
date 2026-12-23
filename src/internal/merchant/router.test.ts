@@ -45,6 +45,7 @@ function createService(
 ): MerchantService {
   return {
     archiveMerchant: vi.fn(),
+    archiveMerchants: vi.fn(),
     archiveTag: vi.fn(),
     assertCanManage: vi.fn(),
     createMerchant: vi.fn(),
@@ -85,6 +86,7 @@ function createApp(
       auth: {} as RequestContainer["auth"],
       category: {} as RequestContainer["category"],
       activityLog: {} as RequestContainer["activityLog"],
+      recurring: {} as RequestContainer["recurring"],
       dataImport: {} as RequestContainer["dataImport"],
       dataExport: {} as RequestContainer["dataExport"],
       ledger: {} as RequestContainer["ledger"],

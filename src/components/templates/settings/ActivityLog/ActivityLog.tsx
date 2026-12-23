@@ -2,6 +2,7 @@
 
 import ArrowDropDownRoundedIcon from "@mui/icons-material/ArrowDropDownRounded";
 import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
@@ -13,7 +14,11 @@ import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { routePaths } from "config/paths";
-import type { ActivityLogPage } from "internal/activityLog";
+import {
+  activityFilterTypes,
+  type ActivityFilterType,
+  type ActivityLogPage,
+} from "internal/activityLog";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
 import { ActivityLogDetailDrawer } from "organisms/settings/ActivityLogDetailDrawer/ActivityLogDetailDrawer";
 import { ActivityLogRow } from "organisms/settings/ActivityLogRow/ActivityLogRow";
@@ -32,6 +37,11 @@ import {
 } from "utils/activityLogDisplay";
 
 import { useActivityLog } from "./useActivityLog";
+
+const targetTypeFilters: (ActivityFilterType | null)[] = [
+  null,
+  ...activityFilterTypes,
+];
 
 export type ActivityLogTemplateProps = {
   /** 当前用户能否写记录（只读成员看不到撤回）。 */
@@ -56,8 +66,9 @@ export function ActivityLogTemplate({
   const groups = groupActivitiesByDay(page.activities, now);
   const members = Object.values(page.members);
   const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
-  const filterLabel = log.actorUserId
-    ? (page.members[log.actorUserId]?.name ?? m.unknownMember)
+  const { actorUserId, targetType } = log.filters;
+  const filterLabel = actorUserId
+    ? (page.members[actorUserId]?.name ?? m.unknownMember)
     : m.allMembers;
 
   return (
@@ -66,43 +77,61 @@ export function ActivityLogTemplate({
       title={m.title}
     >
       <Stack spacing={1.5}>
-        {members.length > 1 ? (
-          <Stack direction="row">
-            <Button
-              aria-haspopup="menu"
-              color={log.actorUserId ? "primary" : "inherit"}
-              endIcon={<ArrowDropDownRoundedIcon />}
-              onClick={(event) => setFilterAnchor(event.currentTarget)}
-              size="small"
-              sx={{ borderRadius: 999 }}
-              variant="outlined"
-            >
-              {filterLabel}
-            </Button>
-            <Menu
-              anchorEl={filterAnchor}
-              onClose={() => setFilterAnchor(null)}
-              open={filterAnchor !== null}
-            >
-              {[
-                { name: m.allMembers, userId: null as string | null },
-                ...members,
-              ].map((member) => (
-                <MenuItem
-                  key={member.userId ?? "all"}
-                  onClick={() => {
-                    setFilterAnchor(null);
-                    if (member.userId !== log.actorUserId)
-                      log.changeActor(member.userId);
-                  }}
-                  selected={member.userId === log.actorUserId}
-                >
-                  {member.name}
-                </MenuItem>
-              ))}
-            </Menu>
-          </Stack>
-        ) : null}
+        <Stack
+          direction="row"
+          spacing={0.75}
+          sx={{ overflowX: "auto", pb: 0.25, scrollbarWidth: "none" }}
+        >
+          {targetTypeFilters.map((type) => (
+            <Chip
+              color={type === targetType ? "primary" : "default"}
+              key={type ?? "all"}
+              label={type ? m.targetLabels[type] : m.allTypes}
+              onClick={() => {
+                if (type !== targetType)
+                  log.changeFilters({ targetType: type });
+              }}
+              variant={type === targetType ? "filled" : "outlined"}
+            />
+          ))}
+          {members.length > 1 ? (
+            <>
+              <Button
+                aria-haspopup="menu"
+                color={actorUserId ? "primary" : "inherit"}
+                endIcon={<ArrowDropDownRoundedIcon />}
+                onClick={(event) => setFilterAnchor(event.currentTarget)}
+                size="small"
+                sx={{ borderRadius: 999, flexShrink: 0, ml: "auto" }}
+                variant="outlined"
+              >
+                {filterLabel}
+              </Button>
+              <Menu
+                anchorEl={filterAnchor}
+                onClose={() => setFilterAnchor(null)}
+                open={filterAnchor !== null}
+              >
+                {[
+                  { name: m.allMembers, userId: null as string | null },
+                  ...members,
+                ].map((member) => (
+                  <MenuItem
+                    key={member.userId ?? "all"}
+                    onClick={() => {
+                      setFilterAnchor(null);
+                      if (member.userId !== actorUserId)
+                        log.changeFilters({ actorUserId: member.userId });
+                    }}
+                    selected={member.userId === actorUserId}
+                  >
+                    {member.name}
+                  </MenuItem>
+                ))}
+              </Menu>
+            </>
+          ) : null}
+        </Stack>
         {page.activities.length === 0 && !log.loading ? (
           <Typography
             color="textSecondary"

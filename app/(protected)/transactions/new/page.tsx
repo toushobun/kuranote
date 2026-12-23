@@ -4,7 +4,14 @@ import { loadReceiptCreationView } from "../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { redirect } from "next/navigation";
 
-import { transactionEditHref } from "config/paths";
+import {
+  recurringDueDateParam,
+  recurringEntryParam,
+  transactionEditHref,
+} from "config/paths";
+import { loadRecurringPendingEntry } from "internal/recurring/adapter/next/loadRecurringViews";
+import { dueDateTransactionAt } from "internal/recurring/util/recurringClock";
+import { templateToDraft } from "utils/recurring/recurringTemplate";
 import {
   addMerchantPresets,
   loadMerchantPresets,
@@ -27,7 +34,13 @@ import { NewTransactionVisualFrame } from "templates/transactions/NewTransaction
 export default async function TransactionsNewPage({
   searchParams,
 }: {
-  searchParams: Promise<NewTransactionEntrySearchParams & { editId?: string }>;
+  searchParams: Promise<
+    NewTransactionEntrySearchParams & {
+      editId?: string;
+      [recurringDueDateParam]?: string;
+      [recurringEntryParam]?: string;
+    }
+  >;
 }) {
   const params = await searchParams;
   const method = resolveNewTransactionEntry(params);
@@ -41,9 +54,13 @@ export default async function TransactionsNewPage({
     redirect(transactionEditHref(params.editId));
   }
 
-  const [loadedView, receiptCreation] = await Promise.all([
+  const [loadedView, receiptCreation, recurring] = await Promise.all([
     loadNewTransactionView(params),
     loadReceiptCreationView(),
+    loadRecurringPendingEntry(
+      params[recurringEntryParam],
+      params[recurringDueDateParam],
+    ),
   ]);
   const {
     canWriteTransactions,
@@ -85,6 +102,21 @@ export default async function TransactionsNewPage({
             multiAccountPaymentEnabled={view.multiAccountPaymentEnabled}
             transactionItemSpecialStatusEnabled={
               view.transactionItemSpecialStatusEnabled
+            }
+            recurringOccurrence={
+              recurring
+                ? {
+                    draft: templateToDraft(
+                      recurring.entry.template,
+                      dueDateTransactionAt(
+                        recurring.entry.schedule.holidayCountry,
+                        recurring.dueDate,
+                      ),
+                    ),
+                    dueDate: recurring.dueDate,
+                    entryId: recurring.entry.id,
+                  }
+                : null
             }
           />
         </ReceiptCreationProvider>

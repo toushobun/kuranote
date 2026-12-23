@@ -55,7 +55,7 @@ describe("LoginTemplate", () => {
     const { container } = render(<LoginTemplate {...defaultProps} />);
 
     expect(
-      within(container).getByRole("heading", { name: "KuraNote" }),
+      within(container).getByRole("heading", { name: "暮记" }),
     ).toBeTruthy();
   });
 

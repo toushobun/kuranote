@@ -16,12 +16,12 @@ import {
   type TransactionType,
 } from "internal/transaction/entity/transactionType";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
-import { transactionBatchVoidLimit } from "internal/transaction/entity/transactionBatchVoid";
+import { parseBatchIds } from "internal/shared/schema/batchIds";
 import {
   transactionWritableSpecialStatuses,
   type TransactionSpecialStatus,
 } from "internal/transaction/entity/transactionSpecialStatus";
-import { getFormText, isUuid } from "utils/formData";
+import { getFormText } from "utils/formData";
 
 import {
   invalid,
@@ -784,11 +784,6 @@ export function parseTransactionAttachmentIds(
   return { ok: true, value: parsed.data };
 }
 
-const transactionBatchVoidInputSchema = z
-  .array(z.string().refine(isUuid))
-  .min(1)
-  .max(transactionBatchVoidLimit);
-
 /** 批量删除明细（#1327）：要删除的记录 id，去掉重复。 */
 export function parseTransactionBatchVoidInput(
   input: unknown,
@@ -796,9 +791,6 @@ export function parseTransactionBatchVoidInput(
   { transactionRecordIds: string[] },
   VoidTransactionValidationErrorCode
 > {
-  const parsed = transactionBatchVoidInputSchema.safeParse(input);
-  if (!parsed.success) {
-    return invalid(transactionErrorCodes.voidInvalid);
-  }
-  return valid({ transactionRecordIds: [...new Set(parsed.data)] });
+  const ids = parseBatchIds(input, transactionErrorCodes.voidInvalid);
+  return ids.ok ? valid({ transactionRecordIds: ids.value }) : ids;
 }

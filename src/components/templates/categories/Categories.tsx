@@ -1,8 +1,17 @@
-import { categoryPageMessages } from "config/categoryMessages";
+"use client";
+
+import {
+  categoryBatchDeleteMessages,
+  categoryPageMessages,
+} from "config/categoryMessages";
 import { routePaths } from "config/paths";
 
 import { CategoryForm } from "organisms/categories/CategoryForm/CategoryForm";
 import { CategoryList } from "organisms/categories/CategoryList/CategoryList";
+import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
+import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
+import { useBatchArchiveDelete } from "organisms/listSelection/useListBatchDelete";
+import { ListSelectionContext } from "organisms/listSelection/useListSelection";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
   CategoryAction,
@@ -12,6 +21,7 @@ import type {
   CategoryReorderAction,
   CategoryTreeItem,
 } from "types/categories";
+import type { BatchArchiveAction } from "types/listSelection";
 
 type CategoriesTemplateProps = {
   archiveCategoryAction: CategoryAction;
@@ -21,6 +31,8 @@ type CategoriesTemplateProps = {
   categories: CategoryTreeItem[];
   createCategoryAction: CategoryAction;
   createState?: CategoryActionState;
+  /** 多选删除小分类（#1327）。 */
+  deleteCategoriesAction?: BatchArchiveAction;
   loadRecordCountsAction: CategoryRecordCountsLoadAction;
   mergeCategoryAction: CategoryAction;
   mergePending?: boolean;
@@ -44,6 +56,7 @@ export function CategoriesTemplate({
   categories,
   createCategoryAction,
   createState,
+  deleteCategoriesAction,
   loadRecordCountsAction,
   mergeCategoryAction,
   mergePending,
@@ -58,42 +71,69 @@ export function CategoriesTemplate({
   updatePending,
   updateState,
 }: CategoriesTemplateProps) {
+  const batchDelete = useBatchArchiveDelete({
+    deleteAction: canManageCategories ? deleteCategoriesAction : undefined,
+    messages: categoryBatchDeleteMessages,
+  });
+  const { selection } = batchDelete;
+
   return (
-    <SettingsPageLayout
-      action={
-        canManageCategories ? (
-          <CategoryForm
-            createCategoryAction={createCategoryAction}
-            createState={createState}
-            onCreateFeedback={onCreateFeedback}
-            parentOptions={parentOptions}
+    <>
+      <SettingsPageLayout
+        action={
+          canManageCategories ? (
+            <CategoryForm
+              createCategoryAction={createCategoryAction}
+              createState={createState}
+              onCreateFeedback={onCreateFeedback}
+              parentOptions={parentOptions}
+            />
+          ) : null
+        }
+        back={{
+          href: routePaths.settings,
+          label: categoryPageMessages.backToSettings,
+        }}
+        header={
+          selection.active ? (
+            <ListSelectionHeader
+              selection={selection}
+              unit={categoryBatchDeleteMessages.unit}
+            />
+          ) : undefined
+        }
+        title={categoryPageMessages.title}
+      >
+        <ListSelectionContext.Provider
+          value={batchDelete.enabled ? selection : null}
+        >
+          <CategoryList
+            archiveCategoryAction={archiveCategoryAction}
+            archivePending={archivePending}
+            archiveState={archiveState}
+            canManageCategories={canManageCategories}
+            categories={categories}
+            loadRecordCountsAction={loadRecordCountsAction}
+            mergeCategoryAction={mergeCategoryAction}
+            mergePending={mergePending}
+            mergeState={mergeState}
+            moveCategoryAction={moveCategoryAction}
+            onEnterSelection={
+              batchDelete.enabled ? () => selection.enter() : undefined
+            }
+            onMoveFeedback={onMoveFeedback}
+            onReorderError={onReorderError}
+            reorderCategoryAction={reorderCategoryAction}
+            updateCategoryAction={updateCategoryAction}
+            updatePending={updatePending}
+            updateState={updateState}
           />
-        ) : null
-      }
-      back={{
-        href: routePaths.settings,
-        label: categoryPageMessages.backToSettings,
-      }}
-      title={categoryPageMessages.title}
-    >
-      <CategoryList
-        archiveCategoryAction={archiveCategoryAction}
-        archivePending={archivePending}
-        archiveState={archiveState}
-        canManageCategories={canManageCategories}
-        categories={categories}
-        loadRecordCountsAction={loadRecordCountsAction}
-        mergeCategoryAction={mergeCategoryAction}
-        mergePending={mergePending}
-        mergeState={mergeState}
-        moveCategoryAction={moveCategoryAction}
-        onMoveFeedback={onMoveFeedback}
-        onReorderError={onReorderError}
-        reorderCategoryAction={reorderCategoryAction}
-        updateCategoryAction={updateCategoryAction}
-        updatePending={updatePending}
-        updateState={updateState}
+        </ListSelectionContext.Provider>
+      </SettingsPageLayout>
+      <ListBatchDeleteControls
+        batchDelete={batchDelete}
+        unit={categoryBatchDeleteMessages.unit}
       />
-    </SettingsPageLayout>
+    </>
   );
 }

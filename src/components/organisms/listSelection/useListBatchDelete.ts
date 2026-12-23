@@ -1,0 +1,108 @@
+"use client";
+
+import { useState } from "react";
+
+import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
+import type { ActionState } from "types/actions";
+import type {
+  BatchArchiveAction,
+  BatchArchiveSummary,
+} from "types/listSelection";
+
+import { useListSelectionState } from "./useListSelection";
+
+export type ListBatchDeleteFeedback = {
+  description: string | null;
+  title: string;
+};
+
+type BatchDeleteSummary = { deletedCount: number };
+
+/**
+ * 列表多选与批量删除（#1327）：确认后在弹窗内删除，删完退出多选、提示结果，
+ * 有删掉的项目时通知页面。明细、商家、分类共用。
+ */
+export function useListBatchDelete<S extends BatchDeleteSummary>({
+  confirmDescription,
+  confirmTitle,
+  deleteAction,
+  onDeleted,
+  toFeedback,
+}: {
+  confirmDescription?: string;
+  confirmTitle: (count: number) => string;
+  deleteAction?: (ids: string[]) => Promise<ActionState & { summary?: S }>;
+  onDeleted?: () => void;
+  toFeedback: (summary: S) => ListBatchDeleteFeedback;
+}) {
+  const selection = useListSelectionState();
+  const confirm = useConfirmDialog();
+  const [feedback, setFeedback] = useState<ListBatchDeleteFeedback | null>(
+    null,
+  );
+
+  async function requestDelete() {
+    if (!deleteAction) return;
+    const ids = selection.selectedIds;
+    if (ids.length === 0) return;
+    let summary: S | undefined;
+    const confirmed = await confirm({
+      action: async () => {
+        const state = await deleteAction(ids);
+        if (state.error) return state.error;
+        summary = state.summary;
+        return null;
+      },
+      description: confirmDescription,
+      title: confirmTitle(ids.length),
+      tone: "delete",
+    });
+    if (!confirmed || !summary) return;
+    selection.exit();
+    setFeedback(toFeedback(summary));
+    if (summary.deletedCount > 0) onDeleted?.();
+  }
+
+  return {
+    closeFeedback: () => setFeedback(null),
+    enabled: Boolean(deleteAction),
+    feedback,
+    requestDelete,
+    selection,
+  };
+}
+
+export type ListBatchDelete = ReturnType<typeof useListBatchDelete>;
+
+type BatchArchiveMessages = {
+  confirmDescription: string;
+  confirmTitle: (count: number) => string;
+  deleted: (count: number) => string;
+  nothingDeleted: string;
+  skipped: (count: number) => string;
+};
+
+/** 商家、分类多选删除（#1327）：删了几个，没删的只说一句。 */
+export function useBatchArchiveDelete({
+  deleteAction,
+  messages,
+}: {
+  deleteAction?: BatchArchiveAction;
+  messages: BatchArchiveMessages;
+}) {
+  return useListBatchDelete({
+    confirmDescription: messages.confirmDescription,
+    confirmTitle: messages.confirmTitle,
+    deleteAction,
+    toFeedback: (summary: BatchArchiveSummary) => ({
+      description:
+        summary.skippedCount > 0
+          ? messages.skipped(summary.skippedCount)
+          : null,
+      title:
+        summary.deletedCount > 0
+          ? messages.deleted(summary.deletedCount)
+          : messages.nothingDeleted,
+    }),
+  });
+}

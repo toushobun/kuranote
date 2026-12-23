@@ -19,6 +19,8 @@ type SettingsPageLayoutProps = {
   action?: ReactNode;
   back?: SettingsPageBack;
   children: ReactNode;
+  /** 传入时代替标题行，如多选时的「× 已选 N 个 / 全选」（#1327）。 */
+  header?: ReactNode;
   title: ReactNode;
 };
 
@@ -27,6 +29,7 @@ export function SettingsPageLayout({
   action,
   back,
   children,
+  header,
   title,
 }: SettingsPageLayoutProps) {
   return (
@@ -38,16 +41,18 @@ export function SettingsPageLayout({
       />
       <PageShell maxWidth="xs" sx={settingsPageShellSx}>
         <Stack spacing={{ xs: 2, sm: 2.5 }}>
-          <PageHeader
-            action={action}
-            leading={
-              back ? (
-                <PageBackButton aria-label={back.label} href={back.href} />
-              ) : null
-            }
-            title={title}
-            variant="compact"
-          />
+          {header ?? (
+            <PageHeader
+              action={action}
+              leading={
+                back ? (
+                  <PageBackButton aria-label={back.label} href={back.href} />
+                ) : null
+              }
+              title={title}
+              variant="compact"
+            />
+          )}
           {children}
         </Stack>
       </PageShell>

@@ -1,4 +1,8 @@
-import { mainPageGutterX } from "templates/layout/mainPageGutter";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import {
+  mainPageFullBleedSx,
+  mainPageGutterX,
+} from "templates/layout/mainPageGutter";
 
 export const dashboardHeroLayout = {
   backgroundHeight: { xs: 238, sm: 270 },
@@ -17,3 +21,21 @@ export const dashboardHeroLayout = {
   welcomePaddingRight: { xs: 0.5, sm: 0.8 },
   welcomePaddingTop: { xs: 2.8, sm: 3.2 },
 } as const;
+
+// 首页与首页骨架共用的全屏页面框，保证两者边距一致。
+export const dashboardContentFrameSx = {
+  background: "var(--user-theme-page-bg)",
+  border: 0,
+  borderRadius: dashboardHeroLayout.containerBorderRadius,
+  boxShadow: "none",
+  mb: bottomNavigationLayout.shellPaddingBottomOffset,
+  minHeight: "100dvh",
+  ...mainPageFullBleedSx,
+  // AppShell Container 的 py: 4，此处用负 margin 抵消使首页内容从顶部开始。
+  mt: -4,
+  overflow: "hidden",
+  px: dashboardHeroLayout.containerPadding,
+  pb: bottomNavigationLayout.dashboardContentPaddingBottom,
+  pt: dashboardHeroLayout.containerPadding,
+  position: "relative",
+};

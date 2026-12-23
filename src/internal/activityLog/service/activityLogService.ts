@@ -1,8 +1,11 @@
-import type {
-  ActivityLogCursor,
-  ActivityLogPage,
-  ActivityUndoResult,
-  LedgerActivity,
+import {
+  isRecordTarget,
+  isSettingTarget,
+  type ActivityLogCursor,
+  type ActivityLogPage,
+  type ActivityFilterType,
+  type ActivityUndoResult,
+  type LedgerActivity,
 } from "internal/activityLog/entity/activityLog";
 import type { ActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
 
@@ -13,6 +16,7 @@ export type ActivityLogService = {
   listActivities(input: {
     actorUserId: string | null;
     before: ActivityLogCursor | null;
+    targetType?: ActivityFilterType | null;
   }): Promise<ActivityLogPage>;
   undo(activityId: string): Promise<ActivityUndoResult>;
 };
@@ -32,6 +36,14 @@ export function collectActivityReferences(activities: LedgerActivity[]) {
     if (activity.actorUserId) userIds.add(activity.actorUserId);
     if (activity.undoneBy) userIds.add(activity.undoneBy);
     for (const target of activity.targets) {
+      if (isSettingTarget(target)) continue;
+      if (!isRecordTarget(target)) {
+        // 分类的大分类名称。
+        for (const summary of [target.before, target.after]) {
+          if (summary?.parentId) categoryIds.add(summary.parentId);
+        }
+        continue;
+      }
       for (const summary of [target.before, target.after]) {
         if (summary?.merchantId) merchantIds.add(summary.merchantId);
         if (summary?.accountId) accountIds.add(summary.accountId);
@@ -62,13 +74,14 @@ export function createActivityLogService({
   repository,
 }: ActivityLogServiceDependencies): ActivityLogService {
   return {
-    async listActivities({ actorUserId, before }) {
+    async listActivities({ actorUserId, before, targetType = null }) {
       const [activities, memberUserIds] = await Promise.all([
         repository.loadPage({
           actorUserId,
           before,
           ledgerId,
           limit: activityLogPageSize,
+          targetType,
         }),
         repository.listMemberUserIds(ledgerId),
       ]);

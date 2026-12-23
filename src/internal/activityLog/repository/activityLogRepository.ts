@@ -3,14 +3,25 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
+  ActivityChange,
+  ActivityEntitySnapshot,
+  ActivityEntitySummary,
+  ActivityEntityType,
+  ActivityFilterType,
   ActivityLogCursor,
   ActivityLogNames,
   ActivityMember,
   ActivityRecordSnapshot,
   ActivityRecordSummary,
+  ActivitySettingSnapshot,
+  ActivitySettingSummary,
+  ActivitySettingType,
+  ActivityTarget,
   ActivityUndoResult,
+  ActivityUndoStatus,
   LedgerActivity,
 } from "internal/activityLog/entity/activityLog";
+import { activitySettingTypes } from "internal/activityLog/entity/activityLog";
 import {
   activityLogErrorCodes,
   activityLogErrorMessages,
@@ -31,6 +42,7 @@ export interface ActivityLogRepository {
     before: ActivityLogCursor | null;
     ledgerId: string;
     limit: number;
+    targetType: ActivityFilterType | null;
   }): Promise<LedgerActivity[]>;
   listMemberUserIds(ledgerId: string): Promise<string[]>;
   findMembers(
@@ -46,17 +58,38 @@ export interface ActivityLogRepository {
 }
 
 type ActivityTargetRow = {
-  targetType: "transaction_record";
   targetId: string;
-  change: LedgerActivity["targets"][number]["change"];
-  summary: {
-    before: ActivityRecordSummary | null;
-    after: ActivityRecordSummary | null;
-  };
-  undoStatus: LedgerActivity["targets"][number]["undoStatus"];
-  before: ActivityRecordSnapshot | null;
-  after: ActivityRecordSnapshot | null;
-};
+  change: ActivityChange;
+  undoStatus: ActivityUndoStatus;
+} & (
+  | {
+      targetType: "transaction_record";
+      summary: {
+        before: ActivityRecordSummary | null;
+        after: ActivityRecordSummary | null;
+      };
+      before: ActivityRecordSnapshot | null;
+      after: ActivityRecordSnapshot | null;
+    }
+  | {
+      targetType: ActivityEntityType;
+      summary: {
+        before: ActivityEntitySummary | null;
+        after: ActivityEntitySummary | null;
+      };
+      before: ActivityEntitySnapshot | null;
+      after: ActivityEntitySnapshot | null;
+    }
+  | {
+      targetType: ActivitySettingType;
+      summary: {
+        before: ActivitySettingSummary | null;
+        after: ActivitySettingSummary | null;
+      };
+      before: ActivitySettingSnapshot | null;
+      after: ActivitySettingSnapshot | null;
+    }
+);
 
 type ActivityRow = Omit<LedgerActivity, "targets"> & {
   targets: ActivityTargetRow[];
@@ -93,20 +126,76 @@ function toSnapshot(
   };
 }
 
-export function toLedgerActivity(row: ActivityRow): LedgerActivity {
-  return {
-    ...row,
-    targetCount: Number(row.targetCount),
-    targets: row.targets.map((target) => ({
+function toEntitySnapshot(
+  snapshot: ActivityEntitySnapshot | null,
+): ActivityEntitySnapshot | null {
+  if (!snapshot) return null;
+  return snapshot.creditLimit === undefined
+    ? snapshot
+    : { ...snapshot, creditLimit: toNumber(snapshot.creditLimit) };
+}
+
+function toSettingSummary(
+  summary: ActivitySettingSummary | null,
+): ActivitySettingSummary | null {
+  return summary
+    ? {
+        ...summary,
+        failureCount: toNumber(summary.failureCount),
+        successCount: toNumber(summary.successCount),
+      }
+    : null;
+}
+
+function isSettingRow(
+  target: ActivityTargetRow,
+): target is Extract<ActivityTargetRow, { targetType: ActivitySettingType }> {
+  return (activitySettingTypes as readonly string[]).includes(
+    target.targetType,
+  );
+}
+
+function toTarget(target: ActivityTargetRow): ActivityTarget {
+  const base = {
+    change: target.change,
+    targetId: target.targetId,
+    undoStatus: target.undoStatus,
+  };
+  if (target.targetType === "transaction_record") {
+    return {
+      ...base,
       after: toSummary(target.summary.after),
       afterSnapshot: toSnapshot(target.after),
       before: toSummary(target.summary.before),
       beforeSnapshot: toSnapshot(target.before),
-      change: target.change,
-      targetId: target.targetId,
       targetType: target.targetType,
-      undoStatus: target.undoStatus,
-    })),
+    };
+  }
+  if (isSettingRow(target)) {
+    return {
+      ...base,
+      after: toSettingSummary(target.summary.after),
+      afterSnapshot: target.after,
+      before: toSettingSummary(target.summary.before),
+      beforeSnapshot: target.before,
+      targetType: target.targetType,
+    };
+  }
+  return {
+    ...base,
+    after: target.summary.after,
+    afterSnapshot: toEntitySnapshot(target.after),
+    before: target.summary.before,
+    beforeSnapshot: toEntitySnapshot(target.before),
+    targetType: target.targetType,
+  };
+}
+
+export function toLedgerActivity(row: ActivityRow): LedgerActivity {
+  return {
+    ...row,
+    targetCount: Number(row.targetCount),
+    targets: row.targets.map(toTarget),
   };
 }
 
@@ -155,13 +244,14 @@ export function createSupabaseActivityLogRepository(
   }
 
   return {
-    async loadPage({ actorUserId, before, ledgerId, limit }) {
+    async loadPage({ actorUserId, before, ledgerId, limit, targetType }) {
       const { data, error } = await supabase.rpc("load_ledger_activities", {
         p_actor_user_id: actorUserId,
         p_before_created_at: before?.createdAt ?? null,
         p_before_id: before?.id ?? null,
         p_ledger_id: ledgerId,
         p_limit: limit,
+        p_target_type: targetType,
       });
       if (error) throw loadFailed("load activities", error.code);
       return ((data ?? []) as ActivityRow[]).map(toLedgerActivity);

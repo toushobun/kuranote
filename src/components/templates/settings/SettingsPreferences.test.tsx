@@ -19,7 +19,12 @@ vi.mock(
   }),
 );
 
+vi.mock("organisms/settings/HomeGreetingSettings/HomeGreetingSettings", () => ({
+  HomeGreetingSettings: () => <div>问候语设置</div>,
+}));
+
 const updateThemeKeyAction = vi.fn();
+const updateHomeGreetingSettingsAction = vi.fn();
 const updateTransactionColorSchemeAction = vi.fn();
 
 afterEach(() => {
@@ -31,6 +36,8 @@ afterEach(() => {
 function renderSettingsPreferencesTemplate() {
   return render(
     <SettingsPreferencesTemplate
+      homeGreetingSettings={{ enabled: true, holidayCountries: ["CN"] }}
+      updateHomeGreetingSettingsAction={updateHomeGreetingSettingsAction}
       updateThemeKeyAction={updateThemeKeyAction}
       updateTransactionColorSchemeAction={updateTransactionColorSchemeAction}
     />,
@@ -49,14 +56,14 @@ describe("SettingsPreferencesTemplate", () => {
     ).toHaveAttribute("href", "/settings");
   });
 
-  it("按主题换装、收支颜色、语言设置顺序显示入口", () => {
+  it("按主题换装、收支颜色、首页问候语、语言设置顺序显示入口", () => {
     const { container } = renderSettingsPreferencesTemplate();
 
     expect(
       within(container)
         .getAllByRole("button")
         .map((entry) => entry.textContent),
-    ).toEqual(["主题换装", "收支颜色", "语言设置简体中文"]);
+    ).toEqual(["主题换装", "收支颜色", "首页问候语", "语言设置简体中文"]);
   });
 
   it("点击主题换装时展开主题选择器，再次点击时收起", () => {
@@ -73,6 +80,16 @@ describe("SettingsPreferencesTemplate", () => {
     fireEvent.click(themeEntry);
 
     expect(themeEntry).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("点击首页问候语时显示问候语设置", () => {
+    const { container } = renderSettingsPreferencesTemplate();
+
+    fireEvent.click(
+      within(container).getByRole("button", { name: /首页问候语/ }),
+    );
+
+    expect(screen.getByText("问候语设置")).toBeInTheDocument();
   });
 
   it("点击收支颜色时显示收支颜色选择器", () => {

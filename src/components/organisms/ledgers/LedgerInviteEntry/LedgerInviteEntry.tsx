@@ -1,9 +1,8 @@
 "use client";
 
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
-import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import Button from "@mui/material/Button";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -21,7 +20,6 @@ import { LedgerInviteLinkField } from "molecules/ledgers/LedgerInviteLinkField";
 import { LedgerInviteQrCode } from "molecules/ledgers/LedgerInviteQrCode";
 import { LedgerInviteRoleRow } from "molecules/ledgers/LedgerInviteRoleRow";
 import { LedgerPlaceholderNameField } from "molecules/ledgers/LedgerPlaceholderNameField";
-import { ListRowButton } from "molecules/ui/ListRowButton";
 import {
   ConfirmationDialog,
   FailureFeedbackDialog,
@@ -32,6 +30,7 @@ import { usePendingLedgerInvites } from "organisms/ledgers/LedgerInvitePendingCo
 import { LedgerPlaceholderMemberDialog } from "organisms/ledgers/LedgerPlaceholderMemberDialog/LedgerPlaceholderMemberDialog";
 import { LedgerPlaceholderMemberRow } from "organisms/ledgers/LedgerPlaceholderMemberRow/LedgerPlaceholderMemberRow";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import { SettingsEntryButton } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import type {
   LedgerInviteActionState,
   LedgerInviteStateAction,
@@ -141,30 +140,25 @@ export function LedgerInviteEntry({
 
   return (
     <>
-      {placeholderRows.map((row) => (
+      {placeholderRows.map((row, index) => (
         <LedgerPlaceholderMemberRow
           canManage={canManagePlaceholders}
+          isLast={!canInvite && index === placeholderRows.length - 1}
           key={row.placeholder.id}
           onClick={() => openPlaceholderDialog(row.placeholder.id)}
           row={row}
         />
       ))}
 
-      <ListRowButton
-        avatar={<PeopleAltRoundedIcon />}
-        avatarSx={inviteAvatarSx}
-        disabled={!canInvite}
-        onClick={() => openNewDraft()}
-        subtitle={
-          canInvite ? undefined : (
-            <Typography color="textSecondary" noWrap variant="body2">
-              {placeholderMemberText.inviteEntryReadOnlySubtitle}
-            </Typography>
-          )
-        }
-        title={placeholderMemberText.inviteEntryTitle}
-        trailing={<ChevronRightRoundedIcon sx={inviteTrailingIconSx} />}
-      />
+      {canInvite ? (
+        <SettingsEntryButton
+          icon={AddRoundedIcon}
+          isLast
+          label={placeholderMemberText.inviteEntryTitle}
+          onClick={() => openNewDraft()}
+          tone="action"
+        />
+      ) : null}
 
       <LedgerPlaceholderMemberDialog
         actions={canManagePlaceholders ? placeholderMemberActions : null}
@@ -439,17 +433,6 @@ function findPlaceholder(
         null)
     : null;
 }
-
-const inviteAvatarSx = {
-  bgcolor: "var(--user-theme-icon-badge-bg)",
-  color: "var(--user-theme-icon-badge-color)",
-};
-
-const inviteTrailingIconSx = {
-  color: "text.secondary",
-  flexShrink: 0,
-  fontSize: 22,
-};
 
 const dialogTitleSx = {
   pr: 6,

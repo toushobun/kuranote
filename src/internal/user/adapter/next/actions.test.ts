@@ -11,6 +11,7 @@ import {
 
 import {
   updateAvatar,
+  updateHomeGreetingSettings,
   updatePickerColumns,
   updateDisplayName,
   updateThemeKey,
@@ -20,6 +21,7 @@ import {
 const mocks = vi.hoisted(() => ({
   createDependencies: vi.fn(),
   revalidate: vi.fn(),
+  revalidateHomeGreeting: vi.fn(),
   revalidateUserProfile: vi.fn(),
   updateCurrentAvatar: vi.fn(),
   updateCurrentDisplayName: vi.fn(),
@@ -43,6 +45,7 @@ vi.mock("internal/container", () => ({
 }));
 
 vi.mock("internal/user/adapter/next/revalidate", () => ({
+  revalidateHomeGreetingSettingsMutation: mocks.revalidateHomeGreeting,
   revalidateTransactionColorSchemeMutation: mocks.revalidate,
   revalidateUserProfileMutation: mocks.revalidateUserProfile,
 }));
@@ -385,5 +388,82 @@ describe("updatePickerColumns", () => {
       error: userErrorMessages.pickerColumnsInvalid,
     });
     expect(mocks.updateCurrentProfile).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateHomeGreetingSettings", () => {
+  function createGreetingFormData(
+    enabled: string,
+    countries: readonly string[],
+  ) {
+    const formData = new FormData();
+    formData.set("enabled", enabled);
+    countries.forEach((country) =>
+      formData.append("holidayCountries", country),
+    );
+    return formData;
+  }
+
+  it("保存启用开关与节日国家，失效首页和设置页", async () => {
+    mocks.updateCurrentProfile.mockResolvedValue({
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN", "US"],
+    });
+
+    await expect(
+      updateHomeGreetingSettings(
+        {},
+        createGreetingFormData("true", ["US", "CN", "US"]),
+      ),
+    ).resolves.toEqual({
+      settings: { enabled: true, holidayCountries: ["CN", "US"] },
+    });
+    expect(mocks.updateCurrentProfile).toHaveBeenCalledWith({
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN", "US"],
+    });
+    expect(mocks.revalidateHomeGreeting).toHaveBeenCalledOnce();
+  });
+
+  it("国家可以一个都不选", async () => {
+    mocks.updateCurrentProfile.mockResolvedValue({
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: [],
+    });
+
+    await updateHomeGreetingSettings({}, createGreetingFormData("false", []));
+
+    expect(mocks.updateCurrentProfile).toHaveBeenCalledWith({
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: [],
+    });
+  });
+
+  it("不认识的国家不执行写库", async () => {
+    await expect(
+      updateHomeGreetingSettings({}, createGreetingFormData("true", ["KR"])),
+    ).resolves.toMatchObject({
+      error: userErrorMessages.homeGreetingSettingsInvalid,
+    });
+    expect(mocks.createDependencies).not.toHaveBeenCalled();
+  });
+
+  it("未知异常记录安全字段并返回通用提示", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    mocks.updateCurrentProfile.mockRejectedValue(new Error("boom"));
+
+    await expect(
+      updateHomeGreetingSettings({}, createGreetingFormData("true", ["CN"])),
+    ).resolves.toMatchObject({
+      error: userErrorMessages.homeGreetingSettingsUpdateFailed,
+    });
+    expect(consoleError).toHaveBeenCalledWith(
+      "[user] home greeting settings action failed unexpectedly",
+      { errorName: "Error" },
+    );
+    expect(mocks.revalidateHomeGreeting).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });

@@ -5,11 +5,15 @@ const mocks = vi.hoisted(() => ({
   DashboardTemplate: vi.fn(() => null),
   launcherActions: { loadWizard: vi.fn(), wizard: {} },
   loadDashboardView: vi.fn(),
+  loadHomeGreetingContext: vi.fn(),
   loadLedgerSetupInProgressSummary: vi.fn(),
 }));
 
 vi.mock("internal/statistics/adapter/next/loadStatisticsViews", () => ({
   loadDashboardView: mocks.loadDashboardView,
+}));
+vi.mock("internal/user/adapter/next/loadHomeGreetingContext", () => ({
+  loadHomeGreetingContext: mocks.loadHomeGreetingContext,
 }));
 vi.mock("internal/ledger/adapter/next/loadLedgerSetupWizard", () => ({
   loadLedgerSetupInProgressSummary: mocks.loadLedgerSetupInProgressSummary,
@@ -26,9 +30,17 @@ vi.mock("templates/dashboard/Dashboard", () => ({
 
 import DashboardPage from "./page";
 
+const greeting = {
+  enabled: true,
+  firstEntryAt: null,
+  holidays: [],
+  lastEntryAt: null,
+};
+
 describe("DashboardPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.loadHomeGreetingContext.mockResolvedValue(greeting);
     mocks.loadLedgerSetupInProgressSummary.mockResolvedValue({
       name: "我们家",
       step: 2,
@@ -48,6 +60,7 @@ describe("DashboardPage", () => {
     expect(mocks.loadLedgerSetupInProgressSummary).toHaveBeenCalledTimes(1);
     expect(element.props).toEqual({
       data,
+      greeting,
       setupInProgress: { name: "我们家", step: 2 },
       setupWizardActions: mocks.launcherActions,
     });

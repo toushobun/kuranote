@@ -4,6 +4,11 @@ import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDi
 import {
   activityLogNow,
   activityLogPageFixture,
+  entityTarget,
+  importActivity,
+  ledgerActivity,
+  merchantMergeActivity,
+  settingTarget,
 } from "test/activityLogFixtures";
 
 import { ActivityLogTemplate } from "./ActivityLog";
@@ -36,5 +41,59 @@ export const Empty: Story = {
   name: "没有记录",
   args: {
     initialPage: { ...activityLogPageFixture, activities: [] },
+  },
+};
+export const Entities: Story = {
+  name: "商家合并与改名",
+  args: {
+    initialPage: {
+      ...activityLogPageFixture,
+      activities: [
+        merchantMergeActivity,
+        ledgerActivity({
+          createdAt: "2026-12-23T01:00:00.000Z",
+          id: "activity-rename",
+          targets: [entityTarget()],
+        }),
+        ...activityLogPageFixture.activities,
+      ],
+    },
+  },
+};
+export const Settings: Story = {
+  name: "账本设置、成员与导入",
+  args: {
+    initialPage: {
+      ...activityLogPageFixture,
+      activities: [
+        importActivity,
+        ledgerActivity({
+          createdAt: "2026-12-23T01:30:00.000Z",
+          id: "activity-ledger",
+          targets: [settingTarget()],
+        }),
+        ledgerActivity({
+          actorUserId: "user-b",
+          createdAt: "2026-12-23T01:00:00.000Z",
+          id: "activity-join",
+          targets: [
+            settingTarget({
+              after: {
+                failureCount: null,
+                name: "小美",
+                role: "member",
+                successCount: null,
+              },
+              afterSnapshot: null,
+              before: null,
+              beforeSnapshot: null,
+              change: "create",
+              targetId: "member-b",
+              targetType: "member",
+            }),
+          ],
+        }),
+      ],
+    },
   },
 };

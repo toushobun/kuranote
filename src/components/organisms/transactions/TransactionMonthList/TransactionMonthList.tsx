@@ -43,6 +43,7 @@ import { transactionSharedPaymentMessages } from "utils/transactionMessages";
 import { formatNumber, formatUnsignedCurrencyAmount } from "utils/transactions";
 
 import { mergeTransactionDateGroups } from "./transactionMonthListUtils";
+import { transactionListStickyTopVar } from "./transactionListStickyTop";
 import { useTransactionListViewState } from "./useTransactionListViewState";
 import {
   groupHeaderAttribute,
@@ -536,7 +537,7 @@ function TransactionMonthListContent({
 // 展开的分组往下滑时，分组标题停在页面顶部，随时可以点击收起。
 // 只在所属分组的范围内吸顶，滑到下一个分组时被下一个标题顶走。
 // App 模式下停在状态栏模糊区域下方，吸顶时（data-stuck）用同色盖住标题上方，不透出滚动内容。
-const groupHeaderStickyTop = `calc(env(safe-area-inset-top, 0px) + ${statusBarBlurClearance})`;
+const groupHeaderStickyTop = `var(${transactionListStickyTopVar}, calc(env(safe-area-inset-top, 0px) + ${statusBarBlurClearance}))`;
 
 const groupHeaderStickySx = {
   bgcolor: "var(--user-theme-tx-page-bg)",

@@ -46,7 +46,8 @@ export default async function LedgerSettingsRoute({
     redirect(routePaths.ledgers);
   }
 
-  const ledger = ledgers.find((item) => item.id === ledgerId);
+  const ledgerIndex = ledgers.findIndex((item) => item.id === ledgerId);
+  const ledger = ledgers[ledgerIndex];
 
   if (!ledger) {
     redirect(routePaths.ledgers);
@@ -91,6 +92,7 @@ export default async function LedgerSettingsRoute({
       <LedgerSettingsActionStateTemplate
         {...view}
         deleteLedgerAction={deleteLedger}
+        iconIndex={ledgerIndex}
         loadDeletionImpactAction={loadLedgerDeletionImpact}
         inviteAction={createLedgerInvite}
         placeholderMemberActions={

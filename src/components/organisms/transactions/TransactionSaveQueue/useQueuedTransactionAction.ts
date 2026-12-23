@@ -46,6 +46,8 @@ export function useQueuedTransactionAction(
   lookups?: PendingTransactionLookups,
   /** 改完重新保存时，新的保存放进队列后删掉被拒绝的那一笔。 */
   replaceEntryId?: string | null,
+  /** 保存后回到的页面（从定期记账「待记账」打开时回定期记账，#1350）。 */
+  successHref: string = routePaths.transactions,
 ): TransactionStateAction {
   const context = useTransactionSaveQueue();
   const router = useRouter();
@@ -58,7 +60,7 @@ export function useQueuedTransactionAction(
     let active = true;
     const prefetch = () => {
       if (!active) return;
-      router.prefetch(routePaths.transactions, {
+      router.prefetch(successHref, {
         kind: "full" as PrefetchKind,
         onInvalidate: prefetch,
       });
@@ -67,7 +69,7 @@ export function useQueuedTransactionAction(
     return () => {
       active = false;
     };
-  }, [queued, router]);
+  }, [queued, router, successHref]);
 
   return useCallback(
     async (previousState, formData): Promise<TransactionActionState> => {
@@ -104,12 +106,8 @@ export function useQueuedTransactionAction(
       if (replaceEntryId) await context.queue.discard(replaceEntryId);
       context.notifySaved({ id, operation });
       // 与服务端保存成功后一样：保存并退出时返回成功，否则跳回列表（未保存守卫识别为离开）。
-      return redirectAfterGuardedSave(
-        formData,
-        routePaths.transactions,
-        RedirectType.push,
-      );
+      return redirectAfterGuardedSave(formData, successHref, RedirectType.push);
     },
-    [context, fallbackAction, lookups, operation, replaceEntryId],
+    [context, fallbackAction, lookups, operation, replaceEntryId, successHref],
   );
 }

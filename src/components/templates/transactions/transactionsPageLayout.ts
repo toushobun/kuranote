@@ -6,6 +6,13 @@ import {
 import { statusBarBlurClearance } from "theme/statusBarBlur";
 import { designTokens } from "theme/theme";
 
+// 页面顶部内边距；顶部一排吸顶时也停在这个位置。
+// App 模式下标题「小票明细」避开状态栏下方的模糊区域。
+export const transactionPagePaddingTop = {
+  xs: `max(${designTokens.spacing.page.mobile * 8}px, ${statusBarBlurClearance})`,
+  sm: `${designTokens.spacing.page.desktop * 8}px`,
+};
+
 export const transactionPageFrameSx = {
   // 页面颜色由文档画布绘制，避免顶部安全区与列表形成接缝。
   mb: bottomNavigationLayout.shellPaddingBottomOffset,
@@ -18,11 +25,7 @@ export const transactionPageFrameSx = {
     sm: designTokens.spacing.page.desktop,
   },
   pb: bottomNavigationLayout.shellPaddingBottom,
-  pt: {
-    // App 模式下标题「小票明细」避开状态栏下方的模糊区域。
-    xs: `max(${designTokens.spacing.page.mobile * 8}px, ${statusBarBlurClearance})`,
-    sm: designTokens.spacing.page.desktop,
-  },
+  pt: transactionPagePaddingTop,
 };
 
 export const transactionPageContentSx = {

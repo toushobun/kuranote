@@ -42,6 +42,7 @@ function createContainer(
     category: {
       service: {
         archive: vi.fn(),
+        archiveMany: vi.fn(),
         create: vi.fn(),
         findSummariesByIds: vi.fn(),
         getCategoriesView: vi.fn(),
@@ -55,6 +56,7 @@ function createContainer(
       },
     },
     activityLog: {} as RequestContainer["activityLog"],
+    recurring: {} as RequestContainer["recurring"],
     dataImport: {} as RequestContainer["dataImport"],
     dataExport: {} as RequestContainer["dataExport"],
     ledger: {} as RequestContainer["ledger"],

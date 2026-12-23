@@ -8,11 +8,13 @@ import {
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { AppError } from "internal/shared/errors/appError";
 import {
+  revalidateHomeGreetingSettingsMutation,
   revalidateTransactionColorSchemeMutation,
   revalidateUserProfileMutation,
 } from "internal/user/adapter/next/revalidate";
 import { userErrorMessages } from "internal/user/errors";
 import {
+  parseHomeGreetingSettingsForm,
   parsePickerColumnsForm,
   parseThemeKeyForm,
   parseTransactionColorSchemeForm,
@@ -22,6 +24,7 @@ import {
 import type {
   AvatarActionState,
   DisplayNameActionState,
+  HomeGreetingSettingsActionState,
   PickerColumnsActionState,
   ThemeKeyActionState,
   TransactionColorSchemeActionState,
@@ -119,6 +122,37 @@ export async function updateTransactionColorScheme(
     return createErrorState(
       userErrorMessages.transactionColorSchemeUpdateFailed,
     );
+  }
+}
+
+/** 问候语设置由客户端立即更新，失败时界面回滚。 */
+export async function updateHomeGreetingSettings(
+  _previousState: HomeGreetingSettingsActionState,
+  formData: FormData,
+): Promise<HomeGreetingSettingsActionState> {
+  const parsed = parseHomeGreetingSettingsForm(formData);
+  if (!parsed.ok) return createErrorState(parsed.error);
+
+  try {
+    const dependencies = await createServerRequestDependencies();
+    const profile = await createRequestContainer(
+      dependencies,
+    ).user.service.updateCurrentProfile(parsed.value);
+
+    revalidateHomeGreetingSettingsMutation();
+
+    return {
+      settings: {
+        enabled: profile.homeGreetingEnabled,
+        holidayCountries: profile.homeGreetingHolidayCountries,
+      },
+    };
+  } catch (error) {
+    if (error instanceof AppError) return createErrorState(error.message);
+    console.error("[user] home greeting settings action failed unexpectedly", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    return createErrorState(userErrorMessages.homeGreetingSettingsUpdateFailed);
   }
 }
 

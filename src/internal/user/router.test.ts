@@ -47,6 +47,7 @@ function createContainer(
     auth: {} as RequestContainer["auth"],
     category: {} as RequestContainer["category"],
     activityLog: {} as RequestContainer["activityLog"],
+    recurring: {} as RequestContainer["recurring"],
     dataImport: {} as RequestContainer["dataImport"],
     dataExport: {} as RequestContainer["dataExport"],
     ledger: {} as RequestContainer["ledger"],
@@ -56,6 +57,7 @@ function createContainer(
     user: {
       service: {
         getCurrentProfile: vi.fn(),
+        getOwnEntryTimeSpan: vi.fn(),
         listCurrentLedgerDisplayNames: vi.fn(),
         syncDisplayName: vi.fn(),
         updateCurrentAvatar: vi.fn(),
