@@ -39,6 +39,9 @@ export const designTokens = {
   opacity: {
     // 列表项 / 卡片按下时内容变淡（不画背景块，各种形状的点击框都自然）。
     navigationPressed: 0.45,
+    // 展开 / 选择等不跳转的行：按下与悬停时叠一层文字色（Material 3「状态层」，暖棕跟卡片同色调）。
+    rowPressed: 0.1,
+    rowHover: 0.05,
     disabled: 0.56,
   },
   motion: {
