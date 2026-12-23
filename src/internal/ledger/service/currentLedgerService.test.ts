@@ -6,6 +6,7 @@ import {
   currentLedgerAccessErrorMessage,
   currentLedgerErrorCodes,
 } from "internal/ledger/errors/currentLedger";
+import type { CurrentLedgerContextRepository } from "internal/ledger/repository/currentLedgerRepository";
 import { createCurrentLedgerService } from "internal/ledger/service/currentLedgerService";
 import { AppError, NotFoundError } from "internal/shared/errors/appError";
 
@@ -22,6 +23,7 @@ function createService(
     accessibleLedger?: typeof currentLedger | null;
     isActiveMember?: boolean;
     isLedgerActive?: boolean;
+    getContext?: CurrentLedgerContextRepository["getContext"];
     updateResult?: unknown;
   } = {},
 ) {
@@ -34,6 +36,7 @@ function createService(
             ? options.accessibleLedger
             : currentLedger,
         ),
+      getContext: vi.fn(options.getContext),
       isActiveMember: vi.fn().mockResolvedValue(options.isActiveMember ?? true),
       isLedgerActive: vi.fn().mockResolvedValue(options.isLedgerActive ?? true),
       updateCurrentLedger: vi
@@ -42,6 +45,45 @@ function createService(
     },
   });
 }
+
+describe("createCurrentLedgerService.listAccessibleLedgers", () => {
+  it("返回可用账本与当前账本 ID", async () => {
+    const getContext = vi.fn().mockResolvedValue({
+      currentLedger,
+      email: "user@example.com",
+      ledgers: [currentLedger],
+      userId: input.userId,
+    });
+
+    await expect(
+      createService({ getContext }).listAccessibleLedgers({
+        email: "user@example.com",
+        userId: input.userId,
+      }),
+    ).resolves.toEqual({
+      currentLedgerId: input.ledgerId,
+      ledgers: [currentLedger],
+    });
+    expect(getContext).toHaveBeenCalledWith(input.userId, "user@example.com");
+  });
+
+  it("没有当前账本时当前账本 ID 为 null", async () => {
+    const getContext = vi.fn().mockResolvedValue({
+      currentLedger: null,
+      email: "",
+      ledgers: [],
+      userId: input.userId,
+    });
+
+    await expect(
+      createService({ getContext }).listAccessibleLedgers({
+        email: null,
+        userId: input.userId,
+      }),
+    ).resolves.toEqual({ currentLedgerId: null, ledgers: [] });
+    expect(getContext).toHaveBeenCalledWith(input.userId, "");
+  });
+});
 
 describe("createCurrentLedgerService.getAccessibleLedger", () => {
   it("返回当前用户可访问的目标账本", async () => {

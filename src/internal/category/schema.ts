@@ -81,6 +81,19 @@ export const mergeCategoriesRequestSchema = z
     message: categoryErrorCodes.mergeInvalid,
   });
 
+export const activeCategoriesResponseSchema = z.object({
+  categories: z.array(
+    z.object({
+      icon_name: z.string().nullable().optional(),
+      id: z.string().uuid(),
+      name: z.string(),
+      parent_id: z.string().uuid().nullable(),
+      system_key: z.string().nullable().optional(),
+      type: categoryTypeSchema,
+    }),
+  ),
+});
+
 export const okResponseSchema = z.object({ ok: z.literal(true) });
 export const errorResponseSchema = z.object({
   error: z.object({

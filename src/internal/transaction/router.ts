@@ -39,6 +39,7 @@ import {
   transactionLedgerQuerySchema,
   updateTransactionRequestSchema,
 } from "internal/transaction/schema";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -46,6 +47,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const createTransactionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "记一笔",
   method: "post",
   path: "/",
   request: {
@@ -65,6 +68,8 @@ export const createTransactionRoute = createRoute({
 });
 
 export const updateTransactionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "修改记录",
   method: "patch",
   path: "/{transactionRecordId}",
   request: {
@@ -85,6 +90,8 @@ export const updateTransactionRoute = createRoute({
 });
 
 export const voidTransactionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "删除记录",
   method: "delete",
   path: "/{transactionRecordId}",
   request: {
@@ -105,6 +112,8 @@ const readErrorResponses = createOpenApiErrorResponses(
   protectedReadErrorStatuses,
 );
 export const frequentMerchantsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "常用商家",
   method: "get",
   path: "/frequent-merchants",
   request: { query: transactionLedgerQuerySchema },
@@ -117,6 +126,8 @@ export const frequentMerchantsRoute = createRoute({
   },
 });
 export const merchantEntrySuggestionsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "按商家带出的记账建议",
   method: "get",
   path: "/merchant-entry-suggestions",
   request: { query: merchantEntrySuggestionsQuerySchema },
@@ -133,6 +144,8 @@ export const merchantEntrySuggestionsRoute = createRoute({
 
 /** #1120：签名上传、确认、撤销草稿及记录照片只读签名。 */
 export const attachmentUploadRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "申请上传小票照片",
   method: "post",
   path: "/attachments/upload-requests",
   request: {
@@ -154,6 +167,8 @@ export const attachmentUploadRoute = createRoute({
 });
 
 export const attachmentConfirmRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "确认照片上传完成",
   method: "post",
   path: "/attachments/{attachmentId}/confirm",
   request: {
@@ -172,6 +187,8 @@ export const attachmentConfirmRoute = createRoute({
 });
 
 export const attachmentDraftDeleteRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "删除未保存的照片",
   method: "delete",
   path: "/attachments/{attachmentId}",
   request: {
@@ -188,6 +205,8 @@ export const attachmentDraftDeleteRoute = createRoute({
 });
 
 export const transactionAttachmentsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "记录的照片",
   method: "get",
   path: "/{transactionRecordId}/attachments",
   request: {

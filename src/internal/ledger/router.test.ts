@@ -64,6 +64,7 @@ function createContainer(overrides: Partial<RequestContainer["ledger"]> = {}) {
     ledger: {
       currentLedgerService: {
         getAccessibleLedger: vi.fn(),
+        listAccessibleLedgers: vi.fn(),
         switch: vi.fn(),
       },
       inviteService: {
@@ -120,6 +121,39 @@ function expectCommonLedgerPathsRevalidated() {
 describe("ledger router", () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it("读取我的账本列表返回 200", async () => {
+    const result = {
+      currentLedgerId: "00000000-0000-4000-8000-000000000032",
+      ledgers: [
+        {
+          baseCurrency: "JPY",
+          currentUserRole: "owner",
+          id: "00000000-0000-4000-8000-000000000032",
+          name: "家庭账本",
+        },
+      ],
+    };
+    const listAccessibleLedgers = vi.fn().mockResolvedValue(result);
+    const app = createApp(
+      createContainer({
+        currentLedgerService: {
+          getAccessibleLedger: vi.fn(),
+          listAccessibleLedgers,
+          switch: vi.fn(),
+        },
+      }),
+    );
+
+    const response = await app.request("https://kuranote.example/ledgers");
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(result);
+    expect(listAccessibleLedgers).toHaveBeenCalledWith({
+      email: "user@example.com",
+      userId,
+    });
+  });
+
   it("账本创建成功后返回 201 并触发统一缓存失效", async () => {
     const create = vi.fn();
     const app = createApp(
@@ -157,6 +191,7 @@ describe("ledger router", () => {
       createContainer({
         currentLedgerService: {
           getAccessibleLedger: vi.fn(),
+          listAccessibleLedgers: vi.fn(),
           switch: switchCurrent,
         },
       }),
