@@ -39,6 +39,7 @@
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.2",
     "canvas-confetti": "^1.9.4",
+    "chinese-days": "^2.0.0",
     "exceljs": "^4.4.0",
     "hono": "^4.12.30",
     "next": "16.2.6",

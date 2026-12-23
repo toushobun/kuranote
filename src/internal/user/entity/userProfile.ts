@@ -6,6 +6,21 @@ export function resolvePickerColumns(value: unknown): PickerColumns {
   return value === 3 ? 3 : defaultPickerColumns;
 }
 
+/** 首页问候语可显示节日的国家；数据库 app_user.home_greeting_holiday_countries 的 check 约束与此保持一致。 */
+export const homeGreetingHolidayCountries = ["CN", "JP", "US"] as const;
+export type HomeGreetingHolidayCountry =
+  (typeof homeGreetingHolidayCountries)[number];
+
+/** 读到脏值时只保留认识的国家，并按固定顺序排列。 */
+export function resolveHomeGreetingHolidayCountries(
+  value: unknown,
+): HomeGreetingHolidayCountry[] {
+  if (!Array.isArray(value)) return [];
+  return homeGreetingHolidayCountries.filter((country) =>
+    value.includes(country),
+  );
+}
+
 export const userStatuses = ["active", "disabled"] as const;
 
 export const transactionColorSchemes = [
@@ -70,4 +85,6 @@ export type UserProfile = {
   transactionColorScheme: TransactionColorScheme;
   merchantPickerColumns: PickerColumns;
   categoryPickerColumns: PickerColumns;
+  homeGreetingEnabled: boolean;
+  homeGreetingHolidayCountries: HomeGreetingHolidayCountry[];
 };

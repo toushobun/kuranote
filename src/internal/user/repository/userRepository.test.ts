@@ -23,6 +23,8 @@ const profileRow = {
   transaction_color_scheme: "expense_green_income_red",
   merchant_picker_columns: 4,
   category_picker_columns: 4,
+  home_greeting_enabled: true,
+  home_greeting_holiday_countries: ["CN"],
 };
 
 function createLogger(): Logger {
@@ -49,6 +51,8 @@ describe("createSupabaseUserRepository.findById", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(supabase.queries[0].table).toBe("app_user");
     expect(supabase.queries[0].calls).toContainEqual({
@@ -118,6 +122,8 @@ describe("createSupabaseUserRepository.findById", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(logger.warn).toHaveBeenCalledWith(
       "[user] invalid transaction color scheme in user profile",
@@ -172,6 +178,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(supabase.queries[0].calls).toContainEqual({
       args: [{ display_name: "新昵称", updated_by: userId }],
@@ -278,6 +286,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(logger.warn).toHaveBeenCalledWith(
       "[user] invalid transaction color scheme in user profile",

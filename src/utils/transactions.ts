@@ -357,7 +357,7 @@ function getDateKeyFromParts(parts: Intl.DateTimeFormatPart[]) {
   return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 }
 
-function shiftDateKey(dateKey: string, delta: number) {
+export function shiftDateKey(dateKey: string, delta: number) {
   const [yearText, monthText, dayText] = dateKey.split("-");
   const date = new Date(
     Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText) + delta),

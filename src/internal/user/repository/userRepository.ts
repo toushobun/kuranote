@@ -7,7 +7,9 @@ import {
 } from "internal/shared/supabase/rpcError";
 import type { UserLedgerDisplayName } from "internal/user/entity/userLedgerDisplayName";
 import {
+  resolveHomeGreetingHolidayCountries,
   resolvePickerColumns,
+  type HomeGreetingHolidayCountry,
   resolveTransactionColorScheme,
   type PickerColumns,
   resolveUserThemeKey,
@@ -29,6 +31,8 @@ export type UpdateUserProfileInput = {
   transactionColorScheme?: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  homeGreetingEnabled?: boolean;
+  homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
   updatedBy: string;
   userId: string;
 };
@@ -57,8 +61,15 @@ export type UpdateDisplayNameResult =
   | { code: UpdateDisplayNameErrorCode; ok: false }
   | { conflicts: LedgerDisplayNameConflict[]; ok: false };
 
+export type OwnEntryTimeSpan = {
+  firstCreatedAt: string | null;
+  lastCreatedAt: string | null;
+};
+
 export interface UserRepository {
   findById(userId: string): Promise<UserProfile | null>;
+  /** 当前登录用户亲手记的有效记录（不含导入）的最早与最近录入时间。 */
+  getOwnEntryTimeSpan(): Promise<OwnEntryTimeSpan>;
   /** 只读取当前登录用户可见的数据；权限由 RLS 兜底。 */
   listCurrentLedgerDisplayNames(): Promise<UserLedgerDisplayName[]>;
   /** 同一事务内更新账号昵称与勾选账本的账本内昵称。 */
@@ -86,6 +97,8 @@ type AppUserRow = {
   transaction_color_scheme: string;
   merchant_picker_columns: number;
   category_picker_columns: number;
+  home_greeting_enabled: boolean;
+  home_greeting_holiday_countries: string[];
 };
 
 function toUserStatus(status: string): UserStatus {
@@ -139,6 +152,10 @@ function toUserProfile(row: AppUserRow, logger: Logger): UserProfile {
     themeKey: toUserThemeKey(row.theme_key, logger, row.id),
     merchantPickerColumns: resolvePickerColumns(row.merchant_picker_columns),
     categoryPickerColumns: resolvePickerColumns(row.category_picker_columns),
+    homeGreetingEnabled: row.home_greeting_enabled,
+    homeGreetingHolidayCountries: resolveHomeGreetingHolidayCountries(
+      row.home_greeting_holiday_countries,
+    ),
     transactionColorScheme: toTransactionColorScheme(
       row.transaction_color_scheme,
       logger,
@@ -184,6 +201,10 @@ function toLedgerDisplayNameConflict(
   return { code: error_code, ledgerId: ledger_id, ledgerName: ledger_name };
 }
 
+function toNullableString(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
 /** 任一行格式异常时返回 null，由调用方按读取失败处理。 */
 function toRows<T>(data: unknown, toRow: (row: unknown) => T | null) {
   if (!Array.isArray(data)) return null;
@@ -192,7 +213,7 @@ function toRows<T>(data: unknown, toRow: (row: unknown) => T | null) {
 }
 
 const userProfileColumns =
-  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, merchant_picker_columns, category_picker_columns";
+  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, merchant_picker_columns, category_picker_columns, home_greeting_enabled, home_greeting_holiday_countries";
 
 export function createSupabaseUserRepository(
   supabase: AuthenticatedSupabaseClient,
@@ -219,6 +240,29 @@ export function createSupabaseUserRepository(
       }
 
       return data ? toUserProfile(data, logger) : null;
+    },
+
+    async getOwnEntryTimeSpan() {
+      const { data, error } = await supabase
+        .rpc("get_own_entry_time_span")
+        .maybeSingle();
+
+      if (error) {
+        logger.error("[user] failed to load own entry time span", {
+          code: error.code,
+          message: error.message,
+        });
+        throw toRepositoryError(
+          "own_entry_time_span_load_failed",
+          userErrorMessages.ownEntryTimeSpanLoadFailed,
+        );
+      }
+
+      const row = (data ?? {}) as Record<string, unknown>;
+      return {
+        firstCreatedAt: toNullableString(row.first_created_at),
+        lastCreatedAt: toNullableString(row.last_created_at),
+      };
     },
 
     async listCurrentLedgerDisplayNames() {
@@ -303,6 +347,8 @@ export function createSupabaseUserRepository(
         transaction_color_scheme?: TransactionColorScheme;
         merchant_picker_columns?: PickerColumns;
         category_picker_columns?: PickerColumns;
+        home_greeting_enabled?: boolean;
+        home_greeting_holiday_countries?: HomeGreetingHolidayCountry[];
         updated_by: string;
       } = { updated_by: input.updatedBy };
 
@@ -324,6 +370,13 @@ export function createSupabaseUserRepository(
       }
       if (input.categoryPickerColumns !== undefined) {
         updates.category_picker_columns = input.categoryPickerColumns;
+      }
+      if (input.homeGreetingEnabled !== undefined) {
+        updates.home_greeting_enabled = input.homeGreetingEnabled;
+      }
+      if (input.homeGreetingHolidayCountries !== undefined) {
+        updates.home_greeting_holiday_countries =
+          input.homeGreetingHolidayCountries;
       }
 
       const { data, error } = await supabase

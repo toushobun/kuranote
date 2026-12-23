@@ -41,6 +41,8 @@ describe("ProtectedLayout", () => {
       transactionColorScheme: "expense_red_income_green",
       merchantPickerColumns: 3,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
   });
 
@@ -60,6 +62,8 @@ describe("ProtectedLayout", () => {
       transactionColorScheme: "expense_red_income_green",
       merchantPickerColumns: 3,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
   });
 

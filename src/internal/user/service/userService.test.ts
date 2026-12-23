@@ -32,6 +32,8 @@ const activeProfile: UserProfile = {
   transactionColorScheme: "expense_green_income_red",
   merchantPickerColumns: 4,
   categoryPickerColumns: 4,
+  homeGreetingEnabled: true,
+  homeGreetingHolidayCountries: ["CN"],
 };
 
 function createRepository(
@@ -39,6 +41,7 @@ function createRepository(
 ): UserRepository {
   return {
     findById: vi.fn(),
+    getOwnEntryTimeSpan: vi.fn(),
     listCurrentLedgerDisplayNames: vi.fn(),
     updateCurrentDisplayName: vi.fn(),
     updateProfile: vi.fn(),

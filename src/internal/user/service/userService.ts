@@ -8,6 +8,7 @@ import {
 } from "internal/shared/errors/appError";
 import type { UserLedgerDisplayName } from "internal/user/entity/userLedgerDisplayName";
 import type {
+  HomeGreetingHolidayCountry,
   PickerColumns,
   TransactionColorScheme,
   UserProfile,
@@ -21,6 +22,7 @@ import {
 } from "internal/user/errors";
 import type { AvatarStorageRepository } from "internal/user/repository/avatarStorageRepository";
 import type {
+  OwnEntryTimeSpan,
   UpdateDisplayNameErrorCode,
   UserRepository,
 } from "internal/user/repository/userRepository";
@@ -32,6 +34,8 @@ export type UpdateCurrentUserProfileInput = {
   transactionColorScheme?: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  homeGreetingEnabled?: boolean;
+  homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
 };
 
 export type UpdateCurrentDisplayNameInput = {
@@ -58,6 +62,8 @@ export interface UserDisplayNameSyncService {
 
 export interface UserService extends UserDisplayNameSyncService {
   getCurrentProfile(): Promise<UserProfile>;
+  /** 首页问候语用：本人亲手记的有效记录的最早与最近录入时间。 */
+  getOwnEntryTimeSpan(): Promise<OwnEntryTimeSpan>;
   listCurrentLedgerDisplayNames(): Promise<UserLedgerDisplayName[]>;
   updateCurrentAvatar(input: UpdateCurrentAvatarInput): Promise<UserProfile>;
   updateCurrentDisplayName(input: UpdateCurrentDisplayNameInput): Promise<void>;
@@ -196,14 +202,14 @@ export function createUserService({
     if (input.categoryPickerColumns !== undefined) {
       normalizedInput.categoryPickerColumns = input.categoryPickerColumns;
     }
-    if (
-      normalizedInput.displayName === undefined &&
-      normalizedInput.avatarUrl === undefined &&
-      normalizedInput.themeKey === undefined &&
-      normalizedInput.transactionColorScheme === undefined &&
-      normalizedInput.merchantPickerColumns === undefined &&
-      normalizedInput.categoryPickerColumns === undefined
-    ) {
+    if (input.homeGreetingEnabled !== undefined) {
+      normalizedInput.homeGreetingEnabled = input.homeGreetingEnabled;
+    }
+    if (input.homeGreetingHolidayCountries !== undefined) {
+      normalizedInput.homeGreetingHolidayCountries =
+        input.homeGreetingHolidayCountries;
+    }
+    if (Object.values(normalizedInput).every((value) => value === undefined)) {
       throw new ValidationError(
         "profile_update_required",
         userErrorMessages.profileUpdateRequired,
@@ -230,6 +236,11 @@ export function createUserService({
   return {
     async getCurrentProfile() {
       return requireActiveProfile(requireCurrentUserId());
+    },
+
+    async getOwnEntryTimeSpan() {
+      requireCurrentUserId();
+      return userRepository.getOwnEntryTimeSpan();
     },
 
     async syncDisplayName({ displayName, userId }) {
