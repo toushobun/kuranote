@@ -13,6 +13,7 @@ export const activityLogMessages = {
   close: "关闭",
   loadMoreFailed: "读取失败，请稍后重试。",
   unknownMember: "已离开的成员",
+  recurringActor: "定期记账",
   recordCount: (count: number) => `${count} 笔记录`,
   verbs: {
     create: "新增了记录",
@@ -44,6 +45,11 @@ export const activityLogMessages = {
       inviteRevoke: "取消了邀请",
       importCreate: "导入了记录",
       importUndo: "撤回了导入",
+      recurringCreate: "新增了定期记账",
+      recurringUpdate: "修改了定期记账",
+      recurringDelete: "删除了定期记账",
+      recurringEnable: "开启了定期记账",
+      recurringDisable: "关闭了定期记账",
     },
   },
   /** 对象种类（筛选与动作文案）。 */
@@ -56,7 +62,11 @@ export const activityLogMessages = {
     member: "成员",
     invite: "邀请",
     import: "导入",
+    recurring: "定期记账",
   },
+  unnamed: "未命名",
+  /** 只比较是否改过的项目（定期记账的日期规则、记什么）。 */
+  changedValues: { before: "修改前", after: "修改后" },
   allTypes: "全部",
   entityChangeVerbs: {
     create: "新增了",
@@ -93,6 +103,13 @@ export const activityLogMessages = {
     specialStatus: "明细特殊状态",
     multiAccountPayment: "多账户付款",
     role: "角色",
+    enabled: "启用",
+    frequency: "重复",
+    dueAction: "到期时",
+    autoTime: "记账时间",
+    endDate: "结束",
+    schedule: "日期规则",
+    content: "记什么",
   },
   switchValues: { on: "开启", off: "关闭" },
   /** 列表里账本设置的改动：「多账户付款 关闭 → 开启」。 */

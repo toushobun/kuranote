@@ -1329,6 +1329,11 @@ begin
             when v_after ->> 'status' = 'pending' and v_before is null then 'create'
             when v_before ->> 'status' = 'pending' and v_after ->> 'status' = 'revoked' then 'delete'
         end
+        when 'recurring' then case
+            when v_before is null then 'create'
+            when v_after is null then 'delete'
+            else 'update'
+        end
     end;
     -- 只改了昵称、邀请被接受（由成员加入记录）等不单独记录。
     if v_change is null then
@@ -1378,6 +1383,10 @@ begin
         when 'ledger_invite' then
             perform public.capture_setting_activity(
                 'invite', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
+            );
+        when 'recurring_entry' then
+            perform public.capture_setting_activity(
+                'recurring', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
             );
     end case;
     return null;
@@ -2741,12 +2750,12 @@ begin
     where id = p_recurring_entry_id
     for update;
 
-    if not found or v_entry.due_action <> 'auto' then
+    if not found or v_entry.due_action <> 'auto' or not v_entry.enabled then
         return null;
     end if;
 
-    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status)
-    values (p_recurring_entry_id, p_due_date, 'recorded')
+    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status, auto)
+    values (p_recurring_entry_id, p_due_date, 'recorded', true)
     on conflict do nothing;
     if not found then
         return null;
@@ -5309,7 +5318,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_filter_group"("p_target_typ
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     select case
-        when p_target_type = 'import' then 'transaction_record'
+        when p_target_type in ('import', 'recurring') then 'transaction_record'
         when p_target_type in ('member', 'invite') then 'ledger'
         else p_target_type
     end;
@@ -5323,7 +5332,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_log_only_type"("p_target_ty
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select p_target_type in ('ledger', 'member', 'invite', 'import');
+    select p_target_type in ('ledger', 'member', 'invite', 'import', 'recurring');
 $$;
 
 
@@ -5339,7 +5348,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
     "after" "jsonb",
     "summary" "jsonb" NOT NULL,
     CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
-    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text"])))
+    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text", 'recurring'::"text"])))
 );
 
 
@@ -5706,6 +5715,24 @@ CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_snapshot"("p_target
             from public.ledger_invite li
             left join public.ledger_placeholder_member p on p.id = li.placeholder_id
             where li.id = p_target_id
+        )
+        -- 定期记账：生成起始日（关掉再开时自动调整）不算修改；记什么、日期规则只比较是否改过。
+        when 'recurring' then (
+            select jsonb_build_object(
+                'name', e.name,
+                'enabled', e.enabled,
+                'frequency', e.frequency,
+                'dueAction', e.due_action,
+                'autoTime', to_char(e.auto_time, 'HH24:MI'),
+                'endDate', e.end_date,
+                'schedule', md5(jsonb_build_array(
+                    e.day_rule, e.day_of_month, e.month, e.weekday,
+                    e.holiday_shift, e.holiday_country, e.start_date
+                )::text),
+                'content', md5(e.template::text)
+            )
+            from public.recurring_entry e
+            where e.id = p_target_id
         )
     end;
 $$;
@@ -13919,7 +13946,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_entity_activity_state" (
     "ledger_id" "uuid" NOT NULL,
     "snapshot" "jsonb" NOT NULL,
     "tx_id" "xid8" NOT NULL,
-    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text"])))
+    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'recurring'::"text"])))
 );
 
 
@@ -14094,6 +14121,9 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
     "template" "jsonb" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "name" "text",
+    "enabled" boolean DEFAULT true NOT NULL,
+    "auto_time" time without time zone DEFAULT '12:00:00'::time without time zone NOT NULL,
     CONSTRAINT "recurring_entry_check" CHECK ((("end_date" IS NULL) OR ("end_date" >= "start_date"))),
     CONSTRAINT "recurring_entry_check1" CHECK (((("frequency" = 'monthly'::"text") AND (("day_rule" <> 'fixed'::"text") OR ("day_of_month" IS NOT NULL))) OR (("frequency" = 'weekly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("weekday" IS NOT NULL)) OR (("frequency" = 'yearly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("month" IS NOT NULL) AND ("day_of_month" IS NOT NULL)))),
     CONSTRAINT "recurring_entry_day_of_month_check" CHECK ((("day_of_month" >= 1) AND ("day_of_month" <= 31))),
@@ -14103,6 +14133,7 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
     CONSTRAINT "recurring_entry_holiday_country_check" CHECK (("holiday_country" = ANY (ARRAY['jp'::"text", 'cn'::"text"]))),
     CONSTRAINT "recurring_entry_holiday_shift_check" CHECK (("holiday_shift" = ANY (ARRAY['next'::"text", 'previous'::"text", 'none'::"text"]))),
     CONSTRAINT "recurring_entry_month_check" CHECK ((("month" >= 1) AND ("month" <= 12))),
+    CONSTRAINT "recurring_entry_name_check" CHECK ((("name" IS NULL) OR (("char_length"("name") >= 1) AND ("char_length"("name") <= 50)))),
     CONSTRAINT "recurring_entry_template_check" CHECK ((("jsonb_typeof"("template") = 'object'::"text") AND (("template" ->> 'type'::"text") = ANY (ARRAY['expense'::"text", 'income'::"text", 'transfer'::"text"])))),
     CONSTRAINT "recurring_entry_weekday_check" CHECK ((("weekday" >= 0) AND ("weekday" <= 6)))
 );
@@ -14117,6 +14148,7 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry_occurrence" (
     "status" "text" NOT NULL,
     "transaction_record_id" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "auto" boolean DEFAULT false NOT NULL,
     CONSTRAINT "recurring_entry_occurrence_status_check" CHECK (("status" = ANY (ARRAY['recorded'::"text", 'skipped'::"text"])))
 );
 
@@ -15329,6 +15361,10 @@ CREATE OR REPLACE TRIGGER "merchant_tag_links_validate_ledger" BEFORE INSERT OR 
 
 
 CREATE OR REPLACE TRIGGER "merchant_tags_require_management_permission" BEFORE INSERT OR DELETE OR UPDATE ON "public"."merchant_tags" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_ledger_management_permission"('ledger_id');
+
+
+
+CREATE CONSTRAINT TRIGGER "recurring_entry_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."recurring_entry" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_setting_activity_trigger"();
 
 
 
@@ -17434,8 +17470,24 @@ GRANT SELECT ON TABLE "public"."recurring_entry" TO "service_role";
 
 
 
-GRANT SELECT,INSERT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
 GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "service_role";
+
+
+
+GRANT INSERT("recurring_entry_id") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("due_date") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("status") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("transaction_record_id") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
 
 
 

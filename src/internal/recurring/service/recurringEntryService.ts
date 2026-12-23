@@ -73,7 +73,10 @@ export function buildRecurringEntryView(
   today: string,
   canEdit: boolean,
 ): RecurringEntryView {
-  // 自动记下由每日 Cron 处理，今天的还没轮到；过了今天仍未记下的（失败等）才算待记账。
+  if (!entry.enabled) {
+    return { ...entry, canEdit, nextDueDate: null, pendingDates: [] };
+  }
+  // 自动记下今天的还没轮到；过了今天仍未记下的（失败等）才算待记账。
   const lastDue = entry.dueAction === "auto" ? addDays(today, -1) : today;
   const pendingDates =
     lastDue < entry.generateFrom
@@ -94,8 +97,10 @@ export function buildRecurringEntryView(
   return { ...entry, canEdit, nextDueDate, pendingDates };
 }
 
-function scheduleKey(entry: Pick<RecurringEntry, "dueAction" | "schedule">) {
-  return JSON.stringify([entry.dueAction, entry.schedule]);
+function scheduleKey(
+  entry: Pick<RecurringEntry, "dueAction" | "enabled" | "schedule">,
+) {
+  return JSON.stringify([entry.dueAction, entry.enabled, entry.schedule]);
 }
 
 export function createRecurringEntryService({
@@ -191,7 +196,7 @@ export function createRecurringEntryService({
           recurringErrorMessages.forbidden,
         );
       }
-      // 改了日期规则或到期时的处理：之前的日期不再补记、也不再算待记账。
+      // 改了日期规则、到期时的处理或开关：之前的日期不再补记、也不再算待记账。
       const generateFrom =
         scheduleKey(entry) === scheduleKey(input)
           ? entry.generateFrom

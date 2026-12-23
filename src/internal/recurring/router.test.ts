@@ -46,7 +46,10 @@ const schedule = {
   weekday: null,
 };
 const input = {
+  autoTime: "12:00",
   dueAction: "auto",
+  enabled: true,
+  name: null,
   schedule,
   template: {
     accountId,

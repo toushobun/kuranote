@@ -1,11 +1,16 @@
 "use client";
 
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
+import DriveFileRenameOutlineRoundedIcon from "@mui/icons-material/DriveFileRenameOutlineRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import FlagRoundedIcon from "@mui/icons-material/FlagRounded";
 import NotificationsActiveRoundedIcon from "@mui/icons-material/NotificationsActiveRounded";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import PowerSettingsNewRoundedIcon from "@mui/icons-material/PowerSettingsNewRounded";
+import ScheduleRoundedIcon from "@mui/icons-material/ScheduleRounded";
 import StopRoundedIcon from "@mui/icons-material/StopRounded";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import Stack from "@mui/material/Stack";
@@ -24,7 +29,6 @@ import {
   recurringFrequencies,
   recurringHolidayCountries,
   type RecurringSchedule,
-  type RecurringTemplate,
 } from "internal/recurring";
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
@@ -34,6 +38,7 @@ import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUns
 import {
   SettingsEntryButton,
   SettingsEntryGroupCard,
+  SettingsSwitchEntry,
 } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -52,6 +57,7 @@ import {
 import {
   summarizeRecurringTemplate,
   type RecurringTemplateLookups,
+  type RecurringTemplateSummary,
 } from "utils/recurring/recurringTemplateSummary";
 
 import type {
@@ -59,15 +65,34 @@ import type {
   RecurringEntryEditorProps,
 } from "./RecurringEntryEditor";
 import { RecurringDateDrawer } from "./RecurringDateDrawer";
-import { MonthPicker, OptionList, OptionRow } from "./RecurringPickers";
+import { RecurringNameDrawer } from "./RecurringNameDrawer";
+import {
+  ChoiceGrid,
+  MonthPicker,
+  OptionList,
+  OptionRow,
+} from "./RecurringPickers";
 
-type Drawer = "country" | "date" | "dueAction" | "end" | "frequency" | "start";
+type Drawer =
+  | "autoTime"
+  | "country"
+  | "date"
+  | "dueAction"
+  | "end"
+  | "frequency"
+  | "name"
+  | "start";
+
+const hourOptions = Array.from({ length: 24 }, (_, hour) => ({
+  label: m.hourLabel(hour),
+  value: hour,
+}));
 
 type RecurringScheduleFormProps = Pick<
   RecurringEntryEditorProps,
   "deleteAction" | "entry" | "previewAction" | "saveAction"
 > & {
-  draft: RecurringEntryDraft & { template: RecurringTemplate };
+  draft: RecurringEntryDraft;
   lookups: RecurringTemplateLookups;
   onChange: (
     update: (current: RecurringEntryDraft) => RecurringEntryDraft,
@@ -76,12 +101,15 @@ type RecurringScheduleFormProps = Pick<
   today: string;
 };
 
-function draftKey(
-  draft: Omit<RecurringEntryDraft, "template"> & {
-    template: RecurringTemplate | null;
-  },
-) {
-  return JSON.stringify([draft.dueAction, draft.schedule, draft.template]);
+function draftKey(draft: RecurringEntryDraft) {
+  return JSON.stringify([
+    draft.name,
+    draft.enabled,
+    draft.dueAction,
+    draft.autoTime,
+    draft.schedule,
+    draft.template,
+  ]);
 }
 
 /** 「什么时候」：规则各行点开抽屉修改，下方显示接下来几次的日期。 */
@@ -106,9 +134,21 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
     setDrawer(null);
   };
 
+  const summary = draft.template
+    ? summarizeRecurringTemplate(draft.template, props.lookups)
+    : null;
+
   async function persist() {
+    const template = draft.template;
+    if (!template) {
+      setError(m.contentRequired);
+      return false;
+    }
     setSaving(true);
-    const result = await props.saveAction(entry?.id ?? null, draft);
+    const result = await props.saveAction(entry?.id ?? null, {
+      ...draft,
+      template,
+    });
     setSaving(false);
     if (result.error) {
       setError(result.error);
@@ -156,11 +196,25 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
     >
       <Stack spacing={2.5}>
         <Section title={m.contentSection}>
-          <ContentCard
-            lookups={props.lookups}
-            onClick={props.onEditContent}
-            template={draft.template}
-          />
+          <ContentCard onClick={props.onEditContent} summary={summary} />
+          <SettingsEntryGroupCard label={m.contentSection}>
+            <SettingsEntryButton
+              icon={DriveFileRenameOutlineRoundedIcon}
+              isLast={false}
+              label={m.name}
+              onClick={() => setDrawer("name")}
+              trailing={draft.name ?? summary?.title ?? ""}
+            />
+            <SettingsSwitchEntry
+              checked={draft.enabled}
+              icon={PowerSettingsNewRoundedIcon}
+              isLast
+              label={m.enabled}
+              onChange={(enabled) =>
+                onChange((current) => ({ ...current, enabled }))
+              }
+            />
+          </SettingsEntryGroupCard>
         </Section>
         <Section title={m.scheduleSection}>
           <SettingsEntryGroupCard label={m.scheduleLabel}>
@@ -192,6 +246,15 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
               onClick={() => setDrawer("dueAction")}
               trailing={m.dueActions[draft.dueAction]}
             />
+            {draft.dueAction === "auto" ? (
+              <SettingsEntryButton
+                icon={ScheduleRoundedIcon}
+                isLast={false}
+                label={m.autoTime}
+                onClick={() => setDrawer("autoTime")}
+                trailing={draft.autoTime}
+              />
+            ) : null}
             <SettingsEntryButton
               icon={PlayArrowRoundedIcon}
               isLast={false}
@@ -316,6 +379,42 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
       <BottomEditorDrawer
         closeLabel={m.close}
         onClose={() => setDrawer(null)}
+        open={drawer === "autoTime"}
+        title={m.autoTime}
+      >
+        <Stack sx={{ pb: 2 }}>
+          <ChoiceGrid
+            ariaLabel={m.autoTime}
+            columns={4}
+            onChange={(hour) =>
+              choose(() =>
+                onChange((current) => ({
+                  ...current,
+                  autoTime: `${String(hour).padStart(2, "0")}:00`,
+                })),
+              )
+            }
+            options={hourOptions}
+            value={
+              draft.autoTime.endsWith(":00")
+                ? Number(draft.autoTime.slice(0, 2))
+                : null
+            }
+          />
+        </Stack>
+      </BottomEditorDrawer>
+      <RecurringNameDrawer
+        name={draft.name}
+        onClose={() => setDrawer(null)}
+        onConfirm={(name) =>
+          choose(() => onChange((current) => ({ ...current, name })))
+        }
+        open={drawer === "name"}
+        placeholder={summary?.title ?? ""}
+      />
+      <BottomEditorDrawer
+        closeLabel={m.close}
+        onClose={() => setDrawer(null)}
         open={drawer === "start"}
         title={m.start}
       >
@@ -404,31 +503,48 @@ function Section({ children, title }: { children: ReactNode; title: string }) {
 }
 
 function ContentCard({
-  lookups,
   onClick,
-  template,
+  summary,
 }: {
-  lookups: RecurringTemplateLookups;
   onClick: () => void;
-  template: RecurringTemplate;
+  summary: RecurringTemplateSummary | null;
 }) {
-  const summary = summarizeRecurringTemplate(template, lookups);
   return (
     <DataItemCard disablePadding>
       <ButtonBase onClick={onClick} sx={contentButtonSx}>
-        <EntityAvatar
-          iconUrl={summary.avatar.iconUrl}
-          kind={summary.avatar.kind}
-          name={summary.avatar.name}
-          size={44}
-          toneKey={summary.avatar.toneKey}
-        />
-        <Typography noWrap sx={{ flex: 1, fontSize: 15, fontWeight: 800 }}>
-          {summary.title}
-        </Typography>
-        <Typography sx={{ flexShrink: 0, fontSize: 15, fontWeight: 800 }}>
-          {formatAmount(summary.amount, summary.currency)}
-        </Typography>
+        {summary ? (
+          <>
+            <EntityAvatar
+              iconUrl={summary.avatar.iconUrl}
+              kind={summary.avatar.kind}
+              name={summary.avatar.name}
+              size={44}
+              toneKey={summary.avatar.toneKey}
+            />
+            <Typography noWrap sx={{ flex: 1, fontSize: 15, fontWeight: 800 }}>
+              {summary.title}
+            </Typography>
+            <Typography sx={{ flexShrink: 0, fontSize: 15, fontWeight: 800 }}>
+              {formatAmount(summary.amount, summary.currency)}
+            </Typography>
+          </>
+        ) : (
+          <>
+            <Box sx={emptyIconSx}>
+              <AddRoundedIcon />
+            </Box>
+            <Typography
+              sx={{
+                color: "primary.main",
+                flex: 1,
+                fontSize: 15,
+                fontWeight: 800,
+              }}
+            >
+              {m.contentEmpty}
+            </Typography>
+          </>
+        )}
       </ButtonBase>
     </DataItemCard>
   );
@@ -458,6 +574,18 @@ function OptionDrawer({
     </BottomEditorDrawer>
   );
 }
+
+const emptyIconSx = {
+  alignItems: "center",
+  bgcolor: "action.hover",
+  borderRadius: "50%",
+  color: "primary.main",
+  display: "flex",
+  flexShrink: 0,
+  height: 44,
+  justifyContent: "center",
+  width: 44,
+} as const;
 
 const contentButtonSx = {
   alignItems: "center",

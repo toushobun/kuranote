@@ -1,6 +1,5 @@
-import { TransactionStepFlowSkeleton } from "templates/transactions/TransactionStepFlowSkeleton";
+import { RecurringEditorSkeleton } from "templates/recurring/RecurringSkeletons/RecurringSkeletons";
 
-// 新增先打开记一笔小票设定「记什么」。
 export default function RecurringNewLoading() {
-  return <TransactionStepFlowSkeleton />;
+  return <RecurringEditorSkeleton create />;
 }

@@ -36,6 +36,7 @@ import { actionPendingMessages } from "config/actionPendingMessages";
 import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
+import { LedgerSpecialStatusBadges } from "molecules/ledgers/LedgerSpecialStatusBadges/LedgerSpecialStatusBadges";
 import {
   FailureFeedbackDialog,
   SuccessFeedbackDialog,
@@ -67,6 +68,7 @@ import {
   SettingsValueEntry,
 } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
 import { themeColorTokens, type ThemeColorKey } from "theme/themeColorTokens";
@@ -86,9 +88,14 @@ import {
 import {
   useLedgerSettingsSave,
   type LedgerSettingsSaveAction,
+  type LedgerSettingsValues,
 } from "./useLedgerSettingsSave";
 
 type SettingsAction = LedgerSettingsSaveAction;
+
+type LedgerFeatureField =
+  | "multiAccountPaymentEnabled"
+  | "transactionItemSpecialStatusEnabled";
 
 function useSettingsForm({
   fields,
@@ -211,6 +218,11 @@ function LedgerSettingsContent({
     action: updateLedgerSettingsAction,
     ledger,
   });
+  const confirm = useConfirmDialog();
+  const [confirmingFeature, setConfirmingFeature] = useState<Partial<
+    Pick<LedgerSettingsValues, LedgerFeatureField>
+  > | null>(null);
+  const featureValues = { ...settings.values, ...confirmingFeature };
   const enqueuedErrorKeysRef = useRef(new Set<string>());
   const errorFeedbackIdRef = useRef(0);
   const clearResultParam = useClearQueryParam("result");
@@ -249,6 +261,25 @@ function LedgerSettingsContent({
     setIsSaveSuccessOpen(false);
 
     if (saveResult !== null) clearResultParam();
+  }
+
+  async function toggleFeature(field: LedgerFeatureField, checked: boolean) {
+    if (confirmingFeature) return;
+    // 弹窗期间开关先停在新位置，取消后拨回。
+    setConfirmingFeature({ [field]: checked });
+    const copy =
+      ledgerSettingsPageMessages.featureConfirm[field][
+        checked ? "enable" : "disable"
+      ];
+    const confirmed = await confirm({
+      confirmLabel: checked
+        ? ledgerSettingsPageMessages.enable
+        : ledgerSettingsPageMessages.disable,
+      description: copy.description,
+      title: copy.title,
+    });
+    setConfirmingFeature(null);
+    if (confirmed) void settings.save({ [field]: checked }, field);
   }
 
   async function saveBasicInfo(field: LedgerBasicInfoField, value: string) {
@@ -328,7 +359,7 @@ function LedgerSettingsContent({
           showLabel
         >
           <SettingsSwitchEntry
-            checked={settings.values.transactionItemSpecialStatusEnabled}
+            checked={featureValues.transactionItemSpecialStatusEnabled}
             description={ledgerSettingsPageMessages.specialStatusDescription}
             disabled={
               !canEditLedger ||
@@ -338,17 +369,18 @@ function LedgerSettingsContent({
             isLast={false}
             label={ledgerSettingsPageMessages.specialStatus}
             onChange={(checked) =>
-              void settings.save(
-                { transactionItemSpecialStatusEnabled: checked },
-                "transactionItemSpecialStatusEnabled",
-              )
+              void toggleFeature("transactionItemSpecialStatusEnabled", checked)
             }
             pending={
               settings.pendingField === "transactionItemSpecialStatusEnabled"
             }
-          />
+          >
+            {featureValues.transactionItemSpecialStatusEnabled ? (
+              <LedgerSpecialStatusBadges />
+            ) : null}
+          </SettingsSwitchEntry>
           <SettingsSwitchEntry
-            checked={settings.values.multiAccountPaymentEnabled}
+            checked={featureValues.multiAccountPaymentEnabled}
             disabled={
               !canEditLedger ||
               settings.pendingField === "transactionItemSpecialStatusEnabled"
@@ -357,10 +389,7 @@ function LedgerSettingsContent({
             isLast
             label={ledgerSettingsPageMessages.multiAccountPayment}
             onChange={(checked) =>
-              void settings.save(
-                { multiAccountPaymentEnabled: checked },
-                "multiAccountPaymentEnabled",
-              )
+              void toggleFeature("multiAccountPaymentEnabled", checked)
             }
             pending={settings.pendingField === "multiAccountPaymentEnabled"}
           />

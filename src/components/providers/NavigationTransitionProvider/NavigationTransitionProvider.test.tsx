@@ -7,6 +7,7 @@ import { designTokens } from "theme/theme";
 import {
   NavigationTransitionProvider,
   navigationTransitionStyles,
+  useNavigationTransition,
   useNavigationTransitionClick,
 } from "./NavigationTransitionProvider";
 import type { NavigationDirection } from "./NavigationTransitionProvider";
@@ -165,6 +166,59 @@ describe("NavigationTransitionProvider", () => {
   });
 });
 
+describe("圆形展开 / 收回", () => {
+  function RevealButton() {
+    const start = useNavigationTransition();
+    return (
+      <button
+        onClick={() =>
+          start?.("/transactions/new", "expand", { x: 100, y: 700 })
+        }
+        type="button"
+      >
+        展开
+      </button>
+    );
+  }
+
+  it("把圆心和盖满视口的半径写到 html，动画结束后清除", async () => {
+    vi.stubGlobal("innerWidth", 400);
+    vi.stubGlobal("innerHeight", 800);
+    let finish = () => {};
+    document.startViewTransition = vi.fn((update) => {
+      const transition = {
+        update: update as () => Promise<void>,
+        skipTransition: vi.fn(),
+        finished: new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+      };
+      transitions.push(transition);
+      return transition as unknown as ViewTransition;
+    }) as typeof document.startViewTransition;
+    render(
+      <NavigationTransitionProvider>
+        <RevealButton />
+      </NavigationTransitionProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "展开" }));
+
+    const root = document.documentElement;
+    expect(root).toHaveAttribute("data-navigation-direction", "expand");
+    expect(root.style.getPropertyValue("--navigation-origin-x")).toBe("100px");
+    expect(root.style.getPropertyValue("--navigation-origin-y")).toBe("700px");
+    // 离圆心最远的是右上角：hypot(300, 700)。
+    expect(root.style.getPropertyValue("--navigation-origin-radius")).toBe(
+      `${Math.hypot(300, 700)}px`,
+    );
+
+    await act(async () => finish());
+    expect(root).not.toHaveAttribute("data-navigation-direction");
+    expect(root.style.getPropertyValue("--navigation-origin-x")).toBe("");
+    expect(root.style.getPropertyValue("--navigation-origin-radius")).toBe("");
+  });
+});
+
 describe("useNavigationTransitionClick", () => {
   it("不在 Provider 内时保持 Link 原有行为", () => {
     render(<TestLink href="/accounts" />);
@@ -184,5 +238,20 @@ describe("navigationTransitionStyles", () => {
       expect(animation).not.toContain("reverse");
       expect(animation).toContain(designTokens.motion.navigationPush.easing);
     }
+  });
+
+  it("底部导航左右切换：新旧页面朝同一方向整页滑动", () => {
+    const styles = navigationTransitionStyles as Record<
+      string,
+      { animation?: string }
+    >;
+    const animation = (direction: string, layer: "old" | "new") =>
+      styles[
+        `html[data-navigation-direction="${direction}"]::view-transition-${layer}(root)`
+      ]?.animation;
+    expect(animation("tabRight", "old")).toContain("navigationTabOutLeft");
+    expect(animation("tabRight", "new")).toContain("navigationTabInRight");
+    expect(animation("tabLeft", "old")).toContain("navigationTabOutRight");
+    expect(animation("tabLeft", "new")).toContain("navigationTabInLeft");
   });
 });

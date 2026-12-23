@@ -5,7 +5,7 @@ import type {
   RecurringSchedule,
 } from "./recurringSchedule";
 
-/** 普通记录的内容（不含日期）。「提醒我记账」时金额可以为空，记账时再填。 */
+/** 普通记录的内容（不含日期）。金额可以是 0（每次不一样，提醒记账时再填）。 */
 export type RecurringNormalTemplate = {
   type: "expense" | "income";
   merchantId: string | null;
@@ -33,10 +33,19 @@ export type RecurringTemplate =
   | RecurringNormalTemplate
   | RecurringTransferTemplate;
 
+/** 自动记下的时间（当地时间 HH:MM）。 */
+export const recurringDefaultAutoTime = "12:00";
+
+export const recurringNameMaxLength = 50;
+
 export type RecurringEntry = {
   id: string;
   createdBy: string;
+  /** 自己起的名字；没起时显示商家或账户。 */
+  name: string | null;
+  enabled: boolean;
   dueAction: RecurringDueAction;
+  autoTime: string;
   /** 到期日从这天起才算。 */
   generateFrom: string;
   schedule: RecurringSchedule;
@@ -54,7 +63,10 @@ export type RecurringEntryView = RecurringEntry & {
 
 /** 新增 / 修改时提交的内容。 */
 export type RecurringEntryInput = {
+  name: string | null;
+  enabled: boolean;
   dueAction: RecurringDueAction;
+  autoTime: string;
   schedule: RecurringSchedule;
   template: RecurringTemplate;
 };

@@ -506,4 +506,72 @@ describe("操作记录显示", () => {
     );
     expect(activityTouchesRecords(importActivity)).toBe(false);
   });
+
+  it("定期记账：新增、开关、修改与删除", () => {
+    const snapshot = {
+      autoTime: "12:00",
+      content: "c1",
+      dueAction: "auto",
+      enabled: true,
+      endDate: null,
+      frequency: "monthly",
+      name: "房租",
+      schedule: "s1",
+    };
+    const summary = {
+      failureCount: null,
+      name: "房租",
+      role: null,
+      successCount: null,
+    };
+    const recurring = (overrides: Parameters<typeof settingTarget>[0]) =>
+      settingTarget({
+        after: summary,
+        afterSnapshot: snapshot,
+        before: summary,
+        beforeSnapshot: snapshot,
+        targetId: "recurring-1",
+        targetType: "recurring",
+        ...overrides,
+      });
+
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [recurring({ change: "create" })] }),
+      ),
+    ).toBe(m.verbs.setting.recurringCreate);
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [recurring({ change: "delete" })] }),
+      ),
+    ).toBe(m.verbs.setting.recurringDelete);
+
+    const disabled = ledgerActivity({
+      targets: [recurring({ afterSnapshot: { ...snapshot, enabled: false } })],
+    });
+    expect(getActivityVerb(disabled)).toBe(m.verbs.setting.recurringDisable);
+    expect(getActivityTargetText(disabled, activityNames)).toBe("房租");
+
+    const edited = ledgerActivity({
+      targets: [
+        recurring({
+          afterSnapshot: { ...snapshot, content: "c2", dueAction: "remind" },
+        }),
+      ],
+    });
+    expect(getActivityVerb(edited)).toBe(m.verbs.setting.recurringUpdate);
+    expect(getActivityTargetText(edited, activityNames)).toBe(
+      "到期时 自动记下 → 提醒我记账、记什么 修改前 → 修改后",
+    );
+
+    const unnamed = recurring({
+      after: { ...summary, name: "" },
+      before: null,
+      beforeSnapshot: null,
+      change: "create",
+    });
+    expect(getSingleTargetText(unnamed, activityNames)).toBe(
+      `定期记账 · ${m.unnamed}`,
+    );
+  });
 });

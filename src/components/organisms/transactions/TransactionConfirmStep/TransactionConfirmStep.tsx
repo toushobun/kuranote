@@ -21,6 +21,7 @@ import { ReceiptNoteSection } from "organisms/transactions/ReceiptParts/ReceiptN
 import { ReceiptPhotoSection } from "organisms/transactions/ReceiptParts/ReceiptPhotoSection";
 import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
 import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/ReceiptSubmitButton";
+import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { ReceiptTimeButton } from "organisms/transactions/ReceiptParts/ReceiptTimeButton";
 import {
   receiptSectionSx as sectionSx,
@@ -53,6 +54,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
     f.selectedMerchant?.name ??
     (f.noMerchantAllowed ? linkMessages.unassignedMerchant : m.selectMerchant);
   const readOnly = !!props.readOnly;
+  const templateMode = useReceiptTemplateMode();
   // 付款未对上时，点提示条定位到支付区。
   const paymentSectionRef = useRef<HTMLDivElement>(null);
   const w = useTransactionConfirmStep(props, () => {
@@ -192,16 +194,18 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                   {merchantLabel}
                 </Typography>
               </ReceiptHeaderButton>
-              <ReceiptTimeButton
-                date={f.transactionDate}
-                time={f.transactionTime}
-                onDateChange={f.handleDateChange}
-                onTimeChange={f.handleTimeChange}
-                open={w.editor === "time"}
-                onOpenChange={(open) => w.setEditor(open ? "time" : null)}
-                error={hasVisibleIssue("time")}
-                readOnly={readOnly}
-              />
+              {!templateMode && (
+                <ReceiptTimeButton
+                  date={f.transactionDate}
+                  time={f.transactionTime}
+                  onDateChange={f.handleDateChange}
+                  onTimeChange={f.handleTimeChange}
+                  open={w.editor === "time"}
+                  onOpenChange={(open) => w.setEditor(open ? "time" : null)}
+                  error={hasVisibleIssue("time")}
+                  readOnly={readOnly}
+                />
+              )}
             </Stack>
             <Box sx={sectionSx}>
               <ReceiptItemsSection
@@ -267,7 +271,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
               onChange={f.handleNoteChange}
               readOnly={readOnly}
             />
-            {props.photos && (
+            {props.photos && !templateMode && (
               <ReceiptPhotoSection
                 controller={props.photos}
                 readOnly={readOnly}

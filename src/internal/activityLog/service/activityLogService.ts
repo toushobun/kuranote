@@ -69,13 +69,40 @@ export function collectActivityReferences(activities: LedgerActivity[]) {
   };
 }
 
+/** 只新增了记录（还没被别人改过）的操作：可能是定期记账自动记下的。 */
+function createdRecordIds(activity: LedgerActivity) {
+  return activity.targets.every(
+    (target) => isRecordTarget(target) && target.change === "create",
+  )
+    ? activity.targets.map((target) => target.targetId)
+    : [];
+}
+
+async function markRecurringAuto(
+  activities: LedgerActivity[],
+  repository: ActivityLogRepository,
+) {
+  const autoIds = new Set(
+    await repository.findRecurringAutoRecordIds(
+      activities.flatMap(createdRecordIds),
+    ),
+  );
+  if (autoIds.size === 0) return activities;
+  return activities.map((activity) => {
+    const ids = createdRecordIds(activity);
+    return ids.length > 0 && ids.every((id) => autoIds.has(id))
+      ? { ...activity, recurringAuto: true }
+      : activity;
+  });
+}
+
 export function createActivityLogService({
   ledgerId,
   repository,
 }: ActivityLogServiceDependencies): ActivityLogService {
   return {
     async listActivities({ actorUserId, before, targetType = null }) {
-      const [activities, memberUserIds] = await Promise.all([
+      const [loaded, memberUserIds] = await Promise.all([
         repository.loadPage({
           actorUserId,
           before,
@@ -85,6 +112,7 @@ export function createActivityLogService({
         }),
         repository.listMemberUserIds(ledgerId),
       ]);
+      const activities = await markRecurringAuto(loaded, repository);
       const { userIds, ...nameIds } = collectActivityReferences(activities);
       const [members, names] = await Promise.all([
         repository.findMembers(ledgerId, [...memberUserIds, ...userIds]),
