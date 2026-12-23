@@ -302,29 +302,27 @@ function DashboardWelcomeHero({
             }}
           />
         </Box>
-        {subtitle ? (
-          <Typography
-            sx={{
-              ...typographyStyles.body,
-              color: secondaryText,
-              fontSize: heroLayout.subtitleFontSize,
-              textShadow: "0 1px 8px var(--user-theme-card-bg)",
-            }}
-          >
-            {subtitle}
-          </Typography>
-        ) : null}
+        <Typography
+          sx={{
+            ...typographyStyles.body,
+            color: secondaryText,
+            fontSize: heroLayout.subtitleFontSize,
+            textShadow: "0 1px 8px var(--user-theme-card-bg)",
+          }}
+        >
+          {subtitle}
+        </Typography>
       </Stack>
     </Stack>
   );
 }
 
-function getWelcomeText(
-  hasLedger: boolean,
-  hasSetupInProgress: boolean,
-): { greeting: string; subtitle?: string } {
+function getWelcomeText(hasLedger: boolean, hasSetupInProgress: boolean) {
   if (hasLedger) {
-    return { greeting: "早呀，今天也好好记录" };
+    return {
+      greeting: "早呀，今天也好好记录",
+      subtitle: "每一张小票，都是生活的线索",
+    };
   }
 
   if (hasSetupInProgress) {

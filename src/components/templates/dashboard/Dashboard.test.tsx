@@ -59,6 +59,7 @@ describe("DashboardTemplate", () => {
     renderDashboard();
 
     expect(screen.getByText("早呀，今天也好好记录")).toBeInTheDocument();
+    expect(screen.getByText("每一张小票，都是生活的线索")).toBeInTheDocument();
     expect(screen.getByText("本月收入")).toBeInTheDocument();
     expect(screen.getByText("本月支出")).toBeInTheDocument();
     expect(screen.getByText("账户余额")).toBeInTheDocument();
