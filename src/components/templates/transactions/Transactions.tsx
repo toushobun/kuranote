@@ -37,6 +37,7 @@ import {
 import { TransactionActiveFilterBar } from "./TransactionActiveFilterBar/TransactionActiveFilterBar";
 import { TransactionFilterSheet } from "./TransactionFilterSheet/TransactionFilterSheet";
 import { transactionFilterMessages } from "./transactionFilterConfig";
+import { TransactionsStickyHeader } from "./TransactionsStickyHeader";
 import { TransactionsPageHeader } from "./TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
 import {
@@ -181,19 +182,21 @@ export function TransactionsTemplate({
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
       <Stack spacing={2.2} sx={transactionPageContentSx}>
-        {selection.active ? (
-          <ListSelectionHeader
-            selection={selection}
-            unit={transactionBatchDeleteMessages.unit}
-          />
-        ) : (
-          <TransactionsPageHeader
-            hasActiveDisplaySettings={hasActiveDisplaySettings}
-            onFilter={openFilterDialog}
-            onSearch={openSearchPage}
-            onSelect={canSelect ? () => selection.enter() : undefined}
-          />
-        )}
+        <TransactionsStickyHeader>
+          {selection.active ? (
+            <ListSelectionHeader
+              selection={selection}
+              unit={transactionBatchDeleteMessages.unit}
+            />
+          ) : (
+            <TransactionsPageHeader
+              hasActiveDisplaySettings={hasActiveDisplaySettings}
+              onFilter={openFilterDialog}
+              onSearch={openSearchPage}
+              onSelect={canSelect ? () => selection.enter() : undefined}
+            />
+          )}
+        </TransactionsStickyHeader>
 
         {displayContentLoading ? (
           <Stack spacing={1.3}>
