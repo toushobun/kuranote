@@ -23,11 +23,7 @@ const refundPreviewChips = [
 ] as const;
 
 /** 开启明细特殊状态后可用的状态标签预览（账本设置页与创建账本向导共用）。 */
-export function LedgerSpecialStatusBadges({
-  sx,
-}: {
-  sx?: SxProps<Theme>;
-}) {
+export function LedgerSpecialStatusBadges({ sx }: { sx?: SxProps<Theme> }) {
   return (
     <Stack
       direction="row"
