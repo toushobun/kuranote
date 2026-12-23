@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   addMerchantPresets: vi.fn(),
   loadMerchantPresets: vi.fn(),
   archiveMerchantTag: vi.fn(),
+  archiveMerchants: vi.fn(),
   createMerchantTag: vi.fn(),
   loadMerchantsView: vi.fn(),
   MerchantsTemplate: vi.fn(() => null),
@@ -21,6 +22,7 @@ vi.mock("internal/merchant/adapter/next/actions", () => ({
   addMerchantPresets: mocks.addMerchantPresets,
   loadMerchantPresets: mocks.loadMerchantPresets,
   archiveMerchantTag: mocks.archiveMerchantTag,
+  archiveMerchants: mocks.archiveMerchants,
   createMerchantTag: mocks.createMerchantTag,
   reorderMerchantTags: mocks.reorderMerchantTags,
   reorderMerchants: mocks.reorderMerchants,
@@ -76,6 +78,7 @@ describe("MerchantsPage", () => {
     expect(element.props).toMatchObject({
       loadPresetsAction: mocks.loadMerchantPresets,
       archiveAction: mocks.archiveMerchantTag,
+      deleteMerchantsAction: mocks.archiveMerchants,
       canManageMerchants: true,
       createAction: mocks.createMerchantTag,
       ledgerId,

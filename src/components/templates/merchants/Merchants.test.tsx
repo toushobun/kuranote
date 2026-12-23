@@ -14,6 +14,7 @@ import {
   createMerchantTagRow,
 } from "@/test/mocks/merchants";
 
+import { ConfirmDialogTestProviders } from "@/test/ConfirmDialogTestProviders";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { hasUseClientDirective } from "test/clientBoundary";
 
@@ -308,5 +309,66 @@ describe("商家管理预设入口", () => {
     expect(replace).toHaveBeenCalledWith("/merchants?q=brand", {
       scroll: false,
     });
+  });
+});
+
+describe("MerchantsTemplate 多选删除（#1327）", () => {
+  const merchants = [
+    createMerchantRow({ display_name: "麦当劳", id: "m-1", name: "麦当劳" }),
+    createMerchantRow({ display_name: "吉野家", id: "m-2", name: "吉野家" }),
+  ];
+
+  function renderSelectable(
+    deleteMerchantsAction = vi.fn().mockResolvedValue({
+      summary: { deletedCount: 1, skippedCount: 1 },
+    }),
+    props: { canManageMerchants?: boolean } = {},
+  ) {
+    render(
+      <ConfirmDialogTestProviders>
+        <MerchantsTemplate
+          {...baseProps}
+          {...props}
+          deleteMerchantsAction={deleteMerchantsAction}
+          merchants={merchants}
+        />
+      </ConfirmDialogTestProviders>,
+    );
+    return deleteMerchantsAction;
+  }
+
+  it("搜索框右边点「选择」进入多选，删除所选商家并提示结果", async () => {
+    const deleteMerchantsAction = renderSelectable();
+    fireEvent.change(screen.getByRole("searchbox", { name: /搜索/ }), {
+      target: { value: "麦当劳" },
+    });
+
+    fireEvent.click(await screen.findByRole("button", { name: "选择" }));
+    expect(
+      screen.getByRole("heading", { name: "已选 0 个商家" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "新增商家" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("checkbox", { name: /麦当劳/ }));
+    fireEvent.click(screen.getByRole("button", { name: "删除 1 个商家" }));
+    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+    await waitFor(() =>
+      expect(deleteMerchantsAction).toHaveBeenCalledWith(["m-1"]),
+    );
+    expect(await screen.findByText("已删除 1 个商家")).toBeInTheDocument();
+    expect(screen.getByText("1 个商家已经被删除")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "商家管理" }),
+    ).toBeInTheDocument();
+  });
+
+  it("不能管理商家时没有「选择」", () => {
+    renderSelectable(undefined, { canManageMerchants: false });
+
+    expect(
+      screen.queryByRole("button", { name: "选择" }),
+    ).not.toBeInTheDocument();
   });
 });

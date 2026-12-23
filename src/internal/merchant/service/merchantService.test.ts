@@ -45,7 +45,7 @@ function createRepository(
 ): MerchantRepository {
   return {
     listExportTagNames: vi.fn().mockResolvedValue([]),
-    archiveMerchant: vi.fn().mockResolvedValue(true),
+    archiveMerchants: vi.fn().mockResolvedValue(1),
     archiveTag: vi.fn().mockResolvedValue(true),
     createMerchant: vi.fn().mockResolvedValue(merchantId),
     createTag: vi.fn().mockResolvedValue(tagId),
@@ -733,7 +733,7 @@ describe("createMerchantService", () => {
 
   it("商家更新或归档在前置检查后未命中时返回 409", async () => {
     const repository = createRepository({
-      archiveMerchant: vi.fn().mockResolvedValue(false),
+      archiveMerchants: vi.fn().mockResolvedValue(0),
       findActiveMerchantData: vi.fn().mockResolvedValue(activeMerchant),
       updateMerchant: vi.fn().mockResolvedValue(false),
     });
@@ -754,6 +754,41 @@ describe("createMerchantService", () => {
         siteUrl: null,
       }),
     ).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("多选删除（#1327）一次归档所选商家，已经被删除的计入跳过", async () => {
+    const otherMerchantId = "00000000-0000-4000-8000-0000000000aa";
+    const repository = createRepository({
+      archiveMerchants: vi.fn().mockResolvedValue(1),
+    });
+    const service = createService(repository);
+
+    await expect(
+      service.archiveMerchants({
+        ledgerId,
+        merchantIds: [merchantId, otherMerchantId],
+      }),
+    ).resolves.toEqual({ deletedCount: 1, skippedCount: 1 });
+    expect(repository.archiveMerchants).toHaveBeenCalledWith({
+      ledgerId,
+      merchantIds: [merchantId, otherMerchantId],
+      userId,
+    });
+  });
+
+  it("多选删除商家需要管理权限", async () => {
+    const repository = createRepository();
+    const service = createService(
+      repository,
+      createLedgerAccessService({
+        getActiveMemberRole: vi.fn().mockResolvedValue("member"),
+      }),
+    );
+
+    await expect(
+      service.archiveMerchants({ ledgerId, merchantIds: [merchantId] }),
+    ).rejects.toBeInstanceOf(AuthorizationError);
+    expect(repository.archiveMerchants).not.toHaveBeenCalled();
   });
 
   it("商家不存在或已归档时更新与归档返回 404", async () => {
@@ -777,7 +812,7 @@ describe("createMerchantService", () => {
         siteUrl: null,
       }),
     ).rejects.toBeInstanceOf(NotFoundError);
-    expect(repository.archiveMerchant).not.toHaveBeenCalled();
+    expect(repository.archiveMerchants).not.toHaveBeenCalled();
     expect(repository.updateMerchant).not.toHaveBeenCalled();
   });
 

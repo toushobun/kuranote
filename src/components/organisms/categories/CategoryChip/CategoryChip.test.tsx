@@ -1,8 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { defaultCategoryIcon } from "config/categoryIcons";
 import type { Category } from "types/categories";
+
+import {
+  ListSelectionContext,
+  useListSelectionState,
+} from "organisms/listSelection/useListSelection";
+import { designTokens } from "theme/theme";
 
 import { CategoryChip } from "./CategoryChip";
 import { findKuraItemIcon } from "test/kuraItemIcon";
@@ -75,5 +81,76 @@ describe("CategoryChip", () => {
       findKuraItemIcon(document.body, defaultCategoryIcon),
     ).toBeInTheDocument();
     expect(screen.getByText("其他")).toBeInTheDocument();
+  });
+});
+
+describe("CategoryChip 多选（#1327）", () => {
+  const systemChild: Category = {
+    ...category,
+    id: "00000000-0000-4000-8000-000000000104",
+    name: "手续费",
+    system_key: "transfer_fee",
+  };
+
+  function SelectableChips({ onEdit = vi.fn() }: { onEdit?: () => void }) {
+    const selection = useListSelectionState();
+    return (
+      <ListSelectionContext.Provider value={selection}>
+        <span>{`已选 ${selection.selectedIds.length}`}</span>
+        <CategoryChip
+          canManageCategories
+          category={category}
+          handleProps={{}}
+          onEdit={onEdit}
+        />
+        <CategoryChip
+          canManageCategories
+          category={systemChild}
+          handleProps={{}}
+          onEdit={onEdit}
+        />
+      </ListSelectionContext.Provider>
+    );
+  }
+
+  function touch(element: Element, type: "down" | "up") {
+    fireEvent(
+      element,
+      new PointerEvent(`pointer${type}`, {
+        bubbles: true,
+        button: 0,
+        isPrimary: true,
+        pointerId: 1,
+        pointerType: "touch",
+      }),
+    );
+  }
+
+  it("长按小分类进入多选并选中它，系统分类不能选，编辑与拖动藏起来", () => {
+    vi.useFakeTimers();
+    const onEdit = vi.fn();
+    render(<SelectableChips onEdit={onEdit} />);
+
+    const chip = screen.getByText("外食");
+    touch(chip, "down");
+    act(() =>
+      vi.advanceTimersByTime(designTokens.motion.navigationPush.longPressDelay),
+    );
+    touch(chip, "up");
+    vi.useRealTimers();
+
+    expect(screen.getByRole("checkbox", { name: /外食/ })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    expect(screen.getByText("已选 1")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "调整手续费排序" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /外食/ }));
+    expect(screen.getByText("已选 0")).toBeInTheDocument();
+    expect(onEdit).not.toHaveBeenCalled();
   });
 });

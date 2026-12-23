@@ -15,6 +15,7 @@ import type { CategoryActionState } from "types/categories";
 
 const mocks = vi.hoisted(() => ({
   archive: vi.fn(),
+  archiveMany: vi.fn(),
   create: vi.fn(),
   createRequestContainer: vi.fn(),
   createServerRequestDependencies: vi.fn(),
@@ -43,6 +44,7 @@ vi.mock("internal/container", () => ({
 }));
 
 import {
+  archiveCategories,
   archiveCategory,
   createCategory,
   loadCategoryRecordCounts,
@@ -114,6 +116,7 @@ beforeEach(() => {
     category: {
       service: {
         archive: mocks.archive,
+        archiveMany: mocks.archiveMany,
         create: mocks.create,
         getCategoriesView: vi.fn(),
         listRecordCounts: mocks.listRecordCounts,
@@ -435,5 +438,30 @@ describe("小分类移动与合并 Server Actions（#1257）", () => {
       await loadCategoryRecordCounts(),
       categoryErrorMessages[categoryErrorCodes.recordCountsLoadFailed],
     );
+  });
+});
+
+describe("archiveCategories（#1327 多选删除）", () => {
+  it("删除所选小分类，返回结果并让列表刷新", async () => {
+    mocks.archiveMany.mockResolvedValue({ deletedCount: 1, skippedCount: 0 });
+
+    await expect(archiveCategories([categoryId])).resolves.toEqual({
+      successKey: expect.any(String),
+      summary: { deletedCount: 1, skippedCount: 0 },
+    });
+    expect(mocks.archiveMany).toHaveBeenCalledWith({
+      categoryIds: [categoryId],
+      ledgerId,
+      userId,
+    });
+    expect(mocks.revalidateCategoryMutation).toHaveBeenCalled();
+  });
+
+  it("id 不正确时不调用服务", async () => {
+    await expect(archiveCategories(["x"])).resolves.toEqual({
+      error: categoryErrorMessages[categoryErrorCodes.categoryInvalid],
+      errorKey: expect.any(String),
+    });
+    expect(mocks.archiveMany).not.toHaveBeenCalled();
   });
 });
