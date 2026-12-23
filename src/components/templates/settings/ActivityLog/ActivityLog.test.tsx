@@ -6,6 +6,7 @@ import { activityLogMessages as m } from "config/activityLogMessages";
 import {
   activityLogNow,
   activityLogPageFixture,
+  merchantMergeActivity,
 } from "test/activityLogFixtures";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import type {
@@ -83,6 +84,7 @@ describe("ActivityLogTemplate", () => {
     expect(loadPageAction).toHaveBeenCalledWith({
       actorUserId: null,
       before: null,
+      targetType: null,
     });
   });
 
@@ -128,6 +130,7 @@ describe("ActivityLogTemplate", () => {
       expect(loadPageAction).toHaveBeenCalledWith({
         actorUserId: "user-b",
         before: null,
+        targetType: null,
       }),
     );
     expect(screen.getByRole("button", { name: "小美" })).toBeInTheDocument();
@@ -152,5 +155,51 @@ describe("ActivityLogTemplate", () => {
     expect(
       screen.queryByRole("button", { name: m.undo }),
     ).not.toBeInTheDocument();
+  });
+
+  it("按对象种类筛选时重新读取", async () => {
+    const user = userEvent.setup();
+    const { loadPageAction } = renderTemplate();
+
+    await user.click(
+      screen.getByRole("button", { name: m.targetLabels.merchant }),
+    );
+
+    await waitFor(() =>
+      expect(loadPageAction).toHaveBeenCalledWith({
+        actorUserId: null,
+        before: null,
+        targetType: "merchant",
+      }),
+    );
+  });
+
+  it("撤回合并：确认弹窗标题为「撤回这次合并？」", async () => {
+    const user = userEvent.setup();
+    render(
+      <ConfirmDialogTestProviders>
+        <ActivityLogTemplate
+          canUndo
+          initialPage={{
+            ...activityLogPageFixture,
+            activities: [merchantMergeActivity],
+          }}
+          loadPageAction={vi.fn<LoadActivityLogPageAction>(async () => ({
+            page: activityLogPageFixture,
+          }))}
+          now={activityLogNow}
+          undoAction={vi.fn<UndoLedgerActivityAction>(async () => ({
+            result: { skipped: 0, undone: 4 },
+          }))}
+        />
+      </ConfirmDialogTestProviders>,
+    );
+
+    expect(screen.getByText(m.verbs.entity.merge("商家"))).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: m.undo }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByText(m.confirm.title(m.undoActionLabels.merge)),
+    ).toBeInTheDocument();
   });
 });

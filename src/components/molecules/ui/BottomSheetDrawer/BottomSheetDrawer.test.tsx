@@ -12,6 +12,7 @@ import { mockSheetHeight, simulateSheetTouch } from "test/bottomSheetDrag";
 import { mockVisualViewport } from "test/visualViewport";
 import { createDynamicMuiTheme } from "providers/DynamicMuiThemeProvider";
 import { theme as baseTheme } from "theme/theme";
+import { appZIndex } from "theme/zIndex";
 import { BottomSheetDrawer } from "./BottomSheetDrawer";
 
 function renderSheet(
@@ -332,5 +333,29 @@ describe("BottomSheetDrawer", () => {
     expect(input).toHaveFocus();
     expect(paper.style.transform).toBe(initialTransform);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("默认显示在底部导航栏之上，调用方可以改层级", () => {
+    const { unmount } = render(
+      <BottomSheetDrawer onClose={vi.fn()} open>
+        <p>默认层级</p>
+      </BottomSheetDrawer>,
+    );
+    const root = screen.getByText("默认层级").closest(".MuiDrawer-root");
+    expect(Number(getComputedStyle(root as Element).zIndex)).toBeGreaterThan(
+      appZIndex.bottomNavigation,
+    );
+    unmount();
+
+    render(
+      <BottomSheetDrawer onClose={vi.fn()} open sx={{ zIndex: 1234 }}>
+        <p>自定层级</p>
+      </BottomSheetDrawer>,
+    );
+    expect(
+      getComputedStyle(
+        screen.getByText("自定层级").closest(".MuiDrawer-root") as Element,
+      ).zIndex,
+    ).toBe("1234");
   });
 });

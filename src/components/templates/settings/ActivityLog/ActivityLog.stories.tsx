@@ -4,6 +4,9 @@ import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDi
 import {
   activityLogNow,
   activityLogPageFixture,
+  entityTarget,
+  ledgerActivity,
+  merchantMergeActivity,
 } from "test/activityLogFixtures";
 
 import { ActivityLogTemplate } from "./ActivityLog";
@@ -36,5 +39,22 @@ export const Empty: Story = {
   name: "没有记录",
   args: {
     initialPage: { ...activityLogPageFixture, activities: [] },
+  },
+};
+export const Entities: Story = {
+  name: "商家合并与改名",
+  args: {
+    initialPage: {
+      ...activityLogPageFixture,
+      activities: [
+        merchantMergeActivity,
+        ledgerActivity({
+          createdAt: "2026-12-23T01:00:00.000Z",
+          id: "activity-rename",
+          targets: [entityTarget()],
+        }),
+        ...activityLogPageFixture.activities,
+      ],
+    },
   },
 };

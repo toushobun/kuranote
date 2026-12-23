@@ -2,8 +2,10 @@ import type {
   ActivityLogNames,
   ActivityLogPage,
   ActivityMember,
+  ActivityEntitySnapshot,
+  ActivityEntityTarget,
   ActivityRecordSnapshot,
-  ActivityTarget,
+  ActivityRecordTarget,
   LedgerActivity,
 } from "internal/activityLog";
 
@@ -25,7 +27,12 @@ export const activityNames: ActivityLogNames = {
     "account-cash": { currency: "JPY", name: "现金" },
     "account-card": { currency: "JPY", name: "信用卡" },
   },
-  categories: { "category-food": "餐饮", "category-daily": "日用品" },
+  categories: {
+    "category-food": "餐饮",
+    "category-daily": "日用品",
+    "category-life": "生活",
+    "category-eat": "饮食",
+  },
   merchants: { "merchant-family": "全家", "merchant-uniqlo": "优衣库" },
 };
 
@@ -54,8 +61,8 @@ export function activitySnapshot(
 }
 
 export function activityTarget(
-  overrides: Partial<ActivityTarget> = {},
-): ActivityTarget {
+  overrides: Partial<ActivityRecordTarget> = {},
+): ActivityRecordTarget {
   const summary = {
     accountId: "account-cash",
     amount: 1280,
@@ -171,3 +178,61 @@ export const activityLogPageFixture: ActivityLogPage = {
   names: activityNames,
   nextCursor: null,
 };
+
+export function entitySnapshot(
+  overrides: Partial<ActivityEntitySnapshot> = {},
+): ActivityEntitySnapshot {
+  return {
+    aliases: [],
+    archived: false,
+    name: "全家",
+    note: null,
+    tagIds: [],
+    websiteUrl: null,
+    ...overrides,
+  };
+}
+
+/** 商家改名：FamilyMart → 全家。 */
+export function entityTarget(
+  overrides: Partial<ActivityEntityTarget> = {},
+): ActivityEntityTarget {
+  return {
+    after: { archived: false, kind: null, name: "全家", parentId: null },
+    afterSnapshot: entitySnapshot(),
+    before: { archived: false, kind: null, name: "FamilyMart", parentId: null },
+    beforeSnapshot: entitySnapshot({ name: "FamilyMart" }),
+    change: "update",
+    targetId: "merchant-family",
+    targetType: "merchant",
+    undoStatus: "ok",
+    ...overrides,
+  };
+}
+
+/** 鄧把「全家」合并到「7-Eleven」，影响 2 笔记录。 */
+export const merchantMergeActivity = ledgerActivity({
+  id: "activity-merge",
+  targetCount: 4,
+  targets: [
+    entityTarget({
+      after: { archived: true, kind: null, name: "全家", parentId: null },
+      afterSnapshot: entitySnapshot({ archived: true }),
+      before: { archived: false, kind: null, name: "全家", parentId: null },
+      beforeSnapshot: entitySnapshot(),
+      change: "delete",
+    }),
+    entityTarget({
+      after: { archived: false, kind: null, name: "7-Eleven", parentId: null },
+      afterSnapshot: entitySnapshot({
+        aliases: [{ alias: "全家", id: "alias-1", preferred: false }],
+        name: "7-Eleven",
+      }),
+      before: { archived: false, kind: null, name: "7-Eleven", parentId: null },
+      beforeSnapshot: entitySnapshot({ name: "7-Eleven" }),
+      targetId: "merchant-seven",
+    }),
+    activityTarget({ change: "update", targetId: "record-m1" }),
+    activityTarget({ change: "update", targetId: "record-m2" }),
+  ],
+});
