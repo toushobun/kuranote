@@ -59,6 +59,16 @@ export const designTokens = {
       // 长按列表项进入多选（#1327）。
       longPressDelay: 500,
     },
+    // 底部导航切换主页面：按导航顺序整页左右滑动（#1383）。
+    navigationTab: {
+      duration: 320,
+    },
+    // 记一笔从导航记账按钮中心圆形展开铺满屏幕，关闭时反向收回（#1383）。
+    navigationReveal: {
+      expand: 380,
+      collapse: 300,
+      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+    },
     actionButton: {
       pendingDelay: 150,
       minVisible: 400,
