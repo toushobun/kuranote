@@ -25,7 +25,6 @@ export const categoryMergeMessages = {
   entry: "合并到其他小分类",
   pickTitle: "与哪个小分类合并",
   searchPlaceholder: "搜索小分类",
-  searchEmpty: "没有找到匹配的小分类",
   optionsEmpty: "没有可以合并的小分类",
   recordCount: (count: number) => `${count} 笔记录`,
   similar: "名称相近",
@@ -68,7 +67,6 @@ export const categorySystemMessages = {
 
 export const categorySearchMessages = {
   placeholder: (typeLabel: string) => `搜索${typeLabel}分类`,
-  emptyTitle: "没有找到匹配的分类",
 } as const;
 
 export const categoryCreateMessages = {

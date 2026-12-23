@@ -66,6 +66,7 @@ import { matchesCategorySearch } from "./TransactionCategorySearch";
 
 import type { TransactionIncomeLinksContextValue } from "../TransactionForm/TransactionIncomeLinksContext";
 import { KuraItemIcon } from "atoms/icons";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   categoryGroups: CategoryPickerGroup[];
@@ -442,11 +443,7 @@ export function TransactionItemPickerDrawer({
                 })}
               />
             ) : searchText.trim() || filteredCategoryOptions.length > 0 ? (
-              <Box sx={emptySearchSx}>
-                <Typography color="textSecondary" variant="body2">
-                  {transactionItemPickerMessages.noMatchingCategory}
-                </Typography>
-              </Box>
+              <SearchNoResults />
             ) : (
               <Typography color="textSecondary">
                 {transactionItemPickerMessages.missingCategories}
@@ -666,16 +663,6 @@ const itemPickerDrawerPaperSx = {
   flexDirection: "column",
   maxHeight: "92vh",
   overflow: "hidden",
-};
-
-const emptySearchSx = {
-  alignItems: "center",
-  border: 1,
-  borderColor: "divider",
-  borderRadius: `${designTokens.radius.xl}px`,
-  display: "flex",
-  justifyContent: "center",
-  minHeight: 184,
 };
 
 const drawerCancelButtonSx = {

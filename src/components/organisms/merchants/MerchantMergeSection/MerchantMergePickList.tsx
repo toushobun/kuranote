@@ -17,6 +17,7 @@ import type {
   MerchantSearchText,
 } from "internal/merchant";
 import { matchesMerchantKeyword } from "utils/merchants";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 type MerchantMergePickListProps = {
   onSelect: (option: MerchantMergeOption) => void;
@@ -106,13 +107,15 @@ export function MerchantMergePickList({
         value={keyword}
       />
       {visibleRows.length === 0 ? (
-        <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
-          {trimmedKeyword
-            ? merchantMergeText.emptySearch(trimmedKeyword)
-            : isPreset
+        trimmedKeyword ? (
+          <SearchNoResults />
+        ) : (
+          <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
+            {isPreset
               ? merchantMergeText.emptyPresets
               : merchantMergeText.emptyOptions}
-        </Typography>
+          </Typography>
+        )
       ) : (
         <Stack spacing={0.5}>
           {visibleRows.map((row) => (

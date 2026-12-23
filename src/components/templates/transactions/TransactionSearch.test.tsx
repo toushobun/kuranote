@@ -333,8 +333,7 @@ describe("TransactionSearchTemplate", () => {
   it("无结果时显示搜索无结果空态和插图", () => {
     renderSearch({ searchView: emptySearchView });
 
-    expect(screen.getByText("没有找到相关流水")).toBeInTheDocument();
-    expect(screen.getByText("换个关键词试试看吧")).toBeInTheDocument();
+    expect(screen.getByText("无搜索结果")).toBeInTheDocument();
     expect(screen.getByTestId("search-illustration-empty")).toBeInTheDocument();
     expect(screen.getByAltText("搜索无结果插图")).toHaveAttribute(
       "src",

@@ -436,9 +436,7 @@ describe("EditTransactionReceiptTemplate", () => {
       within(drawer).getByRole("textbox", { name: "搜索商家" }),
       { target: { value: "不存在的商家" } },
     );
-    expect(
-      within(drawer).getByText("没有找到“不存在的商家”"),
-    ).toBeInTheDocument();
+    expect(within(drawer).getByText("无搜索结果")).toBeInTheDocument();
     expect(
       within(drawer).queryByRole("button", { name: /新增商家/ }),
     ).toBeNull();

@@ -74,10 +74,6 @@ export const merchantEmptyText = {
   noneTitle: "还没有商家",
   noneReadonlyDescription: "当前账本还没有可查看的商家。",
   createFirst: "添加第一个商家",
-  searchAlt: "拿着放大镜寻找商家的猫咪",
-  searchTitle: "没有找到匹配的商家",
-  searchDescription: (keyword: string) =>
-    `没有找到与“${keyword}”匹配的名称、别名或备注。`,
 } as const;
 
 /** 搜索商家时，命中的不是显示名时在小字里说明命中了什么。 */
@@ -104,7 +100,6 @@ export const merchantMergeText = {
   presetSubmit: "添加并合并",
   searchPlaceholder: "搜索商家",
   emptyOptions: "没有其他商家可以合并。",
-  emptySearch: (keyword: string) => `没有找到与“${keyword}”匹配的商家。`,
   recordCount: (count: number) => `${count} 笔记录`,
   similarHint: "写法相近",
   confirmTitle: "合并商家",

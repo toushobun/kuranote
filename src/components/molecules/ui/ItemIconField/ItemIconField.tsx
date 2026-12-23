@@ -19,6 +19,7 @@ import { useState } from "react";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { KuraItemIcon } from "atoms/icons";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 export type ItemIconOption = {
   /** KuraNote 图标 key */
@@ -224,12 +225,7 @@ export function ItemIconField({
                 })}
               </Box>
             ) : (
-              <Typography
-                color="textSecondary"
-                sx={{ py: 4, textAlign: "center" }}
-              >
-                没有找到匹配的图标。
-              </Typography>
+              <SearchNoResults />
             )}
           </Stack>
         </DialogContent>

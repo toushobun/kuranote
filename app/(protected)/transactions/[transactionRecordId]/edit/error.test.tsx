@@ -22,11 +22,7 @@ describe("TransactionEditErrorPage", () => {
     ).toBeInTheDocument();
     expect(within(container).getByRole("alert")).toBeInTheDocument();
     expect(within(container).getByText("编辑记账读取失败")).toBeInTheDocument();
-    expect(
-      within(container).getByText(
-        "这笔记账暂时无法读取。不存在或无权限的记录仍会显示 404，本提示表示读取过程中发生了未预期错误。",
-      ),
-    ).toBeInTheDocument();
+    expect(within(container).getByText("请稍后再试。")).toBeInTheDocument();
   });
 
   it("点击按钮时重新读取编辑数据", () => {
@@ -53,9 +49,7 @@ describe("TransactionEditErrorPage", () => {
     );
 
     expect(
-      within(container).getByText(
-        "这笔记账暂时无法读取。不存在或无权限的记录仍会显示 404，本提示表示读取过程中发生了未预期错误。错误编号：abc123",
-      ),
+      within(container).getByText("请稍后再试。错误编号：abc123"),
     ).toBeInTheDocument();
   });
 });

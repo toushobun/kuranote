@@ -3,7 +3,6 @@ import { defaultPickerColumns } from "internal/user";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
@@ -14,6 +13,7 @@ import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { useMerchantStep } from "./useMerchantStep";
 import type { FlowMerchant, MerchantStepProps } from "./MerchantStep.types";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 export function MerchantStep(props: MerchantStepProps) {
   const w = useMerchantStep(props);
@@ -94,18 +94,19 @@ export function MerchantStep(props: MerchantStepProps) {
             ]}
           />
         ) : (
-          <Stack spacing={2} sx={{ textAlign: "center", py: 6 }}>
-            <Typography>{m.notFound(w.keyword)}</Typography>
-            {props.onAddMerchant && (
-              <Button
-                startIcon={<AddRoundedIcon />}
-                variant="outlined"
-                onClick={() => props.onAddMerchant?.(w.keyword)}
-              >
-                {m.addSearch(w.keyword)}
-              </Button>
-            )}
-          </Stack>
+          <SearchNoResults
+            action={
+              props.onAddMerchant ? (
+                <Button
+                  startIcon={<AddRoundedIcon />}
+                  variant="outlined"
+                  onClick={() => props.onAddMerchant?.(w.keyword)}
+                >
+                  {m.addSearch(w.keyword)}
+                </Button>
+              ) : null
+            }
+          />
         )
       ) : (
         <SectionGridPicker

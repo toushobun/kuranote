@@ -14,6 +14,7 @@ import {
   buildCategoryMergeGroups,
   type CategoryMergeOption,
 } from "./categoryMergeOptions";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 type CategoryMergePickListProps = {
   categories: readonly CategoryTreeItem[];
@@ -40,11 +41,13 @@ export function CategoryMergePickList({
         value={keyword}
       />
       {groups.length === 0 ? (
-        <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
-          {keyword.trim()
-            ? categoryMergeMessages.searchEmpty
-            : categoryMergeMessages.optionsEmpty}
-        </Typography>
+        keyword.trim() ? (
+          <SearchNoResults />
+        ) : (
+          <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
+            {categoryMergeMessages.optionsEmpty}
+          </Typography>
+        )
       ) : (
         groups.map((group) => (
           <Stack
