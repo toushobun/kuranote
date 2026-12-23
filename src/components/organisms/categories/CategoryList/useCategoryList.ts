@@ -106,7 +106,6 @@ export function useCategoryList({
   });
   const [selectedType, setSelectedType] = useState<TransactionType>("expense");
   const [searchQuery, setSearchQuery] = useState("");
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [editingName, setEditingName] = useState("");
   const [editingIconName, setEditingIconName] =
@@ -115,22 +114,21 @@ export function useCategoryList({
 
   const keyword = searchQuery.trim().toLowerCase();
   const isSearching = keyword.length > 0;
-  const renderedExpandedIds = new Set(expandedIds);
-  const forcedExpandedIds = new Set<string>();
-  const matchesName = (category: Category) =>
-    category.name.toLowerCase().includes(keyword);
-  const visibleCategories = orderedCategories
-    .filter((category) => category.type === selectedType)
-    .flatMap((category) => {
-      if (!isSearching) return [category];
-      const children = category.children.filter(matchesName);
-      if (children.length > 0) {
-        forcedExpandedIds.add(category.id);
-        renderedExpandedIds.add(category.id);
-      }
-      if (matchesName(category)) return [category];
-      return children.length > 0 ? [{ ...category, children }] : [];
-    });
+  const visibleCategories = orderedCategories.filter(
+    (category) => category.type === selectedType,
+  );
+  // 搜索时不分组，平铺命中的小分类：小分类名或所属大分类名命中都算。
+  const searchResults = isSearching
+    ? visibleCategories.flatMap((parent) => {
+        const parentMatches = parent.name.toLowerCase().includes(keyword);
+        return parent.children
+          .filter(
+            (child) =>
+              parentMatches || child.name.toLowerCase().includes(keyword),
+          )
+          .map((child) => ({ child, parent }));
+      })
+    : [];
 
   function submitCategoryOrder(
     orderedIds: string[],
@@ -203,26 +201,11 @@ export function useCategoryList({
     setEditingIconName(defaultCategoryIcon);
   }
 
-  function toggleCategory(categoryId: string) {
-    if (forcedExpandedIds.has(categoryId)) return;
-    setExpandedIds((current) => {
-      const next = new Set(current);
-
-      if (next.has(categoryId)) next.delete(categoryId);
-      else next.add(categoryId);
-
-      return next;
-    });
-  }
-
   return {
     closeEditor,
     editingCategory,
     editingIconName,
     editingName,
-    expandedIds,
-    renderedExpandedIds,
-    forcedExpandedIds,
     isEditorOpen,
     isSearching,
     searchQuery,
@@ -237,7 +220,7 @@ export function useCategoryList({
     setSelectedType,
     submitCategoryMove,
     submitCategoryOrder,
-    toggleCategory,
+    searchResults,
     visibleCategories,
   };
 }

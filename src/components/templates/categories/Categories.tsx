@@ -33,6 +33,7 @@ type CategoriesTemplateProps = {
   createState?: CategoryActionState;
   /** 多选删除小分类（#1327）。 */
   deleteCategoriesAction?: BatchArchiveAction;
+  ledgerId: string;
   loadRecordCountsAction: CategoryRecordCountsLoadAction;
   mergeCategoryAction: CategoryAction;
   mergePending?: boolean;
@@ -57,6 +58,7 @@ export function CategoriesTemplate({
   createCategoryAction,
   createState,
   deleteCategoriesAction,
+  ledgerId,
   loadRecordCountsAction,
   mergeCategoryAction,
   mergePending,
@@ -113,6 +115,7 @@ export function CategoriesTemplate({
             archiveState={archiveState}
             canManageCategories={canManageCategories}
             categories={categories}
+            ledgerId={ledgerId}
             loadRecordCountsAction={loadRecordCountsAction}
             mergeCategoryAction={mergeCategoryAction}
             mergePending={mergePending}

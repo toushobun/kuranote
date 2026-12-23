@@ -62,6 +62,7 @@ const meta = {
     archiveCategoryAction: async () => {},
     categories,
     createCategoryAction: async () => {},
+    ledgerId: "story-ledger",
     deleteCategoriesAction: async (ids: string[]) => ({
       successKey: "story",
       summary: { deletedCount: ids.length, skippedCount: 0 },

@@ -1,13 +1,8 @@
 "use client";
 
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
-import InputAdornment from "@mui/material/InputAdornment";
-import Stack from "@mui/material/Stack";
-import TextField from "@mui/material/TextField";
 import { useDeferredValue, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
-import { SoftCard } from "atoms/ui/SoftCard";
 import {
   merchantBatchDeleteMessages,
   merchantMergeText,
@@ -16,6 +11,7 @@ import {
 } from "config/merchantText";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { routePaths } from "config/paths";
+import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
@@ -33,7 +29,6 @@ import {
   settingsPageActionButtonSx,
 } from "templates/layout/SettingsPageLayout";
 import { useClearQueryParam } from "templates/useClearQueryParam";
-import { designTokens } from "theme/theme";
 import type {
   Merchant,
   MerchantPresetLoadAction,
@@ -137,48 +132,17 @@ export function MerchantsTemplate({
         title={merchantPageMessages.title}
       >
         {hasMerchants ? (
-          <Stack direction="row" spacing={1}>
-            <SoftCard
-              sx={{
-                borderRadius: `${designTokens.radius.full}px`,
-                flex: 1,
-                minWidth: 0,
-                p: 0,
-              }}
-            >
-              <TextField
-                fullWidth
-                onChange={(event) => setKeyword(event.target.value)}
-                placeholder={merchantText.searchPlaceholder}
-                size="small"
-                slotProps={{
-                  htmlInput: {
-                    "aria-label": merchantText.searchAriaLabel,
-                    enterKeyHint: "search",
-                  },
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchRoundedIcon color="action" />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-                sx={{
-                  "& .MuiOutlinedInput-notchedOutline": { border: 0 },
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: `${designTokens.radius.full}px`,
-                    px: 0.75,
-                  },
-                }}
-                type="search"
-                value={keyword}
-              />
-            </SoftCard>
-            {batchDelete.enabled && !selection.active ? (
-              <ListSelectionEnterButton onClick={() => selection.enter()} />
-            ) : null}
-          </Stack>
+          <ListSearchField
+            ariaLabel={merchantText.searchAriaLabel}
+            onChange={setKeyword}
+            placeholder={merchantText.searchPlaceholder}
+            trailing={
+              batchDelete.enabled && !selection.active ? (
+                <ListSelectionEnterButton onClick={() => selection.enter()} />
+              ) : null
+            }
+            value={keyword}
+          />
         ) : (
           <MerchantEmptyState
             canManageMerchants={canManageMerchants}

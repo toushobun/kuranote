@@ -25,6 +25,8 @@ import {
 import { designTokens, theme } from "theme/theme";
 import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacing";
 
+import { findKuraItemIcon } from "test/kuraItemIcon";
+
 import { CategoryList } from "./CategoryList";
 import { toParentDropId } from "./categoryTreeOrder";
 
@@ -86,6 +88,7 @@ function defaultListProps(): Parameters<typeof CategoryList>[0] {
   return {
     archiveCategoryAction: vi.fn(async () => {}),
     categories,
+    ledgerId: "ledger-1",
     loadRecordCountsAction: vi.fn(async () => ({ recordCounts: {} })),
     mergeCategoryAction: vi.fn(async () => {}),
     moveCategoryAction: vi.fn(async () => ({})),
@@ -142,6 +145,8 @@ async function openArchiveConfirm(archive: HTMLElement) {
 }
 
 afterEach(() => {
+  // 分组展开状态记在 sessionStorage，测试之间不能互相影响。
+  sessionStorage.clear();
   cleanup();
   vi.restoreAllMocks();
   document.documentElement.removeAttribute("data-user-theme");
@@ -244,26 +249,30 @@ describe("CategoryList", () => {
     );
   });
 
-  it("收支切换位于搜索框之前，输入名称过滤列表，无匹配时显示搜索提示", () => {
+  it("收支切换位于搜索框之前，搜索时平铺命中的小分类，无匹配时显示搜索提示", () => {
     renderList();
-    const search = screen.getByRole("textbox", { name: "搜索支出分类" });
+    const search = screen.getByRole("searchbox", { name: "搜索支出分类" });
     expect(search).toHaveAttribute("placeholder", "搜索支出分类");
     expect(
       search.compareDocumentPosition(
         screen.getByRole("group", { name: "分类类型" }),
       ) & Node.DOCUMENT_POSITION_PRECEDING,
     ).toBeTruthy();
-    fireEvent.change(search, { target: { value: "购物" } });
-    expect(screen.getByText("日常购物")).toBeInTheDocument();
-    expect(screen.queryByText("餐饮")).toBeNull();
+    fireEvent.change(search, { target: { value: "外" } });
+    const results = screen.getByTestId("category-search-results");
+    expect(within(results).getByText("外食")).toBeInTheDocument();
+    // 小字写所属大分类，不再显示分组卡片。
+    expect(within(results).getByText("餐饮")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^(展开|收起)/ })).toBeNull();
+    expect(screen.queryByText("日常购物")).toBeNull();
     fireEvent.change(search, { target: { value: "不存在" } });
     expect(screen.getByText("无搜索结果")).toBeInTheDocument();
     fireEvent.change(search, { target: { value: "" } });
-    expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(screen.getByText("日常购物")).toBeInTheDocument();
     expect(screen.getByText("外食")).toBeInTheDocument();
   });
 
-  it("搜索小分类自动展开且过滤其他小分类，清空后恢复原有手动展开状态", async () => {
+  it("大分类名称命中时列出它的全部小分类", () => {
     renderList({
       categories: [
         {
@@ -276,50 +285,39 @@ describe("CategoryList", () => {
         ...categories.slice(1),
       ],
     });
-    fireEvent.click(screen.getByRole("button", { name: "收起餐饮" }));
-    fireEvent.click(screen.getByRole("button", { name: "展开日常购物" }));
-    const search = screen.getByRole("textbox", { name: "搜索支出分类" });
-    fireEvent.change(search, { target: { value: "外食" } });
-    const forcedToggle = screen.getByRole("button", { name: "收起餐饮" });
-    expect(forcedToggle).toBeDisabled();
-    fireEvent.click(forcedToggle);
+    fireEvent.change(screen.getByRole("searchbox", { name: "搜索支出分类" }), {
+      target: { value: "餐饮" },
+    });
+    const results = screen.getByTestId("category-search-results");
+    expect(within(results).getByText("外食")).toBeInTheDocument();
+    expect(within(results).getByText("早餐")).toBeInTheDocument();
+  });
+
+  it("搜索结果没有拖动把手，点整行打开编辑", async () => {
+    renderList();
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "搜索支出分类" }), {
+      target: { value: "外食" },
+    });
+    expect(screen.queryByRole("button", { name: /^调整.+排序$/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "编辑外食" }));
     expect(
-      screen.getByRole("button", { name: "收起餐饮" }),
+      await screen.findByRole("dialog", { name: "编辑分类" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("外食")).toBeInTheDocument();
-    expect(screen.queryByText("早餐")).toBeNull();
-    fireEvent.change(search, { target: { value: "" } });
+  });
+
+  it("展开状态按账本记在本次浏览里，重新进入时恢复", async () => {
+    const { unmount } = renderList({}, false);
+    fireEvent.click(screen.getByRole("button", { name: "展开日常购物" }));
+    unmount();
+
+    renderList({}, false);
+    expect(
+      await screen.findByRole("button", { name: "收起日常购物" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "展开餐饮" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "收起日常购物" }),
-    ).toBeInTheDocument();
-    // 收起有折叠动画，内容在动画结束后卸载
-    await waitFor(() => expect(screen.queryByText("外食")).toBeNull());
-    fireEvent.change(search, { target: { value: "餐饮" } });
-    expect(screen.getByRole("button", { name: "展开餐饮" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "展开餐饮" }));
-    expect(screen.getByText("外食")).toBeInTheDocument();
-    expect(screen.getByText("早餐")).toBeInTheDocument();
-  });
-
-  it("搜索期间禁用排序手柄，清空后恢复排序", () => {
-    renderList();
-
-    const search = screen.getByRole("textbox", { name: "搜索支出分类" });
-    fireEvent.change(search, { target: { value: "外食" } });
-    for (const handle of screen.getAllByRole("button", {
-      name: /^调整.+排序$/,
-    })) {
-      expect(handle).toBeDisabled();
-    }
-    fireEvent.change(search, { target: { value: "" } });
-    for (const handle of screen.getAllByRole("button", {
-      name: /^调整.+排序$/,
-    })) {
-      expect(handle).toBeEnabled();
-    }
   });
 
   it("大分类图标使用方圆角而不是被裸数字放大成整圆", () => {
@@ -356,27 +354,19 @@ describe("CategoryList", () => {
     expect(screen.queryByText("工资")).toBeNull();
   });
 
-  it("移除分类统计文字并把展开的小分类渲染为可换行胶囊", () => {
+  it("展开的小分类一行一行显示，与商家管理的商家行相同", () => {
     const { container } = renderListWithTheme();
 
     expect(screen.queryByText("2 个大分类 · 1 个小分类")).toBeNull();
     expect(
-      container.querySelector(`[data-category-chip-id="${expenseChildId}"]`),
+      container.querySelector(`[data-list-row-id="${expenseChildId}"]`),
     ).not.toBeNull();
     expect(
-      container.querySelector(`[data-category-row-id="${expenseChildId}"]`),
-    ).toBeNull();
-
-    const chipList = screen.getByTestId("category-chip-list");
-    expect(getComputedStyle(chipList).display).toBe("flex");
-    expect(getComputedStyle(chipList).flexWrap).toBe("wrap");
-
-    const sortableItem = container.querySelector(
-      `[data-sortable-id="${expenseChildId}"]`,
-    );
-    expect(sortableItem).not.toBeNull();
-    expect(getComputedStyle(sortableItem!).display).toBe("inline-flex");
-    expect(getComputedStyle(sortableItem!).width).toBe("auto");
+      findKuraItemIcon(
+        container.querySelector(`[data-list-row-id="${expenseChildId}"]`)!,
+        "noodles",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("点击大分类名称（整行）即可展开，编辑按钮不会触发展开", async () => {
@@ -410,26 +400,23 @@ describe("CategoryList", () => {
     expect(screen.queryByText("已归档分类")).toBeNull();
   });
 
-  it("小分类胶囊高度为 32px", () => {
-    const { container } = renderListWithTheme();
+  it("点小分类整行打开编辑，小分类上没有单独的铅笔", async () => {
+    renderList();
 
-    const chip = container.querySelector(
-      `[data-category-chip-id="${expenseChildId}"]`,
-    );
-    expect(chip).not.toBeNull();
-    expect(getComputedStyle(chip!).minHeight).toBe("32px");
+    const row = screen.getByRole("button", { name: "编辑外食" });
+    expect(row).not.toHaveClass("MuiIconButton-root");
+    fireEvent.click(row);
+    expect(
+      await screen.findByRole("dialog", { name: "编辑分类" }),
+    ).toBeInTheDocument();
   });
 
   it("展开空的大分类时保留没有小分类提示", () => {
     renderList();
 
-    expect(
-      screen.queryByText("还没有小分类。记账时只能选择小分类。"),
-    ).toBeNull();
+    expect(screen.queryByText("还没有小分类")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "展开日常购物" }));
-    expect(
-      screen.getByText("还没有小分类。记账时只能选择小分类。"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("还没有小分类")).toBeInTheDocument();
   });
 
   it("切换收入分类后显示收入列表", () => {
@@ -440,7 +427,7 @@ describe("CategoryList", () => {
     expect(screen.getByText("工资")).toBeInTheDocument();
     expect(screen.queryByText("餐饮")).toBeNull();
     expect(
-      screen.getByRole("textbox", { name: "搜索收入分类" }),
+      screen.getByRole("searchbox", { name: "搜索收入分类" }),
     ).toHaveAttribute("placeholder", "搜索收入分类");
   });
 
