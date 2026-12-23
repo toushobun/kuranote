@@ -20,7 +20,6 @@ export function LedgerMultiAccountPaymentSetting(
   return (
     <LedgerFeatureSwitchCard
       {...props}
-      description={messages.description}
       icon={<PaymentsRoundedIcon />}
       sectionTitle={messages.sectionTitle}
       switchLabel={messages.switchLabel}

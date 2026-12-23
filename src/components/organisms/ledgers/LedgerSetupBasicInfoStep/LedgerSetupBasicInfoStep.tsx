@@ -59,9 +59,6 @@ export function LedgerSetupBasicInfoStep(props: LedgerSetupWizardStepProps) {
           <Typography component="h3" sx={titleSx}>
             {ledgerSetupBasicInfoMessages.title}
           </Typography>
-          <Typography color="textSecondary" variant="body2">
-            {ledgerSetupBasicInfoMessages.description}
-          </Typography>
         </Stack>
         <SoftCard sx={cardSx}>
           <LedgerBasicInfoFields

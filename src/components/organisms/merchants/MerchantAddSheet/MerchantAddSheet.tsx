@@ -57,10 +57,7 @@ export function MerchantAddSheet({
             <ListItemIcon sx={choiceIconSx}>
               <StorefrontRoundedIcon />
             </ListItemIcon>
-            <ListItemText
-              primary={messages.fromPreset}
-              secondary={messages.presetDescription}
-            />
+            <ListItemText primary={messages.fromPreset} />
             <ChevronRightRoundedIcon color="action" />
           </ListItemButton>
           <ListItemButton
@@ -71,10 +68,7 @@ export function MerchantAddSheet({
             <ListItemIcon sx={choiceIconSx}>
               <EditRoundedIcon />
             </ListItemIcon>
-            <ListItemText
-              primary={messages.manual}
-              secondary={messages.manualDescription}
-            />
+            <ListItemText primary={messages.manual} />
             <ChevronRightRoundedIcon color="action" />
           </ListItemButton>
         </List>

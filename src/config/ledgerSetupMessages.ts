@@ -23,7 +23,6 @@ export const ledgerSetupWizardMessages = {
 } as const;
 
 export const ledgerSetupBasicInfoMessages = {
-  description: "这些信息之后都可以在账本设置中修改",
   errorTitle: "账本保存失败",
   title: "先给账本起个名字吧",
 } as const;
@@ -127,7 +126,7 @@ export const ledgerSetupEntryMessages = {
   continue: "继续创建",
   continueCardTitle: (ledgerName: string) => `「${ledgerName}」还没创建完`,
   continueLedger: (ledgerName: string) => `继续创建${ledgerName}`,
-  dashboardSubtitle: "完成创建后，就可以开始记录家庭收支了",
+  dashboardSubtitle: "完成创建后，就可以开始了",
   dashboardTitle: "你的账本还差一点",
   draftNotice: "你有一个账本草稿，请先完成创建。或",
   restart: "重新创建",

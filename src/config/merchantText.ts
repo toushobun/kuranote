@@ -72,7 +72,6 @@ export const merchantText = {
 export const merchantEmptyText = {
   noneAlt: "小店和门口的猫咪",
   noneTitle: "还没有商家",
-  noneDescription: "添加常用商家，记账更快捷～",
   noneReadonlyDescription: "当前账本还没有可查看的商家。",
   createFirst: "添加第一个商家",
   searchAlt: "拿着放大镜寻找商家的猫咪",
@@ -91,7 +90,6 @@ export const merchantSearchMatchText = {
 /** 合并商家（#1237）。 */
 export const merchantMergeText = {
   entryTitle: "合并到其他商家",
-  entryDescription: "同一个商家记成了两个时，把记录合在一起",
   pickTitle: "与哪个商家合并",
   ledgerTab: "账本里的商家",
   presetTab: "从预设选",

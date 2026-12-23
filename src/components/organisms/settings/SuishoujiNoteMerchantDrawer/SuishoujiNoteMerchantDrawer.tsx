@@ -249,9 +249,6 @@ export function SuishoujiNoteMerchantDrawer({
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
                 {m.knownTitle}
               </Typography>
-              <Typography variant="caption" color="textSecondary">
-                {m.knownHint}
-              </Typography>
               {renderRows(knownGroups, false)}
             </Stack>
           ) : null}
@@ -268,9 +265,6 @@ export function SuishoujiNoteMerchantDrawer({
                   {allCandidatesChecked ? m.selectNone : m.selectAll}
                 </Button>
               </Stack>
-              <Typography variant="caption" color="textSecondary">
-                {m.candidateHint}
-              </Typography>
               {renderRows(candidateGroups, true)}
             </Stack>
           ) : null}

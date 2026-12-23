@@ -32,6 +32,7 @@ import { transactionFlowLabels } from "config/transactionMessages";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
+import { SearchIllustration } from "molecules/ui/SearchIllustration";
 import { ExpandableGroupHeader } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import {
   SortableItem,
@@ -316,10 +317,9 @@ export function CategoryList({
               ? categorySearchMessages.emptyTitle
               : `还没有${transactionFlowLabels[selectedType]}分类`
           }
-          description={
-            isSearching
-              ? categorySearchMessages.emptyDescription
-              : "新增分类后会显示在这里。"
+          description={isSearching ? undefined : "新增分类后会显示在这里。"}
+          illustration={
+            isSearching ? <SearchIllustration variant="empty" /> : undefined
           }
         />
       ) : (

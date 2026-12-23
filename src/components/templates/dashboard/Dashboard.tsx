@@ -336,7 +336,7 @@ function getWelcomeText(
 
   return {
     greeting: "先创建你的第一个账本",
-    subtitle: "创建账本后，就可以开始记录家庭收支了",
+    subtitle: "创建账本后，就可以开始了",
   };
 }
 

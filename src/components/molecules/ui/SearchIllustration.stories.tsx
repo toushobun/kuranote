@@ -11,13 +11,13 @@ import {
 } from "theme/userThemeTokens";
 
 import {
-  TransactionSearchIllustration,
-  type TransactionSearchIllustrationVariant,
-} from "./TransactionSearchIllustration";
+  SearchIllustration,
+  type SearchIllustrationVariant,
+} from "./SearchIllustration";
 
 const meta = {
-  title: "Molecules/Transactions/TransactionSearchIllustration",
-  component: TransactionSearchIllustration,
+  title: "Molecules/UI/SearchIllustration",
+  component: SearchIllustration,
   args: {
     variant: "guide",
   },
@@ -28,7 +28,7 @@ const meta = {
       </Box>
     ),
   ],
-} satisfies Meta<typeof TransactionSearchIllustration>;
+} satisfies Meta<typeof SearchIllustration>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -75,11 +75,11 @@ function VariantPreview({
   variant,
 }: {
   label: string;
-  variant: TransactionSearchIllustrationVariant;
+  variant: SearchIllustrationVariant;
 }) {
   return (
     <Stack spacing={1} sx={variantPreviewSx}>
-      <TransactionSearchIllustration variant={variant} />
+      <SearchIllustration variant={variant} />
       <Typography sx={variantLabelSx}>{label}</Typography>
     </Stack>
   );

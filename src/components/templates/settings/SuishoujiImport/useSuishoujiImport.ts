@@ -309,10 +309,6 @@ export function useSuishoujiImport({
       crossCurrencyTransfers: workbook.transfers.filter(
         isSuishoujiCrossCurrencyTransfer,
       ),
-      hasMemberColumn: workbook.hasMemberColumn,
-      hasLiabilityRows: workbook.adjustments.some(
-        (row) => row.origin.sheet === "负债变更",
-      ),
       noMerchantRows,
       noteCount,
       projectRowCount: [

@@ -131,9 +131,7 @@ describe("DashboardTemplate", () => {
     });
 
     expect(screen.getByText("先创建你的第一个账本")).toBeInTheDocument();
-    expect(
-      screen.getByText("创建账本后，就可以开始记录家庭收支了"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("创建账本后，就可以开始了")).toBeInTheDocument();
     expect(screen.getAllByText("—")).toHaveLength(3);
     expect(screen.getByText("等待创建账本")).toBeInTheDocument();
     expect(
@@ -179,9 +177,7 @@ describe("DashboardTemplate", () => {
     );
 
     expect(screen.getByText("你的账本还差一点")).toBeInTheDocument();
-    expect(
-      screen.getByText("完成创建后，就可以开始记录家庭收支了"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("完成创建后，就可以开始了")).toBeInTheDocument();
     expect(screen.queryByText("先创建你的第一个账本")).not.toBeInTheDocument();
 
     const card = screen.getByRole("region", { name: "「我们家」还没创建完" });

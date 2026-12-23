@@ -27,7 +27,6 @@ export const ledgerFeatureSettingMessages = {
   loadFailed: "功能设置加载失败，请稍后重试。",
   loading: "正在加载功能设置…",
   multiAccountPayment: {
-    description: "纯收入或纯支出的记录可以使用多个同币种账户，并分别填写金额。",
     sectionTitle: "多账户付款",
     switchLabel: "启用多账户付款",
   },

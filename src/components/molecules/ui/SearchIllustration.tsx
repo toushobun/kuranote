@@ -6,37 +6,29 @@ import Image from "next/image";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { userThemeTokens } from "theme/userThemeTokens";
 
-export type TransactionSearchIllustrationVariant = "guide" | "empty";
+export type SearchIllustrationVariant = "guide" | "empty";
 
-type TransactionSearchIllustrationProps = {
-  variant: TransactionSearchIllustrationVariant;
+type SearchIllustrationProps = {
+  variant: SearchIllustrationVariant;
 };
 
-const illustrationPrefixByVariant: Record<
-  TransactionSearchIllustrationVariant,
-  string
-> = {
+const illustrationPrefixByVariant: Record<SearchIllustrationVariant, string> = {
   empty: "empty",
   guide: "search_illustration",
 };
 
-const illustrationAltByVariant: Record<
-  TransactionSearchIllustrationVariant,
-  string
-> = {
+const illustrationAltByVariant: Record<SearchIllustrationVariant, string> = {
   empty: "搜索无结果插图",
   guide: "搜索引导插图",
 };
 
-export function TransactionSearchIllustration({
-  variant,
-}: TransactionSearchIllustrationProps) {
+export function SearchIllustration({ variant }: SearchIllustrationProps) {
   const { themeKey } = useUserTheme();
   const themeIllustration = userThemeTokens[themeKey].illustration;
   const prefix = illustrationPrefixByVariant[variant];
 
   return (
-    <Box data-testid={`transaction-search-illustration-${variant}`} sx={rootSx}>
+    <Box data-testid={`search-illustration-${variant}`} sx={rootSx}>
       <Image
         fill
         alt={illustrationAltByVariant[variant]}

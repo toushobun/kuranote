@@ -156,11 +156,11 @@ export function LedgerInviteEntry({
         disabled={!canInvite}
         onClick={() => openNewDraft()}
         subtitle={
-          <Typography color="textSecondary" noWrap variant="body2">
-            {canInvite
-              ? placeholderMemberText.inviteEntrySubtitle
-              : placeholderMemberText.inviteEntryReadOnlySubtitle}
-          </Typography>
+          canInvite ? undefined : (
+            <Typography color="textSecondary" noWrap variant="body2">
+              {placeholderMemberText.inviteEntryReadOnlySubtitle}
+            </Typography>
+          )
         }
         title={placeholderMemberText.inviteEntryTitle}
         trailing={<ChevronRightRoundedIcon sx={inviteTrailingIconSx} />}

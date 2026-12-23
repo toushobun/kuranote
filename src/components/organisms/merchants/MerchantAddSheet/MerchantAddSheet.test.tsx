@@ -13,9 +13,6 @@ describe("MerchantAddSheet", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /从预设添加/ }));
     expect(onPreset).toHaveBeenCalledTimes(1);
-    expect(
-      screen.getByText("从常用商家中勾选，自动带上官网和别名"),
-    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /手动添加/ })).toHaveAttribute(
       "href",
       "/merchants/new",

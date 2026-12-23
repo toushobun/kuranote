@@ -69,7 +69,6 @@ export const categorySystemMessages = {
 export const categorySearchMessages = {
   placeholder: (typeLabel: string) => `搜索${typeLabel}分类`,
   emptyTitle: "没有找到匹配的分类",
-  emptyDescription: "试试其他分类名称，或清空搜索查看全部分类。",
 } as const;
 
 export const categoryCreateMessages = {

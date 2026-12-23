@@ -2,7 +2,6 @@
 
 import ButtonBase from "@mui/material/ButtonBase";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState, useTransition } from "react";
 
@@ -106,14 +105,9 @@ export function MerchantMergeSection({
             width: "100%",
           }}
         >
-          <Stack sx={{ flex: 1, minWidth: 0 }}>
-            <Typography sx={{ fontWeight: 700 }}>
-              {merchantMergeText.entryTitle}
-            </Typography>
-            <Typography color="textSecondary" variant="body2">
-              {merchantMergeText.entryDescription}
-            </Typography>
-          </Stack>
+          <Typography sx={{ flex: 1, fontWeight: 700, minWidth: 0 }}>
+            {merchantMergeText.entryTitle}
+          </Typography>
           <ChevronRightRoundedIcon color="action" />
         </ButtonBase>
       </SectionCard>

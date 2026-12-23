@@ -27,14 +27,7 @@ export function SuishoujiCrossCurrencyTransferCard({
   return (
     <SectionCard>
       <Stack spacing={1.5}>
-        <Stack>
-          <Typography sx={{ fontWeight: 700 }}>
-            {m.title(rows.length)}
-          </Typography>
-          <Typography variant="body2" color="textSecondary">
-            {m.hint}
-          </Typography>
-        </Stack>
+        <Typography sx={{ fontWeight: 700 }}>{m.title(rows.length)}</Typography>
         <Box
           component="ul"
           sx={{

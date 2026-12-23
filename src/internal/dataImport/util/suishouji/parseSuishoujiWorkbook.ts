@@ -92,7 +92,6 @@ export async function parseSuishoujiWorkbook(
 
   const result: SuishoujiWorkbook = {
     adjustments: [],
-    hasMemberColumn: false,
     incomeExpenses: [],
     transferPhotoCount: 0,
     transfers: [],
@@ -129,7 +128,6 @@ export async function parseSuishoujiWorkbook(
       origin: { rowNumber: row.rowNumber, sheet },
       project: row.get("项目"),
     });
-    result.hasMemberColumn ||= dataRows.some((row) => row.get("成员"));
 
     if (sheet === "支出" || sheet === "收入") {
       const { photosByRow } = readWorksheetPhotos(

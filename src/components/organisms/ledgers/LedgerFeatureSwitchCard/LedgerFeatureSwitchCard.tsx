@@ -15,7 +15,7 @@ export type LedgerFeatureSwitchCardProps = {
   canEdit?: boolean;
   /** 开关行下方的补充内容（预览、说明等），由各功能按开关状态决定。 */
   children?: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
   enabled: boolean;
   icon: ReactNode;
   onChange: (enabled: boolean) => void;
@@ -75,9 +75,11 @@ export function LedgerFeatureSwitchCard({
               <Box sx={iconBoxSx}>{icon}</Box>
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography sx={titleSx}>{switchLabel}</Typography>
-                <Typography color="textSecondary" variant="body2">
-                  {description}
-                </Typography>
+                {description ? (
+                  <Typography color="textSecondary" variant="body2">
+                    {description}
+                  </Typography>
+                ) : null}
               </Box>
               <Switch
                 checked={enabled}
