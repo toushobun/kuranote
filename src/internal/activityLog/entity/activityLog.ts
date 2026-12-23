@@ -1,6 +1,6 @@
 import type { ThemeColorKey } from "theme/themeColorTokens";
 
-/** 操作记录（#1324）的对象种类：记录、商家、分类、账户，以及只记录不能撤回的账本设置、成员、邀请、导入。 */
+/** 操作记录（#1324）的对象种类：记录、商家、分类、账户，以及只记录不能撤回的账本设置、成员、邀请、导入、定期记账。 */
 export const activityEntityTypes = ["merchant", "category", "account"] as const;
 export type ActivityEntityType = (typeof activityEntityTypes)[number];
 export const activitySettingTypes = [
@@ -8,6 +8,7 @@ export const activitySettingTypes = [
   "member",
   "invite",
   "import",
+  "recurring",
 ] as const;
 export type ActivitySettingType = (typeof activitySettingTypes)[number];
 export type ActivityTargetType =
@@ -149,6 +150,14 @@ export type ActivitySettingSnapshot = {
   userId?: string;
   role?: string;
   status?: string;
+  /** 定期记账：开关、重复、到期时、记账时间、结束日；规则与记什么只给是否改过的摘要值。 */
+  enabled?: boolean;
+  frequency?: string;
+  dueAction?: string;
+  autoTime?: string;
+  endDate?: string | null;
+  schedule?: string;
+  content?: string;
 };
 
 export type ActivitySettingTarget = {
