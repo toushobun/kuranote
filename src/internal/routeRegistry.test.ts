@@ -88,6 +88,7 @@ const routeSpecs: RouteSpec[] = [
         path: "/{ledgerId}/categories/{categoryId}",
       },
       createCategoryRoute: { method: "post", path: "/{ledgerId}/categories" },
+      listCategoriesRoute: { method: "get", path: "/{ledgerId}/categories" },
       reorderCategoriesRoute: {
         method: "put",
         path: "/{ledgerId}/categories/order",
@@ -116,6 +117,7 @@ const routeSpecs: RouteSpec[] = [
         path: "/{ledgerId}/invites",
       },
       createLedgerRoute: { method: "post", path: "/" },
+      listAccessibleLedgersRoute: { method: "get", path: "/" },
       listPendingLedgerInvitesRoute: {
         method: "get",
         path: "/{ledgerId}/invites",

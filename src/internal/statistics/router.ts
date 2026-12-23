@@ -16,6 +16,7 @@ import {
   statisticsMonthQuerySchema,
   statisticsResponseSchema,
 } from "internal/statistics/schema";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -23,6 +24,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const getDashboardRoute = createRoute({
+  tags: [openApiTags.statistics],
+  summary: "首页数据",
   method: "get",
   path: "/{ledgerId}/dashboard",
   request: { params: statisticsLedgerParamsSchema },
@@ -36,6 +39,8 @@ export const getDashboardRoute = createRoute({
 });
 
 export const getStatisticsRoute = createRoute({
+  tags: [openApiTags.statistics],
+  summary: "统计数据",
   method: "get",
   path: "/{ledgerId}",
   request: {

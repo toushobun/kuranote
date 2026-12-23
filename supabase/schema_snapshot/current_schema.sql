@@ -5872,13 +5872,15 @@ base_items as (
       )
 ),
 record_profiles as (
+    -- 记录级收支判定用窗口函数直接算在每条明细上（#1346）：原来先按记录汇总再 join 回明细，
+    -- 两个 CTE 都没有统计信息，规划器选了逐行比较的嵌套循环，1700 笔记录就要 2 秒以上。
     select
-        record_id,
-        bool_or(category_type = 'expense') as has_expense,
-        bool_or(category_type = 'income') as has_income,
-        sum(signed_amount) as net_amount
-    from base_items
-    group by record_id
+        bi.*,
+        bool_or(bi.category_type = 'expense') over record_window as has_expense,
+        bool_or(bi.category_type = 'income') over record_window as has_income,
+        sum(bi.signed_amount) over record_window as net_amount
+    from base_items bi
+    window record_window as (partition by bi.record_id)
 ),
 record_payments as (
     select
@@ -5905,8 +5907,7 @@ shared_records as (
 ),
 matched_items as (
     select bi.*
-    from base_items bi
-    join record_profiles rp on rp.record_id = bi.record_id
+    from record_profiles bi
     cross join filter_flags ff
     where (
         p_record_type = 'all'
@@ -5914,22 +5915,22 @@ matched_items as (
         or (
             p_record_type = 'income'
             and (
-                rp.net_amount > 0
+                bi.net_amount > 0
                 or (
-                    rp.net_amount = 0
-                    and rp.has_income
-                    and not rp.has_expense
+                    bi.net_amount = 0
+                    and bi.has_income
+                    and not bi.has_expense
                 )
             )
         )
         or (
             p_record_type = 'expense'
             and (
-                rp.net_amount < 0
+                bi.net_amount < 0
                 or (
-                    rp.net_amount = 0
-                    and rp.has_expense
-                    and not rp.has_income
+                    bi.net_amount = 0
+                    and bi.has_expense
+                    and not bi.has_income
                 )
             )
         )
