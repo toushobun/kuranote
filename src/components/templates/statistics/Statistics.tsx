@@ -6,7 +6,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import NextLink from "next/link";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
 import {
@@ -14,6 +14,8 @@ import {
   type StatisticsRankingKind,
 } from "config/statisticsMessages";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
+import { getTransactionListReturnTo } from "lib/navigation/transactionReturnTo";
+import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { StatisticsDailyChart } from "organisms/statistics/StatisticsDailyChart/StatisticsDailyChart";
 import { StatisticsRankingCard } from "organisms/statistics/StatisticsRankingCard/StatisticsRankingCard";
@@ -28,7 +30,7 @@ import {
   statisticsPageContentSpacing,
   statisticsPageContentSx,
 } from "./statisticsPageLayout";
-import { rankingTransactionsHref } from "./statisticsUrl";
+import { rankingTransactionsHref, statisticsViewHref } from "./statisticsUrl";
 
 type StatisticsTemplateProps = StatisticsViewData & {
   /** 网址里的收支方向与排行页签（从明细页返回时恢复，#1337）。 */
@@ -58,6 +60,26 @@ export function StatisticsTemplate({
       kind,
       itemId,
     );
+  // 记住滚动位置：从明细返回、或从底部导航再点回统计时恢复。
+  const rememberScroll = useReturnScrollRestore(
+    statisticsViewHref({
+      flow: initialFlowType,
+      month,
+      ranking: initialRankingKind,
+    }),
+    statisticsViewHref({ flow: flowType, month, ranking: rankingKind }),
+  );
+  const rememberScrollBeforeOpen = (event: MouseEvent<HTMLElement>) => {
+    const href =
+      event.target instanceof Element
+        ? event.target.closest("a")?.getAttribute("href")
+        : null;
+    if (!href) return;
+    const returnTo = getTransactionListReturnTo(
+      new URL(href, globalThis.location.origin).searchParams.get("returnTo"),
+    );
+    if (returnTo) rememberScroll(returnTo);
+  };
   const flow = flows[flowType];
   const total = summary[flowType];
   const slices = buildShareSlices(
@@ -68,7 +90,11 @@ export function StatisticsTemplate({
     flow.categoryRanking.length > 0 || flow.merchantRanking.length > 0;
 
   return (
-    <Stack spacing={statisticsPageContentSpacing} sx={statisticsPageContentSx}>
+    <Stack
+      onClickCapture={rememberScrollBeforeOpen}
+      spacing={statisticsPageContentSpacing}
+      sx={statisticsPageContentSx}
+    >
       <Stack
         direction="row"
         spacing={1}

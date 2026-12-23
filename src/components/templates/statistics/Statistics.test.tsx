@@ -1,6 +1,12 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   emptyStatisticsViewFixture,
@@ -13,6 +19,8 @@ import { StatisticsTemplate } from "./Statistics";
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
+  vi.restoreAllMocks();
 });
 
 function renderStatistics(view: StatisticsViewData = statisticsViewFixture) {
@@ -70,6 +78,23 @@ describe("StatisticsTemplate", () => {
 
     expect(screen.getByText("业务超市")).toBeInTheDocument();
     expect(screen.queryByText("食费 / 买菜")).not.toBeInTheDocument();
+  });
+
+  it("点排行进明细前按返回网址记下滚动位置", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "scrollY", "get").mockReturnValue(820);
+    renderStatistics();
+    await user.click(screen.getByRole("button", { name: "商家" }));
+
+    const link = screen.getByRole("link", { name: /业务超市/ });
+    link.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link);
+
+    expect(
+      sessionStorage.getItem(
+        "kuranote:return-scroll:/statistics?month=2026-12&ranking=merchant",
+      ),
+    ).toBe("820");
   });
 
   it("切换到收入后显示收入的合计、趋势与排行", async () => {
