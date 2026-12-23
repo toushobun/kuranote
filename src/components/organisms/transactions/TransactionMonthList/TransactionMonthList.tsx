@@ -18,6 +18,7 @@ import Typography from "@mui/material/Typography";
 
 import { EmptyState } from "molecules/ui/EmptyState";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
+import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionSharedPaymentNote";
 import { TransactionGroupList } from "organisms/transactions/TransactionGroupList/TransactionGroupList";
 import { statusBarBlurClearance } from "theme/statusBarBlur";
@@ -48,6 +49,8 @@ import {
   readStickyTop,
   useStuckGroupHeaders,
 } from "./useStuckGroupHeaders";
+
+const monthContentPaddingX = 0.75;
 
 type TransactionMonthListProps = {
   loadGroupItemsAction?: (
@@ -467,8 +470,10 @@ function TransactionMonthListContent({
                   spacing={1.4}
                   sx={{
                     pb: 0,
-                    px: 0.75,
+                    px: monthContentPaddingX,
                     pt: 1.2,
+                    // 记录行按下颜色左右贴到这一层的边缘。
+                    [navigationPressBleedVar]: `${monthContentPaddingX * 8}px`,
                   }}
                 >
                   {dateGroups ? (
