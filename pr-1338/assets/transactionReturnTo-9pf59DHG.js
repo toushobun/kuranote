@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{a as t,l as n}from"./paths-D2VXd7oO.js";import{n as r,t as i}from"./safeNextPath-DlEeJJ5a.js";function a(e){let t=i(e);if(!t)return null;let n=t.split(/[?#]/,1)[0];return o.has(n)?t:null}var o,s=e((()=>{t(),r(),o=new Set([n.transactions,n.transactionsSearch])}));export{s as n,a as t};
