@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { designTokens } from "theme/theme";
 
@@ -100,5 +100,62 @@ describe("NavigationFeedbackLink", () => {
     expect(
       navigationFeedbackLinkSx["&:focus-visible, &.Mui-focusVisible"].outline,
     ).toContain("2px solid");
+  });
+});
+
+describe("NavigationFeedbackLink 长按（#1327）", () => {
+  const { longPressDelay } = designTokens.motion.navigationPush;
+
+  function renderLongPressLink(onLongPress: () => void) {
+    render(
+      <NavigationFeedbackLink href="/accounts" onLongPress={onLongPress}>
+        账户管理
+      </NavigationFeedbackLink>,
+    );
+    return screen.getByRole("link", { name: "账户管理" });
+  }
+
+  it("按住不动触发长按，之后的点击不跳转", () => {
+    vi.useFakeTimers();
+    const onLongPress = vi.fn();
+    const link = renderLongPressLink(onLongPress);
+
+    pointer(link, "down");
+    act(() => vi.advanceTimersByTime(longPressDelay));
+    pointer(link, "up");
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    fireEvent(link, click);
+
+    expect(onLongPress).toHaveBeenCalledTimes(1);
+    expect(click.defaultPrevented).toBe(true);
+    expect(link).not.toHaveAttribute("data-navigation-pressed");
+    vi.useRealTimers();
+  });
+
+  it("手指移动超过阈值（开始滚动）时不触发", () => {
+    vi.useFakeTimers();
+    const onLongPress = vi.fn();
+    const link = renderLongPressLink(onLongPress);
+
+    pointer(link, "down");
+    pointer(link, "move", pressMoveThreshold + 1);
+    act(() => vi.advanceTimersByTime(longPressDelay));
+
+    expect(onLongPress).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it("没按够时间就抬手是普通点击", () => {
+    vi.useFakeTimers();
+    const onLongPress = vi.fn();
+    const link = renderLongPressLink(onLongPress);
+
+    pointer(link, "down");
+    act(() => vi.advanceTimersByTime(longPressDelay - 100));
+    pointer(link, "up");
+    act(() => vi.advanceTimersByTime(200));
+
+    expect(onLongPress).not.toHaveBeenCalled();
+    vi.useRealTimers();
   });
 });

@@ -17,6 +17,7 @@ import type {
   TransactionPaymentDbRow,
   TransactionRecordDbRow,
 } from "internal/db-types";
+import type { TransactionBatchVoidOutcome } from "internal/transaction/entity/transactionBatchVoid";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
 import {
   transactionAccessErrorMessages,
@@ -188,6 +189,15 @@ export interface TransactionCommandRepository {
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(ledgerId: string, transactionRecordId: string): Promise<void>;
+  /** 批量删除前确认权限：还没删除的记录及其记录人。 */
+  listActiveRecordCreators(
+    ledgerId: string,
+    transactionRecordIds: string[],
+  ): Promise<{ created_by: string | null; id: string }[]>;
+  voidMany(
+    ledgerId: string,
+    transactionRecordIds: string[],
+  ): Promise<{ outcome: TransactionBatchVoidOutcome; record_id: string }[]>;
 }
 
 export type FilteredTransactionPageInput = {
@@ -1320,6 +1330,45 @@ export function createSupabaseTransactionRepository(
           },
         );
       }
+    },
+
+    async listActiveRecordCreators(ledgerId, transactionRecordIds) {
+      const { data, error } = await supabase
+        .from("transaction_record")
+        .select("id, created_by")
+        .eq("ledger_id", ledgerId)
+        .eq("status", "active")
+        .in("id", transactionRecordIds);
+      if (error) {
+        logger.error(
+          "[transaction] failed to load batch void permission records",
+          { databaseCode: error.code, ledgerId },
+        );
+        throw toRepositoryError(
+          transactionErrorCodes.voidFailed,
+          transactionLoadErrorMessages.recordLoadFailed,
+        );
+      }
+      return (data ?? []) as { created_by: string | null; id: string }[];
+    },
+
+    async voidMany(ledgerId, transactionRecordIds) {
+      const { data, error } = await supabase.rpc("void_transactions", {
+        p_ledger_id: ledgerId,
+        p_transaction_record_ids: transactionRecordIds,
+      });
+      if (error) {
+        throwRpcError(
+          "failed to void transactions",
+          transactionErrorCodes.voidFailed,
+          error,
+          { ledgerId },
+        );
+      }
+      return (data ?? []) as {
+        outcome: TransactionBatchVoidOutcome;
+        record_id: string;
+      }[];
     },
 
     async void(ledgerId, transactionRecordId) {

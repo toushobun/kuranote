@@ -24,3 +24,6 @@ export const managementPageOverlayZIndex = amountKeypadZIndex + 5;
 
 // 底部抽屉里再打开的选择抽屉（如明细筛选的选分类 / 选商家）：盖住下层抽屉，低于居中弹窗。
 export const stackedBottomSheetZIndex = appZIndex.bottomSheet + 10;
+
+// 列表多选时的底部操作栏：盖住底部导航（含向上溢出的记账按钮），低于底部抽屉与弹窗。
+export const listSelectionBarZIndex = appZIndex.bottomNavigation + 10;
