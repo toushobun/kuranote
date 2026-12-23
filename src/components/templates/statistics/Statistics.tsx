@@ -20,11 +20,14 @@ import { StatisticsRankingCard } from "organisms/statistics/StatisticsRankingCar
 import { StatisticsShareChart } from "organisms/statistics/StatisticsShareChart/StatisticsShareChart";
 import { StatisticsSummaryCard } from "organisms/statistics/StatisticsSummaryCard/StatisticsSummaryCard";
 import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
-import { mainPageGutterInsetSx } from "templates/layout/mainPageGutter";
 import { designTokens } from "theme/theme";
 import type { StatisticsFlowType, StatisticsViewData } from "types/statistics";
 import { buildShareSlices } from "utils/statistics";
 
+import {
+  statisticsPageContentSpacing,
+  statisticsPageContentSx,
+} from "./statisticsPageLayout";
 import { rankingTransactionsHref } from "./statisticsUrl";
 
 type StatisticsTemplateProps = StatisticsViewData & {
@@ -65,7 +68,7 @@ export function StatisticsTemplate({
     flow.categoryRanking.length > 0 || flow.merchantRanking.length > 0;
 
   return (
-    <Stack spacing={2} sx={pageContentSx}>
+    <Stack spacing={statisticsPageContentSpacing} sx={statisticsPageContentSx}>
       <Stack
         direction="row"
         spacing={1}
@@ -154,18 +157,6 @@ export function StatisticsTemplate({
     </Stack>
   );
 }
-
-const pageContentSx = {
-  ...mainPageGutterInsetSx,
-  px: {
-    xs: 0,
-    sm: designTokens.spacing.page.desktop,
-  },
-  py: {
-    xs: designTokens.spacing.page.mobile,
-    sm: designTokens.spacing.page.desktop,
-  },
-};
 
 const monthSwitcherSx = {
   alignItems: "center",
