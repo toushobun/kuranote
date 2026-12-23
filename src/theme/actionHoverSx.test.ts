@@ -27,7 +27,7 @@ describe("rowPressSx", () => {
 
 describe("rowPressWithinSx", () => {
   it("按下指定子按钮时整行上色", () => {
-    const sx = rowPressWithinSx("> [data-toggle]");
+    const sx: Record<string, unknown> = rowPressWithinSx("> [data-toggle]");
     expect(sx["&:has(> [data-toggle]:active)"]).toEqual({
       backgroundColor: rowPressColors.pressed,
       transition: "none",
