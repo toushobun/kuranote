@@ -245,6 +245,27 @@ describe("TransactionMonthList", () => {
       expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
     });
 
+    it("展开的月份标题贴顶时标记为吸顶，离开顶部后取消", () => {
+      vi.useFakeTimers();
+      const { juneHeader } = setupJuneGroupTop(0);
+      const juneGroup = juneHeader.parentElement as HTMLElement;
+      const rectSpy = vi.spyOn(juneGroup, "getBoundingClientRect");
+
+      rectSpy.mockReturnValue({ bottom: 800, top: -300 } as DOMRect);
+      act(() => {
+        fireEvent.scroll(window);
+        vi.runOnlyPendingTimers();
+      });
+      expect(juneHeader).toHaveAttribute("data-stuck");
+
+      rectSpy.mockReturnValue({ bottom: 1100, top: 40 } as DOMRect);
+      act(() => {
+        fireEvent.scroll(window);
+        vi.runOnlyPendingTimers();
+      });
+      expect(juneHeader).not.toHaveAttribute("data-stuck");
+    });
+
     it("标题没有吸顶时收起月份，不改变滚动位置", () => {
       const { juneHeader, scrollTo } = setupJuneGroupTop(40);
 

@@ -3,6 +3,7 @@ import {
   mainPageFullBleedSx,
   mainPageGutterX,
 } from "templates/layout/mainPageGutter";
+import { statusBarBlurClearance } from "theme/statusBarBlur";
 import { designTokens } from "theme/theme";
 
 export const transactionPageFrameSx = {
@@ -18,7 +19,8 @@ export const transactionPageFrameSx = {
   },
   pb: bottomNavigationLayout.shellPaddingBottom,
   pt: {
-    xs: designTokens.spacing.page.mobile,
+    // App 模式下标题「小票明细」避开状态栏下方的模糊区域。
+    xs: `max(${designTokens.spacing.page.mobile * 8}px, ${statusBarBlurClearance})`,
     sm: designTokens.spacing.page.desktop,
   },
 };
