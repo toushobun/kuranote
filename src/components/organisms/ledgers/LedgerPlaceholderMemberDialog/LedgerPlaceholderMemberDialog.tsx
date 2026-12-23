@@ -165,7 +165,7 @@ export function LedgerPlaceholderMemberDialog({
                     ) : (
                       <>
                         <Typography color="textSecondary" variant="body2">
-                          {text.generateInviteDescription}
+                          {text.inviteDialogDescription}
                         </Typography>
                         <Button
                           fullWidth

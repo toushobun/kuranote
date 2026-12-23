@@ -18,8 +18,6 @@ export const placeholderMemberText = {
   viewInvite: "查看邀请链接",
   inviteSectionTitle: "专属邀请",
   draftTitle: (name: string) => `邀请「${name}」加入`,
-  generateInviteDescription:
-    "生成后把链接发给 TA。TA 通过链接加入账本后，记在该名字下的账户与记录会归到 TA 名下。",
   deleteAction: "删除待邀请成员",
   deleteConfirmTitle: "删除待邀请成员？",
   deleteConfirmDescription: (name: string) =>
@@ -32,7 +30,7 @@ export const placeholderMemberText = {
   inviteEntryTitle: "邀请成员",
   inviteEntryReadOnlySubtitle: "仅管理员或所有者可以邀请成员",
   inviteDialogTitle: "邀请成员",
-  inviteDialogDescription: "生成链接发给 TA，加入前可先作为账户持有人",
+  inviteDialogDescription: "生成链接邀请 TA",
   inviteSubmit: "生成邀请链接",
   revokeConfirmTitle: "确认撤销邀请？",
   revokeConfirmDescription: "撤销后，已发送的邀请链接将立即失效，且无法恢复。",
@@ -48,6 +46,10 @@ export const placeholderMemberText = {
    */
   identityNotice: (name: string) =>
     `邀请你以「${name}」的身份加入账本。加入后，记在「${name}」名下的账户与记录会归到你名下。`,
+  /** 邀请人在邀请弹窗里看到的版本。 */
+  inviterIdentityNotice: (name: string) =>
+    `「${name}」加入后，名下的账户和记录归 TA 的账号`,
+  notGeneratedLabel: "待生成",
   accountHolderGroupLabel: "待邀请成员",
   accountHolderOptionLabel: (name: string) => `${name}（待邀请）`,
 } as const;
