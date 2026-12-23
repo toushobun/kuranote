@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{Tt as t,wt as n}from"./styled-CDIIgXzp.js";var r,i=e((()=>{n(),r=t}));function a(e){return typeof e.main==`string`}function o(e,t=[]){if(!a(e))return!1;for(let n of t)if(!e.hasOwnProperty(n)||typeof e[n]!=`string`)return!1;return!0}function s(e=[]){return([,t])=>t&&o(t,e)}var c=e((()=>{}));export{i,c as n,r,s as t};
