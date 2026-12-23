@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{S as t,n,t as r,x as i}from"./styled-CDIIgXzp.js";import{r as a,t as o}from"./DefaultPropsProvider-DNq9f8Bv.js";var s,c=e((()=>{i(),r(),o(),s=t({createStyledComponent:n(`div`,{name:`MuiStack`,slot:`Root`}),useThemeProps:e=>a({props:e,name:`MuiStack`})})})),l=e((()=>{c()}));export{s as n,c as r,l as t};
