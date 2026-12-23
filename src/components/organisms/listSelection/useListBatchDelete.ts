@@ -41,10 +41,12 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
     null,
   );
 
-  async function requestDelete() {
-    if (!deleteAction) return;
-    const ids = selection.selectedIds;
-    if (ids.length === 0) return;
+  /**
+   * 确认后删除。多选时删完退出多选并提示结果；左滑删一项（#1387）时删掉的行直接消失，
+   * 只在没删掉时说明原因。
+   */
+  async function confirmAndDelete(ids: string[], single: boolean) {
+    if (!deleteAction || ids.length === 0) return;
     let summary: S | undefined;
     const confirmed = await confirm({
       action: async () => {
@@ -58,8 +60,8 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
       tone: "delete",
     });
     if (!confirmed || !summary) return;
-    selection.exit();
-    setFeedback(toFeedback(summary));
+    if (!single) selection.exit();
+    if (!single || summary.deletedCount === 0) setFeedback(toFeedback(summary));
     if (summary.deletedCount > 0) onDeleted?.();
   }
 
@@ -67,7 +69,8 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
     closeFeedback: () => setFeedback(null),
     enabled: Boolean(deleteAction),
     feedback,
-    requestDelete,
+    requestDelete: () => confirmAndDelete(selection.selectedIds, false),
+    requestDeleteOne: (id: string) => confirmAndDelete([id], true),
     selection,
   };
 }

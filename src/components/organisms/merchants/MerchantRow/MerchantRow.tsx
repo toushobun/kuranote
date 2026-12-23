@@ -10,7 +10,9 @@ import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/Navigati
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { merchantText } from "config/merchantText";
 import { merchantEditHref } from "config/paths";
+import { SwipeActionRow } from "molecules/ui/SwipeActionRow/SwipeActionRow";
 import { SelectableRow } from "organisms/listSelection/SelectableRow";
+import { useListRowDeleteActions } from "organisms/listSelection/useListRowDelete";
 import { useSelectableItem } from "organisms/listSelection/useListSelection";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
@@ -35,6 +37,7 @@ export function MerchantRow({
 }: MerchantRowProps) {
   // 多选删除（#1327）只给能管理商家的人。
   const selectable = useSelectableItem(merchant.id, canManageMerchants);
+  const swipeActions = useListRowDeleteActions(merchant.id, canManageMerchants);
   const content = (
     <>
       <EntityAvatar
@@ -88,28 +91,30 @@ export function MerchantRow({
   }
 
   return (
-    <Stack
-      data-merchant-row-id={merchant.id}
-      direction="row"
-      sx={{ alignItems: "center" }}
-    >
-      {canManageMerchants ? (
-        <NavigationFeedbackLink
-          aria-label={merchantText.editMerchantLabel(merchant.display_name)}
-          href={merchantEditHref(merchant.id)}
-          onLongPress={selectable?.enter}
-          sx={rowSx}
-        >
-          {content}
-          {handleProps ? null : (
-            <KeyboardArrowRightRoundedIcon sx={{ color: "text.secondary" }} />
-          )}
-        </NavigationFeedbackLink>
-      ) : (
-        <Box sx={rowSx}>{content}</Box>
-      )}
-      {trailing}
-    </Stack>
+    <SwipeActionRow actions={swipeActions}>
+      <Stack
+        data-merchant-row-id={merchant.id}
+        direction="row"
+        sx={{ alignItems: "center" }}
+      >
+        {canManageMerchants ? (
+          <NavigationFeedbackLink
+            aria-label={merchantText.editMerchantLabel(merchant.display_name)}
+            href={merchantEditHref(merchant.id)}
+            onLongPress={selectable?.enter}
+            sx={rowSx}
+          >
+            {content}
+            {handleProps ? null : (
+              <KeyboardArrowRightRoundedIcon sx={{ color: "text.secondary" }} />
+            )}
+          </NavigationFeedbackLink>
+        ) : (
+          <Box sx={rowSx}>{content}</Box>
+        )}
+        {trailing}
+      </Stack>
+    </SwipeActionRow>
   );
 }
 

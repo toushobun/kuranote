@@ -15,7 +15,7 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
-import { ListSelectionContext } from "organisms/listSelection/useListSelection";
+import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import { useTransactionListViewState } from "organisms/transactions/TransactionMonthList/useTransactionListViewState";
@@ -253,9 +253,7 @@ export function TransactionsTemplate({
             {showFilterEmptyState ? (
               <EmptyState title={transactionFilterMessages.noResults} />
             ) : (
-              <ListSelectionContext.Provider
-                value={batchDelete.enabled ? selection : null}
-              >
+              <ListBatchDeleteScope batchDelete={batchDelete}>
                 <TransactionMonthList
                   key={`${viewVersion}:${groupView.groupBy}:${appliedFilterKey}:${groupView.groups
                     .map((group) => group.id)
@@ -267,7 +265,7 @@ export function TransactionsTemplate({
                   }
                   timeGroupView={groupView}
                 />
-              </ListSelectionContext.Provider>
+              </ListBatchDeleteScope>
             )}
           </>
         )}

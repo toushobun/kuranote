@@ -126,4 +126,45 @@ describe("useTransactionBatchDelete", () => {
     );
     expect(onDeleted).not.toHaveBeenCalled();
   });
+
+  describe("左滑删除一笔", () => {
+    it("确认后只删这一笔，删掉时不弹结果提示", async () => {
+      const deleteAction = vi.fn().mockResolvedValue({
+        summary: { deletedCount: 1, skipped: noneSkipped },
+      });
+      const onDeleted = vi.fn();
+      const { result } = renderHook(
+        () => useTransactionBatchDelete({ deleteAction, onDeleted }),
+        { wrapper },
+      );
+
+      act(() => void result.current.requestDeleteOne("a"));
+      expect(await screen.findByText("删除 1 笔记录？")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "删除" }));
+
+      await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+      expect(deleteAction).toHaveBeenCalledWith(["a"]);
+      expect(result.current.feedback).toBeNull();
+    });
+
+    it("没删掉时说明原因", async () => {
+      const deleteAction = vi.fn().mockResolvedValue({
+        summary: { deletedCount: 0, skipped: { ...noneSkipped, linked: 1 } },
+      });
+      const { result } = renderHook(
+        () => useTransactionBatchDelete({ deleteAction, onDeleted: vi.fn() }),
+        { wrapper },
+      );
+
+      act(() => void result.current.requestDeleteOne("a"));
+      fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+      await waitFor(() =>
+        expect(result.current.feedback).toEqual({
+          description: "1 笔有退款或报销关联，没有删除",
+          title: "没有删除任何记录",
+        }),
+      );
+    });
+  });
 });

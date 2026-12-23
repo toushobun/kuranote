@@ -7,3 +7,8 @@ export const listSelectionMessages = {
   selectAll: "全选",
   selected: (count: number, unit: string) => `已选 ${count} ${unit}`,
 } as const;
+
+/** 列表行左滑快捷操作（#1387）的按钮文案。 */
+export const listRowSwipeMessages = {
+  delete: "删除",
+} as const;

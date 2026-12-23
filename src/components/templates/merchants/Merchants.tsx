@@ -21,7 +21,7 @@ import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDelete
 import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { useBatchArchiveDelete } from "organisms/listSelection/useListBatchDelete";
-import { ListSelectionContext } from "organisms/listSelection/useListSelection";
+import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { MerchantAddSheet } from "organisms/merchants/MerchantAddSheet/MerchantAddSheet";
 import { MerchantEmptyState } from "organisms/merchants/MerchantEmptyState/MerchantEmptyState";
 import { MerchantGroupList } from "organisms/merchants/MerchantGroupList/MerchantGroupList";
@@ -185,9 +185,7 @@ export function MerchantsTemplate({
             onCreate={() => setAddView("sheet")}
           />
         )}
-        <ListSelectionContext.Provider
-          value={batchDelete.enabled ? selection : null}
-        >
+        <ListBatchDeleteScope batchDelete={batchDelete}>
           {isSearching ? (
             <MerchantSearchResults
               canManageMerchants={canManageMerchants}
@@ -207,7 +205,7 @@ export function MerchantsTemplate({
               updateTagAction={updateAction}
             />
           ) : null}
-        </ListSelectionContext.Provider>
+        </ListBatchDeleteScope>
       </SettingsPageLayout>
       <MerchantAddSheet
         open={addView === "sheet" && canManageMerchants}
