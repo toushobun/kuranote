@@ -1,3 +1,7 @@
+import {
+  elementCenter,
+  type NavigationOrigin,
+} from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { appZIndex } from "theme/zIndex";
 
 const bottomNavigationReservePx = 90;
@@ -24,6 +28,17 @@ export const bottomNavigationLayout = {
 // 服务端就要盖住底部导航的全屏层（如记一笔的加载骨架）带上这个属性，AppShell 据此把 main 抬到底部导航之上。
 // main 自身是层叠上下文，里面的 fixed 元素无论 z-index 多高都盖不住同级的底部导航。
 export const coverBottomNavigationAttribute = "data-cover-bottom-navigation";
+
+// 底部导航中间的记账按钮：记一笔从它的中心展开，关闭时收回到这里（#1383）。
+export const quickRecordButtonAttribute = "data-quick-record-button";
+
+/** 记账按钮中心；找不到按钮（只读成员、叠层里）时取屏幕底部中间。 */
+export function quickRecordButtonOrigin(): NavigationOrigin {
+  const button = document.querySelector(`[${quickRecordButtonAttribute}]`);
+  const rect = button?.getBoundingClientRect();
+  if (button && rect && rect.width > 0) return elementCenter(button);
+  return { x: window.innerWidth / 2, y: window.innerHeight };
+}
 
 // 第 index 条（从 0 开始）叠放提示条距底部的位置。
 export function stackedFeedbackBottomOffset(index: number): string {

@@ -3,6 +3,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
 import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
+import { quickRecordButtonOrigin } from "organisms/navigation/bottomNavigationLayout";
+import { useNavigationTransition } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import type { TransactionEntryMethod } from "types/transactions";
 import { useMerchantEntrySuggestions } from "./useMerchantEntrySuggestions";
 
@@ -20,6 +22,7 @@ export function useNewTransactionStepFlow({
   syncMethodUrl?: boolean;
 }) {
   const router = useRouter();
+  const startNavigation = useNavigationTransition();
   const returnTo = getTransactionReturnTo(useSearchParams()?.get("returnTo"));
   const [method, setMethod] = useState(initialMethod);
   const { suggestions, suggestionsMerchantId, selectSuggestionMerchant } =
@@ -37,6 +40,13 @@ export function useNewTransactionStepFlow({
     );
   }
 
+  // 关闭时记一笔缩回底部导航的记账按钮（#1383）；不能做动画时直接跳转。
+  function closeToReturnPage() {
+    const href = returnTo ?? routePaths.transactions;
+    if (startNavigation?.(href, "collapse", quickRecordButtonOrigin())) return;
+    router.push(href);
+  }
+
   return {
     method,
     suggestions,
@@ -47,8 +57,7 @@ export function useNewTransactionStepFlow({
       setPresetsOpen(false);
       router.refresh();
     },
-    onClose:
-      onClose ?? (() => router.push(returnTo ?? routePaths.transactions)),
+    onClose: onClose ?? closeToReturnPage,
     onMethodChange: changeMethod,
     flowHandlers: {
       onMerchantSelect: selectSuggestionMerchant,
