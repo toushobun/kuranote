@@ -20,7 +20,7 @@ type MerchantPresetLauncherProps = {
   onSaved?: () => void;
 };
 
-/** 弹框打开才读取数据；读取失败沿用 Action 失败反馈。 */
+/** 弹框打开才读取数据；读取失败沿用 Action 失败反馈。读取完成后选择弹框直接接替读取中弹框，不再淡入。 */
 export function MerchantPresetLauncher({
   action,
   loadAction,
@@ -33,6 +33,7 @@ export function MerchantPresetLauncher({
     return (
       <MerchantPresetDialog
         action={action}
+        disableEnterTransition
         options={state.options}
         onClose={onClose}
         onSaved={onSaved}

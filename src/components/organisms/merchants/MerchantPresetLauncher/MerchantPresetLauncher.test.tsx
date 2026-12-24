@@ -73,6 +73,13 @@ describe("MerchantPresetLauncher", () => {
     ).toBeDisabled();
     expect(loadAction).toHaveBeenCalledOnce();
   });
+  it("读取完成后选择弹框直接接替，不再淡入", async () => {
+    const { loadAction, resolve } = createPendingLoad();
+    renderLauncher(loadAction);
+    await act(async () => resolve({ options: createMerchantPresetOptions() }));
+    const container = screen.getByRole("dialog").parentElement!;
+    expect(container.style.transition).toContain("opacity 0ms");
+  });
   it("读取失败沿用 ActionFailureFeedback，关闭反馈保留当前地址", async () => {
     const loadAction = async () => ({
       error: merchantErrorMessages.merchant_preset_load_failed,
