@@ -8,6 +8,8 @@ import { merchantText } from "config/merchantText";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { routePaths } from "config/paths";
 import { PageFormActions } from "molecules/ui/PageFormActions/PageFormActions";
+import { MerchantDisplayNameField } from "organisms/merchants/MerchantDisplayNameField/MerchantDisplayNameField";
+import { useMerchantAliasDraft } from "organisms/merchants/MerchantDisplayNameField/useMerchantAliasDraft";
 import { MerchantDetailsFields } from "organisms/merchants/MerchantDetailsFields/MerchantDetailsFields";
 import { MerchantTagsField } from "organisms/merchants/MerchantTagsField/MerchantTagsField";
 import { useMerchantDetails } from "organisms/merchants/useMerchantDetails";
@@ -43,12 +45,13 @@ export function MerchantForm({
   tags = [],
 }: MerchantFormProps) {
   const details = useMerchantDetails({ name: initialName });
+  const aliasDraft = useMerchantAliasDraft();
 
   const [tagIds, setTagIds] = useState<string[]>(() =>
     [...(initialTagIds ?? [])].sort(),
   );
   useDirtySnapshot(
-    JSON.stringify([details.snapshot, tagIds]),
+    JSON.stringify([details.snapshot, tagIds, aliasDraft.snapshot]),
     onDirtyChange ?? null,
     true,
   );
@@ -68,6 +71,13 @@ export function MerchantForm({
         onNoteChange={details.setNote}
         onWebsiteUrlChange={details.setWebsiteUrl}
         websiteUrl={details.websiteUrl}
+        displayNameField={
+          <MerchantDisplayNameField
+            draft={aliasDraft}
+            merchantName={details.name}
+            pending={pending}
+          />
+        }
       />
       <MerchantTagsField
         tags={tags}
