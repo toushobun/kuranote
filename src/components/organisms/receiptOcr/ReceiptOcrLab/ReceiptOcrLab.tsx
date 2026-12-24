@@ -22,13 +22,48 @@ function seconds(milliseconds: number) {
   return (milliseconds / 1000).toFixed(1);
 }
 
+function yen(amount: number) {
+  return `¥${amount.toLocaleString("ja-JP")}`;
+}
+
+function ItemsView({ receiptItems }: Pick<ReceiptOcrResult, "receiptItems">) {
+  const { items, matchesTotal } = receiptItems;
+  return (
+    <SoftCard sx={{ p: 2 }}>
+      <Stack spacing={1}>
+        <Typography variant="subtitle2">{messages.items}</Typography>
+        {items.length === 0 && (
+          <Typography color="textDisabled">{messages.noItems}</Typography>
+        )}
+        {items.map((item, index) => (
+          <Stack
+            key={index}
+            direction="row"
+            spacing={2}
+            sx={{ justifyContent: "space-between" }}
+          >
+            <Typography sx={{ minWidth: 0, wordBreak: "break-all" }}>
+              {item.name}
+            </Typography>
+            <Typography sx={{ fontWeight: 600, flexShrink: 0 }}>
+              {yen(item.amount)}
+            </Typography>
+          </Stack>
+        ))}
+        {items.length > 0 && !matchesTotal && (
+          <Typography variant="caption" color="warning">
+            {messages.itemsMismatch}
+          </Typography>
+        )}
+      </Stack>
+    </SoftCard>
+  );
+}
+
 function ResultView({ result }: { result: ReceiptOcrResult }) {
   const { fields } = result;
   const rows: Array<[string, string | null]> = [
-    [
-      messages.total,
-      fields.total === null ? null : `¥${fields.total.toLocaleString("ja-JP")}`,
-    ],
+    [messages.total, fields.total === null ? null : yen(fields.total)],
     [messages.date, fields.date],
     [messages.time, fields.time],
     [messages.storeName, fields.storeName],
@@ -67,6 +102,7 @@ function ResultView({ result }: { result: ReceiptOcrResult }) {
           </Typography>
         </Stack>
       </SoftCard>
+      <ItemsView receiptItems={result.receiptItems} />
       <Box
         component="img"
         src={result.previewUrl}

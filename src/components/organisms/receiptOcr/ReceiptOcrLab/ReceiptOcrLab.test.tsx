@@ -18,6 +18,13 @@ const result: ReceiptOcrResult = {
     registrationNumber: null,
     storeName: "業務スーパー",
   },
+  receiptItems: {
+    items: [
+      { name: "豚肉バラスライス", amount: 1342 },
+      { name: "いよかん", amount: 431 },
+    ],
+    matchesTotal: false,
+  },
   rotationDegrees: 88,
   previewUrl: "data:image/jpeg;base64,",
   durations: { prepareMs: 400, recognizeMs: 1500 },
@@ -41,6 +48,9 @@ describe("ReceiptOcrLab", () => {
     expect(await screen.findByText("¥8,388")).toBeInTheDocument();
     expect(screen.getByText("2026-02-23")).toBeInTheDocument();
     expect(screen.getByText("未认出")).toBeInTheDocument();
+    expect(screen.getByText("豚肉バラスライス")).toBeInTheDocument();
+    expect(screen.getByText("¥1,342")).toBeInTheDocument();
+    expect(screen.getByText("明细与合计对不上")).toBeInTheDocument();
     expect(screen.getByText("准备 0.4 秒 · 识别 1.5 秒")).toBeInTheDocument();
     expect(screen.getByText(/合計 ¥8,388/)).toBeInTheDocument();
     expect(recognize).toHaveBeenCalledTimes(1);

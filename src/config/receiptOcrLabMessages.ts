@@ -13,6 +13,9 @@ export const receiptOcrLabMessages = {
   rotation: "旋转",
   durations: (prepareSeconds: string, recognizeSeconds: string) =>
     `准备 ${prepareSeconds} 秒 · 识别 ${recognizeSeconds} 秒`,
+  items: "明细",
+  noItems: "没认出明细",
+  itemsMismatch: "明细与合计对不上",
   rawText: "识别原文",
   previewAlt: "扶正后的照片",
   failed: (reason: string) => `识别失败：${reason}`,

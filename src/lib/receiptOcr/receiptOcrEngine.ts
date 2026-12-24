@@ -4,6 +4,7 @@ import {
   type ReceiptFields,
   extractReceiptFields,
 } from "./extractReceiptFields";
+import { extractReceiptItems, type ReceiptItems } from "./extractReceiptItems";
 import {
   estimateSkewDegrees,
   isSideways,
@@ -27,6 +28,7 @@ const SKEW_SAMPLE_LONG_SIDE = 1000;
 export type ReceiptOcrResult = {
   text: string;
   fields: ReceiptFields;
+  receiptItems: ReceiptItems;
   /** 识别前对照片做的旋转（度，顺时针）。 */
   rotationDegrees: number;
   /** 扶正后实际送去识别的图片，用来核对转正是否正确。 */
@@ -179,9 +181,11 @@ export async function recognizeReceipt(file: Blob): Promise<ReceiptOcrResult> {
   if (!best) throw new Error("no recognition candidate");
   const recognizeMs = performance.now() - recognizeStart;
 
+  const fields = extractReceiptFields(best.text);
   return {
     text: best.text,
-    fields: extractReceiptFields(best.text),
+    fields,
+    receiptItems: extractReceiptItems(best.text, fields.total),
     rotationDegrees: best.degrees,
     previewUrl: best.canvas.toDataURL("image/jpeg", 0.6),
     durations: { prepareMs, recognizeMs },

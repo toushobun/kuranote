@@ -26,21 +26,22 @@ const GLYPH_REPLACEMENTS: ReadonlyArray<readonly [RegExp, string]> = [
 // 「合計」字距大时常被拆认成「合 言十」「合售十」等。
 // 医院等的「請求金額」比「合計」更接近实付，先找它。
 const BILLED_LABEL = /(?:請求金額|ご請求額|お支払金額)/;
-const TOTAL_LABEL = /合\s*(?:計|计|言\s*十|售\s*十|營\s*十|官\s*十|营\s*十)/;
-const SUBTOTAL_LABEL =
+export const TOTAL_LABEL =
+  /合\s*(?:計|计|言\s*十|售\s*十|營\s*十|官\s*十|营\s*十)/;
+export const SUBTOTAL_LABEL =
   /(?:小|税|対象|点数|保険外|保険)\s*(?:合\s*)?(?:計|计|言\s*十|官\s*十|营\s*十)|小\s*(?:叶|营十|官十)|獲得|ポイント/;
 const PAYMENT_LABEL = /(?:支払|クレジット|電子マネー|金額)/;
 // 「お買上商品数：12」「買上点数 30点」等是件数，不是金额。
 const COUNT_LABEL = /(?:点数|商品数|\d\s*点)/;
 const AMOUNT = /-?\d{1,3}(?: ?[,，.。] ?\d{3})+(?!\d)|-?\d+/g;
-const DATE =
+export const DATE =
   /(20\d{2})\s*[年/.\-]\s*(\d{1,2})\s*[月/.\-]\s*(\d{1,2})(?=\D|$|\d{1,2}\s*[:：])/;
 // 医院、药局等常用和历：令和8年10月31日（令和元年=2019年）。
 const REIWA_DATE =
   /令\s*和\s*(\d{1,2}|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/;
 const REIWA_FIRST_YEAR = 2018;
 const TIME = /(\d{1,2})\s*[:：]\s*(\d{2})/;
-const REGISTRATION = /T\s*((?:\d\s*){13})(?!\d)/;
+export const REGISTRATION = /T\s*((?:\d\s*){13})(?!\d)/;
 const NON_STORE_LINE =
   /(?:登録|番号|電話|TEL|Tel|〒|都|道|府|県|市|区|町|領\s*収|レシート|\d{2,}[-‐－]\d{2,}|20\d{2}\s*[年/])/;
 
@@ -179,11 +180,16 @@ function findStoreName(lines: string[]): string | null {
   return branch ? `${name} ${branch}` : name;
 }
 
-export function extractReceiptFields(text: string): ReceiptFields {
-  const lines = normalizeReceiptText(text)
+/** 规范化后按行切开，去掉空行。 */
+export function receiptLines(text: string): string[] {
+  return normalizeReceiptText(text)
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
+}
+
+export function extractReceiptFields(text: string): ReceiptFields {
+  const lines = receiptLines(text);
   return {
     total: findTotal(lines),
     ...findDateTime(lines),
