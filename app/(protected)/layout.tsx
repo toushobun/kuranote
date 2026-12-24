@@ -7,6 +7,7 @@ import {
   defaultTransactionColorScheme,
   defaultUserThemeKey,
 } from "internal/user";
+import { scheduleRecurringAutoEntries } from "internal/recurring/adapter/next/recurringAutoOnVisit";
 import { updatePickerColumns } from "internal/user/adapter/next/actions";
 import { TransactionSaveQueueProvider } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { ProtectedLayoutShell } from "templates/protected/ProtectedLayoutShell";
@@ -23,6 +24,7 @@ export default async function ProtectedLayout({
     merchantPickerColumns,
     categoryPickerColumns,
   } = await getCurrentLedgerContext();
+  if (currentLedger) scheduleRecurringAutoEntries(currentLedger.id);
 
   return (
     <TransactionSaveQueueProvider ledgerId={currentLedger?.id ?? null}>

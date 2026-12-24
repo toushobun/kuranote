@@ -15,6 +15,9 @@ export const dashboardHeroLayout = {
   overlayWidth: "55%",
   subtitleFontSize: { xs: 12, sm: 13 },
   titleFontSize: { xs: 28, sm: 33 },
+  // 标题相对欢迎区的微调位置（px），不影响问候语排版。
+  titleOffsetLeft: 8,
+  titleOffsetTop: 12,
   welcomeHeight: { xs: 178, sm: 205 },
   welcomeMaxWidth: { xs: "62%", sm: "64%" },
   welcomePaddingLeft: { xs: 2.2, sm: 2.8 },

@@ -50,6 +50,19 @@ describe("templateFromForm", () => {
     });
   });
 
+  it("金额可以是 0（普通记录和转账）", () => {
+    const normal = templateFromForm(normalForm(["0"]));
+    expect(
+      normal.ok && normal.template.type !== "transfer"
+        ? normal.template.items[0].amount
+        : null,
+    ).toBe(0);
+    expect(templateFromForm(transferForm("0"))).toMatchObject({
+      ok: true,
+      template: { transferAmount: 0, type: "transfer" },
+    });
+  });
+
   it("金额没填时不能保存", () => {
     expect(templateFromForm(normalForm([""])).ok).toBe(false);
     expect(templateFromForm(transferForm("")).ok).toBe(false);
@@ -76,6 +89,35 @@ describe("templateToDraft / templateAmount", () => {
         transferAmount: "30000",
         transactionAt: "2026-12-28T00:00:00+09:00",
       },
+    });
+  });
+
+  it("记账时金额 0 留空，这次再填", () => {
+    expect(
+      templateToDraft(
+        { ...transfer, transferAmount: 0 },
+        "2026-12-28T00:00:00+09:00",
+        { zeroAsEmpty: true },
+      ),
+    ).toMatchObject({ kind: "transfer", values: { transferAmount: "" } });
+    expect(
+      templateToDraft(
+        {
+          items: [
+            { amount: 0, categoryId: id(3), specialStatus: null },
+            { amount: 50, categoryId: id(4), specialStatus: null },
+          ],
+          merchantId: null,
+          note: null,
+          payments: [{ accountId: id(1), amount: null }],
+          type: "expense",
+        },
+        "2026-12-28T00:00:00+09:00",
+        { zeroAsEmpty: true },
+      ),
+    ).toMatchObject({
+      kind: "normal",
+      values: { items: [{ amount: "" }, { amount: "50" }] },
     });
   });
 

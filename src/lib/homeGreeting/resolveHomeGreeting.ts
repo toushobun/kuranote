@@ -1,7 +1,7 @@
 import {
   entryAnniversaryGreeting,
+  formatHolidayCountdownSubtitles,
   formatHolidayCountdownTitle,
-  holidayCountdownSubtitles,
   holidayGreetingCopy,
   homeGreetingDefault,
   homeGreetingTimeSlotCount,
@@ -126,7 +126,7 @@ export function resolveHomeGreeting(
     const copy = holidayGreetingCopy[countdown.holiday.key];
     return {
       emoji: copy.emoji,
-      subtitles: [holidayCountdownSubtitles[countdown.daysBefore]],
+      subtitles: formatHolidayCountdownSubtitles(copy.name)[slot],
       title: formatHolidayCountdownTitle(copy.name, countdown.daysBefore),
     };
   }

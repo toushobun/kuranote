@@ -172,8 +172,14 @@ describe("LedgerSettingsTemplate", () => {
     ).toBeDisabled();
   });
 
-  it("拨动开关立即保存，失败时恢复原值", async () => {
-    const action = vi.fn(async () => ({ error: "失败" }));
+  it("拨动开关先确认，确认后保存，失败时恢复原值", async () => {
+    let fail: (result: { error: string }) => void = () => {};
+    const action = vi.fn(
+      () =>
+        new Promise<{ error: string }>((resolve) => {
+          fail = resolve;
+        }),
+    );
     renderSettings({
       ledger: { ...view.ledger, multiAccountPaymentEnabled: true },
       updateLedgerSettingsAction: action,
@@ -183,28 +189,64 @@ describe("LedgerSettingsTemplate", () => {
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
 
-    // 点下去立刻拨过去，保存失败后撤回。
-    expect(toggle).not.toBeChecked();
+    // 弹窗期间开关不动，也还没有保存。
+    expect(toggle).toBeChecked();
+    expect(
+      screen.getByRole("heading", { name: "关闭多账户付款？" }),
+    ).toBeInTheDocument();
+    expect(action).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+
+    await waitFor(() => expect(toggle).not.toBeChecked());
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     expect(submittedFields(action)).toMatchObject({
       multiAccountPaymentEnabled: "false",
     });
+    fail({ error: "失败" });
     await waitFor(() => expect(toggle).toBeChecked());
   });
 
-  it("拨动开关保存成功后保持新值", async () => {
+  it("拨动开关确认后保持新值", async () => {
     const action = vi.fn(async () => ({ success: "ok" }));
     renderSettings({ updateLedgerSettingsAction: action });
     const toggle = screen.getByRole("switch", { name: "明细特殊状态" });
 
     fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "开启" }));
 
-    expect(toggle).toBeChecked();
+    await waitFor(() => expect(toggle).toBeChecked());
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     expect(toggle).toBeChecked();
     expect(submittedFields(action)).toMatchObject({
       transactionItemSpecialStatusEnabled: "true",
     });
+  });
+
+  it("拨动开关后取消则开关不变，不保存", async () => {
+    const action = vi.fn(async () => ({ success: "ok" }));
+    renderSettings({ updateLedgerSettingsAction: action });
+    const toggle = screen.getByRole("switch", { name: "明细特殊状态" });
+
+    fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+
+    await waitFor(() => expect(toggle).not.toBeChecked());
+    expect(action).not.toHaveBeenCalled();
+  });
+
+  it("开启明细特殊状态时显示可用的状态标签", () => {
+    const { unmount } = renderSettings();
+    expect(screen.queryByText("待退款")).not.toBeInTheDocument();
+    unmount();
+
+    renderSettings({
+      ledger: { ...view.ledger, transactionItemSpecialStatusEnabled: true },
+    });
+    expect(screen.getByText("待退款")).toBeVisible();
+    expect(screen.getByText("已退款")).toBeVisible();
   });
 
   it("关闭多账户付款被拒绝时显示保存失败原因", () => {

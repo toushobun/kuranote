@@ -1006,6 +1006,49 @@ COMMENT ON FUNCTION "public"."assign_ledger_member_default_display_color"() IS '
 
 
 
+CREATE OR REPLACE FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") RETURNS TABLE("token_id" "uuid", "user_id" "uuid", "ledger_id" "uuid", "can_write" boolean)
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_token public.api_token%rowtype;
+begin
+    select t.* into v_token
+    from public.api_token t
+    where t.token_hash = p_token_hash
+      and t.revoked_at is null
+      and (t.expires_at is null or t.expires_at > now());
+
+    if not found then
+        return;
+    end if;
+
+    if not exists (
+        select 1
+        from public.ledger_member lm
+        join public.app_user au on au.id = lm.user_id
+        where lm.ledger_id = v_token.ledger_id
+          and lm.user_id = v_token.user_id
+          and lm.status = 'active'
+          and au.status = 'active'
+    ) then
+        return;
+    end if;
+
+    if v_token.last_used_at is null or v_token.last_used_at < now() - interval '1 minute' then
+        update public.api_token
+        set last_used_at = now()
+        where id = v_token.id;
+    end if;
+
+    return query select v_token.id, v_token.user_id, v_token.ledger_id, v_token.can_write;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."bootstrap_ledger_owner_member"("p_ledger_id" "uuid", "p_user_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -1329,6 +1372,11 @@ begin
             when v_after ->> 'status' = 'pending' and v_before is null then 'create'
             when v_before ->> 'status' = 'pending' and v_after ->> 'status' = 'revoked' then 'delete'
         end
+        when 'recurring' then case
+            when v_before is null then 'create'
+            when v_after is null then 'delete'
+            else 'update'
+        end
     end;
     -- 只改了昵称、邀请被接受（由成员加入记录）等不单独记录。
     if v_change is null then
@@ -1378,6 +1426,10 @@ begin
         when 'ledger_invite' then
             perform public.capture_setting_activity(
                 'invite', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
+            );
+        when 'recurring_entry' then
+            perform public.capture_setting_activity(
+                'recurring', (v_row ->> 'id')::uuid, (v_row ->> 'ledger_id')::uuid
             );
     end case;
     return null;
@@ -2669,7 +2721,7 @@ COMMENT ON FUNCTION "public"."create_merchant_tag"("p_ledger_id" "uuid", "p_name
 
 
 
-CREATE OR REPLACE FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) RETURNS "uuid"
+CREATE OR REPLACE FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[] DEFAULT '{}'::"text"[], "p_preferred_alias" "text" DEFAULT NULL::"text") RETURNS "uuid"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -2720,12 +2772,29 @@ begin
     select v_merchant_id, submitted.tag_id
     from unnest(coalesce(p_tag_ids, '{}'::uuid[])) submitted(tag_id);
 
+    if p_added_aliases is null
+       or cardinality(p_added_aliases) > 0
+       or p_preferred_alias is not null then
+        perform public.update_merchant_with_tags(
+            p_ledger_id => p_ledger_id,
+            p_merchant_id => v_merchant_id,
+            p_name => p_name,
+            p_website_url => p_website_url,
+            p_icon_url => p_icon_url,
+            p_note => p_note,
+            p_tag_ids => coalesce(p_tag_ids, '{}'::uuid[]),
+            p_added_aliases => p_added_aliases,
+            p_archived_alias_ids => '{}'::uuid[],
+            p_preferred_alias => p_preferred_alias
+        );
+    end if;
+
     return v_merchant_id;
 end;
 $$;
 
 
-ALTER FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) OWNER TO "postgres";
+ALTER FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[], "p_preferred_alias" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."create_recurring_entry_transaction"("p_recurring_entry_id" "uuid", "p_due_date" "date", "p_transaction_at" timestamp with time zone, "p_payload" "jsonb") RETURNS "uuid"
@@ -2741,12 +2810,12 @@ begin
     where id = p_recurring_entry_id
     for update;
 
-    if not found or v_entry.due_action <> 'auto' then
+    if not found or v_entry.due_action <> 'auto' or not v_entry.enabled then
         return null;
     end if;
 
-    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status)
-    values (p_recurring_entry_id, p_due_date, 'recorded')
+    insert into public.recurring_entry_occurrence (recurring_entry_id, due_date, status, auto)
+    values (p_recurring_entry_id, p_due_date, 'recorded', true)
     on conflict do nothing;
     if not found then
         return null;
@@ -5323,7 +5392,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_log_only_type"("p_target_ty
     LANGUAGE "sql" IMMUTABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select p_target_type in ('ledger', 'member', 'invite', 'import');
+    select p_target_type in ('ledger', 'member', 'invite', 'import', 'recurring');
 $$;
 
 
@@ -5339,7 +5408,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
     "after" "jsonb",
     "summary" "jsonb" NOT NULL,
     CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
-    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text"])))
+    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text", 'recurring'::"text"])))
 );
 
 
@@ -5370,7 +5439,8 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity" (
     "undo_of" "uuid",
     "undone_at" timestamp with time zone,
     "undone_by" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "api_token_id" "uuid" DEFAULT (NULLIF(("auth"."jwt"() ->> 'api_token_id'::"text"), ''::"text"))::"uuid"
 );
 
 
@@ -5706,6 +5776,50 @@ CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_snapshot"("p_target
             from public.ledger_invite li
             left join public.ledger_placeholder_member p on p.id = li.placeholder_id
             where li.id = p_target_id
+        )
+        -- 定期记账：生成起始日（关掉再开时自动调整）不算修改。记什么只保留列表 / 详情要显示的摘要。
+        when 'recurring' then (
+            select jsonb_build_object(
+                'name', e.name,
+                'enabled', e.enabled,
+                'dueAction', e.due_action,
+                'autoTime', to_char(e.auto_time, 'HH24:MI'),
+                'endDate', e.end_date,
+                'schedule', jsonb_build_object(
+                    'frequency', e.frequency,
+                    'dayRule', e.day_rule,
+                    'dayOfMonth', e.day_of_month,
+                    'month', e.month,
+                    'weekday', e.weekday,
+                    'holidayShift', e.holiday_shift,
+                    'holidayCountry', e.holiday_country,
+                    'startDate', e.start_date,
+                    'endDate', e.end_date
+                ),
+                'content', jsonb_build_object(
+                    'type', e.template ->> 'type',
+                    'merchantId', e.template -> 'merchantId',
+                    'accountId', coalesce(
+                        e.template -> 'accountId',
+                        e.template -> 'payments' -> 0 -> 'accountId'
+                    ),
+                    'targetAccountId', e.template -> 'transferTargetAccountId',
+                    'amount', case
+                        when e.template ->> 'type' = 'transfer' then e.template -> 'transferAmount'
+                        else (
+                            select to_jsonb(coalesce(sum((i ->> 'amount')::numeric), 0))
+                            from jsonb_array_elements(coalesce(e.template -> 'items', '[]'::jsonb)) i
+                        )
+                    end,
+                    'categoryIds', (
+                        select coalesce(jsonb_agg(i -> 'categoryId'), '[]'::jsonb)
+                        from jsonb_array_elements(coalesce(e.template -> 'items', '[]'::jsonb)) i
+                    ),
+                    'note', e.template -> 'note'
+                )
+            )
+            from public.recurring_entry e
+            where e.id = p_target_id
         )
     end;
 $$;
@@ -13730,6 +13844,27 @@ CREATE TABLE IF NOT EXISTS "public"."account_name_scope" (
 ALTER TABLE "public"."account_name_scope" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."api_token" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "token_hash" "text" NOT NULL,
+    "token_prefix" "text" NOT NULL,
+    "can_write" boolean DEFAULT false NOT NULL,
+    "expires_at" timestamp with time zone,
+    "last_used_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "api_token_name_check" CHECK ((("char_length"("btrim"("name")) >= 1) AND ("char_length"("btrim"("name")) <= 50))),
+    CONSTRAINT "api_token_token_hash_check" CHECK (("token_hash" ~ '^[0-9a-f]{64}$'::"text")),
+    CONSTRAINT "api_token_token_prefix_check" CHECK ((("char_length"("token_prefix") >= 4) AND ("char_length"("token_prefix") <= 16)))
+);
+
+
+ALTER TABLE "public"."api_token" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."app_user" (
     "id" "uuid" NOT NULL,
     "display_name" "text" NOT NULL,
@@ -13919,7 +14054,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_entity_activity_state" (
     "ledger_id" "uuid" NOT NULL,
     "snapshot" "jsonb" NOT NULL,
     "tx_id" "xid8" NOT NULL,
-    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text"])))
+    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'recurring'::"text"])))
 );
 
 
@@ -14094,6 +14229,9 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
     "template" "jsonb" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "name" "text",
+    "enabled" boolean DEFAULT true NOT NULL,
+    "auto_time" time without time zone DEFAULT '12:00:00'::time without time zone NOT NULL,
     CONSTRAINT "recurring_entry_check" CHECK ((("end_date" IS NULL) OR ("end_date" >= "start_date"))),
     CONSTRAINT "recurring_entry_check1" CHECK (((("frequency" = 'monthly'::"text") AND (("day_rule" <> 'fixed'::"text") OR ("day_of_month" IS NOT NULL))) OR (("frequency" = 'weekly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("weekday" IS NOT NULL)) OR (("frequency" = 'yearly'::"text") AND ("day_rule" = 'fixed'::"text") AND ("month" IS NOT NULL) AND ("day_of_month" IS NOT NULL)))),
     CONSTRAINT "recurring_entry_day_of_month_check" CHECK ((("day_of_month" >= 1) AND ("day_of_month" <= 31))),
@@ -14103,6 +14241,7 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry" (
     CONSTRAINT "recurring_entry_holiday_country_check" CHECK (("holiday_country" = ANY (ARRAY['jp'::"text", 'cn'::"text"]))),
     CONSTRAINT "recurring_entry_holiday_shift_check" CHECK (("holiday_shift" = ANY (ARRAY['next'::"text", 'previous'::"text", 'none'::"text"]))),
     CONSTRAINT "recurring_entry_month_check" CHECK ((("month" >= 1) AND ("month" <= 12))),
+    CONSTRAINT "recurring_entry_name_check" CHECK ((("name" IS NULL) OR (("char_length"("name") >= 1) AND ("char_length"("name") <= 50)))),
     CONSTRAINT "recurring_entry_template_check" CHECK ((("jsonb_typeof"("template") = 'object'::"text") AND (("template" ->> 'type'::"text") = ANY (ARRAY['expense'::"text", 'income'::"text", 'transfer'::"text"])))),
     CONSTRAINT "recurring_entry_weekday_check" CHECK ((("weekday" >= 0) AND ("weekday" <= 6)))
 );
@@ -14117,6 +14256,7 @@ CREATE TABLE IF NOT EXISTS "public"."recurring_entry_occurrence" (
     "status" "text" NOT NULL,
     "transaction_record_id" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "auto" boolean DEFAULT false NOT NULL,
     CONSTRAINT "recurring_entry_occurrence_status_check" CHECK (("status" = ANY (ARRAY['recorded'::"text", 'skipped'::"text"])))
 );
 
@@ -14537,6 +14677,16 @@ ALTER TABLE ONLY "public"."account"
 
 
 
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_token_hash_key" UNIQUE ("token_hash");
+
+
+
 ALTER TABLE ONLY "public"."app_user"
     ADD CONSTRAINT "app_user_email_key" UNIQUE ("email");
 
@@ -14820,6 +14970,14 @@ CREATE INDEX "account_ledger_id_idx" ON "public"."account" USING "btree" ("ledge
 
 
 
+CREATE INDEX "api_token_ledger_id_idx" ON "public"."api_token" USING "btree" ("ledger_id");
+
+
+
+CREATE INDEX "api_token_user_created_idx" ON "public"."api_token" USING "btree" ("user_id", "created_at" DESC);
+
+
+
 CREATE INDEX "app_user_current_ledger_id_idx" ON "public"."app_user" USING "btree" ("current_ledger_id") WHERE ("current_ledger_id" IS NOT NULL);
 
 
@@ -14897,6 +15055,10 @@ CREATE INDEX "import_job_unit_status_idx" ON "public"."import_job_unit" USING "b
 
 
 CREATE INDEX "ledger_active_idx" ON "public"."ledger" USING "btree" ("id") WHERE ("is_archived" = false);
+
+
+
+CREATE INDEX "ledger_activity_api_token_id_idx" ON "public"."ledger_activity" USING "btree" ("api_token_id") WHERE ("api_token_id" IS NOT NULL);
 
 
 
@@ -15332,6 +15494,10 @@ CREATE OR REPLACE TRIGGER "merchant_tags_require_management_permission" BEFORE I
 
 
 
+CREATE CONSTRAINT TRIGGER "recurring_entry_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."recurring_entry" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_setting_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "recurring_entry_set_updated_at" BEFORE UPDATE ON "public"."recurring_entry" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
 
 
@@ -15514,6 +15680,16 @@ ALTER TABLE ONLY "public"."account"
 
 
 
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "public"."app_user"
     ADD CONSTRAINT "app_user_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id");
 
@@ -15611,6 +15787,11 @@ ALTER TABLE ONLY "public"."import_job_unit"
 
 ALTER TABLE ONLY "public"."ledger_activity"
     ADD CONSTRAINT "ledger_activity_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "public"."app_user"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."ledger_activity"
+    ADD CONSTRAINT "ledger_activity_api_token_id_fkey" FOREIGN KEY ("api_token_id") REFERENCES "public"."api_token"("id") ON DELETE SET NULL;
 
 
 
@@ -16011,6 +16192,21 @@ CREATE POLICY "account_select_active_member" ON "public"."account" FOR SELECT TO
 
 
 CREATE POLICY "account_update_admin" ON "public"."account" FOR UPDATE TO "authenticated" USING ("public"."current_user_can_manage_ledger"("ledger_id")) WITH CHECK ("public"."current_user_can_manage_ledger"("ledger_id"));
+
+
+
+ALTER TABLE "public"."api_token" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "api_token_owner_insert" ON "public"."api_token" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."current_user_is_active_ledger_member"("ledger_id") AND (("expires_at" IS NULL) OR ("expires_at" > "now"()))));
+
+
+
+CREATE POLICY "api_token_owner_read" ON "public"."api_token" FOR SELECT TO "authenticated" USING (("user_id" = "auth"."uid"()));
+
+
+
+CREATE POLICY "api_token_owner_revoke" ON "public"."api_token" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND ("revoked_at" IS NULL))) WITH CHECK ((("user_id" = "auth"."uid"()) AND ("revoked_at" IS NOT NULL)));
 
 
 
@@ -16451,6 +16647,11 @@ REVOKE ALL ON FUNCTION "public"."assign_ledger_member_default_display_color"() F
 
 
 
+REVOKE ALL ON FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."bootstrap_ledger_owner_member"("p_ledger_id" "uuid", "p_user_id" "uuid") FROM PUBLIC;
 
 
@@ -16571,8 +16772,8 @@ GRANT ALL ON FUNCTION "public"."create_merchant_tag"("p_ledger_id" "uuid", "p_na
 
 
 
-REVOKE ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[], "p_preferred_alias" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[], "p_preferred_alias" "text") TO "authenticated";
 
 
 
@@ -17350,6 +17551,54 @@ GRANT SELECT ON TABLE "public"."account_ledger_rate" TO "service_role";
 
 
 
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."api_token" TO "service_role";
+
+
+
+GRANT SELECT("id") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("ledger_id"),INSERT("ledger_id") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("name"),INSERT("name") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT INSERT("token_hash") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("token_prefix"),INSERT("token_prefix") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("can_write"),INSERT("can_write") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("expires_at"),INSERT("expires_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("last_used_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("revoked_at"),UPDATE("revoked_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("created_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
 GRANT SELECT,REFERENCES,TRIGGER,TRUNCATE,MAINTAIN,UPDATE ON TABLE "public"."app_user" TO "authenticated";
 GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."app_user" TO "service_role";
 
@@ -17434,8 +17683,24 @@ GRANT SELECT ON TABLE "public"."recurring_entry" TO "service_role";
 
 
 
-GRANT SELECT,INSERT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
 GRANT SELECT ON TABLE "public"."recurring_entry_occurrence" TO "service_role";
+
+
+
+GRANT INSERT("recurring_entry_id") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("due_date") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("status") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
+
+
+
+GRANT INSERT("transaction_record_id") ON TABLE "public"."recurring_entry_occurrence" TO "authenticated";
 
 
 

@@ -12,6 +12,8 @@ import {
   type ActivityRecordSnapshot,
   type ActivityRecordSummary,
   type ActivityRecordTarget,
+  type ActivityRecurringContent,
+  type ActivityRecurringSchedule,
   type ActivitySettingSnapshot,
   type ActivitySettingTarget,
   type ActivityTarget,
@@ -19,6 +21,11 @@ import {
 } from "internal/activityLog";
 import { accountTypeOptions } from "internal/account";
 import { transactionFlowLabels } from "config/transactionMessages";
+import { recurringMessages } from "config/recurringMessages";
+import {
+  formatSchedule,
+  formatYearMonth,
+} from "utils/recurring/recurringFormat";
 import { ledgerRoleLabels } from "types/ledgers";
 import { formatAmount } from "utils/accounts";
 
@@ -63,7 +70,15 @@ export function formatActivityDateTime(value: string, now: Date = new Date()) {
 }
 
 function entityName(target: ActivityEntityTarget | ActivitySettingTarget) {
-  return (target.after ?? target.before)?.name ?? "";
+  const name = (target.after ?? target.before)?.name ?? "";
+  return !name && target.targetType === "recurring" ? m.unnamed : name;
+}
+
+function recurringLabel(
+  labels: Record<string, string>,
+  key: string | undefined,
+) {
+  return key ? (labels[key] ?? key) : m.emptyValue;
 }
 
 function roleLabel(role: string | null | undefined) {
@@ -196,12 +211,38 @@ export function groupActivitiesByDay(
   return groups;
 }
 
-export function getActivityMember(
+/** 操作人：定期记账自动记下的显示为「定期记账」；经 API 令牌写入的名字后面标上「API」。 */
+export function getActivityActor(
   members: Record<string, ActivityMember>,
-  userId: string | null,
+  activity: Pick<
+    LedgerActivity,
+    "actorUserId" | "recurringAuto" | "viaApiToken"
+  >,
 ): ActivityMember | null {
-  return userId ? (members[userId] ?? null) : null;
+  if (activity.recurringAuto) {
+    return {
+      avatarUrl: null,
+      color: null,
+      name: m.recurringActor,
+      userId: recurringActorSeed,
+    };
+  }
+  const member = activity.actorUserId
+    ? (members[activity.actorUserId] ?? null)
+    : null;
+  return member && activity.viaApiToken
+    ? { ...member, name: m.apiTokenActor(member.name) }
+    : member;
 }
+
+const recurringActorSeed = "recurring-entry";
+
+/** 只判断哪些项目变了、不显示名称时用。 */
+const emptyNames: ActivityLogNames = {
+  accounts: {},
+  categories: {},
+  merchants: {},
+};
 
 function settingVerb(
   target: ActivitySettingTarget,
@@ -226,6 +267,21 @@ function settingVerb(
         : verbs.inviteCreate;
     case "import":
       return target.change === "delete" ? verbs.importUndo : verbs.importCreate;
+    case "recurring": {
+      if (target.change === "create") return verbs.recurringCreate;
+      if (target.change === "delete") return verbs.recurringDelete;
+      const before = target.beforeSnapshot;
+      const after = target.afterSnapshot;
+      if (before && after && before.enabled !== after.enabled) {
+        const others = buildSettingDiffRows(before, after, emptyNames).filter(
+          (row) => row.label !== m.diffLabels.enabled,
+        );
+        if (others.length === 0) {
+          return after.enabled ? verbs.recurringEnable : verbs.recurringDisable;
+        }
+      }
+      return verbs.recurringUpdate;
+    }
   }
 }
 
@@ -307,7 +363,10 @@ function summaryAmount(
   return formatAmount(summary.amount, currency ?? "JPY");
 }
 
-function settingTargetText(target: ActivitySettingTarget) {
+function settingTargetText(
+  target: ActivitySettingTarget,
+  names: ActivityLogNames,
+) {
   const name = entityName(target);
   if (target.targetType === "import") {
     const summary = target.after ?? target.before;
@@ -315,14 +374,21 @@ function settingTargetText(target: ActivitySettingTarget) {
       ? `${name} · ${m.importCounts(summary.successCount ?? 0, summary.failureCount ?? 0)}`
       : name;
   }
-  if (target.targetType === "ledger") {
+  if (target.targetType === "ledger" || target.targetType === "recurring") {
     const before = target.before?.name;
     const after = target.after?.name;
     const rows =
       target.beforeSnapshot && target.afterSnapshot
-        ? buildSettingDiffRows(target.beforeSnapshot, target.afterSnapshot)
+        ? buildSettingDiffRows(
+            target.beforeSnapshot,
+            target.afterSnapshot,
+            names,
+          )
         : [];
-    const others = rows.filter((row) => row.label !== m.diffLabels.name);
+    const others = rows.filter(
+      (row) =>
+        row.label !== m.diffLabels.name && row.label !== m.diffLabels.enabled,
+    );
     if (others.length > 0) {
       return others.map(m.settingChangeText).join("、");
     }
@@ -343,7 +409,7 @@ export function getActivityTargetText(
   names: ActivityLogNames,
 ) {
   const shape = getActivityShape(activity);
-  if (shape.kind === "settings") return settingTargetText(shape.target);
+  if (shape.kind === "settings") return settingTargetText(shape.target, names);
   if (shape.kind === "merge") {
     const from = shape.removed.before?.name ?? entityName(shape.removed);
     const to = shape.kept ? entityName(shape.kept) : null;
@@ -662,10 +728,110 @@ export function buildEntityDiffRows(
     }));
 }
 
+function recurringContentText(
+  content: ActivityRecurringContent,
+  names: ActivityLogNames,
+) {
+  const account = (id: string | null) =>
+    (id ? names.accounts[id]?.name : null) ?? m.emptyValue;
+  const title =
+    content.type === "transfer"
+      ? `${account(content.accountId)} → ${account(content.targetAccountId)}`
+      : ((content.merchantId ? names.merchants[content.merchantId] : null) ??
+        recurringMessages.noMerchant);
+  if (content.amount === null) return title;
+  const currency =
+    (content.accountId ? names.accounts[content.accountId]?.currency : null) ??
+    "JPY";
+  return `${title} · ${formatAmount(content.amount, currency)}`;
+}
+
+/** 定期记账的日期规则、结束、记什么、分类、备注（旧格式的摘要值不显示）。 */
+function recurringDiffRows(
+  before: ActivitySettingSnapshot,
+  after: ActivitySettingSnapshot,
+  names: ActivityLogNames,
+): (ActivityDiffRow & { present: boolean })[] {
+  const value = (text: string | null | undefined) => text || m.emptyValue;
+  const month = (date: string | null | undefined) =>
+    date ? formatYearMonth(date) : recurringMessages.noEnd;
+  const rows: (ActivityDiffRow & { present: boolean })[] = [
+    {
+      after: recurringLabel(recurringMessages.frequencies, after.frequency),
+      before: recurringLabel(recurringMessages.frequencies, before.frequency),
+      label: m.diffLabels.frequency,
+      present: after.frequency !== undefined,
+    },
+  ];
+  const schedules = [before.schedule, after.schedule];
+  if (schedules.every((item) => typeof item === "object" && item)) {
+    const [previous, next] = schedules as ActivityRecurringSchedule[];
+    rows.push(
+      {
+        after: formatSchedule(next),
+        before: formatSchedule(previous),
+        label: m.diffLabels.schedule,
+        present: true,
+      },
+      {
+        after: recurringMessages.holidayCountries[next.holidayCountry],
+        before: recurringMessages.holidayCountries[previous.holidayCountry],
+        label: m.diffLabels.holidayCountry,
+        present: true,
+      },
+      {
+        after: month(next.startDate),
+        before: month(previous.startDate),
+        label: m.diffLabels.startDate,
+        present: true,
+      },
+    );
+  }
+  rows.push({
+    after: month(after.endDate),
+    before: month(before.endDate),
+    label: m.diffLabels.endDate,
+    present: after.endDate !== undefined,
+  });
+  const contents = [before.content, after.content];
+  if (contents.every((item) => typeof item === "object" && item)) {
+    const [previous, next] = contents as ActivityRecurringContent[];
+    const categories = (content: ActivityRecurringContent) =>
+      value(
+        content.categoryIds
+          .map((id) => names.categories[id])
+          .filter(Boolean)
+          .join("、"),
+      );
+    rows.push(
+      {
+        after: recurringContentText(next, names),
+        before: recurringContentText(previous, names),
+        label: m.diffLabels.content,
+        present: true,
+      },
+      {
+        after: categories(next),
+        before: categories(previous),
+        label: m.diffLabels.category,
+        present: next.type !== "transfer" || previous.type !== "transfer",
+      },
+      {
+        after: value(next.note),
+        before: value(previous.note),
+        label: m.diffLabels.note,
+        present: true,
+      },
+    );
+  }
+  return rows;
+}
+
 /** 账本设置、成员角色修改详情的「改前 → 改后」，只列有变化的项目。 */
 export function buildSettingDiffRows(
   before: ActivitySettingSnapshot,
   after: ActivitySettingSnapshot,
+  names: ActivityLogNames,
 ): ActivityDiffRow[] {
   const value = (text: string | null | undefined) => text || m.emptyValue;
   const toggle = (enabled: boolean | undefined) =>
@@ -675,7 +841,8 @@ export function buildSettingDiffRows(
       after: value(after.name),
       before: value(before.name),
       label: m.diffLabels.name,
-      present: after.baseCurrency !== undefined,
+      present:
+        after.baseCurrency !== undefined || after.dueAction !== undefined,
     },
     {
       after: value(after.baseCurrency),
@@ -701,6 +868,31 @@ export function buildSettingDiffRows(
       label: m.diffLabels.role,
       present: after.role !== undefined && after.status !== undefined,
     },
+    {
+      after: toggle(after.enabled),
+      before: toggle(before.enabled),
+      label: m.diffLabels.enabled,
+      present: after.enabled !== undefined,
+    },
+    {
+      after: recurringLabel(recurringMessages.frequencies, after.frequency),
+      before: recurringLabel(recurringMessages.frequencies, before.frequency),
+      label: m.diffLabels.frequency,
+      present: after.frequency !== undefined,
+    },
+    {
+      after: recurringLabel(recurringMessages.dueActions, after.dueAction),
+      before: recurringLabel(recurringMessages.dueActions, before.dueAction),
+      label: m.diffLabels.dueAction,
+      present: after.dueAction !== undefined,
+    },
+    {
+      after: value(after.autoTime),
+      before: value(before.autoTime),
+      label: m.diffLabels.autoTime,
+      present: after.autoTime !== undefined,
+    },
+    ...recurringDiffRows(before, after, names),
   ];
   return rows
     .filter((row) => row.present && row.before !== row.after)
@@ -728,7 +920,7 @@ export function buildTargetDiffRows(
   }
   if (isSettingTarget(target)) {
     return target.beforeSnapshot && target.afterSnapshot
-      ? buildSettingDiffRows(target.beforeSnapshot, target.afterSnapshot)
+      ? buildSettingDiffRows(target.beforeSnapshot, target.afterSnapshot, names)
       : [];
   }
   return target.beforeSnapshot && target.afterSnapshot

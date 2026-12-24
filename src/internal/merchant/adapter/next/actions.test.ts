@@ -407,6 +407,8 @@ describe("Merchant Server Actions", () => {
       previewIconUrl: null,
       siteUrl: "https://example.com",
       tagIds: [],
+      addedAliases: [],
+      preferredAlias: null,
     });
     expect(mocks.updateMerchant).toHaveBeenCalledWith({
       ledgerId,

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import {
   recurringDueDateParam,
   recurringEntryParam,
+  transactionCopyFromParam,
   transactionEditHref,
 } from "config/paths";
 import { loadRecurringPendingEntry } from "internal/recurring/adapter/next/loadRecurringViews";
@@ -20,6 +21,7 @@ import { createTransaction } from "internal/transaction/adapter/next/actions";
 import {
   loadNewTransactionView,
   loadRefundPickerPage,
+  loadTransactionCopyDraft,
   loadReimbursementPickerPage,
 } from "internal/transaction/adapter/next/loadTransactionViews";
 import {
@@ -39,6 +41,7 @@ export default async function TransactionsNewPage({
       editId?: string;
       [recurringDueDateParam]?: string;
       [recurringEntryParam]?: string;
+      [transactionCopyFromParam]?: string;
     }
   >;
 }) {
@@ -54,14 +57,17 @@ export default async function TransactionsNewPage({
     redirect(transactionEditHref(params.editId));
   }
 
-  const [loadedView, receiptCreation, recurring] = await Promise.all([
-    loadNewTransactionView(params),
-    loadReceiptCreationView(),
-    loadRecurringPendingEntry(
-      params[recurringEntryParam],
-      params[recurringDueDateParam],
-    ),
-  ]);
+  const [loadedView, receiptCreation, recurring, copyDraft] = await Promise.all(
+    [
+      loadNewTransactionView(params),
+      loadReceiptCreationView(),
+      loadRecurringPendingEntry(
+        params[recurringEntryParam],
+        params[recurringDueDateParam],
+      ),
+      loadTransactionCopyDraft(params[transactionCopyFromParam]),
+    ],
+  );
   const {
     canWriteTransactions,
     frequentMerchants,
@@ -91,6 +97,7 @@ export default async function TransactionsNewPage({
             action={createTransaction}
             accountOptions={view.accountOptions}
             addPresetsAction={addMerchantPresets}
+            copyDraft={copyDraft}
             categoryOptions={view.categoryOptions}
             frequentMerchants={frequentMerchants}
             initialMethod={loadedView.offsetEntry ? "merchant" : method}
@@ -112,6 +119,7 @@ export default async function TransactionsNewPage({
                         recurring.entry.schedule.holidayCountry,
                         recurring.dueDate,
                       ),
+                      { zeroAsEmpty: true },
                     ),
                     dueDate: recurring.dueDate,
                     entryId: recurring.entry.id,

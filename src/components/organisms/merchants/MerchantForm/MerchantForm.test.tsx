@@ -1,7 +1,19 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import { expectFirstVisibleStackChildHasNoTopMargin } from "test/formStackSpacing";
+import {
+  addMerchantAlias,
+  openMerchantDisplayNameDrawer,
+  readMerchantAliasFormData,
+} from "test/merchantDisplayNameDrawer";
 
 import { MerchantForm } from "./MerchantForm";
 
@@ -114,5 +126,40 @@ describe("MerchantForm", () => {
       "id",
       "merchant-create",
     );
+  });
+
+  it("新增商家时可添加别名并选为显示名，与其他字段一起提交并算作修改", async () => {
+    const dirty = vi.fn();
+    render(
+      <ConfirmDialogTestProviders>
+        <MerchantForm
+          action={vi.fn()}
+          fetchIconAction={vi.fn()}
+          initialName="LIFE"
+          ledgerId="ledger-1"
+          onDirtyChange={dirty}
+        />
+      </ConfirmDialogTestProviders>,
+    );
+    expect(screen.getByLabelText("显示名")).toHaveValue("LIFE");
+
+    openMerchantDisplayNameDrawer();
+    addMerchantAlias("来福");
+    fireEvent.click(screen.getByRole("button", { name: "将来福设为展示名" }));
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("显示名")).toHaveValue("来福"),
+    );
+    expect(dirty).toHaveBeenLastCalledWith(true);
+    expect(
+      readMerchantAliasFormData(
+        screen.getByLabelText(/商家名称/).closest("form") as HTMLFormElement,
+      ),
+    ).toEqual({
+      addedAliases: ["来福"],
+      archivedAliasIds: [],
+      preferredAlias: "来福",
+    });
   });
 });

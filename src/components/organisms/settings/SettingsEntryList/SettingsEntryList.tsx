@@ -8,6 +8,7 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Collapse from "@mui/material/Collapse";
 import CircularProgress from "@mui/material/CircularProgress";
 import Snackbar from "@mui/material/Snackbar";
+import type { Theme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
@@ -206,11 +207,14 @@ type SettingsSwitchEntryProps = {
   onChange: (checked: boolean) => void;
   /** 即时保存中：开关保持原样式（已拨到新值），忽略再次拨动，并在左侧显示小转圈。 */
   pending?: boolean;
+  /** 行下方的补充内容（与文字左缘对齐），如开启后可用的状态标签。 */
+  children?: ReactNode;
 };
 
 /** 开关行：拨动即生效的设置项。 */
 export function SettingsSwitchEntry({
   checked,
+  children,
   description,
   disabled = false,
   icon,
@@ -222,42 +226,45 @@ export function SettingsSwitchEntry({
   const labelId = useId();
 
   return (
-    <Box sx={settingsEntryRowSx(isLast)}>
-      <SettingsEntryLeading icon={icon} tone="default" />
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography
-          component="span"
-          id={labelId}
-          variant="body2"
-          sx={{ ...typographyStyles.listText, display: "block" }}
-        >
-          {label}
-        </Typography>
-        {description ? (
+    <Box sx={{ ...settingsEntryRowSx(isLast), display: "block" }}>
+      <Box sx={switchRowSx}>
+        <SettingsEntryLeading icon={icon} tone="default" />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
-            color="textSecondary"
             component="span"
-            variant="caption"
-            sx={switchDescriptionSx}
+            id={labelId}
+            variant="body2"
+            sx={{ ...typographyStyles.listText, display: "block" }}
           >
-            {description}
+            {label}
           </Typography>
+          {description ? (
+            <Typography
+              color="textSecondary"
+              component="span"
+              variant="caption"
+              sx={switchDescriptionSx}
+            >
+              {description}
+            </Typography>
+          ) : null}
+        </Box>
+        {pending ? (
+          <CircularProgress aria-hidden size={16} sx={switchPendingSx} />
         ) : null}
+        <Switch
+          checked={checked}
+          disabled={disabled}
+          edge="end"
+          onChange={(event) => {
+            if (!pending) onChange(event.target.checked);
+          }}
+          slotProps={{
+            input: { "aria-busy": pending, "aria-labelledby": labelId },
+          }}
+        />
       </Box>
-      {pending ? (
-        <CircularProgress aria-hidden size={16} sx={switchPendingSx} />
-      ) : null}
-      <Switch
-        checked={checked}
-        disabled={disabled}
-        edge="end"
-        onChange={(event) => {
-          if (!pending) onChange(event.target.checked);
-        }}
-        slotProps={{
-          input: { "aria-busy": pending, "aria-labelledby": labelId },
-        }}
-      />
+      {children ? <Box sx={switchExtraSx}>{children}</Box> : null}
     </Box>
   );
 }
@@ -364,12 +371,13 @@ function settingsEntryButtonSx(isLast: boolean) {
 }
 
 const settingsIconSize = 30;
+const settingsIconGap = 1.4;
 
 const settingsLeadingSx = {
   display: "inline-flex",
   flexShrink: 0,
   height: settingsIconSize,
-  mr: 1.4,
+  mr: settingsIconGap,
   width: settingsIconSize,
 };
 
@@ -427,6 +435,19 @@ function settingsEntryTrailingSx(tone: "action" | "secondary") {
     ml: 1,
   } as const;
 }
+
+const switchRowSx = {
+  alignItems: "center",
+  display: "flex",
+} as const;
+
+// 与图标右侧的文字左缘对齐（图标宽 + 图标右边距）。
+const switchExtraSx = {
+  pb: 0.25,
+  pl: (theme: Theme) =>
+    `calc(${settingsIconSize}px + ${theme.spacing(settingsIconGap)})`,
+  pt: 1,
+};
 
 const switchDescriptionSx = {
   display: "block",

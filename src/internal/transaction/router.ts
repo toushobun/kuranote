@@ -51,6 +51,8 @@ import {
   frequentMerchantsSchema,
   createTransactionRequestSchema,
   errorResponseSchema,
+  createdTransactionResponseSchema,
+  createTransactionHeadersSchema,
   okResponseSchema,
   transactionIdParamsSchema,
   transactionLedgerQuerySchema,
@@ -66,9 +68,12 @@ const errorResponses = createOpenApiErrorResponses(
 export const createTransactionRoute = createRoute({
   tags: [openApiTags.transaction],
   summary: "记一笔",
+  description:
+    "带 Idempotency-Key 时，同一个值只记一次；重发已记过的返回 200 与原记录 ID。",
   method: "post",
   path: "/",
   request: {
+    headers: createTransactionHeadersSchema,
     body: {
       content: {
         "application/json": { schema: createTransactionRequestSchema },
@@ -76,8 +81,16 @@ export const createTransactionRoute = createRoute({
     },
   },
   responses: {
+    200: {
+      content: {
+        "application/json": { schema: createdTransactionResponseSchema },
+      },
+      description: "这个 Idempotency-Key 已经记过，没有重复记账",
+    },
     201: {
-      content: { "application/json": { schema: okResponseSchema } },
+      content: {
+        "application/json": { schema: createdTransactionResponseSchema },
+      },
       description: "创建成功",
     },
     ...errorResponses,

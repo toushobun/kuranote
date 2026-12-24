@@ -63,6 +63,9 @@ delete from public.ledger_invite where ledger_id = '${ledger_id}' and placeholde
 delete from public.ledger_placeholder_member where display_name like '${marker}%';
 delete from public.import_job where file_name like '${marker}%';
 delete from public.merchant where name like '${marker}%';
+delete from public.recurring_entry where name like '${marker}%';
+delete from public.ledger_entity_activity_state s where s.target_type = 'recurring'
+  and not exists (select 1 from public.recurring_entry e where e.id = s.target_id);
 delete from public.ledger_entity_activity_state where ledger_id = '${ledger_id}'
   and target_type in ('ledger', 'member', 'invite');
 insert into public.ledger_entity_activity_state (target_type, target_id, ledger_id, snapshot, tx_id)
@@ -152,6 +155,28 @@ check "重试后再结束不新增，只更新笔数" "${count_before}|13" \
   "$(activity_count)|$(query "select summary -> 'after' ->> 'successCount' from public.ledger_activity_target where target_id = '${job_id}'")"
 run_as "${owner_id}" "update public.import_job set undo_started_at = now(), undone_at = now() where id = '${job_id}';" >/dev/null
 check "撤回导入记一条 import:delete" "import:delete:${marker}.xlsx" "$(latest_target)"
+
+# 定期记账：新增 → 改名 → 关闭 → 只改生成起始日不记录 → 删除
+recurring_id="$(run_as "${owner_id}" "insert into public.recurring_entry (ledger_id, created_by, frequency, day_of_month, holiday_country, due_action, start_date, generate_from, template, name)
+  values ('${ledger_id}', '${owner_id}', 'monthly', 25, 'jp', 'remind', current_date, current_date, '{\"type\": \"expense\"}', '${marker}房租') returning id;")"
+check "新增定期记账记一条 create" "recurring:create:${marker}房租" "$(latest_target)"
+check "定期记账只记录、不能撤回" "unsupported" \
+  "$(run_as "${owner_id}" "select public.load_ledger_activities('${ledger_id}', 1) -> 0 -> 'targets' -> 0 ->> 'undoStatus';")"
+check "按定期记账筛选能找到" "recurring" \
+  "$(run_as "${owner_id}" "select public.load_ledger_activities('${ledger_id}', 1, null, null, null, 'recurring') -> 0 -> 'targets' -> 0 ->> 'targetType';")"
+check "快照写出日期规则与记什么" "25|expense" \
+  "$(query "select (t.after -> 'schedule' ->> 'dayOfMonth') || '|' || (t.after -> 'content' ->> 'type') from public.ledger_activity_target t where t.target_id = '${recurring_id}'")"
+run_as "${owner_id}" "update public.recurring_entry set enabled = false where id = '${recurring_id}';" >/dev/null
+check "关闭记一条 update，改后 enabled=false" "recurring:update|false" \
+  "$(latest_target | cut -d: -f1,2)|$(query "select t.after ->> 'enabled' from public.ledger_activity_target t join public.ledger_activity a on a.id = t.activity_id
+    where t.target_id = '${recurring_id}' order by a.created_at desc limit 1")"
+count_before="$(activity_count)"
+run_as "${owner_id}" "update public.recurring_entry set generate_from = current_date + 1 where id = '${recurring_id}';" >/dev/null
+check "只改生成起始日不记录" "${count_before}" "$(activity_count)"
+run_as "${owner_id}" "update public.recurring_entry set template = '{\"type\": \"income\"}' where id = '${recurring_id}';" >/dev/null
+check "改记什么记一条 update" "recurring:update" "$(latest_target | cut -d: -f1,2)"
+run_as "${owner_id}" "delete from public.recurring_entry where id = '${recurring_id}';" >/dev/null
+check "删除定期记账记一条 delete" "recurring:delete:${marker}房租" "$(latest_target)"
 
 if [[ "${failures}" -gt 0 ]]; then
   echo "${failures} 项失败" >&2

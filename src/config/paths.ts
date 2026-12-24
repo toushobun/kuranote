@@ -16,6 +16,7 @@ export const routePaths = {
   register: "/register",
   settings: "/settings",
   settingsActivity: "/settings/activity",
+  settingsApiTokens: "/settings/api-tokens",
   settingsData: "/settings/data",
   settingsDataExport: "/settings/data/export",
   settingsDataImport: "/settings/data/import",
@@ -146,6 +147,25 @@ export function transactionsNewEntryHref({
   });
 }
 
+/** 明细左滑「复制」（#1387）：带着这条记录的内容打开记一笔。 */
+export const transactionCopyFromParam = "copyFrom";
+
+export function transactionCopyHref({
+  method,
+  recordId,
+  returnTo,
+}: {
+  method: TransactionEntryMethod;
+  recordId: string;
+  returnTo?: string | null;
+}) {
+  return routeWithQuery(routePaths.transactionsNew, {
+    [transactionEntryMethodParam]: method === "merchant" ? null : method,
+    [transactionCopyFromParam]: recordId,
+    returnTo,
+  });
+}
+
 // 新增记账流程在浏览器端读取的推荐查询（#948）。
 export const transactionEntryApiPaths = {
   merchantEntrySuggestions: (ledgerId: string, merchantId: string) =>
@@ -158,6 +178,9 @@ export const transactionEntryApiPaths = {
 /** 记账后台上传（#1270）。 */
 export const queuedTransactionApiPath = "/api/transactions/queued";
 
+/** 记一笔 / 记录页网址与不走队列保存时表单里的「点进来的页面」（#1279、#1373）。 */
+export const transactionReturnToField = "returnTo";
+
 export function transactionEditHref(
   transactionRecordId: string,
   returnTo?: string | null,
@@ -168,7 +191,9 @@ export function transactionEditHref(
 
   if (!returnTo) return editPath;
 
-  const searchParams = new URLSearchParams({ returnTo });
+  const searchParams = new URLSearchParams({
+    [transactionReturnToField]: returnTo,
+  });
   return `${editPath}?${searchParams.toString()}`;
 }
 
@@ -222,6 +247,13 @@ export function recurringEditHref(recurringEntryId: string) {
 
 // 从定期记账「待记账」打开记一笔（#1350）：带入规则内容与到期日。
 export const recurringEntryParam = "recurring";
+
+/** 定期记账保存 / 删除后回到列表，列表显示结果提示。 */
+export const recurringDoneParam = "done";
+export type RecurringDone = "deleted" | "saved";
+export function recurringListDoneHref(done: RecurringDone) {
+  return `${routePaths.recurring}?${recurringDoneParam}=${done}`;
+}
 export const recurringDueDateParam = "due";
 
 export function recurringPendingEntryHref({

@@ -5,6 +5,7 @@ import {
   transactionBackLayerLevels,
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { WizardDialogSwitch } from "molecules/ui/WizardDialog/WizardDialogSwitch";
+import { navigationRevealLayerAttribute } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { MerchantPresetLauncher } from "organisms/merchants/MerchantPresetLauncher/MerchantPresetLauncher";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { TransactionStepFlow } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow";
@@ -122,6 +123,7 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
         activeKey={w.method}
         order={entryMethodOrder}
         renderPane={renderMethod}
+        rootAttributes={{ [navigationRevealLayerAttribute]: true }}
       />
       {w.presetsOpen ? (
         <BackLayerScope level={transactionBackLayerLevels.creation}>

@@ -24,6 +24,31 @@ export const ledgerSettingsPageMessages = {
   members: "成员",
   cancel: "取消",
   save: "保存",
+  enable: "开启",
+  disable: "关闭",
+  /** 拨动记账功能开关后的确认弹窗。 */
+  featureConfirm: {
+    transactionItemSpecialStatusEnabled: {
+      enable: {
+        title: "开启明细特殊状态？",
+        description: "成员记账时可标记待报销等状态。",
+      },
+      disable: {
+        title: "关闭明细特殊状态？",
+        description: "成员记账时不能再标记这些状态。",
+      },
+    },
+    multiAccountPaymentEnabled: {
+      enable: {
+        title: "开启多账户付款？",
+        description: "一笔支出可以用多个账户付款。",
+      },
+      disable: {
+        title: "关闭多账户付款？",
+        description: "一笔支出只能用一个账户付款。",
+      },
+    },
+  },
 } as const;
 
 /** 账本基本信息字段（创建账本向导第 1 步）。 */

@@ -10,9 +10,11 @@ import type { ReactNode } from "react";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { useLongPress } from "lib/react/useLongPress";
+import { SwipeActionRow } from "molecules/ui/SwipeActionRow/SwipeActionRow";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { SelectableRow } from "organisms/listSelection/SelectableRow";
+import { useListRowDeleteActions } from "organisms/listSelection/useListRowDelete";
 import {
   useListSelectionActive,
   useSelectableItem,
@@ -43,7 +45,7 @@ type ManagedListRowProps = {
 
 /**
  * 管理列表里的一行：图标、名称、小字，右侧拖动把手。
- * 商家管理的商家行、分类管理的小分类行共用；多选时变成勾选行，长按进入多选。
+ * 商家管理的商家行、分类管理的小分类行共用；多选时变成勾选行，长按进入多选，左滑删除。
  */
 export function ManagedListRow({
   actionLabel,
@@ -60,6 +62,8 @@ export function ManagedListRow({
   const selectable = useSelectableItem(id, canSelect);
   // 多选时不能选的行（如系统分类）只显示，不能点也不能拖。
   const selecting = useListSelectionActive();
+  // 能多选删除的行也能左滑删除（#1387）。
+  const swipeActions = useListRowDeleteActions(id, canSelect);
   const longPress = useLongPress(onClick ? selectable?.enter : undefined);
   const content = (
     <>
@@ -149,19 +153,21 @@ export function ManagedListRow({
   }
 
   return (
-    <Stack
-      data-list-row-id={id}
-      direction="row"
-      sx={[
-        { alignItems: "center" },
-        Boolean(onClick && !href && !selecting) &&
-          rowPressWithinSx("> [data-row-action]"),
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-    >
-      {main}
-      {handle}
-    </Stack>
+    <SwipeActionRow actions={swipeActions}>
+      <Stack
+        data-list-row-id={id}
+        direction="row"
+        sx={[
+          { alignItems: "center" },
+          Boolean(onClick && !href && !selecting) &&
+            rowPressWithinSx("> [data-row-action]"),
+          ...(Array.isArray(sx) ? sx : [sx]),
+        ]}
+      >
+        {main}
+        {handle}
+      </Stack>
+    </SwipeActionRow>
   );
 }
 

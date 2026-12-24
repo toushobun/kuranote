@@ -15,7 +15,7 @@ import {
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { useBatchArchiveDelete } from "organisms/listSelection/useListBatchDelete";
-import { ListSelectionContext } from "organisms/listSelection/useListSelection";
+import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
   CategoryAction,
@@ -124,9 +124,7 @@ export function CategoriesTemplate({
           ) : null
         }
       >
-        <ListSelectionContext.Provider
-          value={batchDelete.enabled ? selection : null}
-        >
+        <ListBatchDeleteScope batchDelete={batchDelete}>
           <CategoryList
             archiveCategoryAction={archiveCategoryAction}
             archivePending={archivePending}
@@ -147,7 +145,7 @@ export function CategoriesTemplate({
             updatePending={updatePending}
             updateState={updateState}
           />
-        </ListSelectionContext.Provider>
+        </ListBatchDeleteScope>
       </SettingsPageLayout>
       <ListBatchDeleteControls
         batchDelete={batchDelete}

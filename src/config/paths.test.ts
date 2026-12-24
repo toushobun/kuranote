@@ -12,6 +12,7 @@ import {
   transactionEditPagePath,
   transactionResultValues,
   transactionsMonthHref,
+  transactionCopyHref,
   transactionsNewEntryHref,
   transactionsResultHref,
   transactionsSearchHref,
@@ -126,6 +127,19 @@ describe("transaction entry paths", () => {
   it("账户周转只带 method", () => {
     expect(transactionsNewEntryHref({ method: "transfer" })).toBe(
       "/transactions/new?method=transfer",
+    );
+  });
+
+  it("复制记录带原记录与返回地址，账户周转另带 method", () => {
+    expect(
+      transactionCopyHref({
+        method: "merchant",
+        recordId: "r-1",
+        returnTo: "/transactions",
+      }),
+    ).toBe("/transactions/new?copyFrom=r-1&returnTo=%2Ftransactions");
+    expect(transactionCopyHref({ method: "transfer", recordId: "r-2" })).toBe(
+      "/transactions/new?method=transfer&copyFrom=r-2",
     );
   });
 });

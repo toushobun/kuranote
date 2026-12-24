@@ -1,13 +1,16 @@
 import {
   getAuthContext,
+  type ApiTokenAccess,
   type AuthContext,
 } from "internal/shared/auth/authContext";
+import { signSupabaseAccessToken } from "internal/shared/auth/supabaseAccessToken";
 import { createLogger, type Logger } from "internal/shared/logging/logger";
 import {
   createAuthenticatedSupabaseClient,
   type AuthenticatedSupabaseClient,
 } from "internal/shared/supabase/authenticatedClient";
 import { createRequestId } from "internal/shared/context/requestId";
+import { createAccessTokenSupabaseClient } from "internal/shared/supabase/accessTokenClient";
 
 /**
  * 一次请求期间需要共享的、与框架无关的信息。
@@ -36,4 +39,33 @@ export async function createRequestDependencies(
   const auth = await getAuthContext(supabase);
 
   return { auth, logger, requestId, supabase };
+}
+
+/**
+ * API 令牌（#1402）认证通过后的请求依赖：为令牌所属用户签发短期 JWT，
+ * 后续 Container / Service / Repository 与网页登录完全相同，仍经 RLS 读写。
+ */
+export function createApiTokenRequestDependencies({
+  apiToken,
+  clientRequestId,
+  logger,
+  requestId,
+  userId,
+}: {
+  apiToken: ApiTokenAccess;
+  clientRequestId?: string;
+  logger: Logger;
+  requestId: string;
+  userId: string;
+}): RequestDependencies {
+  const accessToken = signSupabaseAccessToken({
+    extraClaims: { api_token_id: apiToken.tokenId },
+    userId,
+  });
+  return {
+    auth: { apiToken, email: null, isAuthenticated: true, userId },
+    logger,
+    requestId,
+    supabase: createAccessTokenSupabaseClient({ accessToken, clientRequestId }),
+  };
 }

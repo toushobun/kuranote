@@ -136,9 +136,14 @@ describe("resolveHomeGreeting", () => {
     expect(
       resolveHomeGreeting(context(), tokyo("2027-09-01T10:00:00"), timeZone),
     ).toMatchObject({
-      subtitles: ["想去哪儿、买什么，先记下来"],
+      subtitles: ["中秋节想怎么过？先想想", "想买的东西，先记进清单"],
       title: "离中秋节还有 2 周",
     });
+    // 小标题跟着时间段换。
+    expect(
+      resolveHomeGreeting(context(), tokyo("2027-09-01T22:00:00"), timeZone)
+        .subtitles,
+    ).toEqual(["早点睡，中秋节就更近了", "数着日子，等中秋节"]);
     // 端午（6/9）提前 14 天不倒计时。
     expect(
       resolveHomeGreeting(context(), tokyo("2027-05-26T10:00:00"), timeZone)

@@ -62,6 +62,7 @@ import { offsetEntryCandidates } from "../TransactionOffsetEntry/offsetEntryDraf
 import { shouldFollowLinkedField } from "./linkedFieldAutoFill";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
 import {
+  convertLinkAmountForAccountCurrency,
   previewCrossCurrencyLink,
   type LinkExchangeRate,
 } from "./crossCurrencyLinkPreview";
@@ -102,6 +103,12 @@ export function useTransactionForm({
   const reportEditDirty = useEditTransactionDirty();
   const nextItemIdRef = useRef(initialValues.items.length + 1);
   const pendingPickerDefaultRef = useRef<string | null>(null);
+  // 收款账户换币种后等待新汇率；rates 为换之前「原币种 → 原支出币种」的汇率。
+  const [pendingAccountConversion, setPendingAccountConversion] = useState<{
+    from: string;
+    to: string;
+    rates: Record<string, number>;
+  } | null>(null);
   // 初始明细在 createInitialItemsByType 中按 1..N 编号，新增明细从 N+1 起编号。
   const isInitialItem = (itemId: number) =>
     !offsetEntry && itemId <= initialValues.items.length;
@@ -1002,10 +1009,67 @@ export function useTransactionForm({
     paymentFields.removePayment(key, selectedAccount?.currency);
   }
 
-  // 切换账户只改变本次记录币种；已关联的原支出始终保留，汇率预览随之刷新。
+  // 切换账户时已关联的原支出始终保留；币种改变时退款 / 报销金额按新币种当天汇率换算。
   function handlePrimaryAccountChange(key: number, accountId: string) {
+    const nextCurrency = accountOptions.find(
+      (account) => account.id === accountId,
+    )?.currency;
     paymentFields.changeAccount(key, accountId);
+    setPendingAccountConversion((current) => {
+      // 上一次换算还在等汇率时，沿用最初的币种与汇率，避免叠加取整误差。
+      if (current)
+        return !nextCurrency || current.from === nextCurrency
+          ? null
+          : { ...current, to: nextCurrency };
+      if (!incomeCurrency || !nextCurrency || incomeCurrency === nextCurrency)
+        return null;
+      const rates: Record<string, number> = {};
+      for (const item of itemsByType.income) {
+        const currency = (item.refundCandidate ?? item.reimbursementCandidate)
+          ?.accountCurrency;
+        const rate = currency ? linkRates.getRate(currency) : null;
+        if (currency && rate) rates[currency] = rate.rate;
+      }
+      // 选择器刚确定的关联明细尚未进入 itemsByType，汇率从选择器取。
+      if (pickerTarget && pickerLinkRate)
+        rates[pickerTarget.accountCurrency] = pickerLinkRate.rate;
+      return { from: incomeCurrency, to: nextCurrency, rates };
+    });
   }
+
+  // 新币种的汇率到达后再换算；没有汇率的明细保持原数字。
+  useEffect(() => {
+    if (
+      !pendingAccountConversion ||
+      incomeCurrency !== pendingAccountConversion.to ||
+      linkRates.isLoading
+    )
+      return;
+    const { from, to, rates } = pendingAccountConversion;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 汇率异步到达后才能换算已填写的关联金额。
+    setPendingAccountConversion(null);
+    setItemsByType((current) => ({
+      ...current,
+      income: current.income.map((item) => {
+        const targetCurrency = (
+          item.refundCandidate ?? item.reimbursementCandidate
+        )?.accountCurrency;
+        if (!targetCurrency) return item;
+        const fromRate = rates[targetCurrency];
+        const toRate = linkRates.getRate(targetCurrency)?.rate;
+        if (!fromRate || !toRate) return item;
+        const amount = convertLinkAmountForAccountCurrency({
+          amount: item.amount,
+          fromCurrency: from,
+          toCurrency: to,
+          targetCurrency,
+          fromRate,
+          toRate,
+        });
+        return amount ? { ...item, amount } : item;
+      }),
+    }));
+  }, [pendingAccountConversion, incomeCurrency, linkRates]);
 
   function resolveLinkCandidate(candidate: TransactionRefundCandidate) {
     const targetCurrency = candidate.accountCurrency;

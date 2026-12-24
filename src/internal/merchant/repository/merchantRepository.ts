@@ -186,11 +186,6 @@ const merchantAliasWriteBusinessErrorCodes = {
   merchant_tags_invalid: merchantErrorCodes.merchantTagInvalid,
 } as const;
 
-const merchantTagWriteBusinessErrorCodes = {
-  merchant_tag_link_invalid: merchantErrorCodes.merchantTagInvalid,
-  merchant_tags_invalid: merchantErrorCodes.merchantTagInvalid,
-} as const;
-
 const merchantReorderBusinessErrorCodes = {
   ledger_not_found: merchantErrorCodes.ledgerInvalid,
   merchant_order_invalid: merchantErrorCodes.merchantOrderInvalid,
@@ -254,6 +249,9 @@ export type CreateMerchantInput = {
   siteUrl: string | null;
   tagIds?: string[];
   userId: string;
+  /** 新增时一起写入的别名与显示名（导入等不带别名的入口可省略）。 */
+  addedAliases?: string[];
+  preferredAlias?: string | null;
 };
 
 export type UpdateMerchantInput = CreateMerchantInput & {
@@ -735,6 +733,8 @@ export function createSupabaseMerchantRepository(
 
     async createMerchant(input) {
       const { data, error } = await supabase.rpc("create_merchant_with_tags", {
+        p_added_aliases: input.addedAliases ?? [],
+        p_preferred_alias: input.preferredAlias ?? null,
         p_icon_url: input.iconUrl,
         p_ledger_id: input.ledgerId,
         p_name: input.name,
@@ -751,7 +751,7 @@ export function createSupabaseMerchantRepository(
           { ledgerId: input.ledgerId },
           error,
           merchantErrorCodes.createFailed,
-          merchantTagWriteBusinessErrorCodes,
+          merchantAliasWriteBusinessErrorCodes,
         );
       }
 

@@ -15,7 +15,7 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
-import { ListSelectionContext } from "organisms/listSelection/useListSelection";
+import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import { useTransactionListViewState } from "organisms/transactions/TransactionMonthList/useTransactionListViewState";
@@ -23,6 +23,7 @@ import { PendingUploadBanner } from "organisms/transactions/TransactionSaveQueue
 import { usePendingTransactionOverlay } from "organisms/transactions/TransactionSaveQueue/usePendingTransactionOverlay";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
+import { openKeyboardBeforeNavigation } from "utils/keyboardProxy";
 import {
   emptyTransactionFilterOptions,
   type TransactionBatchVoidAction,
@@ -171,6 +172,8 @@ export function TransactionsTemplate({
   }
 
   function openSearchPage() {
+    // 点搜索直接弹出键盘，搜索页输入框聚焦后接手（#1373）。
+    openKeyboardBeforeNavigation();
     router.push(routePaths.transactionsSearch);
   }
 
@@ -253,9 +256,7 @@ export function TransactionsTemplate({
             {showFilterEmptyState ? (
               <EmptyState title={transactionFilterMessages.noResults} />
             ) : (
-              <ListSelectionContext.Provider
-                value={batchDelete.enabled ? selection : null}
-              >
+              <ListBatchDeleteScope batchDelete={batchDelete}>
                 <TransactionMonthList
                   key={`${viewVersion}:${groupView.groupBy}:${appliedFilterKey}:${groupView.groups
                     .map((group) => group.id)
@@ -267,7 +268,7 @@ export function TransactionsTemplate({
                   }
                   timeGroupView={groupView}
                 />
-              </ListSelectionContext.Provider>
+              </ListBatchDeleteScope>
             )}
           </>
         )}

@@ -41,16 +41,23 @@ export function RecurringEntriesSkeleton() {
   );
 }
 
-/** 定期记账编辑页读取中。 */
-export function RecurringEditorSkeleton() {
+/** 定期记账新增 / 编辑页读取中。 */
+export function RecurringEditorSkeleton({
+  create = false,
+}: {
+  create?: boolean;
+}) {
   return (
     <LoadingFade>
       <SettingsPageLayout
         back={{ href: routePaths.recurring, label: m.backToList }}
-        title={m.editTitle}
+        title={create ? m.createTitle : m.editTitle}
       >
         <Stack role="status" spacing={2.5}>
-          <Skeleton height={68} sx={itemSx} variant="rounded" />
+          <Stack spacing={1}>
+            <Skeleton height={68} sx={itemSx} variant="rounded" />
+            <Skeleton height={2 * 52} sx={itemSx} variant="rounded" />
+          </Stack>
           <Skeleton height={6 * 52} sx={itemSx} variant="rounded" />
           <Skeleton height={104} sx={itemSx} variant="rounded" />
         </Stack>

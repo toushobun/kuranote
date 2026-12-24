@@ -5,11 +5,10 @@ import type { ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 
-import { useSearchParams } from "next/navigation";
-
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { routePaths } from "config/paths";
-import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
+
+import { useTransactionReturnTo } from "./useTransactionReturnTo";
 
 /**
  * 新增 / 编辑记账页的顶栏：返回明细、居中标题、右侧操作。离开确认由页面的公共守卫统一处理。
@@ -22,10 +21,7 @@ export function TransactionPageTopBar({
   action?: ReactNode;
   title: string;
 }) {
-  const searchParams = useSearchParams();
-  const backHref =
-    getTransactionReturnTo(searchParams?.get("returnTo")) ??
-    routePaths.transactions;
+  const backHref = useTransactionReturnTo() ?? routePaths.transactions;
 
   return (
     <Box sx={newTransactionTopBarSx}>

@@ -1,10 +1,15 @@
 "use client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
-import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
+import { quickRecordButtonOrigin } from "organisms/navigation/bottomNavigationLayout";
+import {
+  useNavigationRevealOrigin,
+  useNavigationTransition,
+} from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import type { TransactionEntryMethod } from "types/transactions";
 import { useMerchantEntrySuggestions } from "./useMerchantEntrySuggestions";
+import { useTransactionReturnTo } from "./useTransactionReturnTo";
 
 export function useNewTransactionStepFlow({
   initialMethod,
@@ -20,7 +25,9 @@ export function useNewTransactionStepFlow({
   syncMethodUrl?: boolean;
 }) {
   const router = useRouter();
-  const returnTo = getTransactionReturnTo(useSearchParams()?.get("returnTo"));
+  const startNavigation = useNavigationTransition();
+  const revealOrigin = useNavigationRevealOrigin();
+  const returnTo = useTransactionReturnTo();
   const [method, setMethod] = useState(initialMethod);
   const { suggestions, suggestionsMerchantId, selectSuggestionMerchant } =
     useMerchantEntrySuggestions({ ledgerId });
@@ -37,6 +44,15 @@ export function useNewTransactionStepFlow({
     );
   }
 
+  // 关闭时记一笔缩回打开它的按钮（明细左滑「复制」等），没有时缩回底部导航的记账按钮（#1383）；
+  // 不能做动画时直接跳转。
+  function closeToReturnPage() {
+    const href = returnTo ?? routePaths.transactions;
+    const origin = revealOrigin() ?? quickRecordButtonOrigin();
+    if (startNavigation?.(href, "collapse", origin)) return;
+    router.push(href);
+  }
+
   return {
     method,
     suggestions,
@@ -47,8 +63,7 @@ export function useNewTransactionStepFlow({
       setPresetsOpen(false);
       router.refresh();
     },
-    onClose:
-      onClose ?? (() => router.push(returnTo ?? routePaths.transactions)),
+    onClose: onClose ?? closeToReturnPage,
     onMethodChange: changeMethod,
     flowHandlers: {
       onMerchantSelect: selectSuggestionMerchant,

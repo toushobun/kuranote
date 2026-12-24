@@ -18,10 +18,12 @@ import {
 import {
   buildActivityDiffRows,
   buildEntityDiffRows,
+  buildSettingDiffRows,
   buildTargetDiffRows,
   formatActivityDateTime,
   formatActivityTime,
   activityTouchesRecords,
+  getActivityActor,
   getActivityBlockedReason,
   getActivityShape,
   getActivityTargetHeading,
@@ -34,6 +36,33 @@ import {
 } from "./activityLogDisplay";
 
 describe("操作记录显示", () => {
+  it("经 API 令牌写入的操作人名字后面标上 API；定期记账优先", () => {
+    const members = {
+      "user-1": { avatarUrl: null, color: null, name: "鄧", userId: "user-1" },
+    };
+
+    expect(
+      getActivityActor(
+        members,
+        ledgerActivity({ actorUserId: "user-1", viaApiToken: true }),
+      )?.name,
+    ).toBe("鄧（API）");
+    expect(
+      getActivityActor(members, ledgerActivity({ actorUserId: "user-1" }))
+        ?.name,
+    ).toBe("鄧");
+    expect(
+      getActivityActor(
+        members,
+        ledgerActivity({
+          actorUserId: "user-1",
+          recurringAuto: true,
+          viaApiToken: true,
+        }),
+      )?.name,
+    ).toBe(m.recurringActor);
+  });
+
   it("按东京时间分成今天、昨天和日期", () => {
     const groups = groupActivitiesByDay(
       [
@@ -505,5 +534,106 @@ describe("操作记录显示", () => {
       "导入 · 随手记.xlsx",
     );
     expect(activityTouchesRecords(importActivity)).toBe(false);
+  });
+
+  it("定期记账：新增、开关、修改与删除", () => {
+    const snapshot = {
+      autoTime: "12:00",
+      content: {
+        accountId: "account-card",
+        amount: 80000,
+        categoryIds: ["category-life"],
+        merchantId: "merchant-family",
+        note: null,
+        targetAccountId: null,
+        type: "expense" as const,
+      },
+      dueAction: "auto",
+      enabled: true,
+      endDate: null,
+      name: "房租",
+      schedule: {
+        dayOfMonth: 25,
+        dayRule: "fixed" as const,
+        endDate: null,
+        frequency: "monthly" as const,
+        holidayCountry: "jp" as const,
+        holidayShift: "next" as const,
+        month: null,
+        startDate: "2026-12-01",
+        weekday: null,
+      },
+    };
+    const summary = {
+      failureCount: null,
+      name: "房租",
+      role: null,
+      successCount: null,
+    };
+    const recurring = (overrides: Parameters<typeof settingTarget>[0]) =>
+      settingTarget({
+        after: summary,
+        afterSnapshot: snapshot,
+        before: summary,
+        beforeSnapshot: snapshot,
+        targetId: "recurring-1",
+        targetType: "recurring",
+        ...overrides,
+      });
+
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [recurring({ change: "create" })] }),
+      ),
+    ).toBe(m.verbs.setting.recurringCreate);
+    expect(
+      getActivityVerb(
+        ledgerActivity({ targets: [recurring({ change: "delete" })] }),
+      ),
+    ).toBe(m.verbs.setting.recurringDelete);
+
+    const disabled = ledgerActivity({
+      targets: [recurring({ afterSnapshot: { ...snapshot, enabled: false } })],
+    });
+    expect(getActivityVerb(disabled)).toBe(m.verbs.setting.recurringDisable);
+    expect(getActivityTargetText(disabled, activityNames)).toBe("房租");
+
+    const edited = ledgerActivity({
+      targets: [
+        recurring({
+          afterSnapshot: {
+            ...snapshot,
+            content: { ...snapshot.content, amount: 85000 },
+            schedule: {
+              ...snapshot.schedule,
+              dayRule: "last_workday",
+              holidayShift: "none",
+            },
+          },
+        }),
+      ],
+    });
+    expect(getActivityVerb(edited)).toBe(m.verbs.setting.recurringUpdate);
+    expect(getActivityTargetText(edited, activityNames)).toBe(
+      "日期 每月 25 日 · 遇休息日顺延 → 每月最后一个工作日、记什么 全家 · ¥80,000 → 全家 · ¥85,000",
+    );
+    // 旧格式（只比较是否改过的摘要值）不显示。
+    expect(
+      buildSettingDiffRows(
+        { ...snapshot, content: "c1", schedule: "s1" },
+        { ...snapshot, content: "c2", schedule: "s2" },
+        activityNames,
+      ),
+    ).toEqual([]);
+
+    const unnamed = recurring({
+      after: { ...summary, name: "" },
+      before: null,
+      beforeSnapshot: null,
+      change: "create",
+    });
+    expect(getSingleTargetText(unnamed, activityNames)).toBe(
+      `定期记账 · ${m.unnamed}`,
+    );
   });
 });

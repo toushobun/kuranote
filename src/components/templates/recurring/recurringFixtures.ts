@@ -1,4 +1,6 @@
 import type { RecurringEntryView } from "internal/recurring";
+
+import type { RecurringEntryDraft } from "./RecurringEntryEditor/RecurringEntryEditor";
 import type { RecurringTemplateLookups } from "utils/recurring/recurringTemplateSummary";
 
 const id = (n: number) =>
@@ -23,9 +25,12 @@ export const recurringLookups: RecurringTemplateLookups = {
 };
 
 export const rentEntry: RecurringEntryView = {
+  autoTime: "12:00",
   canEdit: true,
   createdBy: id(9),
   dueAction: "auto",
+  enabled: true,
+  name: "房租",
   generateFrom: "2026-12-01",
   id: id(10),
   nextDueDate: "2026-12-30",
@@ -51,9 +56,12 @@ export const rentEntry: RecurringEntryView = {
 };
 
 export const cardEntry: RecurringEntryView = {
+  autoTime: "12:00",
   canEdit: true,
   createdBy: id(9),
   dueAction: "remind",
+  enabled: true,
+  name: null,
   generateFrom: "2026-12-01",
   id: id(11),
   nextDueDate: "2027-01-27",
@@ -79,3 +87,15 @@ export const cardEntry: RecurringEntryView = {
     type: "transfer",
   },
 };
+
+/** 编辑页的初始草稿。 */
+export function draftOf(entry: RecurringEntryView): RecurringEntryDraft {
+  return {
+    autoTime: entry.autoTime,
+    dueAction: entry.dueAction,
+    enabled: entry.enabled,
+    name: entry.name,
+    schedule: entry.schedule,
+    template: entry.template,
+  };
+}

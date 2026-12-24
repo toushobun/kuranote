@@ -21,6 +21,9 @@ import { merchantAliasMaxLength } from "config/merchantLimits";
 
 export type MerchantAliasDraft = { id: string; alias: string };
 
+/** 抽屉里新加、尚未保存的别名 id 前缀。 */
+export const newMerchantAliasIdPrefix = "new:";
+
 type MerchantDisplayNameDrawerProps = {
   aliases: MerchantAliasDraft[];
   merchantName: string;
@@ -84,7 +87,7 @@ export function MerchantDisplayNameDrawer({
     }
     setDraftAliases((current) => [
       ...current,
-      { id: `new:${crypto.randomUUID()}`, alias: value },
+      { id: `${newMerchantAliasIdPrefix}${crypto.randomUUID()}`, alias: value },
     ]);
     setNewAlias("");
     setError(null);
