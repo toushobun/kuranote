@@ -39,6 +39,7 @@ export const flowMessages = {
   addItem: "添加明细",
   automaticNotice: "已按照你的习惯自动添加部分内容",
   total: "合计",
+  receiptTotalTooSmall: (minimum: string) => `不能小于明细合计 ${minimum}`,
   // 合计下方的小字，各项之间用「 · 」分隔。
   totalBreakdown: {
     expense: "支出",

@@ -1,3 +1,4 @@
+import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import type {
   TransactionCategoryOption,
   TransactionType,
@@ -60,7 +61,7 @@ export function buildCategoryPickerGroups(
   return categories.reduce<CategoryPickerGroup[]>((groups, category) => {
     const groupId =
       category.parentId ??
-      (category.systemKey === "transfer_fee" ? category.id : "");
+      (isRootExpenseSystemKey(category.systemKey) ? category.id : "");
     const groupName = category.parentName ?? category.name;
     const group = groups.find((currentGroup) => currentGroup.id === groupId);
 

@@ -1,4 +1,5 @@
 "use client";
+import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import {
   adjustLinkCandidate,
   getLinkCandidateDefaultAmount,
@@ -188,7 +189,7 @@ export function useTransactionForm({
     () =>
       categoryOptions.filter(
         (category) =>
-          (!category.systemKey || category.systemKey === "transfer_fee") &&
+          (!category.systemKey || isRootExpenseSystemKey(category.systemKey)) &&
           (category.type === "expense" || category.type === "income"),
       ),
     [categoryOptions],

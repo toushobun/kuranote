@@ -66,6 +66,7 @@ export type CategorySummaryDbRow = {
     | "refund"
     | "reimbursement"
     | "transfer_fee"
+    | "consumption_tax"
     | null;
   id: string;
   name: string;
