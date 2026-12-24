@@ -75,13 +75,14 @@ describe("TransactionsNewLoadingPage", () => {
     ).toBe(true);
   });
 
-  it("关闭按钮占位与真实 IconButton 同为 40px，标题栏高度一致", () => {
+  it("关闭与「切换方式」直接显示真实按钮，读取完成前不能点", () => {
     render(<TransactionsNewLoadingPage />);
     const heading = screen.getByRole("heading", { name: "从商家记账" });
-    const closePlaceholder = heading.previousElementSibling as HTMLElement;
+    const close = heading.previousElementSibling?.querySelector("button");
 
-    expect(getComputedStyle(closePlaceholder).width).toBe("40px");
-    expect(getComputedStyle(closePlaceholder).height).toBe("40px");
+    expect(close).toHaveAttribute("aria-label", "关闭记账");
+    expect(close?.closest("[inert]")).not.toBeNull();
+    expect(screen.getByText("切换方式").closest("[inert]")).not.toBeNull();
   });
 });
 

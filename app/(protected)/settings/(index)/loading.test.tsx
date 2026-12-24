@@ -20,6 +20,16 @@ describe("SettingsLoadingPage", () => {
   it("一级页面不显示返回按钮", () => {
     const { container } = render(<SettingsLoadingPage />);
 
-    expect(within(container).queryByRole("link")).not.toBeInTheDocument();
+    expect(
+      within(container).queryByRole("link", { name: /返回/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("菜单入口直接显示，可以点进各页面", () => {
+    const { container } = render(<SettingsLoadingPage />);
+
+    expect(
+      within(container).getByRole("link", { name: "账户管理" }),
+    ).toHaveAttribute("href", "/accounts");
   });
 });

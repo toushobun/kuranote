@@ -2,16 +2,15 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
 import { routePaths } from "config/paths";
 import { settingsProfilePageMessages as messages } from "config/settingsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { SettingsEntryGroupSkeleton } from "organisms/settings/SettingsEntryList/SettingsEntryGroupSkeleton";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { SettingsProfileEntryGroups } from "templates/settings/SettingsProfile";
 
-// 与个人主页结构一致：个人资料 1 行、账号安全 2 行、其他 1 行、账号操作 1 行。
-const profileLoadingGroupSizes = [1, 2, 1, 1] as const;
-
+// 入口列表直接显示（读取完成前不能点），只有头像、昵称、邮箱画成骨架。
 export default function SettingsProfileLoading() {
   return (
     <LoadingFade>
@@ -30,9 +29,11 @@ export default function SettingsProfileLoading() {
                 </Stack>
               </Stack>
             </SectionCard>
-            {profileLoadingGroupSizes.map((count, groupIndex) => (
-              <SettingsEntryGroupSkeleton count={count} key={groupIndex} />
-            ))}
+            <LoadingInert>
+              <Stack spacing={1.25}>
+                <SettingsProfileEntryGroups />
+              </Stack>
+            </LoadingInert>
           </Stack>
         </Box>
       </SettingsPageLayout>

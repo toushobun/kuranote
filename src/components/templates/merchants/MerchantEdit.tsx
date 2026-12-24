@@ -86,17 +86,10 @@ export function MerchantEditTemplate({
         action={
           <form action={archive.action} ref={archiveFormRef}>
             <input name="merchantId" type="hidden" value={merchant.id} />
-            <Button
-              color="error"
+            <MerchantArchiveButton
               disabled={archive.pending}
               onClick={archiveConfirmation.show}
-              size="small"
-              sx={{ borderRadius: `${designTokens.radius.full}px` }}
-              type="button"
-              variant="outlined"
-            >
-              {merchantText.archive}
-            </Button>
+            />
           </form>
         }
         back={{
@@ -146,5 +139,28 @@ export function MerchantEditTemplate({
         <UnsavedChangesDialog {...guard.dialogProps} />
       </SettingsPageLayout>
     </BackLayerScope>
+  );
+}
+
+/** 商家编辑页右上角的「删除」；加载画面里也直接显示。 */
+export function MerchantArchiveButton({
+  disabled = false,
+  onClick,
+}: {
+  disabled?: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <Button
+      color="error"
+      disabled={disabled}
+      onClick={onClick}
+      size="small"
+      sx={{ borderRadius: `${designTokens.radius.full}px` }}
+      type="button"
+      variant="outlined"
+    >
+      {merchantText.archive}
+    </Button>
   );
 }

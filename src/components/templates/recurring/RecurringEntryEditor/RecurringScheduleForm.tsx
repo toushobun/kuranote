@@ -299,19 +299,11 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
             )}
           </DataItemCard>
         </Section>
-        <PrimaryActionButton
-          fullWidth
-          onClick={() => void save()}
-          pending={saving}
-          pendingLabel={m.saving}
-        >
-          {m.save}
-        </PrimaryActionButton>
-        {entry ? (
-          <Button color="error" onClick={() => void remove()}>
-            {m.delete}
-          </Button>
-        ) : null}
+        <RecurringEditorActions
+          onDelete={entry ? () => void remove() : undefined}
+          onSave={() => void save()}
+          saving={saving}
+        />
       </Stack>
 
       <OptionDrawer
@@ -596,3 +588,35 @@ const contentButtonSx = {
   textAlign: "left",
   width: "100%",
 } as const;
+
+/** 定期记账新增 / 编辑页底部的保存与删除（编辑时）；加载画面里也直接显示。 */
+export function RecurringEditorActions({
+  onDelete,
+  onSave,
+  saving = false,
+  showDelete = Boolean(onDelete),
+}: {
+  onDelete?: () => void;
+  onSave?: () => void;
+  saving?: boolean;
+  /** 加载画面里不传 onDelete 也要显示删除。 */
+  showDelete?: boolean;
+}) {
+  return (
+    <Stack spacing={2.5}>
+      <PrimaryActionButton
+        fullWidth
+        onClick={onSave}
+        pending={saving}
+        pendingLabel={m.saving}
+      >
+        {m.save}
+      </PrimaryActionButton>
+      {showDelete ? (
+        <Button color="error" onClick={onDelete}>
+          {m.delete}
+        </Button>
+      ) : null}
+    </Stack>
+  );
+}

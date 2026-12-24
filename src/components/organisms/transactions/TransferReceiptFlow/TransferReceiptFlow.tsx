@@ -1,5 +1,4 @@
 "use client";
-import Button from "@mui/material/Button";
 import DialogContent from "@mui/material/DialogContent";
 import { useActionState, useState } from "react";
 
@@ -26,6 +25,7 @@ import type {
   TransactionEntryMethod,
   TransferDraftValues,
 } from "types/transactions";
+import { EntryMethodSwitchButton } from "organisms/transactions/EntryMethodDrawer/EntryMethodSwitchButton";
 
 const transferFormId = "new-transfer-transaction-form";
 
@@ -83,13 +83,10 @@ function TransferReceiptFlowContent(
           closeLabel={m.close}
           title={m.transferTitle}
           titleAction={
-            <Button
-              size="small"
+            <EntryMethodSwitchButton
               disabled={saving}
               onClick={() => setMethodOpen(true)}
-            >
-              {m.switchMethod}
-            </Button>
+            />
           }
         >
           <DialogContent

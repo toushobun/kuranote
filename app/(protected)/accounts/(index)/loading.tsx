@@ -3,12 +3,16 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { accountPageMessages } from "config/accountMessages";
 import { routePaths } from "config/paths";
+import {
+  AccountCreateButton,
+  AccountTypeFilterRow,
+} from "templates/accounts/Accounts";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
-import { designTokens } from "theme/theme";
 
 const accountLoadingRows = 4;
 
@@ -22,14 +26,7 @@ export default function AccountsLoadingPage() {
       >
         <SettingsPageLayout
           stickyHeader
-          action={
-            <Skeleton
-              height={30}
-              sx={{ borderRadius: `${designTokens.radius.full}px` }}
-              variant="rounded"
-              width={104}
-            />
-          }
+          action={<AccountCreateButton />}
           back={{
             href: routePaths.settings,
             label: accountPageMessages.backToSettings,
@@ -51,16 +48,9 @@ export default function AccountsLoadingPage() {
               </Stack>
             </DataItemCard>
 
-            <Stack direction="row" spacing={0.7}>
-              {Array.from({ length: 5 }, (_, index) => (
-                <Skeleton
-                  height={32}
-                  key={index}
-                  variant="rounded"
-                  width={58}
-                />
-              ))}
-            </Stack>
+            <LoadingInert>
+              <AccountTypeFilterRow value="all" />
+            </LoadingInert>
 
             <DataItemCardList>
               {Array.from({ length: accountLoadingRows }, (_, index) => (

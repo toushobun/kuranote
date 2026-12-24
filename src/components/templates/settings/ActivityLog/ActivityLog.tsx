@@ -50,6 +50,35 @@ export type ActivityLogTemplateProps = {
   undoAction: UndoLedgerActivityAction;
 };
 
+/** 操作记录的对象类型筛选（全部 / 记录 / 商家…）；加载画面里显示「全部」选中的同一排。 */
+export function ActivityTargetTypeFilterRow({
+  onChange,
+  value,
+}: {
+  onChange?: (type: ActivityFilterType | null) => void;
+  value: ActivityFilterType | null;
+}) {
+  return (
+    <Stack
+      direction="row"
+      spacing={0.75}
+      sx={{ overflowX: "auto", pb: 0.25, scrollbarWidth: "none" }}
+    >
+      {targetTypeFilters.map((type) => (
+        <Chip
+          color={type === value ? "primary" : "default"}
+          key={type ?? "all"}
+          label={type ? m.targetLabels[type] : m.allTypes}
+          onClick={() => {
+            if (type !== value) onChange?.(type);
+          }}
+          variant={type === value ? "filled" : "outlined"}
+        />
+      ))}
+    </Stack>
+  );
+}
+
 /** 操作记录（#1324）：谁对哪笔记录做了什么，7 天内可以撤回。 */
 export function ActivityLogTemplate({
   canUndo,
@@ -65,23 +94,10 @@ export function ActivityLogTemplate({
   const { actorUserId, targetType } = log.filters;
 
   const filterRow = (
-    <Stack
-      direction="row"
-      spacing={0.75}
-      sx={{ overflowX: "auto", pb: 0.25, scrollbarWidth: "none" }}
-    >
-      {targetTypeFilters.map((type) => (
-        <Chip
-          color={type === targetType ? "primary" : "default"}
-          key={type ?? "all"}
-          label={type ? m.targetLabels[type] : m.allTypes}
-          onClick={() => {
-            if (type !== targetType) log.changeFilters({ targetType: type });
-          }}
-          variant={type === targetType ? "filled" : "outlined"}
-        />
-      ))}
-    </Stack>
+    <ActivityTargetTypeFilterRow
+      onChange={(type) => log.changeFilters({ targetType: type })}
+      value={targetType}
+    />
   );
 
   return (

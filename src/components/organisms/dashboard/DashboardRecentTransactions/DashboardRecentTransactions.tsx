@@ -27,34 +27,7 @@ export function DashboardRecentTransactions({
 }: DashboardRecentTransactionsProps) {
   return (
     <Stack spacing={1}>
-      <Stack
-        direction="row"
-        sx={{ alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Typography
-          sx={{ color: "text.primary", fontSize: 15, fontWeight: 900 }}
-        >
-          近期记录
-        </Typography>
-        {hasLedger ? (
-          <MuiLink
-            component={Link}
-            href={routePaths.transactions}
-            sx={{
-              color: "text.secondary",
-              fontSize: 12,
-              fontWeight: 800,
-              textDecoration: "none",
-            }}
-          >
-            查看全部
-          </MuiLink>
-        ) : (
-          <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
-            需先创建账本
-          </Typography>
-        )}
-      </Stack>
+      <DashboardRecentTransactionsHeader hasLedger={hasLedger} />
 
       <SectionCard
         sx={{
@@ -90,6 +63,42 @@ export function DashboardRecentTransactions({
           </Typography>
         )}
       </SectionCard>
+    </Stack>
+  );
+}
+
+/** 「近期记录」标题与「查看全部」；加载画面里也直接显示。 */
+export function DashboardRecentTransactionsHeader({
+  hasLedger = true,
+}: {
+  hasLedger?: boolean;
+}) {
+  return (
+    <Stack
+      direction="row"
+      sx={{ alignItems: "center", justifyContent: "space-between" }}
+    >
+      <Typography sx={{ color: "text.primary", fontSize: 15, fontWeight: 900 }}>
+        近期记录
+      </Typography>
+      {hasLedger ? (
+        <MuiLink
+          component={Link}
+          href={routePaths.transactions}
+          sx={{
+            color: "text.secondary",
+            fontSize: 12,
+            fontWeight: 800,
+            textDecoration: "none",
+          }}
+        >
+          查看全部
+        </MuiLink>
+      ) : (
+        <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
+          需先创建账本
+        </Typography>
+      )}
     </Stack>
   );
 }

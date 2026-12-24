@@ -19,7 +19,8 @@ type DataImportFileCardProps = {
   error?: string;
   fileName: string | null;
   isChecking: boolean;
-  onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  /** 加载画面里只显示、不能选，可以不传。 */
+  onFileChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 };
 
 /** 导入页的选文件卡：选文件前显示说明与按钮，选完显示文件名行与「重新选择」。 */

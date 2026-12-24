@@ -2,16 +2,23 @@ import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
 import { apiTokenMessages as m } from "config/apiTokenMessages";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { ApiTokenCreateButton } from "templates/settings/SettingsApiTokens";
 
 export default function SettingsApiTokensLoading() {
   return (
     <LoadingFade>
       <SettingsPageLayout
         stickyHeader
+        action={
+          <LoadingInert>
+            <ApiTokenCreateButton />
+          </LoadingInert>
+        }
         back={{ href: routePaths.settingsProfile, label: m.backToProfile }}
         title={m.title}
       >

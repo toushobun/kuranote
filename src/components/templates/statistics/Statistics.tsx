@@ -3,10 +3,12 @@
 import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import IconButton from "@mui/material/IconButton";
+import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import NextLink from "next/link";
-import { type MouseEvent, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { type MouseEvent, type ReactNode, useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
 import {
@@ -30,7 +32,11 @@ import {
   statisticsPageContentSpacing,
   statisticsPageContentSx,
 } from "./statisticsPageLayout";
-import { rankingTransactionsHref, statisticsViewHref } from "./statisticsUrl";
+import {
+  parseStatisticsViewParams,
+  rankingTransactionsHref,
+  statisticsViewHref,
+} from "./statisticsUrl";
 
 type StatisticsTemplateProps = StatisticsViewData & {
   /** 网址里的收支方向与排行页签（从明细页返回时恢复，#1337）。 */
@@ -95,38 +101,11 @@ export function StatisticsTemplate({
       spacing={statisticsPageContentSpacing}
       sx={statisticsPageContentSx}
     >
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{ alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Typography component="h1" sx={statisticsTitleSx}>
-          {statisticsPageMessages.title}
-        </Typography>
-        <Stack direction="row" sx={monthSwitcherSx}>
-          <IconButton
-            aria-label={statisticsPageMessages.monthSwitcher.previous}
-            component={NextLink}
-            href={statisticsMonthHref(previousMonth)}
-            size="small"
-            sx={monthButtonSx}
-          >
-            <ChevronLeftRoundedIcon />
-          </IconButton>
-          <Typography component="p" sx={monthLabelSx}>
-            {monthLabel}
-          </Typography>
-          <IconButton
-            aria-label={statisticsPageMessages.monthSwitcher.next}
-            component={NextLink}
-            href={statisticsMonthHref(nextMonth)}
-            size="small"
-            sx={monthButtonSx}
-          >
-            <ChevronRightRoundedIcon />
-          </IconButton>
-        </Stack>
-      </Stack>
+      <StatisticsPageHeader
+        monthLabel={monthLabel}
+        nextHref={statisticsMonthHref(nextMonth)}
+        previousHref={statisticsMonthHref(previousMonth)}
+      />
 
       <FlowTypeTabs
         ariaLabel={statisticsPageMessages.flowTabsLabel}
@@ -181,6 +160,94 @@ export function StatisticsTemplate({
         />
       )}
     </Stack>
+  );
+}
+
+/**
+ * 统计页标题与月份切换。加载画面里月份还不知道：箭头照常显示，月份画成骨架。
+ */
+export function StatisticsPageHeader({
+  monthLabel,
+  nextHref,
+  previousHref,
+}: {
+  monthLabel?: string;
+  nextHref?: string;
+  previousHref?: string;
+}) {
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{ alignItems: "center", justifyContent: "space-between" }}
+    >
+      <Typography component="h1" sx={statisticsTitleSx}>
+        {statisticsPageMessages.title}
+      </Typography>
+      <Stack direction="row" sx={monthSwitcherSx}>
+        <MonthSwitchButton
+          href={previousHref}
+          label={statisticsPageMessages.monthSwitcher.previous}
+        >
+          <ChevronLeftRoundedIcon />
+        </MonthSwitchButton>
+        {monthLabel ? (
+          <Typography component="p" sx={monthLabelSx}>
+            {monthLabel}
+          </Typography>
+        ) : (
+          <Skeleton sx={{ ...monthLabelSx, mx: 0.5 }} width={88} />
+        )}
+        <MonthSwitchButton
+          href={nextHref}
+          label={statisticsPageMessages.monthSwitcher.next}
+        >
+          <ChevronRightRoundedIcon />
+        </MonthSwitchButton>
+      </Stack>
+    </Stack>
+  );
+}
+
+function MonthSwitchButton({
+  children,
+  href,
+  label,
+}: {
+  children: ReactNode;
+  href?: string;
+  label: string;
+}) {
+  return href ? (
+    <IconButton
+      aria-label={label}
+      component={NextLink}
+      href={href}
+      size="small"
+      sx={monthButtonSx}
+    >
+      {children}
+    </IconButton>
+  ) : (
+    <IconButton aria-label={label} size="small" sx={monthButtonSx}>
+      {children}
+    </IconButton>
+  );
+}
+
+/** 加载画面里的「支出 / 收入」：按网址里的收支方向显示，读取完成前不能切换。 */
+export function StatisticsLoadingFlowTabs() {
+  const searchParams = useSearchParams();
+  // 没有路由上下文（测试等）时用默认方向。
+  const { flow } = parseStatisticsViewParams(
+    searchParams ? Object.fromEntries(searchParams.entries()) : {},
+  );
+  return (
+    <FlowTypeTabs
+      ariaLabel={statisticsPageMessages.flowTabsLabel}
+      disabled
+      value={flow}
+    />
   );
 }
 
