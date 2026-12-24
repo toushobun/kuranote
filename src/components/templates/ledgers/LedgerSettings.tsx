@@ -88,7 +88,6 @@ import {
 import {
   useLedgerSettingsSave,
   type LedgerSettingsSaveAction,
-  type LedgerSettingsValues,
 } from "./useLedgerSettingsSave";
 
 type SettingsAction = LedgerSettingsSaveAction;
@@ -219,10 +218,6 @@ function LedgerSettingsContent({
     ledger,
   });
   const confirm = useConfirmDialog();
-  const [confirmingFeature, setConfirmingFeature] = useState<Partial<
-    Pick<LedgerSettingsValues, LedgerFeatureField>
-  > | null>(null);
-  const featureValues = { ...settings.values, ...confirmingFeature };
   const enqueuedErrorKeysRef = useRef(new Set<string>());
   const errorFeedbackIdRef = useRef(0);
   const clearResultParam = useClearQueryParam("result");
@@ -264,9 +259,7 @@ function LedgerSettingsContent({
   }
 
   async function toggleFeature(field: LedgerFeatureField, checked: boolean) {
-    if (confirmingFeature) return;
-    // 弹窗期间开关先停在新位置，取消后拨回。
-    setConfirmingFeature({ [field]: checked });
+    // 弹窗期间开关不动，点了确认才拨过去并保存。
     const copy =
       ledgerSettingsPageMessages.featureConfirm[field][
         checked ? "enable" : "disable"
@@ -278,7 +271,6 @@ function LedgerSettingsContent({
       description: copy.description,
       title: copy.title,
     });
-    setConfirmingFeature(null);
     if (confirmed) void settings.save({ [field]: checked }, field);
   }
 
@@ -359,7 +351,7 @@ function LedgerSettingsContent({
           showLabel
         >
           <SettingsSwitchEntry
-            checked={featureValues.transactionItemSpecialStatusEnabled}
+            checked={settings.values.transactionItemSpecialStatusEnabled}
             description={ledgerSettingsPageMessages.specialStatusDescription}
             disabled={
               !canEditLedger ||
@@ -375,12 +367,12 @@ function LedgerSettingsContent({
               settings.pendingField === "transactionItemSpecialStatusEnabled"
             }
           >
-            {featureValues.transactionItemSpecialStatusEnabled ? (
+            {settings.values.transactionItemSpecialStatusEnabled ? (
               <LedgerSpecialStatusBadges />
             ) : null}
           </SettingsSwitchEntry>
           <SettingsSwitchEntry
-            checked={featureValues.multiAccountPaymentEnabled}
+            checked={settings.values.multiAccountPaymentEnabled}
             disabled={
               !canEditLedger ||
               settings.pendingField === "transactionItemSpecialStatusEnabled"
