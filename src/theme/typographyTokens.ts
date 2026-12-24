@@ -17,12 +17,6 @@ export const typographyFontFamilies = {
 } as const;
 
 export const typographyStyles = {
-  brandTitle: {
-    fontFamily: typographyFontFamilies.brand,
-    fontWeight: 700,
-    letterSpacing: "0.02em",
-    lineHeight: 1.25,
-  },
   pageTitle: {
     fontFamily: typographyFontFamilies.brand,
     fontWeight: 700,

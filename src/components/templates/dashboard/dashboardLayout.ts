@@ -14,8 +14,10 @@ export const dashboardHeroLayout = {
   overlayOpacity: 0.5,
   overlayWidth: "55%",
   subtitleFontSize: { xs: 12, sm: 13 },
-  titleFontSize: { xs: 28, sm: 33 },
-  // 标题相对欢迎区的微调位置（px），不影响问候语排版。
+  // 「暮记」字标（单色遮罩图，按主题填渐变色）的高度与宽高比。
+  titleLogoAspectRatio: "433 / 200",
+  titleLogoHeight: { xs: 40, sm: 47 },
+  // 字标相对欢迎区的微调位置（px），不影响问候语排版。
   titleOffsetLeft: 8,
   titleOffsetTop: 12,
   welcomeHeight: { xs: 178, sm: 205 },
