@@ -1,0 +1,1 @@
+import{c as e,i as t}from"./preload-helper-D2yxXLVK.js";import{t as n}from"./react-DAMDAfNa.js";import{n as r,t as i}from"./listSelectionMessages-2-1miIpv.js";function a(e,t=!0){let n=(0,o.useContext)(s);return!n||!t?[]:[{key:`delete`,label:r.delete,onClick:()=>n(e),tone:`delete`}]}var o,s,c=t((()=>{o=e(n()),i(),s=(0,o.createContext)(null)}));export{c as n,a as r,s as t};
