@@ -59,7 +59,7 @@ const inactiveIconBackground = "var(--user-theme-segment-bg)";
 
 type QuickAction = {
   href?: string;
-  /** 点一下选照片（拍照记账 #1420）。 */
+  /** 拍照记账（#1420）。 */
   onPhotoSelect?: (file: File) => void;
   icon: ReactNode;
   id: string;
