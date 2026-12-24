@@ -268,6 +268,28 @@ describe("createSupabaseMerchantRepository", () => {
         userId,
       }),
     ).resolves.toBe(newMerchantId);
+    expect(supabase.rpc).toHaveBeenLastCalledWith(
+      "create_merchant_with_tags",
+      expect.objectContaining({ p_added_aliases: [], p_preferred_alias: null }),
+    );
+
+    await repository.createMerchant({
+      addedAliases: ["来福"],
+      iconUrl: null,
+      ledgerId,
+      name: "LIFE",
+      note: null,
+      preferredAlias: "来福",
+      siteUrl: null,
+      userId,
+    });
+    expect(supabase.rpc).toHaveBeenLastCalledWith(
+      "create_merchant_with_tags",
+      expect.objectContaining({
+        p_added_aliases: ["来福"],
+        p_preferred_alias: "来福",
+      }),
+    );
   });
 
   it("唯一约束冲突会转换为安全的 ConflictError", async () => {
@@ -340,23 +362,31 @@ describe("createSupabaseMerchantRepository", () => {
         supabase.client as never,
         createLogger(),
       );
-      const operation = repository.updateMerchant({
+      const merchantInput = {
         addedAliases: [],
-        archivedAliasIds: [],
         preferredAlias: null,
         iconUrl: null,
         ledgerId,
-        merchantId,
         name: "LIFE",
         note: null,
         siteUrl: null,
         userId,
-      });
-      await expect(operation).rejects.toMatchObject({
-        code: merchantErrorCodes.aliasInvalid,
-        message: merchantErrorMessages[merchantErrorCodes.aliasInvalid],
-      });
-      await expect(operation).rejects.toBeInstanceOf(ValidationError);
+      };
+      // 新增与编辑共用同一套别名校验错误。
+      for (const operation of [
+        repository.createMerchant(merchantInput),
+        repository.updateMerchant({
+          ...merchantInput,
+          archivedAliasIds: [],
+          merchantId,
+        }),
+      ]) {
+        await expect(operation).rejects.toMatchObject({
+          code: merchantErrorCodes.aliasInvalid,
+          message: merchantErrorMessages[merchantErrorCodes.aliasInvalid],
+        });
+        await expect(operation).rejects.toBeInstanceOf(ValidationError);
+      }
     },
   );
 

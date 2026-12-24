@@ -2678,7 +2678,7 @@ COMMENT ON FUNCTION "public"."create_merchant_tag"("p_ledger_id" "uuid", "p_name
 
 
 
-CREATE OR REPLACE FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) RETURNS "uuid"
+CREATE OR REPLACE FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[] DEFAULT '{}'::"text"[], "p_preferred_alias" "text" DEFAULT NULL::"text") RETURNS "uuid"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -2729,12 +2729,29 @@ begin
     select v_merchant_id, submitted.tag_id
     from unnest(coalesce(p_tag_ids, '{}'::uuid[])) submitted(tag_id);
 
+    if p_added_aliases is null
+       or cardinality(p_added_aliases) > 0
+       or p_preferred_alias is not null then
+        perform public.update_merchant_with_tags(
+            p_ledger_id => p_ledger_id,
+            p_merchant_id => v_merchant_id,
+            p_name => p_name,
+            p_website_url => p_website_url,
+            p_icon_url => p_icon_url,
+            p_note => p_note,
+            p_tag_ids => coalesce(p_tag_ids, '{}'::uuid[]),
+            p_added_aliases => p_added_aliases,
+            p_archived_alias_ids => '{}'::uuid[],
+            p_preferred_alias => p_preferred_alias
+        );
+    end if;
+
     return v_merchant_id;
 end;
 $$;
 
 
-ALTER FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) OWNER TO "postgres";
+ALTER FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[], "p_preferred_alias" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."create_recurring_entry_transaction"("p_recurring_entry_id" "uuid", "p_due_date" "date", "p_transaction_at" timestamp with time zone, "p_payload" "jsonb") RETURNS "uuid"
@@ -16607,8 +16624,8 @@ GRANT ALL ON FUNCTION "public"."create_merchant_tag"("p_ledger_id" "uuid", "p_na
 
 
 
-REVOKE ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[]) TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[], "p_preferred_alias" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."create_merchant_with_tags"("p_ledger_id" "uuid", "p_name" "text", "p_website_url" "text", "p_icon_url" "text", "p_note" "text", "p_tag_ids" "uuid"[], "p_added_aliases" "text"[], "p_preferred_alias" "text") TO "authenticated";
 
 
 

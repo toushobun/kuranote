@@ -2,6 +2,10 @@ import { describeUnsavedFormPage } from "test/unsavedFormPage";
 import { backFromGuard, setupGuardHistoryMock } from "test/mockGuardHistory";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import {
+  addMerchantAlias,
+  openMerchantDisplayNameDrawer,
+} from "test/merchantDisplayNameDrawer";
+import {
   cleanup,
   fireEvent,
   render,
@@ -47,16 +51,6 @@ function renderTemplate(updateMerchantAction: MerchantStateAction = action) {
   );
 }
 
-function openDrawer() {
-  fireEvent.click(screen.getByRole("button", { name: "管理显示名与别名" }));
-}
-
-function addAlias(alias: string) {
-  const input = screen.getByRole("textbox", { name: "输入新的别名" });
-  fireEvent.change(input, { target: { value: alias } });
-  fireEvent.click(screen.getByRole("button", { name: "添加" }));
-}
-
 function editFormData() {
   return new FormData(
     document.getElementById("merchant-edit-form") as HTMLFormElement,
@@ -81,11 +75,11 @@ describe("MerchantEditTemplate #1125", () => {
     fireEvent.change(screen.getByLabelText(/商家名称/), {
       target: { value: "新正式名" },
     });
-    openDrawer();
+    openMerchantDisplayNameDrawer();
     expect(
       screen.getByRole("button", { name: "将新正式名设为展示名" }),
     ).toBeInTheDocument();
-    addAlias("ライフ");
+    addMerchantAlias("ライフ");
     expect(
       screen.getByRole("button", { name: "将ライフ设为展示名" }),
     ).toBeInTheDocument();
@@ -100,8 +94,8 @@ describe("MerchantEditTemplate #1125", () => {
 
   it("抽屉草稿在返回键关闭时丢弃且不触发页面离开", async () => {
     renderTemplate();
-    openDrawer();
-    addAlias("返回时丢弃");
+    openMerchantDisplayNameDrawer();
+    addMerchantAlias("返回时丢弃");
     await backFromGuard();
     await waitFor(() =>
       expect(
@@ -121,7 +115,7 @@ describe("MerchantEditTemplate #1125", () => {
       errorKey: "failed",
     }));
     renderTemplate(save);
-    openDrawer();
+    openMerchantDisplayNameDrawer();
     fireEvent.click(screen.getByRole("button", { name: "移除别名来福" }));
     expect(
       screen.getByRole("heading", { name: "删除别名「来福」？" }),
@@ -130,7 +124,7 @@ describe("MerchantEditTemplate #1125", () => {
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "移除别名来福" })).toBeNull(),
     );
-    addAlias("ライフ");
+    addMerchantAlias("ライフ");
     fireEvent.click(screen.getByRole("button", { name: "将ライフ设为展示名" }));
     fireEvent.click(screen.getByRole("button", { name: "确定" }));
     const pendingData = editFormData();
@@ -164,7 +158,7 @@ describe("MerchantEditTemplate #1125", () => {
 
   it("取消删除不会移除别名，删除选中别名后回到正式名", async () => {
     renderTemplate();
-    openDrawer();
+    openMerchantDisplayNameDrawer();
     fireEvent.click(screen.getByRole("button", { name: "移除别名来福" }));
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
     expect(
@@ -184,8 +178,8 @@ describe("MerchantEditTemplate #1125", () => {
 
   it("抽屉确定后离开时仍走统一表单的未保存守卫", async () => {
     renderTemplate();
-    openDrawer();
-    addAlias("新别名");
+    openMerchantDisplayNameDrawer();
+    addMerchantAlias("新别名");
     fireEvent.click(screen.getByRole("button", { name: "确定" }));
     await backFromGuard();
     const dialog = screen.getByRole("dialog", { name: "尚未保存" });

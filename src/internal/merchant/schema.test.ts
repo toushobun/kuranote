@@ -65,6 +65,8 @@ describe("merchant schema", () => {
         previewIconUrl: null,
         siteUrl: "https://example.com",
         tagIds: [],
+        addedAliases: [],
+        preferredAlias: null,
       },
     });
     expect(
@@ -77,8 +79,32 @@ describe("merchant schema", () => {
         previewIconUrl: null,
         siteUrl: null,
         tagIds: [],
+        addedAliases: [],
+        preferredAlias: null,
       },
     });
+  });
+
+  it("新增商家表单一起带上别名与显示名，别名与正式名相同则拒绝", () => {
+    expect(
+      validateCreateMerchantForm(
+        createFormData({
+          addedAliases: '["来福","LIFE日语"]',
+          preferredAlias: " 来福 ",
+        }),
+      ),
+    ).toMatchObject({
+      ok: true,
+      value: { addedAliases: ["来福", "LIFE日语"], preferredAlias: "来福" },
+    });
+    expect(
+      validateCreateMerchantForm(createFormData({ addedAliases: '["life"]' })),
+    ).toEqual({ error: "alias_invalid", ok: false });
+    expect(
+      validateCreateMerchantForm(
+        createFormData({ preferredAlias: "长".repeat(101) }),
+      ),
+    ).toEqual({ error: "alias_too_long", ok: false });
   });
 
   it("商家表单携带有效预览图标，非法隐藏值按未预览处理", () => {

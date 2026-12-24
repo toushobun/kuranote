@@ -188,8 +188,39 @@ describe("merchant router", () => {
       note: null,
       siteUrl: "https://example.com",
       tagIds: [],
+      addedAliases: [],
+      preferredAlias: null,
     });
     expect(revalidatePath).toHaveBeenCalledWith(routePaths.merchants);
+  });
+
+  it("创建商家时可一起传别名与显示名，别名与正式名相同时返回 400", async () => {
+    const createMerchant = vi.fn();
+    const app = createApp(createService({ createMerchant }));
+    const request = (aliases: string[], preferredAlias: string | null) =>
+      app.request(`https://kuranote.example/ledgers/${ledgerId}/merchants`, {
+        body: JSON.stringify({
+          name: "LIFE",
+          note: null,
+          siteUrl: null,
+          addedAliases: aliases,
+          preferredAlias,
+        }),
+        headers: writeHeaders,
+        method: "POST",
+      });
+
+    expect((await request(["来福"], "来福")).status).toBe(201);
+    expect(createMerchant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        addedAliases: ["来福"],
+        preferredAlias: "来福",
+      }),
+    );
+
+    createMerchant.mockClear();
+    expect((await request(["life"], null)).status).toBe(400);
+    expect(createMerchant).not.toHaveBeenCalled();
   });
 
   it("创建商家参数不合法时返回 400 且不调用 Service 或缓存失效", async () => {
