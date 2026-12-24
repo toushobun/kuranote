@@ -173,7 +173,13 @@ describe("LedgerSettingsTemplate", () => {
   });
 
   it("拨动开关先确认，确认后保存，失败时恢复原值", async () => {
-    const action = vi.fn(async () => ({ error: "失败" }));
+    let fail: (result: { error: string }) => void = () => {};
+    const action = vi.fn(
+      () =>
+        new Promise<{ error: string }>((resolve) => {
+          fail = resolve;
+        }),
+    );
     renderSettings({
       ledger: { ...view.ledger, multiAccountPaymentEnabled: true },
       updateLedgerSettingsAction: action,
@@ -183,8 +189,8 @@ describe("LedgerSettingsTemplate", () => {
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
 
-    // 弹窗期间开关停在新位置，还没有保存。
-    expect(toggle).not.toBeChecked();
+    // 弹窗期间开关不动，也还没有保存。
+    expect(toggle).toBeChecked();
     expect(
       screen.getByRole("heading", { name: "关闭多账户付款？" }),
     ).toBeInTheDocument();
@@ -192,10 +198,12 @@ describe("LedgerSettingsTemplate", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
+    await waitFor(() => expect(toggle).not.toBeChecked());
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     expect(submittedFields(action)).toMatchObject({
       multiAccountPaymentEnabled: "false",
     });
+    fail({ error: "失败" });
     await waitFor(() => expect(toggle).toBeChecked());
   });
 
@@ -205,9 +213,10 @@ describe("LedgerSettingsTemplate", () => {
     const toggle = screen.getByRole("switch", { name: "明细特殊状态" });
 
     fireEvent.click(toggle);
+    expect(toggle).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "开启" }));
 
-    expect(toggle).toBeChecked();
+    await waitFor(() => expect(toggle).toBeChecked());
     await waitFor(() => expect(action).toHaveBeenCalledTimes(1));
     expect(toggle).toBeChecked();
     expect(submittedFields(action)).toMatchObject({
@@ -215,13 +224,13 @@ describe("LedgerSettingsTemplate", () => {
     });
   });
 
-  it("拨动开关后取消则拨回原位，不保存", async () => {
+  it("拨动开关后取消则开关不变，不保存", async () => {
     const action = vi.fn(async () => ({ success: "ok" }));
     renderSettings({ updateLedgerSettingsAction: action });
     const toggle = screen.getByRole("switch", { name: "明细特殊状态" });
 
     fireEvent.click(toggle);
-    expect(toggle).toBeChecked();
+    expect(toggle).not.toBeChecked();
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
 
     await waitFor(() => expect(toggle).not.toBeChecked());
