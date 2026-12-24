@@ -3,7 +3,6 @@
  * 分类 / 商家分类直接保存这里的 key（#1223）。
  */
 export const KURA_ITEM_ICON_NAMES = [
-  "account-other",
   "airplane",
   "apartment",
   "appliance",

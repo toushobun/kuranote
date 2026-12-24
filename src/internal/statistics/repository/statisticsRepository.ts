@@ -1,3 +1,4 @@
+import type { AccountType } from "internal/account";
 import type { Logger } from "internal/shared/logging/logger";
 import { loadTransactionRecordLedgerRates } from "internal/transaction";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
@@ -22,10 +23,10 @@ export type DashboardAccountSummaryRecord = {
   createdAt: string;
   currentBalance: number | string;
   currency: string;
-  iconUrl: string | null;
   id: string;
   name: string;
   sortOrder: number;
+  type: AccountType;
 };
 
 /** 账户在当月 / 上月被有效记录使用的笔数。 */
@@ -114,7 +115,7 @@ export function createSupabaseStatisticsRepository(
       const { data, error } = await supabase
         .from("account")
         .select(
-          "id, name, icon_url, currency, current_balance, sort_order, created_at",
+          "id, name, type, currency, current_balance, sort_order, created_at",
         )
         .eq("ledger_id", ledgerId)
         .eq("is_archived", false)
@@ -135,10 +136,10 @@ export function createSupabaseStatisticsRepository(
         createdAt: row.created_at,
         currentBalance: row.current_balance,
         currency: row.currency,
-        iconUrl: row.icon_url,
         id: row.id,
         name: row.name,
         sortOrder: row.sort_order,
+        type: row.type,
       }));
     },
 

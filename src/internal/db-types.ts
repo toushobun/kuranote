@@ -1,4 +1,5 @@
 import type { ThemeColorKey } from "theme/themeColorTokens";
+import type { AccountType } from "internal/account";
 import type { CategoryType } from "internal/category";
 import type { TransactionRecordStorageType } from "internal/transaction";
 import type { TransactionSpecialStatusStorageValue } from "internal/transaction";
@@ -56,6 +57,8 @@ export type AccountOptionDbRow = {
   id: string;
   name: string;
   currency: string;
+  /** 列表行在账户名前显示账户类型图标。 */
+  type?: AccountType;
 };
 
 export type CategorySummaryDbRow = {
