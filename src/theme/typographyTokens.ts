@@ -13,6 +13,13 @@ export const typographyFontFamilies = {
     '"Microsoft YaHei"',
     "sans-serif",
   ].join(","),
+  // 首页问候语：站酷快乐体子集（只含问候语用字，见 scripts/greeting-font），缺字回退正文字体。
+  greeting: [
+    '"KuraGreeting"',
+    '"Noto Sans SC"',
+    '"PingFang SC"',
+    "sans-serif",
+  ].join(","),
   number: ['"Nunito"', '"Noto Sans SC"', "sans-serif"].join(","),
 } as const;
 

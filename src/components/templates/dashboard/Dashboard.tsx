@@ -5,6 +5,7 @@ import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import WbSunnyRoundedIcon from "@mui/icons-material/WbSunnyRounded";
 import Box from "@mui/material/Box";
+import GlobalStyles from "@mui/material/GlobalStyles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
@@ -22,7 +23,11 @@ import { LedgerSetupContinueCard } from "organisms/ledgers/LedgerSetupContinueCa
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import { designTokens } from "theme/theme";
-import { typographyStyles } from "theme/typographyTokens";
+import { greetingFontFaceStyles } from "theme/greetingFontFace";
+import {
+  typographyFontFamilies,
+  typographyStyles,
+} from "theme/typographyTokens";
 import type { DashboardViewData } from "types/dashboard";
 import type { HomeGreetingContext } from "lib/homeGreeting/resolveHomeGreeting";
 import type {
@@ -266,6 +271,7 @@ function DashboardWelcomeHero({
         pt: heroLayout.welcomePaddingTop,
       }}
     >
+      <GlobalStyles styles={greetingFontFaceStyles} />
       <DashboardWordmark />
       <Stack
         aria-hidden={isPendingGreeting || undefined}
@@ -282,6 +288,7 @@ function DashboardWelcomeHero({
             sx={{
               ...typographyStyles.cardTitle,
               color: primaryText,
+              fontFamily: typographyFontFamilies.greeting,
               fontSize: heroLayout.greetingFontSize,
               textShadow: "0 1px 8px var(--user-theme-card-bg)",
             }}
@@ -308,6 +315,7 @@ function DashboardWelcomeHero({
           sx={{
             ...typographyStyles.body,
             color: secondaryText,
+            fontFamily: typographyFontFamilies.greeting,
             fontSize: heroLayout.subtitleFontSize,
             textShadow: "0 1px 8px var(--user-theme-card-bg)",
           }}
