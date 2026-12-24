@@ -1,4 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";import{n,t as r}from"./KeyboardDialogStory-BCdWr2Io.js";import{n as i,t as a}from"./KeyboardAwareDialog-BfnjLRmk.js";var o,s,c,l;e((()=>{o=t(),n(),i(),s={title:`Molecules/UI/KeyboardAwareDialog`,component:a,args:{open:!0}},c={name:`输入时跟随键盘`,render:e=>(0,o.jsx)(r,{Component:a,args:e})},c.parameters={...c.parameters,docs:{...c.parameters?.docs,source:{originalSource:`{
-  name: "输入时跟随键盘",
-  render: args => <KeyboardDialogStory Component={KeyboardAwareDialog} args={args} />
-}`,...c.parameters?.docs?.source}}},l=[`WithInput`]}))();export{c as WithInput,l as __namedExportsOrder,s as default};
