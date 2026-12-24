@@ -4,7 +4,7 @@ import { useState } from "react";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
 import { quickRecordButtonOrigin } from "organisms/navigation/bottomNavigationLayout";
 import {
-  useNavigationRevealOrigin,
+  useNavigationEntry,
   useNavigationTransition,
 } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import type { TransactionEntryMethod } from "types/transactions";
@@ -26,7 +26,7 @@ export function useNewTransactionStepFlow({
 }) {
   const router = useRouter();
   const startNavigation = useNavigationTransition();
-  const revealOrigin = useNavigationRevealOrigin();
+  const navigationEntry = useNavigationEntry();
   const returnTo = useTransactionReturnTo();
   const [method, setMethod] = useState(initialMethod);
   const { suggestions, suggestionsMerchantId, selectSuggestionMerchant } =
@@ -44,12 +44,20 @@ export function useNewTransactionStepFlow({
     );
   }
 
-  // 关闭时记一笔缩回打开它的按钮（明细左滑「复制」等），没有时缩回底部导航的记账按钮（#1383）；
-  // 不能做动画时直接跳转。
+  // 关闭时按进来的原路退回（#1383）：推入进来的（明细左滑「复制」）向右退出；
+  // 其余缩回展开时的按钮，没有记录时缩回底部导航的记账按钮。不能做动画时直接跳转。
   function closeToReturnPage() {
     const href = returnTo ?? routePaths.transactions;
-    const origin = revealOrigin() ?? quickRecordButtonOrigin();
-    if (startNavigation?.(href, "collapse", origin)) return;
+    const entry = navigationEntry();
+    const started =
+      entry?.direction === "forward"
+        ? startNavigation?.(href, "back")
+        : startNavigation?.(
+            href,
+            "collapse",
+            entry?.origin ?? quickRecordButtonOrigin(),
+          );
+    if (started) return;
     router.push(href);
   }
 

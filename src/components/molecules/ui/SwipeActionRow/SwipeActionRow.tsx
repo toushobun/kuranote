@@ -8,7 +8,6 @@ import type { MouseEvent, ReactNode } from "react";
 
 import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import {
-  elementCenter,
   isPlainLeftClick,
   useNavigationTransition,
 } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
@@ -28,11 +27,8 @@ export type SwipeAction = {
   tone: "delete" | "neutral";
 } & (
   | { href?: never; onClick: () => void }
-  /**
-   * 打开另一个页面的操作（如复制后打开记一笔）。
-   * reveal：新页面从这个按钮中心圆形展开（打开全屏的新建页面时用，#1383）。
-   */
-  | { href: string; onClick?: never; reveal?: boolean }
+  /** 打开另一个页面的操作（如复制后打开记一笔），新页从右侧推入（#1383）。 */
+  | { href: string; onClick?: never }
 );
 
 /**
@@ -88,19 +84,16 @@ function SwipeActionRowInner({
               ? { component: Link, href: action.href }
               : { component: "button" })}
             onClick={(event: MouseEvent<HTMLElement>) => {
-              // 先在按钮还露着时取圆心、截下旧画面，再收回这一行。
+              // 打开新页面时这一行保持露出的样子被截进转场画面，不先收回（页面随即离开）。
               if (
                 action.href &&
-                action.reveal &&
                 startNavigation &&
                 isPlainLeftClick(event) &&
-                startNavigation(
-                  action.href,
-                  "expand",
-                  elementCenter(event.currentTarget),
-                )
-              )
+                startNavigation(action.href, "forward")
+              ) {
                 event.preventDefault();
+                return;
+              }
               close();
               action.onClick?.();
             }}

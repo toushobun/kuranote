@@ -124,7 +124,7 @@ describe("SwipeActionRow", () => {
     expect(screen.queryByRole("button", { name: "删除" })).toBeNull();
   });
 
-  it("带 reveal 的链接操作从按钮中心圆形展开新页面（#1383）", () => {
+  it("链接操作打开新页面时从右侧推入，这一行不先收回（#1383）", () => {
     transition.start = vi.fn(() => true);
     try {
       const { row } = renderRow([
@@ -132,21 +132,18 @@ describe("SwipeActionRow", () => {
           key: "copy",
           label: "复制",
           href: "/transactions/new?copyFrom=r1",
-          reveal: true,
           tone: "neutral",
         },
       ]);
       swipe(row, 300, 200);
       const copy = screen.getByRole("link", { name: "复制" });
-      copy.getBoundingClientRect = () =>
-        ({ height: 60, left: 300, top: 400, width: 72 }) as DOMRect;
 
       expect(fireEvent.click(copy)).toBe(false);
       expect(transition.start).toHaveBeenCalledWith(
         "/transactions/new?copyFrom=r1",
-        "expand",
-        { x: 336, y: 430 },
+        "forward",
       );
+      expect(screen.getByRole("link", { name: "复制" })).toBeInTheDocument();
     } finally {
       transition.start = null;
     }
