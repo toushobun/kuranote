@@ -1,4 +1,5 @@
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
+import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import { unstable_rethrow } from "next/navigation";
 
 import {
@@ -39,6 +40,7 @@ export default async function TransactionSearchPage({
 
   return (
     <TransactionSearchTemplate
+      deleteTransactionsAction={voidTransactions}
       errorMessage={errorMessage}
       initialQuery={query}
       loadGroupItemsAction={loadTransactionSearchGroupItems}
