@@ -230,6 +230,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                   : m.total
               }
               amount={netTotal}
+              onClick={(globalThis as { __taxV2?: boolean }).__taxV2 ? () => {} : undefined}
               caption={
                 linkRateLoading
                   ? undefined
