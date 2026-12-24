@@ -5335,7 +5335,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_filter_group"("p_target_typ
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
     select case
-        when p_target_type in ('import', 'recurring') then 'transaction_record'
+        when p_target_type = 'import' then 'transaction_record'
         when p_target_type in ('member', 'invite') then 'ledger'
         else p_target_type
     end;
@@ -5733,20 +5733,46 @@ CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_snapshot"("p_target
             left join public.ledger_placeholder_member p on p.id = li.placeholder_id
             where li.id = p_target_id
         )
-        -- 定期记账：生成起始日（关掉再开时自动调整）不算修改；记什么、日期规则只比较是否改过。
+        -- 定期记账：生成起始日（关掉再开时自动调整）不算修改。记什么只保留列表 / 详情要显示的摘要。
         when 'recurring' then (
             select jsonb_build_object(
                 'name', e.name,
                 'enabled', e.enabled,
-                'frequency', e.frequency,
                 'dueAction', e.due_action,
                 'autoTime', to_char(e.auto_time, 'HH24:MI'),
                 'endDate', e.end_date,
-                'schedule', md5(jsonb_build_array(
-                    e.day_rule, e.day_of_month, e.month, e.weekday,
-                    e.holiday_shift, e.holiday_country, e.start_date
-                )::text),
-                'content', md5(e.template::text)
+                'schedule', jsonb_build_object(
+                    'frequency', e.frequency,
+                    'dayRule', e.day_rule,
+                    'dayOfMonth', e.day_of_month,
+                    'month', e.month,
+                    'weekday', e.weekday,
+                    'holidayShift', e.holiday_shift,
+                    'holidayCountry', e.holiday_country,
+                    'startDate', e.start_date,
+                    'endDate', e.end_date
+                ),
+                'content', jsonb_build_object(
+                    'type', e.template ->> 'type',
+                    'merchantId', e.template -> 'merchantId',
+                    'accountId', coalesce(
+                        e.template -> 'accountId',
+                        e.template -> 'payments' -> 0 -> 'accountId'
+                    ),
+                    'targetAccountId', e.template -> 'transferTargetAccountId',
+                    'amount', case
+                        when e.template ->> 'type' = 'transfer' then e.template -> 'transferAmount'
+                        else (
+                            select to_jsonb(coalesce(sum((i ->> 'amount')::numeric), 0))
+                            from jsonb_array_elements(coalesce(e.template -> 'items', '[]'::jsonb)) i
+                        )
+                    end,
+                    'categoryIds', (
+                        select coalesce(jsonb_agg(i -> 'categoryId'), '[]'::jsonb)
+                        from jsonb_array_elements(coalesce(e.template -> 'items', '[]'::jsonb)) i
+                    ),
+                    'note', e.template -> 'note'
+                )
             )
             from public.recurring_entry e
             where e.id = p_target_id

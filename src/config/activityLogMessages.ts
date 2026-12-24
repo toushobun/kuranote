@@ -65,8 +65,6 @@ export const activityLogMessages = {
     recurring: "定期记账",
   },
   unnamed: "未命名",
-  /** 只比较是否改过的项目（定期记账的日期规则、记什么）。 */
-  changedValues: { before: "修改前", after: "修改后" },
   allTypes: "全部",
   entityChangeVerbs: {
     create: "新增了",
@@ -108,7 +106,9 @@ export const activityLogMessages = {
     dueAction: "到期时",
     autoTime: "记账时间",
     endDate: "结束",
-    schedule: "日期规则",
+    schedule: "日期",
+    holidayCountry: "节假日",
+    startDate: "开始",
     content: "记什么",
   },
   switchValues: { on: "开启", off: "关闭" },

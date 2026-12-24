@@ -12,6 +12,8 @@ export type {
   ActivityRecordSnapshot,
   ActivityRecordSummary,
   ActivityRecordTarget,
+  ActivityRecurringContent,
+  ActivityRecurringSchedule,
   ActivitySettingSnapshot,
   ActivitySettingSummary,
   ActivitySettingTarget,

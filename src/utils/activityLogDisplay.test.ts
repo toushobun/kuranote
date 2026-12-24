@@ -18,6 +18,7 @@ import {
 import {
   buildActivityDiffRows,
   buildEntityDiffRows,
+  buildSettingDiffRows,
   buildTargetDiffRows,
   formatActivityDateTime,
   formatActivityTime,
@@ -510,13 +511,30 @@ describe("操作记录显示", () => {
   it("定期记账：新增、开关、修改与删除", () => {
     const snapshot = {
       autoTime: "12:00",
-      content: "c1",
+      content: {
+        accountId: "account-card",
+        amount: 80000,
+        categoryIds: ["category-life"],
+        merchantId: "merchant-family",
+        note: null,
+        targetAccountId: null,
+        type: "expense" as const,
+      },
       dueAction: "auto",
       enabled: true,
       endDate: null,
-      frequency: "monthly",
       name: "房租",
-      schedule: "s1",
+      schedule: {
+        dayOfMonth: 25,
+        dayRule: "fixed" as const,
+        endDate: null,
+        frequency: "monthly" as const,
+        holidayCountry: "jp" as const,
+        holidayShift: "next" as const,
+        month: null,
+        startDate: "2026-12-01",
+        weekday: null,
+      },
     };
     const summary = {
       failureCount: null,
@@ -555,14 +573,30 @@ describe("操作记录显示", () => {
     const edited = ledgerActivity({
       targets: [
         recurring({
-          afterSnapshot: { ...snapshot, content: "c2", dueAction: "remind" },
+          afterSnapshot: {
+            ...snapshot,
+            content: { ...snapshot.content, amount: 85000 },
+            schedule: {
+              ...snapshot.schedule,
+              dayRule: "last_workday",
+              holidayShift: "none",
+            },
+          },
         }),
       ],
     });
     expect(getActivityVerb(edited)).toBe(m.verbs.setting.recurringUpdate);
     expect(getActivityTargetText(edited, activityNames)).toBe(
-      "到期时 自动记下 → 提醒我记账、记什么 修改前 → 修改后",
+      "日期 每月 25 日 · 遇休息日顺延 → 每月最后一个工作日、记什么 全家 · ¥80,000 → 全家 · ¥85,000",
     );
+    // 旧格式（只比较是否改过的摘要值）不显示。
+    expect(
+      buildSettingDiffRows(
+        { ...snapshot, content: "c1", schedule: "s1" },
+        { ...snapshot, content: "c2", schedule: "s2" },
+        activityNames,
+      ),
+    ).toEqual([]);
 
     const unnamed = recurring({
       after: { ...summary, name: "" },
