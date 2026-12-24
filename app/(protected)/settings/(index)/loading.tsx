@@ -1,3 +1,4 @@
+import Box from "@mui/material/Box";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SettingsTemplate } from "templates/settings/Settings";
 
@@ -5,7 +6,9 @@ import { SettingsTemplate } from "templates/settings/Settings";
 export default function SettingsLoadingPage() {
   return (
     <LoadingFade>
-      <SettingsTemplate />
+      <Box role="status" aria-label="页面数据加载中" aria-busy="true">
+        <SettingsTemplate />
+      </Box>
     </LoadingFade>
   );
 }

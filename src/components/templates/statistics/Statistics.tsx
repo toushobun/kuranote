@@ -238,8 +238,9 @@ function MonthSwitchButton({
 /** 加载画面里的「支出 / 收入」：按网址里的收支方向显示，读取完成前不能切换。 */
 export function StatisticsLoadingFlowTabs() {
   const searchParams = useSearchParams();
+  // 没有路由上下文（测试等）时用默认方向。
   const { flow } = parseStatisticsViewParams(
-    Object.fromEntries(searchParams.entries()),
+    searchParams ? Object.fromEntries(searchParams.entries()) : {},
   );
   return (
     <FlowTypeTabs

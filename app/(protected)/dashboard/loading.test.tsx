@@ -12,6 +12,15 @@ describe("DashboardLoadingPage", () => {
     const { container } = render(<DashboardLoadingPage />);
 
     expect(within(container).getByRole("status")).toBeInTheDocument();
-    expect(within(container).getByText("最近记录")).toBeInTheDocument();
+    expect(within(container).getByText("近期记录")).toBeInTheDocument();
+  });
+
+  it("快捷入口与「查看全部」直接显示", () => {
+    const { container } = render(<DashboardLoadingPage />);
+
+    expect(
+      within(container).getByRole("link", { name: "查看全部" }),
+    ).toHaveAttribute("href", "/transactions");
+    expect(within(container).getByText("定期记账")).toBeInTheDocument();
   });
 });
