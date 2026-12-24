@@ -57,7 +57,7 @@ const original: TransactionRefundCandidate = {
   parentCategoryName: "数码",
   transactionAt: "2026-11-19T09:00:00+09:00",
 };
-function useForm() {
+function useForm(accountId = "cny") {
   return useTransactionForm({
     accountOptions,
     categoryOptions,
@@ -67,7 +67,7 @@ function useForm() {
       merchantId: "amazon",
       note: "",
       items: [],
-      payments: [{ accountId: "cny", amount: null }],
+      payments: [{ accountId, amount: null }],
       transactionAt: "2026-11-20T09:00:00+09:00",
     },
   });
@@ -370,5 +370,89 @@ describe("Issue #1202 记录退款入口的预览", () => {
       linkRateLoading: false,
       remainingAfterPreviewAmount: "-22667",
     });
+  });
+});
+
+describe("Issue #1397 换收款账户币种时换算退款金额", () => {
+  beforeEach(() => {
+    mocks.fetchDaily.mockReset();
+    mocks.markDirty.mockClear();
+  });
+
+  function addRefund(result: {
+    current: ReturnType<typeof useTransactionForm>;
+  }) {
+    act(() => result.current.openSheet());
+    act(() => result.current.handlePickerModeChange("refund"));
+    act(() => result.current.setPickerRefundCandidate(original));
+    act(() => {
+      expect(result.current.handlePickerAdd()).toBe(true);
+    });
+  }
+  function changeAccount(
+    result: { current: ReturnType<typeof useTransactionForm> },
+    accountId: string,
+  ) {
+    act(() =>
+      result.current.handlePaymentAccountChange(
+        result.current.payments[0]!.key,
+        accountId,
+      ),
+    );
+  }
+
+  it("同币种改成外币账户，汇率到达后换算成新币种", async () => {
+    let resolveDaily!: (value: { rate: number; rateDate: string }) => void;
+    mocks.fetchDaily.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveDaily = resolve;
+        }),
+    );
+    const { result } = renderHook(() => useForm("jpy"));
+    addRefund(result);
+    expect(result.current.itemSummaries[0]?.amount).toBe("2000");
+    changeAccount(result, "cny");
+    // 汇率读取中先不改数字。
+    expect(result.current.itemSummaries[0]?.amount).toBe("2000");
+    await act(async () =>
+      resolveDaily({ rate: 23.8124, rateDate: "2026-11-20" }),
+    );
+    await waitFor(() =>
+      expect(result.current.itemSummaries[0]?.amount).toBe("83.99"),
+    );
+    expect(mocks.fetchDaily).toHaveBeenCalledWith(
+      expect.stringContaining("date=2026-11-20"),
+      expect.anything(),
+    );
+  });
+
+  it("外币改回原支出币种，直接得到原支出币种金额", async () => {
+    mocks.fetchDaily.mockResolvedValue({
+      rate: 23.8124,
+      rateDate: "2026-11-20",
+    });
+    const { result } = renderHook(() => useForm("cny"));
+    await selectOriginal(result);
+    await waitFor(() => expect(result.current.pickerAmount).toBe("83.99"));
+    act(() => {
+      expect(result.current.handlePickerAdd()).toBe(true);
+    });
+    changeAccount(result, "jpy");
+    await waitFor(() =>
+      expect(result.current.itemSummaries[0]?.amount).toBe("2000"),
+    );
+    expect(mocks.fetchDaily).toHaveBeenCalledTimes(1);
+  });
+
+  it("新币种没有汇率时保持原数字", async () => {
+    mocks.fetchDaily.mockResolvedValue({ rate: null, rateDate: null });
+    const { result } = renderHook(() => useForm("jpy"));
+    addRefund(result);
+    changeAccount(result, "cny");
+    await waitFor(() =>
+      expect(result.current.itemSummaries[0]?.linkRateLoading).toBe(false),
+    );
+    expect(result.current.itemSummaries[0]?.amount).toBe("2000");
   });
 });

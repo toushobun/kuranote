@@ -100,3 +100,43 @@ export function formatCrossCurrencyRate(
     date: `${Number(month)}/${Number(day)}`,
   };
 }
+
+/**
+ * 收款账户换币种时，退款 / 报销金额先折回原支出币种，再按新币种汇率换算。
+ * 汇率均为「收款币种 → 原支出币种」；同币种传 1。不能换算时返回 null。
+ */
+export function convertLinkAmountForAccountCurrency({
+  amount,
+  fromCurrency,
+  toCurrency,
+  targetCurrency,
+  fromRate,
+  toRate,
+}: {
+  amount: string;
+  fromCurrency: string;
+  toCurrency: string;
+  targetCurrency: string;
+  fromRate: number;
+  toRate: number;
+}) {
+  const targetAmount =
+    fromCurrency === targetCurrency
+      ? amount
+      : prefillTransferTargetAmount(
+          amount,
+          fromCurrency,
+          targetCurrency,
+          fromRate,
+        );
+  if (!targetAmount) return null;
+  if (toCurrency === targetCurrency) return targetAmount;
+  return (
+    divideAmountByExchangeRate(
+      targetAmount,
+      targetCurrency,
+      toCurrency,
+      toRate,
+    ) || null
+  );
+}
