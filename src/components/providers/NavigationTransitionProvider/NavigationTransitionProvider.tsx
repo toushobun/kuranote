@@ -36,6 +36,9 @@ export type StartNavigation = (
 ) => boolean;
 
 const NavigationTransitionContext = createContext<StartNavigation | null>(null);
+const NavigationRevealOriginContext = createContext<
+  (() => NavigationOrigin | null) | null
+>(null);
 
 const directionAttribute = "data-navigation-direction";
 /** 底部导航单独成层，推入切页时固定不动。 */
@@ -208,11 +211,23 @@ export function NavigationTransitionProvider({
   const router = useRouter();
   const pathname = usePathname();
   const finish = useRef<(() => void) | null>(null);
+  // 最近一次圆形展开的圆心与目标页；离开该页后作废，收回时缩回这里。
+  const expandOrigin = useRef<{
+    origin: NavigationOrigin;
+    pathname: string;
+  } | null>(null);
 
   // 新页面（通常是骨架）提交后再让浏览器截取新画面。
   useLayoutEffect(() => {
     finish.current?.();
+    if (expandOrigin.current && expandOrigin.current.pathname !== pathname)
+      expandOrigin.current = null;
   }, [pathname]);
+
+  const revealOrigin = useCallback(
+    () => expandOrigin.current?.origin ?? null,
+    [],
+  );
 
   const start = useCallback<StartNavigation>(
     (href, direction, origin) => {
@@ -230,6 +245,8 @@ export function NavigationTransitionProvider({
 
       const root = document.documentElement;
       root.setAttribute(directionAttribute, direction);
+      if (direction === "expand" && origin)
+        expandOrigin.current = { origin, pathname: target.pathname };
       if (origin) {
         root.style.setProperty(originX, `${origin.x}px`);
         root.style.setProperty(originY, `${origin.y}px`);
@@ -263,8 +280,10 @@ export function NavigationTransitionProvider({
 
   return (
     <NavigationTransitionContext.Provider value={start}>
-      <GlobalStyles styles={navigationTransitionStyles} />
-      {children}
+      <NavigationRevealOriginContext.Provider value={revealOrigin}>
+        <GlobalStyles styles={navigationTransitionStyles} />
+        {children}
+      </NavigationRevealOriginContext.Provider>
     </NavigationTransitionContext.Provider>
   );
 }
@@ -272,6 +291,15 @@ export function NavigationTransitionProvider({
 /** 取得转场入口；不在 Provider 内（测试、Storybook）时为 null，调用方原样跳转。 */
 export function useNavigationTransition() {
   return useContext(NavigationTransitionContext);
+}
+
+/**
+ * 当前页是圆形展开进来的时候，返回展开时的圆心（关闭时缩回那里）；否则为 null。
+ * 不在 Provider 内时也为 null。
+ */
+export function useNavigationRevealOrigin() {
+  const get = useContext(NavigationRevealOriginContext);
+  return useCallback(() => get?.() ?? null, [get]);
 }
 
 /** 元素中心的视口坐标，作为圆形展开 / 收回的圆心。 */
