@@ -3,6 +3,7 @@ import Stack from "@mui/material/Stack";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import {
   categoryCreateMessages,
   categoryPageMessages,
@@ -32,10 +33,12 @@ export default function CategoriesLoadingPage() {
       >
         <SettingsPageLayout
           action={
-            // 已知的按钮、切换与搜索框直接显示（加载中不能操作），只有列表用骨架。
-            <CreateButton disabled size="small" sx={settingsPageActionButtonSx}>
-              {categoryCreateMessages.title}
-            </CreateButton>
+            // 已知的按钮、切换与搜索框直接显示（读取完成前不能操作），只有列表用骨架。
+            <LoadingInert>
+              <CreateButton size="small" sx={settingsPageActionButtonSx}>
+                {categoryCreateMessages.title}
+              </CreateButton>
+            </LoadingInert>
           }
           back={{
             href: routePaths.settings,
@@ -44,19 +47,19 @@ export default function CategoriesLoadingPage() {
           stickyHeader
           title={categoryPageMessages.title}
           toolbar={
-            <Stack spacing={{ xs: 2, sm: 2.5 }}>
-              <FlowTypeTabs
-                ariaLabel={categoryPageMessages.typeTabsLabel}
-                disabled
-                value="expense"
-              />
-              <ListSearchField
-                ariaLabel={searchPlaceholder}
-                disabled
-                placeholder={searchPlaceholder}
-                value=""
-              />
-            </Stack>
+            <LoadingInert>
+              <Stack spacing={{ xs: 2, sm: 2.5 }}>
+                <FlowTypeTabs
+                  ariaLabel={categoryPageMessages.typeTabsLabel}
+                  value="expense"
+                />
+                <ListSearchField
+                  ariaLabel={searchPlaceholder}
+                  placeholder={searchPlaceholder}
+                  value=""
+                />
+              </Stack>
+            </LoadingInert>
           }
         >
           <ExpandableGroupCardListSkeleton count={4} />
