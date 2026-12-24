@@ -26,6 +26,7 @@ function Harness({
     <RecurringScheduleForm
       deleteAction={vi.fn(async () => ({}))}
       draft={draft}
+      initialDraft={initial}
       entry={isNew ? null : cardEntry}
       lookups={recurringLookups}
       onChange={setDraft}
@@ -95,7 +96,7 @@ describe("RecurringScheduleForm", () => {
         template: cardEntry.template,
       }),
     );
-    expect(routerMock.push).toHaveBeenCalledWith("/recurring");
+    expect(routerMock.push).toHaveBeenCalledWith("/recurring?done=saved");
   });
 
   it("可以起名字、关掉，自动记下时选记账时间", async () => {
@@ -133,6 +134,15 @@ describe("RecurringScheduleForm", () => {
         }),
       ),
     );
+  });
+
+  it("没改过直接返回，不问是否保存", async () => {
+    renderForm({
+      initial: { ...draftOf(cardEntry), template: null },
+      isNew: true,
+    });
+    await userEvent.click(screen.getByRole("link", { name: "返回定期记账" }));
+    expect(screen.queryByText("尚未保存")).toBeNull();
   });
 
   it("新增时没设内容不能保存", async () => {

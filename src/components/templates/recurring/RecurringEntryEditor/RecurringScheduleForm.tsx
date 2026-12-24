@@ -22,7 +22,7 @@ import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
-import { routePaths } from "config/paths";
+import { recurringListDoneHref, routePaths } from "config/paths";
 import { recurringMessages as m } from "config/recurringMessages";
 import {
   recurringDueActions,
@@ -93,6 +93,8 @@ type RecurringScheduleFormProps = Pick<
   "deleteAction" | "entry" | "previewAction" | "saveAction"
 > & {
   draft: RecurringEntryDraft;
+  /** 打开页面时的内容：和它一样就算没改，可以直接返回。 */
+  initialDraft: RecurringEntryDraft;
   lookups: RecurringTemplateLookups;
   onChange: (
     update: (current: RecurringEntryDraft) => RecurringEntryDraft,
@@ -121,7 +123,6 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
   const [drawer, setDrawer] = useState<Drawer | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [initialKey] = useState(() => (entry ? draftKey(entry) : null));
   const upcoming = useUpcomingDates(schedule, props.previewAction);
 
   const setSchedule = (patch: Partial<RecurringSchedule>) =>
@@ -160,13 +161,13 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
 
   const guard = useUnsavedChangesGuard({
     disabled: saving,
-    isDirty: initialKey === null || draftKey(draft) !== initialKey,
+    isDirty: draftKey(draft) !== draftKey(props.initialDraft),
     saveFormId: null,
     saveOnLeave: persist,
   });
 
   async function save() {
-    if (await persist()) router.push(routePaths.recurring);
+    if (await persist()) router.push(recurringListDoneHref("saved"));
   }
 
   async function remove() {
@@ -180,7 +181,7 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
     });
     if (!removed) return;
     guard.markSaved();
-    router.push(routePaths.recurring);
+    router.push(recurringListDoneHref("deleted"));
   }
 
   const start = yearMonthOf(schedule.startDate);

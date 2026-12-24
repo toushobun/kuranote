@@ -4,7 +4,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useMemo, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
@@ -12,7 +13,9 @@ import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import {
+  recurringDoneParam,
   recurringEditHref,
+  type RecurringDone,
   recurringPendingEntryHref,
   routePaths,
 } from "config/paths";
@@ -23,6 +26,8 @@ import {
   type RecurringEntryView,
 } from "internal/recurring";
 import { EmptyState } from "molecules/ui/EmptyState";
+import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import {
@@ -65,6 +70,28 @@ function useQueuedOccurrenceKeys() {
   }, [items]);
 }
 
+const doneTitles: Record<RecurringDone, string> = {
+  deleted: m.deleteSuccess,
+  saved: m.saveSuccess,
+};
+
+/** 从编辑页保存 / 删除回来时提示结果，并从网址去掉标记（刷新不再提示）。 */
+function useDoneFeedback() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const done = useSearchParams().get(recurringDoneParam);
+  const [seen, setSeen] = useState<string | null>(null);
+  const [title, setTitle] = useState<string | null>(null);
+  if (done !== seen) {
+    setSeen(done);
+    if (done && done in doneTitles) setTitle(doneTitles[done as RecurringDone]);
+  }
+  useEffect(() => {
+    if (done) router.replace(pathname, { scroll: false });
+  }, [done, pathname, router]);
+  return { close: () => setTitle(null), title };
+}
+
 /** 名称：自己起的名字，没有时用商家或账户。 */
 function entryTitle(entry: RecurringEntryView, title: string) {
   return entry.name ?? title;
@@ -78,6 +105,7 @@ export function RecurringEntriesTemplate({
   skipAction,
 }: RecurringEntriesTemplateProps) {
   const queuedKeys = useQueuedOccurrenceKeys();
+  const doneFeedback = useDoneFeedback();
   const pending = entries
     .flatMap((entry) =>
       entry.pendingDates.map((dueDate): PendingItem => ({ dueDate, entry })),
@@ -137,6 +165,12 @@ export function RecurringEntriesTemplate({
           })}
         </Stack>
       )}
+      <SuccessFeedbackDialog
+        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+        onClose={doneFeedback.close}
+        open={doneFeedback.title !== null}
+        title={doneFeedback.title ?? ""}
+      />
     </SettingsPageLayout>
   );
 }

@@ -1,9 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useState, type ComponentProps } from "react";
 
-import { routePaths } from "config/paths";
 import {
   recurringDefaultAutoTime,
   type RecurringEntryInput,
@@ -56,7 +54,6 @@ export type RecurringEntryDraft = Omit<RecurringEntryInput, "template"> & {
  * 保存小票回到规则页。
  */
 export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
-  const router = useRouter();
   const [draft, setDraft] = useState<RecurringEntryDraft>(() =>
     props.entry
       ? {
@@ -79,6 +76,7 @@ export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
           template: null,
         },
   );
+  const [initialDraft] = useState(draft);
   const [editingContent, setEditingContent] = useState(false);
   const template = draft.template;
 
@@ -121,6 +119,7 @@ export function RecurringEntryEditorTemplate(props: RecurringEntryEditorProps) {
       deleteAction={props.deleteAction}
       draft={draft}
       entry={props.entry}
+      initialDraft={initialDraft}
       lookups={{
         accounts: props.flow.accountOptions,
         categories: props.flow.categoryOptions,

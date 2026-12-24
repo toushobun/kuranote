@@ -241,6 +241,13 @@ export function recurringEditHref(recurringEntryId: string) {
 
 // 从定期记账「待记账」打开记一笔（#1350）：带入规则内容与到期日。
 export const recurringEntryParam = "recurring";
+
+/** 定期记账保存 / 删除后回到列表，列表显示结果提示。 */
+export const recurringDoneParam = "done";
+export type RecurringDone = "deleted" | "saved";
+export function recurringListDoneHref(done: RecurringDone) {
+  return `${routePaths.recurring}?${recurringDoneParam}=${done}`;
+}
 export const recurringDueDateParam = "due";
 
 export function recurringPendingEntryHref({
