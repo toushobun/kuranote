@@ -11,9 +11,15 @@ import InputBase from "@mui/material/InputBase";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { routePaths } from "config/paths";
-import { transactionPageMessages } from "config/transactionMessages";
+import {
+  transactionBatchDeleteMessages,
+  transactionPageMessages,
+} from "config/transactionMessages";
+import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
+import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import { SearchIllustration } from "molecules/ui/SearchIllustration";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -21,6 +27,7 @@ import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { designTokens } from "theme/theme";
 import { releaseKeyboardProxy } from "utils/keyboardProxy";
 import type {
+  TransactionBatchVoidAction,
   TransactionGroupPage,
   TransactionMonthPage,
   TransactionSearchView,
@@ -32,9 +39,12 @@ import {
   transactionPageFrameSx,
 } from "./transactionsPageLayout";
 import { TransactionsStickyHeader } from "./TransactionsStickyHeader";
+import { useTransactionBatchDelete } from "./useTransactionBatchDelete";
 import { useTransactionSearch } from "./useTransactionSearch";
 
 export type TransactionSearchTemplateProps = {
+  /** 结果行左滑删除（#1387）。 */
+  deleteTransactionsAction?: TransactionBatchVoidAction;
   errorMessage: string | null;
   initialQuery: string;
   isLoading?: boolean;
@@ -52,6 +62,7 @@ export type TransactionSearchTemplateProps = {
 
 /** 明细搜索页：结果与明细列表一样按月份分组（#1275）。 */
 export function TransactionSearchTemplate({
+  deleteTransactionsAction,
   errorMessage,
   initialQuery,
   isLoading = false,
@@ -61,6 +72,12 @@ export function TransactionSearchTemplate({
 }: TransactionSearchTemplateProps) {
   const search = useTransactionSearch({ initialQuery });
   const hasResults = searchView.groupView.groups.length > 0;
+  const router = useRouter();
+  // 删掉后重新读取搜索结果。
+  const batchDelete = useTransactionBatchDelete({
+    deleteAction: deleteTransactionsAction,
+    onDeleted: () => router.refresh(),
+  });
 
   return (
     <Box data-page-background="transactions" sx={transactionPageFrameSx}>
@@ -141,24 +158,32 @@ export function TransactionSearchTemplate({
             <Typography sx={resultCountSx}>
               {searchText.resultCount(searchView.totalCount)}
             </Typography>
-            <TransactionMonthList
-              {...(loadGroupItemsAction
-                ? {
-                    loadGroupItemsAction: (monthKey: string, offset: number) =>
-                      loadGroupItemsAction(initialQuery, monthKey, offset),
-                  }
-                : {})}
-              {...(loadGroupPageAction
-                ? {
-                    loadMoreGroupsAction: (offset: number) =>
-                      loadGroupPageAction(initialQuery, offset),
-                  }
-                : {})}
-              timeGroupView={searchView.groupView}
-            />
+            <ListBatchDeleteScope batchDelete={batchDelete} selectable={false}>
+              <TransactionMonthList
+                {...(loadGroupItemsAction
+                  ? {
+                      loadGroupItemsAction: (
+                        monthKey: string,
+                        offset: number,
+                      ) => loadGroupItemsAction(initialQuery, monthKey, offset),
+                    }
+                  : {})}
+                {...(loadGroupPageAction
+                  ? {
+                      loadMoreGroupsAction: (offset: number) =>
+                        loadGroupPageAction(initialQuery, offset),
+                    }
+                  : {})}
+                timeGroupView={searchView.groupView}
+              />
+            </ListBatchDeleteScope>
           </Stack>
         )}
       </Stack>
+      <ListBatchDeleteControls
+        batchDelete={batchDelete}
+        unit={transactionBatchDeleteMessages.unit}
+      />
     </Box>
   );
 }

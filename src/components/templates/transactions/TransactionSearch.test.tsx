@@ -10,6 +10,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { swipeRow } from "@/test/swipeRow";
+
 import type {
   TransactionGroupPage,
   TransactionListItem,
@@ -121,6 +123,7 @@ const emptySearchView: TransactionSearchView = {
 };
 
 function renderSearch({
+  deleteTransactionsAction,
   errorMessage = null,
   initialQuery = "便利店",
   isLoading = false,
@@ -128,6 +131,9 @@ function renderSearch({
   loadGroupPageAction,
   searchView = createSearchView(),
 }: {
+  deleteTransactionsAction?: ComponentProps<
+    typeof TransactionSearchTemplate
+  >["deleteTransactionsAction"];
   errorMessage?: string | null;
   initialQuery?: string;
   isLoading?: boolean;
@@ -144,6 +150,7 @@ function renderSearch({
 } = {}) {
   return render(
     <TransactionSearchTemplate
+      deleteTransactionsAction={deleteTransactionsAction}
       errorMessage={errorMessage}
       initialQuery={initialQuery}
       isLoading={isLoading}
@@ -163,6 +170,15 @@ describe("TransactionSearchTemplate", () => {
     expect(input.parentElement).toHaveStyle({ fontSize: "16px" });
     expect(screen.getByText("共 2 条结果")).toBeInTheDocument();
     expect(screen.getByText("便利店")).toBeInTheDocument();
+  });
+
+  it("结果行和明细列表一样可以左滑复制、删除（#1387）", () => {
+    renderSearch({ deleteTransactionsAction: vi.fn() });
+
+    swipeRow(screen.getByRole("link", { name: /便利店/ }), 300, 100);
+
+    expect(screen.getByRole("link", { name: "复制" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "删除" })).toBeInTheDocument();
   });
 
   it("结果与明细列表一样按月份分组，第一个月默认展开", () => {
