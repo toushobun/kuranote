@@ -15,6 +15,7 @@ import {
   wizardDialogTitleSx,
 } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { coverBottomNavigationAttribute } from "organisms/navigation/bottomNavigationLayout";
+import { navigationRevealLayerAttribute } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import {
   pageBackgroundAttribute,
   transactionEntryPageBackground,
@@ -38,6 +39,7 @@ export function TransactionStepFlowSkeleton() {
       sx={backdropSx}
       {...{
         [coverBottomNavigationAttribute]: true,
+        [navigationRevealLayerAttribute]: true,
         [pageBackgroundAttribute]: transactionEntryPageBackground,
       }}
     >

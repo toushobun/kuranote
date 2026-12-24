@@ -77,10 +77,13 @@ export const designTokens = {
       duration: 320,
     },
     // 记一笔从导航记账按钮中心圆形展开铺满屏幕，关闭时反向收回（#1383）。
+    // 圆里先是主题色浅色，记一笔在展开后段淡入、收回前段褪去。
     navigationReveal: {
-      expand: 380,
-      collapse: 300,
-      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+      expand: 420,
+      collapse: 340,
+      easing: "cubic-bezier(0.2, 0, 0, 1)",
+      contentFadeInFrom: 0.4,
+      contentFadeOutBy: 0.45,
     },
     actionButton: {
       pendingDelay: 150,
