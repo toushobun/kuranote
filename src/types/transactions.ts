@@ -148,7 +148,12 @@ export type TransactionCategoryOption = {
   iconName?: string | null;
   /** 所属大分类的图标 key（记账选分类时显示在分组标题旁） */
   parentIconName?: string | null;
-  systemKey?: "special_income" | "refund" | "reimbursement" | "transfer_fee";
+  systemKey?:
+    | "special_income"
+    | "refund"
+    | "reimbursement"
+    | "transfer_fee"
+    | "consumption_tax";
   id: string;
   name: string;
   parentId: string | null;

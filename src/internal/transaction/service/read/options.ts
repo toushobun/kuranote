@@ -1,3 +1,4 @@
+import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import type { CurrentLedger } from "internal/ledger";
 import type { CategorySummaryDbRow } from "internal/db-types";
 import { compareDisplayText } from "utils/collections";
@@ -170,7 +171,7 @@ export function buildFormCategoryOptions(
 
   const categoryOptions: TransactionCategoryOption[] = parentRows.flatMap(
     (parentRow) => [
-      ...(parentRow.system_key === "transfer_fee"
+      ...(isRootExpenseSystemKey(parentRow.system_key)
         ? [
             {
               iconName: parentRow.icon_name ?? null,
@@ -178,7 +179,7 @@ export function buildFormCategoryOptions(
               name: parentRow.name,
               parentId: null,
               parentName: null,
-              systemKey: "transfer_fee" as const,
+              systemKey: parentRow.system_key,
               type: parentRow.type,
             },
           ]

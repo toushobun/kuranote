@@ -41,6 +41,7 @@ import { ReceiptItemsSection } from "./ReceiptItemsSection";
 import { expenseAmountColor, incomeAmountColor } from "./ReceiptLine";
 import { ReceiptPaymentSection } from "./ReceiptPaymentSection";
 import type { TransactionConfirmStepProps } from "./TransactionConfirmStep.types";
+import { useReceiptTotalEditor } from "./useReceiptTotalEditor";
 import { useTransactionConfirmStep } from "./useTransactionConfirmStep";
 
 /**
@@ -76,6 +77,11 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
     f.handleSubmit(event);
     if (event.defaultPrevented) props.onValidationFailed?.();
   }
+  const totalEditor = useReceiptTotalEditor({
+    form: f,
+    categoryOptions: props.categoryOptions,
+    readOnly,
+  });
   const currency = w.currency ?? "";
   const totals = summarizeStepReceiptTotals(f.itemSummaries);
   // 单账户的支付金额是这笔记录实际收付的金额，不扣除其他记录的核销。
@@ -230,6 +236,9 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                   : m.total
               }
               amount={netTotal}
+              onClick={
+                totalEditor.editable ? totalEditor.openEditor : undefined
+              }
               caption={
                 linkRateLoading
                   ? undefined
@@ -321,6 +330,18 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
         }}
         onClose={() => w.setPaymentAmountKey(null)}
       />
+      {totalEditor.editable && (
+        <TransactionItemAmountDrawer
+          open={totalEditor.open}
+          title={m.total}
+          titleIsComplete
+          currency={currency}
+          value={totalEditor.value}
+          description={totalEditor.error}
+          onConfirm={totalEditor.confirm}
+          onClose={totalEditor.close}
+        />
+      )}
       <TransactionStepItemPicker {...props} />
       <TransactionStepAmountEditor {...props} />
     </>
