@@ -19,6 +19,8 @@ import { useMerchantPresetDialog } from "./useMerchantPresetDialog";
 export type MerchantPresetDialogProps = {
   action: MerchantPresetStateAction;
   options: MerchantPresetOptions;
+  /** 接替读取中的弹框时不再淡入，避免两个弹框交接时露出底下的页面。 */
+  disableEnterTransition?: boolean;
   onClose: () => void;
   onSaved?: () => void;
 };
@@ -27,6 +29,7 @@ export type MerchantPresetDialogProps = {
 export function MerchantPresetDialog({
   action,
   options,
+  disableEnterTransition = false,
   onClose,
   onSaved,
 }: MerchantPresetDialogProps) {
@@ -50,6 +53,7 @@ export function MerchantPresetDialog({
         title={messages.title}
         closeLabel={messages.close}
         disabled={pending}
+        disableEnterTransition={disableEnterTransition}
         onClose={requestClose}
         open
       >
