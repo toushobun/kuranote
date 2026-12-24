@@ -15,6 +15,7 @@ const c = (id: string, name: string, iconName: string) => ({
 const categoryOptions = [
   c("veg", "蔬菜", "groceries"), c("protein", "蛋白质", "food"), c("fruit", "水果", "fruit"),
   c("season", "调料", "groceries"), c("staple", "主食", "bento"),
+  { id: "tax", name: "税费", iconName: "tax", type: "expense" as const },
   ...receiptItemsOptions.categoryOptions,
 ];
 const merchants = [
@@ -22,8 +23,11 @@ const merchants = [
   ...flowFixture.merchants,
 ];
 const cats = ["veg", "protein", "protein", "protein", "protein", "protein", "fruit", "protein", "season", "staple"];
-const draft = (amounts: number[]) => ({
-  items: cats.map((categoryId, i) => ({ amount: String(amounts[i]), categoryId, specialStatus: null })),
+const draft = (amounts: number[], tax?: number) => ({
+  items: [
+    ...cats.map((categoryId, i) => ({ amount: String(amounts[i]), categoryId, specialStatus: null })),
+    ...(tax ? [{ amount: String(tax), categoryId: "tax", specialStatus: null }] : []),
+  ],
   merchantId: "hanamasa",
   note: "",
   payments: [{ accountId: flowFixture.accounts[0].id, amount: null }],
@@ -45,6 +49,6 @@ export const Before: Story = {
   args: { draftValues: draft([280, 1590, 376, 364, 498, 139, 599, 556, 598, 1888]) },
 };
 export const After: Story = {
-  name: "2 合计改成实付后",
-  args: { draftValues: draft([302, 1717, 406, 393, 538, 150, 647, 601, 646, 2039]) },
+  name: "2 合计改大后自动加税费明细",
+  args: { draftValues: draft([280, 1590, 376, 364, 498, 139, 599, 556, 598, 1888], 551) },
 };
