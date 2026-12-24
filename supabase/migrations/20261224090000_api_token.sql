@@ -69,7 +69,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = pg_catalog, public, pg_temp
+set search_path = pg_catalog, pg_temp
 as $$
 declare
     v_token public.api_token%rowtype;

@@ -1008,7 +1008,7 @@ COMMENT ON FUNCTION "public"."assign_ledger_member_default_display_color"() IS '
 
 CREATE OR REPLACE FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") RETURNS TABLE("token_id" "uuid", "user_id" "uuid", "ledger_id" "uuid", "can_write" boolean)
     LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
 declare
     v_token public.api_token%rowtype;
