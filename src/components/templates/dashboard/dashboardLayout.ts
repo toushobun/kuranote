@@ -17,6 +17,12 @@ export const dashboardHeroLayout = {
   // 「暮记」字标（单色遮罩图，按主题填渐变色）的高度与宽高比。
   titleLogoAspectRatio: "433 / 200",
   titleLogoHeight: { xs: 40, sm: 47 },
+  // 字标右上角的小爪印（px / 角度）。
+  titlePawGap: "4px",
+  titlePawOffsetTop: "2px",
+  titlePawOpacity: 0.85,
+  titlePawRotate: 20,
+  titlePawSize: { xs: 18, sm: 21 },
   // 字标相对欢迎区的微调位置（px），不影响问候语排版。
   titleOffsetLeft: 8,
   titleOffsetTop: 12,

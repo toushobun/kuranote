@@ -6,3 +6,6 @@ export const appDescription = `${appName} 家庭生活记录工具`;
 
 /** 首页「暮记」字标：单色透明 PNG，作遮罩按主题填渐变色。 */
 export const appWordmarkSrc = "/assets/kura-brand/wordmark.png";
+
+/** 首页字标右上角的小爪印（单色 SVG 遮罩）。 */
+export const appWordmarkPawSrc = "/assets/kura-brand/paw.svg";
