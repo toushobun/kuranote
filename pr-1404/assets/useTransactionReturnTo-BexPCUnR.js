@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{o as t,r as n}from"./navigation-CkPdfyZ5.js";import{n as r,r as i}from"./transactionReturnTo-CKnXHZGU.js";function a(){return r(t()?.get(`returnTo`))}var o=e((()=>{n(),i()}));export{a as n,o as t};
