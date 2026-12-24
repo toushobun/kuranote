@@ -40,6 +40,7 @@ export type UpdateLinkedTransactionEditInput = {
     amount: number;
     categoryId: string;
     expectedUpdatedAt: string;
+    note?: string | null;
     transactionItemId: string;
     refundedItemId?: string;
     reimbursementItemId?: string;

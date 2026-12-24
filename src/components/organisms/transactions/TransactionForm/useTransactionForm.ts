@@ -524,6 +524,7 @@ export function useTransactionForm({
     allDisplayItems.map((item) => [
       item.categoryId,
       item.amount,
+      item.note ?? "",
       item.specialStatus,
       item.manuallySettled ?? false,
       item.refundCandidate?.id ?? null,

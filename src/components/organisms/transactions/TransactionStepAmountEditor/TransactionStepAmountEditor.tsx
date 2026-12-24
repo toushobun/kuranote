@@ -15,9 +15,9 @@ export function TransactionStepAmountEditor({
     (item) => item.id === amountItemId,
   );
   const currency = form.selectedAccount?.currency ?? "";
-  function confirmAmount(amount: string) {
+  function confirmAmount(amount: string, note: string) {
     if (!amountItem) return;
-    form.updateItem(amountItem.id, { amount });
+    form.updateItem(amountItem.id, { amount, note: note || undefined });
     onAmountItemChange(null);
   }
   return (
@@ -26,6 +26,7 @@ export function TransactionStepAmountEditor({
       title={formatStepItemCategory(amountItem?.category)}
       categoryId={amountItem?.categoryId}
       currency={currency}
+      note={amountItem?.note ?? ""}
       value={
         // 换币种后小数位超出的金额从空白重新输入；不输入就关闭时保留原值。
         amountItem && !exceedsCurrencyDecimalPlaces(amountItem.amount, currency)

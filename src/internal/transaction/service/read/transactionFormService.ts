@@ -453,6 +453,7 @@ async function buildEditTransactionView<
           categoryId: item.category_id ?? "",
           expectedUpdatedAt: item.updated_at,
           id: item.id,
+          ...(item.note ? { note: item.note } : {}),
           refundCandidate,
           reimbursementCandidate,
           manuallySettled:

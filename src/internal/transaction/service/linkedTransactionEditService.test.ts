@@ -385,6 +385,38 @@ describe("LinkedTransactionEditService", () => {
     });
   });
 
+  it("只改已关联明细的备注时也提交这条明细", async () => {
+    const { service, updateEdit } = createService(createIncomeView());
+    await service.updateNormal(
+      currentLedger,
+      incomeInput({
+        expectedUpdatedAtByItemId: { [linkedItemId]: updatedAt },
+        items: [
+          {
+            amount: 100,
+            categoryId: incomeCategoryId,
+            id: linkedItemId,
+            note: "退款 牛すき焼き重",
+            reimbursementItemId: targetItemId,
+          },
+        ],
+      }),
+    );
+    expect(updateEdit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itemUpdates: [
+          {
+            amount: 100,
+            categoryId: incomeCategoryId,
+            expectedUpdatedAt: updatedAt,
+            note: "退款 牛すき焼き重",
+            transactionItemId: linkedItemId,
+          },
+        ],
+      }),
+    );
+  });
+
   it("HTTP 空字符串备注与原空备注等价时不执行无效保存", async () => {
     const { service, updateEdit } = createService(createIncomeView());
 
@@ -417,6 +449,7 @@ describe("LinkedTransactionEditService", () => {
               amount: 100,
               categoryId: incomeCategoryId,
               expectedUpdatedAt: updatedAt,
+              note: null,
               transactionItemId: linkedItemId,
               manuallySettled,
             },
@@ -450,6 +483,7 @@ describe("LinkedTransactionEditService", () => {
               amount: 300,
               categoryId: expenseCategoryId,
               expectedUpdatedAt: updatedAt,
+              note: null,
               transactionItemId: linkedItemId,
               manuallySettled,
             },
@@ -483,6 +517,7 @@ describe("LinkedTransactionEditService", () => {
             amount: 120,
             categoryId: incomeCategoryId,
             expectedUpdatedAt: updatedAt,
+            note: null,
             transactionItemId: linkedItemId,
           },
         ],
@@ -793,6 +828,7 @@ describe("LinkedTransactionEditService", () => {
             amount: 300,
             categoryId: expenseCategoryId,
             expectedUpdatedAt: updatedAt,
+            note: null,
             transactionItemId: linkedItemId,
           },
         ],
@@ -978,6 +1014,7 @@ describe("LinkedTransactionEditService", () => {
       ["修改金额", { amount: 80 }],
       ["改成待报销", { specialStatus: "pendingReimbursement" as const }],
       ["新增报销关联", { reimbursementItemId: targetItemId }],
+      ["写备注", { note: "牛すき焼き重" }],
     ])(
       "关联交易中的其他明细%s时整组提交未关联明细",
       async (_label, overrides) => {

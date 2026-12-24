@@ -7,6 +7,7 @@ export type ReceiptSnapshot = {
     | "id"
     | "categoryId"
     | "amount"
+    | "note"
     | "specialStatus"
     | "refundCandidate"
     | "reimbursementCandidate"

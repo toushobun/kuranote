@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { buildTransactionRetryDraft } from "./retryDraft";
 
 describe("buildTransactionRetryDraft", () => {
-  it("普通记录带回商家、时间、备注、付款与明细（不带退款 / 报销关联）", () => {
+  it("普通记录带回商家、时间、备注、付款与明细（含明细备注，不带退款 / 报销关联）", () => {
     expect(
       buildTransactionRetryDraft({
         items: [
           {
             amount: 1200,
             categoryId: "category-food",
+            note: "牛すき焼き重",
             refundedItemId: "item-1",
             specialStatus: "pendingReimbursement",
           },
@@ -27,6 +28,7 @@ describe("buildTransactionRetryDraft", () => {
           {
             amount: "1200",
             categoryId: "category-food",
+            note: "牛すき焼き重",
             specialStatus: "pendingReimbursement",
           },
         ],

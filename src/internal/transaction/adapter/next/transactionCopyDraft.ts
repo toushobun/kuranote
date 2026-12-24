@@ -17,6 +17,7 @@ type TransactionCopySource =
       items: {
         amount: string;
         categoryId: string;
+        note?: string;
         specialStatus?: TransactionSpecialStatus | null;
       }[];
       merchantId: string;
@@ -55,6 +56,7 @@ export function buildTransactionCopyDraft(
       items: values.items.map((item) => ({
         amount: item.amount,
         categoryId: item.categoryId,
+        ...(item.note ? { note: item.note } : {}),
         specialStatus:
           item.specialStatus === "pendingReimbursement"
             ? "pendingReimbursement"

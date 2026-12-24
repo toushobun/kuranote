@@ -98,6 +98,7 @@ export const flowMessages = {
   note: "备注",
   time: "时间",
   addNote: "添加备注",
+  itemNote: "明细备注",
   payment: (income: boolean) => (income ? "收款" : "支付"),
   editReceiptRow: (label: string, value: string) => `修改${label}：${value}`,
   noteLimit: 2000,

@@ -250,6 +250,24 @@ describe("\u4EA4\u6613\u521B\u5EFA\u6821\u9A8C", () => {
       });
       expect(result.success).toBe(true);
     });
+    it("请求 schema 接受明细备注并拒绝超过 1000 字", () => {
+      const request = (note: string) =>
+        createTransactionRequestSchema.safeParse({
+          accountId,
+          items: [{ amount: 598, categoryId, note }],
+          ledgerId,
+          merchantId,
+          note: null,
+          transactionAt: "2026-06-04T01:00:00.000Z",
+          type: "expense",
+        });
+      const accepted = request(" 牛すき焼き重 ");
+      expect(accepted.success && accepted.data.type === "expense").toBe(true);
+      if (accepted.success && accepted.data.type === "expense") {
+        expect(accepted.data.items[0]?.note).toBe("牛すき焼き重");
+      }
+      expect(request("あ".repeat(1001)).success).toBe(false);
+    });
     it("请求 schema 接受单目标退款关联", () => {
       const refundedItemId = "00000000-0000-4000-8000-000000000201";
       const result = createTransactionRequestSchema.safeParse({
@@ -452,6 +470,39 @@ describe("\u4EA4\u6613\u8868\u5355\u8FB9\u754C\u6821\u9A8C", () => {
             },
           ],
         },
+      });
+    });
+    it("逐条解析明细备注：去掉前后空白，空白不带 note", () => {
+      const formData = createFormData();
+      formData.append("itemCategoryId", secondCategoryId);
+      formData.append("itemAmount", "45");
+      formData.append("itemNote", "  牛すき焼き重 ");
+      formData.append("itemNote", "   ");
+
+      const result = validateTransactionForm(formData);
+      expect(result).toMatchObject({
+        ok: true,
+        value: { items: [{ note: "牛すき焼き重" }, { amount: 45 }] },
+      });
+      expect(
+        result.ok && "items" in result.value && result.value.items[1],
+      ).not.toHaveProperty("note");
+    });
+    it("明细备注超过 1000 字或条数不一致时校验失败", () => {
+      const tooLong = createFormData();
+      tooLong.append("itemNote", "あ".repeat(1001));
+      expect(validateTransactionForm(tooLong)).toEqual({
+        error: transactionErrorCodes.itemNoteTooLong,
+        ok: false,
+      });
+
+      const mismatch = createFormData();
+      mismatch.append("itemCategoryId", secondCategoryId);
+      mismatch.append("itemAmount", "45");
+      mismatch.append("itemNote", "只有一条");
+      expect(validateTransactionForm(mismatch)).toEqual({
+        error: transactionErrorCodes.amountInvalid,
+        ok: false,
       });
     });
     it("拒绝未知的特殊状态", () => {

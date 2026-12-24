@@ -42,6 +42,8 @@ export type TransactionFormInitialItem = {
   // 被其他记录报销核销的金额（编辑时由服务端读取）。
   reimbursementAmount?: string;
   manuallySettled?: boolean;
+  /** 明细备注（如拍照识别出的商品名）；没有时省略。 */
+  note?: string;
   remainingOffsetAmount?: string;
   specialStatus?: TransactionSpecialStatus | null;
 };
@@ -74,6 +76,7 @@ export type TransactionFormItem = {
   reimbursementAmount?: string;
   refundCandidate?: TransactionRefundCandidate | null;
   manuallySettled?: boolean;
+  note?: string;
   /** 原支出明细已保存的手动结清标记；与 manuallySettled 不同时保存才提交。 */
   savedManuallySettled?: boolean;
   specialStatus?: TransactionSpecialStatus | null;

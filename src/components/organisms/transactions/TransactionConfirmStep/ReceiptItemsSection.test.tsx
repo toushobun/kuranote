@@ -163,3 +163,47 @@ describe("ReceiptItemsSection 原支出明细的手动结清开关", () => {
     expect(screen.getByRole("switch", { name: "手动结清" })).toBeChecked();
   });
 });
+
+describe("ReceiptItemsSection 明细备注", () => {
+  function renderItem(note?: string) {
+    const item = {
+      id: 1,
+      amount: "598",
+      categoryId: "bento",
+      category: {
+        id: "bento",
+        name: "便当",
+        type: "expense",
+        parentId: "food",
+        parentName: "餐饮",
+      },
+      ...(note ? { note } : {}),
+    } as TransactionItemSummary;
+    const form = {
+      selectedAccount: { currency: "JPY" },
+      itemSummaries: [item],
+      openItemSheet: vi.fn(),
+      removeItem: vi.fn(),
+      openSheet: vi.fn(),
+    } as unknown as ReturnType<typeof useTransactionForm>;
+    render(
+      <ReceiptItemsSection
+        form={form}
+        invalidItems={[]}
+        canAddItem
+        onAmount={vi.fn()}
+      />,
+    );
+  }
+
+  it("有备注时显示在分类下面", () => {
+    renderItem("牛すき焼き重");
+    expect(screen.getByText("便当")).toBeInTheDocument();
+    expect(screen.getByText("牛すき焼き重")).toBeInTheDocument();
+  });
+
+  it("没有备注时不多出一行", () => {
+    renderItem();
+    expect(screen.queryByText("牛すき焼き重")).not.toBeInTheDocument();
+  });
+});
