@@ -1,7 +1,5 @@
 "use client";
 
-import type { SxProps, Theme } from "@mui/material/styles";
-
 import {
   categoryPageMessages,
   categorySystemMessages,
@@ -20,7 +18,6 @@ type CategoryRowProps = {
   /** 传入时右侧显示拖动排序把手。 */
   handleProps?: SortableHandleProps;
   onEdit: (category: Category) => void;
-  sx?: SxProps<Theme>;
 };
 
 /**
@@ -33,7 +30,6 @@ export function CategoryRow({
   category,
   handleProps,
   onEdit,
-  sx,
 }: CategoryRowProps) {
   const isSystem = Boolean(category.system_key);
   return (
@@ -60,7 +56,6 @@ export function CategoryRow({
       selectable={
         canManageCategories && !isSystem && category.parent_id !== null
       }
-      sx={sx}
       title={category.name}
     />
   );

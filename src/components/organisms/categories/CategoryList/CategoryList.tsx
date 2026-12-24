@@ -17,11 +17,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
-import {
-  DataItemCard,
-  dataItemCardPadding,
-  dataItemCardRowBleedSx,
-} from "atoms/ui/DataItemCard";
+import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import {
   categoryArchiveConfirmMessages,
@@ -40,7 +36,7 @@ import {
   ExpandableGroupEmptyText,
 } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCard";
 import { useGroupExpansion } from "molecules/ui/ExpandableGroupCard/useGroupExpansion";
-import { expandableGroupContentRowBleedSx } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
+import { dataItemCardListRowInsetSx } from "molecules/ui/listRowInset";
 import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import {
   SortableItem,
@@ -249,7 +245,7 @@ export function CategoryList({
           <DataItemCard
             data-testid="category-search-results"
             disablePadding
-            sx={{ px: dataItemCardPadding, py: 0.5 }}
+            sx={[{ py: 0.5 }, dataItemCardListRowInsetSx]}
           >
             {searchResults.map(({ child, parent }) => (
               <CategoryRow
@@ -258,7 +254,6 @@ export function CategoryList({
                 category={child}
                 key={child.id}
                 onEdit={openEditor}
-                sx={dataItemCardRowBleedSx}
               />
             ))}
           </DataItemCard>
@@ -364,7 +359,6 @@ export function CategoryList({
                                         category={child}
                                         handleProps={childHandleProps}
                                         onEdit={openEditor}
-                                        sx={expandableGroupContentRowBleedSx}
                                       />
                                     )}
                                   </SortableItem>
