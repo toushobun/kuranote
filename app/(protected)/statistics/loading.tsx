@@ -1,12 +1,14 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
-import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
+import {
+  StatisticsLoadingFlowTabs,
+  StatisticsPageHeader,
+} from "templates/statistics/Statistics";
 import {
   statisticsPageContentSpacing,
   statisticsPageContentSx,
@@ -23,28 +25,11 @@ export default function StatisticsLoadingPage() {
           spacing={statisticsPageContentSpacing}
           sx={statisticsPageContentSx}
         >
-          {/* 标题与月份切换 */}
-          <Stack
-            direction="row"
-            sx={{ alignItems: "center", justifyContent: "space-between" }}
-          >
-            <Typography component="h1" sx={statisticsTitleSx}>
-              {statisticsPageMessages.title}
-            </Typography>
-            <Skeleton
-              variant="rounded"
-              width={150}
-              height={40}
-              sx={{ borderRadius: `${designTokens.radius.full}px` }}
-            />
-          </Stack>
-
-          {/* 支出 / 收入切换 */}
-          <Skeleton
-            variant="rounded"
-            height={46}
-            sx={{ borderRadius: `${designTokens.radius.full}px` }}
-          />
+          {/* 标题、月份切换箭头与支出 / 收入切换直接显示（读取完成前不能点） */}
+          <LoadingInert>
+            <StatisticsPageHeader />
+          </LoadingInert>
+          <StatisticsLoadingFlowTabs />
 
           {/* 本月概览 */}
           <SectionCard sx={cardSx}>

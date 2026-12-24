@@ -448,7 +448,8 @@ function DashboardSummaryPill({
   );
 }
 
-function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
+/** 首页的快捷入口（定期记账、拍照记账…）；加载画面里也直接显示。 */
+export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
   const actions: QuickAction[] = [
     {
       href: routePaths.recurring,

@@ -1,14 +1,17 @@
-import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import { routePaths } from "config/paths";
 import {
+  dataImportFileFieldMessages as fileMessages,
   dataTransferBackMessages,
   dataImportPageMessages as messages,
 } from "config/dataImportExportMessages";
-import { SectionCard } from "molecules/ui/SectionCard";
-import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
+import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { DataImportFormatDescriptionCard } from "templates/settings/DataImport";
 
+// 选文件卡与格式说明是固定内容，直接显示（读取完成前不能点）。
 export default function DataImportLoading() {
   return (
     <LoadingFade>
@@ -25,17 +28,17 @@ export default function DataImportLoading() {
           aria-busy="true"
           spacing={2.5}
         >
-          <SectionCard>
-            <Stack spacing={1.5}>
-              <Skeleton />
-              <Skeleton width="80%" />
-              <Skeleton variant="rounded" height={40} />
-              <Skeleton width="40%" />
-            </Stack>
-          </SectionCard>
-          <SectionCard>
-            <Skeleton width="55%" />
-          </SectionCard>
+          <LoadingInert>
+            <DataImportFileCard
+              description={fileMessages.description}
+              disabled={false}
+              fileName={null}
+              isChecking={false}
+            />
+          </LoadingInert>
+          <LoadingInert>
+            <DataImportFormatDescriptionCard />
+          </LoadingInert>
         </Stack>
       </SettingsPageLayout>
     </LoadingFade>

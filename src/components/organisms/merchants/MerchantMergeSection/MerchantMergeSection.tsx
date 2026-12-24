@@ -92,25 +92,7 @@ export function MerchantMergeSection({
 
   return (
     <>
-      <SectionCard sx={{ mt: 2, p: 0 }}>
-        <ButtonBase
-          onClick={openPicker}
-          sx={{
-            alignItems: "center",
-            borderRadius: `${designTokens.radius.lg}px`,
-            display: "flex",
-            gap: 1,
-            p: { xs: 2, sm: 3 },
-            textAlign: "left",
-            width: "100%",
-          }}
-        >
-          <Typography sx={{ flex: 1, fontWeight: 700, minWidth: 0 }}>
-            {merchantMergeText.entryTitle}
-          </Typography>
-          <ChevronRightRoundedIcon color="action" />
-        </ButtonBase>
-      </SectionCard>
+      <MerchantMergeEntry onClick={openPicker} />
 
       <BottomEditorDrawer
         zIndex={appZIndex.bottomSheet}
@@ -193,5 +175,30 @@ export function MerchantMergeSection({
         title={merchantMergeText.errorTitle}
       />
     </>
+  );
+}
+
+/** 商家编辑页的「合并到其他商家」入口；加载画面里也直接显示。 */
+export function MerchantMergeEntry({ onClick }: { onClick?: () => void }) {
+  return (
+    <SectionCard sx={{ mt: 2, p: 0 }}>
+      <ButtonBase
+        onClick={onClick}
+        sx={{
+          alignItems: "center",
+          borderRadius: `${designTokens.radius.lg}px`,
+          display: "flex",
+          gap: 1,
+          p: { xs: 2, sm: 3 },
+          textAlign: "left",
+          width: "100%",
+        }}
+      >
+        <Typography sx={{ flex: 1, fontWeight: 700, minWidth: 0 }}>
+          {merchantMergeText.entryTitle}
+        </Typography>
+        <ChevronRightRoundedIcon color="action" />
+      </ButtonBase>
+    </SectionCard>
   );
 }

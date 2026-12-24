@@ -114,4 +114,11 @@ describe("SettingsTemplate", () => {
     expect(within(container).queryByText("退出登录")).not.toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
   });
+
+  it("加载画面不传账本名：菜单照常显示，账本名先不显示", () => {
+    const { container } = render(<SettingsTemplate />);
+
+    const personal = within(container).getByRole("region", { name: "个人" });
+    expect(getEntryLabels(personal)).toEqual(["个人主页", "账本管理"]);
+  });
 });

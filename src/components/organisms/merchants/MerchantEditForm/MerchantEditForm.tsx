@@ -95,17 +95,24 @@ export function MerchantEditForm({
           initialTagIds={merchant.tags.map((tag) => tag.id)}
           tags={tags}
         />
-        <ActionButton
-          pending={pending}
-          pendingLabel={actionPendingMessages.save}
-          fullWidth
-          sx={{ borderRadius: `${designTokens.radius.full}px` }}
-          type="submit"
-          variant="contained"
-        >
-          {merchantText.save}
-        </ActionButton>
+        <MerchantSaveButton pending={pending} />
       </Stack>
     </Stack>
+  );
+}
+
+/** 商家编辑表单底部的保存按钮；加载画面里也直接显示。 */
+export function MerchantSaveButton({ pending = false }: { pending?: boolean }) {
+  return (
+    <ActionButton
+      pending={pending}
+      pendingLabel={actionPendingMessages.save}
+      fullWidth
+      sx={{ borderRadius: `${designTokens.radius.full}px` }}
+      type="submit"
+      variant="contained"
+    >
+      {merchantText.save}
+    </ActionButton>
   );
 }

@@ -116,17 +116,7 @@ export function RecurringEntriesTemplate({
   return (
     <SettingsPageLayout
       stickyHeader
-      action={
-        canWrite ? (
-          <CreateButton
-            href={routePaths.recurringNew}
-            size="small"
-            sx={settingsPageActionButtonSx}
-          >
-            {m.create}
-          </CreateButton>
-        ) : null
-      }
+      action={canWrite ? <RecurringCreateButton /> : null}
       back={{ href: routePaths.dashboard, label: m.backToHome }}
       title={m.title}
     >
@@ -349,3 +339,16 @@ const recordButtonSx = {
   px: 2,
   whiteSpace: "nowrap",
 } as const;
+
+/** 定期记账列表右上角的「新增」；加载画面里也直接显示。 */
+export function RecurringCreateButton() {
+  return (
+    <CreateButton
+      href={routePaths.recurringNew}
+      size="small"
+      sx={settingsPageActionButtonSx}
+    >
+      {m.create}
+    </CreateButton>
+  );
+}

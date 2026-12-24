@@ -1,6 +1,7 @@
 export const accountPageMessages = {
   title: "账户管理",
   backToSettings: "返回设置",
+  allTypes: "全部",
   create: "新增账户",
   loading: "账户数据加载中",
 } as const;
