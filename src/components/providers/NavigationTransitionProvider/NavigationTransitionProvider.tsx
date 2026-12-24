@@ -36,8 +36,13 @@ export type StartNavigation = (
 ) => boolean;
 
 const NavigationTransitionContext = createContext<StartNavigation | null>(null);
-const NavigationRevealOriginContext = createContext<
-  (() => NavigationOrigin | null) | null
+/** 当前页是怎么进来的（带转场进来时的方向与圆心）。 */
+export type NavigationEntry = {
+  direction: NavigationDirection;
+  origin?: NavigationOrigin;
+};
+const NavigationEntryContext = createContext<
+  (() => NavigationEntry | null) | null
 >(null);
 
 const directionAttribute = "data-navigation-direction";
@@ -211,23 +216,17 @@ export function NavigationTransitionProvider({
   const router = useRouter();
   const pathname = usePathname();
   const finish = useRef<(() => void) | null>(null);
-  // 最近一次圆形展开的圆心与目标页；离开该页后作废，收回时缩回这里。
-  const expandOrigin = useRef<{
-    origin: NavigationOrigin;
-    pathname: string;
-  } | null>(null);
+  // 最近一次带转场进入的页面（方向、圆心与目标页）；离开该页后作废，关闭时按原路退回。
+  const entry = useRef<(NavigationEntry & { pathname: string }) | null>(null);
 
   // 新页面（通常是骨架）提交后再让浏览器截取新画面。
   useLayoutEffect(() => {
     finish.current?.();
-    if (expandOrigin.current && expandOrigin.current.pathname !== pathname)
-      expandOrigin.current = null;
+    if (entry.current && entry.current.pathname !== pathname)
+      entry.current = null;
   }, [pathname]);
 
-  const revealOrigin = useCallback(
-    () => expandOrigin.current?.origin ?? null,
-    [],
-  );
+  const currentEntry = useCallback(() => entry.current, []);
 
   const start = useCallback<StartNavigation>(
     (href, direction, origin) => {
@@ -245,8 +244,7 @@ export function NavigationTransitionProvider({
 
       const root = document.documentElement;
       root.setAttribute(directionAttribute, direction);
-      if (direction === "expand" && origin)
-        expandOrigin.current = { origin, pathname: target.pathname };
+      entry.current = { direction, origin, pathname: target.pathname };
       if (origin) {
         root.style.setProperty(originX, `${origin.x}px`);
         root.style.setProperty(originY, `${origin.y}px`);
@@ -280,10 +278,10 @@ export function NavigationTransitionProvider({
 
   return (
     <NavigationTransitionContext.Provider value={start}>
-      <NavigationRevealOriginContext.Provider value={revealOrigin}>
+      <NavigationEntryContext.Provider value={currentEntry}>
         <GlobalStyles styles={navigationTransitionStyles} />
         {children}
-      </NavigationRevealOriginContext.Provider>
+      </NavigationEntryContext.Provider>
     </NavigationTransitionContext.Provider>
   );
 }
@@ -294,11 +292,11 @@ export function useNavigationTransition() {
 }
 
 /**
- * 当前页是圆形展开进来的时候，返回展开时的圆心（关闭时缩回那里）；否则为 null。
- * 不在 Provider 内时也为 null。
+ * 返回读取当前页进入方式的函数：带转场进来时为方向与圆心（关闭时按原路退回），
+ * 否则（直接打开网址、刷新后、不在 Provider 内）为 null。
  */
-export function useNavigationRevealOrigin() {
-  const get = useContext(NavigationRevealOriginContext);
+export function useNavigationEntry() {
+  const get = useContext(NavigationEntryContext);
   return useCallback(() => get?.() ?? null, [get]);
 }
 

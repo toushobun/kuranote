@@ -7,7 +7,7 @@ import { designTokens } from "theme/theme";
 import {
   NavigationTransitionProvider,
   navigationTransitionStyles,
-  useNavigationRevealOrigin,
+  useNavigationEntry,
   useNavigationTransition,
   useNavigationTransitionClick,
 } from "./NavigationTransitionProvider";
@@ -220,10 +220,10 @@ describe("圆形展开 / 收回", () => {
   });
 });
 
-describe("useNavigationRevealOrigin", () => {
+describe("useNavigationEntry", () => {
   function Probe() {
     const start = useNavigationTransition();
-    const revealOrigin = useNavigationRevealOrigin();
+    const navigationEntry = useNavigationEntry();
     return (
       <>
         <button
@@ -234,7 +234,7 @@ describe("useNavigationRevealOrigin", () => {
         >
           展开
         </button>
-        <output>{JSON.stringify(revealOrigin())}</output>
+        <output>{JSON.stringify(navigationEntry())}</output>
       </>
     );
   }
@@ -244,13 +244,15 @@ describe("useNavigationRevealOrigin", () => {
     </NavigationTransitionProvider>
   );
 
-  it("展开进来的页面记住圆心，离开后作废", () => {
+  it("记住带转场进来的方向与圆心，离开后作废", () => {
     const { rerender } = render(view());
     fireEvent.click(screen.getByRole("button", { name: "展开" }));
 
     navigation.pathname = "/transactions/new";
     rerender(view());
-    expect(screen.getByRole("status")).toHaveTextContent('{"x":300,"y":400}');
+    expect(screen.getByRole("status")).toHaveTextContent(
+      '"direction":"expand","origin":{"x":300,"y":400}',
+    );
 
     navigation.pathname = "/dashboard";
     rerender(view());

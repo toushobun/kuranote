@@ -37,12 +37,14 @@ vi.mock("next/navigation", () => ({
 // 默认不在转场 Provider 内（null）：关闭时直接 router.push。
 const transition = vi.hoisted(() => ({
   start: null as null | ReturnType<typeof vi.fn>,
+  entry: null as null | { direction: string },
 }));
 vi.mock(
   "providers/NavigationTransitionProvider/NavigationTransitionProvider",
   async (importOriginal) => ({
     ...(await importOriginal<object>()),
     useNavigationTransition: () => transition.start,
+    useNavigationEntry: () => () => transition.entry,
   }),
 );
 vi.mock(
@@ -372,6 +374,22 @@ describe("NewTransactionStepFlow", () => {
       expect(router.push).not.toHaveBeenCalled();
     } finally {
       transition.start = null;
+    }
+  });
+
+  it("推入进来的（明细左滑「复制」）关闭时向右退回（#1383）", async () => {
+    transition.start = vi.fn(() => true);
+    transition.entry = { direction: "forward" };
+    try {
+      setup();
+      click("关闭记账");
+      await waitFor(() =>
+        expect(transition.start).toHaveBeenCalledWith("/transactions", "back"),
+      );
+      expect(router.push).not.toHaveBeenCalled();
+    } finally {
+      transition.start = null;
+      transition.entry = null;
     }
   });
 
