@@ -162,8 +162,10 @@ recurring_id="$(run_as "${owner_id}" "insert into public.recurring_entry (ledger
 check "新增定期记账记一条 create" "recurring:create:${marker}房租" "$(latest_target)"
 check "定期记账只记录、不能撤回" "unsupported" \
   "$(run_as "${owner_id}" "select public.load_ledger_activities('${ledger_id}', 1) -> 0 -> 'targets' -> 0 ->> 'undoStatus';")"
-check "按记录筛选能找到定期记账" "recurring" \
-  "$(run_as "${owner_id}" "select public.load_ledger_activities('${ledger_id}', 1, null, null, null, 'transaction_record') -> 0 -> 'targets' -> 0 ->> 'targetType';")"
+check "按定期记账筛选能找到" "recurring" \
+  "$(run_as "${owner_id}" "select public.load_ledger_activities('${ledger_id}', 1, null, null, null, 'recurring') -> 0 -> 'targets' -> 0 ->> 'targetType';")"
+check "快照写出日期规则与记什么" "25|expense" \
+  "$(query "select (t.after -> 'schedule' ->> 'dayOfMonth') || '|' || (t.after -> 'content' ->> 'type') from public.ledger_activity_target t where t.target_id = '${recurring_id}'")"
 run_as "${owner_id}" "update public.recurring_entry set enabled = false where id = '${recurring_id}';" >/dev/null
 check "关闭记一条 update，改后 enabled=false" "recurring:update|false" \
   "$(latest_target | cut -d: -f1,2)|$(query "select t.after ->> 'enabled' from public.ledger_activity_target t join public.ledger_activity a on a.id = t.activity_id

@@ -1,3 +1,4 @@
+import type { RecurringSchedule } from "internal/recurring/entity/recurringSchedule";
 import type { ThemeColorKey } from "theme/themeColorTokens";
 
 /** 操作记录（#1324）的对象种类：记录、商家、分类、账户，以及只记录不能撤回的账本设置、成员、邀请、导入、定期记账。 */
@@ -16,11 +17,12 @@ export type ActivityTargetType =
   | ActivityEntityType
   | ActivitySettingType;
 
-/** 列表筛选：「记录」含导入，「账本」含账本设置、成员、邀请。 */
+/** 列表筛选：「记录」含导入，「账本」含账本设置、成员、邀请，「定期记账」单独一项。 */
 export const activityFilterTypes = [
   "transaction_record",
   ...activityEntityTypes,
   "ledger",
+  "recurring",
 ] as const;
 export type ActivityFilterType = (typeof activityFilterTypes)[number];
 
@@ -150,14 +152,30 @@ export type ActivitySettingSnapshot = {
   userId?: string;
   role?: string;
   status?: string;
-  /** 定期记账：开关、重复、到期时、记账时间、结束日；规则与记什么只给是否改过的摘要值。 */
+  /** 定期记账：开关、到期时、记账时间、结束日、日期规则与记什么的摘要。 */
   enabled?: boolean;
+  /** 旧格式（日期规则放在 schedule 里之前）。 */
   frequency?: string;
   dueAction?: string;
   autoTime?: string;
   endDate?: string | null;
-  schedule?: string;
-  content?: string;
+  /** 旧格式为只比较是否改过的字符串，显示时略过。 */
+  schedule?: ActivityRecurringSchedule | string;
+  content?: ActivityRecurringContent | string;
+};
+
+export type ActivityRecurringSchedule = RecurringSchedule;
+
+/** 定期记账「记什么」的摘要。 */
+export type ActivityRecurringContent = {
+  type: "expense" | "income" | "transfer";
+  merchantId: string | null;
+  /** 付款账户（普通）或转出账户（账户周转）。 */
+  accountId: string | null;
+  targetAccountId: string | null;
+  amount: number | null;
+  categoryIds: string[];
+  note: string | null;
 };
 
 export type ActivitySettingTarget = {

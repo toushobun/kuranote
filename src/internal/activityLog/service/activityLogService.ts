@@ -36,7 +36,18 @@ export function collectActivityReferences(activities: LedgerActivity[]) {
     if (activity.actorUserId) userIds.add(activity.actorUserId);
     if (activity.undoneBy) userIds.add(activity.undoneBy);
     for (const target of activity.targets) {
-      if (isSettingTarget(target)) continue;
+      if (isSettingTarget(target)) {
+        // 定期记账「记什么」里的商家、账户、分类名称。
+        for (const snapshot of [target.beforeSnapshot, target.afterSnapshot]) {
+          const content = snapshot?.content;
+          if (!content || typeof content !== "object") continue;
+          if (content.merchantId) merchantIds.add(content.merchantId);
+          if (content.accountId) accountIds.add(content.accountId);
+          if (content.targetAccountId) accountIds.add(content.targetAccountId);
+          for (const id of content.categoryIds) categoryIds.add(id);
+        }
+        continue;
+      }
       if (!isRecordTarget(target)) {
         // 分类的大分类名称。
         for (const summary of [target.before, target.after]) {
