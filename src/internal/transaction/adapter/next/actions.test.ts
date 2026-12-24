@@ -356,6 +356,26 @@ describe("Transaction Action 写入流程", () => {
       expect.objectContaining({ ledgerId, transactionRecordId }),
     );
   });
+  it("从搜索结果点进来时，保存 / 删除后回到搜索结果（#1373）", async () => {
+    const returnTo = "/transactions/search?q=x";
+    const editFormData = createNormalFormData({ sourceType: "expense" });
+    editFormData.set("returnTo", returnTo);
+    await expect(saveEditTransaction({}, editFormData)).rejects.toThrow(
+      `NEXT_REDIRECT:${returnTo}`,
+    );
+    const voidFormData = createVoidFormData();
+    voidFormData.set("returnTo", returnTo);
+    await expect(voidTransaction({}, voidFormData)).rejects.toThrow(
+      `NEXT_REDIRECT:${returnTo}`,
+    );
+  });
+  it("站外来源页不采用，仍回到明细", async () => {
+    const formData = createVoidFormData();
+    formData.set("returnTo", "https://example.com/");
+    await expect(voidTransaction({}, formData)).rejects.toThrow(
+      "NEXT_REDIRECT:/transactions?result=deleted",
+    );
+  });
   it("作废成功后刷新缓存并返回交易列表", async () => {
     await expect(voidTransaction({}, createVoidFormData())).rejects.toThrow(
       "NEXT_REDIRECT:/transactions?result=deleted",

@@ -56,6 +56,7 @@ function renderQueuedAction(
   fallbackAction = vi.fn(async () => initialState),
   queueLedgerId: string | null = ledgerId,
   replaceEntryId: string | null = null,
+  returnTo?: string | null,
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <TransactionSaveQueueProvider
@@ -72,6 +73,7 @@ function renderQueuedAction(
         fallbackAction,
         lookups,
         replaceEntryId,
+        returnTo,
       ),
       items: useTransactionSaveQueueItems(),
       queue: useTransactionSaveQueue(),
@@ -208,5 +210,31 @@ describe("useQueuedTransactionAction", () => {
     });
     expect(fallbackAction).toHaveBeenCalledWith(initialState, formData);
     expect(mocks.previewQueuedTransactionSave).not.toHaveBeenCalled();
+  });
+
+  it("从搜索结果点进来时，保存后回到搜索结果（#1373）", async () => {
+    const returnTo = "/transactions/search?q=%E5%8D%88%E9%A5%AD";
+    const { view } = renderQueuedAction(undefined, ledgerId, null, returnTo);
+    await act(async () => {
+      await expect(
+        view.result.current.action(initialState, createFormData([])),
+      ).rejects.toThrow(`NEXT_REDIRECT:${returnTo}`);
+    });
+    expect(mocks.redirect).toHaveBeenCalledWith(returnTo, "push");
+  });
+
+  it("退回直接保存时把来源页带给服务端（#1373）", async () => {
+    const { fallbackAction, view } = renderQueuedAction(
+      undefined,
+      null,
+      null,
+      "/transactions/search?q=x",
+    );
+    const formData = createFormData([]);
+    await act(async () => {
+      await view.result.current.action(initialState, formData);
+    });
+    expect(fallbackAction).toHaveBeenCalledWith(initialState, formData);
+    expect(formData.get("returnTo")).toBe("/transactions/search?q=x");
   });
 });

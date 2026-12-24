@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import {
   transactionResultValues,
+  transactionReturnToField,
   transactionsMonthHref,
   transactionsResultHref,
 } from "config/paths";
@@ -12,6 +13,7 @@ import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/curren
 import { redirectAfterGuardedSave } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { markRecurringOccurrenceFromForm } from "internal/recurring/adapter/next/recurringOccurrenceFields";
+import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { revalidateTransactionMutation } from "internal/transaction/adapter/next/revalidate";
 import {
   performCreateTransaction,
@@ -33,6 +35,11 @@ async function getWriteContext(): Promise<TransactionWriteContext> {
     currentLedger,
     transaction: createRequestContainer(dependencies).transaction,
   };
+}
+
+/** 从搜索结果等页面点进记录页时（表单带 returnTo，#1373），保存 / 删除后回到原页面。 */
+function returnToHref(formData: FormData) {
+  return getTransactionReturnTo(formData.get(transactionReturnToField));
 }
 
 function updatedHref(transactionAt: string) {
@@ -66,7 +73,10 @@ export async function saveEditTransaction(
   const outcome = await performSaveEditTransaction(formData, getWriteContext);
   if (!outcome.ok) return outcome.state;
   revalidateTransactionMutation();
-  return redirectAfterGuardedSave(formData, updatedHref(outcome.transactionAt));
+  return redirectAfterGuardedSave(
+    formData,
+    returnToHref(formData) ?? updatedHref(outcome.transactionAt),
+  );
 }
 
 export async function voidTransaction(
@@ -76,7 +86,10 @@ export async function voidTransaction(
   const outcome = await performVoidTransaction(formData, getWriteContext);
   if (!outcome.ok) return outcome.state;
   revalidateTransactionMutation();
-  redirect(transactionsResultHref(transactionResultValues.deleted));
+  redirect(
+    returnToHref(formData) ??
+      transactionsResultHref(transactionResultValues.deleted),
+  );
 }
 
 /** 明细多选后批量删除（#1327）：留在原页面，由页面刷新列表。 */
@@ -103,5 +116,8 @@ export async function updateBalanceAdjustmentTransaction(
   );
   if (!outcome.ok) return outcome.state;
   revalidateTransactionMutation();
-  return redirectAfterGuardedSave(formData, updatedHref(outcome.transactionAt));
+  return redirectAfterGuardedSave(
+    formData,
+    returnToHref(formData) ?? updatedHref(outcome.transactionAt),
+  );
 }
