@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r=e((()=>{t={clearAll:`取消全选`,delete:(e,t)=>`删除 ${e} ${t}`,enter:`选择`,exit:`退出选择`,selectAll:`全选`,selected:(e,t)=>`已选 ${e} ${t}`},n={copy:`复制`,delete:`删除`}}));export{n,t as r,r as t};
