@@ -2,7 +2,6 @@ import {
   isKuraItemIconName,
   type KuraItemIconName,
 } from "config/kuraItemIcons";
-import type { AccountType } from "types/accounts";
 
 /**
  * 图标文件长期缓存（next.config.ts 设为 immutable）。替换图标图片时把版本号加 1，
@@ -21,13 +20,3 @@ export function resolveKuraItemIconName(
 ): KuraItemIconName {
   return value && isKuraItemIconName(value) ? value : fallback;
 }
-
-export const kuraItemIconByAccountType: Readonly<
-  Record<AccountType, KuraItemIconName>
-> = {
-  bank: "bank",
-  cash: "cash",
-  credit_card: "credit-card",
-  e_money: "e-money",
-  other: "account-other",
-};

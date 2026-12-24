@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
+import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -64,13 +64,7 @@ export function DashboardMonthSummaryCard({
                   py: 0.75,
                 }}
               >
-                <EntityAvatar
-                  iconUrl={account.iconUrl}
-                  kind="account"
-                  name={account.name}
-                  size={32}
-                  toneKey={account.id}
-                />
+                <AccountTypeIcon fontSize="medium" type={account.type} />
                 <Typography
                   noWrap
                   sx={{

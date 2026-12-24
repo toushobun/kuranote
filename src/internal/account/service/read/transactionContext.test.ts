@@ -42,7 +42,9 @@ describe("transactionContext", () => {
 
     expect(context).toEqual({
       accountColorById: new Map([[accountId, "sky"]]),
-      accounts: [{ currency: "JPY", id: accountId, name: "现金" }],
+      accounts: [
+        { currency: "JPY", id: accountId, name: "现金", type: "cash" },
+      ],
       holderIdsByAccountId: new Map([[accountId, [userId]]]),
       showRecorder: false,
     });

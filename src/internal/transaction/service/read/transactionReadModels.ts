@@ -35,6 +35,7 @@ export type TransactionListItem = {
   account_currency: string;
   account_id?: string;
   account_name: string;
+  account_type?: AccountType | null;
   amount: string;
   /** 单笔展示仍为原币；本字段仅供日期/月度合计使用。 */
   converted_amount: string | null;

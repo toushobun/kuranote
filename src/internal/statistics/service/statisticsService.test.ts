@@ -128,10 +128,10 @@ describe("StatisticsService", () => {
       createdAt: "2026-01-01T00:00:00.000Z",
       currency: "JPY",
       currentBalance,
-      iconUrl: null,
       id,
       name: id,
       sortOrder,
+      type: "cash" as const,
     });
     const repository = createRepository({
       listDashboardAccounts: vi

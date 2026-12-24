@@ -1500,9 +1500,29 @@ describe("TransactionRow \u4E0D\u5C55\u793A\u8BB0\u8D26\u4EBA", () => {
   it("账户/时间行不再展示记账人，即使数据中存在", () => {
     render(<TransactionRow item={item} showAccount showTime />);
     expect(screen.getByText("日元现金")).toHaveStyle({
-      color: themeColorTokens.sakura.chipText,
+      color: themeColorTokens.sakura.accountText,
     });
     expect(screen.queryByText("淞文")).not.toBeInTheDocument();
+  });
+  it("账户名前显示账户类型卡片图标，没有类型（转账等）时不显示", () => {
+    const { container } = render(
+      <TransactionRow
+        item={{ ...item, account_type: "credit_card" }}
+        showAccount
+        showTime
+      />,
+    );
+    expect(
+      container.querySelector('img[data-account-type="credit_card"]'),
+    ).toBeInTheDocument();
+    cleanup();
+
+    const { container: withoutType } = render(
+      <TransactionRow item={item} showAccount showTime />,
+    );
+    expect(
+      withoutType.querySelector("img[data-account-type]"),
+    ).not.toBeInTheDocument();
   });
   it("有持有人个性色的账户名加粗显示，没有个性色时保持常规粗细", () => {
     render(<TransactionRow item={item} showAccount showTime />);

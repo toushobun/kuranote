@@ -23,9 +23,9 @@ export function createDashboardAccountSummary(
   return {
     balance: "2580",
     currency: "JPY",
-    iconUrl: null,
     id: "00000000-0000-4000-8000-000000008001",
     name: "现金钱包",
+    type: "cash",
     ...overrides,
   };
 }

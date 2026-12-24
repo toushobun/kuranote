@@ -6,6 +6,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 
+import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
 import { TransactionOriginalAmount } from "atoms/transactions/TransactionOriginalAmount";
@@ -128,6 +129,7 @@ export function TransactionRow({
       ? {
           color: getMemberColor(item.account_color),
           fontWeight: item.account_color ? 700 : undefined,
+          icon: item.account_type ?? undefined,
           key: "account",
           kind: "text" as const,
           label: item.account_name,
@@ -266,16 +268,29 @@ export function TransactionRow({
                     {segment.kind === "action" ? (
                       segment.node
                     ) : (
-                      <Typography
-                        noWrap
-                        sx={{
-                          color: segment.color,
-                          fontSize: 11,
-                          fontWeight: segment.fontWeight,
-                        }}
-                      >
-                        {segment.label}
-                      </Typography>
+                      <>
+                        {segment.icon ? (
+                          <Box
+                            component="span"
+                            sx={{ flexShrink: 0, fontSize: 11, mr: 0.5 }}
+                          >
+                            <AccountTypeIcon
+                              fontSize="inherit"
+                              type={segment.icon}
+                            />
+                          </Box>
+                        ) : null}
+                        <Typography
+                          noWrap
+                          sx={{
+                            color: segment.color,
+                            fontSize: 11,
+                            fontWeight: segment.fontWeight,
+                          }}
+                        >
+                          {segment.label}
+                        </Typography>
+                      </>
                     )}
                   </Fragment>
                 ))}
@@ -606,7 +621,7 @@ function compareCategoryAmountDesc(
 }
 
 function getMemberColor(colorKey: TransactionRowItem["account_color"]) {
-  return colorKey ? themeColorTokens[colorKey].chipText : mutedText;
+  return colorKey ? themeColorTokens[colorKey].accountText : mutedText;
 }
 
 function subscribeToTimeZone() {

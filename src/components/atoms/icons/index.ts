@@ -5,7 +5,6 @@ export type { KuraIconEntry, KuraIconName } from "./kuraIconRegistry";
 export { KuraItemIcon } from "./KuraItemIcon";
 export type { KuraItemIconProps } from "./KuraItemIcon";
 export {
-  kuraItemIconByAccountType,
   getKuraItemIconSrc,
   resolveKuraItemIconName,
 } from "./kuraItemIconRegistry";

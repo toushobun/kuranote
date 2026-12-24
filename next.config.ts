@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // KuraNote 物件图标：路径带版本参数（kuraItemIconRegistry），浏览器长期缓存，不再每次向服务器确认（#1150）。
-        source: "/assets/kura-icons/items/:file*",
+        // KuraNote 物件图标与账户类型图标：路径带版本参数（kuraItemIconRegistry / AccountTypeIcon），浏览器长期缓存，不再每次向服务器确认（#1150）。
+        source: "/assets/kura-icons/:dir(items|accounts)/:file*",
         headers: [
           {
             key: "Cache-Control",

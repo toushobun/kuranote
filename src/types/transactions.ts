@@ -108,6 +108,8 @@ export type TransactionRowItem = {
   account_name: string;
   account_currency: string;
   account_color?: ThemeColorKey | null;
+  /** 账户名前的账户类型图标；转账（两个账户）不显示。 */
+  account_type?: AccountType | null;
   categoryItems: CategorySummaryItem[];
   merchant_name: string | null;
   merchant_icon_url: string | null;

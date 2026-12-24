@@ -21,14 +21,14 @@ describe("DashboardMonthSummaryCard", () => {
     expect(screen.getByText("¥2,580")).toBeTruthy();
   });
 
-  it("账户有图标时显示账户头像图片，没有时显示名称文字", () => {
+  it("每个账户显示对应的账户类型图标", () => {
     const { container } = render(
       <DashboardMonthSummaryCard
         accounts={[
           createDashboardAccountSummary({
-            iconUrl: "https://example.com/bank.png",
             id: "00000000-0000-4000-8000-000000008002",
             name: "银行卡",
+            type: "bank",
           }),
           createDashboardAccountSummary(),
         ]}
@@ -37,13 +37,10 @@ describe("DashboardMonthSummaryCard", () => {
       />,
     );
 
-    const avatars = container.querySelectorAll(".EntityAvatar-root");
-    expect(avatars).toHaveLength(2);
-    expect(avatars[0].querySelector(".EntityAvatar-image")).toHaveAttribute(
-      "src",
-      "https://example.com/bank.png",
-    );
-    expect(avatars[1].querySelector(".EntityAvatar-image")).toBeNull();
+    const icons = container.querySelectorAll("img[data-account-type]");
+    expect(
+      [...icons].map((icon) => icon.getAttribute("data-account-type")),
+    ).toEqual(["bank", "cash"]);
   });
 
   it("无账本时显示创建账本入口并保留插图位", () => {
