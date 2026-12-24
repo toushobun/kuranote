@@ -13,6 +13,7 @@ function ScheduleFormDemo() {
     <RecurringScheduleForm
       deleteAction={async () => ({})}
       draft={draft}
+      initialDraft={draftOf(cardEntry)}
       entry={cardEntry}
       lookups={recurringLookups}
       onChange={setDraft}

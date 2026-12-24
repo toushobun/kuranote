@@ -23,6 +23,8 @@ export const recurringMessages = {
   skipConfirmLabel: "跳过",
   cancel: "取消",
   saveFailed: "保存失败",
+  saveSuccess: "保存成功",
+  deleteSuccess: "删除成功",
   deleteFailed: "删除失败",
   contentSection: "记什么",
   contentEmpty: "设置记账内容",

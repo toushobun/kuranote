@@ -3,9 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
+import { navigationLocationMock, routerMock } from "test/mocks/navigation";
 
 import { cardEntry, recurringLookups, rentEntry } from "../recurringFixtures";
 import { RecurringEntriesTemplate } from "./RecurringEntries";
+
+vi.mock("next/navigation", () => import("test/mocks/navigation"));
 
 function renderList(skipAction = vi.fn(async () => ({}))) {
   render(
@@ -67,6 +70,20 @@ describe("RecurringEntriesTemplate", () => {
       }),
     );
     expect(skipAction).toHaveBeenCalledWith(cardEntry.id, "2026-12-28");
+  });
+
+  it("保存后回到列表时提示，并从网址去掉标记", () => {
+    navigationLocationMock.pathname = "/recurring";
+    navigationLocationMock.searchParams = new URLSearchParams("done=saved");
+    try {
+      renderList();
+      expect(screen.getByText("保存成功")).toBeVisible();
+      expect(routerMock.replace).toHaveBeenCalledWith("/recurring", {
+        scroll: false,
+      });
+    } finally {
+      navigationLocationMock.searchParams = new URLSearchParams();
+    }
   });
 
   it("没有规则时显示空状态", () => {
