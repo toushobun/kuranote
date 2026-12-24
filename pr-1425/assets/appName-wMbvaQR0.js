@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r,i=e((()=>{t=`暮记`,`${t}`,n=`/assets/kura-brand/wordmark.png`,r=`/assets/kura-brand/paw.svg`}));export{i,r as n,n as r,t};
