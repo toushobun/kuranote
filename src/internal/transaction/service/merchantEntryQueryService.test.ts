@@ -22,6 +22,9 @@ function setup(userId: string | null = "user") {
       .fn()
       .mockResolvedValue([{ merchantId, recordCount: 50 }]),
     loadMerchantHistory: vi.fn().mockResolvedValue([]),
+    loadItemNoteCategories: vi
+      .fn()
+      .mockResolvedValue([{ note: "おにぎり", categoryId: merchantId }]),
   };
   return {
     repository,
@@ -252,4 +255,25 @@ it.each([
   });
   expect(result?.merchantId).toBe(recommendedMerchantId);
   expect(result?.accountId).toBe(offsetEntry.accountId);
+});
+
+it("按商品名查分类：去重后读取，账本成员才能查，空列表报参数错误", async () => {
+  const { service, repository, ledgerAccessService } = setup();
+  expect(
+    await service.getItemNoteCategories({
+      ledgerId,
+      notes: ["おにぎり", " おにぎり ", "お茶"],
+    }),
+  ).toEqual([{ note: "おにぎり", categoryId: merchantId }]);
+  expect(repository.loadItemNoteCategories).toHaveBeenCalledWith(ledgerId, [
+    "おにぎり",
+    "お茶",
+  ]);
+  expect(ledgerAccessService.getActiveMemberRole).toHaveBeenCalledWith({
+    ledgerId,
+    userId: "user",
+  });
+  await expect(
+    service.getItemNoteCategories({ ledgerId, notes: [] }),
+  ).rejects.toBeInstanceOf(ValidationError);
 });

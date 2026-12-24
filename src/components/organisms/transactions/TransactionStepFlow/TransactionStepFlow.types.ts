@@ -53,4 +53,7 @@ export type TransactionStepFlowProps = {
   onMerchantSelect: (merchant: FlowMerchant) => void;
   onAccountSelect: (account: TransactionAccountOption) => void;
   onAddPresets: () => void;
+  /** 拍照记账（#1420）：要识别的照片；切换方式里选了照片时由 onPhotoSelect 换成新的。 */
+  photoRequest?: import("./useReceiptPhotoEntry").ReceiptPhotoRequest | null;
+  onPhotoSelect?: (file: File) => void;
 };

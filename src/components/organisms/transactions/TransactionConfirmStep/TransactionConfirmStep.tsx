@@ -220,6 +220,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                 invalidItems={w.markedItems}
                 canAddItem={props.categoryOptions.length > 0}
                 itemsLoading={props.itemsLoading}
+                photoEntryStatus={props.photoEntryStatus}
                 readOnly={readOnly}
                 onAmount={props.onAmountItemChange}
               />

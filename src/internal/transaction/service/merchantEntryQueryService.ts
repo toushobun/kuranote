@@ -19,7 +19,9 @@ import {
   transactionLedgerQuerySchema,
   transactionOffsetEntryQuerySchema,
   merchantEntrySuggestionsQuerySchema,
+  itemNoteCategoriesInputSchema,
   type FrequentMerchant,
+  type ItemNoteCategory,
   type MerchantEntrySuggestions,
 } from "internal/transaction/schema";
 import { requireTransactionUserId } from "internal/transaction/service/read/transactionReadAccess";
@@ -41,6 +43,10 @@ export interface MerchantEntryQueryService {
     ledgerId: string;
     merchantId: string;
   }): Promise<MerchantEntrySuggestions>;
+  getItemNoteCategories(input: {
+    ledgerId: string;
+    notes: string[];
+  }): Promise<ItemNoteCategory[]>;
 }
 
 type MerchantEntryQueryServiceDependencies = {
@@ -139,6 +145,15 @@ export function createMerchantEntryQueryService({
           merchantRecentTransactionLimit,
         ),
       );
+    },
+    async getItemNoteCategories(input) {
+      requireTransactionUserId(currentUserId);
+      const parsed = itemNoteCategoriesInputSchema.safeParse(input);
+      if (!parsed.success) invalid();
+      await authorize(parsed.data.ledgerId);
+      return repository.loadItemNoteCategories(parsed.data.ledgerId, [
+        ...new Set(parsed.data.notes),
+      ]);
     },
   };
 }

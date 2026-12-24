@@ -8,11 +8,14 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
 import { homeGreetingDefault } from "config/homeGreetingMessages";
-import { routePaths } from "config/paths";
+import { routePaths, transactionsNewEntryHref } from "config/paths";
+import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
+import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
@@ -51,6 +54,8 @@ const inactiveIconBackground = "var(--user-theme-segment-bg)";
 
 type QuickAction = {
   href?: string;
+  /** 点一下选照片（拍照记账 #1420）。 */
+  onPhotoSelect?: (file: File) => void;
   icon: ReactNode;
   id: string;
   label: string;
@@ -434,6 +439,7 @@ function DashboardSummaryPill({
 
 /** 首页的快捷入口（定期记账、拍照记账…）；加载画面里也直接显示。 */
 export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
+  const router = useRouter();
   const actions: QuickAction[] = [
     {
       href: routePaths.recurring,
@@ -446,6 +452,17 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
       icon: <CameraAltRoundedIcon fontSize="small" />,
       id: "photo-entry",
       label: "拍照记账",
+      onPhotoSelect: hasLedger
+        ? (file) => {
+            setPendingReceiptPhoto(file);
+            router.push(
+              transactionsNewEntryHref({
+                method: "merchant",
+                returnTo: routePaths.dashboard,
+              }),
+            );
+          }
+        : undefined,
       requiresLedger: true,
     },
     {
@@ -469,7 +486,7 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
       }}
     >
       {actions.map((action) => {
-        const isActive = Boolean(action.href);
+        const isActive = Boolean(action.href || action.onPhotoSelect);
         const shouldShowLedgerCaption = !hasLedger && action.requiresLedger;
         const content = (
           <SectionCard
@@ -517,6 +534,11 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
           >
             {content}
           </Box>
+        ) : action.onPhotoSelect ? (
+          <Box component="label" key={action.id} sx={photoActionSx}>
+            {content}
+            <ReceiptPhotoFileInput onSelect={action.onPhotoSelect} />
+          </Box>
         ) : (
           <Box key={action.id}>{content}</Box>
         );
@@ -524,3 +546,5 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
     </Box>
   );
 }
+
+const photoActionSx = { cursor: "pointer", display: "block" };

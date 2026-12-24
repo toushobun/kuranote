@@ -91,3 +91,15 @@ it("来源读取失败不作为无效入口吞掉", async () => {
     repository.loadOffsetEntry("ledger", "record", "reimbursement"),
   ).rejects.toBeInstanceOf(RepositoryError);
 });
+it("按商品名查分类的 RPC 传入账本与商品名", async () => {
+  const { rpc, repository } = setup([
+    { note: "おにぎり", categoryId: "category" },
+  ]);
+  expect(
+    await repository.loadItemNoteCategories("ledger", ["おにぎり"]),
+  ).toEqual([{ note: "おにぎり", categoryId: "category" }]);
+  expect(rpc).toHaveBeenCalledWith("load_item_note_categories", {
+    p_ledger_id: "ledger",
+    p_notes: ["おにぎり"],
+  });
+});

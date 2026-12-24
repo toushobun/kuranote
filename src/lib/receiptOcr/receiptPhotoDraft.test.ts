@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildReceiptPhotoDraft,
+  matchReceiptMerchant,
+} from "./receiptPhotoDraft";
+
+const merchants = [
+  { id: "seven", name: "セブン-イレブン", searchTexts: [] },
+  {
+    id: "hanamasa",
+    name: "ハナマサ",
+    searchTexts: [{ kind: "alias" as const, text: "肉のハナマサ" }],
+  },
+  {
+    id: "noted",
+    name: "公司",
+    searchTexts: [{ kind: "note" as const, text: "ローソン" }],
+  },
+];
+
+const fields = {
+  total: 7439,
+  date: "2026-12-24",
+  time: "18:05",
+  registrationNumber: null,
+  storeName: "肉のハナマサ 新宿店",
+};
+
+describe("matchReceiptMerchant", () => {
+  it("店名包含正式名或别名时匹配，取最长的那个", () => {
+    expect(matchReceiptMerchant("肉のハナマサ 新宿店", merchants)).toBe(
+      "hanamasa",
+    );
+    expect(matchReceiptMerchant("セブンイレブン 渋谷店", merchants)).toBe(
+      "seven",
+    );
+  });
+  it("商家备注不参与匹配，没有店名或找不到时返回 null", () => {
+    expect(matchReceiptMerchant("ローソン 新宿店", merchants)).toBeNull();
+    expect(matchReceiptMerchant(null, merchants)).toBeNull();
+  });
+});
+
+describe("buildReceiptPhotoDraft", () => {
+  it("明细对得上合计时逐条填写，商品名作为备注，外税另记", () => {
+    expect(
+      buildReceiptPhotoDraft(
+        {
+          fields,
+          receiptItems: {
+            items: [
+              { name: "牛肩ロース", amount: 2799 },
+              { name: "豚バラ", amount: 4089 },
+            ],
+            tax: 551,
+            matchesTotal: true,
+          },
+        },
+        merchants,
+      ),
+    ).toEqual({
+      merchantId: "hanamasa",
+      date: "2026-12-24",
+      time: "18:05",
+      items: [
+        { amount: 2799, note: "牛肩ロース" },
+        { amount: 4089, note: "豚バラ" },
+      ],
+      tax: 551,
+    });
+  });
+  it("明细对不上合计时只填一条合计", () => {
+    expect(
+      buildReceiptPhotoDraft(
+        {
+          fields,
+          receiptItems: {
+            items: [{ name: "牛肩ロース", amount: 2799 }],
+            tax: 0,
+            matchesTotal: false,
+          },
+        },
+        merchants,
+      )?.items,
+    ).toEqual([{ amount: 7439 }]);
+  });
+  it("合计和明细都认不出来时返回 null", () => {
+    expect(
+      buildReceiptPhotoDraft(
+        {
+          fields: { ...fields, total: null },
+          receiptItems: { items: [], tax: 0, matchesTotal: false },
+        },
+        merchants,
+      ),
+    ).toBeNull();
+  });
+});

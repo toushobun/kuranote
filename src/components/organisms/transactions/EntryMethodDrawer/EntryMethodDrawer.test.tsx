@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createEntryCallbacks,
   renderEntryComponent,
@@ -51,6 +51,22 @@ describe("EntryMethodDrawer", () => {
     click(name);
     expect(props.onMethodChange).toHaveBeenCalledWith(method);
     expect(props.onClose).toHaveBeenCalledOnce();
+  });
+  it("传入 onPhotoSelect 时「从拍照记账」可选照片，选好后关闭抽屉并交出照片（#1420）", () => {
+    const onPhotoSelect = vi.fn();
+    const props = { ...createEntryCallbacks(), onPhotoSelect };
+    renderEntryComponent(
+      <EntryMethodDrawer {...props} currentMethod="merchant" open />,
+    );
+    const row = screen.getByRole("button", { name: "从拍照记账" });
+    expect(row).not.toHaveAttribute("aria-disabled", "true");
+    const input = row.querySelector<HTMLInputElement>('input[type="file"]')!;
+    expect(input).toHaveAttribute("accept", "image/*");
+    const file = new File(["receipt"], "receipt.jpg", { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(props.onClose).toHaveBeenCalledOnce();
+    expect(onPhotoSelect).toHaveBeenCalledWith(file);
+    expect(props.onMethodChange).not.toHaveBeenCalled();
   });
   it("关闭按钮通知外部", () => {
     const props = setup();

@@ -7,11 +7,21 @@ import { executeClientMutation } from "./clientMutation";
 export async function fetchClientJson<T>(
   url: string,
   signal?: AbortSignal,
+  /** 读取时要带 JSON 参数（POST）时传入。 */
+  jsonBody?: unknown,
 ): Promise<T | null> {
   try {
     const response = await fetch(url, {
       credentials: "same-origin",
-      headers: { accept: "application/json" },
+      headers: {
+        accept: "application/json",
+        ...(jsonBody === undefined
+          ? {}
+          : { "content-type": "application/json" }),
+      },
+      ...(jsonBody === undefined
+        ? {}
+        : { method: "POST", body: JSON.stringify(jsonBody) }),
       signal,
     });
     if (!response.ok) return null;

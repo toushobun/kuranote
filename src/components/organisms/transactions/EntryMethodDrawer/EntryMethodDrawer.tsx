@@ -13,18 +13,22 @@ import { designTokens } from "theme/theme";
 import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { TransactionEntryMethod } from "types/transactions";
+import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 
 type EntryMethodDrawerProps = {
   currentMethod: TransactionEntryMethod;
   open: boolean;
   onClose: () => void;
   onMethodChange: (method: TransactionEntryMethod) => void;
+  /** 「从拍照记账」选好照片后（#1420）；不传时这一项不可用。 */
+  onPhotoSelect?: (file: File) => void;
 };
 export function EntryMethodDrawer({
   currentMethod,
   open,
   onClose,
   onMethodChange,
+  onPhotoSelect,
 }: EntryMethodDrawerProps) {
   const { navigate } = useBackLayer(open, onClose);
   return (
@@ -49,32 +53,52 @@ export function EntryMethodDrawer({
       />
       <Box sx={pickerDrawerBodyWithoutFooterSx}>
         <List>
-          {m.methods.map((method) => (
-            <ListItemButton
-              key={method.id}
-              disabled={"disabled" in method && method.disabled}
-              onClick={() => {
-                if (
-                  method.id !== currentMethod &&
-                  (method.id === "merchant" || method.id === "transfer")
-                ) {
-                  void navigate(() => {
+          {m.methods.map((method) =>
+            method.id === "photo" ? (
+              <ListItemButton
+                key={method.id}
+                component="label"
+                disabled={!onPhotoSelect}
+                sx={rowSx}
+              >
+                <ListItemText primary={method.label} />
+                {!onPhotoSelect && <Chip size="small" label={m.soon} />}
+                {onPhotoSelect && (
+                  <ReceiptPhotoFileInput
+                    onSelect={(file) => {
+                      onClose();
+                      onPhotoSelect(file);
+                    }}
+                  />
+                )}
+              </ListItemButton>
+            ) : (
+              <ListItemButton
+                key={method.id}
+                disabled={"disabled" in method && method.disabled}
+                onClick={() => {
+                  if (
+                    method.id !== currentMethod &&
+                    (method.id === "merchant" || method.id === "transfer")
+                  ) {
+                    void navigate(() => {
+                      onClose();
+                      onMethodChange(method.id);
+                    });
+                  } else {
                     onClose();
-                    onMethodChange(method.id);
-                  });
-                } else {
-                  onClose();
-                }
-              }}
-              sx={rowSx}
-            >
-              <ListItemText primary={method.label} />
-              {"disabled" in method && <Chip size="small" label={m.soon} />}
-              {method.id === currentMethod && (
-                <CheckRoundedIcon color="primary" />
-              )}
-            </ListItemButton>
-          ))}
+                  }
+                }}
+                sx={rowSx}
+              >
+                <ListItemText primary={method.label} />
+                {"disabled" in method && <Chip size="small" label={m.soon} />}
+                {method.id === currentMethod && (
+                  <CheckRoundedIcon color="primary" />
+                )}
+              </ListItemButton>
+            ),
+          )}
         </List>
       </Box>
     </BottomSheetDrawer>
