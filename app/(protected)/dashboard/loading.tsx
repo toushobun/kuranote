@@ -1,10 +1,11 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { DashboardRecentTransactionsHeader } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
+import { DashboardQuickActions } from "templates/dashboard/Dashboard";
 import {
   dashboardContentFrameSx,
   dashboardHeroLayout as heroLayout,
@@ -25,7 +26,8 @@ export default function DashboardLoadingPage() {
         <Stack spacing={1.8} sx={{ position: "relative", zIndex: 2 }}>
           <DashboardHeroPanelSkeleton />
           <AccountBalanceSkeleton />
-          <QuickActionsSkeleton />
+          {/* 快捷入口与「查看全部」是固定的入口，直接显示 */}
+          <DashboardQuickActions hasLedger />
           <RecentTransactionsSkeleton />
         </Stack>
       </SectionCard>
@@ -160,33 +162,10 @@ function AccountBalanceSkeleton() {
   );
 }
 
-function QuickActionsSkeleton() {
-  return (
-    <Box sx={quickActionGridSx}>
-      {[0, 1, 2, 3].map((index) => (
-        <SectionCard key={index} sx={quickActionSkeletonSx}>
-          <Stack spacing={0.7} sx={{ alignItems: "center" }}>
-            <Skeleton
-              variant="rounded"
-              width={28}
-              height={28}
-              sx={{ borderRadius: `${designTokens.radius.md}px` }}
-            />
-            <Skeleton width="72%" sx={{ fontSize: 11 }} />
-          </Stack>
-        </SectionCard>
-      ))}
-    </Box>
-  );
-}
-
 function RecentTransactionsSkeleton() {
   return (
     <Stack spacing={1}>
-      <Stack direction="row" sx={betweenSx}>
-        <Typography sx={{ fontSize: 15, fontWeight: 900 }}>最近记录</Typography>
-        <Skeleton width={48} sx={{ fontSize: 12 }} />
-      </Stack>
+      <DashboardRecentTransactionsHeader />
       <SectionCard sx={recentListSkeletonSx}>
         <Stack spacing={0}>
           {[0, 1, 2].map((index) => (
@@ -240,19 +219,6 @@ const accountRowSkeletonSx = {
   borderTop: userThemeCardBorder,
   minHeight: 40,
   py: 0.75,
-};
-
-const quickActionGridSx = {
-  display: "grid",
-  gap: 0.75,
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-};
-
-const quickActionSkeletonSx = {
-  borderRadius: `${designTokens.radius.lg}px`,
-  minHeight: 68,
-  px: 0.7,
-  py: 1,
 };
 
 const recentListSkeletonSx = {

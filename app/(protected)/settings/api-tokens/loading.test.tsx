@@ -17,5 +17,9 @@ describe("SettingsApiTokensLoading", () => {
     expect(
       within(container).getByRole("link", { name: "返回个人主页" }),
     ).toHaveAttribute("href", "/settings/profile");
+    // 「生成」按钮直接显示，读取完成前不能点。
+    expect(
+      within(container).getByText("生成").closest("[inert]"),
+    ).not.toBeNull();
   });
 });

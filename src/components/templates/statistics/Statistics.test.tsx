@@ -15,7 +15,20 @@ import {
 import { UserThemeProvider } from "theme/UserThemeProvider";
 import type { StatisticsViewData } from "types/statistics";
 
-import { StatisticsTemplate } from "./Statistics";
+import {
+  StatisticsLoadingFlowTabs,
+  StatisticsPageHeader,
+  StatisticsTemplate,
+} from "./Statistics";
+
+const searchParamsMock = vi.hoisted(() => ({
+  current: new URLSearchParams(),
+}));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useSearchParams: () => searchParamsMock.current,
+}));
 
 afterEach(() => {
   cleanup();
@@ -133,5 +146,27 @@ describe("StatisticsTemplate", () => {
     expect(
       within(container).queryByRole("heading", { name: "分类占比" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("统计页加载画面", () => {
+  it("月份还没读到：箭头按钮照常显示，不带链接", () => {
+    render(<StatisticsPageHeader />);
+
+    expect(screen.getByRole("heading", { name: "统计" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "上个月" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "下个月" })).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("支出 / 收入按网址里的收支方向显示", () => {
+    searchParamsMock.current = new URLSearchParams("flow=income");
+    render(<StatisticsLoadingFlowTabs />);
+
+    expect(screen.getByRole("button", { name: "收入" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    searchParamsMock.current = new URLSearchParams();
   });
 });

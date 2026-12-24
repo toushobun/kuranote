@@ -26,6 +26,12 @@ import type { GoogleIdentityLinkAction } from "types/auth";
 
 import { useProfileAccountLinking } from "./useProfileAccountLinking";
 
+/** 「账号绑定」入口行的图标与文字；个人主页的加载画面也用同一行。 */
+export const profileAccountLinkingEntry = {
+  icon: LinkRoundedIcon,
+  label: entryText.accountBinding,
+};
+
 type ProfileAccountLinkingProps = {
   googleIdentity: GoogleIdentityStatus;
   isLast: boolean;
@@ -60,9 +66,8 @@ export function ProfileAccountLinking({
     <>
       <SettingsExpandableEntry
         expanded={linking.expanded}
-        icon={LinkRoundedIcon}
+        {...profileAccountLinkingEntry}
         isLast={isLast}
-        label={entryText.accountBinding}
         onToggle={linking.toggleExpanded}
       >
         <Stack spacing={1}>

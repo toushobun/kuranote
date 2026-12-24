@@ -6,7 +6,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import StickyNote2OutlinedIcon from "@mui/icons-material/StickyNote2Outlined";
 import Stack from "@mui/material/Stack";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import { routePaths } from "config/paths";
 import {
@@ -18,7 +18,10 @@ import type {
   GoogleIdentityStatus,
 } from "internal/auth";
 import type { UserLedgerDisplayName } from "internal/user";
-import { ProfileAccountLinking } from "organisms/settings/ProfileAccountLinking/ProfileAccountLinking";
+import {
+  ProfileAccountLinking,
+  profileAccountLinkingEntry,
+} from "organisms/settings/ProfileAccountLinking/ProfileAccountLinking";
 import { ProfileNicknameDialog } from "organisms/settings/ProfileNicknameDialog/ProfileNicknameDialog";
 import { ProfilePasswordDialog } from "organisms/settings/ProfilePasswordDialog/ProfilePasswordDialog";
 import { LogoutWithPendingUploadsForm } from "organisms/transactions/TransactionSaveQueue/LogoutWithPendingUploadsForm";
@@ -85,61 +88,28 @@ export function SettingsProfileTemplate({
           updateAvatarAction={updateAvatarAction}
         />
 
-        <SettingsEntryGroupCard label={pageText.profileGroupLabel}>
-          <SettingsEntryButton
-            icon={BadgeOutlinedIcon}
-            isLast
-            label={entryText.nickname}
-            onClick={() => setIsNicknameDialogOpen(true)}
-            trailing={profile.displayName}
-          />
-        </SettingsEntryGroupCard>
-
-        <SettingsEntryGroupCard label={pageText.securityGroupLabel}>
-          <SettingsEntryButton
-            icon={LockOutlinedIcon}
-            isLast={false}
-            label={entryText.password}
-            onClick={() => setIsPasswordDialogOpen(true)}
-          />
-          <ProfileAccountLinking
-            googleIdentity={googleIdentity}
-            isLast
-            linkAction={linkGoogleIdentityAction}
-            linkFeedback={googleIdentityLinkFeedback}
-            unlinkAction={unlinkGoogleIdentityAction}
-          />
-        </SettingsEntryGroupCard>
-
-        <SettingsEntryGroupCard label={pageText.toolsGroupLabel}>
-          <SettingsEntryButton
-            href={routePaths.settingsTemporaryMemo}
-            icon={StickyNote2OutlinedIcon}
-            isLast={false}
-            label={entryText.temporaryMemo}
-          />
-          <SettingsEntryButton
-            href={routePaths.settingsApiTokens}
-            icon={KeyRoundedIcon}
-            isLast
-            label={entryText.apiTokens}
-          />
-        </SettingsEntryGroupCard>
-
-        <SettingsEntryGroupCard label={pageText.accountActionsGroupLabel}>
-          <LogoutWithPendingUploadsForm
-            action={logoutAction}
-            confirmLabel={entryText.logout}
-          >
-            <SettingsEntryButton
-              icon={LogoutRoundedIcon}
+        <SettingsProfileEntryGroups
+          accountLinking={
+            <ProfileAccountLinking
+              googleIdentity={googleIdentity}
               isLast
-              label={entryText.logout}
-              tone="danger"
-              type="submit"
+              linkAction={linkGoogleIdentityAction}
+              linkFeedback={googleIdentityLinkFeedback}
+              unlinkAction={unlinkGoogleIdentityAction}
             />
-          </LogoutWithPendingUploadsForm>
-        </SettingsEntryGroupCard>
+          }
+          displayName={profile.displayName}
+          onNicknameClick={() => setIsNicknameDialogOpen(true)}
+          onPasswordClick={() => setIsPasswordDialogOpen(true)}
+          renderLogout={(button) => (
+            <LogoutWithPendingUploadsForm
+              action={logoutAction}
+              confirmLabel={entryText.logout}
+            >
+              {button}
+            </LogoutWithPendingUploadsForm>
+          )}
+        />
       </Stack>
 
       <ProfileNicknameDialog
@@ -158,5 +128,80 @@ export function SettingsProfileTemplate({
         requestOtpAction={requestPasswordChangeOtpAction}
       />
     </SettingsPageLayout>
+  );
+}
+
+/**
+ * 个人主页的入口列表（昵称、密码、账号绑定、临时备忘录、API 令牌、退出登录）。
+ * 加载画面不传操作：入口照常显示，昵称读到后再补上。
+ */
+export function SettingsProfileEntryGroups({
+  accountLinking = (
+    <SettingsEntryButton
+      expanded={false}
+      {...profileAccountLinkingEntry}
+      isLast
+    />
+  ),
+  displayName,
+  onNicknameClick,
+  onPasswordClick,
+  renderLogout = (button) => button,
+}: {
+  accountLinking?: ReactNode;
+  displayName?: string;
+  onNicknameClick?: () => void;
+  onPasswordClick?: () => void;
+  renderLogout?: (button: ReactNode) => ReactNode;
+}) {
+  return (
+    <>
+      <SettingsEntryGroupCard label={pageText.profileGroupLabel}>
+        <SettingsEntryButton
+          icon={BadgeOutlinedIcon}
+          isLast
+          label={entryText.nickname}
+          onClick={onNicknameClick}
+          trailing={displayName}
+        />
+      </SettingsEntryGroupCard>
+
+      <SettingsEntryGroupCard label={pageText.securityGroupLabel}>
+        <SettingsEntryButton
+          icon={LockOutlinedIcon}
+          isLast={false}
+          label={entryText.password}
+          onClick={onPasswordClick}
+        />
+        {accountLinking}
+      </SettingsEntryGroupCard>
+
+      <SettingsEntryGroupCard label={pageText.toolsGroupLabel}>
+        <SettingsEntryButton
+          href={routePaths.settingsTemporaryMemo}
+          icon={StickyNote2OutlinedIcon}
+          isLast={false}
+          label={entryText.temporaryMemo}
+        />
+        <SettingsEntryButton
+          href={routePaths.settingsApiTokens}
+          icon={KeyRoundedIcon}
+          isLast
+          label={entryText.apiTokens}
+        />
+      </SettingsEntryGroupCard>
+
+      <SettingsEntryGroupCard label={pageText.accountActionsGroupLabel}>
+        {renderLogout(
+          <SettingsEntryButton
+            icon={LogoutRoundedIcon}
+            isLast
+            label={entryText.logout}
+            tone="danger"
+            type="submit"
+          />,
+        )}
+      </SettingsEntryGroupCard>
+    </>
   );
 }

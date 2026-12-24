@@ -1,17 +1,26 @@
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { MerchantSaveButton } from "organisms/merchants/MerchantEditForm/MerchantEditForm";
+import { MerchantMergeEntry } from "organisms/merchants/MerchantMergeSection/MerchantMergeSection";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { MerchantArchiveButton } from "templates/merchants/MerchantEdit";
 
+// 按钮与「合并到其他商家」入口直接显示（读取完成前不能点），只有商家资料画成骨架。
 export default function MerchantEditLoading() {
   return (
     <LoadingFade>
       <SettingsPageLayout
-        action={<Skeleton aria-hidden height={30} width={88} />}
+        action={
+          <LoadingInert>
+            <MerchantArchiveButton />
+          </LoadingInert>
+        }
         back={{
           href: routePaths.merchants,
           label: merchantPageMessages.backToMerchants,
@@ -33,18 +42,14 @@ export default function MerchantEditLoading() {
             <Skeleton height={40} variant="rounded" />
             <Skeleton height={40} variant="rounded" />
             <Skeleton height={72} variant="rounded" />
-            <Skeleton height={40} variant="rounded" />
+            <LoadingInert>
+              <MerchantSaveButton />
+            </LoadingInert>
           </Stack>
         </SectionCard>
-        <SectionCard sx={{ p: { xs: 2, sm: 3 } }}>
-          <Stack spacing={1}>
-            <Skeleton width="30%" />
-            <Skeleton width="75%" />
-            <Skeleton height={48} variant="rounded" />
-            <Skeleton height={48} variant="rounded" />
-            <Skeleton height={40} variant="rounded" />
-          </Stack>
-        </SectionCard>
+        <LoadingInert>
+          <MerchantMergeEntry />
+        </LoadingInert>
       </SettingsPageLayout>
     </LoadingFade>
   );

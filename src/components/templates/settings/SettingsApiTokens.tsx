@@ -38,13 +38,7 @@ export function SettingsApiTokensTemplate({
       stickyHeader
       action={
         defaultLedgerId ? (
-          <CreateButton
-            onClick={() => setCreateOpen(true)}
-            size="small"
-            sx={settingsPageActionButtonSx}
-          >
-            {m.create}
-          </CreateButton>
+          <ApiTokenCreateButton onClick={() => setCreateOpen(true)} />
         ) : null
       }
       back={{ href: routePaths.settingsProfile, label: m.backToProfile }}
@@ -69,5 +63,18 @@ export function SettingsApiTokensTemplate({
         />
       ) : null}
     </SettingsPageLayout>
+  );
+}
+
+/** API 令牌页右上角的「新增」；加载画面里也直接显示。 */
+export function ApiTokenCreateButton({ onClick }: { onClick?: () => void }) {
+  return (
+    <CreateButton
+      onClick={onClick}
+      size="small"
+      sx={settingsPageActionButtonSx}
+    >
+      {m.create}
+    </CreateButton>
   );
 }

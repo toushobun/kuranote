@@ -1,44 +1,12 @@
-import Skeleton from "@mui/material/Skeleton";
-import Stack from "@mui/material/Stack";
-import { routePaths } from "config/paths";
-import {
-  dataTransferBackMessages,
-  dataExportPageMessages as messages,
-} from "config/dataImportExportMessages";
-import { SectionCard } from "molecules/ui/SectionCard";
-import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { exportCurrentLedgerData } from "internal/dataExport/adapter/next/actions";
+import { DataExportTemplate } from "templates/settings/DataExport/DataExport";
 
+// 导出页只有固定的选项和按钮、没有要读的数据，加载中直接显示同一个页面。
 export default function DataExportLoading() {
   return (
     <LoadingFade>
-      <SettingsPageLayout
-        back={{
-          href: routePaths.settingsData,
-          label: dataTransferBackMessages.backToEntry,
-        }}
-        title={messages.title}
-      >
-        <Stack
-          role="status"
-          aria-label={messages.loading}
-          aria-busy="true"
-          spacing={2.5}
-        >
-          <SectionCard>
-            <Stack spacing={1.5}>
-              <Skeleton width="30%" />
-              <Skeleton />
-              <Skeleton />
-              <Skeleton />
-            </Stack>
-          </SectionCard>
-          <SectionCard>
-            <Skeleton />
-          </SectionCard>
-          <Skeleton variant="rounded" height={40} />
-        </Stack>
-      </SettingsPageLayout>
+      <DataExportTemplate exportAction={exportCurrentLedgerData} />
     </LoadingFade>
   );
 }

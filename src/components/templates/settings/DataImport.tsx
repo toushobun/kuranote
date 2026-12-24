@@ -153,7 +153,7 @@ export function DataImportTemplate({
 
         {startError ? <Alert severity="error">{startError}</Alert> : null}
 
-        <FormatDescriptionCard />
+        <DataImportFormatDescriptionCard />
       </Stack>
     </SettingsPageLayout>
   );
@@ -210,7 +210,8 @@ function FormatGroup({
   );
 }
 
-function FormatDescriptionCard() {
+/** 导入文件的格式说明（可展开）；加载画面里也直接显示。 */
+export function DataImportFormatDescriptionCard() {
   const m = formatMessages;
   return (
     <Accordion disableGutters>

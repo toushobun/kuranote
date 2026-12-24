@@ -1,34 +1,31 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/ReceiptSubmitButton";
 import {
   receiptPaperSx,
   receiptShadowSx,
 } from "organisms/transactions/TransactionConfirmStep/receiptPaperStyles";
-import { designTokens } from "theme/theme";
 
+import { EditTransactionDeleteButton } from "./EditTransactionShell";
 import { NewTransactionVisualFrame } from "./NewTransactionVisualFrame";
+import { TransactionPageTopBar } from "./TransactionPageTopBar";
 
 const itemRowSkeletonCount = 2;
 
 /**
  * 编辑记账页的加载骨架（#962）：与预填的小票一致——顶栏 + 小票（商家、时间、明细、合计、支付、备注）
- * + 保存与删除按钮。新增记账使用 TransactionStepFlowSkeleton（#943）。
+ * + 保存与删除按钮。顶栏与按钮直接显示（返回可以点，保存 / 删除读取完成前不能点），只有小票内容画成骨架。
+ * 新增记账使用 TransactionStepFlowSkeleton（#943）。
  */
 export function EditTransactionSkeleton() {
   return (
     <NewTransactionVisualFrame>
       <Box role="status" aria-label="页面数据加载中" aria-busy="true">
-        <Box sx={topBarSx}>
-          <Skeleton variant="circular" width={36} height={36} />
-          <Typography component="h1" variant="h5" sx={titleSx}>
-            {m.editTitle}
-          </Typography>
-          <Box aria-hidden sx={{ width: 40 }} />
-        </Box>
+        <TransactionPageTopBar title={m.editTitle} />
         <Stack spacing={2}>
           <Box sx={receiptShadowSx}>
             <Box sx={receiptPaperSx}>
@@ -58,13 +55,13 @@ export function EditTransactionSkeleton() {
               </Box>
             </Box>
           </Box>
-          <Skeleton variant="rounded" height={48} sx={buttonSkeletonSx} />
+          <LoadingInert>
+            <ReceiptSubmitButton edit label={m.saveEdit} />
+          </LoadingInert>
         </Stack>
-        <Skeleton
-          variant="rounded"
-          height={48}
-          sx={[buttonSkeletonSx, { mt: 1.5 }]}
-        />
+        <LoadingInert>
+          <EditTransactionDeleteButton />
+        </LoadingInert>
       </Box>
     </NewTransactionVisualFrame>
   );
@@ -80,23 +77,6 @@ function ReceiptRowSkeleton() {
   );
 }
 
-const topBarSx = {
-  alignItems: "center",
-  display: "grid",
-  gridTemplateColumns: "40px minmax(0, 1fr) 40px",
-  pb: 1.5,
-  pt: { xs: 0, sm: 0.5 },
-};
-
-const titleSx = {
-  color: "text.primary",
-  fontSize: "1rem",
-  fontWeight: 800,
-  letterSpacing: 0,
-  lineHeight: 1.25,
-  textAlign: "center",
-};
-
 const sectionSx = {
   borderTop: "1px dashed",
   borderColor: "divider",
@@ -106,8 +86,4 @@ const sectionSx = {
 const rowSx = {
   alignItems: "center",
   justifyContent: "space-between",
-};
-
-const buttonSkeletonSx = {
-  borderRadius: `${designTokens.radius.md}px`,
 };

@@ -127,17 +127,11 @@ export function EditTransactionShell({
           onValidationFailed: guard.cancelSave,
         })}
         {canDelete ? (
-          <EditTransactionActionButton
-            color="error"
-            onClick={deleteConfirmation.show}
+          <EditTransactionDeleteButton
             disabled={editAction.isPending}
+            onClick={deleteConfirmation.show}
             pending={deleting}
-            pendingLabel={actionPendingMessages.remove}
-            variant="outlined"
-            sx={{ mt: 1.5 }}
-          >
-            {flowMessages.delete}
-          </EditTransactionActionButton>
+          />
         ) : null}
       </Stack>
       <form action={deleteFormAction} id={deleteTransactionFormId}>
@@ -188,3 +182,28 @@ export function EditTransactionShell({
 const editRestrictionAlertSx = {
   pb: 1.5,
 };
+
+/** 编辑记账页小票下方的「删除」；加载画面里也直接显示。 */
+export function EditTransactionDeleteButton({
+  disabled = false,
+  onClick,
+  pending = false,
+}: {
+  disabled?: boolean;
+  onClick?: () => void;
+  pending?: boolean;
+}) {
+  return (
+    <EditTransactionActionButton
+      color="error"
+      onClick={onClick}
+      disabled={disabled}
+      pending={pending}
+      pendingLabel={actionPendingMessages.remove}
+      variant="outlined"
+      sx={{ mt: 1.5 }}
+    >
+      {flowMessages.delete}
+    </EditTransactionActionButton>
+  );
+}
