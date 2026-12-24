@@ -97,4 +97,38 @@ describe("buildPendingTransactionItem", () => {
       type: "transfer",
     });
   });
+
+  it("报销明细显示报销标签并按全额抵消，原金额保留", () => {
+    const item = buildPendingTransactionItem({
+      createdAt: Date.UTC(2026, 11, 24),
+      id: "request-reimbursement",
+      lookups,
+      values: {
+        items: [
+          {
+            amount: 41.25,
+            categoryId: "category-refund",
+            manuallySettled: true,
+            reimbursementItemId: "expense-item",
+          },
+        ],
+        merchantId: "merchant-1",
+        note: "",
+        payments: [{ accountId: "account-usd", amount: null }],
+        transactionAt: "2026-12-24T03:00:00.000Z",
+        type: "income",
+      },
+    });
+
+    expect(item).toMatchObject({
+      amount: "0",
+      originalAmount: "41.25",
+      originalType: "income",
+      type: "income",
+    });
+    expect(item.categoryItems[0]).toMatchObject({
+      businessNetAmount: "0",
+      businessStatus: { incomeLinkRole: "reimbursement" },
+    });
+  });
 });
