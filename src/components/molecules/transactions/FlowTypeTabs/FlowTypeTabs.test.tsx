@@ -54,4 +54,12 @@ describe("FlowTypeTabs", () => {
 
     expect(onChange).toHaveBeenCalledWith("income");
   });
+
+  it("加载画面里不能点，但样子不变灰", () => {
+    render(<FlowTypeTabs ariaLabel="收支类型" disabled value="expense" />);
+
+    const income = screen.getByRole("button", { name: "收入" });
+    expect(income).not.toBeDisabled();
+    expect(getComputedStyle(income.parentElement!).pointerEvents).toBe("none");
+  });
 });

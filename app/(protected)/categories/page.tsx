@@ -34,6 +34,7 @@ export default async function CategoriesRoute() {
       archiveCategoryAction={archiveCategory}
       createCategoryAction={createCategory}
       deleteCategoriesAction={archiveCategories}
+      ledgerId={currentLedger.id}
       loadRecordCountsAction={loadCategoryRecordCounts}
       mergeCategoryAction={mergeCategories}
       moveCategoryAction={moveCategory}

@@ -7,6 +7,12 @@ import { SoftCard } from "./SoftCard";
 // 数据卡片（账户、账本、分类、商家等）共用的内边距；整卡可点击时由内部按钮使用。
 export const dataItemCardPadding = { xs: 1.5, sm: 1.75 } as const;
 
+/** 卡片里的整行：左右越过卡片内边距，按下颜色贴到卡片边缘（内容位置不变）。 */
+export const dataItemCardRowBleedSx = {
+  mx: { xs: -dataItemCardPadding.xs, sm: -dataItemCardPadding.sm },
+  px: dataItemCardPadding,
+} as const;
+
 type DataItemCardProps = PaperProps & {
   disablePadding?: boolean;
 };

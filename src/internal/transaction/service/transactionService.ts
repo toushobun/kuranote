@@ -1,3 +1,4 @@
+import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import {
   transactionLinkCandidatePageInputSchema,
   type TransactionLinkCandidatePageInput,
@@ -364,7 +365,7 @@ export function createTransactionService({
         systemKey !== requiredSystemKey &&
         !(
           requiredSystemKey === null &&
-          systemKey === "transfer_fee" &&
+          isRootExpenseSystemKey(systemKey) &&
           categoryType === "expense"
         )
       ) {

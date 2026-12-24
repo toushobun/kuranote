@@ -40,11 +40,6 @@ type Story = StoryObj<typeof meta>;
 
 const typographyItems = [
   {
-    label: "品牌标题",
-    sample: "KuraNote 暮记",
-    style: typographyStyles.brandTitle,
-  },
-  {
     label: "页面标题",
     sample: "新增记账",
     style: typographyStyles.pageTitle,

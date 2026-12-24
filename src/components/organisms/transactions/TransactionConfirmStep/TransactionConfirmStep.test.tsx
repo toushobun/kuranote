@@ -30,6 +30,7 @@ import {
   receiptItemsOptions,
   receiptIconItemsOptions,
   receiptSuggestions,
+  receiptTaxItemsOptions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
 import {
@@ -1275,5 +1276,62 @@ describe("TransactionConfirmStep 只读", () => {
       initialItems: filledItems,
     });
     expectAutomaticNotice(false);
+  });
+});
+
+describe("合计改成小票实付金额（#1414）", () => {
+  async function changeTotal(from: string, keys: string[]) {
+    click(`修改合计：${from}`);
+    expect(
+      await screen.findByRole("dialog", { name: "合计" }),
+    ).toBeInTheDocument();
+    keys.forEach(pressItemAmountKey);
+    pressItemAmountKey("确定");
+  }
+
+  it("合计改大时差额记成「税费」明细，其他明细不变", async () => {
+    await renderConfirmFlow({ itemsOptions: receiptTaxItemsOptions });
+    await changeTotal("¥1,000", ["加", "8", "0"]);
+    await waitKeypadClosed();
+    expect(line("编辑明细 1")).toHaveTextContent("¥800");
+    expect(line("编辑明细 2")).toHaveTextContent("¥200");
+    expect(line("编辑明细 3")).toHaveTextContent("税费");
+    expect(line("编辑明细 3")).toHaveTextContent("¥80");
+    expect(
+      screen.getByRole("button", { name: "修改合计：¥1,080" }),
+    ).toBeInTheDocument();
+  });
+
+  it("再改合计只更新税费明细，改回明细合计时去掉它", async () => {
+    await renderConfirmFlow({ itemsOptions: receiptTaxItemsOptions });
+    await changeTotal("¥1,000", ["加", "8", "0"]);
+    await waitKeypadClosed();
+    await changeTotal("¥1,080", ["加", "2", "0"]);
+    await waitKeypadClosed();
+    expect(line("编辑明细 3")).toHaveTextContent("¥100");
+    await changeTotal("¥1,100", ["减", "1", "0", "0"]);
+    await waitKeypadClosed();
+    expect(screen.queryByText("税费")).not.toBeInTheDocument();
+  });
+
+  it("比明细合计小时提示且不修改", async () => {
+    await renderConfirmFlow({ itemsOptions: receiptTaxItemsOptions });
+    await changeTotal("¥1,000", ["减", "1", "0", "0"]);
+    expect(
+      await screen.findByText("不能小于明细合计 ¥1,000"),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("金额计算器")).toBeInTheDocument();
+  });
+
+  it("账本没有「税费」分类或有收入明细时合计不可点", async () => {
+    await renderConfirmFlow({
+      itemsOptions: {
+        ...receiptItemsOptions,
+        initialItems: receiptTaxItemsOptions.initialItems,
+      },
+    });
+    expect(
+      screen.queryByRole("button", { name: /^修改合计：/ }),
+    ).not.toBeInTheDocument();
   });
 });

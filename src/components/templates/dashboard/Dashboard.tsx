@@ -36,8 +36,8 @@ import {
   dashboardContentFrameSx,
   dashboardHeroLayout as heroLayout,
 } from "./dashboardLayout";
+import { DashboardWordmark } from "./DashboardWordmark";
 import { useHomeGreeting } from "./useHomeGreeting";
-import { appName } from "config/appName";
 
 const incomeColor = "var(--user-theme-income-amount)";
 const expenseColor = "var(--user-theme-negative-amount)";
@@ -266,23 +266,7 @@ function DashboardWelcomeHero({
         pt: heroLayout.welcomePaddingTop,
       }}
     >
-      <Typography
-        component="p"
-        sx={{
-          ...typographyStyles.brandTitle,
-          WebkitBackgroundClip: "text",
-          backgroundClip: "text",
-          backgroundImage: "var(--user-theme-title-gradient)",
-          color: "transparent",
-          fontSize: heroLayout.titleFontSize,
-          left: heroLayout.titleOffsetLeft,
-          position: "relative",
-          textShadow: "none",
-          top: heroLayout.titleOffsetTop,
-        }}
-      >
-        {appName}
-      </Typography>
+      <DashboardWordmark />
       <Stack
         aria-hidden={isPendingGreeting || undefined}
         spacing={heroLayout.greetingSpacing}

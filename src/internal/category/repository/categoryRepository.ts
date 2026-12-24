@@ -31,7 +31,8 @@ export type CategorySystemKey =
   | "special_income"
   | "refund"
   | "reimbursement"
-  | "transfer_fee";
+  | "transfer_fee"
+  | "consumption_tax";
 
 export type CategoryRecord = {
   id: string;

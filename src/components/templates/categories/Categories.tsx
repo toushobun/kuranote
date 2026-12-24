@@ -8,6 +8,10 @@ import { routePaths } from "config/paths";
 
 import { CategoryForm } from "organisms/categories/CategoryForm/CategoryForm";
 import { CategoryList } from "organisms/categories/CategoryList/CategoryList";
+import {
+  CategoryListToolbar,
+  useCategoryListFilters,
+} from "organisms/categories/CategoryList/CategoryListToolbar";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { useBatchArchiveDelete } from "organisms/listSelection/useListBatchDelete";
@@ -33,6 +37,7 @@ type CategoriesTemplateProps = {
   createState?: CategoryActionState;
   /** 多选删除小分类（#1327）。 */
   deleteCategoriesAction?: BatchArchiveAction;
+  ledgerId: string;
   loadRecordCountsAction: CategoryRecordCountsLoadAction;
   mergeCategoryAction: CategoryAction;
   mergePending?: boolean;
@@ -57,6 +62,7 @@ export function CategoriesTemplate({
   createCategoryAction,
   createState,
   deleteCategoriesAction,
+  ledgerId,
   loadRecordCountsAction,
   mergeCategoryAction,
   mergePending,
@@ -76,6 +82,7 @@ export function CategoriesTemplate({
     messages: categoryBatchDeleteMessages,
   });
   const { selection } = batchDelete;
+  const filters = useCategoryListFilters();
 
   return (
     <>
@@ -102,7 +109,20 @@ export function CategoriesTemplate({
             />
           ) : undefined
         }
+        stickyHeader
         title={categoryPageMessages.title}
+        toolbar={
+          categories.length > 0 ? (
+            <CategoryListToolbar
+              filters={filters}
+              onEnterSelection={
+                batchDelete.enabled && !selection.active
+                  ? () => selection.enter()
+                  : undefined
+              }
+            />
+          ) : null
+        }
       >
         <ListBatchDeleteScope batchDelete={batchDelete}>
           <CategoryList
@@ -111,14 +131,13 @@ export function CategoriesTemplate({
             archiveState={archiveState}
             canManageCategories={canManageCategories}
             categories={categories}
+            filters={filters}
+            ledgerId={ledgerId}
             loadRecordCountsAction={loadRecordCountsAction}
             mergeCategoryAction={mergeCategoryAction}
             mergePending={mergePending}
             mergeState={mergeState}
             moveCategoryAction={moveCategoryAction}
-            onEnterSelection={
-              batchDelete.enabled ? () => selection.enter() : undefined
-            }
             onMoveFeedback={onMoveFeedback}
             onReorderError={onReorderError}
             reorderCategoryAction={reorderCategoryAction}

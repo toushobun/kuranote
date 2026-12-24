@@ -16,6 +16,7 @@ import { CategoriesTemplate } from "./Categories";
 
 const baseProps = {
   archiveCategoryAction: vi.fn(async () => {}),
+  ledgerId: "ledger-1",
   categories: [
     {
       children: [
@@ -56,6 +57,8 @@ const baseProps = {
 };
 
 afterEach(() => {
+  // 分组展开状态记在 sessionStorage，测试之间不能互相影响。
+  sessionStorage.clear();
   cleanup();
 });
 

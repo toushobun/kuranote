@@ -5,6 +5,7 @@ import { categoryMoveMessages } from "config/categoryMessages";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
 import type { CategoryReorderAction, CategoryTreeItem } from "types/categories";
 
+import { useCategoryListFilters } from "./CategoryListToolbar";
 import { applyCategoryMove, useCategoryList } from "./useCategoryList";
 
 const categories: CategoryTreeItem[] = [
@@ -37,14 +38,20 @@ function renderCategoryListHook(
 ) {
   return {
     ...renderHook(
-      ({ categoryItems }: { categoryItems: CategoryTreeItem[] }) =>
-        useCategoryList({
-          categories: categoryItems,
-          moveCategoryAction: vi.fn(async () => ({})),
-          onMoveFeedback: vi.fn(),
-          onReorderError,
-          reorderCategoryAction,
-        }),
+      ({ categoryItems }: { categoryItems: CategoryTreeItem[] }) => {
+        const filters = useCategoryListFilters();
+        return {
+          ...filters,
+          ...useCategoryList({
+            ...filters,
+            categories: categoryItems,
+            moveCategoryAction: vi.fn(async () => ({})),
+            onMoveFeedback: vi.fn(),
+            onReorderError,
+            reorderCategoryAction,
+          }),
+        };
+      },
       { initialProps: { categoryItems: initialCategories } },
     ),
     onReorderError,
@@ -52,34 +59,6 @@ function renderCategoryListHook(
 }
 
 describe("useCategoryList", () => {
-  it("默认不展开任何大分类", () => {
-    const { result } = renderCategoryListHook(vi.fn(async () => ({})));
-
-    expect(result.current.expandedIds).toEqual(new Set());
-    expect(result.current.renderedExpandedIds).toEqual(new Set());
-  });
-
-  it.each([false, true])(
-    "搜索强制展开期间切换不会改变原有展开状态：%s",
-    (initiallyExpanded) => {
-      const { result } = renderCategoryListHook(
-        vi.fn(async () => ({})),
-        searchCategories,
-      );
-      const id = searchCategories[0].id;
-      if (initiallyExpanded) act(() => result.current.toggleCategory(id));
-      const before = result.current.expandedIds;
-      act(() => result.current.setSearchQuery("外食"));
-      act(() => result.current.toggleCategory(id));
-      expect(result.current.expandedIds).toBe(before);
-      expect(result.current.renderedExpandedIds.has(id)).toBe(true);
-      act(() => result.current.setSearchQuery(""));
-      expect(result.current.renderedExpandedIds.has(id)).toBe(
-        initiallyExpanded,
-      );
-    },
-  );
-
   const searchCategories: CategoryTreeItem[] = [
     {
       ...categories[0],
@@ -100,76 +79,71 @@ describe("useCategoryList", () => {
       ],
     },
     categories[1],
-    { ...categories[1], id: "income", name: "Cafe 收入", type: "income" },
+    {
+      ...categories[1],
+      id: "income",
+      name: "Cafe 收入",
+      type: "income",
+      children: [
+        {
+          ...categories[1],
+          id: "income-child",
+          parent_id: "income",
+          name: "打工",
+          type: "income",
+        },
+      ],
+    },
   ];
+  const [dining, , income] = searchCategories;
 
-  it("搜索状态默认为空，大分类名称命中时保留全部小分类", () => {
+  it("搜索状态默认为空，大分类名称命中时平铺它的全部小分类", () => {
     const { result } = renderCategoryListHook(
       vi.fn(async () => ({})),
       searchCategories,
     );
     expect(result.current.searchQuery).toBe("");
+    expect(result.current.searchResults).toEqual([]);
     act(() => result.current.setSearchQuery("餐饮"));
-    expect(result.current.visibleCategories).toEqual([searchCategories[0]]);
+    expect(result.current.searchResults).toEqual(
+      dining.children.map((child) => ({ child, parent: dining })),
+    );
     act(() => result.current.setSearchQuery("dining"));
-    expect(result.current.visibleCategories).toEqual([]);
+    expect(result.current.searchResults).toEqual([]);
   });
 
-  it("小分类按显示名忽略大小写与首尾空白匹配，自动展开且仅保留命中项", () => {
+  it("小分类按名称忽略大小写与首尾空白匹配，只搜当前收支类型", () => {
     const { result } = renderCategoryListHook(
       vi.fn(async () => ({})),
       searchCategories,
     );
     act(() => result.current.setSearchQuery("  cAfE  "));
-    expect(result.current.visibleCategories).toEqual([
-      { ...searchCategories[0], children: [searchCategories[0].children[0]] },
+    expect(result.current.searchResults).toEqual([
+      { child: dining.children[0], parent: dining },
     ]);
-    expect(result.current.renderedExpandedIds.has(categories[0].id)).toBe(true);
-    expect(result.current.expandedIds.has(categories[0].id)).toBe(false);
     act(() => result.current.setSearchQuery("noodles"));
-    expect(result.current.visibleCategories).toEqual([]);
+    expect(result.current.searchResults).toEqual([]);
     act(() => {
       result.current.setSearchQuery("cafe");
       result.current.setSelectedType("income");
     });
-    expect(result.current.visibleCategories).toEqual([searchCategories[2]]);
+    expect(result.current.searchResults).toEqual([
+      { child: income.children[0], parent: income },
+    ]);
   });
 
-  it.each(["", "   \t  "])(
-    "清空或仅空白关键词恢复完整列表与手动展开状态：%j",
-    (query) => {
-      const { result } = renderCategoryListHook(
-        vi.fn(async () => ({})),
-        searchCategories,
-      );
-      act(() => {
-        result.current.toggleCategory(categories[0].id);
-        result.current.toggleCategory(categories[1].id);
-      });
-      const expandedBefore = result.current.expandedIds;
-      act(() => result.current.setSearchQuery("外食"));
-      expect(result.current.renderedExpandedIds.has(categories[0].id)).toBe(
-        true,
-      );
-      act(() => result.current.setSearchQuery(query));
-      expect(result.current.isSearching).toBe(false);
-      expect(result.current.visibleCategories).toEqual(
-        searchCategories.slice(0, 2),
-      );
-      expect(result.current.expandedIds).toBe(expandedBefore);
-      expect(result.current.renderedExpandedIds).toEqual(expandedBefore);
-    },
-  );
-
-  it("大分类和小分类同时命中时自动展开并保留其他小分类", () => {
-    const items = [{ ...searchCategories[0], name: "外食相关" }];
+  it.each(["", "   \t  "])("清空或仅空白关键词不算搜索：%j", (query) => {
     const { result } = renderCategoryListHook(
       vi.fn(async () => ({})),
-      items,
+      searchCategories,
     );
     act(() => result.current.setSearchQuery("外食"));
-    expect(result.current.visibleCategories).toEqual(items);
-    expect(result.current.renderedExpandedIds.has(items[0].id)).toBe(true);
+    act(() => result.current.setSearchQuery(query));
+    expect(result.current.isSearching).toBe(false);
+    expect(result.current.searchResults).toEqual([]);
+    expect(result.current.visibleCategories).toEqual(
+      searchCategories.slice(0, 2),
+    );
   });
 
   it("搜索时不提交不完整的分类排序集合", () => {
@@ -320,12 +294,13 @@ describe("useCategoryList", () => {
 
     act(() => {
       result.current.setSelectedType("income");
-      result.current.toggleCategory(categories[1].id);
+      result.current.setSearchQuery("工");
     });
     rerender({ categoryItems: [...categories, incomeCategory] });
 
     expect(result.current.selectedType).toBe("income");
-    expect(result.current.expandedIds).toEqual(new Set([categories[1].id]));
+    expect(result.current.searchQuery).toBe("工");
+    act(() => result.current.setSearchQuery(""));
     expect(
       result.current.visibleCategories.map((category) => category.id),
     ).toEqual([incomeCategory.id]);
@@ -400,6 +375,8 @@ describe("useCategoryList", () => {
       const { result } = renderHook(() =>
         useCategoryList({
           categories: withChild,
+          searchQuery: "",
+          selectedType: "expense",
           moveCategoryAction,
           onMoveFeedback,
           onReorderError: vi.fn(),
