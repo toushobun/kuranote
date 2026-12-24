@@ -177,6 +177,9 @@ export const transactionEntryApiPaths = {
 /** 记账后台上传（#1270）。 */
 export const queuedTransactionApiPath = "/api/transactions/queued";
 
+/** 记一笔 / 记录页网址与不走队列保存时表单里的「点进来的页面」（#1279、#1373）。 */
+export const transactionReturnToField = "returnTo";
+
 export function transactionEditHref(
   transactionRecordId: string,
   returnTo?: string | null,
@@ -187,7 +190,9 @@ export function transactionEditHref(
 
   if (!returnTo) return editPath;
 
-  const searchParams = new URLSearchParams({ returnTo });
+  const searchParams = new URLSearchParams({
+    [transactionReturnToField]: returnTo,
+  });
   return `${editPath}?${searchParams.toString()}`;
 }
 

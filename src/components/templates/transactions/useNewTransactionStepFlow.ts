@@ -1,12 +1,12 @@
 "use client";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
-import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { quickRecordButtonOrigin } from "organisms/navigation/bottomNavigationLayout";
 import { useNavigationTransition } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import type { TransactionEntryMethod } from "types/transactions";
 import { useMerchantEntrySuggestions } from "./useMerchantEntrySuggestions";
+import { useTransactionReturnTo } from "./useTransactionReturnTo";
 
 export function useNewTransactionStepFlow({
   initialMethod,
@@ -23,7 +23,7 @@ export function useNewTransactionStepFlow({
 }) {
   const router = useRouter();
   const startNavigation = useNavigationTransition();
-  const returnTo = getTransactionReturnTo(useSearchParams()?.get("returnTo"));
+  const returnTo = useTransactionReturnTo();
   const [method, setMethod] = useState(initialMethod);
   const { suggestions, suggestionsMerchantId, selectSuggestionMerchant } =
     useMerchantEntrySuggestions({ ledgerId });

@@ -23,6 +23,7 @@ import { PendingUploadBanner } from "organisms/transactions/TransactionSaveQueue
 import { usePendingTransactionOverlay } from "organisms/transactions/TransactionSaveQueue/usePendingTransactionOverlay";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
+import { openKeyboardBeforeNavigation } from "utils/keyboardProxy";
 import {
   emptyTransactionFilterOptions,
   type TransactionBatchVoidAction,
@@ -171,6 +172,8 @@ export function TransactionsTemplate({
   }
 
   function openSearchPage() {
+    // 点搜索直接弹出键盘，搜索页输入框聚焦后接手（#1373）。
+    openKeyboardBeforeNavigation();
     router.push(routePaths.transactionsSearch);
   }
 

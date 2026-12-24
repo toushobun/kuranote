@@ -19,6 +19,7 @@ import { SearchIllustration } from "molecules/ui/SearchIllustration";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { designTokens } from "theme/theme";
+import { releaseKeyboardProxy } from "utils/keyboardProxy";
 import type {
   TransactionGroupPage,
   TransactionMonthPage,
@@ -99,6 +100,8 @@ export function TransactionSearchTemplate({
                   onCompositionStart: search.startComposition,
                 }}
                 onChange={search.changeInput}
+                // 从明细点搜索时已先弹出键盘，输入框接手后删掉临时输入框（#1373）。
+                onFocus={releaseKeyboardProxy}
                 placeholder={searchText.placeholder}
                 sx={searchInputSx}
                 value={search.inputValue}

@@ -4,7 +4,7 @@ import { RedirectType, useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useCallback, useEffect } from "react";
 
-import { routePaths } from "config/paths";
+import { routePaths, transactionReturnToField } from "config/paths";
 import { saveAndLeaveField } from "config/unsavedChanges";
 import {
   createErrorState,
@@ -46,9 +46,13 @@ export function useQueuedTransactionAction(
   lookups?: PendingTransactionLookups,
   /** 改完重新保存时，新的保存放进队列后删掉被拒绝的那一笔。 */
   replaceEntryId?: string | null,
-  /** 保存后回到的页面（从定期记账「待记账」打开时回定期记账，#1350）。 */
-  successHref: string = routePaths.transactions,
+  /**
+   * 保存后回到的页面（从定期记账「待记账」打开时回定期记账 #1350；从搜索结果等点进记录页时回原页面 #1373）。
+   * 不传时回明细页；不走队列直接保存时，服务端按原来的规则跳转。
+   */
+  returnTo?: string | null,
 ): TransactionStateAction {
+  const successHref = returnTo ?? routePaths.transactions;
   const context = useTransactionSaveQueue();
   const router = useRouter();
   const queued = Boolean(context?.ledgerId);
@@ -73,7 +77,10 @@ export function useQueuedTransactionAction(
 
   return useCallback(
     async (previousState, formData): Promise<TransactionActionState> => {
-      if (!context?.ledgerId) return fallbackAction(previousState, formData);
+      if (!context?.ledgerId) {
+        if (returnTo) formData.set(transactionReturnToField, returnTo);
+        return fallbackAction(previousState, formData);
+      }
       const preview = previewQueuedTransactionSave(operation, formData);
       if (!preview.ok) return createErrorState(preview.error);
 
@@ -101,6 +108,7 @@ export function useQueuedTransactionAction(
           targetRecordId: preview.targetRecordId,
         });
       } catch {
+        if (returnTo) formData.set(transactionReturnToField, returnTo);
         return fallbackAction(previousState, formData);
       }
       if (replaceEntryId) await context.queue.discard(replaceEntryId);
@@ -108,6 +116,14 @@ export function useQueuedTransactionAction(
       // 与服务端保存成功后一样：保存并退出时返回成功，否则跳回列表（未保存守卫识别为离开）。
       return redirectAfterGuardedSave(formData, successHref, RedirectType.push);
     },
-    [context, fallbackAction, lookups, operation, replaceEntryId, successHref],
+    [
+      context,
+      fallbackAction,
+      lookups,
+      operation,
+      replaceEntryId,
+      returnTo,
+      successHref,
+    ],
   );
 }

@@ -28,6 +28,7 @@ import {
 import { EditTransactionReceiptTemplate } from "./EditTransactionReceipt";
 import { NewTransactionStepFlow } from "./NewTransactionStepFlow";
 import { EditTransferTransactionTemplate } from "./TransactionFormPage";
+import { useTransactionReturnTo } from "./useTransactionReturnTo";
 
 const emptyOptions: never[] = [];
 
@@ -182,8 +183,21 @@ export function QueuedEditTransactionReceiptTemplate(
     categories: props.categoryOptions,
     merchants: props.merchantOptions,
   });
-  const action = useQueuedTransactionAction("saveEdit", props.action, lookups);
-  const deleteAction = useQueuedTransactionAction("void", props.deleteAction);
+  const returnTo = useTransactionReturnTo();
+  const action = useQueuedTransactionAction(
+    "saveEdit",
+    props.action,
+    lookups,
+    null,
+    returnTo,
+  );
+  const deleteAction = useQueuedTransactionAction(
+    "void",
+    props.deleteAction,
+    undefined,
+    null,
+    returnTo,
+  );
   return (
     <EditTransactionReceiptTemplate
       {...props}
@@ -200,8 +214,21 @@ export function QueuedEditTransferTransactionTemplate(
     accounts: props.accountOptions,
     archivedAccounts: props.archivedAccountOptions,
   });
-  const action = useQueuedTransactionAction("saveEdit", props.action, lookups);
-  const deleteAction = useQueuedTransactionAction("void", props.deleteAction);
+  const returnTo = useTransactionReturnTo();
+  const action = useQueuedTransactionAction(
+    "saveEdit",
+    props.action,
+    lookups,
+    null,
+    returnTo,
+  );
+  const deleteAction = useQueuedTransactionAction(
+    "void",
+    props.deleteAction,
+    undefined,
+    null,
+    returnTo,
+  );
   return (
     <EditTransferTransactionTemplate
       {...props}
@@ -214,11 +241,21 @@ export function QueuedEditTransferTransactionTemplate(
 export function QueuedBalanceAdjustmentEditForm(
   props: ComponentProps<typeof BalanceAdjustmentEditForm>,
 ) {
+  const returnTo = useTransactionReturnTo();
   const action = useQueuedTransactionAction(
     "updateBalanceAdjustment",
     props.action,
+    undefined,
+    null,
+    returnTo,
   );
-  const deleteAction = useQueuedTransactionAction("void", props.deleteAction);
+  const deleteAction = useQueuedTransactionAction(
+    "void",
+    props.deleteAction,
+    undefined,
+    null,
+    returnTo,
+  );
   return (
     <BalanceAdjustmentEditForm
       {...props}
