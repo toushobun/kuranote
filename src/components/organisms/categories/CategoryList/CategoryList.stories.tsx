@@ -1,8 +1,26 @@
+import Stack from "@mui/material/Stack";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 
 import { CategoryList } from "./CategoryList";
+import {
+  CategoryListToolbar,
+  useCategoryListFilters,
+} from "./CategoryListToolbar";
+
+/** 页面上支出/收入与搜索框在顶部固定的一排里，这里一起显示。 */
+function CategoryListWithToolbar(
+  props: Omit<Parameters<typeof CategoryList>[0], "filters">,
+) {
+  const filters = useCategoryListFilters();
+  return (
+    <Stack spacing={2.5}>
+      <CategoryListToolbar filters={filters} />
+      <CategoryList {...props} filters={filters} />
+    </Stack>
+  );
+}
 
 const categories = [
   {
@@ -68,7 +86,7 @@ const categories = [
 
 const meta = {
   title: "Organisms/Categories/CategoryList",
-  component: CategoryList,
+  component: CategoryListWithToolbar,
   decorators: [
     (Story) => (
       <ConfirmDialogProvider>
@@ -79,6 +97,7 @@ const meta = {
   args: {
     archiveCategoryAction: async () => {},
     categories,
+    ledgerId: "story-ledger",
     loadRecordCountsAction: async () => ({ recordCounts: {} }),
     mergeCategoryAction: async () => {},
     moveCategoryAction: async () => ({}),
@@ -87,7 +106,7 @@ const meta = {
     reorderCategoryAction: async () => ({}),
     updateCategoryAction: async () => {},
   },
-} satisfies Meta<typeof CategoryList>;
+} satisfies Meta<typeof CategoryListWithToolbar>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -96,8 +115,8 @@ export const Default: Story = {
   name: "分类管理列表",
 };
 
-export const WrappingChips: Story = {
-  name: "多行胶囊拖动排序",
+export const ManyChildren: Story = {
+  name: "展开后小分类一行一行排列",
   args: {
     categories: [
       {
@@ -128,21 +147,18 @@ export const WrappingChips: Story = {
 };
 
 export const ChildSearch: Story = {
-  name: "搜索小分类并自动展开",
+  name: "搜索时平铺命中的小分类",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByRole("textbox", { name: "搜索支出分类" }),
+      canvas.getByRole("searchbox", { name: "搜索支出分类" }),
       "外食",
     );
     await expect(canvas.getByText("外食")).toBeVisible();
     await expect(
-      canvas.getByRole("button", { name: "收起餐饮" }),
-    ).toBeDisabled();
+      canvas.queryByRole("button", { name: /^(展开|收起)餐饮$/ }),
+    ).not.toBeInTheDocument();
     await expect(canvas.queryByText("早餐")).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole("button", { name: "收起餐饮" }),
-    ).toBeVisible();
   },
 };
 
@@ -191,25 +207,22 @@ export const NoSearchResults: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByRole("textbox", { name: "搜索支出分类" }),
+      canvas.getByRole("searchbox", { name: "搜索支出分类" }),
       "不存在",
     );
     await expect(canvas.getByText("无搜索结果")).toBeVisible();
   },
 };
 
-export const SearchRestoresSorting: Story = {
-  name: "清空搜索恢复折叠状态与拖动排序",
+export const SearchRestoresGroups: Story = {
+  name: "清空搜索恢复分组与拖动排序",
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const search = canvas.getByRole("textbox", { name: "搜索支出分类" });
+    const search = canvas.getByRole("searchbox", { name: "搜索支出分类" });
     await userEvent.type(search, "外食");
     await expect(
-      canvas.getByRole("button", { name: "调整外食排序" }),
-    ).toBeDisabled();
-    await expect(
-      canvas.getByRole("button", { name: "收起餐饮" }),
-    ).toBeDisabled();
+      canvas.queryByRole("button", { name: "调整外食排序" }),
+    ).not.toBeInTheDocument();
     await userEvent.clear(search);
     await expect(
       canvas.getByRole("button", { name: "展开餐饮" }),
@@ -217,10 +230,6 @@ export const SearchRestoresSorting: Story = {
     await expect(
       canvas.getByRole("button", { name: "调整餐饮排序" }),
     ).toBeEnabled();
-    // 小分类在折叠动画结束后才卸载
-    await waitFor(() =>
-      expect(canvas.queryByText("外食")).not.toBeInTheDocument(),
-    );
   },
 };
 

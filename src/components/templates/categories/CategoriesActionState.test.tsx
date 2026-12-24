@@ -77,6 +77,7 @@ function renderTemplate({
     <ConfirmDialogTestProviders>
       <CategoriesActionStateTemplate
         archiveCategoryAction={archiveCategoryAction}
+        ledgerId="ledger-1"
         canManageCategories
         categories={categories}
         createCategoryAction={createCategoryAction}
@@ -112,6 +113,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // 分组展开状态记在 sessionStorage，测试之间不能互相影响。
+  sessionStorage.clear();
   cleanup();
   vi.restoreAllMocks();
   document.documentElement.removeAttribute("data-user-theme");

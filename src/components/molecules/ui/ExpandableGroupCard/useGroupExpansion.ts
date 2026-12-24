@@ -2,7 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
-const storageKeyPrefix = "kuranote:merchant-groups-expanded:";
+const storageKeyPrefix = "kuranote:groups-expanded:";
 const emptyValue = "[]";
 const listeners = new Set<() => void>();
 // sessionStorage 不可用（隐私模式等）时退回内存，至少本次浏览能展开收起。
@@ -45,11 +45,11 @@ function parseIds(value: string): string[] {
 }
 
 /**
- * 商家管理页展开了哪些分组。存在 sessionStorage（按账本区分），
- * 从编辑页保存返回时保持原来的展开状态；服务端渲染时都收起。
+ * 管理列表展开了哪些分组。存在 sessionStorage（`scope` 区分页面与账本），
+ * 从编辑页返回时保持原来的展开状态；服务端渲染时都收起。
  */
-export function useMerchantGroupExpansion(ledgerId: string) {
-  const storageKey = `${storageKeyPrefix}${ledgerId}`;
+export function useGroupExpansion(scope: string) {
+  const storageKey = `${storageKeyPrefix}${scope}`;
   const value = useSyncExternalStore(
     subscribe,
     () => readValue(storageKey),

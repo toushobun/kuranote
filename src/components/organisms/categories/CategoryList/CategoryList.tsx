@@ -2,43 +2,50 @@
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 
-import { rectSortingStrategy, SortableContext } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
-import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import Box from "@mui/material/Box";
-import Collapse from "@mui/material/Collapse";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import InputAdornment from "@mui/material/InputAdornment";
+import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
 
-import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import {
+  DataItemCard,
+  dataItemCardPadding,
+  dataItemCardRowBleedSx,
+} from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
-import { SoftCard } from "atoms/ui/SoftCard";
 import {
   categoryArchiveConfirmMessages,
   categoryArchiveMessages,
   categoryMoveMessages,
   categoryPageMessages,
-  categorySearchMessages,
   categorySystemMessages,
 } from "config/categoryMessages";
 import { actionPendingMessages } from "config/actionPendingMessages";
 import { transactionFlowLabels } from "config/transactionMessages";
-import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
-import { ExpandableGroupHeader } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
+import {
+  ExpandableGroupCard,
+  ExpandableGroupEmptyText,
+} from "molecules/ui/ExpandableGroupCard/ExpandableGroupCard";
+import { useGroupExpansion } from "molecules/ui/ExpandableGroupCard/useGroupExpansion";
+import { expandableGroupContentRowBleedSx } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
+import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import {
   SortableItem,
   type SortableHandleProps,
 } from "molecules/ui/SortableList/SortableItem";
-import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
 import { useListSelectionActive } from "organisms/listSelection/useListSelection";
 import { designTokens } from "theme/theme";
 import { transactionFlowColors } from "theme/transactionColors";
@@ -51,25 +58,25 @@ import type {
   CategoryTreeItem,
 } from "types/categories";
 
-import {
-  CategoryChip,
-  CategoryItemActions,
-} from "../CategoryChip/CategoryChip";
 import { CategoryDialogActions } from "../CategoryDialogActions/CategoryDialogActions";
 import { CategoryIconField } from "../CategoryIconField/CategoryIconField";
 import { CategoryMergeSection } from "../CategoryMergeSection/CategoryMergeSection";
+import { CategoryRow } from "../CategoryRow/CategoryRow";
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
 import { CategoryParentDropZone, CategoryTreeDnd } from "./CategoryTreeDnd";
+import type { CategoryListFilters } from "./CategoryListToolbar";
 import { useCategoryList } from "./useCategoryList";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
-  /** 传入时搜索框右边显示「选择」，进入多选删除（#1327）。 */
-  onEnterSelection?: () => void;
   archivePending?: boolean;
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
   categories: CategoryTreeItem[];
+  /** 顶部的支出/收入与搜索词（CategoryListToolbar 在页面顶部固定的一排里）。 */
+  filters: Pick<CategoryListFilters, "searchQuery" | "selectedType">;
+  /** 展开状态按账本记在本次浏览里。 */
+  ledgerId: string;
   loadRecordCountsAction: CategoryRecordCountsLoadAction;
   mergeCategoryAction: CategoryAction;
   mergePending?: boolean;
@@ -86,116 +93,81 @@ type CategoryListProps = {
 // 未传入归档、合并结果时共用同一个对象，才能判断提交后是否有新结果。
 const initialArchiveState: CategoryActionState = {};
 
-type CategoryRowItemProps = {
-  canManageCategories: boolean;
-  category: Category;
-  childCount?: number;
-  /** 拖动小分类悬停时代替「N 个小分类」显示。 */
-  dropHint?: string;
-  expanded?: boolean;
-  isPending: boolean;
-  isExpansionForced: boolean;
-  handleProps: SortableHandleProps;
-  onEdit: (category: Category) => void;
-  onToggle: () => void;
-};
-
-function CategoryRowItem({
-  canManageCategories,
+/** 大分类标题行右侧的编辑与拖动；多选时藏起来（#1327）。 */
+function CategoryGroupActions({
   category,
-  childCount,
-  dropHint,
-  expanded = false,
-  isPending,
-  isExpansionForced,
   handleProps,
   onEdit,
-  onToggle,
-}: CategoryRowItemProps) {
-  const displayName = category.name;
-
+}: {
+  category: Category;
+  handleProps: SortableHandleProps;
+  onEdit: (category: Category) => void;
+}) {
   return (
-    <Box data-category-row-id={category.id}>
-      <ExpandableGroupHeader
-        actions={
-          <CategoryItemActions
-            canManageCategories={canManageCategories}
-            category={category}
-            handleProps={handleProps}
-            onEdit={onEdit}
-          />
-        }
-        caption={
-          <>
-            {category.system_key ? (
-              <Typography color="textSecondary" variant="caption">
-                {categorySystemMessages.badge}
-              </Typography>
-            ) : null}
-            {dropHint ? (
-              <Typography
-                color="primary"
-                sx={{ fontWeight: 700, lineHeight: 1.4 }}
-                variant="body2"
-              >
-                {dropHint}
-              </Typography>
-            ) : childCount !== undefined ? (
-              <Typography
-                color="textSecondary"
-                sx={{ lineHeight: 1.4 }}
-                variant="body2"
-              >
-                {childCount} 个小分类
-              </Typography>
-            ) : null}
-          </>
-        }
-        disabled={isPending || isExpansionForced}
-        expanded={expanded}
-        icon={category.icon_name}
-        iconBackground={transactionFlowColors[category.type].background}
-        name={category.name}
-        onToggle={onToggle}
-      />
-    </Box>
+    <>
+      {!category.system_key ? (
+        <IconButton
+          aria-label={categoryPageMessages.editLabel(category.name)}
+          onClick={() => onEdit(category)}
+          size="small"
+          type="button"
+        >
+          <EditRoundedIcon fontSize="small" />
+        </IconButton>
+      ) : null}
+      <SortableDragHandle handleProps={handleProps} name={category.name} />
+    </>
+  );
+}
+
+function CategoryGroupCaption({
+  category,
+  dropHint,
+}: {
+  category: CategoryTreeItem;
+  /** 拖动小分类悬停时代替「N 个小分类」显示。 */
+  dropHint?: string;
+}) {
+  return (
+    <>
+      {category.system_key ? (
+        <Typography color="textSecondary" variant="caption">
+          {categorySystemMessages.badge}
+        </Typography>
+      ) : null}
+      {dropHint ? (
+        <Typography
+          color="primary"
+          sx={{ fontWeight: 700, lineHeight: 1.4 }}
+          variant="body2"
+        >
+          {dropHint}
+        </Typography>
+      ) : (
+        <Typography
+          color="textSecondary"
+          sx={{ lineHeight: 1.4 }}
+          variant="body2"
+        >
+          {categoryPageMessages.childCount(category.children.length)}
+        </Typography>
+      )}
+    </>
   );
 }
 
 // 拖动小分类时跟手的是 DragOverlay，原位置留一个半透明占位。
 const childSortableSx = {
-  display: "inline-flex",
-  width: "auto",
   "&[data-dragging]": { boxShadow: "none", opacity: 0.4 },
 } as const;
 
-function CategorySection({
-  children,
-  dropTarget = false,
-}: {
-  children: ReactNode;
-  /** 小分类正悬停在这个收起的大分类上：虚线高亮。 */
-  dropTarget?: boolean;
-}) {
-  // 行本身带有最小高度与上下内边距，卡片只保留左右内边距。
-  return (
-    <DataItemCard
-      data-drop-target={dropTarget || undefined}
-      disablePadding
-      sx={{
-        overflow: "hidden",
-        px: dataItemCardPadding,
-        ...(dropTarget && {
-          bgcolor: "action.hover",
-          outline: "2px dashed",
-          outlineColor: "primary.main",
-        }),
-      }}
-    >
-      {children}
-    </DataItemCard>
-  );
-}
+// 跟手的小分类行：带卡片底色与阴影，看得出被拿起来了。
+const childOverlaySx = {
+  bgcolor: "var(--user-theme-card-bg, var(--mui-palette-background-paper))",
+  borderRadius: `${designTokens.radius.item}px`,
+  boxShadow: 3,
+  px: 1,
+} as const;
 
 export function CategoryList({
   archiveCategoryAction,
@@ -203,12 +175,13 @@ export function CategoryList({
   archiveState = initialArchiveState,
   canManageCategories = true,
   categories,
+  filters,
   loadRecordCountsAction,
   mergeCategoryAction,
   mergePending = false,
   mergeState = initialArchiveState,
+  ledgerId,
   moveCategoryAction,
-  onEnterSelection,
   onMoveFeedback,
   onReorderError,
   reorderCategoryAction,
@@ -217,36 +190,34 @@ export function CategoryList({
   updateState,
 }: CategoryListProps) {
   const selecting = useListSelectionActive();
+  const { selectedType } = filters;
   const {
     closeEditor,
     editingCategory,
     editingIconName,
     editingName,
-    renderedExpandedIds,
-    forcedExpandedIds,
     isEditorOpen,
     isSearching,
-    searchQuery,
-    setSearchQuery,
     isPending,
     openEditor,
     editorDirty,
     resetEditor,
-    selectedType,
     setEditingIconName,
     setEditingName,
-    setSelectedType,
     submitCategoryMove,
     submitCategoryOrder,
-    toggleCategory,
+    searchResults,
     visibleCategories,
   } = useCategoryList({
+    ...filters,
     categories,
     moveCategoryAction,
     onMoveFeedback,
     onReorderError,
     reorderCategoryAction,
   });
+  const expansion = useGroupExpansion(`categories:${ledgerId}`);
+  const canEdit = canManageCategories && !selecting;
   const childById = new Map(
     visibleCategories.flatMap((category) =>
       category.children.map((child) => [child.id, child] as const),
@@ -265,75 +236,42 @@ export function CategoryList({
   useCategoryActionSuccess(archiveState, closeEditor);
   useCategoryActionSuccess(mergeState, closeEditor);
 
-  const searchPlaceholder = categorySearchMessages.placeholder(
-    transactionFlowLabels[selectedType],
-  );
-
   if (categories.length === 0) {
     return <EmptyState title="还没有分类" />;
   }
 
   return (
     <Stack spacing={2.5}>
-      <FlowTypeTabs
-        ariaLabel={categoryPageMessages.typeTabsLabel}
-        onChange={setSelectedType}
-        value={selectedType}
-      />
-      <Stack direction="row" spacing={1}>
-        <SoftCard
-          sx={{
-            borderRadius: `${designTokens.radius.full}px`,
-            flex: 1,
-            minWidth: 0,
-            p: 0,
-          }}
-        >
-          <TextField
-            fullWidth
-            placeholder={searchPlaceholder}
-            size="small"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            slotProps={{
-              htmlInput: { "aria-label": searchPlaceholder },
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon color="action" />
-                  </InputAdornment>
-                ),
-              },
-            }}
-            sx={{
-              "& .MuiOutlinedInput-notchedOutline": { border: 0 },
-              "& .MuiOutlinedInput-root": {
-                borderRadius: `${designTokens.radius.full}px`,
-                px: 0.75,
-              },
-            }}
-          />
-        </SoftCard>
-        {onEnterSelection && !selecting ? (
-          <ListSelectionEnterButton onClick={onEnterSelection} />
-        ) : null}
-      </Stack>
-
-      {visibleCategories.length === 0 ? (
-        isSearching ? (
+      {isSearching ? (
+        searchResults.length === 0 ? (
           <SearchNoResults />
         ) : (
-          <EmptyState
-            title={`还没有${transactionFlowLabels[selectedType]}分类`}
-          />
+          <DataItemCard
+            data-testid="category-search-results"
+            disablePadding
+            sx={{ px: dataItemCardPadding, py: 0.5 }}
+          >
+            {searchResults.map(({ child, parent }) => (
+              <CategoryRow
+                canManageCategories={canManageCategories}
+                caption={parent.name}
+                category={child}
+                key={child.id}
+                onEdit={openEditor}
+                sx={dataItemCardRowBleedSx}
+              />
+            ))}
+          </DataItemCard>
         )
+      ) : visibleCategories.length === 0 ? (
+        <EmptyState
+          title={`还没有${transactionFlowLabels[selectedType]}分类`}
+        />
       ) : (
         <CategoryTreeDnd
           key={selectedType}
-          disabled={
-            isPending || isSearching || selecting || !canManageCategories
-          }
-          expandedIds={renderedExpandedIds}
+          disabled={isPending || !canEdit}
+          expandedIds={expansion.expandedIds}
           onMoveChild={submitCategoryMove}
           onReorderChildren={(parentId, ids) =>
             submitCategoryOrder(ids, parentId, selectedType)
@@ -342,12 +280,14 @@ export function CategoryList({
           renderChildOverlay={(childId) => {
             const child = childById.get(childId);
             return child ? (
-              <CategoryChip
-                canManageCategories={canManageCategories}
-                category={child}
-                handleProps={{}}
-                onEdit={() => {}}
-              />
+              <Box sx={childOverlaySx}>
+                <CategoryRow
+                  canManageCategories={canManageCategories}
+                  category={child}
+                  handleProps={{}}
+                  onEdit={() => {}}
+                />
+              </Box>
             ) : null;
           }}
           roots={visibleCategories}
@@ -355,8 +295,6 @@ export function CategoryList({
           {({ childIdsOf, draggingChildId, draggingRoots, dropParentId }) => (
             <DataItemCardList>
               {visibleCategories.map((category) => {
-                const expanded =
-                  !draggingRoots && renderedExpandedIds.has(category.id);
                 const childIds = childIdsOf(category.id);
                 const isDropTarget = dropParentId === category.id;
                 return (
@@ -370,88 +308,75 @@ export function CategoryList({
                         active={!!draggingChildId}
                         parentId={category.id}
                       >
-                        <CategorySection dropTarget={isDropTarget}>
-                          <CategoryRowItem
-                            canManageCategories={canManageCategories}
-                            category={category}
-                            childCount={category.children.length}
-                            dropHint={
-                              isDropTarget
-                                ? categoryMoveMessages.dropHint(category.name)
-                                : undefined
-                            }
-                            expanded={expanded}
-                            isExpansionForced={forcedExpandedIds.has(
-                              category.id,
-                            )}
-                            isPending={isPending || draggingRoots}
-                            handleProps={handleProps}
-                            onEdit={openEditor}
-                            onToggle={() => toggleCategory(category.id)}
-                          />
-                          <Collapse
-                            in={expanded}
-                            // 拖动大分类排序时立即收起，避免动画影响拖动位置计算
-                            timeout={
-                              draggingRoots ? 0 : designTokens.motion.collapse
-                            }
-                            unmountOnExit
-                          >
-                            {childIds.length > 0 ? (
-                              <SortableContext
-                                items={[...childIds]}
-                                strategy={rectSortingStrategy}
-                              >
-                                <Box
-                                  data-testid="category-chip-list"
-                                  sx={{
-                                    borderTop: 1,
-                                    borderColor: "divider",
-                                    display: "flex",
-                                    flexWrap: "wrap",
-                                    gap: 1,
-                                    py: 1.5,
-                                  }}
-                                >
-                                  {childIds.map((childId) => {
-                                    const child = childById.get(childId);
-                                    return child ? (
-                                      <SortableItem
-                                        key={child.id}
-                                        id={child.id}
-                                        sx={childSortableSx}
-                                      >
-                                        {(childHandleProps) => (
-                                          <CategoryChip
-                                            canManageCategories={
-                                              canManageCategories
-                                            }
-                                            category={child}
-                                            handleProps={childHandleProps}
-                                            onEdit={openEditor}
-                                          />
-                                        )}
-                                      </SortableItem>
-                                    ) : null;
-                                  })}
-                                </Box>
-                              </SortableContext>
-                            ) : (
-                              <Typography
-                                color="textSecondary"
-                                sx={{
-                                  borderTop: 1,
-                                  borderColor: "divider",
-                                  px: 2,
-                                  py: 2,
-                                }}
-                                variant="body2"
-                              >
-                                还没有小分类。记账时只能选择小分类。
-                              </Typography>
-                            )}
-                          </Collapse>
-                        </CategorySection>
+                        <ExpandableGroupCard
+                          actions={
+                            canEdit ? (
+                              <CategoryGroupActions
+                                category={category}
+                                handleProps={handleProps}
+                                onEdit={openEditor}
+                              />
+                            ) : null
+                          }
+                          caption={
+                            <CategoryGroupCaption
+                              category={category}
+                              dropHint={
+                                isDropTarget
+                                  ? categoryMoveMessages.dropHint(category.name)
+                                  : undefined
+                              }
+                            />
+                          }
+                          // 拖动大分类排序时立即收起，避免展开的小分类影响拖动位置。
+                          collapseImmediately={draggingRoots}
+                          disabled={isPending || draggingRoots}
+                          dropTarget={isDropTarget}
+                          expanded={
+                            !draggingRoots &&
+                            expansion.expandedIds.has(category.id)
+                          }
+                          icon={category.icon_name}
+                          iconBackground={
+                            transactionFlowColors[category.type].background
+                          }
+                          name={category.name}
+                          onToggle={() => expansion.toggle(category.id)}
+                        >
+                          {childIds.length > 0 ? (
+                            <SortableContext
+                              items={[...childIds]}
+                              strategy={verticalListSortingStrategy}
+                            >
+                              {childIds.map((childId) => {
+                                const child = childById.get(childId);
+                                return child ? (
+                                  <SortableItem
+                                    key={child.id}
+                                    id={child.id}
+                                    sx={childSortableSx}
+                                  >
+                                    {(childHandleProps) => (
+                                      <CategoryRow
+                                        canManageCategories={
+                                          canManageCategories
+                                        }
+                                        category={child}
+                                        handleProps={childHandleProps}
+                                        onEdit={openEditor}
+                                        sx={expandableGroupContentRowBleedSx}
+                                      />
+                                    )}
+                                  </SortableItem>
+                                ) : null;
+                              })}
+                            </SortableContext>
+                          ) : (
+                            <ExpandableGroupEmptyText>
+                              {categoryPageMessages.childEmpty}
+                            </ExpandableGroupEmptyText>
+                          )}
+                        </ExpandableGroupCard>
                       </CategoryParentDropZone>
                     )}
                   </SortableItem>

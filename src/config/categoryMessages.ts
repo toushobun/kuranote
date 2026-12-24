@@ -3,6 +3,9 @@ export const categoryPageMessages = {
   backToSettings: "返回设置",
   loading: "分类数据加载中",
   typeTabsLabel: "分类类型",
+  editLabel: (name: string) => `编辑${name}`,
+  childCount: (count: number) => `${count} 个小分类`,
+  childEmpty: "还没有小分类",
 } as const;
 
 export const categorySuccessMessages = {
