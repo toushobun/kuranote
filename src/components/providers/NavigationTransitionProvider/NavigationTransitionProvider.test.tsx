@@ -254,4 +254,33 @@ describe("navigationTransitionStyles", () => {
     expect(animation("tabLeft", "old")).toContain("navigationTabOutRight");
     expect(animation("tabLeft", "new")).toContain("navigationTabInLeft");
   });
+
+  it("记一笔展开 / 收回：全屏层单独成层，圆里先是主题色浅色", () => {
+    const styles = navigationTransitionStyles as Record<string, object>;
+    const layer = "navigation-reveal-layer";
+    expect(
+      styles[
+        `html[data-navigation-direction="expand"] [data-navigation-reveal-layer], html[data-navigation-direction="collapse"] [data-navigation-reveal-layer]`
+      ],
+    ).toEqual({ viewTransitionName: layer });
+    expect(
+      styles[
+        `html[data-navigation-direction]::view-transition-group(${layer})`
+      ],
+    ).toEqual({ backgroundColor: "var(--user-theme-accent-pale)" });
+    expect(
+      styles[
+        `html[data-navigation-direction="expand"]::view-transition-new(${layer})`
+      ],
+    ).toEqual({
+      animation: expect.stringContaining("navigationRevealLayerFadeIn"),
+    });
+    expect(
+      styles[
+        `html[data-navigation-direction="collapse"]::view-transition-old(${layer})`
+      ],
+    ).toEqual({
+      animation: expect.stringContaining("navigationRevealLayerFadeOut"),
+    });
+  });
 });

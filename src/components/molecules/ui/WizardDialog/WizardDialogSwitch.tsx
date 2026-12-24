@@ -40,6 +40,8 @@ type WizardDialogSwitchProps = {
   order: readonly string[];
   /** 渲染一个面板，面板内的 WizardDialog 共用本外框。 */
   renderPane: (key: string) => ReactNode;
+  /** 弹框根元素带上的 data-* 属性（如记一笔圆形展开用的标记）。 */
+  rootAttributes?: Record<`data-${string}`, string | boolean>;
 };
 
 /** 面板实例：默认重新进入时分配新实例；常驻时每个 key 保留同一实例。 */
@@ -55,6 +57,7 @@ export function WizardDialogSwitch({
   keepMounted = false,
   order,
   renderPane,
+  rootAttributes,
 }: WizardDialogSwitchProps) {
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("sm"));
@@ -137,6 +140,7 @@ export function WizardDialogSwitch({
 
   return (
     <Dialog
+      {...rootAttributes}
       aria-labelledby={dialogLabel.titled ? titleId : undefined}
       fullScreen={fullScreen}
       fullWidth

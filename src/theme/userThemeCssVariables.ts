@@ -109,6 +109,7 @@ export function getUserThemeCssVariables(
     "--user-theme-balance-text": palette.text,
     "--user-theme-section-text": palette.textMuted,
     "--user-theme-action-text": palette.accent,
+    "--user-theme-accent-pale": palette.accentPale,
     "--user-theme-budget-bar-1": createSemanticGradient(expenseBg, expense),
     "--user-theme-budget-bar-2": createSemanticGradient(
       semantic.transferBg,

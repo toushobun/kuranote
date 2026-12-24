@@ -61,6 +61,10 @@ const originRadius = "--navigation-origin-radius";
 const revealCircle = (radius: string) =>
   `circle(${radius} at var(${originX}) var(${originY}))`;
 
+/** 记一笔的全屏层（加载骨架、记账弹框）带上这个属性，圆形展开 / 收回时单独成层。 */
+export const navigationRevealLayerAttribute = "data-navigation-reveal-layer";
+const navigationRevealLayerName = "navigation-reveal-layer";
+
 /** 用在底部导航的 sx：圆形展开 / 收回时不单独成层，跟着页面一起被圆形盖住或露出。 */
 export const duringNavigationRevealSelector = `${expand} &, ${collapse} &`;
 
@@ -136,17 +140,40 @@ export const navigationTransitionStyles = {
     from: { clipPath: revealCircle(`var(${originRadius})`) },
     to: { clipPath: revealCircle("0px") },
   },
-  // 展开：原页面不动，记一笔从按钮中心圆形铺开盖在上面。
+  "@keyframes navigationRevealLayerFadeIn": {
+    from: { opacity: 0 },
+    [`${reveal.contentFadeInFrom * 100}%`]: { opacity: 0 },
+    to: { opacity: 1 },
+  },
+  "@keyframes navigationRevealLayerFadeOut": {
+    from: { opacity: 1 },
+    [`${reveal.contentFadeOutBy * 100}%`]: { opacity: 0 },
+    to: { opacity: 0 },
+  },
+  // 记一笔的全屏层在圆形展开 / 收回期间单独成层，页面其余部分留在 root。
+  [`${expand} [${navigationRevealLayerAttribute}], ${collapse} [${navigationRevealLayerAttribute}]`]:
+    { viewTransitionName: navigationRevealLayerName },
+  // 圆里先是主题色浅色，再显出记一笔（#1383）。
+  [`html[${directionAttribute}]::view-transition-group(${navigationRevealLayerName})`]:
+    { backgroundColor: `var(--user-theme-accent-pale)` },
+  // 展开：原页面不动（记一笔背后的空页面不显示），主题色的圆从按钮中心铺开，记一笔在后半段淡入。
   [`${expand}::view-transition-old(root)`]: { animation: "none" },
-  [`${expand}::view-transition-new(root)`]: {
+  [`${expand}::view-transition-new(root)`]: { animation: "none", opacity: 0 },
+  [`${expand}::view-transition-group(${navigationRevealLayerName})`]: {
     animation: `navigationRevealExpand ${reveal.expand}ms ${reveal.easing} both`,
   },
-  // 收回：记一笔在上层缩回按钮中心，下面直接是要回去的页面。
-  [`${collapse}::view-transition-old(root)`]: {
-    animation: `navigationRevealCollapse ${reveal.collapse}ms ${reveal.easing} both`,
-    zIndex: 1,
+  [`${expand}::view-transition-new(${navigationRevealLayerName})`]: {
+    animation: `navigationRevealLayerFadeIn ${reveal.expand}ms ${reveal.easing} both`,
   },
+  // 收回：下面直接是要回去的页面，记一笔先褪回主题色，圆再缩回按钮中心。
+  [`${collapse}::view-transition-old(root)`]: { animation: "none", opacity: 0 },
   [`${collapse}::view-transition-new(root)`]: { animation: "none" },
+  [`${collapse}::view-transition-group(${navigationRevealLayerName})`]: {
+    animation: `navigationRevealCollapse ${reveal.collapse}ms ${reveal.easing} both`,
+  },
+  [`${collapse}::view-transition-old(${navigationRevealLayerName})`]: {
+    animation: `navigationRevealLayerFadeOut ${reveal.collapse}ms ${reveal.easing} both`,
+  },
   // 推入本身就是出场动画，骨架不再叠加淡入（只改时长，不会在动画结束后重播）。
   [`html[${directionAttribute}] [data-loading-fade]`]: {
     animationDuration: "0s",
