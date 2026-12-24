@@ -127,6 +127,7 @@ export function TransactionRow({
     showAccount || isAdjustment
       ? {
           color: getMemberColor(item.account_color),
+          fontWeight: item.account_color ? 700 : undefined,
           key: "account",
           kind: "text" as const,
           label: item.account_name,
@@ -267,7 +268,11 @@ export function TransactionRow({
                     ) : (
                       <Typography
                         noWrap
-                        sx={{ color: segment.color, fontSize: 11 }}
+                        sx={{
+                          color: segment.color,
+                          fontSize: 11,
+                          fontWeight: segment.fontWeight,
+                        }}
                       >
                         {segment.label}
                       </Typography>

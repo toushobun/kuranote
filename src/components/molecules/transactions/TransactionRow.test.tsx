@@ -1504,6 +1504,22 @@ describe("TransactionRow \u4E0D\u5C55\u793A\u8BB0\u8D26\u4EBA", () => {
     });
     expect(screen.queryByText("淞文")).not.toBeInTheDocument();
   });
+  it("有持有人个性色的账户名加粗显示，没有个性色时保持常规粗细", () => {
+    render(<TransactionRow item={item} showAccount showTime />);
+    expect(screen.getByText("日元现金")).toHaveStyle({ fontWeight: "700" });
+    cleanup();
+
+    render(
+      <TransactionRow
+        item={{ ...item, account_color: null }}
+        showAccount
+        showTime
+      />,
+    );
+    expect(screen.getByText("日元现金")).not.toHaveStyle({
+      fontWeight: "700",
+    });
+  });
   it("账户与时间在第二排，备注与明细在第三排", () => {
     render(<TransactionRow item={item} showAccount showTime />);
     const account = screen.getByText("日元现金");
