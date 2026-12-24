@@ -98,10 +98,13 @@ describe("SettingsProfileTemplate", () => {
       ),
     ).toEqual(["修改密码", "账号绑定"]);
     const tools = within(container).getByRole("region", { name: "其他" });
-    expect(getEntryLabels(tools)).toEqual(["临时备忘录"]);
+    expect(getEntryLabels(tools)).toEqual(["临时备忘录", "API 令牌"]);
     expect(
       within(tools).getByRole("link", { name: "临时备忘录" }),
     ).toHaveAttribute("href", "/settings/temporary-memo");
+    expect(
+      within(tools).getByRole("link", { name: "API 令牌" }),
+    ).toHaveAttribute("href", "/settings/api-tokens");
     expect(
       getEntryLabels(
         within(container).getByRole("region", { name: "账号操作" }),

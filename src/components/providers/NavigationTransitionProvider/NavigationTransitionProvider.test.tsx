@@ -7,6 +7,7 @@ import { designTokens } from "theme/theme";
 import {
   NavigationTransitionProvider,
   navigationTransitionStyles,
+  useNavigationEntry,
   useNavigationTransition,
   useNavigationTransitionClick,
 } from "./NavigationTransitionProvider";
@@ -216,6 +217,48 @@ describe("圆形展开 / 收回", () => {
     expect(root).not.toHaveAttribute("data-navigation-direction");
     expect(root.style.getPropertyValue("--navigation-origin-x")).toBe("");
     expect(root.style.getPropertyValue("--navigation-origin-radius")).toBe("");
+  });
+});
+
+describe("useNavigationEntry", () => {
+  function Probe() {
+    const start = useNavigationTransition();
+    const navigationEntry = useNavigationEntry();
+    return (
+      <>
+        <button
+          onClick={() =>
+            start?.("/transactions/new", "expand", { x: 300, y: 400 })
+          }
+          type="button"
+        >
+          展开
+        </button>
+        <output>{JSON.stringify(navigationEntry())}</output>
+      </>
+    );
+  }
+  const view = () => (
+    <NavigationTransitionProvider>
+      <Probe />
+    </NavigationTransitionProvider>
+  );
+
+  it("记住带转场进来的方向与圆心，离开后作废", () => {
+    const { rerender } = render(view());
+    fireEvent.click(screen.getByRole("button", { name: "展开" }));
+
+    navigation.pathname = "/transactions/new";
+    rerender(view());
+    expect(screen.getByRole("status")).toHaveTextContent(
+      '"direction":"expand","origin":{"x":300,"y":400}',
+    );
+
+    navigation.pathname = "/dashboard";
+    rerender(view());
+    // 圆心在离开时（提交后）作废，下次读取时为 null。
+    rerender(view());
+    expect(screen.getByRole("status")).toHaveTextContent("null");
   });
 });
 

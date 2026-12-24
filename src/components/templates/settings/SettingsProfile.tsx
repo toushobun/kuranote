@@ -1,6 +1,7 @@
 "use client";
 
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import StickyNote2OutlinedIcon from "@mui/icons-material/StickyNote2Outlined";
@@ -131,7 +132,7 @@ export function SettingsProfileTemplate({
 }
 
 /**
- * 个人主页的入口列表（昵称、密码、账号绑定、临时备忘录、退出登录）。
+ * 个人主页的入口列表（昵称、密码、账号绑定、临时备忘录、API 令牌、退出登录）。
  * 加载画面不传操作：入口照常显示，昵称读到后再补上。
  */
 export function SettingsProfileEntryGroups({
@@ -179,8 +180,14 @@ export function SettingsProfileEntryGroups({
         <SettingsEntryButton
           href={routePaths.settingsTemporaryMemo}
           icon={StickyNote2OutlinedIcon}
-          isLast
+          isLast={false}
           label={entryText.temporaryMemo}
+        />
+        <SettingsEntryButton
+          href={routePaths.settingsApiTokens}
+          icon={KeyRoundedIcon}
+          isLast
+          label={entryText.apiTokens}
         />
       </SettingsEntryGroupCard>
 

@@ -36,6 +36,14 @@ export type StartNavigation = (
 ) => boolean;
 
 const NavigationTransitionContext = createContext<StartNavigation | null>(null);
+/** 当前页是怎么进来的（带转场进来时的方向与圆心）。 */
+export type NavigationEntry = {
+  direction: NavigationDirection;
+  origin?: NavigationOrigin;
+};
+const NavigationEntryContext = createContext<
+  (() => NavigationEntry | null) | null
+>(null);
 
 const directionAttribute = "data-navigation-direction";
 /** 底部导航单独成层，推入切页时固定不动。 */
@@ -208,11 +216,17 @@ export function NavigationTransitionProvider({
   const router = useRouter();
   const pathname = usePathname();
   const finish = useRef<(() => void) | null>(null);
+  // 最近一次带转场进入的页面（方向、圆心与目标页）；离开该页后作废，关闭时按原路退回。
+  const entry = useRef<(NavigationEntry & { pathname: string }) | null>(null);
 
   // 新页面（通常是骨架）提交后再让浏览器截取新画面。
   useLayoutEffect(() => {
     finish.current?.();
+    if (entry.current && entry.current.pathname !== pathname)
+      entry.current = null;
   }, [pathname]);
+
+  const currentEntry = useCallback(() => entry.current, []);
 
   const start = useCallback<StartNavigation>(
     (href, direction, origin) => {
@@ -230,6 +244,7 @@ export function NavigationTransitionProvider({
 
       const root = document.documentElement;
       root.setAttribute(directionAttribute, direction);
+      entry.current = { direction, origin, pathname: target.pathname };
       if (origin) {
         root.style.setProperty(originX, `${origin.x}px`);
         root.style.setProperty(originY, `${origin.y}px`);
@@ -263,8 +278,10 @@ export function NavigationTransitionProvider({
 
   return (
     <NavigationTransitionContext.Provider value={start}>
-      <GlobalStyles styles={navigationTransitionStyles} />
-      {children}
+      <NavigationEntryContext.Provider value={currentEntry}>
+        <GlobalStyles styles={navigationTransitionStyles} />
+        {children}
+      </NavigationEntryContext.Provider>
     </NavigationTransitionContext.Provider>
   );
 }
@@ -272,6 +289,15 @@ export function NavigationTransitionProvider({
 /** 取得转场入口；不在 Provider 内（测试、Storybook）时为 null，调用方原样跳转。 */
 export function useNavigationTransition() {
   return useContext(NavigationTransitionContext);
+}
+
+/**
+ * 返回读取当前页进入方式的函数：带转场进来时为方向与圆心（关闭时按原路退回），
+ * 否则（直接打开网址、刷新后、不在 Provider 内）为 null。
+ */
+export function useNavigationEntry() {
+  const get = useContext(NavigationEntryContext);
+  return useCallback(() => get?.() ?? null, [get]);
 }
 
 /** 元素中心的视口坐标，作为圆形展开 / 收回的圆心。 */

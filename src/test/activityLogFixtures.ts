@@ -125,6 +125,7 @@ export function ledgerActivity(
     createdAt: "2026-12-23T02:40:00.000Z",
     id: "activity-1",
     recurringAuto: false,
+    viaApiToken: false,
     targetCount: targets.length,
     targets,
     undoOf: null,

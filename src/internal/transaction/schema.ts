@@ -633,6 +633,18 @@ export const transactionLedgerQuerySchema = z.object({
 });
 
 export const okResponseSchema = z.object({ ok: z.literal(true) });
+
+/** 外部程序重发同一次记账时带同一个 UUID，服务端只写入一次（#1402）。 */
+export const createTransactionHeadersSchema = z.object({
+  "idempotency-key": z.string().uuid().optional().openapi({
+    description: "重发同一笔时带同一个 UUID，不会重复记账",
+  }),
+});
+
+export const createdTransactionResponseSchema = z.object({
+  ok: z.literal(true),
+  transactionRecordId: z.string().uuid().nullable(),
+});
 export const errorResponseSchema = z.object({
   error: z.object({
     code: z.string(),

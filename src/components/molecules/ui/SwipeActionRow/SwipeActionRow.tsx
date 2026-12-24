@@ -4,9 +4,13 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import type { SxProps, Theme } from "@mui/material/styles";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import {
+  isPlainLeftClick,
+  useNavigationTransition,
+} from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 
 import { useSwipeActionRow } from "./useSwipeActionRow";
@@ -14,13 +18,16 @@ import { useSwipeActionRow } from "./useSwipeActionRow";
 const { actionWidth, settle } = designTokens.motion.swipeActions;
 const { easing } = designTokens.motion.navigationPush;
 
+/** 列表底色不是卡片底色时（如明细页），由列表设置这个变量，露出按钮时行保持原来的底色。 */
+export const swipeActionRowBackgroundVar = "--swipe-action-row-bg";
+
 export type SwipeAction = {
   key: string;
   label: string;
   tone: "delete" | "neutral";
 } & (
   | { href?: never; onClick: () => void }
-  /** 打开另一个页面的操作（如复制后打开记一笔）。 */
+  /** 打开另一个页面的操作（如复制后打开记一笔），新页从右侧推入（#1383）。 */
   | { href: string; onClick?: never }
 );
 
@@ -56,6 +63,7 @@ function SwipeActionRowInner({
 }) {
   const { actionsRef, close, contentRef, handlers, open, rootRef } =
     useSwipeActionRow(actions.length);
+  const startNavigation = useNavigationTransition();
   return (
     <Box
       ref={rootRef}
@@ -75,7 +83,17 @@ function SwipeActionRowInner({
             {...(action.href
               ? { component: Link, href: action.href }
               : { component: "button" })}
-            onClick={() => {
+            onClick={(event: MouseEvent<HTMLElement>) => {
+              // 打开新页面时这一行保持露出的样子被截进转场画面，不先收回（页面随即离开）。
+              if (
+                action.href &&
+                startNavigation &&
+                isPlainLeftClick(event) &&
+                startNavigation(action.href, "forward")
+              ) {
+                event.preventDefault();
+                return;
+              }
               close();
               action.onClick?.();
             }}
@@ -114,8 +132,11 @@ const rootSx = {
   '&[data-swipe-revealed="true"] > .swipe-actions': { visibility: "visible" },
   // 露出按钮时内容要有底色，才能盖住下面的按钮。
   '&[data-swipe-revealed="true"] > .swipe-content': {
-    bgcolor: "var(--user-theme-card-bg, var(--mui-palette-background-paper))",
+    bgcolor: `var(${swipeActionRowBackgroundVar}, var(--user-theme-card-bg, var(--mui-palette-background-paper)))`,
   },
+  // 一开始左滑就去掉链接的按下颜色（暖棕状态层），行保持原来的底色。
+  '&[data-swipe-revealed="true"] > .swipe-content .MuiButtonBase-root::before':
+    { opacity: "0 !important", transition: "none !important" },
   // 拉满后继续拉：按钮盖在行上面变宽。
   '&[data-swipe-stretched="true"] > .swipe-actions': { zIndex: 2 },
   "@media (prefers-reduced-motion: reduce)": {

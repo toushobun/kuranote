@@ -5,6 +5,18 @@ import { swipePointer as pointer, swipeRow as swipe } from "@/test/swipeRow";
 
 import { SwipeActionRow, type SwipeAction } from "./SwipeActionRow";
 
+// 默认不在转场 Provider 内（null）；圆形展开的用例里换成桩函数。
+const transition = vi.hoisted(() => ({
+  start: null as null | ReturnType<typeof vi.fn>,
+}));
+vi.mock(
+  "providers/NavigationTransitionProvider/NavigationTransitionProvider",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useNavigationTransition: () => transition.start,
+  }),
+);
+
 function renderRow(actions: SwipeAction[], onRowClick = vi.fn()) {
   render(
     <SwipeActionRow actions={actions}>
@@ -110,5 +122,30 @@ describe("SwipeActionRow", () => {
     );
     swipe(screen.getByRole("button", { name: "拖动" }), 300, 150);
     expect(screen.queryByRole("button", { name: "删除" })).toBeNull();
+  });
+
+  it("链接操作打开新页面时从右侧推入，这一行不先收回（#1383）", () => {
+    transition.start = vi.fn(() => true);
+    try {
+      const { row } = renderRow([
+        {
+          key: "copy",
+          label: "复制",
+          href: "/transactions/new?copyFrom=r1",
+          tone: "neutral",
+        },
+      ]);
+      swipe(row, 300, 200);
+      const copy = screen.getByRole("link", { name: "复制" });
+
+      expect(fireEvent.click(copy)).toBe(false);
+      expect(transition.start).toHaveBeenCalledWith(
+        "/transactions/new?copyFrom=r1",
+        "forward",
+      );
+      expect(screen.getByRole("link", { name: "复制" })).toBeInTheDocument();
+    } finally {
+      transition.start = null;
+    }
   });
 });

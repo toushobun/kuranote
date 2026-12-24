@@ -33,6 +33,12 @@ const sampleRoute = createRoute({
       },
       description: "创建成功",
     },
+    400: {
+      content: {
+        "application/json": { schema: z.object({ error: z.string() }) },
+      },
+      description: "请求无效",
+    },
   },
 });
 
@@ -51,7 +57,21 @@ function createApp(auth: RequestDependencies["auth"]) {
   });
   app.onError(errorHandlingMiddleware);
   app.openapi(sampleRoute, (c) => c.json({ ok: true as const }, 201));
-  mountApiDocs(app, "/api");
+  mountApiDocs(app, "/api", {
+    tokenRoutes: [
+      {
+        method: "post",
+        operationId: "createTransaction",
+        path: "/api/transactions",
+      },
+      { method: "get", operationId: "missingRoute", path: "/api/missing" },
+      {
+        method: "get",
+        operationId: "listTransactions",
+        path: "/api/transactions",
+      },
+    ],
+  });
   return app;
 }
 
@@ -71,22 +91,40 @@ describe("mountApiDocs", () => {
     expect(document.paths["/api/openapi.json"]).toBeUndefined();
   });
 
-  it("未登录读取 OpenAPI 文档返回 401", async () => {
+  it("未登录也能读取 OpenAPI 文档，并声明 API 令牌认证", async () => {
     const response = await createApp(anonymous).request(
       "https://kuranote.example/api/openapi.json",
     );
 
-    expect(response.status).toBe(401);
-    const body = await response.json();
-    expect(body.error).toMatchObject({
-      code: "auth_required",
-      requestId: "request-1",
-      status: 401,
+    expect(response.status).toBe(200);
+    const document = await response.json();
+    expect(document.components.securitySchemes.apiToken).toEqual({
+      scheme: "bearer",
+      type: "http",
     });
+    expect(document.security).toEqual([{ apiToken: [] }, {}]);
   });
 
-  it("登录后打开 Swagger 网页并指向文档地址", async () => {
-    const response = await createApp(authenticated).request(
+  it("GPT 用文档只含令牌可用接口，带 operationId 与服务器地址", async () => {
+    const response = await createApp(anonymous).request(
+      "https://kuranote.example/api/openapi-gpt.json",
+    );
+
+    expect(response.status).toBe(200);
+    const document = await response.json();
+    expect(Object.keys(document.paths)).toEqual(["/api/transactions"]);
+    expect(document.paths["/api/transactions"].post.operationId).toBe(
+      "createTransaction",
+    );
+    expect(document.paths["/api/transactions"].get).toBeUndefined();
+    expect(
+      Object.keys(document.paths["/api/transactions"].post.responses),
+    ).toEqual(["201"]);
+    expect(document.servers).toEqual([{ url: "https://kuranote.example" }]);
+  });
+
+  it("未登录也能打开 Swagger 网页并指向文档地址", async () => {
+    const response = await createApp(anonymous).request(
       "https://kuranote.example/api/docs",
     );
 
@@ -95,14 +133,5 @@ describe("mountApiDocs", () => {
     const html = await response.text();
     expect(html).toContain('url: "/api/openapi.json"');
     expect(html).toContain('integrity="sha384-');
-  });
-
-  it("未登录打开 Swagger 网页跳转登录页，登录后回到文档", async () => {
-    const response = await createApp(anonymous).request(
-      "https://kuranote.example/api/docs",
-    );
-
-    expect(response.status).toBe(302);
-    expect(response.headers.get("location")).toBe("/login?next=%2Fapi%2Fdocs");
   });
 });

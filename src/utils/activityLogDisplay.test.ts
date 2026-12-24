@@ -23,6 +23,7 @@ import {
   formatActivityDateTime,
   formatActivityTime,
   activityTouchesRecords,
+  getActivityActor,
   getActivityBlockedReason,
   getActivityShape,
   getActivityTargetHeading,
@@ -35,6 +36,33 @@ import {
 } from "./activityLogDisplay";
 
 describe("操作记录显示", () => {
+  it("经 API 令牌写入的操作人名字后面标上 API；定期记账优先", () => {
+    const members = {
+      "user-1": { avatarUrl: null, color: null, name: "鄧", userId: "user-1" },
+    };
+
+    expect(
+      getActivityActor(
+        members,
+        ledgerActivity({ actorUserId: "user-1", viaApiToken: true }),
+      )?.name,
+    ).toBe("鄧（API）");
+    expect(
+      getActivityActor(members, ledgerActivity({ actorUserId: "user-1" }))
+        ?.name,
+    ).toBe("鄧");
+    expect(
+      getActivityActor(
+        members,
+        ledgerActivity({
+          actorUserId: "user-1",
+          recurringAuto: true,
+          viaApiToken: true,
+        }),
+      )?.name,
+    ).toBe(m.recurringActor);
+  });
+
   it("按东京时间分成今天、昨天和日期", () => {
     const groups = groupActivitiesByDay(
       [
