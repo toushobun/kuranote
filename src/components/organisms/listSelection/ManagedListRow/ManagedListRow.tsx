@@ -4,10 +4,13 @@ import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRigh
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Stack from "@mui/material/Stack";
-import type { SxProps, Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
+import {
+  listRowInsetVar as rowInsetVar,
+  listRowInsetPaddingSx,
+} from "molecules/ui/listRowInset";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { useLongPress } from "lib/react/useLongPress";
 import { SwipeActionRow } from "molecules/ui/SwipeActionRow/SwipeActionRow";
@@ -19,8 +22,7 @@ import {
   useListSelectionActive,
   useSelectableItem,
 } from "organisms/listSelection/useListSelection";
-import { rowPressWithinSx } from "theme/actionHoverSx";
-import { designTokens } from "theme/theme";
+import { rowPressColors, rowPressWithinSx } from "theme/actionHoverSx";
 
 type ManagedListRowProps = {
   /** 点整行时读屏读出的名字（如「编辑外食」）。 */
@@ -38,8 +40,6 @@ type ManagedListRowProps = {
   onClick?: () => void;
   /** 能否被多选选中。 */
   selectable: boolean;
-  /** 整行容器的样式（不跳转的行用它让按下颜色盖满卡片这一行）。 */
-  sx?: SxProps<Theme>;
   title: string;
 };
 
@@ -56,7 +56,6 @@ export function ManagedListRow({
   leading,
   onClick,
   selectable: canSelect,
-  sx,
   title,
 }: ManagedListRowProps) {
   const selectable = useSelectableItem(id, canSelect);
@@ -92,13 +91,15 @@ export function ManagedListRow({
 
   if (selectable?.active) {
     return (
-      <SelectableRow
-        onToggle={selectable.toggle}
-        selected={selectable.selected}
-        sx={rowSx}
-      >
-        {content}
-      </SelectableRow>
+      <Box sx={listRowInsetPaddingSx}>
+        <SelectableRow
+          onToggle={selectable.toggle}
+          selected={selectable.selected}
+          sx={rowSx}
+        >
+          {content}
+        </SelectableRow>
+      </Box>
     );
   }
 
@@ -109,14 +110,15 @@ export function ManagedListRow({
 
   let main: ReactNode;
   if (selecting) {
-    main = <Box sx={rowSx}>{content}</Box>;
+    main = <Box sx={[rowSx, mainInsetSx]}>{content}</Box>;
   } else if (href) {
     main = (
       <NavigationFeedbackLink
         aria-label={actionLabel}
         href={href}
         onLongPress={selectable?.enter}
-        sx={rowSx}
+        // 按下颜色画在整行容器上（含左侧缩进与右侧把手），链接自己的不画。
+        sx={[rowSx, mainInsetSx, { "&::before": { display: "none" } }]}
       >
         {content}
         {handle ? null : (
@@ -138,6 +140,7 @@ export function ManagedListRow({
         }}
         sx={[
           rowSx,
+          mainInsetSx,
           Boolean(selectable) && {
             userSelect: "none",
             WebkitTouchCallout: "none",
@@ -149,7 +152,7 @@ export function ManagedListRow({
       </ButtonBase>
     );
   } else {
-    main = <Box sx={rowSx}>{content}</Box>;
+    main = <Box sx={[rowSx, mainInsetSx]}>{content}</Box>;
   }
 
   return (
@@ -158,10 +161,16 @@ export function ManagedListRow({
         data-list-row-id={id}
         direction="row"
         sx={[
-          { alignItems: "center" },
+          { alignItems: "center", pr: `var(${rowInsetVar.right}, 0px)` },
           Boolean(onClick && !href && !selecting) &&
             rowPressWithinSx("> [data-row-action]"),
-          ...(Array.isArray(sx) ? sx : [sx]),
+          Boolean(href && !selecting) && linkRowPressSx,
+          // 左滑时不显示按下颜色，行保持原来的底色。
+          {
+            "[data-swipe-revealed='true'] &": {
+              backgroundColor: "transparent !important",
+            },
+          },
         ]}
       >
         {main}
@@ -171,9 +180,20 @@ export function ManagedListRow({
   );
 }
 
+// 行内容的左缩进放在可点的部分里：按下颜色从容器左边缘开始。
+const mainInsetSx = { pl: `var(${rowInsetVar.left}, 0px)` } as const;
+
+// 跳转行：按下立刻上色，跳转前一直保持（同 NavigationFeedbackLink），颜色盖满整行。
+const linkRowPressSx = {
+  ...rowPressWithinSx("> a"),
+  '&:has(> a[data-navigation-pressed="true"])': {
+    backgroundColor: rowPressColors.pressed,
+    transition: "none",
+  },
+} as const;
+
 const rowSx = {
   alignItems: "center",
-  borderRadius: `${designTokens.radius.sm}px`,
   color: "text.primary",
   display: "flex",
   flex: 1,

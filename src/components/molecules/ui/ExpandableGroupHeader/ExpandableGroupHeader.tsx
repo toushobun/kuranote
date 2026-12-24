@@ -10,10 +10,7 @@ import type { ReactNode } from "react";
 import { KuraItemIcon } from "atoms/icons";
 import type { KuraItemIconName } from "config/kuraItemIcons";
 import { expandableGroupText } from "config/expandableGroupText";
-import {
-  dataItemCardPadding,
-  dataItemCardRowBleedSx,
-} from "atoms/ui/DataItemCard";
+import { dataItemCardRowBleedSx } from "atoms/ui/DataItemCard";
 import { rowPressWithinSx } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
 
@@ -92,34 +89,10 @@ const arrowSize = 24;
 const arrowMarginX = 0.5;
 const toggleGap = { xs: 0.5, sm: 1 } as const;
 
-const contentInsetPx = {
+/** 展开内容与分组图标左边对齐的缩进（px，不含卡片内边距）。 */
+export const expandableGroupContentInsetPx = {
   xs: arrowSize + (arrowMarginX * 2 + toggleGap.xs) * 8,
   sm: arrowSize + (arrowMarginX * 2 + toggleGap.sm) * 8,
-} as const;
-
-/**
- * 展开内容的左缩进：箭头宽度 + 左右外边距 + 间隔，让下面的内容与分组图标左边对齐。
- */
-export const expandableGroupContentInset = {
-  xs: `${contentInsetPx.xs}px`,
-  sm: `${contentInsetPx.sm}px`,
-} as const;
-
-/**
- * 展开内容里不跳转的整行按钮：按下颜色向左越过缩进、向右越过卡片内边距，
- * 盖满卡片的这一行（内容位置不变）。
- */
-export const expandableGroupContentRowBleedSx = {
-  ml: {
-    xs: `-${contentInsetPx.xs + dataItemCardPadding.xs * 8}px`,
-    sm: `-${contentInsetPx.sm + dataItemCardPadding.sm * 8}px`,
-  },
-  pl: {
-    xs: `${contentInsetPx.xs + dataItemCardPadding.xs * 8}px`,
-    sm: `${contentInsetPx.sm + dataItemCardPadding.sm * 8}px`,
-  },
-  mr: { xs: -dataItemCardPadding.xs, sm: -dataItemCardPadding.sm },
-  pr: dataItemCardPadding,
 } as const;
 
 /**

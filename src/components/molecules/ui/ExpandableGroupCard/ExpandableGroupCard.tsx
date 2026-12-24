@@ -8,8 +8,13 @@ import type { ComponentProps, ReactNode } from "react";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import {
   ExpandableGroupHeader,
-  expandableGroupContentInset,
+  expandableGroupContentInsetPx,
 } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
+import {
+  dataItemCardPaddingPx,
+  listRowInsetPaddingSx,
+  listRowInsetSx,
+} from "molecules/ui/listRowInset";
 import { designTokens } from "theme/theme";
 
 type ExpandableGroupCardProps = ComponentProps<typeof ExpandableGroupHeader> & {
@@ -50,14 +55,18 @@ export function ExpandableGroupCard({
         timeout={collapseImmediately ? 0 : designTokens.motion.collapse}
         unmountOnExit
       >
+        {/* 内容贴满卡片宽度（行的按下颜色、左滑到卡片边缘），行内容与分组图标左边对齐。 */}
         <Box
-          sx={{
-            // borderTop 会把颜色重置为文字色，颜色要写在它后面。
-            borderTop: 1,
-            borderColor: "divider",
-            pl: expandableGroupContentInset,
-            py: 0.5,
-          }}
+          sx={[
+            {
+              // borderTop 会把颜色重置为文字色，颜色要写在它后面。
+              borderTop: 1,
+              borderColor: "divider",
+              mx: { xs: -dataItemCardPadding.xs, sm: -dataItemCardPadding.sm },
+              py: 0.5,
+            },
+            listRowInsetSx(contentRowInset, dataItemCardPaddingPx),
+          ]}
         >
           {children}
         </Box>
@@ -66,10 +75,19 @@ export function ExpandableGroupCard({
   );
 }
 
+const contentRowInset = {
+  xs: expandableGroupContentInsetPx.xs + dataItemCardPaddingPx.xs,
+  sm: expandableGroupContentInsetPx.sm + dataItemCardPaddingPx.sm,
+};
+
 /** 分组里还没有内容时的一行小字。 */
 export function ExpandableGroupEmptyText({ children }: { children: string }) {
   return (
-    <Typography color="textSecondary" sx={{ py: 1.5 }} variant="body2">
+    <Typography
+      color="textSecondary"
+      sx={{ ...listRowInsetPaddingSx, py: 1.5 }}
+      variant="body2"
+    >
       {children}
     </Typography>
   );
