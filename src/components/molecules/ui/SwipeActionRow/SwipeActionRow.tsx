@@ -14,6 +14,9 @@ import { useSwipeActionRow } from "./useSwipeActionRow";
 const { actionWidth, settle } = designTokens.motion.swipeActions;
 const { easing } = designTokens.motion.navigationPush;
 
+/** 列表底色不是卡片底色时（如明细页），由列表设置这个变量，露出按钮时行保持原来的底色。 */
+export const swipeActionRowBackgroundVar = "--swipe-action-row-bg";
+
 export type SwipeAction = {
   key: string;
   label: string;
@@ -114,8 +117,11 @@ const rootSx = {
   '&[data-swipe-revealed="true"] > .swipe-actions': { visibility: "visible" },
   // 露出按钮时内容要有底色，才能盖住下面的按钮。
   '&[data-swipe-revealed="true"] > .swipe-content': {
-    bgcolor: "var(--user-theme-card-bg, var(--mui-palette-background-paper))",
+    bgcolor: `var(${swipeActionRowBackgroundVar}, var(--user-theme-card-bg, var(--mui-palette-background-paper)))`,
   },
+  // 一开始左滑就去掉链接的按下颜色（暖棕状态层），行保持原来的底色。
+  '&[data-swipe-revealed="true"] > .swipe-content .MuiButtonBase-root::before':
+    { opacity: "0 !important", transition: "none !important" },
   // 拉满后继续拉：按钮盖在行上面变宽。
   '&[data-swipe-stretched="true"] > .swipe-actions': { zIndex: 2 },
   "@media (prefers-reduced-motion: reduce)": {
