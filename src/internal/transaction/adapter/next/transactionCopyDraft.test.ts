@@ -3,13 +3,14 @@ import { describe, expect, it } from "vitest";
 import { buildTransactionCopyDraft } from "./transactionCopyDraft";
 
 describe("buildTransactionCopyDraft", () => {
-  it("普通记录带商家、明细、付款与备注，时间留空，不带关联与已报销状态", () => {
+  it("普通记录带商家、明细（含明细备注）、付款与备注，时间留空，不带关联与已报销状态", () => {
     // 编辑页读出的记录还带着关联、乐观锁等字段。
     const editValues = {
       items: [
         {
           amount: "500",
           categoryId: "c-1",
+          note: "牛すき焼き重",
           refundCandidate: null,
           refundedAmount: "100",
           specialStatus: "pendingReimbursement" as const,
@@ -34,6 +35,7 @@ describe("buildTransactionCopyDraft", () => {
           {
             amount: "500",
             categoryId: "c-1",
+            note: "牛すき焼き重",
             specialStatus: "pendingReimbursement",
           },
           { amount: "300", categoryId: "c-2", specialStatus: null },

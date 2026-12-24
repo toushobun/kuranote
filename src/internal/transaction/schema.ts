@@ -1,5 +1,6 @@
 import { z } from "@hono/zod-openapi";
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
+import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
 import {
   parseTimeZoneOffsetMinutes,
   toTransactionTimestamp,
@@ -77,6 +78,7 @@ export type TransactionFormItemValues = {
   reimbursementItemId?: string;
   specialStatus?: TransactionSpecialStatus | null;
   manuallySettled?: boolean;
+  note?: string | null;
 };
 
 export type UpdateTransactionValues = TransactionFormValues & {
@@ -110,6 +112,7 @@ function parseTransactionItems(
   );
   const submittedRefundValues = formData.getAll("itemRefundedItemId");
   const submittedManuallySettledValues = formData.getAll("itemManuallySettled");
+  const submittedNoteValues = formData.getAll("itemNote");
   const specialStatusValues =
     submittedSpecialStatusValues.length === 0
       ? categoryValues.map(() => "")
@@ -126,7 +129,9 @@ function parseTransactionItems(
     (submittedRefundValues.length > 0 &&
       categoryValues.length !== submittedRefundValues.length) ||
     (submittedManuallySettledValues.length > 0 &&
-      categoryValues.length !== submittedManuallySettledValues.length)
+      categoryValues.length !== submittedManuallySettledValues.length) ||
+    (submittedNoteValues.length > 0 &&
+      categoryValues.length !== submittedNoteValues.length)
   ) {
     return invalid(transactionErrorCodes.amountInvalid);
   }
@@ -182,6 +187,10 @@ function parseTransactionItems(
       return invalid(transactionErrorCodes.specialStatusInvalid);
     }
     const manuallySettled = manuallySettledText === "true";
+    const noteText = String(submittedNoteValues[index] ?? "").trim();
+    if (noteText.length > transactionItemNoteMaxLength) {
+      return invalid(transactionErrorCodes.itemNoteTooLong);
+    }
     const specialStatusText = String(specialStatusValues[index] ?? "").trim();
     let specialStatus: TransactionSpecialStatus | null = null;
     if (specialStatusText) {
@@ -207,6 +216,7 @@ function parseTransactionItems(
         : {}),
       ...(submittedSpecialStatusValues.length > 0 ? { specialStatus } : {}),
       ...(manuallySettledText !== "" ? { manuallySettled } : {}),
+      ...(noteText ? { note: noteText } : {}),
     });
   }
 
@@ -543,6 +553,12 @@ const transactionItemRequestSchema = z.object({
   refundedItemId: z.string().uuid().optional(),
   reimbursementItemId: z.string().uuid().optional(),
   manuallySettled: z.boolean().optional(),
+  note: z
+    .string()
+    .trim()
+    .max(transactionItemNoteMaxLength)
+    .nullable()
+    .optional(),
   specialStatus: z
     .enum(transactionWritableSpecialStatuses)
     .nullable()

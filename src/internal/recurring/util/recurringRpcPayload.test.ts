@@ -23,11 +23,18 @@ describe("toRecurringRpcPayload", () => {
       }),
     ).toEqual({
       items: [
-        { amount: 85000, categoryId: id(1), id: null, specialStatus: null },
+        {
+          amount: 85000,
+          categoryId: id(1),
+          id: null,
+          note: null,
+          specialStatus: null,
+        },
         {
           amount: 1000,
           categoryId: id(2),
           id: null,
+          note: null,
           specialStatus: "pending_reimbursement",
         },
       ],

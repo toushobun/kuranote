@@ -1,3 +1,4 @@
+import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
 
 export const transactionErrorCodes = {
@@ -17,6 +18,7 @@ export const transactionErrorCodes = {
   linkedVersionInvalid: "linked_version_invalid",
   merchantInvalid: "merchant_invalid",
   noteTooLong: "note_too_long",
+  itemNoteTooLong: "item_note_too_long",
   // 付款明细（#834 子 Issue 2）：与数据库延迟约束触发器使用相同的稳定 code。
   paymentAccountDuplicate: "payment_account_duplicate",
   paymentAmountRequired: "payment_amount_required",
@@ -45,6 +47,7 @@ export type TransactionValidationErrorCode =
   | typeof transactionErrorCodes.dateInvalid
   | typeof transactionErrorCodes.merchantInvalid
   | typeof transactionErrorCodes.noteTooLong
+  | typeof transactionErrorCodes.itemNoteTooLong
   | typeof transactionErrorCodes.paymentAmountRequired
   | typeof transactionErrorCodes.refundLinkInvalid
   | typeof transactionErrorCodes.reimbursementLinkInvalid
@@ -110,6 +113,7 @@ export const transactionValidationErrorMessages: Record<
   [transactionErrorCodes.dateInvalid]: "发生时间不正确。",
   [transactionErrorCodes.merchantInvalid]: "商家指定不正确。",
   [transactionErrorCodes.noteTooLong]: "备注不能超过 2000 个字符。",
+  [transactionErrorCodes.itemNoteTooLong]: `明细备注不能超过 ${transactionItemNoteMaxLength} 个字符。`,
   [transactionErrorCodes.paymentAmountRequired]:
     transactionPaymentMessages[transactionErrorCodes.paymentAmountRequired],
   [transactionErrorCodes.refundLinkInvalid]: "退款关联的支出明细不正确。",

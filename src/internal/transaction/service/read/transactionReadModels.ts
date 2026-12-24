@@ -255,6 +255,7 @@ export type EditTransactionView<
           refundedAmount?: string;
           reimbursementAmount?: string;
           manuallySettled?: boolean;
+          note?: string;
           specialStatus: TransactionSpecialStatus | null;
         }[];
         merchantId: string;

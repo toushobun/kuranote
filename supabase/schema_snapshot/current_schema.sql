@@ -3037,7 +3037,8 @@ begin
             discount_amount, balance_delta, note, sort_order, special_status,
             created_by, updated_by
         ) values (
-            p_ledger_id, v_transaction_record_id, v_item_category_id, v_item_amount, 0, null, null,
+            p_ledger_id, v_transaction_record_id, v_item_category_id, v_item_amount, 0, null,
+            public.transaction_item_payload_note(v_item),
             v_sort_order, v_item_special_status, v_user_id, v_user_id
         ) returning id into v_transaction_item_id;
 
@@ -9454,6 +9455,17 @@ $$;
 ALTER FUNCTION "public"."transaction_currency_decimal_places"("p_currency" "text") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."transaction_item_payload_note"("p_item" "jsonb") RETURNS "text"
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select nullif(btrim(p_item ->> 'note'), '');
+$$;
+
+
+ALTER FUNCTION "public"."transaction_item_payload_note"("p_item" "jsonb") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."transaction_link_allocations"("p_ledger_id" "uuid", "p_target_id" "uuid") RETURNS TABLE("target_id" "uuid", "income_id" "uuid", "is_refund" boolean, "income_amount" numeric, "income_currency" "text", "target_currency" "text", "converted_amount" numeric, "applied_target" numeric, "applied_income" numeric, "rate" numeric, "rate_date" "date")
     LANGUAGE "sql" STABLE
     AS $$
@@ -10979,6 +10991,13 @@ begin
             v_category_id
         );
 
+        -- 已关联明细的备注不影响金额与关联，单独写入。
+        update public.transaction_item ti
+        set note = public.transaction_item_payload_note(v_item)
+        where ti.id = v_transaction_item_id
+          and ti.ledger_id = p_ledger_id
+          and ti.note is distinct from public.transaction_item_payload_note(v_item);
+
         if v_new_target is not null then
             -- 原有链接保持同一收入明细，仅原支出对象改变。
             -- 链接表没有自动重算两个原支出状态的 UPDATE 触发器，
@@ -11135,7 +11154,7 @@ begin
                     v_amount,
                     0,
                     null,
-                    null,
+                    public.transaction_item_payload_note(v_item),
                     v_sort_order,
                     v_special_status,
                     v_user_id,
@@ -11147,7 +11166,7 @@ begin
                     amount = v_amount,
                     discount_amount = 0,
                     balance_delta = null,
-                    note = null,
+                    note = public.transaction_item_payload_note(v_item),
                     sort_order = v_sort_order,
                     special_status = v_special_status,
                     updated_by = v_user_id,
@@ -12031,7 +12050,7 @@ begin
                 v_item_amount,
                 0,
                 null,
-                null,
+                public.transaction_item_payload_note(v_item),
                 v_sort_order,
                 v_item_special_status,
                 v_user_id,
@@ -12043,7 +12062,7 @@ begin
                 amount = v_item_amount,
                 discount_amount = 0,
                 balance_delta = null,
-                note = null,
+                note = public.transaction_item_payload_note(v_item),
                 sort_order = v_sort_order,
                 special_status = v_item_special_status,
                 updated_by = v_user_id,
@@ -17341,6 +17360,10 @@ REVOKE ALL ON FUNCTION "public"."sync_transaction_attachments"("p_ledger_id" "uu
 REVOKE ALL ON FUNCTION "public"."transaction_currency_decimal_places"("p_currency" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."transaction_currency_decimal_places"("p_currency" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."transaction_currency_decimal_places"("p_currency" "text") TO "service_role";
+
+
+
+REVOKE ALL ON FUNCTION "public"."transaction_item_payload_note"("p_item" "jsonb") FROM PUBLIC;
 
 
 

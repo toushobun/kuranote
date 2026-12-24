@@ -59,6 +59,7 @@ export type TransactionItemInput = {
   reimbursementItemId?: string;
   specialStatus?: TransactionSpecialStatus | null;
   manuallySettled?: boolean;
+  note?: string | null;
 };
 
 type TransactionItemRepositoryRow = Omit<

@@ -37,6 +37,7 @@ export function buildTransactionRetryDraft(
       items: values.items.map((item) => ({
         amount: String(item.amount),
         categoryId: item.categoryId,
+        ...(item.note ? { note: item.note } : {}),
         specialStatus: item.specialStatus ?? null,
       })),
       merchantId: values.merchantId ?? "",
