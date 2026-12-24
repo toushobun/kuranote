@@ -1,3 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./SuishoujiAccountTypeCard-DWisOKA_.js";var r,i,a;e((()=>{t(),r={title:`Organisms/Settings/SuishoujiAccountTypeCard`,component:n,args:{accounts:[{currency:`JPY`,key:`rakuten`,name:`📙 Rakuten`},{currency:`JPY`,key:`icoca`,name:`🚙 ICOCA`},{currency:`JPY`,key:`debit`,name:`📘 Debit`},{currency:`CNY`,key:`wechat`,name:`🔵 微信`}],onChange:()=>{},types:new Map([[`rakuten`,`other`],[`icoca`,`e_money`],[`debit`,`bank`],[`wechat`,`e_money`]])}},i={name:`按名称猜的类型`},i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{
-  name: "按名称猜的类型"
-}`,...i.parameters?.docs?.source}}},a=[`Default`]}))();export{i as Default,a as __namedExportsOrder,r as default};
