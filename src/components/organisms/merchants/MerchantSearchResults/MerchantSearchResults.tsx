@@ -1,6 +1,7 @@
 "use client";
 
-import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
+import { DataItemCard } from "atoms/ui/DataItemCard";
+import { dataItemCardListRowInsetSx } from "molecules/ui/listRowInset";
 import { merchantText } from "config/merchantText";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { MerchantRow } from "organisms/merchants/MerchantRow/MerchantRow";
@@ -46,7 +47,7 @@ export function MerchantSearchResults({
     <DataItemCard
       data-testid="merchant-search-results"
       disablePadding
-      sx={{ px: dataItemCardPadding, py: 0.5 }}
+      sx={[{ py: 0.5 }, dataItemCardListRowInsetSx]}
     >
       {results.map(({ caption, merchant }) => (
         <MerchantRow

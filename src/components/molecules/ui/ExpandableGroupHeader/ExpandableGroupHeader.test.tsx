@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   ExpandableGroupHeader,
-  expandableGroupContentInset,
+  expandableGroupContentInsetPx,
 } from "./ExpandableGroupHeader";
 
 describe("ExpandableGroupHeader", () => {
@@ -57,6 +57,6 @@ describe("ExpandableGroupHeader", () => {
   });
 
   it("展开内容的左缩进等于箭头宽度加两侧外边距与间隔，与分组图标左边对齐", () => {
-    expect(expandableGroupContentInset).toEqual({ xs: "36px", sm: "40px" });
+    expect(expandableGroupContentInsetPx).toEqual({ xs: 36, sm: 40 });
   });
 });
