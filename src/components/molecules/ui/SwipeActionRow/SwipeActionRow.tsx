@@ -4,9 +4,14 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import type { SxProps, Theme } from "@mui/material/styles";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import {
+  elementCenter,
+  isPlainLeftClick,
+  useNavigationTransition,
+} from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 
 import { useSwipeActionRow } from "./useSwipeActionRow";
@@ -20,8 +25,11 @@ export type SwipeAction = {
   tone: "delete" | "neutral";
 } & (
   | { href?: never; onClick: () => void }
-  /** 打开另一个页面的操作（如复制后打开记一笔）。 */
-  | { href: string; onClick?: never }
+  /**
+   * 打开另一个页面的操作（如复制后打开记一笔）。
+   * reveal：新页面从这个按钮中心圆形展开（打开全屏的新建页面时用，#1383）。
+   */
+  | { href: string; onClick?: never; reveal?: boolean }
 );
 
 /**
@@ -56,6 +64,7 @@ function SwipeActionRowInner({
 }) {
   const { actionsRef, close, contentRef, handlers, open, rootRef } =
     useSwipeActionRow(actions.length);
+  const startNavigation = useNavigationTransition();
   return (
     <Box
       ref={rootRef}
@@ -75,7 +84,20 @@ function SwipeActionRowInner({
             {...(action.href
               ? { component: Link, href: action.href }
               : { component: "button" })}
-            onClick={() => {
+            onClick={(event: MouseEvent<HTMLElement>) => {
+              // 先在按钮还露着时取圆心、截下旧画面，再收回这一行。
+              if (
+                action.href &&
+                action.reveal &&
+                startNavigation &&
+                isPlainLeftClick(event) &&
+                startNavigation(
+                  action.href,
+                  "expand",
+                  elementCenter(event.currentTarget),
+                )
+              )
+                event.preventDefault();
               close();
               action.onClick?.();
             }}

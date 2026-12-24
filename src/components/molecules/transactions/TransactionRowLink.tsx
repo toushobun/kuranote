@@ -63,6 +63,8 @@ export function TransactionRowLink({
             key: "copy",
             label: listRowSwipeMessages.copy,
             href: copyHref,
+            // 从「复制」按钮圆形展开记一笔，关闭时缩回这里（#1383）。
+            reveal: true,
             tone: "neutral" as const,
           },
           ...deleteActions,
