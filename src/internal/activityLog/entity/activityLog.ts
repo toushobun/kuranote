@@ -208,6 +208,8 @@ export type LedgerActivity = {
   actorUserId: string | null;
   /** 定期记账「自动记下」写入的记录：记账人显示为「定期记账」。 */
   recurringAuto: boolean;
+  /** 经 API 令牌（#1402）写入：记账人后面标上「API」。 */
+  viaApiToken: boolean;
   createdAt: string;
   undoOf: string | null;
   undoneAt: string | null;

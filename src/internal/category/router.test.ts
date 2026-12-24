@@ -55,6 +55,7 @@ function createContainer(
         ...overrides,
       },
     },
+    apiToken: {} as RequestContainer["apiToken"],
     activityLog: {} as RequestContainer["activityLog"],
     recurring: {} as RequestContainer["recurring"],
     dataImport: {} as RequestContainer["dataImport"],

@@ -36,6 +36,7 @@ export const settingsProfileEntryMessages = {
   password: "修改密码",
   accountBinding: "账号绑定",
   temporaryMemo: "临时备忘录",
+  apiTokens: "API 令牌",
   logout: "退出登录",
 } as const;
 

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import * as accountRoutes from "internal/account/router";
 import * as activityLogRoutes from "internal/activityLog/router";
+import * as apiTokenRoutes from "internal/apiToken/router";
 import * as authRoutes from "internal/auth/router";
 import * as categoryRoutes from "internal/category/router";
 import * as exchangeRateRoutes from "internal/exchangeRate/router";
@@ -32,6 +33,17 @@ type RouteSpec = {
 };
 
 const routeSpecs: RouteSpec[] = [
+  {
+    basePath: "/api-tokens",
+    expectedRoutes: {
+      createApiTokenRoute: { method: "post", path: "/" },
+      getCurrentApiTokenRoute: { method: "get", path: "/current" },
+      listApiTokensRoute: { method: "get", path: "/" },
+      revokeApiTokenRoute: { method: "delete", path: "/{tokenId}" },
+    },
+    moduleName: "apiToken",
+    namespace: apiTokenRoutes,
+  },
   {
     basePath: "/ledgers",
     expectedRoutes: {
@@ -371,6 +383,7 @@ describe("internal route registry", () => {
       { basePath: "/transactions", name: "transaction" },
       { basePath: "/statistics", name: "statistics" },
       { basePath: "/users", name: "user" },
+      { basePath: "/api-tokens", name: "apiToken" },
     ]);
   });
 

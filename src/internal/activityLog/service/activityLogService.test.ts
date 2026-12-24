@@ -21,6 +21,7 @@ function createRepository(
   return {
     findMembers: vi.fn().mockResolvedValue(Object.values(activityMembers)),
     findRecurringAutoRecordIds: vi.fn().mockResolvedValue([]),
+    findApiTokenActivityIds: vi.fn().mockResolvedValue([]),
     findNames: vi.fn().mockResolvedValue(activityNames),
     listMemberUserIds: vi.fn().mockResolvedValue(["user-a"]),
     loadPage: vi.fn().mockResolvedValue([]),
@@ -131,6 +132,33 @@ describe("activityLogService", () => {
       "record-auto",
     ]);
     expect(page.activities.map((activity) => activity.recurringAuto)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("经 API 令牌写入的操作标成 viaApiToken", async () => {
+    const viaApi = ledgerActivity({ id: "activity-api" });
+    const viaWeb = ledgerActivity({ id: "activity-web" });
+    const repository = createRepository({
+      findApiTokenActivityIds: vi.fn().mockResolvedValue(["activity-api"]),
+      loadPage: vi.fn().mockResolvedValue([viaApi, viaWeb]),
+    });
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository,
+    });
+
+    const page = await service.listActivities({
+      actorUserId: null,
+      before: null,
+    });
+
+    expect(repository.findApiTokenActivityIds).toHaveBeenCalledWith([
+      "activity-api",
+      "activity-web",
+    ]);
+    expect(page.activities.map((activity) => activity.viaApiToken)).toEqual([
       true,
       false,
     ]);

@@ -1,6 +1,7 @@
 "use client";
 
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import KeyRoundedIcon from "@mui/icons-material/KeyRounded";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import StickyNote2OutlinedIcon from "@mui/icons-material/StickyNote2Outlined";
@@ -114,8 +115,14 @@ export function SettingsProfileTemplate({
           <SettingsEntryButton
             href={routePaths.settingsTemporaryMemo}
             icon={StickyNote2OutlinedIcon}
-            isLast
+            isLast={false}
             label={entryText.temporaryMemo}
+          />
+          <SettingsEntryButton
+            href={routePaths.settingsApiTokens}
+            icon={KeyRoundedIcon}
+            isLast
+            label={entryText.apiTokens}
           />
         </SettingsEntryGroupCard>
 

@@ -1006,6 +1006,49 @@ COMMENT ON FUNCTION "public"."assign_ledger_member_default_display_color"() IS '
 
 
 
+CREATE OR REPLACE FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") RETURNS TABLE("token_id" "uuid", "user_id" "uuid", "ledger_id" "uuid", "can_write" boolean)
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+declare
+    v_token public.api_token%rowtype;
+begin
+    select t.* into v_token
+    from public.api_token t
+    where t.token_hash = p_token_hash
+      and t.revoked_at is null
+      and (t.expires_at is null or t.expires_at > now());
+
+    if not found then
+        return;
+    end if;
+
+    if not exists (
+        select 1
+        from public.ledger_member lm
+        join public.app_user au on au.id = lm.user_id
+        where lm.ledger_id = v_token.ledger_id
+          and lm.user_id = v_token.user_id
+          and lm.status = 'active'
+          and au.status = 'active'
+    ) then
+        return;
+    end if;
+
+    if v_token.last_used_at is null or v_token.last_used_at < now() - interval '1 minute' then
+        update public.api_token
+        set last_used_at = now()
+        where id = v_token.id;
+    end if;
+
+    return query select v_token.id, v_token.user_id, v_token.ledger_id, v_token.can_write;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."bootstrap_ledger_owner_member"("p_ledger_id" "uuid", "p_user_id" "uuid") RETURNS "void"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -5396,7 +5439,8 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity" (
     "undo_of" "uuid",
     "undone_at" timestamp with time zone,
     "undone_by" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "api_token_id" "uuid" DEFAULT (NULLIF(("auth"."jwt"() ->> 'api_token_id'::"text"), ''::"text"))::"uuid"
 );
 
 
@@ -13774,6 +13818,27 @@ CREATE TABLE IF NOT EXISTS "public"."account_name_scope" (
 ALTER TABLE "public"."account_name_scope" OWNER TO "postgres";
 
 
+CREATE TABLE IF NOT EXISTS "public"."api_token" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "ledger_id" "uuid" NOT NULL,
+    "name" "text" NOT NULL,
+    "token_hash" "text" NOT NULL,
+    "token_prefix" "text" NOT NULL,
+    "can_write" boolean DEFAULT false NOT NULL,
+    "expires_at" timestamp with time zone,
+    "last_used_at" timestamp with time zone,
+    "revoked_at" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    CONSTRAINT "api_token_name_check" CHECK ((("char_length"("btrim"("name")) >= 1) AND ("char_length"("btrim"("name")) <= 50))),
+    CONSTRAINT "api_token_token_hash_check" CHECK (("token_hash" ~ '^[0-9a-f]{64}$'::"text")),
+    CONSTRAINT "api_token_token_prefix_check" CHECK ((("char_length"("token_prefix") >= 4) AND ("char_length"("token_prefix") <= 16)))
+);
+
+
+ALTER TABLE "public"."api_token" OWNER TO "postgres";
+
+
 CREATE TABLE IF NOT EXISTS "public"."app_user" (
     "id" "uuid" NOT NULL,
     "display_name" "text" NOT NULL,
@@ -14586,6 +14651,16 @@ ALTER TABLE ONLY "public"."account"
 
 
 
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_pkey" PRIMARY KEY ("id");
+
+
+
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_token_hash_key" UNIQUE ("token_hash");
+
+
+
 ALTER TABLE ONLY "public"."app_user"
     ADD CONSTRAINT "app_user_email_key" UNIQUE ("email");
 
@@ -14869,6 +14944,14 @@ CREATE INDEX "account_ledger_id_idx" ON "public"."account" USING "btree" ("ledge
 
 
 
+CREATE INDEX "api_token_ledger_id_idx" ON "public"."api_token" USING "btree" ("ledger_id");
+
+
+
+CREATE INDEX "api_token_user_created_idx" ON "public"."api_token" USING "btree" ("user_id", "created_at" DESC);
+
+
+
 CREATE INDEX "app_user_current_ledger_id_idx" ON "public"."app_user" USING "btree" ("current_ledger_id") WHERE ("current_ledger_id" IS NOT NULL);
 
 
@@ -14946,6 +15029,10 @@ CREATE INDEX "import_job_unit_status_idx" ON "public"."import_job_unit" USING "b
 
 
 CREATE INDEX "ledger_active_idx" ON "public"."ledger" USING "btree" ("id") WHERE ("is_archived" = false);
+
+
+
+CREATE INDEX "ledger_activity_api_token_id_idx" ON "public"."ledger_activity" USING "btree" ("api_token_id") WHERE ("api_token_id" IS NOT NULL);
 
 
 
@@ -15567,6 +15654,16 @@ ALTER TABLE ONLY "public"."account"
 
 
 
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_ledger_id_fkey" FOREIGN KEY ("ledger_id") REFERENCES "public"."ledger"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."api_token"
+    ADD CONSTRAINT "api_token_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "public"."app_user"("id") ON DELETE CASCADE;
+
+
+
 ALTER TABLE ONLY "public"."app_user"
     ADD CONSTRAINT "app_user_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "public"."app_user"("id");
 
@@ -15664,6 +15761,11 @@ ALTER TABLE ONLY "public"."import_job_unit"
 
 ALTER TABLE ONLY "public"."ledger_activity"
     ADD CONSTRAINT "ledger_activity_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "public"."app_user"("id") ON DELETE SET NULL;
+
+
+
+ALTER TABLE ONLY "public"."ledger_activity"
+    ADD CONSTRAINT "ledger_activity_api_token_id_fkey" FOREIGN KEY ("api_token_id") REFERENCES "public"."api_token"("id") ON DELETE SET NULL;
 
 
 
@@ -16064,6 +16166,21 @@ CREATE POLICY "account_select_active_member" ON "public"."account" FOR SELECT TO
 
 
 CREATE POLICY "account_update_admin" ON "public"."account" FOR UPDATE TO "authenticated" USING ("public"."current_user_can_manage_ledger"("ledger_id")) WITH CHECK ("public"."current_user_can_manage_ledger"("ledger_id"));
+
+
+
+ALTER TABLE "public"."api_token" ENABLE ROW LEVEL SECURITY;
+
+
+CREATE POLICY "api_token_owner_insert" ON "public"."api_token" FOR INSERT TO "authenticated" WITH CHECK ((("user_id" = "auth"."uid"()) AND "public"."current_user_is_active_ledger_member"("ledger_id") AND (("expires_at" IS NULL) OR ("expires_at" > "now"()))));
+
+
+
+CREATE POLICY "api_token_owner_read" ON "public"."api_token" FOR SELECT TO "authenticated" USING (("user_id" = "auth"."uid"()));
+
+
+
+CREATE POLICY "api_token_owner_revoke" ON "public"."api_token" FOR UPDATE TO "authenticated" USING ((("user_id" = "auth"."uid"()) AND ("revoked_at" IS NULL))) WITH CHECK ((("user_id" = "auth"."uid"()) AND ("revoked_at" IS NOT NULL)));
 
 
 
@@ -16501,6 +16618,11 @@ GRANT ALL ON FUNCTION "public"."archive_merchant_tag"("p_ledger_id" "uuid", "p_t
 
 
 REVOKE ALL ON FUNCTION "public"."assign_ledger_member_default_display_color"() FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."authenticate_api_token"("p_token_hash" "text") TO "service_role";
 
 
 
@@ -17400,6 +17522,54 @@ GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."account_holder" TO
 
 GRANT SELECT ON TABLE "public"."account_ledger_rate" TO "authenticated";
 GRANT SELECT ON TABLE "public"."account_ledger_rate" TO "service_role";
+
+
+
+GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."api_token" TO "service_role";
+
+
+
+GRANT SELECT("id") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("user_id"),INSERT("user_id") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("ledger_id"),INSERT("ledger_id") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("name"),INSERT("name") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT INSERT("token_hash") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("token_prefix"),INSERT("token_prefix") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("can_write"),INSERT("can_write") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("expires_at"),INSERT("expires_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("last_used_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("revoked_at"),UPDATE("revoked_at") ON TABLE "public"."api_token" TO "authenticated";
+
+
+
+GRANT SELECT("created_at") ON TABLE "public"."api_token" TO "authenticated";
 
 
 

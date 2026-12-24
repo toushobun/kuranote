@@ -13,5 +13,6 @@ export const openApiTags = {
   exchangeRate: "汇率",
   activity: "操作记录",
   user: "我的",
+  apiToken: "API 令牌",
   auth: "登录",
 } as const;

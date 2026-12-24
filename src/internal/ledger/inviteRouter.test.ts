@@ -44,6 +44,7 @@ function containerWithAccept(
     account: {} as RequestContainer["account"],
     auth: {} as RequestContainer["auth"],
     category: {} as RequestContainer["category"],
+    apiToken: {} as RequestContainer["apiToken"],
     activityLog: {} as RequestContainer["activityLog"],
     recurring: {} as RequestContainer["recurring"],
     dataImport: {} as RequestContainer["dataImport"],
