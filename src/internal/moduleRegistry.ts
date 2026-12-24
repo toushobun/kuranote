@@ -1,4 +1,5 @@
 import { accountRouter } from "internal/account/router";
+import { apiTokenRouter } from "internal/apiToken/router";
 import { activityLogRouter } from "internal/activityLog/router";
 import { authRouter } from "internal/auth/router";
 import { categoryRouter } from "internal/category/router";
@@ -42,4 +43,5 @@ export const internalModules = [
     router: statisticsRouter,
   },
   { basePath: "/users", name: "user", router: userRouter },
+  { basePath: "/api-tokens", name: "apiToken", router: apiTokenRouter },
 ] satisfies InternalModule[];

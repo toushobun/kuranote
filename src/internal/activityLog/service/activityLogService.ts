@@ -107,6 +107,21 @@ async function markRecurringAuto(
   });
 }
 
+async function markViaApiToken(
+  activities: LedgerActivity[],
+  repository: ActivityLogRepository,
+) {
+  const apiIds = new Set(
+    await repository.findApiTokenActivityIds(
+      activities.map((activity) => activity.id),
+    ),
+  );
+  if (apiIds.size === 0) return activities;
+  return activities.map((activity) =>
+    apiIds.has(activity.id) ? { ...activity, viaApiToken: true } : activity,
+  );
+}
+
 export function createActivityLogService({
   ledgerId,
   repository,
@@ -123,7 +138,10 @@ export function createActivityLogService({
         }),
         repository.listMemberUserIds(ledgerId),
       ]);
-      const activities = await markRecurringAuto(loaded, repository);
+      const activities = await markViaApiToken(
+        await markRecurringAuto(loaded, repository),
+        repository,
+      );
       const { userIds, ...nameIds } = collectActivityReferences(activities);
       const [members, names] = await Promise.all([
         repository.findMembers(ledgerId, [...memberUserIds, ...userIds]),

@@ -57,6 +57,8 @@ export interface ActivityLogRepository {
   undo(activityId: string): Promise<ActivityUndoResult>;
   /** 这些记录里，由定期记账「自动记下」写入的。 */
   findRecurringAutoRecordIds(recordIds: readonly string[]): Promise<string[]>;
+  /** 这些操作里经 API 令牌写入的操作 ID。 */
+  findApiTokenActivityIds(activityIds: readonly string[]): Promise<string[]>;
 }
 
 type ActivityTargetRow = {
@@ -93,7 +95,10 @@ type ActivityTargetRow = {
     }
 );
 
-type ActivityRow = Omit<LedgerActivity, "recurringAuto" | "targets"> & {
+type ActivityRow = Omit<
+  LedgerActivity,
+  "recurringAuto" | "targets" | "viaApiToken"
+> & {
   targets: ActivityTargetRow[];
 };
 
@@ -197,6 +202,7 @@ export function toLedgerActivity(row: ActivityRow): LedgerActivity {
   return {
     ...row,
     recurringAuto: false,
+    viaApiToken: false,
     targetCount: Number(row.targetCount),
     targets: row.targets.map(toTarget),
   };
@@ -271,6 +277,17 @@ export function createSupabaseActivityLogRepository(
       return (
         (data ?? []) as { transaction_record_id: string | null }[]
       ).flatMap((row) => row.transaction_record_id ?? []);
+    },
+
+    async findApiTokenActivityIds(activityIds) {
+      if (activityIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("ledger_activity")
+        .select("id")
+        .not("api_token_id", "is", null)
+        .in("id", [...activityIds]);
+      if (error) throw loadFailed("load api token activities", error.code);
+      return ((data ?? []) as { id: string }[]).map((row) => row.id);
     },
 
     async listMemberUserIds(ledgerId) {

@@ -41,6 +41,7 @@ describe("auth router", () => {
         account: {} as RequestContainer["account"],
         auth: { service },
         category: {} as RequestContainer["category"],
+        apiToken: {} as RequestContainer["apiToken"],
         activityLog: {} as RequestContainer["activityLog"],
         recurring: {} as RequestContainer["recurring"],
         dataImport: {} as RequestContainer["dataImport"],

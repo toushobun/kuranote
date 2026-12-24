@@ -22,4 +22,5 @@ export const actionPendingMessages = {
   connect: "连接中…",
   confirm: "确认中…",
   merge: "合并中…",
+  generate: "生成中…",
 } as const;
