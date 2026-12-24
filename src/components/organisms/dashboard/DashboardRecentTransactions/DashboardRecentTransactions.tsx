@@ -1,5 +1,6 @@
 "use client";
 
+import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import Box from "@mui/material/Box";
 import MuiLink from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
@@ -13,6 +14,8 @@ import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import type { DashboardRecentTransaction } from "types/dashboard";
 
+const recentCardPaddingX = 1.2;
+
 type DashboardRecentTransactionsProps = {
   hasLedger?: boolean;
   transactions: DashboardRecentTransaction[];
@@ -24,41 +27,16 @@ export function DashboardRecentTransactions({
 }: DashboardRecentTransactionsProps) {
   return (
     <Stack spacing={1}>
-      <Stack
-        direction="row"
-        sx={{ alignItems: "center", justifyContent: "space-between" }}
-      >
-        <Typography
-          sx={{ color: "text.primary", fontSize: 15, fontWeight: 900 }}
-        >
-          近期记录
-        </Typography>
-        {hasLedger ? (
-          <MuiLink
-            component={Link}
-            href={routePaths.transactions}
-            sx={{
-              color: "text.secondary",
-              fontSize: 12,
-              fontWeight: 800,
-              textDecoration: "none",
-            }}
-          >
-            查看全部
-          </MuiLink>
-        ) : (
-          <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
-            需先创建账本
-          </Typography>
-        )}
-      </Stack>
+      <DashboardRecentTransactionsHeader hasLedger={hasLedger} />
 
       <SectionCard
         sx={{
           borderRadius: `${designTokens.radius.lg}px`,
           overflow: "hidden",
-          px: 1.2,
+          px: recentCardPaddingX,
           py: 0,
+          // 记录行按下颜色左右贴到卡片边缘。
+          [navigationPressBleedVar]: `${recentCardPaddingX * 8}px`,
         }}
       >
         {!hasLedger ? (
@@ -69,7 +47,7 @@ export function DashboardRecentTransactions({
               .slice(0, dashboardRecentTransactionCount)
               .map((item) => (
                 <TransactionRowLink
-                  href={transactionEditHref(item.id)}
+                  href={transactionEditHref(item.id, routePaths.dashboard)}
                   item={item}
                   key={item.id}
                 />
@@ -85,6 +63,42 @@ export function DashboardRecentTransactions({
           </Typography>
         )}
       </SectionCard>
+    </Stack>
+  );
+}
+
+/** 「近期记录」标题与「查看全部」；加载画面里也直接显示。 */
+export function DashboardRecentTransactionsHeader({
+  hasLedger = true,
+}: {
+  hasLedger?: boolean;
+}) {
+  return (
+    <Stack
+      direction="row"
+      sx={{ alignItems: "center", justifyContent: "space-between" }}
+    >
+      <Typography sx={{ color: "text.primary", fontSize: 15, fontWeight: 900 }}>
+        近期记录
+      </Typography>
+      {hasLedger ? (
+        <MuiLink
+          component={Link}
+          href={routePaths.transactions}
+          sx={{
+            color: "text.secondary",
+            fontSize: 12,
+            fontWeight: 800,
+            textDecoration: "none",
+          }}
+        >
+          查看全部
+        </MuiLink>
+      ) : (
+        <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
+          需先创建账本
+        </Typography>
+      )}
     </Stack>
   );
 }

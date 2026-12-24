@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { embeddedPageAttribute } from "utils/embeddedPage";
@@ -8,26 +8,42 @@ import { BottomNavigationBar } from "./BottomNavigationBar";
 
 let mockedPathname = "/dashboard";
 
+// 默认不在转场 Provider 内（null）；转场相关用例里换成桩函数。
+const transition = vi.hoisted(() => ({
+  start: null as null | ReturnType<typeof vi.fn>,
+}));
+
+vi.mock(
+  "providers/NavigationTransitionProvider/NavigationTransitionProvider",
+  async (importOriginal) => ({
+    ...(await importOriginal<object>()),
+    useNavigationTransition: () => transition.start,
+  }),
+);
+
 vi.mock("next/navigation", () => ({
   usePathname: () => mockedPathname,
 }));
 
 vi.mock("next/link", () => ({
-  // 与 next/link 一样：点击没有被拦下时才算开始站内跳转。
+  // 与 next/link 一样：先调用 onClick，点击没有被拦下时才算开始站内跳转。
   default: ({
     children,
     href,
+    onClick,
     onNavigate,
     ...props
   }: {
     children: ReactNode;
     href: string;
+    onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
     onNavigate?: () => void;
   }) => (
     <a
       href={href}
       {...props}
       onClick={(event) => {
+        onClick?.(event);
         if (event.defaultPrevented) return;
         event.preventDefault();
         onNavigate?.();
@@ -40,6 +56,7 @@ vi.mock("next/link", () => ({
 
 afterEach(() => {
   cleanup();
+  transition.start = null;
   document.documentElement.removeAttribute(embeddedPageAttribute);
 });
 
@@ -147,7 +164,17 @@ describe("BottomNavigationBar", () => {
     ).toBeNull();
   });
 
-  it("新增记录按钮链接到新增记账页面", () => {
+  it("新增记录按钮链接到新增记账页面，并带上当前页面作为关闭后的去向", () => {
+    mockedPathname = "/dashboard";
+    const { container } = renderBottomNavigationBar();
+
+    expect(
+      within(container).getByLabelText("新增记录").getAttribute("href"),
+    ).toBe("/transactions/new?returnTo=%2Fdashboard");
+  });
+
+  it("在记账页上时新增记录按钮不带去向", () => {
+    mockedPathname = "/transactions/new";
     const { container } = renderBottomNavigationBar();
 
     expect(
@@ -219,5 +246,69 @@ describe("BottomNavigationBar", () => {
         .getByRole("link", { name: "统计" })
         .getAttribute("aria-current"),
     ).toBeNull();
+  });
+
+  describe("转场动画", () => {
+    beforeEach(() => {
+      transition.start = vi.fn(() => true);
+    });
+
+    it.each([
+      ["/dashboard", "统计", "/statistics", "tabRight"],
+      ["/settings", "明细", "/transactions", "tabLeft"],
+      // 子页面按所属标签算位置。
+      ["/accounts", "首页", "/dashboard", "tabLeft"],
+    ])("在 %s 点「%s」按导航顺序滑动", (from, label, href, direction) => {
+      mockedPathname = from;
+      const { container } = renderBottomNavigationBar();
+      const link = within(container).getByRole("link", { name: label });
+
+      fireEvent.click(link);
+
+      expect(transition.start).toHaveBeenCalledWith(href, direction, undefined);
+      expect(link.getAttribute("aria-current")).toBe("page");
+    });
+
+    it("记账页上或同一标签内点导航不滑动，交给 Link 原样跳转", () => {
+      mockedPathname = "/transactions/new";
+      const { container } = renderBottomNavigationBar();
+      fireEvent.click(within(container).getByRole("link", { name: "首页" }));
+
+      mockedPathname = "/accounts";
+      cleanup();
+      const view = renderBottomNavigationBar();
+      fireEvent.click(
+        within(view.container).getByRole("link", { name: "我的" }),
+      );
+
+      expect(transition.start).not.toHaveBeenCalled();
+    });
+
+    it("点记账按钮从按钮中心展开", () => {
+      mockedPathname = "/dashboard";
+      const { container } = renderBottomNavigationBar();
+      const button = within(container).getByLabelText("新增记录");
+      button.getBoundingClientRect = () =>
+        ({ height: 56, left: 160, top: 740, width: 56 }) as DOMRect;
+
+      fireEvent.click(button);
+
+      expect(transition.start).toHaveBeenCalledWith(
+        "/transactions/new?returnTo=%2Fdashboard",
+        "expand",
+        { x: 188, y: 768 },
+      );
+    });
+
+    it("不能做动画时仍由 Link 跳转", () => {
+      transition.start = vi.fn(() => false);
+      mockedPathname = "/dashboard";
+      const { container } = renderBottomNavigationBar();
+      const link = within(container).getByRole("link", { name: "统计" });
+
+      // 测试里的 Link 桩在点击未被拦下时会 preventDefault 并当作跳转。
+      expect(fireEvent.click(link)).toBe(false);
+      expect(link.getAttribute("aria-current")).toBe("page");
+    });
   });
 });

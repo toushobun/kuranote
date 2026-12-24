@@ -5,6 +5,7 @@ import {
   categoryErrorCodes,
   type CategoryValidationErrorCode,
 } from "internal/category/errors";
+import { batchIdsSchema } from "internal/shared/schema/batchIds";
 
 export const categoryNameMaxLength = 100;
 export const maxReorderCategoryCount = 200;
@@ -80,6 +81,23 @@ export const mergeCategoriesRequestSchema = z
   .refine((value) => value.keepCategoryId !== value.removeCategoryId, {
     message: categoryErrorCodes.mergeInvalid,
   });
+
+export const batchArchiveCategoriesRequestSchema = z.object({
+  categoryIds: batchIdsSchema,
+});
+
+export const activeCategoriesResponseSchema = z.object({
+  categories: z.array(
+    z.object({
+      icon_name: z.string().nullable().optional(),
+      id: z.string().uuid(),
+      name: z.string(),
+      parent_id: z.string().uuid().nullable(),
+      system_key: z.string().nullable().optional(),
+      type: categoryTypeSchema,
+    }),
+  ),
+});
 
 export const okResponseSchema = z.object({ ok: z.literal(true) });
 export const errorResponseSchema = z.object({

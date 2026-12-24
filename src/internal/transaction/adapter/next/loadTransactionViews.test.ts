@@ -6,6 +6,7 @@ import {
   loadRefundPickerPage,
   loadReimbursementPickerPage,
   loadStep4TransactionGroupView,
+  loadTransactionCopyDraft,
   loadTransactionSearchGroupItems,
   loadTransactionSearchGroupPage,
   loadTransactionSearchView,
@@ -218,6 +219,48 @@ describe("Transaction 编辑 SSR 边界", () => {
     expect(mocks.getCurrentLedgerOrRedirect).not.toHaveBeenCalled();
     expect(mocks.createServerRequestDependencies).not.toHaveBeenCalled();
   });
+  describe("复制记录（#1387）", () => {
+    it("读出原记录转成记一笔的内容", async () => {
+      mocks.getEditEntryView.mockResolvedValue({
+        initialValues: {
+          items: [{ amount: "500", categoryId: "c-1", specialStatus: null }],
+          merchantId: "m-1",
+          note: "午饭",
+          payments: [{ accountId: "a-1", amount: null }],
+          transactionAt: "2026-12-20T12:00:00+09:00",
+          transactionRecordId,
+          type: "expense",
+        },
+      });
+
+      await expect(
+        loadTransactionCopyDraft(transactionRecordId),
+      ).resolves.toEqual({
+        kind: "normal",
+        values: expect.objectContaining({
+          merchantId: "m-1",
+          transactionAt: "",
+        }),
+      });
+      expect(mocks.getEditEntryView).toHaveBeenCalledWith(
+        currentLedger,
+        transactionRecordId,
+      );
+    });
+
+    it("没有参数、非法标识或找不到记录时按普通新增处理", async () => {
+      await expect(loadTransactionCopyDraft()).resolves.toBeNull();
+      await expect(loadTransactionCopyDraft("invalid-id")).resolves.toBeNull();
+      expect(mocks.getEditEntryView).not.toHaveBeenCalled();
+
+      mocks.getEditEntryView.mockResolvedValue(null);
+      await expect(
+        loadTransactionCopyDraft(transactionRecordId),
+      ).resolves.toBeNull();
+      expect(mocks.notFound).not.toHaveBeenCalled();
+    });
+  });
+
   it("Service 查不到当前账本内交易时 notFound", async () => {
     mocks.getEditEntryView.mockResolvedValue(null);
     await expect(loadEditTransactionView(transactionRecordId)).rejects.toThrow(

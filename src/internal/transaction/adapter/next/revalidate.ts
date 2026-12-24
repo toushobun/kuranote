@@ -7,5 +7,7 @@ export function revalidateTransactionMutation() {
   revalidatePath(routePaths.accounts);
   revalidatePath(routePaths.transactions);
   revalidatePath(routePaths.transactionsNew);
+  // 从定期记账「待记账」保存的记录会让待记账消失（#1350）。
+  revalidatePath(routePaths.recurring);
   revalidatePath(transactionEditPagePath, "page");
 }

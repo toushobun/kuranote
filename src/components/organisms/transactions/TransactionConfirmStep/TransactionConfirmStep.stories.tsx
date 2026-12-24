@@ -13,6 +13,7 @@ import {
   receiptFlowFixture,
   receiptIconItemsOptions as receiptItemsOptions,
   receiptSuggestions,
+  receiptTaxItemsOptions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
 const meta = {
@@ -402,6 +403,22 @@ export const OffsetNetTotal: Story = {
   name: "被其他记录退款 / 报销：合计显示净额与已退款、已报销",
   args: {
     itemsOptions: { ...receiptItemsOptions, initialItems: offsetItems },
+  },
+};
+export const ReceiptTotalTax: Story = {
+  name: "合计改大（#1414）：差额自动记成「税费」明细",
+  args: { itemsOptions: receiptTaxItemsOptions },
+  play: async ({ canvasElement }) => {
+    await enterReceipt(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await clickButton(canvasElement, "修改合计：¥1,000");
+    const keypad = await body.findByLabelText("金额计算器");
+    for (const key of ["加", "8", "0", "确定"]) {
+      await userEvent.click(within(keypad).getByRole("button", { name: key }));
+    }
+    await expect(
+      await body.findByRole("button", { name: "修改合计：¥1,080" }),
+    ).toBeInTheDocument();
   },
 };
 export const ReadOnly: Story = {

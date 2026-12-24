@@ -23,6 +23,7 @@ export function CategoryEditor() {
   return (
     <div id="category-page">
       <CategoriesActionStateTemplate
+        ledgerId="ledger-1"
         parentOptions={[]}
         categories={[
           {

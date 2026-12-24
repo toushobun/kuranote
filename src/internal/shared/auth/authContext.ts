@@ -2,8 +2,20 @@ import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages"
 import { AuthenticationError } from "internal/shared/errors/appError";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 
+/** 经 API 令牌（#1402）认证的请求：令牌只能操作这个账本，canWrite 为 false 时只读。 */
+export type ApiTokenAccess = {
+  canWrite: boolean;
+  ledgerId: string;
+  tokenId: string;
+};
+
 export type AuthContext =
-  | { isAuthenticated: true; userId: string; email: string | null }
+  | {
+      isAuthenticated: true;
+      userId: string;
+      email: string | null;
+      apiToken?: ApiTokenAccess;
+    }
   | { isAuthenticated: false; userId: null; email: null };
 
 /**

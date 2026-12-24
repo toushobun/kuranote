@@ -3,32 +3,40 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
 
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { accountFormMessages } from "config/accountMessages";
+import { actionPendingMessages } from "config/actionPendingMessages";
 import { routePaths } from "config/paths";
+import { PageFormActions } from "molecules/ui/PageFormActions/PageFormActions";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
-import { designTokens } from "theme/theme";
 
 const accountTypeCount = 5;
 const holderAvatarCount = 3;
 
 type AccountFormPageSkeletonProps = {
-  /** 页面右上角操作（编辑页的删除）的占位。 */
+  /** 页面右上角操作（编辑页的删除）：直接显示同一个按钮，读取完成前不能点。 */
   action?: ReactNode;
   loadingLabel: string;
+  /** 底部提交按钮的文字（新增「保存账户」/ 编辑「保存修改」）。 */
+  submitLabel: string;
   title: string;
 };
 
-/** 新增 / 编辑账户页面的加载骨架，与页面同结构：基本信息 → 金额 → 持有人 → 底部按钮。 */
+/**
+ * 新增 / 编辑账户页面的加载骨架，与页面同结构：基本信息 → 金额 → 持有人 → 底部按钮。
+ * 按钮直接显示（读取完成前不能点），只有表单内容画成骨架。
+ */
 export function AccountFormPageSkeleton({
   action,
   loadingLabel,
+  submitLabel,
   title,
 }: AccountFormPageSkeletonProps) {
   return (
     <Box aria-busy="true" aria-label={loadingLabel} role="status">
       <SettingsPageLayout
-        action={action}
+        action={action ? <LoadingInert>{action}</LoadingInert> : undefined}
         back={{
           href: routePaths.accounts,
           label: accountFormMessages.backToAccounts,
@@ -74,10 +82,14 @@ export function AccountFormPageSkeleton({
             </Stack>
           </LoadingSection>
 
-          <Stack direction="row" spacing={1.5}>
-            <Skeleton height={40} sx={actionSkeletonSx} variant="rounded" />
-            <Skeleton height={40} sx={actionSkeletonSx} variant="rounded" />
-          </Stack>
+          <LoadingInert>
+            <PageFormActions
+              cancelHref={routePaths.accounts}
+              cancelLabel={accountFormMessages.cancel}
+              pendingLabel={actionPendingMessages.save}
+              submitLabel={submitLabel}
+            />
+          </LoadingInert>
         </Stack>
       </SettingsPageLayout>
     </Box>
@@ -99,9 +111,4 @@ const typeGridSx = {
   display: "grid",
   gap: 1,
   gridTemplateColumns: `repeat(${accountTypeCount}, minmax(0, 1fr))`,
-};
-
-const actionSkeletonSx = {
-  borderRadius: `${designTokens.radius.full}px`,
-  flex: 1,
 };

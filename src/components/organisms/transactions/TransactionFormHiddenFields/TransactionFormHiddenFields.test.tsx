@@ -1,7 +1,8 @@
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 setupGuardHistoryMock();
 
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import { describe, expect, it } from "vitest";
 import { renderConfirmFlow } from "test/transactionConfirmStep";
 import { renderEntryComponent } from "test/transactionStepFlow";
@@ -28,9 +29,25 @@ describe("TransactionFormHiddenFields", () => {
     expect(data.getAll("itemAmount")).toEqual(["8000", "2000"]);
     expect(data.getAll("itemSpecialStatus")).toEqual(["", ""]);
     expect(data.getAll("itemManuallySettled")).toEqual(["", ""]);
+    expect(data.getAll("itemNote")).toEqual(["", ""]);
     expect(data.get("transactionAt")).toMatch(/T\d{2}:\d{2}:\d{2}$/);
     expect(data.get("timeZoneOffsetMinutes")).not.toBe("");
     expect(data.get("type")).toBe("expense");
+  });
+  it("在金额键盘填的明细备注点「确定」后显示在小票上并随明细提交", async () => {
+    await renderConfirmFlow();
+    fireEvent.click(
+      screen.getByRole("button", { name: "修改明细 1 金额：¥8,000" }),
+    );
+    fireEvent.change(screen.getByLabelText("明细备注"), {
+      target: { value: "牛すき焼き重" },
+    });
+    pressItemAmountKey("确定");
+    await waitFor(() =>
+      expect(screen.queryByLabelText("金额计算器")).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText("牛すき焼き重")).toBeInTheDocument();
+    expect(submittedData().getAll("itemNote")).toEqual(["牛すき焼き重", ""]);
   });
   it("多账户按行提交账户和金额，不再提交单账户字段", async () => {
     await renderConfirmFlow({

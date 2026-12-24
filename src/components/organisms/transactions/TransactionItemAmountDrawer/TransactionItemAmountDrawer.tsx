@@ -6,7 +6,9 @@ import Button from "@mui/material/Button";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import { BottomSheetHandle } from "molecules/ui/BottomSheetDrawer/BottomSheetHandle";
 import { pickerDrawerBodyWithoutFooterSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
 import type { MerchantEntrySuggestions } from "internal/transaction";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { TransactionAmountKeypad } from "organisms/transactions/TransactionAmountKeypad/TransactionAmountKeypad";
@@ -25,9 +27,11 @@ type TransactionItemAmountDrawerProps = {
   value: string;
   quickAmounts?: MerchantEntrySuggestions["quickAmounts"];
   description?: string;
+  /** 传入时在键盘上方显示明细备注，和金额一起点「确定」才写入。 */
+  note?: string;
   deleteLabel?: string;
   onDelete?: () => void;
-  onConfirm: (value: string) => void;
+  onConfirm: (value: string, note: string) => void;
   onClose: () => void;
 };
 /**
@@ -43,6 +47,7 @@ export function TransactionItemAmountDrawer({
   value,
   quickAmounts = [],
   description,
+  note,
   deleteLabel,
   onDelete,
   onConfirm,
@@ -50,6 +55,7 @@ export function TransactionItemAmountDrawer({
 }: TransactionItemAmountDrawerProps) {
   useBackLayer(open, onClose);
   const [draft, setDraft] = useState(value);
+  const [noteDraft, setNoteDraft] = useState(note ?? "");
   // 键盘每次打开或点快捷金额时重新挂载，从草稿重新开始（清掉未完成的算式）。
   const [revision, setRevision] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);
@@ -57,6 +63,7 @@ export function TransactionItemAmountDrawer({
     setWasOpen(open);
     if (open) {
       setDraft(value);
+      setNoteDraft(note ?? "");
       setRevision((current) => current + 1);
     }
   }
@@ -143,12 +150,28 @@ export function TransactionItemAmountDrawer({
             ))}
           </Box>
         )}
+        {note !== undefined && (
+          <TextField
+            size="small"
+            fullWidth
+            value={noteDraft}
+            onChange={(event) => setNoteDraft(event.target.value)}
+            placeholder={m.addNote}
+            sx={{ px: 0.5, pb: 1 }}
+            slotProps={{
+              htmlInput: {
+                "aria-label": m.itemNote,
+                maxLength: transactionItemNoteMaxLength,
+              },
+            }}
+          />
+        )}
         <TransactionAmountKeypad
           key={`${categoryId}:${currency}:${revision}`}
           currency={currency}
           value={draft}
           onChange={setDraft}
-          onConfirm={onConfirm}
+          onConfirm={(amount) => onConfirm(amount, noteDraft.trim())}
           confirmLabel={m.confirmAmount}
         />
         {onDelete && deleteLabel && (

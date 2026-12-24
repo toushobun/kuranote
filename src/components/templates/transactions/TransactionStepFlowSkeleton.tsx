@@ -5,6 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { loadingFadeSx } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import {
   wizardDialogHeaderSx,
@@ -14,7 +15,10 @@ import {
   wizardDialogTitleRowSx,
   wizardDialogTitleSx,
 } from "molecules/ui/WizardDialog/wizardDialogStyles";
+import { WizardDialogCloseButton } from "molecules/ui/WizardDialog/WizardDialog";
+import { EntryMethodSwitchButton } from "organisms/transactions/EntryMethodDrawer/EntryMethodSwitchButton";
 import { coverBottomNavigationAttribute } from "organisms/navigation/bottomNavigationLayout";
+import { navigationRevealLayerAttribute } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import {
   pageBackgroundAttribute,
   transactionEntryPageBackground,
@@ -23,7 +27,7 @@ import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
 import { theme } from "theme/theme";
 
 /**
- * 记一笔的加载骨架：标题栏和空小票。
+ * 记一笔的加载骨架：标题栏（关闭、切换方式直接显示，读取完成前不能点）和空小票。
  *
  * 骨架必须在服务端渲染的第一帧就盖住底部导航（任务 11），所以不用只在客户端渲染的 Portal：
  * 直接渲染 fixed 全屏遮罩，并标记 `coverBottomNavigationAttribute`，由 AppShell 把 main 的层级
@@ -38,6 +42,7 @@ export function TransactionStepFlowSkeleton() {
       sx={backdropSx}
       {...{
         [coverBottomNavigationAttribute]: true,
+        [navigationRevealLayerAttribute]: true,
         [pageBackgroundAttribute]: transactionEntryPageBackground,
       }}
     >
@@ -55,11 +60,15 @@ export function TransactionStepFlowSkeleton() {
               titleRowSx,
             ]}
           >
-            <Skeleton variant="circular" width={40} height={40} />
+            <LoadingInert>
+              <WizardDialogCloseButton label={m.close} />
+            </LoadingInert>
             <Typography component="h2" sx={wizardDialogTitleSx}>
               {m.title}
             </Typography>
-            <Skeleton variant="rounded" width={64} height={30} />
+            <LoadingInert>
+              <EntryMethodSwitchButton />
+            </LoadingInert>
           </Box>
         </Box>
         <Stack sx={{ p: 2.5 }}>

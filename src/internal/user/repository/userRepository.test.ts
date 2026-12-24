@@ -23,6 +23,8 @@ const profileRow = {
   transaction_color_scheme: "expense_green_income_red",
   merchant_picker_columns: 4,
   category_picker_columns: 4,
+  home_greeting_enabled: true,
+  home_greeting_holiday_countries: ["CN"],
 };
 
 function createLogger(): Logger {
@@ -49,6 +51,8 @@ describe("createSupabaseUserRepository.findById", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(supabase.queries[0].table).toBe("app_user");
     expect(supabase.queries[0].calls).toContainEqual({
@@ -118,6 +122,8 @@ describe("createSupabaseUserRepository.findById", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(logger.warn).toHaveBeenCalledWith(
       "[user] invalid transaction color scheme in user profile",
@@ -172,6 +178,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(supabase.queries[0].calls).toContainEqual({
       args: [{ display_name: "新昵称", updated_by: userId }],
@@ -213,6 +221,67 @@ describe("createSupabaseUserRepository.updateProfile", () => {
         },
       ],
       method: "update",
+    });
+  });
+
+  it("更新问候语设置字段", async () => {
+    const supabase = createSupabaseMock({
+      queryResponses: [
+        {
+          data: {
+            ...profileRow,
+            home_greeting_enabled: false,
+            home_greeting_holiday_countries: ["JP", "US"],
+          },
+        },
+      ],
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(
+      repository.updateProfile({
+        homeGreetingEnabled: false,
+        homeGreetingHolidayCountries: ["JP", "US"],
+        updatedBy: userId,
+        userId,
+      }),
+    ).resolves.toMatchObject({
+      homeGreetingEnabled: false,
+      homeGreetingHolidayCountries: ["JP", "US"],
+    });
+    expect(supabase.queries[0].calls).toContainEqual({
+      args: [
+        {
+          home_greeting_enabled: false,
+          home_greeting_holiday_countries: ["JP", "US"],
+          updated_by: userId,
+        },
+      ],
+      method: "update",
+    });
+  });
+
+  it("数据库里的节日国家有不认识的值时只保留认识的", async () => {
+    const supabase = createSupabaseMock({
+      queryResponses: [
+        {
+          data: {
+            ...profileRow,
+            home_greeting_holiday_countries: ["US", "KR", "CN"],
+          },
+        },
+      ],
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(repository.findById(userId)).resolves.toMatchObject({
+      homeGreetingHolidayCountries: ["CN", "US"],
     });
   });
 
@@ -278,6 +347,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      homeGreetingEnabled: true,
+      homeGreetingHolidayCountries: ["CN"],
     });
     expect(logger.warn).toHaveBeenCalledWith(
       "[user] invalid transaction color scheme in user profile",
@@ -380,6 +451,70 @@ describe("createSupabaseUserRepository.listCurrentLedgerDisplayNames", () => {
     await expect(
       repository.listCurrentLedgerDisplayNames(),
     ).rejects.toBeInstanceOf(RepositoryError);
+  });
+});
+
+describe("createSupabaseUserRepository.getOwnEntryTimeSpan", () => {
+  it("返回本人亲手记账的最早与最近时间", async () => {
+    const supabase = createSupabaseMock({
+      rpcResponse: {
+        data: [
+          {
+            first_created_at: "2025-03-10T03:00:00+00:00",
+            last_created_at: "2026-12-20T03:00:00+00:00",
+          },
+        ],
+      },
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(repository.getOwnEntryTimeSpan()).resolves.toEqual({
+      firstCreatedAt: "2025-03-10T03:00:00+00:00",
+      lastCreatedAt: "2026-12-20T03:00:00+00:00",
+    });
+    expect(supabase.rpc).toHaveBeenCalledWith("get_own_entry_time_span");
+  });
+
+  it("没有记录时两个时间都是 null", async () => {
+    const supabase = createSupabaseMock({
+      rpcResponse: {
+        data: [{ first_created_at: null, last_created_at: null }],
+      },
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(repository.getOwnEntryTimeSpan()).resolves.toEqual({
+      firstCreatedAt: null,
+      lastCreatedAt: null,
+    });
+  });
+
+  it("查询失败时记录错误并抛出 RepositoryError", async () => {
+    const logger = createLogger();
+    const supabase = createSupabaseMock({
+      rpcResponse: { error: { code: "XX000", message: "boom" } },
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      logger,
+    );
+
+    await expect(repository.getOwnEntryTimeSpan()).rejects.toThrow(
+      new RepositoryError(
+        "own_entry_time_span_load_failed",
+        userErrorMessages.ownEntryTimeSpanLoadFailed,
+      ),
+    );
+    expect(logger.error).toHaveBeenCalledWith(
+      "[user] failed to load own entry time span",
+      { code: "XX000", message: "boom" },
+    );
   });
 });
 

@@ -4,16 +4,24 @@ import Stack from "@mui/material/Stack";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
+import { ActivityTargetTypeFilterRow } from "templates/settings/ActivityLog/ActivityLog";
 
 export default function SettingsActivityLoading() {
   return (
     <LoadingFade>
       <SettingsPageLayout
+        stickyHeader
         back={{ href: routePaths.settings, label: m.backToSettings }}
         title={m.title}
+        toolbar={
+          <LoadingInert>
+            <ActivityTargetTypeFilterRow value={null} />
+          </LoadingInert>
+        }
       >
         <DataItemCard>
           <Stack

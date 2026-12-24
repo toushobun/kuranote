@@ -27,18 +27,38 @@ import {
   voidTransactionHandler,
 } from "internal/transaction/controller/transactionController";
 import {
+  batchVoidTransactionsHandler,
+  getTransactionDetailHandler,
+  listTransactionGroupItemsHandler,
+  listTransactionGroupsHandler,
+  searchTransactionGroupItemsHandler,
+  searchTransactionGroupsHandler,
+} from "internal/transaction/controller/transactionQueryController";
+import {
   attachmentIdParamsSchema,
+  transactionBatchVoidRequestSchema,
+  transactionBatchVoidResponseSchema,
+  transactionDetailResponseSchema,
+  transactionGroupKeyParamsSchema,
+  transactionGroupListQuerySchema,
+  transactionGroupPageResponseSchema,
+  transactionItemPageResponseSchema,
+  transactionSearchMonthParamsSchema,
+  transactionSearchQuerySchema,
   attachmentUploadRequestSchema,
   merchantEntrySuggestionsQuerySchema,
   merchantEntrySuggestionsSchema,
   frequentMerchantsSchema,
   createTransactionRequestSchema,
   errorResponseSchema,
+  createdTransactionResponseSchema,
+  createTransactionHeadersSchema,
   okResponseSchema,
   transactionIdParamsSchema,
   transactionLedgerQuerySchema,
   updateTransactionRequestSchema,
 } from "internal/transaction/schema";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -46,9 +66,14 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const createTransactionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "记一笔",
+  description:
+    "带 Idempotency-Key 时，同一个值只记一次；重发已记过的返回 200 与原记录 ID。",
   method: "post",
   path: "/",
   request: {
+    headers: createTransactionHeadersSchema,
     body: {
       content: {
         "application/json": { schema: createTransactionRequestSchema },
@@ -56,8 +81,16 @@ export const createTransactionRoute = createRoute({
     },
   },
   responses: {
+    200: {
+      content: {
+        "application/json": { schema: createdTransactionResponseSchema },
+      },
+      description: "这个 Idempotency-Key 已经记过，没有重复记账",
+    },
     201: {
-      content: { "application/json": { schema: okResponseSchema } },
+      content: {
+        "application/json": { schema: createdTransactionResponseSchema },
+      },
       description: "创建成功",
     },
     ...errorResponses,
@@ -65,6 +98,8 @@ export const createTransactionRoute = createRoute({
 });
 
 export const updateTransactionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "修改记录",
   method: "patch",
   path: "/{transactionRecordId}",
   request: {
@@ -85,6 +120,8 @@ export const updateTransactionRoute = createRoute({
 });
 
 export const voidTransactionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "删除记录",
   method: "delete",
   path: "/{transactionRecordId}",
   request: {
@@ -105,6 +142,8 @@ const readErrorResponses = createOpenApiErrorResponses(
   protectedReadErrorStatuses,
 );
 export const frequentMerchantsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "常用商家",
   method: "get",
   path: "/frequent-merchants",
   request: { query: transactionLedgerQuerySchema },
@@ -117,6 +156,8 @@ export const frequentMerchantsRoute = createRoute({
   },
 });
 export const merchantEntrySuggestionsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "按商家带出的记账建议",
   method: "get",
   path: "/merchant-entry-suggestions",
   request: { query: merchantEntrySuggestionsQuerySchema },
@@ -133,6 +174,8 @@ export const merchantEntrySuggestionsRoute = createRoute({
 
 /** #1120：签名上传、确认、撤销草稿及记录照片只读签名。 */
 export const attachmentUploadRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "申请上传小票照片",
   method: "post",
   path: "/attachments/upload-requests",
   request: {
@@ -154,6 +197,8 @@ export const attachmentUploadRoute = createRoute({
 });
 
 export const attachmentConfirmRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "确认照片上传完成",
   method: "post",
   path: "/attachments/{attachmentId}/confirm",
   request: {
@@ -172,6 +217,8 @@ export const attachmentConfirmRoute = createRoute({
 });
 
 export const attachmentDraftDeleteRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "删除未保存的照片",
   method: "delete",
   path: "/attachments/{attachmentId}",
   request: {
@@ -188,6 +235,8 @@ export const attachmentDraftDeleteRoute = createRoute({
 });
 
 export const transactionAttachmentsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "记录的照片",
   method: "get",
   path: "/{transactionRecordId}/attachments",
   request: {
@@ -205,9 +254,123 @@ export const transactionAttachmentsRoute = createRoute({
   },
 });
 
+const transactionQueryResponse = <TSchema>(schema: TSchema) => ({
+  200: {
+    content: { "application/json": { schema } },
+    description: "读取成功",
+  },
+  ...readErrorResponses,
+});
+
+export const listTransactionGroupsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "明细分组列表（筛选）",
+  description:
+    "与明细页一致：按 groupBy 分组，返回各组笔数与收支合计；筛选条件同明细页「筛选」。nextOffset 不为空时用它继续读取。",
+  method: "get",
+  path: "/groups",
+  request: { query: transactionGroupListQuerySchema },
+  responses: transactionQueryResponse(transactionGroupPageResponseSchema),
+});
+
+export const listTransactionGroupItemsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "某一组的明细",
+  description:
+    "groupKey 取自明细分组列表的 key；groupBy 与筛选条件要与读取分组时一致。",
+  method: "get",
+  path: "/groups/{groupKey}/items",
+  request: {
+    params: transactionGroupKeyParamsSchema,
+    query: transactionGroupListQuerySchema,
+  },
+  responses: transactionQueryResponse(transactionItemPageResponseSchema),
+});
+
+export const searchTransactionGroupsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "搜索明细（按月份分组）",
+  description: "与明细页搜索一致：匹配商家（含别名）、分类、备注等。",
+  method: "get",
+  path: "/search/groups",
+  request: { query: transactionSearchQuerySchema },
+  responses: transactionQueryResponse(transactionGroupPageResponseSchema),
+});
+
+export const searchTransactionGroupItemsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "搜索结果某个月的明细",
+  method: "get",
+  path: "/search/groups/{monthKey}/items",
+  request: {
+    params: transactionSearchMonthParamsSchema,
+    query: transactionSearchQuerySchema,
+  },
+  responses: transactionQueryResponse(transactionItemPageResponseSchema),
+});
+
+export const getTransactionDetailRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "记录详情",
+  description: "返回修改记录时需要的当前内容，以及能否修改、删除。",
+  method: "get",
+  path: "/{transactionRecordId}",
+  request: {
+    params: transactionIdParamsSchema,
+    query: transactionLedgerQuerySchema,
+  },
+  responses: transactionQueryResponse(transactionDetailResponseSchema),
+});
+
+export const batchVoidTransactionsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "批量删除记录",
+  description:
+    "能删的照删；成员只能删自己记的记录，有退款 / 报销关联等删不了的按原因计数。",
+  method: "post",
+  path: "/batch-delete",
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: transactionBatchVoidRequestSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: transactionBatchVoidResponseSchema },
+      },
+      description: "处理完成",
+    },
+    ...errorResponses,
+  },
+});
+
 export const transactionRouter = new OpenAPIHono<AppEnv>();
 
 transactionRouter.use("*", sameOriginMiddleware);
+// 固定路径先登记，避免被 /{transactionRecordId} 抢先匹配。
+transactionRouter.openapi(
+  listTransactionGroupsRoute,
+  listTransactionGroupsHandler,
+);
+transactionRouter.openapi(
+  listTransactionGroupItemsRoute,
+  listTransactionGroupItemsHandler,
+);
+transactionRouter.openapi(
+  searchTransactionGroupsRoute,
+  searchTransactionGroupsHandler,
+);
+transactionRouter.openapi(
+  searchTransactionGroupItemsRoute,
+  searchTransactionGroupItemsHandler,
+);
+transactionRouter.openapi(
+  batchVoidTransactionsRoute,
+  batchVoidTransactionsHandler,
+);
 transactionRouter.openapi(createTransactionRoute, createTransactionHandler);
 transactionRouter.openapi(updateTransactionRoute, updateTransactionHandler);
 transactionRouter.openapi(voidTransactionRoute, voidTransactionHandler);
@@ -232,4 +395,9 @@ transactionRouter.openapi(frequentMerchantsRoute, frequentMerchantsHandler);
 transactionRouter.openapi(
   merchantEntrySuggestionsRoute,
   merchantEntrySuggestionsHandler,
+);
+// 放在最后：/{transactionRecordId} 会匹配任意单段路径。
+transactionRouter.openapi(
+  getTransactionDetailRoute,
+  getTransactionDetailHandler,
 );

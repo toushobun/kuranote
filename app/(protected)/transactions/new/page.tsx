@@ -4,7 +4,15 @@ import { loadReceiptCreationView } from "../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { redirect } from "next/navigation";
 
-import { transactionEditHref } from "config/paths";
+import {
+  recurringDueDateParam,
+  recurringEntryParam,
+  transactionCopyFromParam,
+  transactionEditHref,
+} from "config/paths";
+import { loadRecurringPendingEntry } from "internal/recurring/adapter/next/loadRecurringViews";
+import { dueDateTransactionAt } from "internal/recurring/util/recurringClock";
+import { templateToDraft } from "utils/recurring/recurringTemplate";
 import {
   addMerchantPresets,
   loadMerchantPresets,
@@ -13,6 +21,7 @@ import { createTransaction } from "internal/transaction/adapter/next/actions";
 import {
   loadNewTransactionView,
   loadRefundPickerPage,
+  loadTransactionCopyDraft,
   loadReimbursementPickerPage,
 } from "internal/transaction/adapter/next/loadTransactionViews";
 import {
@@ -27,7 +36,14 @@ import { NewTransactionVisualFrame } from "templates/transactions/NewTransaction
 export default async function TransactionsNewPage({
   searchParams,
 }: {
-  searchParams: Promise<NewTransactionEntrySearchParams & { editId?: string }>;
+  searchParams: Promise<
+    NewTransactionEntrySearchParams & {
+      editId?: string;
+      [recurringDueDateParam]?: string;
+      [recurringEntryParam]?: string;
+      [transactionCopyFromParam]?: string;
+    }
+  >;
 }) {
   const params = await searchParams;
   const method = resolveNewTransactionEntry(params);
@@ -41,10 +57,17 @@ export default async function TransactionsNewPage({
     redirect(transactionEditHref(params.editId));
   }
 
-  const [loadedView, receiptCreation] = await Promise.all([
-    loadNewTransactionView(params),
-    loadReceiptCreationView(),
-  ]);
+  const [loadedView, receiptCreation, recurring, copyDraft] = await Promise.all(
+    [
+      loadNewTransactionView(params),
+      loadReceiptCreationView(),
+      loadRecurringPendingEntry(
+        params[recurringEntryParam],
+        params[recurringDueDateParam],
+      ),
+      loadTransactionCopyDraft(params[transactionCopyFromParam]),
+    ],
+  );
   const {
     canWriteTransactions,
     frequentMerchants,
@@ -74,6 +97,7 @@ export default async function TransactionsNewPage({
             action={createTransaction}
             accountOptions={view.accountOptions}
             addPresetsAction={addMerchantPresets}
+            copyDraft={copyDraft}
             categoryOptions={view.categoryOptions}
             frequentMerchants={frequentMerchants}
             initialMethod={loadedView.offsetEntry ? "merchant" : method}
@@ -85,6 +109,22 @@ export default async function TransactionsNewPage({
             multiAccountPaymentEnabled={view.multiAccountPaymentEnabled}
             transactionItemSpecialStatusEnabled={
               view.transactionItemSpecialStatusEnabled
+            }
+            recurringOccurrence={
+              recurring
+                ? {
+                    draft: templateToDraft(
+                      recurring.entry.template,
+                      dueDateTransactionAt(
+                        recurring.entry.schedule.holidayCountry,
+                        recurring.dueDate,
+                      ),
+                      { zeroAsEmpty: true },
+                    ),
+                    dueDate: recurring.dueDate,
+                    entryId: recurring.entry.id,
+                  }
+                : null
             }
           />
         </ReceiptCreationProvider>

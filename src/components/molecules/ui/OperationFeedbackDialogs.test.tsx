@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { UserThemeProvider } from "theme/UserThemeProvider";
 import { designTokens, theme } from "theme/theme";
 import { expectInBodyPortal } from "test/bodyPortal";
+import { preloadImage } from "utils/preloadImage";
 
 import {
   ConfirmationDialog,
@@ -20,6 +21,8 @@ import {
   OperationFeedback,
   SuccessFeedbackDialog,
 } from "./OperationFeedbackDialogs";
+
+vi.mock("utils/preloadImage", () => ({ preloadImage: vi.fn() }));
 
 afterEach(() => {
   cleanup();
@@ -409,7 +412,25 @@ describe("DeleteConfirmationDialog", () => {
 
     expect(document.querySelector("img")).toHaveAttribute(
       "src",
-      "/assets/kura-delete-confirm/delete_illustration_deep_sea.png",
+      "/assets/kura-delete-confirm/delete_illustration_deep_sea.webp",
+    );
+  });
+
+  it("弹窗还没打开时就预加载当前主题的删除确认插图", () => {
+    render(
+      <UserThemeProvider initialThemeKey="sakuraStory">
+        <DeleteConfirmationDialog
+          onCancel={vi.fn()}
+          onConfirm={vi.fn()}
+          open={false}
+          title="确认删除？"
+        />
+      </UserThemeProvider>,
+    );
+
+    expect(document.querySelector("img")).toBeNull();
+    expect(preloadImage).toHaveBeenCalledWith(
+      "/assets/kura-delete-confirm/delete_illustration_sakura_story.webp",
     );
   });
 });

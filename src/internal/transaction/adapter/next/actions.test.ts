@@ -7,6 +7,7 @@ import {
   saveEditTransaction,
   updateBalanceAdjustmentTransaction,
   voidTransaction,
+  voidTransactions,
 } from "internal/transaction/adapter/next/actions";
 import {
   AuthorizationError,
@@ -355,6 +356,26 @@ describe("Transaction Action 写入流程", () => {
       expect.objectContaining({ ledgerId, transactionRecordId }),
     );
   });
+  it("从搜索结果点进来时，保存 / 删除后回到搜索结果（#1373）", async () => {
+    const returnTo = "/transactions/search?q=x";
+    const editFormData = createNormalFormData({ sourceType: "expense" });
+    editFormData.set("returnTo", returnTo);
+    await expect(saveEditTransaction({}, editFormData)).rejects.toThrow(
+      `NEXT_REDIRECT:${returnTo}`,
+    );
+    const voidFormData = createVoidFormData();
+    voidFormData.set("returnTo", returnTo);
+    await expect(voidTransaction({}, voidFormData)).rejects.toThrow(
+      `NEXT_REDIRECT:${returnTo}`,
+    );
+  });
+  it("站外来源页不采用，仍回到明细", async () => {
+    const formData = createVoidFormData();
+    formData.set("returnTo", "https://example.com/");
+    await expect(voidTransaction({}, formData)).rejects.toThrow(
+      "NEXT_REDIRECT:/transactions?result=deleted",
+    );
+  });
   it("作废成功后刷新缓存并返回交易列表", async () => {
     await expect(voidTransaction({}, createVoidFormData())).rejects.toThrow(
       "NEXT_REDIRECT:/transactions?result=deleted",
@@ -428,5 +449,90 @@ describe("Transaction Action 写入流程", () => {
     expect(
       transactionActionModuleMocks.revalidateTransactionMutation,
     ).not.toHaveBeenCalled();
+  });
+});
+
+describe("批量删除明细 Action（#1327）", () => {
+  const ledgerId = "00000000-0000-4000-8000-000000000032";
+  const ids = [
+    "00000000-0000-4000-8000-000000013271",
+    "00000000-0000-4000-8000-000000013272",
+  ];
+  const voidMany = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    transactionActionModuleMocks.requireCurrentUserAndLedger.mockResolvedValue({
+      currentLedger: {
+        baseCurrency: "JPY",
+        currentUserRole: "owner",
+        id: ledgerId,
+        name: "家庭账本",
+      },
+      userId: "00000000-0000-4000-8000-000000000031",
+    });
+    transactionActionModuleMocks.createServerRequestDependencies.mockResolvedValue(
+      {},
+    );
+    transactionActionModuleMocks.createRequestContainer.mockReturnValue({
+      transaction: { service: { voidMany } },
+    });
+  });
+
+  it("用当前账本删除所选记录（去掉重复），有删掉的记录时刷新缓存", async () => {
+    const summary = {
+      deletedCount: 2,
+      skipped: { accountArchived: 0, forbidden: 0, linked: 0, notFound: 0 },
+    };
+    voidMany.mockResolvedValue(summary);
+
+    const state = await voidTransactions([...ids, ids[0]]);
+
+    expect(voidMany).toHaveBeenCalledWith({
+      ledgerId,
+      transactionRecordIds: ids,
+    });
+    expect(state.summary).toEqual(summary);
+    expect(
+      transactionActionModuleMocks.revalidateTransactionMutation,
+    ).toHaveBeenCalled();
+  });
+
+  it("一笔都没删掉时不刷新缓存", async () => {
+    voidMany.mockResolvedValue({
+      deletedCount: 0,
+      skipped: { accountArchived: 0, forbidden: 0, linked: 2, notFound: 0 },
+    });
+
+    await voidTransactions(ids);
+
+    expect(
+      transactionActionModuleMocks.revalidateTransactionMutation,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("id 不正确或一笔都没有时不读取上下文", async () => {
+    await expect(voidTransactions([])).resolves.toMatchObject({
+      error: "删除对象不正确。",
+    });
+    await expect(voidTransactions(["not-a-uuid"])).resolves.toMatchObject({
+      error: "删除对象不正确。",
+    });
+    expect(
+      transactionActionModuleMocks.requireCurrentUserAndLedger,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("Service 失败时返回错误文案", async () => {
+    voidMany.mockRejectedValue(
+      new AuthorizationError(
+        transactionErrorCodes.permissionDenied,
+        transactionAccessErrorMessages.permissionDenied,
+      ),
+    );
+
+    await expect(voidTransactions(ids)).resolves.toMatchObject({
+      error: transactionAccessErrorMessages.permissionDenied,
+    });
   });
 });

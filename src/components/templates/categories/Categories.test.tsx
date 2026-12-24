@@ -2,13 +2,21 @@ import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 setupGuardHistoryMock();
 vi.mock("next/navigation", () => import("test/mocks/navigation"));
-import { cleanup, fireEvent, render, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CategoriesTemplate } from "./Categories";
 
 const baseProps = {
   archiveCategoryAction: vi.fn(async () => {}),
+  ledgerId: "ledger-1",
   categories: [
     {
       children: [
@@ -49,6 +57,8 @@ const baseProps = {
 };
 
 afterEach(() => {
+  // 分组展开状态记在 sessionStorage，测试之间不能互相影响。
+  sessionStorage.clear();
   cleanup();
 });
 
@@ -81,5 +91,49 @@ describe("CategoriesTemplate", () => {
     fireEvent.click(canvas.getByRole("button", { name: "展开餐饮" }));
 
     expect(canvas.getByText("外食")).toBeInTheDocument();
+  });
+});
+
+describe("CategoriesTemplate 多选删除（#1327）", () => {
+  it("搜索框右边点「选择」，展开后勾选小分类删除并提示结果", async () => {
+    const deleteCategoriesAction = vi.fn().mockResolvedValue({
+      summary: { deletedCount: 1, skippedCount: 0 },
+    });
+    render(
+      <CategoriesTemplate
+        {...baseProps}
+        deleteCategoriesAction={deleteCategoriesAction}
+      />,
+      { wrapper: ConfirmDialogTestProviders },
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "选择" }));
+    expect(
+      screen.getByRole("heading", { name: "已选 0 个小分类" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "编辑餐饮" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /餐饮/ }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: /外食/ }));
+    fireEvent.click(screen.getByRole("button", { name: "删除 1 个小分类" }));
+    fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+    await waitFor(() =>
+      expect(deleteCategoriesAction).toHaveBeenCalledWith([
+        "00000000-0000-4000-8000-000000000102",
+      ]),
+    );
+    expect(await screen.findByText("已删除 1 个小分类")).toBeInTheDocument();
+  });
+
+  it("没有删除入口时不显示「选择」", () => {
+    render(<CategoriesTemplate {...baseProps} />, {
+      wrapper: ConfirmDialogTestProviders,
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "选择" }),
+    ).not.toBeInTheDocument();
   });
 });

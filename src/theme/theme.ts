@@ -40,8 +40,6 @@ export const designTokens = {
     full: 999,
   },
   opacity: {
-    // 列表项 / 卡片按下时内容变淡（不画背景块，各种形状的点击框都自然）。
-    navigationPressed: 0.45,
     // 展开 / 选择等不跳转的行：按下与悬停时叠一层文字色（Material 3「状态层」，暖棕跟卡片同色调）。
     rowPressed: 0.1,
     rowHover: 0.05,
@@ -58,6 +56,34 @@ export const designTokens = {
       maxWait: 400,
       pressRelease: 150,
       pressMoveThreshold: 8,
+      // 长按列表项进入多选（#1327）。
+      longPressDelay: 500,
+    },
+    // 列表行左滑露出快捷操作（#1387）。
+    swipeActions: {
+      // 每个操作按钮的宽度（px）。
+      actionWidth: 76,
+      // 从屏幕左缘这么近开始的手势留给系统返回，不算左滑（px）。
+      edgeIgnore: 24,
+      // 横向位移至少是纵向的这么多倍才算左滑，一旦判定就锁住不再滚动。
+      directionRatio: 0.8,
+      // 按钮全部露出后继续左拉，按钮变宽的比例（阻力）。
+      overStretch: 0.5,
+      // 松手后收回 / 打开 / 按钮弹回原宽的时长（ms）。
+      settle: 250,
+    },
+    // 底部导航切换主页面：按导航顺序整页左右滑动（#1383）。
+    navigationTab: {
+      duration: 320,
+    },
+    // 记一笔从导航记账按钮中心圆形展开铺满屏幕，关闭时反向收回（#1383）。
+    // 圆里先是主题色浅色，记一笔在展开后段淡入、收回前段褪去。
+    navigationReveal: {
+      expand: 420,
+      collapse: 340,
+      easing: "cubic-bezier(0.2, 0, 0, 1)",
+      contentFadeInFrom: 0.4,
+      contentFadeOutBy: 0.45,
     },
     actionButton: {
       pendingDelay: 150,

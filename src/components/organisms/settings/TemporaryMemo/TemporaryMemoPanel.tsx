@@ -48,16 +48,11 @@ export function TemporaryMemoPanel({ initialView }: TemporaryMemoPanelProps) {
             }}
             value={memo.content}
           />
-          <ActionButton
-            disabled={!memo.dirty}
-            fullWidth
+          <TemporaryMemoSaveButton
+            dirty={memo.dirty}
             onClick={() => void memo.save()}
-            pending={memo.saving}
-            pendingLabel={m.saving}
-            variant="contained"
-          >
-            {m.save}
-          </ActionButton>
+            saving={memo.saving}
+          />
         </Stack>
       </SectionCard>
 
@@ -74,16 +69,10 @@ export function TemporaryMemoPanel({ initialView }: TemporaryMemoPanelProps) {
             ref={fileInputRef}
             type="file"
           />
-          <ActionButton
-            fullWidth
+          <TemporaryMemoUploadButton
             onClick={() => fileInputRef.current?.click()}
-            pending={memo.uploading}
-            pendingLabel={m.uploading}
-            startIcon={<UploadFileRoundedIcon />}
-            variant="outlined"
-          >
-            {m.upload}
-          </ActionButton>
+            uploading={memo.uploading}
+          />
           {memo.files.length === 0 ? (
             <Typography
               color="textSecondary"
@@ -118,6 +107,52 @@ export function TemporaryMemoPanel({ initialView }: TemporaryMemoPanelProps) {
       />
       <UnsavedChangesDialog {...memo.guardDialogProps} />
     </Stack>
+  );
+}
+
+/** 保存文字的按钮（没改动时不能按）；加载画面里也直接显示。 */
+export function TemporaryMemoSaveButton({
+  dirty = false,
+  onClick,
+  saving = false,
+}: {
+  dirty?: boolean;
+  onClick?: () => void;
+  saving?: boolean;
+}) {
+  return (
+    <ActionButton
+      disabled={!dirty}
+      fullWidth
+      onClick={onClick}
+      pending={saving}
+      pendingLabel={m.saving}
+      variant="contained"
+    >
+      {m.save}
+    </ActionButton>
+  );
+}
+
+/** 上传文件的按钮；加载画面里也直接显示。 */
+export function TemporaryMemoUploadButton({
+  onClick,
+  uploading = false,
+}: {
+  onClick?: () => void;
+  uploading?: boolean;
+}) {
+  return (
+    <ActionButton
+      fullWidth
+      onClick={onClick}
+      pending={uploading}
+      pendingLabel={m.uploading}
+      startIcon={<UploadFileRoundedIcon />}
+      variant="outlined"
+    >
+      {m.upload}
+    </ActionButton>
   );
 }
 

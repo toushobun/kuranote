@@ -1,5 +1,7 @@
 import { z } from "@hono/zod-openapi";
 
+import { batchIdsSchema } from "internal/shared/schema/batchIds";
+
 import { merchantTagIconValues } from "config/merchantTagIcons";
 import {
   merchantAliasMaxLength,
@@ -26,7 +28,7 @@ export const merchantTagNameMaxLength = 100;
 export const merchantTagIconMaxLength = 32;
 export const maxMerchantReorderCount = 200;
 
-export type CreateMerchantValues = {
+type MerchantBaseValues = {
   name: string;
   note: string | null;
   previewIconUrl: string | null;
@@ -34,11 +36,14 @@ export type CreateMerchantValues = {
   tagIds: string[];
 };
 
+export type CreateMerchantValues = MerchantBaseValues & {
+  addedAliases: string[];
+  preferredAlias: string | null;
+};
+
 export type UpdateMerchantValues = CreateMerchantValues & {
   merchantId: string;
-  addedAliases: string[];
   archivedAliasIds: string[];
-  preferredAlias: string | null;
 };
 
 export type ArchiveMerchantValues = {
@@ -124,7 +129,7 @@ function parseMerchantNote(
 
 function parseMerchantValues(
   formData: FormData,
-): ValidationResult<CreateMerchantValues, MerchantValidationErrorCode> {
+): ValidationResult<MerchantBaseValues, MerchantValidationErrorCode> {
   const nameResult = parseMerchantName(formData);
   if (!nameResult.ok) return nameResult;
 
@@ -156,7 +161,15 @@ function parseMerchantValues(
 export function validateCreateMerchantForm(
   formData: FormData,
 ): ValidationResult<CreateMerchantValues, MerchantValidationErrorCode> {
-  return parseMerchantValues(formData);
+  const merchantValuesResult = parseMerchantValues(formData);
+  if (!merchantValuesResult.ok) return merchantValuesResult;
+
+  const aliasValuesResult = parseMerchantAliasValues(
+    formData,
+    merchantValuesResult.value.name,
+  );
+  if (!aliasValuesResult.ok) return aliasValuesResult;
+  return valid({ ...merchantValuesResult.value, ...aliasValuesResult.value });
 }
 
 export function validateFetchMerchantIconForm(
@@ -184,6 +197,39 @@ function parseAliasList(
   }
 }
 
+/** 新增与编辑共用：新加的别名不能与正式名重复，显示名长度在别名上限内。 */
+function parseMerchantAliasValues(
+  formData: FormData,
+  name: string,
+): ValidationResult<
+  Pick<CreateMerchantValues, "addedAliases" | "preferredAlias">,
+  | typeof merchantErrorCodes.aliasInvalid
+  | typeof merchantErrorCodes.aliasTooLong
+> {
+  const addedAliasesResult = parseAliasList(
+    formData,
+    "addedAliases",
+    addedAliasesSchema,
+  );
+  if (!addedAliasesResult.ok) return addedAliasesResult;
+  const preferredValue = getFormText(formData, "preferredAlias").trim();
+  if (preferredValue.length > merchantAliasMaxLength) {
+    return invalid(merchantErrorCodes.aliasTooLong);
+  }
+  if (!aliasesDifferFromName(addedAliasesResult.value, name)) {
+    return invalid(merchantErrorCodes.aliasInvalid);
+  }
+  return valid({
+    addedAliases: addedAliasesResult.value,
+    preferredAlias: preferredValue || null,
+  });
+}
+
+function aliasesDifferFromName(aliases: string[], name: string) {
+  const normalizedName = name.toLowerCase();
+  return aliases.every((alias) => alias.toLowerCase() !== normalizedName);
+}
+
 export function validateUpdateMerchantForm(
   formData: FormData,
 ): ValidationResult<UpdateMerchantValues, MerchantValidationErrorCode> {
@@ -197,36 +243,22 @@ export function validateUpdateMerchantForm(
   const merchantValuesResult = parseMerchantValues(formData);
   if (!merchantValuesResult.ok) return merchantValuesResult;
 
-  const addedAliasesResult = parseAliasList(
+  const aliasValuesResult = parseMerchantAliasValues(
     formData,
-    "addedAliases",
-    addedAliasesSchema,
+    merchantValuesResult.value.name,
   );
-  if (!addedAliasesResult.ok) return addedAliasesResult;
+  if (!aliasValuesResult.ok) return aliasValuesResult;
   const archivedAliasIdsResult = parseAliasList(
     formData,
     "archivedAliasIds",
     archivedAliasIdsSchema,
   );
   if (!archivedAliasIdsResult.ok) return archivedAliasIdsResult;
-  const preferredValue = getFormText(formData, "preferredAlias").trim();
-  if (preferredValue.length > merchantAliasMaxLength) {
-    return invalid(merchantErrorCodes.aliasTooLong);
-  }
-  if (
-    addedAliasesResult.value.some(
-      (alias) =>
-        alias.toLowerCase() === merchantValuesResult.value.name.toLowerCase(),
-    )
-  ) {
-    return invalid(merchantErrorCodes.aliasInvalid);
-  }
   return valid({
     merchantId: merchantIdResult.value,
     ...merchantValuesResult.value,
-    addedAliases: addedAliasesResult.value,
+    ...aliasValuesResult.value,
     archivedAliasIds: archivedAliasIdsResult.value,
-    preferredAlias: preferredValue || null,
   });
 }
 
@@ -420,7 +452,7 @@ export const merchantListQuerySchema = z.object({
   tagId: z.string().uuid().optional(),
 });
 
-export const createMerchantRequestSchema = z.object({
+const merchantRequestBaseSchema = z.object({
   name: z.string().trim().min(1).max(merchantNameMaxLength),
   note: z.string().trim().max(merchantNoteMaxLength).nullable(),
   siteUrl: optionalWebsiteUrlSchema,
@@ -441,24 +473,32 @@ const archivedAliasIdsSchema = z
   .max(100)
   .refine((values) => new Set(values).size === values.length);
 
-export const updateMerchantRequestSchema = createMerchantRequestSchema
+const preferredAliasRequestSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(merchantAliasMaxLength)
+  .nullable();
+const aliasesDifferFromNameRefinement = [
+  (value: { addedAliases: string[]; name: string }) =>
+    aliasesDifferFromName(value.addedAliases, value.name),
+  { message: merchantErrorMessages[merchantErrorCodes.aliasInvalid] },
+] as const;
+
+export const createMerchantRequestSchema = merchantRequestBaseSchema
+  .extend({
+    addedAliases: addedAliasesSchema.optional().default([]),
+    preferredAlias: preferredAliasRequestSchema.optional().default(null),
+  })
+  .refine(...aliasesDifferFromNameRefinement);
+
+export const updateMerchantRequestSchema = merchantRequestBaseSchema
   .extend({
     addedAliases: addedAliasesSchema,
     archivedAliasIds: archivedAliasIdsSchema,
-    preferredAlias: z
-      .string()
-      .trim()
-      .min(1)
-      .max(merchantAliasMaxLength)
-      .nullable(),
+    preferredAlias: preferredAliasRequestSchema,
   })
-  .refine(
-    (value) =>
-      value.addedAliases.every(
-        (alias) => alias.toLowerCase() !== value.name.toLowerCase(),
-      ),
-    { message: merchantErrorMessages[merchantErrorCodes.aliasInvalid] },
-  );
+  .refine(...aliasesDifferFromNameRefinement);
 
 export const merchantAliasSchema = z.object({
   alias: z.string(),
@@ -522,6 +562,10 @@ export const merchantListResponseSchema = z.object({
 export const merchantOptionsResponseSchema = z.object({
   merchants: z.array(merchantSummarySchema),
 });
+export const batchArchiveMerchantsRequestSchema = z.object({
+  merchantIds: batchIdsSchema,
+});
+
 export const okResponseSchema = z.object({ ok: z.literal(true) });
 export const errorResponseSchema = z.object({
   error: z.object({

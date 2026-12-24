@@ -87,11 +87,54 @@ describe("toLedgerActivity", () => {
       undoneBy: null,
     });
 
+    const [target] = activity.targets;
+    if (target.targetType !== "transaction_record") throw new Error("type");
     expect(activity.targetCount).toBe(1);
-    expect(activity.targets[0].after?.amount).toBe(1580);
-    expect(activity.targets[0].afterSnapshot?.items[0].amount).toBe(1580);
-    expect(activity.targets[0].afterSnapshot?.payments[0].amount).toBe(1580);
-    expect(activity.targets[0].beforeSnapshot).toBeNull();
+    expect(target.after?.amount).toBe(1580);
+    expect(target.afterSnapshot?.items[0].amount).toBe(1580);
+    expect(target.afterSnapshot?.payments[0].amount).toBe(1580);
+    expect(target.beforeSnapshot).toBeNull();
+  });
+
+  it("导入摘要的笔数转成数字", () => {
+    const activity = toLedgerActivity({
+      actorUserId: "user-a",
+      createdAt: "2026-12-23T00:00:00Z",
+      id: "a",
+      targetCount: 1,
+      targets: [
+        {
+          after: null,
+          before: null,
+          change: "create",
+          summary: {
+            after: {
+              failureCount: "2" as unknown as number,
+              name: "随手记.xlsx",
+              role: null,
+              successCount: "120" as unknown as number,
+            },
+            before: null,
+          },
+          targetId: "job",
+          targetType: "import",
+          undoStatus: "unsupported",
+        },
+      ],
+      undoOf: null,
+      undoneAt: null,
+      undoneBy: null,
+    });
+
+    const [target] = activity.targets;
+    if (target.targetType !== "import") throw new Error("type");
+    expect(target.after).toEqual({
+      failureCount: 2,
+      name: "随手记.xlsx",
+      role: null,
+      successCount: 120,
+    });
+    expect(target.afterSnapshot).toBeNull();
   });
 });
 
@@ -104,6 +147,7 @@ describe("createSupabaseActivityLogRepository", () => {
       before: { createdAt: "2026-12-23T00:00:00Z", id: "a" },
       ledgerId: "ledger-1",
       limit: 30,
+      targetType: "merchant",
     });
 
     expect(rpc).toHaveBeenCalledWith("load_ledger_activities", {
@@ -112,6 +156,7 @@ describe("createSupabaseActivityLogRepository", () => {
       p_before_id: "a",
       p_ledger_id: "ledger-1",
       p_limit: 30,
+      p_target_type: "merchant",
     });
   });
 

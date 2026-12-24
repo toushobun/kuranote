@@ -45,6 +45,7 @@ function createService(
 ): MerchantService {
   return {
     archiveMerchant: vi.fn(),
+    archiveMerchants: vi.fn(),
     archiveTag: vi.fn(),
     assertCanManage: vi.fn(),
     createMerchant: vi.fn(),
@@ -84,7 +85,9 @@ function createApp(
       account: {} as RequestContainer["account"],
       auth: {} as RequestContainer["auth"],
       category: {} as RequestContainer["category"],
+      apiToken: {} as RequestContainer["apiToken"],
       activityLog: {} as RequestContainer["activityLog"],
+      recurring: {} as RequestContainer["recurring"],
       dataImport: {} as RequestContainer["dataImport"],
       dataExport: {} as RequestContainer["dataExport"],
       ledger: {} as RequestContainer["ledger"],
@@ -186,8 +189,39 @@ describe("merchant router", () => {
       note: null,
       siteUrl: "https://example.com",
       tagIds: [],
+      addedAliases: [],
+      preferredAlias: null,
     });
     expect(revalidatePath).toHaveBeenCalledWith(routePaths.merchants);
+  });
+
+  it("创建商家时可一起传别名与显示名，别名与正式名相同时返回 400", async () => {
+    const createMerchant = vi.fn();
+    const app = createApp(createService({ createMerchant }));
+    const request = (aliases: string[], preferredAlias: string | null) =>
+      app.request(`https://kuranote.example/ledgers/${ledgerId}/merchants`, {
+        body: JSON.stringify({
+          name: "LIFE",
+          note: null,
+          siteUrl: null,
+          addedAliases: aliases,
+          preferredAlias,
+        }),
+        headers: writeHeaders,
+        method: "POST",
+      });
+
+    expect((await request(["来福"], "来福")).status).toBe(201);
+    expect(createMerchant).toHaveBeenCalledWith(
+      expect.objectContaining({
+        addedAliases: ["来福"],
+        preferredAlias: "来福",
+      }),
+    );
+
+    createMerchant.mockClear();
+    expect((await request(["life"], null)).status).toBe(400);
+    expect(createMerchant).not.toHaveBeenCalled();
   });
 
   it("创建商家参数不合法时返回 400 且不调用 Service 或缓存失效", async () => {
@@ -407,5 +441,53 @@ describe("merchant router", () => {
 
     expect(response.status).toBe(401);
     expect(list).not.toHaveBeenCalled();
+  });
+});
+
+describe("merchantRouter 批量删除", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("去重后批量归档，返回删除与跳过的数量", async () => {
+    const archiveMerchants = vi
+      .fn()
+      .mockResolvedValue({ deletedCount: 1, skippedCount: 0 });
+    const app = createApp(createService({ archiveMerchants }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchants/batch-delete`,
+      {
+        body: JSON.stringify({ merchantIds: [merchantId, merchantId] }),
+        headers: writeHeaders,
+        method: "POST",
+      },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      deletedCount: 1,
+      skippedCount: 0,
+    });
+    expect(archiveMerchants).toHaveBeenCalledWith({
+      ledgerId,
+      merchantIds: [merchantId],
+    });
+    expect(revalidatePath).toHaveBeenCalledWith(routePaths.merchants);
+  });
+
+  it("id 列表为空时返回 400", async () => {
+    const archiveMerchants = vi.fn();
+    const app = createApp(createService({ archiveMerchants }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchants/batch-delete`,
+      {
+        body: JSON.stringify({ merchantIds: [] }),
+        headers: writeHeaders,
+        method: "POST",
+      },
+    );
+
+    expect(response.status).toBe(400);
+    expect(archiveMerchants).not.toHaveBeenCalled();
   });
 });

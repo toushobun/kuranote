@@ -7,6 +7,7 @@ const isolatedPages = [
   "accounts",
   "ledgers",
   "merchants",
+  "recurring",
   "settings",
   "settings/data",
   "transactions",

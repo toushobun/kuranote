@@ -3,6 +3,9 @@ export const categoryPageMessages = {
   backToSettings: "返回设置",
   loading: "分类数据加载中",
   typeTabsLabel: "分类类型",
+  editLabel: (name: string) => `编辑${name}`,
+  childCount: (count: number) => `${count} 个小分类`,
+  childEmpty: "还没有小分类",
 } as const;
 
 export const categorySuccessMessages = {
@@ -72,4 +75,14 @@ export const categorySearchMessages = {
 export const categoryCreateMessages = {
   title: "新增分类",
   failure: "分类新增失败",
+} as const;
+
+/** 分类管理多选删除小分类（#1327）。 */
+export const categoryBatchDeleteMessages = {
+  confirmDescription: "删除后不会在记账选择中显示，既有记录仍会保留。",
+  confirmTitle: (count: number) => `删除 ${count} 个小分类？`,
+  deleted: (count: number) => `已删除 ${count} 个小分类`,
+  nothingDeleted: "没有删除任何小分类",
+  skipped: (count: number) => `${count} 个小分类已经被删除`,
+  unit: "个小分类",
 } as const;

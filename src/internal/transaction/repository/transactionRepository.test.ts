@@ -356,6 +356,7 @@ describe("TransactionRepository", () => {
         {
           ...normalInput.items[0],
           id: null,
+          note: null,
           specialStatus: null,
         },
       ],
@@ -487,6 +488,7 @@ describe("TransactionRepository", () => {
           {
             ...normalInput.items[0],
             id: transactionItemId,
+            note: null,
             specialStatus: null,
           },
         ],

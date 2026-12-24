@@ -6,6 +6,7 @@ import {
 } from "config/temporaryMemo";
 
 import {
+  homeGreetingHolidayCountries,
   pickerColumnOptions,
   transactionColorSchemes,
   userStatuses,
@@ -51,6 +52,11 @@ export const updateUserProfileRequestSchema = z
     transactionColorScheme: transactionColorSchemeSchema.optional(),
     merchantPickerColumns: pickerColumnsSchema.optional(),
     categoryPickerColumns: pickerColumnsSchema.optional(),
+    homeGreetingEnabled: z.boolean().optional(),
+    homeGreetingHolidayCountries: z
+      .array(z.enum(homeGreetingHolidayCountries))
+      .max(homeGreetingHolidayCountries.length)
+      .optional(),
   })
   .refine(
     (input) =>
@@ -59,7 +65,9 @@ export const updateUserProfileRequestSchema = z
       input.themeKey !== undefined ||
       input.transactionColorScheme !== undefined ||
       input.merchantPickerColumns !== undefined ||
-      input.categoryPickerColumns !== undefined,
+      input.categoryPickerColumns !== undefined ||
+      input.homeGreetingEnabled !== undefined ||
+      input.homeGreetingHolidayCountries !== undefined,
     { message: userErrorMessages.profileUpdateRequired },
   );
 
@@ -73,6 +81,8 @@ export const userProfileResponseSchema = z.object({
   transactionColorScheme: transactionColorSchemeSchema,
   merchantPickerColumns: pickerColumnsSchema,
   categoryPickerColumns: pickerColumnsSchema,
+  homeGreetingEnabled: z.boolean(),
+  homeGreetingHolidayCountries: z.array(z.enum(homeGreetingHolidayCountries)),
 });
 
 export function parsePickerColumnsForm(formData: FormData) {
@@ -218,3 +228,33 @@ export const temporaryMemoFileUploadRequestSchema = z.object({
 export const temporaryMemoFileParamsSchema = z.object({
   fileId: z.string().uuid(),
 });
+
+/** 首页问候语设置：启用开关与节日国家一起提交，国家按固定顺序去重。 */
+export function parseHomeGreetingSettingsForm(formData: FormData) {
+  const result = z
+    .object({
+      enabled: z.enum(["true", "false"]),
+      holidayCountries: z.array(z.enum(homeGreetingHolidayCountries)),
+    })
+    .safeParse({
+      enabled: formData.get("enabled"),
+      holidayCountries: formData.getAll("holidayCountries"),
+    });
+
+  if (!result.success) {
+    return {
+      error: userErrorMessages.homeGreetingSettingsInvalid,
+      ok: false as const,
+    };
+  }
+
+  return {
+    ok: true as const,
+    value: {
+      homeGreetingEnabled: result.data.enabled === "true",
+      homeGreetingHolidayCountries: homeGreetingHolidayCountries.filter(
+        (country) => result.data.holidayCountries.includes(country),
+      ),
+    },
+  };
+}

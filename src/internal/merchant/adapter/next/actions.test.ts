@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   addPresets: vi.fn(),
   loadPresets: vi.fn(),
   archiveMerchant: vi.fn(),
+  archiveMerchants: vi.fn(),
   archiveTag: vi.fn(),
   getMerchant: vi.fn(),
   mergeMerchants: vi.fn(),
@@ -59,6 +60,7 @@ import {
   loadMerchantPresets,
   archiveMerchant,
   archiveMerchantTag,
+  archiveMerchants,
   createMerchant,
   createMerchantTag,
   fetchMerchantIcon,
@@ -130,6 +132,7 @@ beforeEach(() => {
       },
       service: {
         archiveMerchant: mocks.archiveMerchant,
+        archiveMerchants: mocks.archiveMerchants,
         archiveTag: mocks.archiveTag,
         getMerchant: mocks.getMerchant,
         mergeMerchants: mocks.mergeMerchants,
@@ -404,6 +407,8 @@ describe("Merchant Server Actions", () => {
       previewIconUrl: null,
       siteUrl: "https://example.com",
       tagIds: [],
+      addedAliases: [],
+      preferredAlias: null,
     });
     expect(mocks.updateMerchant).toHaveBeenCalledWith({
       ledgerId,
@@ -729,5 +734,39 @@ describe("商家合并 actions #1250", () => {
       ledgerId,
       merchantId,
     });
+  });
+});
+
+describe("archiveMerchants（#1327 多选删除）", () => {
+  it("删除所选商家，返回结果并让列表刷新", async () => {
+    mocks.archiveMerchants.mockResolvedValue({
+      deletedCount: 1,
+      skippedCount: 0,
+    });
+
+    await expect(archiveMerchants([merchantId, merchantId])).resolves.toEqual({
+      successKey: expect.any(String),
+      summary: { deletedCount: 1, skippedCount: 0 },
+    });
+    expect(mocks.archiveMerchants).toHaveBeenCalledWith({
+      ledgerId,
+      merchantIds: [merchantId],
+    });
+    expect(mocks.revalidateMerchantMutation).toHaveBeenCalled();
+  });
+
+  it("一个都没删掉时不刷新", async () => {
+    mocks.archiveMerchants.mockResolvedValue({
+      deletedCount: 0,
+      skippedCount: 1,
+    });
+
+    await archiveMerchants([merchantId]);
+    expect(mocks.revalidateMerchantMutation).not.toHaveBeenCalled();
+  });
+
+  it("id 不正确时不调用服务", async () => {
+    expectErrorState(await archiveMerchants([]), "商家指定不正确。");
+    expect(mocks.archiveMerchants).not.toHaveBeenCalled();
   });
 });

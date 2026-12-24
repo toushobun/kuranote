@@ -18,6 +18,8 @@ import Typography from "@mui/material/Typography";
 
 import { EmptyState } from "molecules/ui/EmptyState";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
+import { navigationPressBleedVar } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import { swipeActionRowBackgroundVar } from "molecules/ui/SwipeActionRow/SwipeActionRow";
 import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionSharedPaymentNote";
 import { TransactionGroupList } from "organisms/transactions/TransactionGroupList/TransactionGroupList";
 import { statusBarBlurClearance } from "theme/statusBarBlur";
@@ -42,12 +44,15 @@ import { transactionSharedPaymentMessages } from "utils/transactionMessages";
 import { formatNumber, formatUnsignedCurrencyAmount } from "utils/transactions";
 
 import { mergeTransactionDateGroups } from "./transactionMonthListUtils";
+import { transactionListStickyTopVar } from "./transactionListStickyTop";
 import { useTransactionListViewState } from "./useTransactionListViewState";
 import {
   groupHeaderAttribute,
   readStickyTop,
   useStuckGroupHeaders,
 } from "./useStuckGroupHeaders";
+
+const monthContentPaddingX = 0.75;
 
 type TransactionMonthListProps = {
   loadGroupItemsAction?: (
@@ -467,8 +472,17 @@ function TransactionMonthListContent({
                   spacing={1.4}
                   sx={{
                     pb: 0,
-                    px: 0.75,
+                    px: monthContentPaddingX,
                     pt: 1.2,
+                    // 记录行按下颜色：手机上左右一直盖到屏幕边缘（整行），
+                    // 电脑端贴到这一层的边缘。50% 是 ::before 所在行的宽度，行在屏幕中居中。
+                    [navigationPressBleedVar]: `${monthContentPaddingX * 8}px`,
+                    // 左滑时行保持明细页的底色（#1387）。
+                    [swipeActionRowBackgroundVar]:
+                      "var(--user-theme-tx-page-bg)",
+                    "@media (max-width: 599.95px)": {
+                      [navigationPressBleedVar]: "calc(50vw - 50%)",
+                    },
                   }}
                 >
                   {dateGroups ? (
@@ -527,7 +541,7 @@ function TransactionMonthListContent({
 // 展开的分组往下滑时，分组标题停在页面顶部，随时可以点击收起。
 // 只在所属分组的范围内吸顶，滑到下一个分组时被下一个标题顶走。
 // App 模式下停在状态栏模糊区域下方，吸顶时（data-stuck）用同色盖住标题上方，不透出滚动内容。
-const groupHeaderStickyTop = `calc(env(safe-area-inset-top, 0px) + ${statusBarBlurClearance})`;
+const groupHeaderStickyTop = `var(${transactionListStickyTopVar}, calc(env(safe-area-inset-top, 0px) + ${statusBarBlurClearance}))`;
 
 const groupHeaderStickySx = {
   bgcolor: "var(--user-theme-tx-page-bg)",

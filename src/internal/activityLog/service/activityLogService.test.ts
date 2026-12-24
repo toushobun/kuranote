@@ -4,6 +4,7 @@ import type { ActivityLogRepository } from "internal/activityLog/repository/acti
 import {
   activityMembers,
   activityNames,
+  activityTarget,
   ledgerActivity,
   updateTarget,
 } from "test/activityLogFixtures";
@@ -19,6 +20,8 @@ function createRepository(
 ): ActivityLogRepository {
   return {
     findMembers: vi.fn().mockResolvedValue(Object.values(activityMembers)),
+    findRecurringAutoRecordIds: vi.fn().mockResolvedValue([]),
+    findApiTokenActivityIds: vi.fn().mockResolvedValue([]),
     findNames: vi.fn().mockResolvedValue(activityNames),
     listMemberUserIds: vi.fn().mockResolvedValue(["user-a"]),
     loadPage: vi.fn().mockResolvedValue([]),
@@ -66,6 +69,7 @@ describe("activityLogService", () => {
       before: null,
       ledgerId: "ledger-1",
       limit: activityLogPageSize,
+      targetType: null,
     });
     expect(repository.findMembers).toHaveBeenCalledWith("ledger-1", [
       "user-a",
@@ -99,6 +103,65 @@ describe("activityLogService", () => {
       createdAt: activities.at(-1)!.createdAt,
       id: activities.at(-1)!.id,
     });
+  });
+
+  it("定期记账自动记下的新增标成 recurringAuto，之后的修改不算", async () => {
+    const created = ledgerActivity({
+      id: "activity-auto",
+      targets: [activityTarget({ change: "create", targetId: "record-auto" })],
+    });
+    const edited = ledgerActivity({
+      id: "activity-edit",
+      targets: [activityTarget({ change: "update", targetId: "record-auto" })],
+    });
+    const repository = createRepository({
+      findRecurringAutoRecordIds: vi.fn().mockResolvedValue(["record-auto"]),
+      loadPage: vi.fn().mockResolvedValue([created, edited]),
+    });
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository,
+    });
+
+    const page = await service.listActivities({
+      actorUserId: null,
+      before: null,
+    });
+
+    expect(repository.findRecurringAutoRecordIds).toHaveBeenCalledWith([
+      "record-auto",
+    ]);
+    expect(page.activities.map((activity) => activity.recurringAuto)).toEqual([
+      true,
+      false,
+    ]);
+  });
+
+  it("经 API 令牌写入的操作标成 viaApiToken", async () => {
+    const viaApi = ledgerActivity({ id: "activity-api" });
+    const viaWeb = ledgerActivity({ id: "activity-web" });
+    const repository = createRepository({
+      findApiTokenActivityIds: vi.fn().mockResolvedValue(["activity-api"]),
+      loadPage: vi.fn().mockResolvedValue([viaApi, viaWeb]),
+    });
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository,
+    });
+
+    const page = await service.listActivities({
+      actorUserId: null,
+      before: null,
+    });
+
+    expect(repository.findApiTokenActivityIds).toHaveBeenCalledWith([
+      "activity-api",
+      "activity-web",
+    ]);
+    expect(page.activities.map((activity) => activity.viaApiToken)).toEqual([
+      true,
+      false,
+    ]);
   });
 
   it("撤回交给仓储", async () => {

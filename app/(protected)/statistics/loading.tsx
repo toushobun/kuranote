@@ -1,13 +1,18 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
-import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
-import { PageShell } from "templates/layout/PageShell";
+import {
+  StatisticsLoadingFlowTabs,
+  StatisticsPageHeader,
+} from "templates/statistics/Statistics";
+import {
+  statisticsPageContentSpacing,
+  statisticsPageContentSx,
+} from "templates/statistics/statisticsPageLayout";
 import { designTokens } from "theme/theme";
 
 const cardSx = { borderRadius: `${designTokens.radius.xl}px` };
@@ -16,29 +21,15 @@ export default function StatisticsLoadingPage() {
   return (
     <LoadingFade>
       <Box role="status" aria-label="页面数据加载中" aria-busy="true">
-        <PageShell>
-          {/* 标题与月份切换 */}
-          <Stack
-            direction="row"
-            sx={{ alignItems: "center", justifyContent: "space-between" }}
-          >
-            <Typography component="h1" sx={statisticsTitleSx}>
-              {statisticsPageMessages.title}
-            </Typography>
-            <Skeleton
-              variant="rounded"
-              width={150}
-              height={40}
-              sx={{ borderRadius: `${designTokens.radius.full}px` }}
-            />
-          </Stack>
-
-          {/* 支出 / 收入切换 */}
-          <Skeleton
-            variant="rounded"
-            height={46}
-            sx={{ borderRadius: `${designTokens.radius.full}px` }}
-          />
+        <Stack
+          spacing={statisticsPageContentSpacing}
+          sx={statisticsPageContentSx}
+        >
+          {/* 标题、月份切换箭头与支出 / 收入切换直接显示（读取完成前不能点） */}
+          <LoadingInert>
+            <StatisticsPageHeader />
+          </LoadingInert>
+          <StatisticsLoadingFlowTabs />
 
           {/* 本月概览 */}
           <SectionCard sx={cardSx}>
@@ -74,7 +65,7 @@ export default function StatisticsLoadingPage() {
               </Stack>
             </Stack>
           </SectionCard>
-        </PageShell>
+        </Stack>
       </Box>
     </LoadingFade>
   );

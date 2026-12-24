@@ -1,4 +1,7 @@
-import type { CreateTransactionFormValues } from "internal/transaction";
+import {
+  resolveTransactionBusinessStatus,
+  type CreateTransactionFormValues,
+} from "internal/transaction";
 import type {
   TransactionAccountOption,
   TransactionCategoryOption,
@@ -77,28 +80,46 @@ export function buildPendingTransactionItem({
   const merchant = lookups.merchants?.find(
     (option) => option.id === values.merchantId,
   );
+  const currency = firstAccount?.currency ?? "";
   let signedTotal = 0;
+  let originalSignedTotal = 0;
   const categoryItems = values.items.map((item) => {
     const category = lookups.categories?.find(
       (option) => option.id === item.categoryId,
     );
     const categoryType = category?.type ?? values.type;
-    signedTotal +=
+    const signedAmount =
       categoryType === "income"
         ? toMinorUnits(item.amount)
         : -toMinorUnits(item.amount);
+    // 退款 / 报销先按全额抵消原支出显示，上传后以服务器算出的抵消与倒赚为准。
+    const linked = !!(item.refundedItemId || item.reimbursementItemId);
+    originalSignedTotal += signedAmount;
+    if (!linked) signedTotal += signedAmount;
     return {
       amount: String(item.amount),
+      ...(linked
+        ? {
+            businessNetAmount: "0",
+            businessStatus: resolveTransactionBusinessStatus({
+              currency,
+              isRefundIncome: !!item.refundedItemId,
+              isReimbursementIncome: !!item.reimbursementItemId,
+            }),
+          }
+        : {}),
       categoryIconName: category?.iconName ?? null,
       categoryName: category?.name ?? "",
       categoryType,
       parentCategoryName: category?.parentName ?? null,
     };
   });
+  const displaySignedTotal =
+    signedTotal === 0 ? originalSignedTotal : signedTotal;
 
   return {
     ...base,
-    account_currency: firstAccount?.currency ?? "",
+    account_currency: currency,
     account_name:
       values.payments.length > 1
         ? transactionSharedPaymentMessages.multipleAccounts(
@@ -107,10 +128,19 @@ export function buildPendingTransactionItem({
           )
         : accountName,
     amount: fromMinorUnits(Math.abs(signedTotal)),
+    ...(signedTotal !== originalSignedTotal
+      ? {
+          originalAmount: fromMinorUnits(Math.abs(originalSignedTotal)),
+          originalType:
+            originalSignedTotal > 0
+              ? ("income" as const)
+              : ("expense" as const),
+        }
+      : {}),
     categoryItems,
     merchant_icon_url: merchant?.icon_url ?? null,
     merchant_id: values.merchantId,
     merchant_name: merchant?.name ?? null,
-    type: signedTotal > 0 ? "income" : "expense",
+    type: displaySignedTotal > 0 ? "income" : "expense",
   };
 }

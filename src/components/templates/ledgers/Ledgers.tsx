@@ -1,10 +1,6 @@
 "use client";
 
-import ChildCareRoundedIcon from "@mui/icons-material/ChildCareRounded";
 import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
-import EditNoteRoundedIcon from "@mui/icons-material/EditNoteRounded";
-import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
-import LuggageRoundedIcon from "@mui/icons-material/LuggageRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import PeopleAltRoundedIcon from "@mui/icons-material/PeopleAltRounded";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
@@ -41,6 +37,7 @@ import {
 import { getLedgerSetupProgressSummary } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupProgressSummary";
 import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonButton/LedgerSetupAbandonButton";
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
+import { getLedgerIcon } from "organisms/ledgers/ledgerIcon/ledgerIcon";
 import { NoLedgerEmptyState } from "organisms/ledgers/NoLedgerEmptyState/NoLedgerEmptyState";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import {
@@ -79,17 +76,6 @@ type LedgersTemplateProps = {
   switchResult?: LedgerSwitchResult | null;
   updateCurrentLedgerAction: ServerAction;
 };
-
-type LedgerIconOption = {
-  icon: ElementType<SvgIconProps>;
-  keyword: string;
-};
-
-const ledgerIconOptions: readonly LedgerIconOption[] = [
-  { icon: HomeRoundedIcon, keyword: "家" },
-  { icon: ChildCareRoundedIcon, keyword: "育儿" },
-  { icon: LuggageRoundedIcon, keyword: "旅行" },
-];
 
 export function LedgersTemplate({
   currentLedgerId,
@@ -151,6 +137,7 @@ export function LedgersTemplate({
 
   return (
     <SettingsPageLayout
+      stickyHeader
       action={
         <CreateButton
           onClick={() => setupWizard.openWizard("create")}
@@ -461,25 +448,6 @@ function LedgerMetaItem({
     </Stack>
   );
 }
-
-function getLedgerIcon(ledgerName: string, index: number) {
-  const matched = ledgerIconOptions.find((option) =>
-    ledgerName.includes(option.keyword),
-  );
-
-  if (matched) {
-    return matched.icon;
-  }
-
-  return ledgerFallbackIcons[index % ledgerFallbackIcons.length];
-}
-
-const ledgerFallbackIcons = [
-  HomeRoundedIcon,
-  LuggageRoundedIcon,
-  ChildCareRoundedIcon,
-  EditNoteRoundedIcon,
-] as const;
 
 const roleLabelMap: Record<CurrentLedgerRole, string> = {
   admin: "管理员",

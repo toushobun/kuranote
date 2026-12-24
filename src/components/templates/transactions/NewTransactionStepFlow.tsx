@@ -5,6 +5,7 @@ import {
   transactionBackLayerLevels,
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { WizardDialogSwitch } from "molecules/ui/WizardDialog/WizardDialogSwitch";
+import { navigationRevealLayerAttribute } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { MerchantPresetLauncher } from "organisms/merchants/MerchantPresetLauncher/MerchantPresetLauncher";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { TransactionStepFlow } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow";
@@ -38,13 +39,17 @@ type NewTransactionStepFlowProps = Pick<
   initialMethod?: TransactionEntryMethod;
   ledgerId: string;
   offsetEntry?: TransactionOffsetEntry | null;
-  /** 被拒绝的新增改完重新保存时带入的内容（#1270）。 */
+  /** 不传时关闭回到明细页。 */
+  onClose?: () => void;
+  /** 被拒绝的新增改完重新保存、定期记账带入的内容（#1270、#1350）。 */
   retryDraft?: TransactionRetryDraft | null;
   loadPresetsAction: MerchantPresetLoadAction;
   merchantOptions: FlowMerchant[];
   merchantTags: MerchantTag[];
   multiAccountPaymentEnabled: boolean;
   transactionItemSpecialStatusEnabled: boolean;
+  /** 叠在其他页面上打开时不把记账方式写进地址。 */
+  syncMethodUrl?: boolean;
 };
 
 /**
@@ -56,6 +61,8 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
   const w = useNewTransactionStepFlow({
     initialMethod: props.initialMethod ?? "merchant",
     ledgerId: props.ledgerId,
+    onClose: props.onClose,
+    syncMethodUrl: props.syncMethodUrl,
   });
   const [merchantTouched, setMerchantTouched] = useState(false);
   const [transferTouched, setTransferTouched] = useState(false);
@@ -116,6 +123,7 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
         activeKey={w.method}
         order={entryMethodOrder}
         renderPane={renderMethod}
+        rootAttributes={{ [navigationRevealLayerAttribute]: true }}
       />
       {w.presetsOpen ? (
         <BackLayerScope level={transactionBackLayerLevels.creation}>

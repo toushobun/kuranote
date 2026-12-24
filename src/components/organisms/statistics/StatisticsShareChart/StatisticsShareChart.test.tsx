@@ -13,16 +13,31 @@ const slices = [
   { amount: 50, id: "other", isOther: true, name: "其他", percent: 5 },
 ];
 
+function renderChart() {
+  return render(
+    <StatisticsShareChart
+      centerLabel="总支出"
+      currency="JPY"
+      sliceHref={(slice) => `/transactions?category=${slice.id}`}
+      slices={slices}
+      total="1000"
+    />,
+  );
+}
+
 describe("StatisticsShareChart", () => {
-  it("中间显示合计，图例列出每个扇区的百分比", () => {
-    render(
-      <StatisticsShareChart
-        centerLabel="总支出"
-        currency="JPY"
-        slices={slices}
-        total="1000"
-      />,
+  it("图例点进分类明细，「其他」不能点（#1337）", () => {
+    renderChart();
+
+    expect(screen.getByRole("link", { name: /买菜/ })).toHaveAttribute(
+      "href",
+      "/transactions?category=a",
     );
+    expect(screen.queryByRole("link", { name: /其他/ })).toBeNull();
+  });
+
+  it("中间显示合计，图例列出每个扇区的百分比", () => {
+    renderChart();
 
     expect(screen.getByText("总支出")).toBeInTheDocument();
     expect(screen.getByText("¥1,000")).toBeInTheDocument();
@@ -35,14 +50,7 @@ describe("StatisticsShareChart", () => {
   });
 
   it("只在足够宽的扇区上写百分比", () => {
-    const { container } = render(
-      <StatisticsShareChart
-        centerLabel="总支出"
-        currency="JPY"
-        slices={slices}
-        total="1000"
-      />,
-    );
+    const { container } = renderChart();
 
     expect(
       [...container.querySelectorAll("text")].map((text) => text.textContent),

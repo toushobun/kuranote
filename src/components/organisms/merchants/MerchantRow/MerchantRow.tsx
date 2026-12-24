@@ -1,18 +1,10 @@
 "use client";
 
-import KeyboardArrowRightRoundedIcon from "@mui/icons-material/KeyboardArrowRightRounded";
-import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import type { ReactNode } from "react";
-
-import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { merchantText } from "config/merchantText";
 import { merchantEditHref } from "config/paths";
-import { SortableDragHandle } from "molecules/ui/SortableList/SortableDragHandle/SortableDragHandle";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
-import { designTokens } from "theme/theme";
+import { ManagedListRow } from "organisms/listSelection/ManagedListRow/ManagedListRow";
 import type { Merchant } from "types/merchants";
 
 type MerchantRowProps = {
@@ -31,81 +23,25 @@ export function MerchantRow({
   handleProps,
   merchant,
 }: MerchantRowProps) {
-  const content = (
-    <>
-      <EntityAvatar
-        iconUrl={merchant.icon_url}
-        kind="merchant"
-        name={merchant.display_name}
-        size={36}
-        toneKey={merchant.id}
-      />
-      <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Typography
-          noWrap
-          sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.4 }}
-        >
-          {merchant.display_name}
-        </Typography>
-        {caption ? (
-          <Typography
-            color="textSecondary"
-            component="p"
-            noWrap
-            sx={{ lineHeight: 1.4 }}
-            variant="caption"
-          >
-            {caption}
-          </Typography>
-        ) : null}
-      </Box>
-    </>
-  );
-  let trailing: ReactNode = null;
-  if (canManageMerchants && handleProps) {
-    trailing = (
-      <SortableDragHandle
-        handleProps={handleProps}
-        name={merchant.display_name}
-      />
-    );
-  }
-
   return (
-    <Stack
-      data-merchant-row-id={merchant.id}
-      direction="row"
-      sx={{ alignItems: "center" }}
-    >
-      {canManageMerchants ? (
-        <NavigationFeedbackLink
-          aria-label={merchantText.editMerchantLabel(merchant.display_name)}
-          href={merchantEditHref(merchant.id)}
-          sx={rowSx}
-        >
-          {content}
-          {handleProps ? null : (
-            <KeyboardArrowRightRoundedIcon sx={{ color: "text.secondary" }} />
-          )}
-        </NavigationFeedbackLink>
-      ) : (
-        <Box sx={rowSx}>{content}</Box>
-      )}
-      {trailing}
-    </Stack>
+    <ManagedListRow
+      actionLabel={merchantText.editMerchantLabel(merchant.display_name)}
+      caption={caption}
+      handleProps={canManageMerchants ? handleProps : undefined}
+      href={canManageMerchants ? merchantEditHref(merchant.id) : undefined}
+      id={merchant.id}
+      leading={
+        <EntityAvatar
+          iconUrl={merchant.icon_url}
+          kind="merchant"
+          name={merchant.display_name}
+          size={36}
+          toneKey={merchant.id}
+        />
+      }
+      // 多选删除（#1327）只给能管理商家的人。
+      selectable={canManageMerchants}
+      title={merchant.display_name}
+    />
   );
 }
-
-const rowSx = {
-  alignItems: "center",
-  borderRadius: `${designTokens.radius.sm}px`,
-  color: "text.primary",
-  display: "flex",
-  flex: 1,
-  gap: 1.25,
-  justifyContent: "flex-start",
-  minHeight: 52,
-  minWidth: 0,
-  py: 0.5,
-  textAlign: "left",
-} as const;

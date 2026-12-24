@@ -3,12 +3,15 @@
 import { describe, expect, it } from "vitest";
 
 import * as accountRoutes from "internal/account/router";
+import * as activityLogRoutes from "internal/activityLog/router";
+import * as apiTokenRoutes from "internal/apiToken/router";
 import * as authRoutes from "internal/auth/router";
 import * as categoryRoutes from "internal/category/router";
 import * as exchangeRateRoutes from "internal/exchangeRate/router";
 import * as ledgerManagementRoutes from "internal/ledger/router";
 import * as ledgerInviteRoutes from "internal/ledger/inviteRouter";
 import * as merchantRoutes from "internal/merchant/router";
+import * as recurringRoutes from "internal/recurring/router";
 import { internalModules } from "internal/moduleRegistry";
 import { apiRouter } from "internal/router";
 import * as statisticsRoutes from "internal/statistics/router";
@@ -30,6 +33,17 @@ type RouteSpec = {
 };
 
 const routeSpecs: RouteSpec[] = [
+  {
+    basePath: "/api-tokens",
+    expectedRoutes: {
+      createApiTokenRoute: { method: "post", path: "/" },
+      getCurrentApiTokenRoute: { method: "get", path: "/current" },
+      listApiTokensRoute: { method: "get", path: "/" },
+      revokeApiTokenRoute: { method: "delete", path: "/{tokenId}" },
+    },
+    moduleName: "apiToken",
+    namespace: apiTokenRoutes,
+  },
   {
     basePath: "/ledgers",
     expectedRoutes: {
@@ -83,11 +97,16 @@ const routeSpecs: RouteSpec[] = [
   {
     basePath: "/ledgers",
     expectedRoutes: {
+      batchArchiveCategoriesRoute: {
+        method: "post",
+        path: "/{ledgerId}/categories/batch-delete",
+      },
       archiveCategoryRoute: {
         method: "delete",
         path: "/{ledgerId}/categories/{categoryId}",
       },
       createCategoryRoute: { method: "post", path: "/{ledgerId}/categories" },
+      listCategoriesRoute: { method: "get", path: "/{ledgerId}/categories" },
       reorderCategoriesRoute: {
         method: "put",
         path: "/{ledgerId}/categories/order",
@@ -116,6 +135,7 @@ const routeSpecs: RouteSpec[] = [
         path: "/{ledgerId}/invites",
       },
       createLedgerRoute: { method: "post", path: "/" },
+      listAccessibleLedgersRoute: { method: "get", path: "/" },
       listPendingLedgerInvitesRoute: {
         method: "get",
         path: "/{ledgerId}/invites",
@@ -146,6 +166,10 @@ const routeSpecs: RouteSpec[] = [
         path: "/{ledgerId}/merchants/options",
       },
       listMerchantsRoute: { method: "get", path: "/{ledgerId}/merchants" },
+      batchArchiveMerchantsRoute: {
+        method: "post",
+        path: "/{ledgerId}/merchants/batch-delete",
+      },
       updateMerchantRoute: {
         method: "patch",
         path: "/{ledgerId}/merchants/{merchantId}",
@@ -153,6 +177,56 @@ const routeSpecs: RouteSpec[] = [
     },
     moduleName: "merchant",
     namespace: merchantRoutes,
+  },
+  {
+    basePath: "/ledgers",
+    expectedRoutes: {
+      createRecurringEntryRoute: {
+        method: "post",
+        path: "/{ledgerId}/recurring-entries",
+      },
+      deleteRecurringEntryRoute: {
+        method: "delete",
+        path: "/{ledgerId}/recurring-entries/{entryId}",
+      },
+      getRecurringEntryRoute: {
+        method: "get",
+        path: "/{ledgerId}/recurring-entries/{entryId}",
+      },
+      listRecurringEntriesRoute: {
+        method: "get",
+        path: "/{ledgerId}/recurring-entries",
+      },
+      previewRecurringDatesRoute: {
+        method: "post",
+        path: "/{ledgerId}/recurring-entries/preview-dates",
+      },
+      skipRecurringOccurrenceRoute: {
+        method: "post",
+        path: "/{ledgerId}/recurring-entries/{entryId}/skip",
+      },
+      updateRecurringEntryRoute: {
+        method: "put",
+        path: "/{ledgerId}/recurring-entries/{entryId}",
+      },
+    },
+    moduleName: "recurring",
+    namespace: recurringRoutes,
+  },
+  {
+    basePath: "/ledgers",
+    expectedRoutes: {
+      listActivitiesRoute: {
+        method: "get",
+        path: "/{ledgerId}/activities",
+      },
+      undoActivityRoute: {
+        method: "post",
+        path: "/{ledgerId}/activities/{activityId}/undo",
+      },
+    },
+    moduleName: "activityLog",
+    namespace: activityLogRoutes,
   },
   {
     basePath: "/exchange-rates",
@@ -199,6 +273,21 @@ const routeSpecs: RouteSpec[] = [
         path: "/{transactionRecordId}/attachments",
       },
       createTransactionRoute: { method: "post", path: "/" },
+      batchVoidTransactionsRoute: { method: "post", path: "/batch-delete" },
+      getTransactionDetailRoute: {
+        method: "get",
+        path: "/{transactionRecordId}",
+      },
+      listTransactionGroupItemsRoute: {
+        method: "get",
+        path: "/groups/{groupKey}/items",
+      },
+      listTransactionGroupsRoute: { method: "get", path: "/groups" },
+      searchTransactionGroupItemsRoute: {
+        method: "get",
+        path: "/search/groups/{monthKey}/items",
+      },
+      searchTransactionGroupsRoute: { method: "get", path: "/search/groups" },
       updateTransactionRoute: {
         method: "patch",
         path: "/{transactionRecordId}",
@@ -288,10 +377,13 @@ describe("internal route registry", () => {
       { basePath: "/ledgers", name: "account" },
       { basePath: "/ledgers", name: "category" },
       { basePath: "/ledgers", name: "merchant" },
+      { basePath: "/ledgers", name: "recurring" },
+      { basePath: "/ledgers", name: "activityLog" },
       { basePath: "/exchange-rates", name: "exchangeRate" },
       { basePath: "/transactions", name: "transaction" },
       { basePath: "/statistics", name: "statistics" },
       { basePath: "/users", name: "user" },
+      { basePath: "/api-tokens", name: "apiToken" },
     ]);
   });
 

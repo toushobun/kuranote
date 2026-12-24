@@ -10,7 +10,9 @@ import {
   activityMembers,
   activityNames,
   activityTarget,
+  entityTarget,
   ledgerActivity,
+  merchantMergeActivity,
   updateTarget,
 } from "test/activityLogFixtures";
 
@@ -87,5 +89,25 @@ describe("ActivityLogDetailDrawer", () => {
     expect(
       screen.queryByRole("button", { name: m.undo }),
     ).not.toBeInTheDocument();
+  });
+
+  it("商家改名：列出名称改前改后，没有查看记录", () => {
+    renderDrawer(ledgerActivity({ targets: [entityTarget()] }));
+
+    expect(screen.getByText("商家 · 全家")).toBeInTheDocument();
+    expect(screen.getByText("FamilyMart")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: m.viewRecord }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("合并：先列商家再列记录", () => {
+    renderDrawer(merchantMergeActivity);
+
+    expect(
+      screen.getByText(`商家 · 全家${m.archivedSuffix}`),
+    ).toBeInTheDocument();
+    expect(screen.getByText("商家 · 7-Eleven")).toBeInTheDocument();
+    expect(screen.getAllByText("全家 · ¥1,280")).toHaveLength(2);
   });
 });

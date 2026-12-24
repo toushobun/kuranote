@@ -37,6 +37,7 @@ export function TransactionItemHiddenFields({
   return (
     <>
       <input name="itemCategoryId" type="hidden" value={item.categoryId} />
+      <input name="itemNote" type="hidden" value={item.note ?? ""} />
       <input
         name="itemPersistedId"
         type="hidden"

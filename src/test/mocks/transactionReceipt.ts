@@ -40,6 +40,25 @@ export const receiptItemsOptions: ItemsStepOptions = {
   multiAccountPaymentEnabled: true,
   transactionItemSpecialStatusEnabled: true,
 };
+/** 带系统分类「税费」的小票（#1414 合计改大自动加税费明细）。 */
+export const receiptTaxItemsOptions: ItemsStepOptions = {
+  ...receiptItemsOptions,
+  categoryOptions: [
+    ...receiptItemsOptions.categoryOptions,
+    {
+      id: "tax",
+      name: "税费",
+      parentId: null,
+      parentName: null,
+      systemKey: "consumption_tax",
+      type: "expense",
+    },
+  ],
+  initialItems: [
+    { categoryId: "lunch", amount: "800" },
+    { categoryId: "storage", amount: "200" },
+  ],
+};
 /** 分类带 KuraNote 图标 key 的真实小票场景（按大分类分组显示）。 */
 export const receiptIconItemsOptions: ItemsStepOptions = {
   ...receiptItemsOptions,

@@ -1,6 +1,12 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   emptyStatisticsViewFixture,
@@ -9,10 +15,25 @@ import {
 import { UserThemeProvider } from "theme/UserThemeProvider";
 import type { StatisticsViewData } from "types/statistics";
 
-import { StatisticsTemplate } from "./Statistics";
+import {
+  StatisticsLoadingFlowTabs,
+  StatisticsPageHeader,
+  StatisticsTemplate,
+} from "./Statistics";
+
+const searchParamsMock = vi.hoisted(() => ({
+  current: new URLSearchParams(),
+}));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useSearchParams: () => searchParamsMock.current,
+}));
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
+  vi.restoreAllMocks();
 });
 
 function renderStatistics(view: StatisticsViewData = statisticsViewFixture) {
@@ -72,6 +93,23 @@ describe("StatisticsTemplate", () => {
     expect(screen.queryByText("食费 / 买菜")).not.toBeInTheDocument();
   });
 
+  it("点排行进明细前按返回网址记下滚动位置", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "scrollY", "get").mockReturnValue(820);
+    renderStatistics();
+    await user.click(screen.getByRole("button", { name: "商家" }));
+
+    const link = screen.getByRole("link", { name: /业务超市/ });
+    link.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(link);
+
+    expect(
+      sessionStorage.getItem(
+        "kuranote:return-scroll:/statistics?month=2026-12&ranking=merchant",
+      ),
+    ).toBe("820");
+  });
+
   it("切换到收入后显示收入的合计、趋势与排行", async () => {
     const user = userEvent.setup();
     renderStatistics();
@@ -108,5 +146,27 @@ describe("StatisticsTemplate", () => {
     expect(
       within(container).queryByRole("heading", { name: "分类占比" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("统计页加载画面", () => {
+  it("月份还没读到：箭头按钮照常显示，不带链接", () => {
+    render(<StatisticsPageHeader />);
+
+    expect(screen.getByRole("heading", { name: "统计" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "上个月" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "下个月" })).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("支出 / 收入按网址里的收支方向显示", () => {
+    searchParamsMock.current = new URLSearchParams("flow=income");
+    render(<StatisticsLoadingFlowTabs />);
+
+    expect(screen.getByRole("button", { name: "收入" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    searchParamsMock.current = new URLSearchParams();
   });
 });

@@ -19,6 +19,8 @@ export function SortableDragHandle({
     <IconButton
       {...handleProps}
       aria-label={sortableText.handleLabel(name)}
+      // 从把手开始的手势只用于拖动排序，不触发列表行左滑（#1387）。
+      data-swipe-ignore=""
       size="small"
       sx={[
         { cursor: "grab", touchAction: "none" },

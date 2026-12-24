@@ -74,13 +74,11 @@ export function WizardDialog({
     if (pane?.active) pane.setDialogLabel({ titled, ariaLabel });
   }, [pane, titled, ariaLabel]);
   const closeButton = (
-    <IconButton
-      aria-label={closeLabel}
+    <WizardDialogCloseButton
       disabled={disabled}
+      label={closeLabel}
       onClick={requestClose}
-    >
-      <CloseRoundedIcon />
-    </IconButton>
+    />
   );
   const header = (
     <Box
@@ -158,3 +156,20 @@ const completeHeaderSx = {
 };
 
 const startHeaderSx = { justifyContent: "flex-start" };
+
+/** 向导弹窗标题栏的关闭按钮；记一笔的加载画面里也直接显示。 */
+export function WizardDialogCloseButton({
+  disabled = false,
+  label,
+  onClick,
+}: {
+  disabled?: boolean;
+  label: string;
+  onClick?: () => void;
+}) {
+  return (
+    <IconButton aria-label={label} disabled={disabled} onClick={onClick}>
+      <CloseRoundedIcon />
+    </IconButton>
+  );
+}

@@ -8,15 +8,32 @@ import Stack from "@mui/material/Stack";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
 
 import { KuraIcon, type KuraIconName } from "atoms/icons";
-import { bottomNavigationRouteGroups, routePaths } from "config/paths";
+import {
+  bottomNavigationRouteGroups,
+  routePaths,
+  transactionsNewEntryHref,
+} from "config/paths";
+import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
-import { navigationFixedLayerName } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
+import {
+  duringNavigationRevealSelector,
+  elementCenter,
+  isPlainLeftClick,
+  navigationFixedLayerName,
+  useNavigationTransition,
+} from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
+import type { NavigationDirection } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 import { embeddedPageSelector } from "utils/embeddedPage";
 
-import { bottomNavigationLayout } from "../bottomNavigationLayout";
+import {
+  bottomNavigationLayout,
+  quickRecordButtonAttribute,
+} from "../bottomNavigationLayout";
 
 const transactionEditPathPattern = /^\/transactions\/[^/]+\/edit$/;
 const settingsSectionPaths = [
@@ -26,6 +43,44 @@ const settingsSectionPaths = [
   routePaths.merchants,
   routePaths.settings,
 ];
+
+/** 导航从左到右的顺序，决定切换时页面往哪边滑。 */
+const bottomNavigationOrder = [
+  ...bottomNavigationRouteGroups.left,
+  ...bottomNavigationRouteGroups.right,
+].map((route): string => route.href);
+
+function isTransactionFormPath(pathname: string) {
+  return (
+    pathname === routePaths.transactionsNew ||
+    transactionEditPathPattern.test(pathname)
+  );
+}
+
+function isBottomNavSelected(pathname: string, href: string) {
+  if (isTransactionFormPath(pathname)) return false;
+
+  if (href === routePaths.settings) {
+    return settingsSectionPaths.some(
+      (path) => pathname === path || pathname.startsWith(`${path}/`),
+    );
+  }
+
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** 从当前页切到目标标签时页面滑动的方向；当前不在任何标签下或是同一标签时不滑动。 */
+function tabSlideDirection(
+  pathname: string,
+  href: string,
+): NavigationDirection | null {
+  const from = bottomNavigationOrder.findIndex((tab) =>
+    isBottomNavSelected(pathname, tab),
+  );
+  const to = bottomNavigationOrder.indexOf(href);
+  if (from < 0 || to < 0 || from === to) return null;
+  return to > from ? "tabRight" : "tabLeft";
+}
 
 const bottomNavigationIconNames = {
   [routePaths.dashboard]: "home",
@@ -76,20 +131,27 @@ export function BottomNavigationBar({
     setPendingHref(null);
   }
   const pathname = pendingHref ?? currentPathname;
-  const isTransactionFormPage =
-    pathname === routePaths.transactionsNew ||
-    transactionEditPathPattern.test(pathname);
-  const isBottomNavSelected = (href: string) => {
-    if (isTransactionFormPage) return false;
+  const startNavigation = useNavigationTransition();
+  const quickRecordHref = transactionsNewEntryHref({
+    method: "merchant",
+    // 关闭记一笔后回到当前页面（#1373）。
+    returnTo: getTransactionReturnTo(currentPathname),
+  });
 
-    if (href === routePaths.settings) {
-      return settingsSectionPaths.some(
-        (path) => pathname === path || pathname.startsWith(`${path}/`),
-      );
-    }
-
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  // 带转场的跳转：先同步切到目标的选中状态（被截进转场画面），再开始动画。
+  // 不能做动画时什么都不拦，交给 Link 原样跳转（onNavigate 仍会切选中状态）。
+  function navigateWithTransition(
+    event: MouseEvent<HTMLElement>,
+    href: string,
+    pendingTarget: string,
+    direction: NavigationDirection | null,
+  ) {
+    if (!startNavigation || !direction || !isPlainLeftClick(event)) return;
+    const origin =
+      direction === "expand" ? elementCenter(event.currentTarget) : undefined;
+    flushSync(() => setPendingHref(pendingTarget));
+    if (startNavigation(href, direction, origin)) event.preventDefault();
+  }
 
   return (
     <Paper
@@ -108,6 +170,7 @@ export function BottomNavigationBar({
         right: 0,
         // 推入切页时底部导航单独成层、固定不动。
         viewTransitionName: navigationFixedLayerName,
+        [duringNavigationRevealSelector]: { viewTransitionName: "none" },
         WebkitBackdropFilter: "blur(20px)",
         zIndex: bottomNavigationLayout.navigationZIndex,
         // 叠在记账页上的管理页不显示底部导航，避免在叠层里跳去别的主页面。
@@ -138,8 +201,16 @@ export function BottomNavigationBar({
               }
               key={route.href}
               label={route.label}
+              onClick={(event) =>
+                navigateWithTransition(
+                  event,
+                  route.href,
+                  route.href,
+                  tabSlideDirection(currentPathname, route.href),
+                )
+              }
               onNavigate={() => setPendingHref(route.href)}
-              selected={isBottomNavSelected(route.href)}
+              selected={isBottomNavSelected(pathname, route.href)}
             />
           ))}
           {canWriteTransactions ? (
@@ -148,7 +219,16 @@ export function BottomNavigationBar({
               component={Link}
               disableFocusRipple
               disableRipple
-              href={routePaths.transactionsNew}
+              href={quickRecordHref}
+              onClick={(event) =>
+                navigateWithTransition(
+                  event,
+                  quickRecordHref,
+                  routePaths.transactionsNew,
+                  "expand",
+                )
+              }
+              {...{ [quickRecordButtonAttribute]: true }}
               onNavigate={() => setPendingHref(routePaths.transactionsNew)}
               variant="text"
               sx={{
@@ -206,8 +286,16 @@ export function BottomNavigationBar({
               }
               key={route.href}
               label={route.label}
+              onClick={(event) =>
+                navigateWithTransition(
+                  event,
+                  route.href,
+                  route.href,
+                  tabSlideDirection(currentPathname, route.href),
+                )
+              }
               onNavigate={() => setPendingHref(route.href)}
-              selected={isBottomNavSelected(route.href)}
+              selected={isBottomNavSelected(pathname, route.href)}
             />
           ))}
         </Stack>

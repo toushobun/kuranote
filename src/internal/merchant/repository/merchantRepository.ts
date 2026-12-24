@@ -186,11 +186,6 @@ const merchantAliasWriteBusinessErrorCodes = {
   merchant_tags_invalid: merchantErrorCodes.merchantTagInvalid,
 } as const;
 
-const merchantTagWriteBusinessErrorCodes = {
-  merchant_tag_link_invalid: merchantErrorCodes.merchantTagInvalid,
-  merchant_tags_invalid: merchantErrorCodes.merchantTagInvalid,
-} as const;
-
 const merchantReorderBusinessErrorCodes = {
   ledger_not_found: merchantErrorCodes.ledgerInvalid,
   merchant_order_invalid: merchantErrorCodes.merchantOrderInvalid,
@@ -254,6 +249,9 @@ export type CreateMerchantInput = {
   siteUrl: string | null;
   tagIds?: string[];
   userId: string;
+  /** 新增时一起写入的别名与显示名（导入等不带别名的入口可省略）。 */
+  addedAliases?: string[];
+  preferredAlias?: string | null;
 };
 
 export type UpdateMerchantInput = CreateMerchantInput & {
@@ -262,9 +260,9 @@ export type UpdateMerchantInput = CreateMerchantInput & {
   archivedAliasIds: string[];
   preferredAlias: string | null;
 };
-export type ArchiveMerchantInput = {
+export type ArchiveMerchantsInput = {
   ledgerId: string;
-  merchantId: string;
+  merchantIds: string[];
   userId: string;
 };
 export type MergeMerchantsInput = {
@@ -290,7 +288,8 @@ export interface MerchantRepository {
     ledgerId: string,
     merchantIds: string[],
   ): Promise<{ merchantId: string; name: string }[]>;
-  archiveMerchant(input: ArchiveMerchantInput): Promise<boolean>;
+  /** 归档仍有效的商家，返回实际归档的个数（已归档、不存在的不算）。 */
+  archiveMerchants(input: ArchiveMerchantsInput): Promise<number>;
   archiveTag(ledgerId: string, tagId: string): Promise<boolean>;
   createMerchant(input: CreateMerchantInput): Promise<string>;
   createTag(input: CreateMerchantTagInput): Promise<string>;
@@ -684,7 +683,7 @@ export function createSupabaseMerchantRepository(
       });
     },
 
-    async archiveMerchant(input) {
+    async archiveMerchants(input) {
       const { error, count } = await supabase
         .from("merchant")
         .update(
@@ -696,20 +695,23 @@ export function createSupabaseMerchantRepository(
           },
           { count: "exact" },
         )
-        .eq("id", input.merchantId)
+        .in("id", input.merchantIds)
         .eq("ledger_id", input.ledgerId)
         .eq("is_archived", false);
 
       if (error) {
         fail(
-          "[merchant] failed to archive merchant",
+          "[merchant] failed to archive merchants",
           merchantErrorCodes.archiveFailed,
           getMerchantErrorMessage(merchantErrorCodes.archiveFailed),
-          { ledgerId: input.ledgerId, merchantId: input.merchantId },
+          {
+            ledgerId: input.ledgerId,
+            merchantCount: input.merchantIds.length,
+          },
           error,
         );
       }
-      return count === 1;
+      return count ?? 0;
     },
 
     async archiveTag(ledgerId, tagId) {
@@ -731,6 +733,8 @@ export function createSupabaseMerchantRepository(
 
     async createMerchant(input) {
       const { data, error } = await supabase.rpc("create_merchant_with_tags", {
+        p_added_aliases: input.addedAliases ?? [],
+        p_preferred_alias: input.preferredAlias ?? null,
         p_icon_url: input.iconUrl,
         p_ledger_id: input.ledgerId,
         p_name: input.name,
@@ -747,7 +751,7 @@ export function createSupabaseMerchantRepository(
           { ledgerId: input.ledgerId },
           error,
           merchantErrorCodes.createFailed,
-          merchantTagWriteBusinessErrorCodes,
+          merchantAliasWriteBusinessErrorCodes,
         );
       }
 

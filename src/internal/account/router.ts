@@ -22,6 +22,7 @@ import {
   standardMutationErrorStatuses,
 } from "internal/shared/http/openApiErrorResponses";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -29,6 +30,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const getAccountsRoute = createRoute({
+  tags: [openApiTags.account],
+  summary: "账户列表",
   method: "get",
   path: "/{ledgerId}/accounts",
   request: { params: accountLedgerParamsSchema },
@@ -42,6 +45,8 @@ export const getAccountsRoute = createRoute({
 });
 
 export const createAccountRoute = createRoute({
+  tags: [openApiTags.account],
+  summary: "新增账户",
   method: "post",
   path: "/{ledgerId}/accounts",
   request: {
@@ -60,6 +65,8 @@ export const createAccountRoute = createRoute({
 });
 
 export const updateAccountRoute = createRoute({
+  tags: [openApiTags.account],
+  summary: "修改账户",
   method: "patch",
   path: "/{ledgerId}/accounts/{accountId}",
   request: {
@@ -78,6 +85,8 @@ export const updateAccountRoute = createRoute({
 });
 
 export const archiveAccountRoute = createRoute({
+  tags: [openApiTags.account],
+  summary: "删除（归档）账户",
   method: "delete",
   path: "/{ledgerId}/accounts/{accountId}",
   request: { params: accountParamsSchema },

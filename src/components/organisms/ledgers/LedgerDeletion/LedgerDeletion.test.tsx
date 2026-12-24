@@ -43,7 +43,7 @@ function setup(
       loadImpact={loadImpact}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "删除" }));
+  fireEvent.click(screen.getByRole("button", { name: "删除账本" }));
   return action;
 }
 async function secondStep(name?: string) {
@@ -198,7 +198,7 @@ describe("LedgerDeletion", () => {
     expect(screen.getByRole("button", { name: "永久删除" })).toBeEnabled();
   });
   describe("视觉样式", () => {
-    it("入口说明使用次要文字颜色", () => {
+    it("入口是一行红字的删除账本", () => {
       renderDeletion(
         <LedgerDeletion
           ledger={ledgerDeletionFixture.ledger}
@@ -206,10 +206,11 @@ describe("LedgerDeletion", () => {
           loadImpact={loadLedgerDeletionImpactWith()}
         />,
       );
-      expect(
-        getComputedStyle(screen.getByText(/永久删除此账本及其中的全部/)).color,
-      ).toBe(hexToRgb(theme.palette.text.secondary));
+      expect(getComputedStyle(screen.getByText("删除账本")).color).toBe(
+        hexToRgb(theme.palette.error.main),
+      );
     });
+
     it("两步标题使用区块标题字重，第二步账本名单独加粗", async () => {
       setup();
       const fontWeight = String(typographyStyles.cardTitle.fontWeight);

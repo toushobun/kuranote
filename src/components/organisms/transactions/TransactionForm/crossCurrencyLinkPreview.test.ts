@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import {
+  convertLinkAmountForAccountCurrency,
   formatCrossCurrencyRate,
   previewCrossCurrencyLink,
 } from "./crossCurrencyLinkPreview";
@@ -87,5 +88,40 @@ describe("Issue #1147 跨币种退款与报销预览", () => {
       value: "23.81",
       date: "11/20",
     });
+  });
+});
+
+describe("convertLinkAmountForAccountCurrency", () => {
+  it.each([
+    ["2000", "JPY", "CNY", 1, 23.8124, "83.99"],
+    ["83.99", "CNY", "JPY", 23.8124, 1, "2000"],
+    ["10.00", "USD", "CNY", 150, 21, "71.43"],
+  ])(
+    "原支出 JPY：%s %s 换成 %s",
+    (amount, fromCurrency, toCurrency, fromRate, toRate, expected) => {
+      expect(
+        convertLinkAmountForAccountCurrency({
+          amount,
+          fromCurrency,
+          toCurrency,
+          targetCurrency: "JPY",
+          fromRate,
+          toRate,
+        }),
+      ).toBe(expected);
+    },
+  );
+
+  it("金额无效时不换算", () => {
+    expect(
+      convertLinkAmountForAccountCurrency({
+        amount: "",
+        fromCurrency: "JPY",
+        toCurrency: "CNY",
+        targetCurrency: "JPY",
+        fromRate: 1,
+        toRate: 23.8124,
+      }),
+    ).toBeNull();
   });
 });

@@ -76,17 +76,8 @@ export function AccountsTemplate({
 
   return (
     <SettingsPageLayout
-      action={
-        canManageAccounts ? (
-          <CreateButton
-            href={routePaths.accountsNew}
-            size="small"
-            sx={settingsPageActionButtonSx}
-          >
-            {accountPageMessages.create}
-          </CreateButton>
-        ) : null
-      }
+      stickyHeader
+      action={canManageAccounts ? <AccountCreateButton /> : null}
       back={{
         href: routePaths.settings,
         label: accountPageMessages.backToSettings,
@@ -96,23 +87,7 @@ export function AccountsTemplate({
       <Stack spacing={1.35}>
         <AccountSummaryCard accounts={accounts} baseCurrency={baseCurrency} />
 
-        <Stack direction="row" spacing={0.7} sx={filterRowSx}>
-          <AccountTypeFilterChip
-            label="全部"
-            selected={selectedType === "all"}
-            onClick={() => setSelectedType("all")}
-          />
-          {accountTypeOptions
-            .filter((option) => option.value !== "other")
-            .map((option) => (
-              <AccountTypeFilterChip
-                key={option.value}
-                label={option.label}
-                selected={selectedType === option.value}
-                onClick={() => setSelectedType(option.value)}
-              />
-            ))}
-        </Stack>
+        <AccountTypeFilterRow onChange={setSelectedType} value={selectedType} />
 
         <AccountList
           accounts={filteredAccounts}
@@ -136,6 +111,48 @@ export function AccountsTemplate({
         title={saveSuccessDialogText.title}
       />
     </SettingsPageLayout>
+  );
+}
+
+/** 账户管理页右上角的「新增账户」；加载画面里也直接显示。 */
+export function AccountCreateButton() {
+  return (
+    <CreateButton
+      href={routePaths.accountsNew}
+      size="small"
+      sx={settingsPageActionButtonSx}
+    >
+      {accountPageMessages.create}
+    </CreateButton>
+  );
+}
+
+/** 账户类型筛选：「全部」+ 各账户类型；加载画面里显示「全部」选中的同一排。 */
+export function AccountTypeFilterRow({
+  onChange,
+  value,
+}: {
+  onChange?: (value: AccountTypeFilter) => void;
+  value: AccountTypeFilter;
+}) {
+  return (
+    <Stack direction="row" spacing={0.7} sx={filterRowSx}>
+      <AccountTypeFilterChip
+        label={accountPageMessages.allTypes}
+        selected={value === "all"}
+        onClick={() => onChange?.("all")}
+      />
+      {accountTypeOptions
+        .filter((option) => option.value !== "other")
+        .map((option) => (
+          <AccountTypeFilterChip
+            key={option.value}
+            label={option.label}
+            selected={value === option.value}
+            onClick={() => onChange?.(option.value)}
+          />
+        ))}
+    </Stack>
   );
 }
 

@@ -42,6 +42,7 @@ function createContainer(
     category: {
       service: {
         archive: vi.fn(),
+        archiveMany: vi.fn(),
         create: vi.fn(),
         findSummariesByIds: vi.fn(),
         getCategoriesView: vi.fn(),
@@ -54,7 +55,9 @@ function createContainer(
         ...overrides,
       },
     },
+    apiToken: {} as RequestContainer["apiToken"],
     activityLog: {} as RequestContainer["activityLog"],
+    recurring: {} as RequestContainer["recurring"],
     dataImport: {} as RequestContainer["dataImport"],
     dataExport: {} as RequestContainer["dataExport"],
     ledger: {} as RequestContainer["ledger"],
@@ -90,6 +93,29 @@ function createApp(
 
 describe("category router", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  it("读取分类列表返回 200 与记账可选分类", async () => {
+    const categories = [
+      {
+        icon_name: "dining",
+        id: categoryId,
+        name: "餐饮",
+        parent_id: null,
+        system_key: null,
+        type: "expense",
+      },
+    ];
+    const listActiveSummaries = vi.fn().mockResolvedValue(categories);
+    const app = createApp(createContainer({ listActiveSummaries }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/categories`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ categories });
+    expect(listActiveSummaries).toHaveBeenCalledWith({ ledgerId, userId });
+  });
 
   it("创建分类时校验参数、调用 Service、返回 201 并刷新分类页", async () => {
     const create = vi.fn();
@@ -280,5 +306,37 @@ describe("category router", () => {
       },
     });
     expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("categoryRouter 批量删除", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("去重后批量归档小分类，返回删除与跳过的数量", async () => {
+    const archiveMany = vi
+      .fn()
+      .mockResolvedValue({ deletedCount: 1, skippedCount: 1 });
+    const app = createApp(createContainer({ archiveMany }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/categories/batch-delete`,
+      {
+        body: JSON.stringify({ categoryIds: [categoryId, categoryId] }),
+        headers,
+        method: "POST",
+      },
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      deletedCount: 1,
+      skippedCount: 1,
+    });
+    expect(archiveMany).toHaveBeenCalledWith({
+      categoryIds: [categoryId],
+      ledgerId,
+      userId,
+    });
+    expect(revalidatePath).toHaveBeenCalledWith(routePaths.categories);
   });
 });

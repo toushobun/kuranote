@@ -28,6 +28,7 @@ import {
 import { createOpenApiErrorResponses } from "internal/shared/http/openApiErrorResponses";
 import { jsonBodySyntaxMiddleware } from "internal/shared/middleware/jsonBodySyntaxMiddleware";
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
+import { openApiTags } from "internal/shared/http/openApiTags";
 
 const errorResponses = createOpenApiErrorResponses(
   errorResponseSchema,
@@ -39,6 +40,8 @@ const errorResponses = createOpenApiErrorResponses(
 );
 
 export const loginRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "邮箱登录",
   method: "post",
   path: "/login",
   request: {
@@ -54,6 +57,8 @@ export const loginRoute = createRoute({
 });
 
 export const registerRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "注册",
   method: "post",
   path: "/register",
   request: {
@@ -71,6 +76,8 @@ export const registerRoute = createRoute({
 });
 
 export const checkRegisterEmailAvailabilityRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "检查邮箱是否可注册",
   method: "post",
   path: "/register/email-availability",
   request: {
@@ -92,6 +99,8 @@ export const checkRegisterEmailAvailabilityRoute = createRoute({
 });
 
 export const requestRegisterOtpRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "发送注册验证码",
   method: "post",
   path: "/register/otp/request",
   request: {
@@ -111,6 +120,8 @@ export const requestRegisterOtpRoute = createRoute({
 });
 
 export const submitRegisterOtpRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "提交注册验证码",
   method: "post",
   path: "/register/otp/verify",
   request: {
@@ -130,6 +141,8 @@ export const submitRegisterOtpRoute = createRoute({
 });
 
 export const startGoogleAuthRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "开始 Google 登录",
   method: "post",
   path: "/oauth/google/start",
   request: {
@@ -151,6 +164,8 @@ export const startGoogleAuthRoute = createRoute({
 });
 
 export const getSessionRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "当前登录状态",
   method: "get",
   path: "/session",
   responses: {
@@ -163,6 +178,8 @@ export const getSessionRoute = createRoute({
 });
 
 export const logoutRoute = createRoute({
+  tags: [openApiTags.auth],
+  summary: "退出登录",
   method: "delete",
   path: "/session",
   responses: {

@@ -24,3 +24,9 @@ export function revalidateUserProfileMutation(): void {
 export function revalidateTransactionColorSchemeMutation(): void {
   revalidatePath(routePaths.settingsPreferences);
 }
+
+/** 问候语设置写入成功后失效首页与 App 偏好设置页。 */
+export function revalidateHomeGreetingSettingsMutation(): void {
+  revalidatePath(routePaths.dashboard);
+  revalidatePath(routePaths.settingsPreferences);
+}

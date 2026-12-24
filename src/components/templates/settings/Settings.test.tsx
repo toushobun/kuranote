@@ -53,7 +53,7 @@ describe("SettingsTemplate", () => {
       getEntryLabels(
         within(container).getByRole("region", { name: "应用 / 支持" }),
       ),
-    ).toEqual(["App 偏好设置", "帮助与反馈", "关于 KuraNote"]);
+    ).toEqual(["App 偏好设置", "帮助与反馈", "关于暮记"]);
   });
 
   it("个人主页、管理类入口与 App 偏好设置跳转到对应页面", () => {
@@ -113,5 +113,12 @@ describe("SettingsTemplate", () => {
 
     expect(within(container).queryByText("退出登录")).not.toBeInTheDocument();
     expect(container.querySelector("form")).toBeNull();
+  });
+
+  it("加载画面不传账本名：菜单照常显示，账本名先不显示", () => {
+    const { container } = render(<SettingsTemplate />);
+
+    const personal = within(container).getByRole("region", { name: "个人" });
+    expect(getEntryLabels(personal)).toEqual(["个人主页", "账本管理"]);
   });
 });

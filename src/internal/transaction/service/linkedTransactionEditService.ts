@@ -50,6 +50,10 @@ type NormalEditInitialValues = Extract<
 type ExistingItem = NormalEditInitialValues["items"][number];
 type SubmittedItem = UpdateNormalTransactionInput["items"][number];
 
+function sameItemNote(submitted: SubmittedItem, existing: ExistingItem) {
+  return (submitted.note ?? null) === (existing.note || null);
+}
+
 function hasPositiveAmount(value: string | undefined): boolean {
   const amount = Number(value ?? "0");
   return Number.isFinite(amount) && amount > 0;
@@ -264,7 +268,8 @@ function collectSiblingItemsIfChanged(
         (submitted.refundedItemId ?? null) !==
           (current.refundCandidate?.id ?? null) ||
         (submitted.reimbursementItemId ?? null) !==
-          (current.reimbursementCandidate?.id ?? null)
+          (current.reimbursementCandidate?.id ?? null) ||
+        !sameItemNote(submitted, current)
       );
     });
   return changed ? siblingItems : null;
@@ -410,7 +415,8 @@ export function createLinkedTransactionEditService({
           targetChanged ||
           ((isLinkedIncome(existing) || isLinkedTarget(existing)) &&
             submitted.manuallySettled !== undefined) ||
-          !sameAmount(submitted.amount, existing.amount)
+          !sameAmount(submitted.amount, existing.amount) ||
+          !sameItemNote(submitted, existing)
         ) {
           changedLinkedItems.push({ existing, submitted });
         }
@@ -429,6 +435,7 @@ export function createLinkedTransactionEditService({
           amount: submitted.amount,
           categoryId: submitted.categoryId,
           expectedUpdatedAt,
+          note: submitted.note ?? null,
           transactionItemId: existing.id,
           ...((isLinkedIncome(existing) || isLinkedTarget(existing)) &&
           submitted.manuallySettled !== undefined

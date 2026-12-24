@@ -39,6 +39,7 @@ export function ImportJobHistoryTemplate({
 }) {
   return (
     <SettingsPageLayout
+      stickyHeader
       back={{
         href: routePaths.settingsData,
         label: dataTransferBackMessages.backToEntry,

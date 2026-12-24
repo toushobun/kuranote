@@ -1,0 +1,11 @@
+/** 中文界面显示的 App 名称（英文名 KuraNote 只在英文界面使用）。 */
+export const appName = "暮记";
+
+/** App 简介（浏览器 / 桌面 App 元数据）。 */
+export const appDescription = `${appName} 家庭生活记录工具`;
+
+/** 首页「暮记」字标：单色透明 PNG，作遮罩按主题填渐变色。 */
+export const appWordmarkSrc = "/assets/kura-brand/wordmark.png";
+
+/** 首页字标右上角的小爪印（单色 SVG 遮罩）。 */
+export const appWordmarkPawSrc = "/assets/kura-brand/paw.svg";

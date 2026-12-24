@@ -55,6 +55,12 @@ vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
   getCurrentLedgerOrRedirect: mocks.readLedgerData,
   requireCurrentUserAndLedger: mocks.readLedgerData,
 }));
+vi.mock("internal/user/adapter/next/loadHomeGreetingSettings", () => ({
+  loadHomeGreetingSettings: vi.fn(async () => ({
+    enabled: true,
+    holidayCountries: ["CN"],
+  })),
+}));
 vi.mock("internal/ledger/adapter/next/loadLedgerSetupWizard", () => ({
   loadLedgerSetupInProgressSummary: mocks.loadLedgerSetupInProgressSummary,
 }));

@@ -1,11 +1,10 @@
 import Box from "@mui/material/Box";
-import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
-import { transactionPageMessages } from "config/transactionMessages";
+import { TransactionsPageHeader } from "templates/transactions/TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "templates/transactions/TransactionsSkeleton";
+import { TransactionsStickyHeader } from "templates/transactions/TransactionsStickyHeader";
 import {
   transactionPageContentSx,
   transactionPageFrameSx,
@@ -22,16 +21,9 @@ export default function TransactionsLoadingPage() {
         sx={transactionPageFrameSx}
       >
         <Stack spacing={2.2} sx={transactionPageContentSx}>
-          <Stack direction="row" sx={headerSx}>
-            <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
-              {transactionPageMessages.title}
-            </Typography>
-
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
-              <Skeleton variant="circular" width={40} height={40} />
-              <Skeleton variant="circular" width={40} height={40} />
-            </Stack>
-          </Stack>
+          <TransactionsStickyHeader>
+            <TransactionsPageHeader />
+          </TransactionsStickyHeader>
 
           <TransactionsSkeleton />
         </Stack>
@@ -39,8 +31,3 @@ export default function TransactionsLoadingPage() {
     </LoadingFade>
   );
 }
-
-const headerSx = {
-  alignItems: "center",
-  justifyContent: "space-between",
-};

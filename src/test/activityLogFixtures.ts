@@ -2,8 +2,11 @@ import type {
   ActivityLogNames,
   ActivityLogPage,
   ActivityMember,
+  ActivityEntitySnapshot,
+  ActivityEntityTarget,
   ActivityRecordSnapshot,
-  ActivityTarget,
+  ActivityRecordTarget,
+  ActivitySettingTarget,
   LedgerActivity,
 } from "internal/activityLog";
 
@@ -25,7 +28,12 @@ export const activityNames: ActivityLogNames = {
     "account-cash": { currency: "JPY", name: "现金" },
     "account-card": { currency: "JPY", name: "信用卡" },
   },
-  categories: { "category-food": "餐饮", "category-daily": "日用品" },
+  categories: {
+    "category-food": "餐饮",
+    "category-daily": "日用品",
+    "category-life": "生活",
+    "category-eat": "饮食",
+  },
   merchants: { "merchant-family": "全家", "merchant-uniqlo": "优衣库" },
 };
 
@@ -54,8 +62,8 @@ export function activitySnapshot(
 }
 
 export function activityTarget(
-  overrides: Partial<ActivityTarget> = {},
-): ActivityTarget {
+  overrides: Partial<ActivityRecordTarget> = {},
+): ActivityRecordTarget {
   const summary = {
     accountId: "account-cash",
     amount: 1280,
@@ -116,6 +124,8 @@ export function ledgerActivity(
     actorUserId: "user-a",
     createdAt: "2026-12-23T02:40:00.000Z",
     id: "activity-1",
+    recurringAuto: false,
+    viaApiToken: false,
     targetCount: targets.length,
     targets,
     undoOf: null,
@@ -171,3 +181,114 @@ export const activityLogPageFixture: ActivityLogPage = {
   names: activityNames,
   nextCursor: null,
 };
+
+export function entitySnapshot(
+  overrides: Partial<ActivityEntitySnapshot> = {},
+): ActivityEntitySnapshot {
+  return {
+    aliases: [],
+    archived: false,
+    name: "全家",
+    note: null,
+    tagIds: [],
+    websiteUrl: null,
+    ...overrides,
+  };
+}
+
+/** 商家改名：FamilyMart → 全家。 */
+export function entityTarget(
+  overrides: Partial<ActivityEntityTarget> = {},
+): ActivityEntityTarget {
+  return {
+    after: { archived: false, kind: null, name: "全家", parentId: null },
+    afterSnapshot: entitySnapshot(),
+    before: { archived: false, kind: null, name: "FamilyMart", parentId: null },
+    beforeSnapshot: entitySnapshot({ name: "FamilyMart" }),
+    change: "update",
+    targetId: "merchant-family",
+    targetType: "merchant",
+    undoStatus: "ok",
+    ...overrides,
+  };
+}
+
+/** 鄧把「全家」合并到「7-Eleven」，影响 2 笔记录。 */
+export const merchantMergeActivity = ledgerActivity({
+  id: "activity-merge",
+  targetCount: 4,
+  targets: [
+    entityTarget({
+      after: { archived: true, kind: null, name: "全家", parentId: null },
+      afterSnapshot: entitySnapshot({ archived: true }),
+      before: { archived: false, kind: null, name: "全家", parentId: null },
+      beforeSnapshot: entitySnapshot(),
+      change: "delete",
+    }),
+    entityTarget({
+      after: { archived: false, kind: null, name: "7-Eleven", parentId: null },
+      afterSnapshot: entitySnapshot({
+        aliases: [{ alias: "全家", id: "alias-1", preferred: false }],
+        name: "7-Eleven",
+      }),
+      before: { archived: false, kind: null, name: "7-Eleven", parentId: null },
+      beforeSnapshot: entitySnapshot({ name: "7-Eleven" }),
+      targetId: "merchant-seven",
+    }),
+    activityTarget({ change: "update", targetId: "record-m1" }),
+    activityTarget({ change: "update", targetId: "record-m2" }),
+  ],
+});
+
+/** 账本设置 / 成员 / 邀请 / 导入（只记录）：默认是账本改名「家庭账本」→「我们的账本」。 */
+export function settingTarget(
+  overrides: Partial<ActivitySettingTarget> = {},
+): ActivitySettingTarget {
+  const ledgerSnapshot = {
+    baseCurrency: "JPY",
+    multiAccountPaymentEnabled: false,
+    specialStatusEnabled: false,
+  };
+  return {
+    after: {
+      failureCount: null,
+      name: "我们的账本",
+      role: null,
+      successCount: null,
+    },
+    afterSnapshot: { ...ledgerSnapshot, name: "我们的账本" },
+    before: {
+      failureCount: null,
+      name: "家庭账本",
+      role: null,
+      successCount: null,
+    },
+    beforeSnapshot: { ...ledgerSnapshot, name: "家庭账本" },
+    change: "update",
+    targetId: "ledger-1",
+    targetType: "ledger",
+    undoStatus: "unsupported",
+    ...overrides,
+  };
+}
+
+/** 鄧导入了「随手记.xlsx」：成功 120 笔、失败 3 笔。 */
+export const importActivity = ledgerActivity({
+  id: "activity-import",
+  targets: [
+    settingTarget({
+      after: {
+        failureCount: 3,
+        name: "随手记.xlsx",
+        role: null,
+        successCount: 120,
+      },
+      afterSnapshot: null,
+      before: null,
+      beforeSnapshot: null,
+      change: "create",
+      targetId: "import-1",
+      targetType: "import",
+    }),
+  ],
+});

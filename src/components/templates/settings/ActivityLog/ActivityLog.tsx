@@ -1,20 +1,22 @@
 "use client";
 
-import ArrowDropDownRoundedIcon from "@mui/icons-material/ArrowDropDownRounded";
-import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
 import Divider from "@mui/material/Divider";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { routePaths } from "config/paths";
-import type { ActivityLogPage } from "internal/activityLog";
+import {
+  activityFilterTypes,
+  type ActivityFilterType,
+  type ActivityLogPage,
+} from "internal/activityLog";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
+import { ActivityMemberFilter } from "organisms/settings/ActivityMemberFilter/ActivityMemberFilter";
 import { ActivityLogDetailDrawer } from "organisms/settings/ActivityLogDetailDrawer/ActivityLogDetailDrawer";
 import { ActivityLogRow } from "organisms/settings/ActivityLogRow/ActivityLogRow";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -24,7 +26,7 @@ import type {
 } from "types/activityLog";
 import {
   formatActivityTime,
-  getActivityMember,
+  getActivityActor,
   getActivityTargetText,
   getActivityUndoView,
   getActivityVerb,
@@ -32,6 +34,11 @@ import {
 } from "utils/activityLogDisplay";
 
 import { useActivityLog } from "./useActivityLog";
+
+const targetTypeFilters: (ActivityFilterType | null)[] = [
+  null,
+  ...activityFilterTypes,
+];
 
 export type ActivityLogTemplateProps = {
   /** 当前用户能否写记录（只读成员看不到撤回）。 */
@@ -42,6 +49,35 @@ export type ActivityLogTemplateProps = {
   now?: Date;
   undoAction: UndoLedgerActivityAction;
 };
+
+/** 操作记录的对象类型筛选（全部 / 记录 / 商家…）；加载画面里显示「全部」选中的同一排。 */
+export function ActivityTargetTypeFilterRow({
+  onChange,
+  value,
+}: {
+  onChange?: (type: ActivityFilterType | null) => void;
+  value: ActivityFilterType | null;
+}) {
+  return (
+    <Stack
+      direction="row"
+      spacing={0.75}
+      sx={{ overflowX: "auto", pb: 0.25, scrollbarWidth: "none" }}
+    >
+      {targetTypeFilters.map((type) => (
+        <Chip
+          color={type === value ? "primary" : "default"}
+          key={type ?? "all"}
+          label={type ? m.targetLabels[type] : m.allTypes}
+          onClick={() => {
+            if (type !== value) onChange?.(type);
+          }}
+          variant={type === value ? "filled" : "outlined"}
+        />
+      ))}
+    </Stack>
+  );
+}
 
 /** 操作记录（#1324）：谁对哪笔记录做了什么，7 天内可以撤回。 */
 export function ActivityLogTemplate({
@@ -55,54 +91,32 @@ export function ActivityLogTemplate({
   const { page } = log;
   const groups = groupActivitiesByDay(page.activities, now);
   const members = Object.values(page.members);
-  const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
-  const filterLabel = log.actorUserId
-    ? (page.members[log.actorUserId]?.name ?? m.unknownMember)
-    : m.allMembers;
+  const { actorUserId, targetType } = log.filters;
+
+  const filterRow = (
+    <ActivityTargetTypeFilterRow
+      onChange={(type) => log.changeFilters({ targetType: type })}
+      value={targetType}
+    />
+  );
 
   return (
     <SettingsPageLayout
+      stickyHeader
       back={{ href: routePaths.settings, label: m.backToSettings }}
+      action={
+        members.length > 1 ? (
+          <ActivityMemberFilter
+            members={members}
+            onChange={(userId) => log.changeFilters({ actorUserId: userId })}
+            value={actorUserId}
+          />
+        ) : undefined
+      }
       title={m.title}
+      toolbar={filterRow}
     >
       <Stack spacing={1.5}>
-        {members.length > 1 ? (
-          <Stack direction="row">
-            <Button
-              aria-haspopup="menu"
-              color={log.actorUserId ? "primary" : "inherit"}
-              endIcon={<ArrowDropDownRoundedIcon />}
-              onClick={(event) => setFilterAnchor(event.currentTarget)}
-              size="small"
-              sx={{ borderRadius: 999 }}
-              variant="outlined"
-            >
-              {filterLabel}
-            </Button>
-            <Menu
-              anchorEl={filterAnchor}
-              onClose={() => setFilterAnchor(null)}
-              open={filterAnchor !== null}
-            >
-              {[
-                { name: m.allMembers, userId: null as string | null },
-                ...members,
-              ].map((member) => (
-                <MenuItem
-                  key={member.userId ?? "all"}
-                  onClick={() => {
-                    setFilterAnchor(null);
-                    if (member.userId !== log.actorUserId)
-                      log.changeActor(member.userId);
-                  }}
-                  selected={member.userId === log.actorUserId}
-                >
-                  {member.name}
-                </MenuItem>
-              ))}
-            </Menu>
-          </Stack>
-        ) : null}
         {page.activities.length === 0 && !log.loading ? (
           <Typography
             color="textSecondary"
@@ -129,10 +143,7 @@ export function ActivityLogTemplate({
                       <Fragment key={activity.id}>
                         {index > 0 ? <Divider /> : null}
                         <ActivityLogRow
-                          actor={getActivityMember(
-                            page.members,
-                            activity.actorUserId,
-                          )}
+                          actor={getActivityActor(page.members, activity)}
                           actorUserId={activity.actorUserId}
                           canUndo={canUndo && view.kind === "available"}
                           onOpen={() => log.openDetail(activity.id)}
@@ -171,9 +182,7 @@ export function ActivityLogTemplate({
       <ActivityLogDetailDrawer
         activity={log.selected}
         actor={
-          log.selected
-            ? getActivityMember(page.members, log.selected.actorUserId)
-            : null
+          log.selected ? getActivityActor(page.members, log.selected) : null
         }
         canUndo={canUndo}
         names={page.names}

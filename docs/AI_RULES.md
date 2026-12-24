@@ -151,6 +151,15 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 与「外科手术式修改」的关系：review 结论不受“不清理原有死码”的限制，发现即判定；若结论为 **改** 但超出当前 PR 范围，需在 review 结论中写明并拆出 follow-up Issue，而不是降级为“可改可不改”。
 - Review 最终输出一份“尽可能减少维护成本”的结果清单：逐条列出问题、结论（改 / 不改）与理由，作者据此直接执行，不需要再次判断。
 
+## API 与 Swagger
+
+- 网页上能做的记账相关操作（新增、修改、删除、批量操作、明细查询 / 筛选 / 搜索、各类设置），都要同时提供 HTTP API，并出现在 Swagger 文档（`/api/docs`，由 `/api/openapi.json` 生成）里。网页本身仍按「后端规则」用 Server Component 直连 Service、Server Action 写入；API 是给外部程序（以后包括 GPT）调用的同一套能力。
+- 新功能或给现有功能加新操作时，同一个 PR 内在对应模块的 `router.ts` 增加 Route（新模块要在 `moduleRegistry.ts` 登记），Controller 只调用与 Server Action 相同的 Service，不另写一套业务逻辑。
+- 每个 Route 必须写 `tags`（取自 `internal/shared/http/openApiTags.ts`，新分组在那里加）与中文 `summary`，参数或返回不直观时补一句 `description`；请求与响应用 zod schema 声明。
+- 按 `ledgerId` 操作账本的接口先用 `internal/shared/http/accessibleLedger` 的 `requireAccessibleLedger` 确认成员资格；写接口挂 `sameOriginMiddleware`，写入成功后调用与 Server Action 相同的 revalidate 函数。
+- 新 Route 要登记进 `routeRegistry.test.ts`，并补 Router 测试（成功状态码、参数校验失败 400、Service 调用参数）。
+- API 令牌（`Authorization: Bearer`，给 GPT 等外部程序用）只能调用 `internal/apiToken/util/apiTokenRouteScope.ts` 白名单里的接口，并且只能操作令牌所属账本；外部程序也需要的新接口要加进白名单（写明 ledgerId 的位置、是否需要「可记账」、operationId），删除、账本设置、成员与令牌管理等接口不加。白名单同时决定 GPT 用精简文档 `/api/openapi-gpt.json` 的内容（最多 30 个接口）。
+
 ## 依赖管理
 
 - 能用 MUI、Supabase 或现有依赖解决的，禁止引入新 npm 包。
@@ -192,6 +201,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
     "&:hover": { bgcolor: "action.hover" },
   },
   ```
+- 底部导航栏固定在屏幕最下方（`appZIndex.bottomNavigation`），会盖住同层级以下的所有内容。页面内容由 `AppShell` 统一留出底部空间；自己写的固定 / 贴底元素（底部抽屉、贴底按钮、提示条等）必须显示在导航栏之上或避开它：底部抽屉用共用 `BottomSheetDrawer`（默认已在导航栏之上），贴底按钮与提示条用 `bottomNavigationLayout` 的偏移量。新页面、新弹层做完要在带底部导航的真实页面里确认最下面的内容没被挡住。
 
 ## 交互反馈
 
@@ -199,10 +209,11 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 灰色 `disabled` 只表示输入不完整、权限不足等真正不能按的情况；处理中旁边的取消等按钮可继续按原有逻辑禁用。
 - 按钮有按下反馈（约 0.97 缩放、轻微加深、约 120ms），动效尊重 `prefers-reduced-motion`。
 - 请求开始立即锁定；持续 150ms 才显示处理中转圈；一旦显示至少保持 400ms。这些值统一放在 `designTokens.motion.actionButton`，不要在业务层复制计时器。
-- 进入下一层页面的列表项 / 卡片统一用 `src/components/atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink.tsx`：按下时内容变淡（不画主题色或灰色背景块、不用波纹，点击框大小形状各异也不别扭），点击后新页从右推入、旧页向左退（`NavigationTransitionProvider`，View Transitions）。返回上一层用 `PageBackButton`（反向滑出）。底部导航切换、浏览器 / 手势返回不加推入动画；不要故意停顿，骨架照常显示。
+- 进入下一层页面的列表项 / 卡片统一用 `src/components/atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink.tsx`：按下时整行 / 整张卡片叠与展开行相同的文字色 10% 状态层（`rowPressColors`，不用主题色、灰色波纹或内容变淡；列表有左右内边距时用 `navigationPressBleedVar` 让颜色贴到边缘），点击后新页从右推入、旧页向左退（`NavigationTransitionProvider`，View Transitions）。返回上一层用 `PageBackButton`（同一缓动曲线反向滑出）。底部导航切换、浏览器 / 手势返回不加推入动画；不要故意停顿，骨架照常显示。
 - 展开 / 收起、选择等不跳转的整行按钮：按下颜色要盖满整行（左右贴到卡片边缘，旁边有编辑 / 拖动等操作时连操作区一起），复用 `src/theme/actionHoverSx.ts` 的 `rowPressSx`（按钮本身就是整行）或 `rowPressWithinSx`（颜色画在整行容器上），搭配 `disableRipple`。颜色为文字色 10%（悬停 5%），按下立刻上色、松手淡出，不用灰色波纹、中性灰或主题色。
 - 新增交互时，逐一确认按下、处理中、完成、失败阶段的用户反馈是否明确；成功 / 失败提示仍按现有业务方式处理。
 - 加载状态分两种：进入新页面（路由的 `loading.tsx` / 首屏）或整块内容换成新结果（切换筛选等）用骨架；在现有内容上继续加载（展开分组、滚动加载更多、抽屉内读取候选等）统一用 `src/components/atoms/ui/InlineLoading/InlineLoading.tsx` 的居中小转圈，不放骨架、不加说明文字，也不要各自插入 `CircularProgress`。
+- 路由 `loading.tsx` / 骨架里，按钮、切换、筛选、搜索框、固定的菜单入口与标题直接显示真实组件（与页面共用同一个组件，不另画一份），只有要读取的数据画成骨架。读取完成前不能操作的包在 `src/components/atoms/ui/LoadingInert/LoadingInert.tsx` 里（样子不变、不变灰），只是跳转的链接照常可点。
 - 页面里的后台读取（展开分组、滚动加载更多、筛选结果等）不要放进 `startTransition(async () => …)`：React 19 会让之后的页面跳转等它完成，点底部导航既不出骨架也不跳转。统一用 `src/lib/react/useBackgroundTask.ts` 记录处理中。
 
 ## 界面文案（不过度说明）

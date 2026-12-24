@@ -3,6 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
+import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { CreateButton } from "atoms/ui/CreateButton";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { ledgerPageMessages } from "config/ledgerMessages";
@@ -23,11 +24,14 @@ export default function LedgersLoadingPage() {
         role="status"
       >
         <SettingsPageLayout
+          stickyHeader
           action={
-            // 新增账本打开向导需要页面就绪，加载中显示禁用状态的同一按钮
-            <CreateButton disabled size="small" sx={settingsPageActionButtonSx}>
-              {ledgerPageMessages.create}
-            </CreateButton>
+            // 新增账本打开向导需要页面就绪：直接显示同一按钮，读取完成前不能点
+            <LoadingInert>
+              <CreateButton size="small" sx={settingsPageActionButtonSx}>
+                {ledgerPageMessages.create}
+              </CreateButton>
+            </LoadingInert>
           }
           back={{
             href: routePaths.settings,

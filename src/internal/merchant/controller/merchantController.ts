@@ -2,6 +2,7 @@ import type { z } from "@hono/zod-openapi";
 
 import { revalidateMerchantMutation } from "internal/merchant/adapter/next/revalidate";
 import {
+  batchArchiveMerchantsRequestSchema,
   createMerchantRequestSchema,
   merchantLedgerParamsSchema,
   merchantListQuerySchema,
@@ -83,4 +84,19 @@ export const archiveMerchantHandler = async (
     .merchant.service.archiveMerchant(c.req.valid("param"));
   revalidateMerchantMutation();
   return c.json({ ok: true as const }, 200);
+};
+
+export const batchArchiveMerchantsHandler = async (
+  c: ControllerContext<{
+    json: z.infer<typeof batchArchiveMerchantsRequestSchema>;
+    param: MerchantLedgerParams;
+  }>,
+) => {
+  requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  const summary = await c.get("container").merchant.service.archiveMerchants({
+    ledgerId: c.req.valid("param").ledgerId,
+    merchantIds: [...new Set(c.req.valid("json").merchantIds)],
+  });
+  if (summary.deletedCount > 0) revalidateMerchantMutation();
+  return c.json(summary, 200);
 };

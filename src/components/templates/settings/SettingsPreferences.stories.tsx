@@ -3,6 +3,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userErrorMessages, type UserThemeKey } from "internal/user";
 import type { ThemeKeyActionState } from "types/user";
 
+import { echoHomeGreetingSettingsAction } from "organisms/settings/HomeGreetingSettings/homeGreetingSettingsTestUtils";
+
 import { SettingsPreferencesTemplate } from "./SettingsPreferences";
 
 const meta = {
@@ -12,6 +14,8 @@ const meta = {
     userTheme: { initialThemeKey: "emeraldMorning" },
   },
   args: {
+    homeGreetingSettings: { enabled: true, holidayCountries: ["CN"] },
+    updateHomeGreetingSettingsAction: echoHomeGreetingSettingsAction,
     updateThemeKeyAction: async (
       _state: ThemeKeyActionState,
       formData: FormData,

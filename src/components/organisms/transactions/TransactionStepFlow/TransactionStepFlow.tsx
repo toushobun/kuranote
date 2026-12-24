@@ -12,7 +12,6 @@ import {
   transactionBackLayerLevels,
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
-import Button from "@mui/material/Button";
 import DialogContent from "@mui/material/DialogContent";
 import { TransactionConfirmStep } from "../TransactionConfirmStep/TransactionConfirmStep";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
@@ -22,6 +21,7 @@ import { EntryMethodDrawer } from "organisms/transactions/EntryMethodDrawer/Entr
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { TransactionStepFlowProps } from "./TransactionStepFlow.types";
 import { useTransactionStepFlow } from "./useTransactionStepFlow";
+import { EntryMethodSwitchButton } from "organisms/transactions/EntryMethodDrawer/EntryMethodSwitchButton";
 
 /** 从商家记账：直接在小票内选择商家和填写。 */
 export function TransactionStepFlow(props: TransactionStepFlowProps) {
@@ -61,13 +61,10 @@ function TransactionStepFlowContent(
         closeLabel={m.close}
         title={m.title}
         titleAction={
-          <Button
-            size="small"
+          <EntryMethodSwitchButton
             disabled={w.saving}
             onClick={() => w.setMethodOpen(true)}
-          >
-            {m.switchMethod}
-          </Button>
+          />
         }
       >
         <DialogContent

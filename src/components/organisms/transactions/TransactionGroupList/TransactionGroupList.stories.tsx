@@ -9,6 +9,7 @@ import { toTransactionLinkCandidates } from "internal/transaction";
 import { TransactionLinkCandidateCards } from "organisms/transactions/TransactionLinkCandidateCards/TransactionLinkCandidateCards";
 
 import { TransactionGroupList } from "./TransactionGroupList";
+import { transactionListPageDecorator } from "organisms/transactions/transactionListStoryDecorator";
 
 const groups: TransactionDateGroup[] = [
   {
@@ -87,6 +88,7 @@ const refundCandidateItems: TransactionListItem[] = [
 const meta = {
   title: "Organisms/Transactions/TransactionGroupList",
   component: TransactionGroupList,
+  decorators: [transactionListPageDecorator],
   args: {
     groups,
   },

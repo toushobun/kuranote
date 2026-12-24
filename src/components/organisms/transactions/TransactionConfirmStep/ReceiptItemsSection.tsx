@@ -151,11 +151,21 @@ export function ReceiptItemsSection({
         error={invalid}
         errorLabel={invalid && !!item.amount.trim()}
         subline={
-          (businessStatus ||
+          (item.note ||
+            businessStatus ||
             missingLinkKind ||
             isLinkedIncome ||
             (invalid && excessDecimals)) && (
             <>
+              {item.note && (
+                <Typography
+                  variant="caption"
+                  color="textSecondary"
+                  sx={itemNoteSx}
+                >
+                  {item.note}
+                </Typography>
+              )}
               {missingLinkKind ? (
                 <TransactionBusinessBadge
                   currency={currency}
@@ -367,6 +377,7 @@ export function ReceiptItemsSection({
  * 下面的数值是扣除这些已占空间后的补足量。未选分类的明细保留 40px 行盒（上方约 13px），
  * 所以组后接未选分类时只需补 8px 就是 C。
  */
+const itemNoteSx = { overflowWrap: "anywhere" };
 const manualSettlementSwitchSx = {
   m: 0,
   width: "100%",

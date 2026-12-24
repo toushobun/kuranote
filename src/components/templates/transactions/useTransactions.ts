@@ -12,7 +12,10 @@ import type {
 } from "types/transactions";
 import { defaultTransactionFilters } from "types/transactions";
 
-import { transactionsListHref } from "./transactionListUrl";
+import {
+  transactionsListHref,
+  type TransactionListDisplaySettings,
+} from "./transactionListUrl";
 import { transactionFilterMessages } from "./transactionFilterConfig";
 import {
   buildActiveFilterChips,
@@ -26,6 +29,8 @@ export type UseTransactionsParams = {
   filterOptions: TransactionFilterOptions;
   /** 网址里带的筛选（#1279），由服务端校验后与 timeGroupView 一起读取。 */
   initialFilters?: TransactionFilters;
+  /** 从统计页点进来时的返回目标（#1337），改筛选时保留在网址里。 */
+  returnTo?: string;
   isLoading: boolean;
   loadFilteredGroupItemsAction?: (
     groupBy: TransactionGroupBy,
@@ -57,6 +62,7 @@ type ApplyGroupAndFiltersOptions = {
 export function useTransactions({
   filterOptions,
   initialFilters = defaultTransactionFilters,
+  returnTo,
   isLoading,
   loadFilteredGroupItemsAction,
   loadFilteredGroupsAction,
@@ -79,6 +85,8 @@ export function useTransactions({
     string | null
   >(null);
   const [isPending, runTask] = useBackgroundTask();
+  // 批量删除后重新读取列表时加一，让明细列表重新挂载（按保存的展开与滚动位置恢复）。
+  const [viewVersion, setViewVersion] = useState(0);
   const latestRequestIdRef = useRef(0);
 
   const appliedFilterKey = useMemo(
@@ -150,7 +158,7 @@ export function useTransactions({
     options: ApplyGroupAndFiltersOptions = {},
   ) {
     if (!loadGroupViewAction) {
-      replaceListUrl(nextGroupBy, nextFilters);
+      replaceListUrl({ filters: nextFilters, groupBy: nextGroupBy, returnTo });
       setAppliedFilters(nextFilters);
       setDraftFilters(nextFilters);
       setDraftGroupBy(nextGroupBy);
@@ -171,7 +179,11 @@ export function useTransactions({
 
         if (latestRequestIdRef.current !== requestId) return;
 
-        replaceListUrl(nextGroupBy, nextFilters);
+        replaceListUrl({
+          filters: nextFilters,
+          groupBy: nextGroupBy,
+          returnTo,
+        });
         setGroupView(nextView);
         setAppliedFilters(nextFilters);
         setDraftFilters(nextFilters);
@@ -209,6 +221,23 @@ export function useTransactions({
       return;
     }
     applyFromPage(groupView.groupBy, removeActiveFilter(appliedFilters, key));
+  }
+
+  /**
+   * 批量删除等改动后，按当前分组与筛选重新读取列表（不显示骨架）。
+   * 读取失败时保留原来的分组，列表重新挂载后各分组内容仍会重新读取。
+   */
+  async function refreshView() {
+    if (loadGroupViewAction) {
+      try {
+        setGroupView(
+          await loadGroupViewAction(groupView.groupBy, appliedFilters),
+        );
+      } catch {
+        // 分组合计读取失败不影响下面重新读取各分组的明细。
+      }
+    }
+    setViewVersion((version) => version + 1);
   }
 
   function openFilterDialog() {
@@ -256,9 +285,11 @@ export function useTransactions({
     onChangeDraftFilters: setDraftFilters,
     onChangeDraftGroupBy: setDraftGroupBy,
     openFilterDialog,
+    refreshView,
     removeFilter,
     resetDraftFilters,
     showFilterEmptyState,
+    viewVersion,
   };
 }
 
@@ -266,13 +297,6 @@ export function useTransactions({
  * 应用后的分组与筛选写进网址（#1279）：只换网址不重新读取页面，
  * 从记录页返回或刷新时由服务端按网址恢复。
  */
-function replaceListUrl(
-  groupBy: TransactionGroupBy,
-  filters: TransactionFilters,
-) {
-  globalThis.history.replaceState(
-    null,
-    "",
-    transactionsListHref({ filters, groupBy }),
-  );
+function replaceListUrl(settings: TransactionListDisplaySettings) {
+  globalThis.history.replaceState(null, "", transactionsListHref(settings));
 }

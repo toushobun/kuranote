@@ -3,6 +3,7 @@ import { mocked } from "storybook/test";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import type { TransactionRowItem } from "types/transactions";
 import { TransactionRowLink } from "./TransactionRowLink";
+import { transactionListPageDecorator } from "organisms/transactions/transactionListStoryDecorator";
 
 const basic: TransactionRowItem = {
   id: "00000000-0000-4000-8000-000000009001",
@@ -39,6 +40,7 @@ const photos = [
 const meta = {
   title: "Molecules/Transactions/TransactionRowLinkPhotos",
   component: TransactionRowLink,
+  decorators: [transactionListPageDecorator],
   beforeEach() {
     mocked(loadReceiptPhotos).mockResolvedValue(photos);
   },

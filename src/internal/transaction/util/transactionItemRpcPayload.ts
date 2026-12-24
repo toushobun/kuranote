@@ -10,6 +10,7 @@ export function toTransactionItemRpcPayload(item: TransactionItemInput) {
     amount: item.amount,
     categoryId: item.categoryId,
     id: item.id ?? null,
+    note: item.note ?? null,
     ...(item.refundedItemId ? { refundedItemId: item.refundedItemId } : {}),
     ...(item.reimbursementItemId
       ? { reimbursementItemId: item.reimbursementItemId }

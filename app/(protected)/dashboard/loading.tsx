@@ -1,12 +1,16 @@
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
-import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
-import { dashboardHeroLayout as heroLayout } from "templates/dashboard/dashboardLayout";
+import { DashboardRecentTransactionsHeader } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
+import { DashboardQuickActions } from "templates/dashboard/Dashboard";
+import { DashboardWordmark } from "templates/dashboard/DashboardWordmark";
+import {
+  dashboardContentFrameSx,
+  dashboardHeroLayout as heroLayout,
+} from "templates/dashboard/dashboardLayout";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 
@@ -17,13 +21,14 @@ export default function DashboardLoadingPage() {
         role="status"
         aria-label="页面数据加载中"
         aria-busy="true"
-        sx={dashboardLoadingFrameSx}
+        sx={dashboardContentFrameSx}
       >
         <DashboardHeroBackgroundSkeleton />
         <Stack spacing={1.8} sx={{ position: "relative", zIndex: 2 }}>
           <DashboardHeroPanelSkeleton />
           <AccountBalanceSkeleton />
-          <QuickActionsSkeleton />
+          {/* 快捷入口与「查看全部」是固定的入口，直接显示 */}
+          <DashboardQuickActions hasLedger />
           <RecentTransactionsSkeleton />
         </Stack>
       </SectionCard>
@@ -91,7 +96,7 @@ function DashboardHeroPanelSkeleton() {
           pt: heroLayout.welcomePaddingTop,
         }}
       >
-        <Skeleton width={128} sx={{ fontSize: heroLayout.titleFontSize }} />
+        <DashboardWordmark />
         <Stack
           spacing={heroLayout.greetingSpacing}
           sx={{
@@ -158,33 +163,10 @@ function AccountBalanceSkeleton() {
   );
 }
 
-function QuickActionsSkeleton() {
-  return (
-    <Box sx={quickActionGridSx}>
-      {[0, 1, 2, 3].map((index) => (
-        <SectionCard key={index} sx={quickActionSkeletonSx}>
-          <Stack spacing={0.7} sx={{ alignItems: "center" }}>
-            <Skeleton
-              variant="rounded"
-              width={28}
-              height={28}
-              sx={{ borderRadius: `${designTokens.radius.md}px` }}
-            />
-            <Skeleton width="72%" sx={{ fontSize: 11 }} />
-          </Stack>
-        </SectionCard>
-      ))}
-    </Box>
-  );
-}
-
 function RecentTransactionsSkeleton() {
   return (
     <Stack spacing={1}>
-      <Stack direction="row" sx={betweenSx}>
-        <Typography sx={{ fontSize: 15, fontWeight: 900 }}>最近记录</Typography>
-        <Skeleton width={48} sx={{ fontSize: 12 }} />
-      </Stack>
+      <DashboardRecentTransactionsHeader />
       <SectionCard sx={recentListSkeletonSx}>
         <Stack spacing={0}>
           {[0, 1, 2].map((index) => (
@@ -207,23 +189,6 @@ function RecentTransactionsSkeleton() {
     </Stack>
   );
 }
-
-const dashboardLoadingFrameSx = {
-  background: "var(--user-theme-page-bg)",
-  border: 0,
-  borderRadius: heroLayout.containerBorderRadius,
-  boxShadow: "none",
-  mb: bottomNavigationLayout.shellPaddingBottomOffset,
-  minHeight: "100dvh",
-  mx: { xs: -2, sm: "calc(50% - 50vw)" },
-  mt: -4,
-  overflow: "hidden",
-  px: heroLayout.containerPadding,
-  pb: bottomNavigationLayout.dashboardContentPaddingBottom,
-  pt: heroLayout.containerPadding,
-  position: "relative",
-  width: { xs: "calc(100% + 32px)", sm: "100vw" },
-};
 
 const summaryGridSx = {
   display: "grid",
@@ -255,19 +220,6 @@ const accountRowSkeletonSx = {
   borderTop: userThemeCardBorder,
   minHeight: 40,
   py: 0.75,
-};
-
-const quickActionGridSx = {
-  display: "grid",
-  gap: 0.75,
-  gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-};
-
-const quickActionSkeletonSx = {
-  borderRadius: `${designTokens.radius.lg}px`,
-  minHeight: 68,
-  px: 0.7,
-  py: 1,
 };
 
 const recentListSkeletonSx = {

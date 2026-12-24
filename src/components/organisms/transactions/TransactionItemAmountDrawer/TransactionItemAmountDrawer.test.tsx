@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   renderEntryComponent,
@@ -156,6 +156,45 @@ describe("TransactionItemAmountDrawer", () => {
     props.view.rerender(<TransactionItemAmountDrawer {...props} />);
     expect(display()).toHaveTextContent("¥ 800");
     press("确定");
-    expect(props.onConfirm).toHaveBeenLastCalledWith("800");
+    expect(props.onConfirm).toHaveBeenLastCalledWith("800", "");
+  });
+
+  describe("明细备注", () => {
+    function renderWithNote(note: string) {
+      const props = { ...setup("JPY", [], "598"), note };
+      // 备注在每次打开时读入，所以先关再开。
+      props.view.rerender(
+        <TransactionItemAmountDrawer {...props} open={false} />,
+      );
+      props.view.rerender(<TransactionItemAmountDrawer {...props} />);
+      return props;
+    }
+
+    it("不传 note 时不显示备注输入框", () => {
+      setup();
+      expect(screen.queryByLabelText("明细备注")).not.toBeInTheDocument();
+    });
+
+    it("备注和金额一起点「确定」才写入，前后空白去掉", () => {
+      const props = renderWithNote("牛すき焼き重");
+      const input = screen.getByLabelText("明细备注");
+      expect(input).toHaveValue("牛すき焼き重");
+      fireEvent.change(input, { target: { value: "  オムライス弁当 " } });
+      expect(props.onConfirm).not.toHaveBeenCalled();
+      press("确定");
+      expect(props.onConfirm).toHaveBeenLastCalledWith("598", "オムライス弁当");
+    });
+
+    it("关闭后再打开回到原来的备注", () => {
+      const props = renderWithNote("牛すき焼き重");
+      fireEvent.change(screen.getByLabelText("明细备注"), {
+        target: { value: "改过" },
+      });
+      props.view.rerender(
+        <TransactionItemAmountDrawer {...props} open={false} />,
+      );
+      props.view.rerender(<TransactionItemAmountDrawer {...props} />);
+      expect(screen.getByLabelText("明细备注")).toHaveValue("牛すき焼き重");
+    });
   });
 });

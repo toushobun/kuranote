@@ -14,7 +14,7 @@ import {
   ledgerSettingsErrorMessages,
 } from "internal/ledger";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
-import { backFromGuard, setupGuardHistoryMock } from "test/mockGuardHistory";
+import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import type {
   LedgerSettingsActionState,
   LedgerSettingsStateAction,
@@ -97,7 +97,7 @@ afterEach(() => {
 });
 
 describe("LedgerSettingsActionStateTemplate", () => {
-  it("成员保存成功后仍保护账本草稿，账本保存后更新自己的基线", async () => {
+  it("成员保存成功后关闭弹窗并显示保存成功", async () => {
     const action = vi.fn(
       async (_state: LedgerSettingsActionState, data: FormData) => ({
         success: "保存成功",
@@ -105,34 +105,21 @@ describe("LedgerSettingsActionStateTemplate", () => {
       }),
     );
     renderTemplate(action);
-    const name = screen.getByLabelText("账本名称");
-    fireEvent.change(name, { target: { value: "旅行账本" } });
     fireEvent.click(screen.getByRole("button", { name: /配偶/ }));
     const member = screen.getByRole("dialog");
     fireEvent.change(within(member).getByLabelText("当前账本昵称"), {
       target: { value: "新昵称" },
     });
     fireEvent.click(within(member).getByRole("button", { name: "保存修改" }));
-    await waitFor(() => expect(member).not.toBeInTheDocument());
-    expect(name).toHaveValue("旅行账本");
 
-    await backFromGuard();
-    const prompt = screen.getByRole("dialog", { name: "尚未保存" });
-    fireEvent.click(within(prompt).getByRole("button", { name: "继续编辑" }));
-    await waitFor(() => expect(prompt).not.toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: "保存修改" }));
-    await waitFor(() => {
-      expect(action.mock.calls.map(([, data]) => data.get("intent"))).toEqual([
-        "member",
-        "ledger",
-      ]);
-      expect(window.history.state?.kuranoteUnsavedChanges?.position).toBe(
-        "base",
-      );
-    });
+    await waitFor(() => expect(member).not.toBeInTheDocument());
+    expect(screen.getByText("保存成功")).toBeInTheDocument();
+    expect(action.mock.calls.map(([, data]) => data.get("intent"))).toEqual([
+      "member",
+    ]);
   });
 
-  it("基础信息保存失败时显示反馈、保留输入且 URL 保持干净", async () => {
+  it("账本名称保存失败时显示反馈、保留弹窗输入且 URL 保持干净", async () => {
     const action = vi.fn(
       async (
         _previousState: LedgerSettingsActionState,
@@ -149,26 +136,24 @@ describe("LedgerSettingsActionStateTemplate", () => {
     );
     renderTemplate(action);
 
-    fireEvent.change(screen.getByLabelText("账本名称"), {
+    fireEvent.click(screen.getByRole("button", { name: /账本名称/ }));
+    const dialog = screen.getByRole("dialog", { name: "账本名称" });
+    fireEvent.change(within(dialog).getByLabelText("账本名称"), {
       target: { value: "旅行账本" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "保存修改" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "保存" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("账本设置保存失败");
     expect(alert).toHaveTextContent(
       ledgerSettingsErrorMessages[ledgerSettingsErrorCodes.updateFailed],
     );
-    expect(screen.getByLabelText("账本名称")).toHaveValue("旅行账本");
+    expect(within(dialog).getByLabelText("账本名称")).toHaveValue("旅行账本");
     expect(window.location.search).toBe("");
     expect(action).toHaveBeenCalledTimes(1);
     const submittedFormData = action.mock.calls[0]?.[1];
     expect(submittedFormData?.get("intent")).toBe("ledger");
     expect(submittedFormData?.get("ledgerName")).toBe("旅行账本");
-    await backFromGuard();
-    expect(
-      screen.getByRole("dialog", { name: "尚未保存" }),
-    ).toBeInTheDocument();
   });
 
   it("成员设置保存失败时保持弹窗和用户输入", async () => {

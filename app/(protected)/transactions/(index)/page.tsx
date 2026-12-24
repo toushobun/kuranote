@@ -2,6 +2,7 @@ import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
 import { transactionResultValues } from "config/paths";
+import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import {
   loadStep4TransactionGroupItems,
   loadStep4TransactionGroupPage,
@@ -40,7 +41,8 @@ export default async function TransactionsPage({
   ]);
   if (noLedgerPage) return noLedgerPage;
   // 网址里的分组与筛选（#1279）：从记录页返回时恢复。
-  const { filters, groupBy } = parseTransactionListDisplaySettings(params);
+  const { filters, groupBy, returnTo } =
+    parseTransactionListDisplaySettings(params);
 
   let timeGroupView: TransactionTimeGroupViewData = {
     ...emptyTimeGroupView,
@@ -61,12 +63,14 @@ export default async function TransactionsPage({
 
   return (
     <TransactionsTemplate
+      deleteTransactionsAction={voidTransactions}
       errorMessage={loadErrorMessage}
       filterOptions={filterOptions}
       initialFilters={filters}
       loadFilteredGroupItemsAction={loadStep4TransactionGroupItems}
       loadFilteredGroupsAction={loadStep4TransactionGroupPage}
       loadGroupViewAction={loadStep4TransactionGroupView}
+      returnTo={returnTo}
       saveResult={getTransactionSaveResult(
         typeof params.result === "string" ? params.result : undefined,
       )}

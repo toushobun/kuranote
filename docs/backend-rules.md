@@ -208,7 +208,8 @@ Component 优先直接调用 `loadXxxView()`，不向自身发送 HTTP 请求；
 3. 两个类型形状相同，是否确实代表同一个业务概念？不确定时不要合并，宁可
    暂时保留两份。
 4. 操作是否真的需要经过 HTTP？Server Component 的读取路径默认直接连接
-   Service，并非默认都要创建 Controller 与 Router。
+   Service，网页自身不向自己发 HTTP 请求；但面向用户的功能还要按
+   `docs/AI_RULES.md`「API 与 Swagger」同时提供 HTTP API 并登记 Swagger。
 5. 规则能否由 RLS 兜底？能则 RLS 与 Service 两道防线都实现；不能则必须在
    Service 层显式处理。
 6. 无法判断时，不要问「某个参考过的 Go 项目会怎么做」，而要问「一个只懂

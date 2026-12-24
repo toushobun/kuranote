@@ -6,7 +6,9 @@ import {
   activityMembers,
   activityNames,
   activityTarget,
+  entityTarget,
   ledgerActivity,
+  merchantMergeActivity,
   updateTarget,
 } from "test/activityLogFixtures";
 
@@ -48,4 +50,12 @@ export const Batch: Story = {
       ],
     }),
   },
+};
+export const MerchantRename: Story = {
+  name: "商家改名",
+  args: { activity: ledgerActivity({ targets: [entityTarget()] }) },
+};
+export const MerchantMerge: Story = {
+  name: "合并商家",
+  args: { activity: merchantMergeActivity },
 };

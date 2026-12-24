@@ -83,14 +83,6 @@ export function buildActiveFilterChips(
   if (filters.dateFrom || filters.dateTo) {
     chips.push({ key: "date", label: formatDateRangeLabel(filters) });
   }
-  const category = findCategoryOption(filterOptions, filters);
-  if (category) {
-    chips.push({
-      iconName: category.iconName ?? null,
-      key: "category",
-      label: formatCategoryLabel(category),
-    });
-  }
   const merchant = filterOptions.merchants.find(
     (item) => item.id === filters.merchantId,
   );
@@ -99,6 +91,14 @@ export function buildActiveFilterChips(
       avatar: { iconUrl: merchant.icon_url, id: merchant.id, kind: "merchant" },
       key: "merchantId",
       label: merchant.name,
+    });
+  }
+  const category = findCategoryOption(filterOptions, filters);
+  if (category) {
+    chips.push({
+      iconName: category.iconName ?? null,
+      key: "category",
+      label: formatCategoryLabel(category),
     });
   }
   const account = filterOptions.accounts.find(

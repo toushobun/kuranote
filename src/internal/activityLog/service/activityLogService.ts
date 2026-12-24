@@ -1,8 +1,11 @@
-import type {
-  ActivityLogCursor,
-  ActivityLogPage,
-  ActivityUndoResult,
-  LedgerActivity,
+import {
+  isRecordTarget,
+  isSettingTarget,
+  type ActivityLogCursor,
+  type ActivityLogPage,
+  type ActivityFilterType,
+  type ActivityUndoResult,
+  type LedgerActivity,
 } from "internal/activityLog/entity/activityLog";
 import type { ActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
 
@@ -13,6 +16,7 @@ export type ActivityLogService = {
   listActivities(input: {
     actorUserId: string | null;
     before: ActivityLogCursor | null;
+    targetType?: ActivityFilterType | null;
   }): Promise<ActivityLogPage>;
   undo(activityId: string): Promise<ActivityUndoResult>;
 };
@@ -32,6 +36,25 @@ export function collectActivityReferences(activities: LedgerActivity[]) {
     if (activity.actorUserId) userIds.add(activity.actorUserId);
     if (activity.undoneBy) userIds.add(activity.undoneBy);
     for (const target of activity.targets) {
+      if (isSettingTarget(target)) {
+        // 定期记账「记什么」里的商家、账户、分类名称。
+        for (const snapshot of [target.beforeSnapshot, target.afterSnapshot]) {
+          const content = snapshot?.content;
+          if (!content || typeof content !== "object") continue;
+          if (content.merchantId) merchantIds.add(content.merchantId);
+          if (content.accountId) accountIds.add(content.accountId);
+          if (content.targetAccountId) accountIds.add(content.targetAccountId);
+          for (const id of content.categoryIds) categoryIds.add(id);
+        }
+        continue;
+      }
+      if (!isRecordTarget(target)) {
+        // 分类的大分类名称。
+        for (const summary of [target.before, target.after]) {
+          if (summary?.parentId) categoryIds.add(summary.parentId);
+        }
+        continue;
+      }
       for (const summary of [target.before, target.after]) {
         if (summary?.merchantId) merchantIds.add(summary.merchantId);
         if (summary?.accountId) accountIds.add(summary.accountId);
@@ -57,21 +80,68 @@ export function collectActivityReferences(activities: LedgerActivity[]) {
   };
 }
 
+/** 只新增了记录（还没被别人改过）的操作：可能是定期记账自动记下的。 */
+function createdRecordIds(activity: LedgerActivity) {
+  return activity.targets.every(
+    (target) => isRecordTarget(target) && target.change === "create",
+  )
+    ? activity.targets.map((target) => target.targetId)
+    : [];
+}
+
+async function markRecurringAuto(
+  activities: LedgerActivity[],
+  repository: ActivityLogRepository,
+) {
+  const autoIds = new Set(
+    await repository.findRecurringAutoRecordIds(
+      activities.flatMap(createdRecordIds),
+    ),
+  );
+  if (autoIds.size === 0) return activities;
+  return activities.map((activity) => {
+    const ids = createdRecordIds(activity);
+    return ids.length > 0 && ids.every((id) => autoIds.has(id))
+      ? { ...activity, recurringAuto: true }
+      : activity;
+  });
+}
+
+async function markViaApiToken(
+  activities: LedgerActivity[],
+  repository: ActivityLogRepository,
+) {
+  const apiIds = new Set(
+    await repository.findApiTokenActivityIds(
+      activities.map((activity) => activity.id),
+    ),
+  );
+  if (apiIds.size === 0) return activities;
+  return activities.map((activity) =>
+    apiIds.has(activity.id) ? { ...activity, viaApiToken: true } : activity,
+  );
+}
+
 export function createActivityLogService({
   ledgerId,
   repository,
 }: ActivityLogServiceDependencies): ActivityLogService {
   return {
-    async listActivities({ actorUserId, before }) {
-      const [activities, memberUserIds] = await Promise.all([
+    async listActivities({ actorUserId, before, targetType = null }) {
+      const [loaded, memberUserIds] = await Promise.all([
         repository.loadPage({
           actorUserId,
           before,
           ledgerId,
           limit: activityLogPageSize,
+          targetType,
         }),
         repository.listMemberUserIds(ledgerId),
       ]);
+      const activities = await markViaApiToken(
+        await markRecurringAuto(loaded, repository),
+        repository,
+      );
       const { userIds, ...nameIds } = collectActivityReferences(activities);
       const [members, names] = await Promise.all([
         repository.findMembers(ledgerId, [...memberUserIds, ...userIds]),

@@ -1,3 +1,4 @@
+import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import {
   transactionLinkCandidatePageInputSchema,
   type TransactionLinkCandidatePageInput,
@@ -37,6 +38,7 @@ import {
   transactionValidationErrorMessages,
   transactionWriteErrorMessages,
 } from "internal/transaction/errors";
+import type { TransactionBatchVoidSummary } from "internal/transaction/entity/transactionBatchVoid";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
 import {
   validateMultiAccountPaymentSetting,
@@ -180,6 +182,14 @@ export interface TransactionService {
   updateNormal(input: UpdateNormalTransactionInput): Promise<void>;
   updateTransfer(input: UpdateTransferTransactionInput): Promise<void>;
   void(input: { ledgerId: string; transactionRecordId: string }): Promise<void>;
+  /**
+   * 批量删除（#1327）：能删的照删。成员只能删自己记的记录，
+   * 其余（有退款 / 报销关联、账户已归档、已不存在）跳过并计数。
+   */
+  voidMany(input: {
+    ledgerId: string;
+    transactionRecordIds: string[];
+  }): Promise<TransactionBatchVoidSummary>;
 }
 
 function permissionError(): AuthorizationError {
@@ -355,7 +365,7 @@ export function createTransactionService({
         systemKey !== requiredSystemKey &&
         !(
           requiredSystemKey === null &&
-          systemKey === "transfer_fee" &&
+          isRootExpenseSystemKey(systemKey) &&
           categoryType === "expense"
         )
       ) {
@@ -797,6 +807,48 @@ export function createTransactionService({
       } catch (error) {
         operationError(error, transactionErrorCodes.voidFailed);
       }
+    },
+
+    async voidMany({ ledgerId, transactionRecordIds }) {
+      const { role, userId } = await requireWritePermission(ledgerId);
+      const records = await transactionRepository.listActiveRecordCreators(
+        ledgerId,
+        transactionRecordIds,
+      );
+      const permittedIds = records
+        .filter((record) =>
+          canModifyTransaction({
+            createdBy: record.created_by ?? null,
+            role,
+            userId,
+          }),
+        )
+        .map((record) => record.id);
+      const summary: TransactionBatchVoidSummary = {
+        deletedCount: 0,
+        skipped: {
+          accountArchived: 0,
+          forbidden: records.length - permittedIds.length,
+          linked: 0,
+          notFound: transactionRecordIds.length - records.length,
+        },
+      };
+      if (permittedIds.length === 0) return summary;
+
+      let outcomes: Awaited<ReturnType<typeof transactionRepository.voidMany>>;
+      try {
+        outcomes = await transactionRepository.voidMany(ledgerId, permittedIds);
+      } catch (error) {
+        operationError(error, transactionErrorCodes.voidFailed);
+      }
+      for (const { outcome } of outcomes) {
+        if (outcome === "deleted") summary.deletedCount += 1;
+        else if (outcome === "linked") summary.skipped.linked += 1;
+        else if (outcome === "account_archived") {
+          summary.skipped.accountArchived += 1;
+        } else summary.skipped.notFound += 1;
+      }
+      return summary;
     },
   };
 }

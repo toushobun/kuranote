@@ -13,7 +13,9 @@ import {
   createTransactionDateGroup,
   createTransactionListItem,
 } from "@/test/mocks/transactions";
+import { swipeRow } from "@/test/swipeRow";
 import type { TransactionRowProps } from "molecules/transactions/TransactionRow";
+import { ListRowDeleteContext } from "organisms/listSelection/useListRowDelete";
 
 import { toTransactionLinkCandidates } from "internal/transaction";
 import { TransactionLinkCandidateCards } from "organisms/transactions/TransactionLinkCandidateCards/TransactionLinkCandidateCards";
@@ -77,6 +79,36 @@ describe("TransactionGroupList", () => {
     expect(
       within(container).queryByRole("button", { name: "删除" }),
     ).toBeNull();
+  });
+
+  it("左滑「复制」：账户周转带 method，余额调整不能复制（#1387）", () => {
+    const group = createTransactionDateGroup({
+      date: "2026-06-05",
+      items: [
+        createTransactionListItem({ id: "transfer-1", type: "transfer" }),
+        createTransactionListItem({
+          id: "adjust-1",
+          merchant_name: "余额调整",
+          type: "balance_adjustment",
+        }),
+      ],
+    });
+    render(
+      <ListRowDeleteContext.Provider value={vi.fn()}>
+        <TransactionGroupList groups={[group]} />
+      </ListRowDeleteContext.Provider>,
+    );
+    const [transfer, adjustment] = screen.getAllByRole("link");
+
+    swipeRow(transfer!, 300, 100);
+    expect(screen.getByRole("link", { name: "复制" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("method=transfer&copyFrom=transfer-1"),
+    );
+
+    swipeRow(adjustment!, 300, 100);
+    expect(screen.queryByRole("link", { name: "复制" })).toBeNull();
+    expect(screen.getByRole("button", { name: "删除" })).toBeInTheDocument();
   });
 
   it("他人创建的记录也链接到记录页（无编辑权限时由记录页显示只读详情）", () => {

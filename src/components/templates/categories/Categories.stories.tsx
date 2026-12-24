@@ -1,4 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
+
+import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 
 import { CategoriesTemplate } from "./Categories";
 
@@ -48,10 +51,22 @@ const categories = [
 const meta = {
   title: "Templates/Categories/CategoriesTemplate",
   component: CategoriesTemplate,
+  decorators: [
+    (Story) => (
+      <ConfirmDialogProvider>
+        <Story />
+      </ConfirmDialogProvider>
+    ),
+  ],
   args: {
     archiveCategoryAction: async () => {},
     categories,
     createCategoryAction: async () => {},
+    ledgerId: "story-ledger",
+    deleteCategoriesAction: async (ids: string[]) => ({
+      successKey: "story",
+      summary: { deletedCount: ids.length, skippedCount: 0 },
+    }),
     loadRecordCountsAction: async () => ({ recordCounts: {} }),
     mergeCategoryAction: async () => {},
     moveCategoryAction: async () => ({}),
@@ -72,4 +87,17 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   name: "分类管理页面",
+};
+
+export const Selecting: Story = {
+  name: "多选：点「选择」后勾选小分类",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "选择" }));
+    await userEvent.click(canvas.getByRole("button", { name: /餐饮/ }));
+    await userEvent.click(
+      await canvas.findByRole("checkbox", { name: /外食/ }),
+    );
+    await expect(canvas.getByText("已选 1 个小分类")).toBeInTheDocument();
+  },
 };

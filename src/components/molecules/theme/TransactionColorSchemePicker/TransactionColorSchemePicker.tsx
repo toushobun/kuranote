@@ -17,6 +17,11 @@ import {
   SuccessFeedbackDialog,
 } from "molecules/ui/OperationFeedbackDialogs";
 import { useUserTheme } from "theme/UserThemeProvider";
+import {
+  selectableOptionLabelSx,
+  selectableOptionSx,
+  settingOptionGroupTitleSx,
+} from "theme/selectableOptionSx";
 import { designTokens } from "theme/theme";
 import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
 import type { UserThemeKey } from "theme/userThemeTokens";
@@ -70,7 +75,7 @@ export function TransactionColorSchemePicker({
     <>
       <Stack spacing={1.25}>
         <Box>
-          <Typography component="h3" sx={pickerTitleSx}>
+          <Typography component="h3" sx={settingOptionGroupTitleSx}>
             {pickerText.title}
           </Typography>
         </Box>
@@ -133,10 +138,10 @@ function SchemeOption({
       onClick={onSelect}
       type="submit"
       value={scheme}
-      sx={schemeOptionSx(isSelected)}
+      sx={selectableOptionSx(isSelected)}
     >
       <Stack spacing={0.8} sx={{ flex: 1, minWidth: 0 }}>
-        <Typography component="span" sx={schemeLabelSx}>
+        <Typography component="span" sx={selectableOptionLabelSx}>
           {schemeLabels[scheme]}
         </Typography>
         <Stack direction="row" spacing={1}>
@@ -187,34 +192,4 @@ function ColorPreview({
       {label}
     </Box>
   );
-}
-
-const pickerTitleSx = {
-  fontSize: 14,
-  fontWeight: 800,
-};
-
-const schemeLabelSx = {
-  fontSize: 13,
-  fontWeight: 700,
-};
-
-function schemeOptionSx(isSelected: boolean) {
-  return {
-    alignItems: "center",
-    border: "1px solid",
-    borderColor: isSelected
-      ? "var(--user-theme-field-card-selected-border)"
-      : "divider",
-    borderRadius: `${designTokens.radius.item}px`,
-    display: "flex",
-    gap: 1.25,
-    justifyContent: "space-between",
-    p: 1.25,
-    textAlign: "left",
-    width: "100%",
-    ...(isSelected
-      ? { bgcolor: "var(--user-theme-field-card-selected-bg)" }
-      : {}),
-  } as const;
 }

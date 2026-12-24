@@ -12,8 +12,13 @@ import { createDataExportService } from "internal/dataExport/service/dataExportS
 import { createSupabaseAccountRepository } from "internal/account/repository/accountRepository";
 import { createAccountImportService } from "internal/account/service/accountImportService";
 import { createCategoryImportService } from "internal/category/service/categoryImportService";
+import { createSupabaseApiTokenRepository } from "internal/apiToken/repository/apiTokenRepository";
+import { createApiTokenService } from "internal/apiToken/service/apiTokenService";
 import { createSupabaseActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
 import { createActivityLogService } from "internal/activityLog/service/activityLogService";
+import { createSupabaseRecurringEntryRepository } from "internal/recurring/repository/recurringEntryRepository";
+import { createRecurringEntryService } from "internal/recurring/service/recurringEntryService";
+import { isRestDay } from "lib/holidays/holidayCalendar";
 import { createDataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
 import { createSupabaseImportJobRepository } from "internal/dataImport/repository/importJobRepository";
 import { createImportJobService } from "internal/dataImport/service/importJobService";
@@ -115,10 +120,19 @@ export type RequestContainer = {
   readonly dataExport: {
     readonly service: ReturnType<typeof createDataExportService>;
   };
+  readonly apiToken: {
+    createService(userId: string): ReturnType<typeof createApiTokenService>;
+  };
   readonly activityLog: {
     createService(
       ledgerId: string,
     ): ReturnType<typeof createActivityLogService>;
+  };
+  readonly recurring: {
+    createService(
+      currentLedger: CurrentLedger,
+      userId: string,
+    ): ReturnType<typeof createRecurringEntryService>;
   };
   readonly dataImport: {
     createExecutionService(
@@ -394,6 +408,20 @@ export function createRequestContainer(
       return dataExportContainer;
     },
 
+    get apiToken() {
+      return {
+        createService: (userId: string) =>
+          createApiTokenService({
+            apiTokenRepository: createSupabaseApiTokenRepository(
+              dependencies.supabase,
+              dependencies.logger,
+            ),
+            currentLedgerService: this.ledger.currentLedgerService,
+            userId,
+          }),
+      };
+    },
+
     get activityLog() {
       return {
         createService: (ledgerId: string) =>
@@ -403,6 +431,21 @@ export function createRequestContainer(
               dependencies.supabase,
               dependencies.logger,
             ),
+          }),
+      };
+    },
+
+    get recurring() {
+      return {
+        createService: (currentLedger: CurrentLedger, userId: string) =>
+          createRecurringEntryService({
+            currentLedger,
+            isRestDay,
+            repository: createSupabaseRecurringEntryRepository(
+              dependencies.supabase,
+              dependencies.logger,
+            ),
+            userId,
           }),
       };
     },

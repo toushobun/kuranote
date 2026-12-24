@@ -37,6 +37,7 @@ import {
 import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
+import { appName } from "config/appName";
 
 type SettingsEntryBase = {
   icon: ElementType<SvgIconProps>;
@@ -53,7 +54,7 @@ type SettingsEntryGroup = {
 };
 
 function createSettingsEntryGroups(
-  currentLedgerName: string | null,
+  currentLedgerName: string | null | undefined,
   unsyncedCount: number,
 ): readonly SettingsEntryGroup[] {
   return [
@@ -71,7 +72,11 @@ function createSettingsEntryGroups(
           icon: MenuBookOutlinedIcon,
           kind: "link",
           label: ledgerPageMessages.title,
-          trailing: currentLedgerName ?? noLedgerMessages.notCreated,
+          // undefined = 加载画面里还没读到当前账本，先不显示。
+          trailing:
+            currentLedgerName === undefined
+              ? undefined
+              : (currentLedgerName ?? noLedgerMessages.notCreated),
         },
       ],
     },
@@ -134,14 +139,15 @@ function createSettingsEntryGroups(
           kind: "comingSoon",
           label: "帮助与反馈",
         },
-        { icon: InfoOutlinedIcon, kind: "comingSoon", label: "关于 KuraNote" },
+        { icon: InfoOutlinedIcon, kind: "comingSoon", label: `关于${appName}` },
       ],
     },
   ];
 }
 
 type SettingsTemplateProps = {
-  currentLedgerName: string | null;
+  /** 不传 = 加载画面：菜单照常显示，账本名还没读到。 */
+  currentLedgerName?: string | null;
 };
 
 export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {
