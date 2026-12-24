@@ -11,7 +11,7 @@ import { ListRowButton } from "molecules/ui/ListRowButton";
 import type { Category, CategoryTreeItem } from "types/categories";
 
 import {
-  buildCategoryMergeGroups,
+  buildCategoryMergeChoices,
   type CategoryMergeOption,
 } from "./categoryMergeOptions";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -23,7 +23,7 @@ type CategoryMergePickListProps = {
   source: Category;
 };
 
-/** 「与哪个小分类合并」：按大分类分组，显示笔数与名称相近提示。 */
+/** 「与哪个小分类合并」：名称相近的排最前，其余按大分类分组，显示笔数。 */
 export function CategoryMergePickList({
   categories,
   onSelect,
@@ -31,7 +31,29 @@ export function CategoryMergePickList({
   source,
 }: CategoryMergePickListProps) {
   const [keyword, setKeyword] = useState("");
-  const groups = buildCategoryMergeGroups(categories, source, keyword);
+  const { groups, similar } = buildCategoryMergeChoices(
+    categories,
+    source,
+    keyword,
+  );
+  const sections = [
+    ...(similar.length > 0
+      ? [
+          {
+            id: "similar",
+            options: similar,
+            showParentName: true,
+            title: categoryMergeMessages.similar,
+          },
+        ]
+      : []),
+    ...groups.map((group) => ({
+      id: group.parentId,
+      options: group.options,
+      showParentName: false,
+      title: group.parentName,
+    })),
+  ];
 
   return (
     <Stack spacing={1.5}>
@@ -40,7 +62,7 @@ export function CategoryMergePickList({
         placeholder={categoryMergeMessages.searchPlaceholder}
         value={keyword}
       />
-      {groups.length === 0 ? (
+      {sections.length === 0 ? (
         keyword.trim() ? (
           <SearchNoResults />
         ) : (
@@ -49,11 +71,11 @@ export function CategoryMergePickList({
           </Typography>
         )
       ) : (
-        groups.map((group) => (
+        sections.map((section) => (
           <Stack
-            aria-label={group.parentName}
+            aria-label={section.title}
             component="section"
-            key={group.parentId}
+            key={section.id}
             spacing={0.5}
           >
             <Typography
@@ -62,9 +84,9 @@ export function CategoryMergePickList({
               sx={{ fontWeight: 700, pt: 0.5 }}
               variant="caption"
             >
-              {group.parentName}
+              {section.title}
             </Typography>
-            {group.options.map((option) => (
+            {section.options.map((option) => (
               <ListRowButton
                 avatar={<KuraItemIcon name={option.category.icon_name} />}
                 avatarSx={{
@@ -76,10 +98,10 @@ export function CategoryMergePickList({
                 subtitle={
                   <Typography color="textSecondary" variant="caption">
                     {[
+                      section.showParentName ? option.parentName : "",
                       categoryMergeMessages.recordCount(
                         recordCounts[option.category.id] ?? 0,
                       ),
-                      option.similar ? categoryMergeMessages.similar : "",
                     ]
                       .filter(Boolean)
                       .join(" · ")}

@@ -28,8 +28,10 @@ const source = categoryMergeTree[0].children[2];
 function renderSection({
   load = async () => ({ recordCounts: categoryMergeRecordCounts }),
   mergeState = {},
+  mergeSource = source,
 }: {
   load?: CategoryRecordCountsLoadAction;
+  mergeSource?: typeof source;
   mergeState?: CategoryActionState;
 } = {}) {
   const mergeAction = vi.fn<(formData: FormData) => void>();
@@ -41,7 +43,7 @@ function renderSection({
         mergeAction={mergeAction}
         mergePending={false}
         mergeState={mergeState}
-        source={source}
+        source={mergeSource}
       />
     </ConfirmDialogTestProviders>,
   );
@@ -70,6 +72,26 @@ describe("CategoryMergeSection #1257", () => {
         { name: /电车0 笔记录/ },
       ),
     ).toBeInTheDocument();
+  });
+
+  it("名称相近的小分类排在最前面，写出所在大分类", async () => {
+    renderSection({ mergeSource: categoryMergeTree[0].children[1] });
+    fireEvent.click(screen.getByRole("button", { name: "合并到其他小分类" }));
+
+    const similar = await screen.findByRole("region", { name: "名称相近" });
+    const regions = screen.getAllByRole("region");
+    expect(regions[0]).toBe(similar);
+    expect(
+      within(similar).getByRole("button", {
+        name: /^午餐 2日常购物 · 17 笔记录/,
+      }),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "日常购物" })).queryByRole(
+        "button",
+        { name: /午餐 2/ },
+      ),
+    ).toBeNull();
   });
 
   it("确认时选保留哪一方，提交保留与被合并的小分类", async () => {

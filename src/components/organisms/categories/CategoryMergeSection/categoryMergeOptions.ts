@@ -4,7 +4,6 @@ import { getMerchantNameSimilarityKey } from "utils/merchants";
 export type CategoryMergeOption = {
   category: Category;
   parentName: string;
-  similar: boolean;
 };
 
 export type CategoryMergeGroup = {
@@ -13,35 +12,48 @@ export type CategoryMergeGroup = {
   parentName: string;
 };
 
+export type CategoryMergeChoices = {
+  /** 其余小分类，按大分类分组。 */
+  groups: CategoryMergeGroup[];
+  /** 名称写法相近的小分类，排在最前面，不再出现在下面的分组里。 */
+  similar: CategoryMergeOption[];
+};
+
 /**
- * 可合并的对象：同类型、非系统的其他小分类，按大分类分组。
- * 名称写法相近（忽略大小写、空格、全半角与末尾数字）时标出。
+ * 可合并的对象：同类型、非系统的其他小分类。
+ * 名称写法相近（忽略大小写、空格、全半角与末尾数字）的单独排最前，其余按大分类分组。
  */
-export function buildCategoryMergeGroups(
+export function buildCategoryMergeChoices(
   categories: readonly CategoryTreeItem[],
   source: Category,
   keyword = "",
-): CategoryMergeGroup[] {
+): CategoryMergeChoices {
   const sourceKey = getMerchantNameSimilarityKey(source.name);
   const normalizedKeyword = keyword.trim().toLowerCase();
+  const similar: CategoryMergeOption[] = [];
 
-  return categories
+  const groups = categories
     .filter((root) => root.type === source.type && !root.system_key)
-    .map((root) => ({
-      options: root.children
-        .filter(
-          (child) =>
-            child.id !== source.id &&
-            !child.system_key &&
-            child.name.toLowerCase().includes(normalizedKeyword),
-        )
-        .map((child) => ({
-          category: child,
-          parentName: root.name,
-          similar: getMerchantNameSimilarityKey(child.name) === sourceKey,
-        })),
-      parentId: root.id,
-      parentName: root.name,
-    }))
+    .map((root) => {
+      const options: CategoryMergeOption[] = [];
+      for (const child of root.children) {
+        if (
+          child.id === source.id ||
+          child.system_key ||
+          !child.name.toLowerCase().includes(normalizedKeyword)
+        ) {
+          continue;
+        }
+        const option = { category: child, parentName: root.name };
+        if (getMerchantNameSimilarityKey(child.name) === sourceKey) {
+          similar.push(option);
+        } else {
+          options.push(option);
+        }
+      }
+      return { options, parentId: root.id, parentName: root.name };
+    })
     .filter((group) => group.options.length > 0);
+
+  return { groups, similar };
 }
