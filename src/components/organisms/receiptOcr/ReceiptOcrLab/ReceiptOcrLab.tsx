@@ -27,7 +27,9 @@ function yen(amount: number) {
 }
 
 function ItemsView({ receiptItems }: Pick<ReceiptOcrResult, "receiptItems">) {
-  const { items, matchesTotal } = receiptItems;
+  const { items, tax, matchesTotal } = receiptItems;
+  const rows =
+    tax > 0 ? [...items, { name: messages.tax, amount: tax }] : items;
   return (
     <SoftCard sx={{ p: 2 }}>
       <Stack spacing={1}>
@@ -35,7 +37,7 @@ function ItemsView({ receiptItems }: Pick<ReceiptOcrResult, "receiptItems">) {
         {items.length === 0 && (
           <Typography color="textDisabled">{messages.noItems}</Typography>
         )}
-        {items.map((item, index) => (
+        {rows.map((item, index) => (
           <Stack
             key={index}
             direction="row"

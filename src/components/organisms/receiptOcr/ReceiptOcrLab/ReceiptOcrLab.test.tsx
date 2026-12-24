@@ -23,6 +23,7 @@ const result: ReceiptOcrResult = {
       { name: "豚肉バラスライス", amount: 1342 },
       { name: "いよかん", amount: 431 },
     ],
+    tax: 0,
     matchesTotal: false,
   },
   rotationDegrees: 88,

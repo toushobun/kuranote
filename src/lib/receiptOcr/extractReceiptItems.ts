@@ -10,13 +10,15 @@ import {
 /** 小票上的一条商品。 */
 export type ReceiptItem = {
   name: string;
-  /** 整数日元；外税小票已按比例摊入税额。 */
+  /** 整数日元，照小票上的价格。 */
   amount: number;
 };
 
 export type ReceiptItems = {
   items: ReceiptItem[];
-  /** 明细加起来（摊入外税后）是否等于合计。 */
+  /** 外税小票合计比明细多出的税额，记成单独一条「税费」明细；没有则为 0。 */
+  tax: number;
+  /** 明细加税费是否等于合计。 */
   matchesTotal: boolean;
 };
 
@@ -31,7 +33,7 @@ const TAX_LINE = /(?:外\s*税|税\s*抜|外\s*\d+\s*%|^(?!.*内).*消費税)/;
 const TRAILING_AMOUNT =
   /(?:^|[\s¥\\*※])(-?\d{1,3}(?:\s?[,，.。]\s?\d{3})+|-?\d{1,6})\s*[※米*軽涨]?\s*$/;
 const LEADING_MARKS =
-  /^(?:[*※■□◆●・()（）]|外(?=\S)|\d{3,4}(?=\D)|[一ー-]\d*(?=\s))+\s*/;
+  /^(?:[*※■□◆●・()（）]|外(?=\S)|\d{3,4}(?=\D)|\d?\s*0\d{3}(?=\D)|[一ー-]\d*(?=\s))+\s*/;
 const TRAILING_CODE = /\s*\d{8,}\s*$/;
 // 外税不超过明细合计的 10%（再留一点四舍五入余量）。
 const MAX_TAX_RATE = 0.11;
@@ -117,23 +119,6 @@ function readItems(lines: string[]): ReceiptItem[] {
   return items.filter((item) => item.amount > 0);
 }
 
-/** 按比例把差额摊进各条明细，最大余数法保证加起来正好等于 total。 */
-function allocate(items: ReceiptItem[], total: number): ReceiptItem[] {
-  const sum = items.reduce((acc, item) => acc + item.amount, 0);
-  const exact = items.map((item) => (item.amount * total) / sum);
-  const floored = exact.map(Math.floor);
-  let remaining = total - floored.reduce((acc, value) => acc + value, 0);
-  const order = exact
-    .map((value, index) => ({ index, fraction: value - floored[index] }))
-    .sort((a, b) => b.fraction - a.fraction);
-  for (const { index } of order) {
-    if (remaining <= 0) break;
-    floored[index] += 1;
-    remaining -= 1;
-  }
-  return items.map((item, index) => ({ ...item, amount: floored[index] }));
-}
-
 export function extractReceiptItems(
   text: string,
   total: number | null,
@@ -142,13 +127,13 @@ export function extractReceiptItems(
   const items = readItems(lines);
   const sum = items.reduce((acc, item) => acc + item.amount, 0);
   if (total === null || items.length === 0) {
-    return { items, matchesTotal: false };
+    return { items, tax: 0, matchesTotal: false };
   }
-  if (sum === total) return { items, matchesTotal: true };
+  if (sum === total) return { items, tax: 0, matchesTotal: true };
   const tax = total - sum;
   const hasTaxLine = lines.some((line) => TAX_LINE.test(line));
   if (hasTaxLine && tax > 0 && tax <= sum * MAX_TAX_RATE) {
-    return { items: allocate(items, total), matchesTotal: true };
+    return { items, tax, matchesTotal: true };
   }
-  return { items, matchesTotal: false };
+  return { items, tax: 0, matchesTotal: false };
 }

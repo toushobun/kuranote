@@ -15,6 +15,7 @@ export const receiptOcrLabMessages = {
     `准备 ${prepareSeconds} 秒 · 识别 ${recognizeSeconds} 秒`,
   items: "明细",
   noItems: "没认出明细",
+  tax: "税费",
   itemsMismatch: "明细与合计对不上",
   rawText: "识别原文",
   previewAlt: "扶正后的照片",
