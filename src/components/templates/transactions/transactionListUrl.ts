@@ -15,6 +15,7 @@ import {
   specialStatusFilterOptions,
   timeGroupOptions,
 } from "./transactionFilterConfig";
+import { serializeTransactionFilters } from "./transactionFilterUtils";
 
 /**
  * 明细页的分组与筛选写进网址（#1279）：从记录页返回时按网址恢复。
@@ -150,4 +151,24 @@ export function parseTransactionListDisplaySettings(
         : defaultGroupBy,
     returnTo: getTransactionListReturnTo(read(paramKeys.returnTo)) ?? undefined,
   };
+}
+
+/**
+ * 浏览器后退（iPhone 左边缘右滑）回到明细页时，网址里的分组 / 筛选与页面数据是否不一致（#1431）。
+ * 改筛选只换网址（replaceListUrl），后退时 Next 用换网址前的页面缓存显示，列表会是改之前的内容；
+ * 不一致时返回网址里的设置，由页面按它重新读取。不在明细页（如测试环境）时返回 null。
+ */
+export function readStaleTransactionListUrlSettings(
+  current: Pick<TransactionListDisplaySettings, "filters" | "groupBy">,
+): TransactionListDisplaySettings | null {
+  if (typeof window === "undefined") return null;
+  if (window.location.pathname !== routePaths.transactions) return null;
+  const settings = parseTransactionListDisplaySettings(
+    Object.fromEntries(new URLSearchParams(window.location.search)),
+  );
+  const matches =
+    settings.groupBy === current.groupBy &&
+    serializeTransactionFilters(settings.filters) ===
+      serializeTransactionFilters(current.filters);
+  return matches ? null : settings;
 }

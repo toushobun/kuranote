@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 
@@ -13,6 +13,7 @@ import type {
 import { defaultTransactionFilters } from "types/transactions";
 
 import {
+  readStaleTransactionListUrlSettings,
   transactionsListHref,
   type TransactionListDisplaySettings,
 } from "./transactionListUrl";
@@ -74,11 +75,22 @@ export function useTransactions({
   const [groupView, setGroupView] = useState(timeGroupView);
   const [appliedFilters, setAppliedFilters] =
     useState<TransactionFilters>(initialFilters);
-  const [draftGroupBy, setDraftGroupBy] = useState<TransactionGroupBy>(
-    timeGroupView.groupBy,
+  // 浏览器后退时页面数据可能是改筛选之前的缓存（#1431）：按网址里的设置重新读取，读取中显示骨架。
+  const [staleUrlSettings] = useState(() =>
+    readStaleTransactionListUrlSettings({
+      filters: initialFilters,
+      groupBy: timeGroupView.groupBy,
+    }),
   );
-  const [draftFilters, setDraftFilters] =
-    useState<TransactionFilters>(initialFilters);
+  const [isRestoringUrl, setIsRestoringUrl] = useState(
+    staleUrlSettings !== null && Boolean(loadGroupViewAction),
+  );
+  const [draftGroupBy, setDraftGroupBy] = useState<TransactionGroupBy>(
+    staleUrlSettings?.groupBy ?? timeGroupView.groupBy,
+  );
+  const [draftFilters, setDraftFilters] = useState<TransactionFilters>(
+    staleUrlSettings?.filters ?? initialFilters,
+  );
   const [isClearingFilters, setIsClearingFilters] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filterDialogErrorMessage, setFilterDialogErrorMessage] = useState<
@@ -110,12 +122,19 @@ export function useTransactions({
   // 读取中显示即将应用的条件（应用、去掉条件时都会先更新草稿）。
   const loadingFilterChips = useMemo(
     () =>
-      isPending
+      isPending || isRestoringUrl
         ? buildActiveFilterChips(draftFilters, filterOptions, draftGroupBy)
         : activeFilterChips,
-    [activeFilterChips, draftFilters, draftGroupBy, filterOptions, isPending],
+    [
+      activeFilterChips,
+      draftFilters,
+      draftGroupBy,
+      filterOptions,
+      isPending,
+      isRestoringUrl,
+    ],
   );
-  const displayLoading = isLoading || isPending;
+  const displayLoading = isLoading || isPending || isRestoringUrl;
   const showFilterEmptyState =
     hasActiveFilters && groupView.groups.length === 0;
 
@@ -197,6 +216,36 @@ export function useTransactions({
       }
     });
   }
+
+  const startUrlRestore = useEffectEvent(
+    (settings: TransactionListDisplaySettings) => {
+      if (!loadGroupViewAction) return null;
+      const requestId = latestRequestIdRef.current + 1;
+      latestRequestIdRef.current = requestId;
+      const isLatest = () => latestRequestIdRef.current === requestId;
+      return loadGroupViewAction(settings.groupBy, settings.filters)
+        .then((nextView) => {
+          if (!isLatest()) return;
+          setGroupView(nextView);
+          setAppliedFilters(settings.filters);
+        })
+        .catch(() => {
+          // 读取失败时回到页面原有的数据与条件，网址也改回去，避免显示与条件不符。
+          if (!isLatest()) return;
+          setDraftFilters(initialFilters);
+          setDraftGroupBy(timeGroupView.groupBy);
+          replaceListUrl({
+            filters: initialFilters,
+            groupBy: timeGroupView.groupBy,
+            returnTo,
+          });
+        })
+        .finally(() => setIsRestoringUrl(false));
+    },
+  );
+  useEffect(() => {
+    if (staleUrlSettings) void startUrlRestore(staleUrlSettings);
+  }, [staleUrlSettings]);
 
   /** 明细页上直接改条件（去掉一个 / 全部清除），不经过筛选抽屉。 */
   function applyFromPage(

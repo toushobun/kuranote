@@ -424,6 +424,30 @@ describe("TransactionsTemplate", () => {
     });
   });
 
+  it("浏览器后退显示的是改筛选前的缓存时，按网址里的筛选重新读取（#1431）", async () => {
+    window.history.replaceState(
+      null,
+      "",
+      "/transactions?type=income&group=year",
+    );
+    const loadGroupViewAction = createLoadGroupViewAction();
+    renderPage({ loadGroupViewAction });
+
+    await waitFor(() => {
+      expect(loadGroupViewAction).toHaveBeenCalledWith("year", {
+        recordType: "income",
+      });
+    });
+    await waitFor(() => expect(chip("收入")).toBeInTheDocument());
+  });
+
+  it("网址与页面数据一致时不重新读取", () => {
+    window.history.replaceState(null, "", "/transactions");
+    const loadGroupViewAction = createLoadGroupViewAction();
+    renderPage({ loadGroupViewAction });
+    expect(loadGroupViewAction).not.toHaveBeenCalled();
+  });
+
   it("普通筛选在明细页显示条件标签", async () => {
     const loadGroupViewAction = createLoadGroupViewAction();
     renderPage({ loadGroupViewAction });
