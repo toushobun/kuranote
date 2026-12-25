@@ -52,25 +52,6 @@ function getHourInTimeZone(now: Date, timeZone: string) {
   return Number(hour) % 24;
 }
 
-/** 当前 3 小时时间段在手机时区里结束的时刻（问候语在此之前不会因时间段而变）。 */
-export function getGreetingTimeSlotEnd(now: Date, timeZone: string): Date {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    hourCycle: "h23",
-    minute: "2-digit",
-    second: "2-digit",
-    timeZone,
-  }).formatToParts(now);
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((item) => item.type === type)?.value ?? 0);
-  const hour = part("hour") % 24;
-  const elapsedSeconds =
-    (hour % 3) * 3600 + part("minute") * 60 + part("second");
-  const end =
-    now.getTime() - now.getMilliseconds() + (3 * 3600 - elapsedSeconds) * 1000;
-  return new Date(end);
-}
-
 /** 按日期挑一句，同一天内固定（用于没有随机的场合，例如两句「好久不见」）。 */
 function byDate(dateKey: string, count: number) {
   return Math.abs(daysBetween("2000-01-01", dateKey)) % count;
