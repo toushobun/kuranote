@@ -12,6 +12,8 @@ export type ReceiptItem = {
   name: string;
   /** 整数日元，照小票上的价格。 */
   amount: number;
+  /** 买了 2 个以上时的数量（数量说明行里的「2個」「3コ」）。 */
+  quantity?: number;
 };
 
 export type ReceiptItems = {
@@ -27,6 +29,7 @@ const SUMMARY_LINE =
   /(?:外\s*税|税\s*抜|税\s*込|対象|消費税|お預|釣|支払|クレジット|電子マネー)/;
 // 「(2個 ×単98)」「3コ × 単5 ¥15」是数量说明行。
 const QUANTITY_LINE = /[x×X]\s*[単单]|\d\s*[個コ点]\s*[x×X]/;
+const QUANTITY_COUNT = /(\d+)\s*[個コ点]/;
 const DISCOUNT_LINE = /(?:割引|値引|引)/;
 const TAX_LINE = /(?:外\s*税|税\s*抜|外\s*\d+\s*%|^(?!.*内).*消費税)/;
 // 行尾金额：前面要有空格或「¥」「*」，后面可跟税率记号（※、米、軽）。
@@ -85,9 +88,13 @@ function readItems(lines: string[]): ReceiptItem[] {
     const found = trailingAmount(line);
     if (QUANTITY_LINE.test(line)) {
       // 名称单独一行、金额在数量行末尾时才用它；否则金额已在商品行上。
+      const count = Number(QUANTITY_COUNT.exec(line)?.[1] ?? 0);
+      const quantity = count > 1 ? { quantity: count } : {};
       const name = pendingNames.pop();
       if (name && found && found.amount > 0) {
-        items.push({ name, amount: found.amount });
+        items.push({ name, amount: found.amount, ...quantity });
+      } else if (!name && items.length > 0) {
+        Object.assign(items[items.length - 1], quantity);
       }
       pendingNames = [];
       continue;

@@ -65,9 +65,14 @@ export function useReceiptPhotoEntry({
         props.merchants,
       );
       if (!draft) throw new Error("receipt not recognized");
-      const noteCategories = await loadNoteCategories(
-        draft.items.flatMap((item) => (item.note ? [item.note] : [])),
-      );
+      // 以前记过同样备注（含数量）的优先，其次是同一商品名。
+      const noteCategories = await loadNoteCategories([
+        ...new Set(
+          draft.items.flatMap((item) =>
+            [item.note, item.name].filter((text): text is string => !!text),
+          ),
+        ),
+      ]);
       if (!mounted.current) return;
       const merchant = props.merchants.find(
         (item) => item.id === draft.merchantId,
@@ -82,7 +87,9 @@ export function useReceiptPhotoEntry({
       if (draft.time) form.handleTimeChange(draft.time);
       for (const item of draft.items) {
         const id = form.addItem(
-          (item.note && noteCategories.get(item.note)) ?? "",
+          (item.note && noteCategories.get(item.note)) ??
+            (item.name && noteCategories.get(item.name)) ??
+            "",
           String(item.amount),
           null,
           null,

@@ -26,6 +26,7 @@ describe("extractReceiptItems", () => {
       "チョコチップメロン",
     ]);
     expect(items.map((item) => item.amount)).toEqual([5, 598, 498, 196]);
+    expect(items[3].quantity).toBe(2);
   });
 
   it("内税小票：明细加起来等于合计，去掉税率记号和商品码", () => {
@@ -56,7 +57,7 @@ describe("extractReceiptItems", () => {
     ].join("\n");
     expect(extractReceiptItems(text, 1257)).toEqual({
       items: [
-        { name: "レジ袋(大)", amount: 15 },
+        { name: "レジ袋(大)", amount: 15, quantity: 3 },
         { name: "豚肉バラスライス", amount: 1242 },
       ],
       tax: 0,

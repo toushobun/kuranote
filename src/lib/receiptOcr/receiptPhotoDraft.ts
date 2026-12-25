@@ -13,8 +13,8 @@ export type ReceiptPhotoDraft = {
   date: string | null;
   /** HH:MM */
   time: string | null;
-  /** 明细加起来对得上合计时逐条（商品名写进备注），否则只有一条合计。 */
-  items: { amount: number; note?: string }[];
+  /** 明细加起来对得上合计时逐条（商品名写进备注，2 个以上末尾写「×2」），否则只有一条合计。 */
+  items: { amount: number; note?: string; name?: string }[];
   /** 外税多出的部分，记一条「税费」明细；没有为 0。 */
   tax: number;
 };
@@ -66,7 +66,8 @@ export function buildReceiptPhotoDraft(
     items: splitItems
       ? receiptItems.items.map((item) => ({
           amount: item.amount,
-          note: item.name,
+          name: item.name,
+          note: item.quantity ? `${item.name} ×${item.quantity}` : item.name,
         }))
       : [{ amount: fields.total! }],
     tax: splitItems ? receiptItems.tax : 0,
