@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{i as t,n}from"./themeColorTokens-DV6agYGi.js";function r(e){return e?{color:t[e].accountText,fontWeight:700}:null}var i=e((()=>{n()}));export{i as n,r as t};
