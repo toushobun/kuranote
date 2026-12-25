@@ -144,7 +144,7 @@ export const SaveSuccess: Story = {
 };
 
 export const ArchiveSuccess: Story = {
-  name: "归档成功反馈",
+  name: "删除成功反馈",
   args: { saveResult: "archived" },
 };
 

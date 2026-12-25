@@ -1,8 +1,13 @@
 import type { RecurringSchedule } from "internal/recurring/entity/recurringSchedule";
 import type { ThemeColorKey } from "theme/themeColorTokens";
 
-/** 操作记录（#1324）的对象种类：记录、商家、分类、账户，以及只记录不能撤回的账本设置、成员、邀请、导入、定期记账。 */
-export const activityEntityTypes = ["merchant", "category", "account"] as const;
+/** 操作记录（#1324）的对象种类：记录、商家、分类、账户、商家分类，以及只记录不能撤回的账本设置、成员、邀请、导入、定期记账。 */
+export const activityEntityTypes = [
+  "merchant",
+  "category",
+  "account",
+  "merchant_tag",
+] as const;
 export type ActivityEntityType = (typeof activityEntityTypes)[number];
 export const activitySettingTypes = [
   "ledger",
@@ -17,10 +22,12 @@ export type ActivityTargetType =
   | ActivityEntityType
   | ActivitySettingType;
 
-/** 列表筛选：「记录」含导入，「账本」含账本设置、成员、邀请，「定期记账」单独一项。 */
+/** 列表筛选：「记录」含导入，「商家」含商家分类，「账本」含账本设置、成员、邀请，「定期记账」单独一项。 */
 export const activityFilterTypes = [
   "transaction_record",
-  ...activityEntityTypes,
+  "merchant",
+  "category",
+  "account",
   "ledger",
   "recurring",
 ] as const;
@@ -97,7 +104,7 @@ export type ActivityEntitySummary = {
   parentId: string | null;
 };
 
-/** 商家 / 分类 / 账户的快照（只有对应种类的字段）。 */
+/** 商家 / 分类 / 账户 / 商家分类的快照（只有对应种类的字段）。 */
 export type ActivityEntitySnapshot = {
   name: string;
   archived: boolean;

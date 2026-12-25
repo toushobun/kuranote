@@ -101,7 +101,7 @@ export function getActivityTargetHeading(
   return `${summaryTitle(summary, names)} · ${parts.month}月${parts.day}日`;
 }
 
-/** 多个对象的详情里每一行：「全家 · ¥1,280」「商家 · 全家（已归档）」。 */
+/** 多个对象的详情里每一行：「全家 · ¥1,280」「商家 · 全家（已删除）」。 */
 export function getSingleTargetText(
   target: ActivityTarget,
   names: ActivityLogNames,
@@ -150,6 +150,14 @@ export function getActivityShape(activity: LedgerActivity): ActivityShape {
     return { kind: "settings", target: setting };
   }
   if (entities.length === 0) return { kind: "records", targets: records };
+
+  // 删除商家分类时一起去掉了商家的关联：只显示商家分类。
+  const tags = entities.filter(
+    (target) => target.targetType === "merchant_tag",
+  );
+  if (tags.length > 0) {
+    return { entityType: "merchant_tag", kind: "entities", targets: tags };
+  }
 
   const removed = entities.find((target) => target.change === "delete");
   const kept = removed
@@ -326,12 +334,9 @@ export function getActivityUndoLabel(activity: LedgerActivity) {
   if (shape.kind === "merge") return m.undoActionLabels.merge;
   if (shape.kind === "move") return m.undoActionLabels.move;
   if (shape.kind === "entities") {
-    const change = shape.targets[0].change;
     return shape.targets.length > 1
       ? m.undoActionLabels.batch
-      : change === "delete"
-        ? m.undoActionLabels.archive
-        : m.undoActionLabels[change];
+      : m.undoActionLabels[shape.targets[0].change];
   }
   return activity.targetCount === 1
     ? m.undoActionLabels[activity.targets[0].change]

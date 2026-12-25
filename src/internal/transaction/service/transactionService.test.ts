@@ -1692,7 +1692,7 @@ describe("余额调整编辑和撤销", () => {
       service.void({ ledgerId, transactionRecordId }),
     ).rejects.toMatchObject({
       code: "balance_adjustment_account_archived",
-      message: "该账户已归档，无法撤销余额调整",
+      message: "该账户已删除，无法撤销余额调整",
     });
     expect(repository.void).not.toHaveBeenCalled();
   });

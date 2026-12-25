@@ -137,7 +137,7 @@ export function MerchantTagEditor({
               <ActionButton
                 color="error"
                 pending={archivePending}
-                pendingLabel={actionPendingMessages.archive}
+                pendingLabel={actionPendingMessages.remove}
                 startIcon={<ArchiveRoundedIcon />}
                 type="submit"
               >

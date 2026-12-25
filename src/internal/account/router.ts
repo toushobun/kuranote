@@ -86,7 +86,7 @@ export const updateAccountRoute = createRoute({
 
 export const archiveAccountRoute = createRoute({
   tags: [openApiTags.account],
-  summary: "删除（归档）账户",
+  summary: "删除账户",
   method: "delete",
   path: "/{ledgerId}/accounts/{accountId}",
   request: { params: accountParamsSchema },
