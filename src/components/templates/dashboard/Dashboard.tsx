@@ -3,9 +3,7 @@
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
-import WbSunnyRoundedIcon from "@mui/icons-material/WbSunnyRounded";
 import Box from "@mui/material/Box";
-import GlobalStyles from "@mui/material/GlobalStyles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
@@ -23,11 +21,7 @@ import { LedgerSetupContinueCard } from "organisms/ledgers/LedgerSetupContinueCa
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import { designTokens } from "theme/theme";
-import { greetingFontFaceStyles } from "theme/greetingFontFace";
-import {
-  typographyFontFamilies,
-  typographyStyles,
-} from "theme/typographyTokens";
+import { typographyStyles } from "theme/typographyTokens";
 import type { DashboardViewData } from "types/dashboard";
 import type { HomeGreetingContext } from "lib/homeGreeting/resolveHomeGreeting";
 import type {
@@ -41,13 +35,13 @@ import {
   dashboardContentFrameSx,
   dashboardHeroLayout as heroLayout,
 } from "./dashboardLayout";
+import { DashboardGreeting } from "./DashboardGreeting";
 import { DashboardWordmark } from "./DashboardWordmark";
 import { useHomeGreeting } from "./useHomeGreeting";
 
 const incomeColor = "var(--user-theme-income-amount)";
 const expenseColor = "var(--user-theme-negative-amount)";
 const balanceColor = "var(--user-theme-stat-value-1)";
-const primaryText = "var(--user-theme-balance-text)";
 const secondaryText = "var(--user-theme-secondary-text)";
 const actionText = "var(--user-theme-action-text)";
 const inactiveActionText = "var(--user-theme-bottom-nav-inactive)";
@@ -271,58 +265,8 @@ function DashboardWelcomeHero({
         pt: heroLayout.welcomePaddingTop,
       }}
     >
-      <GlobalStyles styles={greetingFontFaceStyles} />
       <DashboardWordmark />
-      <Stack
-        aria-hidden={isPendingGreeting || undefined}
-        spacing={heroLayout.greetingSpacing}
-        sx={{
-          flex: 1,
-          justifyContent: "center",
-          pl: heroLayout.greetingPaddingLeft,
-          visibility: isPendingGreeting ? "hidden" : "visible",
-        }}
-      >
-        <Box sx={{ alignItems: "center", display: "flex", gap: 0.5 }}>
-          <Typography
-            sx={{
-              ...typographyStyles.cardTitle,
-              color: primaryText,
-              fontFamily: typographyFontFamilies.greeting,
-              fontSize: heroLayout.greetingFontSize,
-              textShadow: "0 1px 8px var(--user-theme-card-bg)",
-            }}
-          >
-            {text.title}
-          </Typography>
-          {text.emoji ? (
-            <Typography
-              component="span"
-              sx={{ fontSize: heroLayout.greetingFontSize, lineHeight: 1 }}
-            >
-              {text.emoji}
-            </Typography>
-          ) : (
-            <WbSunnyRoundedIcon
-              sx={{
-                color: "warning.main",
-                fontSize: heroLayout.greetingFontSize,
-              }}
-            />
-          )}
-        </Box>
-        <Typography
-          sx={{
-            ...typographyStyles.body,
-            color: secondaryText,
-            fontFamily: typographyFontFamilies.greeting,
-            fontSize: heroLayout.subtitleFontSize,
-            textShadow: "0 1px 8px var(--user-theme-card-bg)",
-          }}
-        >
-          {text.subtitle}
-        </Typography>
-      </Stack>
+      <DashboardGreeting hidden={isPendingGreeting} text={text} />
     </Stack>
   );
 }
