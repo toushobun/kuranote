@@ -1,13 +1,14 @@
 /**
  * API 令牌（#1402）能用的接口白名单。路径写成 OpenAPI 文档里的完整形式，
  * ledgerFrom 指出请求里哪一处带 ledgerId（必须等于令牌的账本）。
+ * 记录只开放新增和修改（修改按 ledgerId 限定在令牌的账本内），
  * 不开放删除、账本设置、成员、令牌管理等接口。
  */
 export type ApiTokenLedgerSource = "json" | "none" | "param" | "query";
 
 export type ApiTokenRouteScope = {
   ledgerFrom: ApiTokenLedgerSource;
-  method: "get" | "post";
+  method: "get" | "patch" | "post";
   /** GPT Actions 的函数名。 */
   operationId: string;
   path: string;
@@ -114,6 +115,13 @@ export const apiTokenRouteScopes: readonly ApiTokenRouteScope[] = [
     operationId: "createTransaction",
     method: "post",
     path: "/api/transactions",
+    write: true,
+  },
+  {
+    ledgerFrom: "json",
+    operationId: "updateTransaction",
+    method: "patch",
+    path: "/api/transactions/{transactionRecordId}",
     write: true,
   },
   {

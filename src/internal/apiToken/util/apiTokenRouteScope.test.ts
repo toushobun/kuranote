@@ -42,17 +42,17 @@ describe("apiTokenRouteScope", () => {
     expect(new Set(operationIds).size).toBe(operationIds.length);
   });
 
-  it("不开放删除、修改等接口", () => {
+  it("不开放删除接口，修改只开放记录", () => {
     expect(
-      apiTokenRouteScopes.every(
-        (scope) => scope.method === "get" || scope.method === "post",
-      ),
-    ).toBe(true);
+      apiTokenRouteScopes
+        .filter((scope) => scope.method === "patch")
+        .map((scope) => scope.path),
+    ).toEqual(["/api/transactions/{transactionRecordId}"]);
     expect(
       apiTokenRouteScopes.some((scope) => scope.path.includes("batch-delete")),
     ).toBe(false);
     expect(
-      apiTokenRouteScopes.filter((scope) => scope.method === "post"),
+      apiTokenRouteScopes.filter((scope) => scope.method !== "get"),
     ).toSatisfy((scopes: typeof apiTokenRouteScopes) =>
       scopes.every((scope) => scope.write),
     );
@@ -69,7 +69,17 @@ describe("apiTokenRouteScope", () => {
     expect(findApiTokenRouteScope("POST", "/api/transactions")?.write).toBe(
       true,
     );
+    expect(
+      findApiTokenRouteScope("PATCH", "/api/transactions/{transactionRecordId}")
+        ?.write,
+    ).toBe(true);
     expect(findApiTokenRouteScope("PATCH", "/api/transactions")).toBeNull();
+    expect(
+      findApiTokenRouteScope(
+        "DELETE",
+        "/api/transactions/{transactionRecordId}",
+      ),
+    ).toBeNull();
   });
 
   it("从实际路径取出账本 ID", () => {
