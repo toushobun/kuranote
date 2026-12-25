@@ -103,15 +103,15 @@ describe("API 令牌请求（真实 Master Router）", () => {
     expect(mocks.createRequestDependencies).not.toHaveBeenCalled();
   });
 
-  it("令牌不能删除记录，也不能管理令牌", async () => {
+  it("令牌不能批量删除记录，也不能管理令牌", async () => {
     const headers = {
       authorization: `Bearer ${validToken}`,
       "content-type": "application/json",
     };
 
-    const voidResponse = await apiRouter.request(
-      `/api/transactions/00000000-0000-4000-8000-000000009999?ledgerId=${ledgerId}`,
-      { headers, method: "DELETE" },
+    const batchVoidResponse = await apiRouter.request(
+      "/api/transactions/batch-delete",
+      { body: JSON.stringify({ ledgerId }), headers, method: "POST" },
     );
     const createTokenResponse = await apiRouter.request("/api/api-tokens", {
       body: JSON.stringify({}),
@@ -124,7 +124,7 @@ describe("API 令牌请求（真实 Master Router）", () => {
     );
 
     for (const response of [
-      voidResponse,
+      batchVoidResponse,
       createTokenResponse,
       settingsResponse,
     ]) {
