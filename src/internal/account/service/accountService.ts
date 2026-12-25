@@ -28,9 +28,11 @@ import {
   mergeLedgerDisplayNames,
 } from "internal/account/service/read/accountsView";
 import { buildTransactionAccountContext } from "internal/account/service/read/transactionContext";
+import { buildSingleHolderAccountColorById } from "internal/account/util/accountHolderDisplayColors";
 import {
   buildAccountHolderOptions,
   buildAccountsWithHolders,
+  buildDisplayColorByUserId,
 } from "internal/account/util/accountView";
 import {
   requireActiveLedgerMemberRole,
@@ -93,9 +95,12 @@ export type AccountHolderOption = {
   name: string;
 };
 
-/** 新增记账流程的账户候选：账户摘要 + 账户类型 + 持有人显示名（#943）。 */
+/** 新增记账流程的账户候选：账户摘要 + 账户类型 + 持有人显示名与个性色（#943）。 */
 export type AccountSummaryWithHolders = AccountSummary & {
-  holders: { display_name: string }[];
+  /** 只有一位成员持有人时为其个性色（与明细列表行相同），否则 null。 */
+  color: ThemeColorKey | null;
+  /** 占位持有人没有个性色，为 null。 */
+  holders: { display_color: ThemeColorKey | null; display_name: string }[];
   type: AccountType;
 };
 
@@ -247,6 +252,7 @@ export function createAccountService({
     );
     return {
       appUserById: new Map(users.map((user) => [user.id, user])),
+      displaySettings,
       holders,
       placeholderById: new Map(
         placeholders.map((placeholder) => [placeholder.id, placeholder]),
@@ -474,14 +480,31 @@ export function createAccountService({
           type,
         }),
       );
+      const [{ displaySettings, ...holderContext }, members] =
+        await Promise.all([
+          loadHolderDisplayContext(ledgerId, userId, accounts),
+          accountRepository.listActiveMembers(ledgerId),
+        ]);
+      // 账户名与明细列表行同一规则：只有一位成员持有人时取其个性色。
+      const accountColorById = buildSingleHolderAccountColorById({
+        activeMemberUserIds: new Set(members.map((member) => member.user_id)),
+        holders: holderContext.holders,
+        settings: displaySettings,
+      });
       return buildAccountsWithHolders({
         accounts,
-        // 只取显示名，持有人颜色在这里用不到。
-        displayColorByUserId: new Map(),
-        ...(await loadHolderDisplayContext(ledgerId, userId, accounts)),
+        displayColorByUserId: buildDisplayColorByUserId({
+          members,
+          settings: displaySettings,
+        }),
+        ...holderContext,
       }).map(({ holders, ...account }) => ({
         ...account,
-        holders: holders.map(({ display_name }) => ({ display_name })),
+        color: accountColorById.get(account.id) ?? null,
+        holders: holders.map(({ display_color, display_name }) => ({
+          display_color,
+          display_name,
+        })),
       }));
     },
 

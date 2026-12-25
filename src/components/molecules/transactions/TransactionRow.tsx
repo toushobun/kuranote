@@ -18,7 +18,7 @@ import {
   noMerchantLabel,
   type TransactionBusinessStatus,
 } from "internal/transaction";
-import { themeColorTokens } from "theme/themeColorTokens";
+import { accountColorTextSx } from "theme/accountColorTextSx";
 import {
   transactionCategorySummaryMessages,
   transactionSharedPaymentMessages,
@@ -127,8 +127,8 @@ export function TransactionRow({
   const metaSegments = [
     showAccount || isAdjustment
       ? {
-          color: getMemberColor(item.account_color),
-          fontWeight: item.account_color ? 700 : undefined,
+          color: accountColorTextSx(item.account_color)?.color ?? mutedText,
+          fontWeight: accountColorTextSx(item.account_color)?.fontWeight,
           icon: item.account_type ?? undefined,
           key: "account",
           kind: "text" as const,
@@ -618,10 +618,6 @@ function compareCategoryAmountDesc(
   if (!Number.isFinite(amountB)) return -1;
 
   return amountB - amountA;
-}
-
-function getMemberColor(colorKey: TransactionRowItem["account_color"]) {
-  return colorKey ? themeColorTokens[colorKey].accountText : mutedText;
 }
 
 function subscribeToTimeZone() {

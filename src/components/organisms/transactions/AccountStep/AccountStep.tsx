@@ -1,8 +1,9 @@
 "use client";
 import { SelectionSectionHeader } from "molecules/transactions/SelectionSectionHeader/SelectionSectionHeader";
-import { useLayoutEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import RadioButtonCheckedRoundedIcon from "@mui/icons-material/RadioButtonCheckedRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import List from "@mui/material/List";
 import ListItemButton from "@mui/material/ListItemButton";
@@ -14,8 +15,35 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { accountColorTextSx } from "theme/accountColorTextSx";
 import type { TransactionAccountOption } from "types/transactions";
 import type { AccountStepProps } from "./AccountStep.types";
+
+/** 「持有人：我、妻子」：成员持有人名按各自个性色显示，占位持有人保持默认色。 */
+function AccountHolderNames({
+  holders,
+}: {
+  holders: NonNullable<TransactionAccountOption["holders"]>;
+}) {
+  return (
+    <>
+      {m.holderLabel}
+      {holders.length === 0
+        ? m.holderUnassigned
+        : holders.map((holder, index) => (
+            <Fragment key={`${holder.display_name}-${index}`}>
+              {index > 0 && m.holderSeparator}
+              <Box
+                component="span"
+                sx={accountColorTextSx(holder.display_color) ?? undefined}
+              >
+                {holder.display_name}
+              </Box>
+            </Fragment>
+          ))}
+    </>
+  );
+}
 
 /** 收支账户列表（#943）：任务 9 起在小票的账户选择抽屉里使用，标题由抽屉显示。 */
 export function AccountStep(props: AccountStepProps) {
@@ -61,9 +89,10 @@ export function AccountStep(props: AccountStepProps) {
           />
           <ListItemText
             primary={account.name}
-            secondary={m.holder(
-              account.holders?.map((holder) => holder.display_name) ?? [],
-            )}
+            secondary={<AccountHolderNames holders={account.holders ?? []} />}
+            slotProps={{
+              primary: { sx: accountColorTextSx(account.color) ?? undefined },
+            }}
           />
           <Typography variant="body2" color="textSecondary">
             {account.currency}
