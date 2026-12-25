@@ -22,7 +22,7 @@ export const createdAccount = {
   name: "新账户",
   currency: "JPY",
   type: "cash" as const,
-  holders: [{ display_name: "我" }],
+  holders: [{ display_color: "jade" as const, display_name: "我" }],
 };
 export function receiptCreationData(
   overrides: { currency?: string } = {},

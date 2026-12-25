@@ -140,8 +140,10 @@ export type TransactionAccountOption = {
   id: string;
   name: string;
   currency: string;
+  /** 账户名的个性色（只有一位成员持有人时，与明细列表行相同）。 */
+  color?: ThemeColorKey | null;
   /** 可直接使用已有账户的持有人摘要；旧表单调用可不传。 */
-  holders?: Pick<AccountHolder, "display_name">[];
+  holders?: Pick<AccountHolder, "display_color" | "display_name">[];
   /** 新增记账流程（#943）小票支付行的图标用；取不到时显示默认图标。 */
   type?: AccountType;
 };
