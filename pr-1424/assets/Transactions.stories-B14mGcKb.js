@@ -1,0 +1,101 @@
+import{c as e,i as t}from"./preload-helper-D2yxXLVK.js";import{t as n}from"./react-DAMDAfNa.js";import{a as r,r as i}from"./navigation-CkPdfyZ5.js";import{t as a}from"./jsx-runtime-Dwpk6tgA.js";import{n as o,t as s}from"./Box-B1nbfIRq.js";import{n as ee,t as c}from"./Button-DjOcAAgO.js";import{n as l,t as u}from"./theme-PL5NQzrx.js";import{a as d,p as f}from"./paths-CZ1IQVNn.js";import{d as p}from"./user-DBaVdPQN.js";import{n as m,t as te}from"./userThemeTokens-DIeDsZsX.js";import{i as h,r as g}from"./userThemeCssVariables-C_-sU0Ut.js";import{_,g as v,i as ne,o as y}from"./iframe-D-1hAfGF.js";import{n as re,t as b}from"./Stack-dP4jPzy-.js";import{o as ie,t as x}from"./transactionMessages-DzzwzZ3s.js";import{n as S,o as ae,t as C}from"./transactionMessages-CQZTquhR.js";import{n as oe,t as w}from"./EmptyState-B3SxWJx6.js";import{n as se,t as T}from"./ConfirmDialogProvider-vZudl1hB.js";import{n as ce,t as E}from"./useClearQueryParam-Cg41RRBp.js";import{c as le,i as ue,n as D,r as de,s as O,t as fe}from"./TransactionMonthList-DHEpH21i.js";import{n as pe,t as me}from"./useBackgroundTask-DaVAE7UV.js";import{n as he,t as ge}from"./PendingUploadBanner-BElq8yBP.js";import{i as _e,n as k,r as ve}from"./TransactionSaveQueueProvider-CSvJydBG.js";import{n as A,o as ye,s as be,t as xe}from"./ListBatchDeleteScope-ixsXpNB4.js";import{n as Se,t as Ce}from"./ListSelectionHeader-C4uywE4y.js";import{a as we,c as j,i as Te,l as Ee,o as De,s as Oe,t as ke,u as Ae}from"./transactionFilterUtils-D4elfFSs.js";import{l as je,r as Me}from"./transactionFilterConfig-17772juX.js";import{n as M,r as Ne,t as Pe}from"./transactionListUrl-C8D0dVZ-.js";import{n as Fe,t as Ie}from"./TransactionActiveFilterBar-DKguXGiU.js";import{n as Le,t as Re}from"./TransactionFilterSheet-B4f0IqmO.js";import{a as ze,c as Be,d as Ve,i as He,l as Ue,n as We,o as Ge,r as Ke,s as qe,t as Je,u as Ye}from"./useTransactionBatchDelete-CDdk4oqL.js";import{n as Xe,t as Ze}from"./TransactionsPageHeader-BVDqCLp9.js";function Qe(){let e=ve()?.ledgerId??null,t=_e();return(0,$e.useMemo)(()=>O(t.filter(t=>t.ledgerId===e)),[t,e])}var $e,et=t((()=>{$e=e(n()),le(),k()}));function tt({filterOptions:e,initialFilters:t=j,returnTo:n,isLoading:r,loadFilteredGroupItemsAction:i,loadFilteredGroupsAction:a,loadGroupItemsAction:o,loadGroupViewAction:s,loadMoreGroupsAction:ee,timeGroupView:c}){let[l,u]=(0,N.useState)(c),[d,f]=(0,N.useState)(t),[p]=(0,N.useState)(()=>M({filters:t,groupBy:c.groupBy})),[m,te]=(0,N.useState)(p!==null&&!!s),[h,g]=(0,N.useState)(p?.groupBy??c.groupBy),[_,v]=(0,N.useState)(p?.filters??t),[ne,y]=(0,N.useState)(!1),[re,b]=(0,N.useState)(!1),[ie,x]=(0,N.useState)(null),[S,ae]=pe(),[C,oe]=(0,N.useState)(0),w=(0,N.useRef)(0),se=(0,N.useMemo)(()=>Oe(d),[d]),T=Te(d),ce=l.groupBy!==`month`,E=T||ce,[le,ue]=(0,N.useState)(c);le!==c&&(ue(c),E||u(c));let D=(0,N.useMemo)(()=>ke(d,e,l.groupBy),[d,e,l.groupBy]),de=(0,N.useMemo)(()=>S||m?ke(_,e,h):D,[D,_,h,e,S,m]),O=r||S||m,fe=T&&l.groups.length===0;function me(e,t){return i?i(l.groupBy,e,t,d):o?o(e,t):Promise.resolve({groups:[],nextOffset:null})}function he(e){return a?a(l.groupBy,e,d):ee?ee(e):Promise.resolve({groupBy:l.groupBy,groups:[],nextOffset:null})}function ge(e,t,r={}){if(!s){nt({filters:t,groupBy:e,returnTo:n}),f(t),v(t),g(e),u(t=>({...t,groupBy:e})),x(null),b(!1),r.onSettled?.();return}let i=w.current+1;w.current=i,x(null),ae(async()=>{try{let r=await s(e,t);if(w.current!==i)return;nt({filters:t,groupBy:e,returnTo:n}),u(r),f(t),v(t),g(e),b(!1)}catch{if(w.current!==i)return;x(je.loadFailed)}finally{r.onSettled?.()}})}let _e=(0,N.useEffectEvent)(e=>{if(!s)return null;let r=w.current+1;w.current=r;let i=()=>w.current===r;return s(e.groupBy,e.filters).then(t=>{i()&&(u(t),f(e.filters))}).catch(()=>{i()&&(v(t),g(c.groupBy),nt({filters:t,groupBy:c.groupBy,returnTo:n}))}).finally(()=>te(!1))});(0,N.useEffect)(()=>{p&&_e(p)},[p]);function k(e,t){y(!0),g(e),v(t),ge(e,t,{onSettled:()=>y(!1)})}function ve(){k(`month`,j)}function A(e){if(e===`groupBy`){k(`month`,d);return}k(l.groupBy,De(d,e))}async function ye(){if(s)try{u(await s(l.groupBy,d))}catch{}oe(e=>e+1)}function be(){g(l.groupBy),v(d),x(null),b(!0)}function xe(){x(null),b(!1)}function Se(){x(null),g(`month`),v(j)}function Ce(){y(!1),ge(h,_)}return{activeFilterChips:D,appliedFilterKey:se,clearFilters:ve,closeFilterDialog:xe,displayLoading:O,draftFilters:_,draftGroupBy:h,filterDialogErrorMessage:ie,groupView:l,hasActiveDisplaySettings:E,hasActiveFilters:T,isClearingFilters:ne,isFilterOpen:re,isPending:S,loadGroupItems:me,loadMoreGroups:he,loadingFilterChips:de,onApplyDraftFilters:Ce,onChangeDraftFilters:v,onChangeDraftGroupBy:g,openFilterDialog:be,refreshView:ye,removeFilter:A,resetDraftFilters:Se,showFilterEmptyState:fe,viewVersion:C}}function nt(e){globalThis.history.replaceState(null,``,Ne(e))}var N,rt=t((()=>{N=e(n()),me(),Ae(),Pe(),Me(),we()}));function it({deleteTransactionsAction:e,errorMessage:t,filterOptions:n=Ee,initialFilters:i,isLoading:a=!1,loadFilteredGroupItemsAction:s,loadFilteredGroupsAction:c,loadGroupItemsAction:l,loadGroupViewAction:d,loadMoreGroupsAction:p,returnTo:m,saveResult:te=null,timeGroupView:h}){let[g]=(0,at.useState)(te),[_,y]=(0,at.useState)(te!==null),b=r(),ie=ce(`result`),x=Qe(),{activeFilterChips:C,appliedFilterKey:oe,clearFilters:se,closeFilterDialog:T,displayLoading:E,draftFilters:le,draftGroupBy:D,filterDialogErrorMessage:de,groupView:O,hasActiveDisplaySettings:pe,isClearingFilters:me,isFilterOpen:he,isPending:_e,loadGroupItems:k,loadMoreGroups:ve,loadingFilterChips:A,onApplyDraftFilters:be,onChangeDraftFilters:Se,onChangeDraftGroupBy:we,openFilterDialog:j,refreshView:Te,removeFilter:De,resetDraftFilters:Oe,showFilterEmptyState:ke,viewVersion:Ae}=tt({filterOptions:n,initialFilters:i,isLoading:a,loadFilteredGroupItemsAction:s,loadFilteredGroupsAction:c,loadGroupItemsAction:l,loadGroupViewAction:d,loadMoreGroupsAction:p,returnTo:m,timeGroupView:h}),Me=ue(O.groupBy),M=We({deleteAction:e,onDeleted(){let e=Me.read();Me.write({expandedGroupIds:e?.expandedGroupIds??(O.initialExpandedGroupId?[O.initialExpandedGroupId]:[]),scrollY:globalThis.scrollY}),Te()}}),{selection:Ne}=M;function Pe(){y(!1),ie()}function Fe(){Ve(),b.push(f.transactionsSearch)}let Le=ae[g??`created`],ze=E||me,He=M.enabled&&!ze&&!t&&O.groups.length>0;return(0,P.jsx)(o,{"data-page-background":`transactions`,sx:qe,children:(0,P.jsxs)(re,{spacing:2.2,sx:Ge,children:[(0,P.jsx)(Ke,{children:Ne.active?(0,P.jsx)(Ce,{selection:Ne,unit:S.unit}):(0,P.jsx)(Ze,{hasActiveDisplaySettings:pe,onFilter:j,onSearch:Fe,onSelect:He?()=>Ne.enter():void 0,returnTo:m})}),ze?(0,P.jsxs)(re,{spacing:1.3,children:[A.length>0?(0,P.jsx)(Ie,{chips:A,disabled:!0,onClear:se,onRemove:De}):null,(0,P.jsx)(Be,{})]}):t?(0,P.jsx)(w,{action:(0,P.jsx)(ee,{onClick:()=>globalThis.location.reload(),sx:{"@media (hover: hover)":{"&:hover":{bgcolor:`var(--user-theme-field-card-selected-bg)`}},bgcolor:`var(--user-theme-action-bg)`,borderRadius:`${u.radius.full}px`,color:`var(--user-theme-action-text)`,fontWeight:900,px:2.4},variant:`contained`,children:`重新读取`}),description:t,title:`明细读取失败`}):(0,P.jsxs)(P.Fragment,{children:[(0,P.jsx)(ge,{}),C.length>0?(0,P.jsx)(Ie,{chips:C,onClear:se,onRemove:De}):null,ke?(0,P.jsx)(w,{title:je.noResults}):(0,P.jsx)(xe,{batchDelete:M,children:(0,P.jsx)(fe,{loadGroupItemsAction:k,loadMoreGroupsAction:ve,pendingOverlay:pe?void 0:x,timeGroupView:O},`${Ae}:${O.groupBy}:${oe}:${O.groups.map(e=>e.id).join(`|`)}`)})]}),(0,P.jsx)(Re,{draftFilters:le,draftGroupBy:D,errorMessage:de,filterOptions:n,isPending:_e,onApply:be,onChangeFilters:Se,onChangeGroupBy:we,onClose:T,onReset:Oe,open:he}),(0,P.jsx)(v,{bottomOffset:ne.feedbackBottomOffset,onClose:Pe,open:_,title:Le.title}),(0,P.jsx)(ye,{batchDelete:M,unit:S.unit})]})})}var P,at,ot=t((()=>{P=a(),s(),c(),b(),i(),at=e(n()),d(),C(),oe(),_(),be(),Se(),A(),y(),D(),de(),he(),et(),E(),l(),Ye(),Ae(),Fe(),Le(),Me(),He(),Xe(),Ue(),ze(),Je(),rt(),it.__docgenInfo={description:``,methods:[],displayName:`TransactionsTemplate`,props:{deleteTransactionsAction:{required:!1,tsType:{name:`TransactionBatchVoidAction`},description:`多选后批量删除（#1327）。不传时不显示「选择」。`},errorMessage:{required:!0,tsType:{name:`union`,raw:`string | null`,elements:[{name:`string`},{name:`null`}]},description:``},filterOptions:{required:!1,tsType:{name:`TransactionFilterOptions`},description:``,defaultValue:{value:`emptyTransactionFilterOptions`,computed:!0}},initialFilters:{required:!1,tsType:{name:`TransactionFilters`},description:`网址里带的筛选（#1279）。`},isLoading:{required:!1,tsType:{name:`boolean`},description:``,defaultValue:{value:`false`,computed:!1}},loadFilteredGroupItemsAction:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(
+  groupBy: TransactionGroupBy,
+  groupKey: string,
+  offset: number,
+  filters: TransactionFilters,
+) => Promise<TransactionMonthPage>`,signature:{arguments:[{type:{name:`TransactionGroupBy`},name:`groupBy`},{type:{name:`string`},name:`groupKey`},{type:{name:`number`},name:`offset`},{type:{name:`TransactionFilters`},name:`filters`}],return:{name:`Promise`,elements:[{name:`TransactionMonthPage`}],raw:`Promise<TransactionMonthPage>`}}},description:``},loadFilteredGroupsAction:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(
+  groupBy: TransactionGroupBy,
+  offset: number,
+  filters: TransactionFilters,
+) => Promise<TransactionGroupPage>`,signature:{arguments:[{type:{name:`TransactionGroupBy`},name:`groupBy`},{type:{name:`number`},name:`offset`},{type:{name:`TransactionFilters`},name:`filters`}],return:{name:`Promise`,elements:[{name:`TransactionGroupPage`}],raw:`Promise<TransactionGroupPage>`}}},description:``},loadGroupItemsAction:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(
+  groupKey: string,
+  offset: number,
+) => Promise<TransactionMonthPage>`,signature:{arguments:[{type:{name:`string`},name:`groupKey`},{type:{name:`number`},name:`offset`}],return:{name:`Promise`,elements:[{name:`TransactionMonthPage`}],raw:`Promise<TransactionMonthPage>`}}},description:``},loadGroupViewAction:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(
+  groupBy: TransactionGroupBy,
+  filters: TransactionFilters,
+) => Promise<TransactionTimeGroupViewData>`,signature:{arguments:[{type:{name:`TransactionGroupBy`},name:`groupBy`},{type:{name:`TransactionFilters`},name:`filters`}],return:{name:`Promise`,elements:[{name:`TransactionTimeGroupViewData`}],raw:`Promise<TransactionTimeGroupViewData>`}}},description:``},loadMoreGroupsAction:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(offset: number) => Promise<TransactionGroupPage>`,signature:{arguments:[{type:{name:`number`},name:`offset`}],return:{name:`Promise`,elements:[{name:`TransactionGroupPage`}],raw:`Promise<TransactionGroupPage>`}}},description:``},returnTo:{required:!1,tsType:{name:`string`},description:`从统计页排行点进来时的返回目标（#1337）。`},saveResult:{required:!1,tsType:{name:`union`,raw:`TransactionSaveResult | null`,elements:[{name:`union`,raw:`"created" | "deleted" | "updated"`,elements:[{name:`literal`,value:`"created"`},{name:`literal`,value:`"deleted"`},{name:`literal`,value:`"updated"`}]},{name:`null`}]},description:``,defaultValue:{value:`null`,computed:!1}},timeGroupView:{required:!0,tsType:{name:`TransactionTimeGroupViewData`},description:``}}}}));function F({accountName:e=`三井住友银行`,amount:t,categoryItems:n,idSuffix:r,merchantName:i,note:a=null,recorderName:o=`我`,time:s,type:ee=`expense`}){return{account_currency:`JPY`,account_name:e,amount:t,categoryItems:n,created_at:s,id:`00000000-0000-4000-8000-${r.padStart(12,`0`)}`,merchant_icon_url:null,merchant_name:i,note:a,recorder_name:o,transaction_at:s,type:ee}}async function st(e){return e===xt?{groups:wt,nextOffset:null}:{groups:Ct,nextOffset:null}}async function ct(){return{groupBy:`month`,groups:[],nextOffset:null}}function lt({balance:e,expense:t,income:n,key:r,label:i,transactionCount:a}){return{id:`month:${r}`,key:r,label:i,summary:{balance:e,currency:`JPY`,expense:t,income:n},transactionCount:a}}function ut(e){return new Date(e.getFullYear(),e.getMonth(),e.getDate())}function dt(e,t){let n=new Date(e);return n.setDate(n.getDate()+t),n}function ft(e,t){let n=new Date(e);return n.setMonth(n.getMonth()+t),n}function I(e,t,n){let r=new Date(e);return r.setHours(t,n,0,0),r.toISOString()}function pt(e){return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,`0`)}-${String(e.getDate()).padStart(2,`0`)}`}function mt(e){return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,`0`)}`}function ht(e){return`${e.getFullYear()}年${e.getMonth()+1}月`}function gt(e){return`${e.getDate()}日（${[`周日`,`周一`,`周二`,`周三`,`周四`,`周五`,`周六`][e.getDay()]}）`}function _t(e){return{...g(e),background:`var(--user-theme-tx-page-bg)`,border:`1px solid var(--user-theme-card-border)`,borderRadius:24,minWidth:360,overflow:`hidden`,padding:16}}var L,vt,R,yt,z,B,V,bt,xt,H,St,Ct,wt,Tt,Et,Dt,U,W,G,K,q,J,Y,X,Z,Q,$,Ot;t((()=>{L=a(),se(),h(),te(),x(),ot(),{expect:vt,userEvent:R,within:yt}=__STORYBOOK_MODULE_TEST__,z=ut(new Date),B=dt(z,-1),V=ft(z,-1),bt=mt(z),xt=mt(V),H=lt({balance:`262090`,expense:`4240`,income:`266330`,key:bt,label:ht(z),transactionCount:3}),St=lt({balance:`-14270`,expense:`14270`,income:`0`,key:xt,label:ht(V),transactionCount:2}),Ct=[{date:pt(z),items:[F({amount:`1980`,categoryItems:[{amount:`680`,categoryName:`咖啡`,parentCategoryName:`饮食`,specialLabel:`待报销`,specialTone:`orange`},{amount:`980`,categoryName:`午餐`,parentCategoryName:`饮食`},{amount:`320`,categoryName:`绘本`,parentCategoryName:`玩耍`,specialLabel:`已报销`,specialTone:`teal`}],idSuffix:`941001`,merchantName:`松本清`,note:`买完发现又忘了带优惠券`,time:I(z,9,41)}),F({amount:`2260`,categoryItems:[{amount:`1360`,categoryName:`甜点`,parentCategoryName:`饮食`},{amount:`900`,categoryName:`纸巾`,parentCategoryName:`住房`}],idSuffix:`941002`,merchantName:`伊藤洋华堂`,recorderName:`妻`,time:I(z,14,15)}),F({accountName:`三井住友银行`,amount:`266330`,categoryItems:[{amount:`266330`,categoryName:`工资`,parentCategoryName:`收入`}],idSuffix:`941004`,merchantName:`测试公司`,recorderName:`我`,time:I(z,10,10),type:`income`})],label:gt(z),summary:{balance:`262090`,currency:`JPY`,expense:`4240`,income:`266330`}},{date:pt(B),items:[F({accountName:`现金`,amount:`0`,categoryItems:[{amount:`0`,categoryName:`积分抵扣`,parentCategoryName:`日常`}],idSuffix:`941003`,merchantName:null,time:I(B,9,20)})],label:gt(B),summary:{balance:`0`,currency:`JPY`,expense:`0`,income:`0`}}],wt=[{date:pt(V),items:[F({amount:`6340`,categoryItems:[{amount:`4200`,categoryName:`玩具`,parentCategoryName:`玩耍`},{amount:`2140`,categoryName:`晚餐`,parentCategoryName:`饮食`}],idSuffix:`951001`,merchantName:`家附近商店`,recorderName:`我`,time:I(V,18,35)}),F({accountName:`现金 → 三井住友银行`,amount:`7930`,categoryItems:[],idSuffix:`951002`,merchantName:null,recorderName:`我`,time:I(V,20,15),type:`transfer`})],label:gt(V),summary:{balance:`-6340`,currency:`JPY`,expense:`6340`,income:`0`}}],Tt={groupBy:`month`,groups:[H,St],initialDateGroupsByGroupId:{[H.id]:Ct},initialExpandedGroupId:H.id,initialNextItemOffsetByGroupId:{[H.id]:null},nextOffset:null},Et={...Tt,groups:[],initialDateGroupsByGroupId:{},initialExpandedGroupId:null,initialNextItemOffsetByGroupId:{}},Dt={title:`Templates/Transactions/TransactionsTemplate`,component:it,decorators:[e=>(0,L.jsx)(T,{children:(0,L.jsx)(e,{})})],args:{deleteTransactionsAction:async e=>({successKey:`story`,summary:{deletedCount:e.length,skipped:{accountArchived:0,forbidden:0,linked:0,notFound:0}}}),errorMessage:null,loadGroupItemsAction:st,loadMoreGroupsAction:ct,timeGroupView:Tt}},U={name:`小票明细页：按月分组 / 默认展开最新月`},W={name:`多选：点「选择」后勾选两笔`,play:async({canvasElement:e})=>{let t=yt(e);await R.click(t.getByRole(`button`,{name:`选择`}));let n=await t.findAllByRole(`checkbox`);await R.click(n[0]),await R.click(n[2]),await vt(t.getByText(`已选 2 笔`)).toBeInTheDocument()}},G={name:`已筛选：条件标签可单独去掉`,args:{initialFilters:{dateFrom:`2026-12-01`,dateTo:`2026-12-31`,recordType:`expense`}}},K={name:`从统计页排行点进来：显示返回统计`,args:{initialFilters:{dateFrom:`2026-12-01`,dateTo:`2026-12-31`,merchantId:`00000000-0000-4000-8000-000000000201`,recordType:`expense`},returnTo:`/statistics?month=2026-12&ranking=merchant`}},q={name:`无流水`,args:{timeGroupView:Et}},J={name:`加载中`,args:{isLoading:!0}},Y={name:`首屏加载失败`,args:{errorMessage:ie.initialLoadFailed}},X={name:`保存修改成功`,args:{saveResult:`updated`}},Z={name:`新增记账成功`,args:{saveResult:`created`}},Q={name:`删除记账成功`,args:{saveResult:`deleted`}},$={name:`六主题预览`,render:e=>(0,L.jsx)(`div`,{style:{display:`grid`,gap:24,gridTemplateColumns:`repeat(auto-fit, minmax(360px, 1fr))`},children:p.map(t=>(0,L.jsxs)(`section`,{style:_t(t),children:[(0,L.jsx)(`p`,{style:{color:`var(--user-theme-section-text)`,fontSize:13,fontWeight:900,margin:`0 0 12px`},children:m[t].name}),(0,L.jsx)(it,{...e})]},t))})},U.parameters={...U.parameters,docs:{...U.parameters?.docs,source:{originalSource:`{
+  name: "小票明细页：按月分组 / 默认展开最新月"
+}`,...U.parameters?.docs?.source}}},W.parameters={...W.parameters,docs:{...W.parameters?.docs,source:{originalSource:`{
+  name: "多选：点「选择」后勾选两笔",
+  play: async ({
+    canvasElement
+  }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", {
+      name: "选择"
+    }));
+    const rows = await canvas.findAllByRole("checkbox");
+    await userEvent.click(rows[0]);
+    await userEvent.click(rows[2]);
+    await expect(canvas.getByText("已选 2 笔")).toBeInTheDocument();
+  }
+}`,...W.parameters?.docs?.source}}},G.parameters={...G.parameters,docs:{...G.parameters?.docs,source:{originalSource:`{
+  name: "已筛选：条件标签可单独去掉",
+  args: {
+    initialFilters: {
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+      recordType: "expense"
+    }
+  }
+}`,...G.parameters?.docs?.source}}},K.parameters={...K.parameters,docs:{...K.parameters?.docs,source:{originalSource:`{
+  name: "从统计页排行点进来：显示返回统计",
+  args: {
+    initialFilters: {
+      dateFrom: "2026-12-01",
+      dateTo: "2026-12-31",
+      merchantId: "00000000-0000-4000-8000-000000000201",
+      recordType: "expense"
+    },
+    returnTo: "/statistics?month=2026-12&ranking=merchant"
+  }
+}`,...K.parameters?.docs?.source}}},q.parameters={...q.parameters,docs:{...q.parameters?.docs,source:{originalSource:`{
+  name: "无流水",
+  args: {
+    timeGroupView: emptyTimeGroupView
+  }
+}`,...q.parameters?.docs?.source}}},J.parameters={...J.parameters,docs:{...J.parameters?.docs,source:{originalSource:`{
+  name: "加载中",
+  args: {
+    isLoading: true
+  }
+}`,...J.parameters?.docs?.source}}},Y.parameters={...Y.parameters,docs:{...Y.parameters?.docs,source:{originalSource:`{
+  name: "首屏加载失败",
+  args: {
+    errorMessage: transactionListPageErrorMessages.initialLoadFailed
+  }
+}`,...Y.parameters?.docs?.source}}},X.parameters={...X.parameters,docs:{...X.parameters?.docs,source:{originalSource:`{
+  name: "保存修改成功",
+  args: {
+    saveResult: "updated"
+  }
+}`,...X.parameters?.docs?.source}}},Z.parameters={...Z.parameters,docs:{...Z.parameters?.docs,source:{originalSource:`{
+  name: "新增记账成功",
+  args: {
+    saveResult: "created"
+  }
+}`,...Z.parameters?.docs?.source}}},Q.parameters={...Q.parameters,docs:{...Q.parameters?.docs,source:{originalSource:`{
+  name: "删除记账成功",
+  args: {
+    saveResult: "deleted"
+  }
+}`,...Q.parameters?.docs?.source}}},$.parameters={...$.parameters,docs:{...$.parameters?.docs,source:{originalSource:`{
+  name: "六主题预览",
+  render: args => <div style={{
+    display: "grid",
+    gap: 24,
+    gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))"
+  }}>
+      {userThemeKeys.map(themeKey => <section key={themeKey} style={createThemePreviewStyle(themeKey)}>
+          <p style={{
+        color: "var(--user-theme-section-text)",
+        fontSize: 13,
+        fontWeight: 900,
+        margin: "0 0 12px"
+      }}>
+            {userThemeTokens[themeKey].name}
+          </p>
+          <TransactionsTemplate {...args} />
+        </section>)}
+    </div>
+}`,...$.parameters?.docs?.source}}},Ot=[`Default`,`Selecting`,`Filtered`,`FromStatistics`,`Empty`,`Loading`,`WithError`,`SaveSuccess`,`CreateSuccess`,`DeleteSuccess`,`MultiTheme`]}))();export{Z as CreateSuccess,U as Default,Q as DeleteSuccess,q as Empty,G as Filtered,K as FromStatistics,J as Loading,$ as MultiTheme,X as SaveSuccess,W as Selecting,Y as WithError,Ot as __namedExportsOrder,Dt as default};
