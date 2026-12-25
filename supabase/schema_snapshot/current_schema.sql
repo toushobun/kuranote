@@ -1609,9 +1609,12 @@ CREATE OR REPLACE FUNCTION "public"."cleanup_ledger_activity"() RETURNS "jsonb"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
 declare
+    v_purged jsonb;
     v_cleared integer;
     v_deleted integer;
 begin
+    v_purged := public.purge_deleted_ledger_data();
+
     update public.ledger_activity_target t
     set before = null, after = null
     from public.ledger_activity a
@@ -1624,7 +1627,7 @@ begin
     where a.created_at < now() - interval '90 days';
     get diagnostics v_deleted = row_count;
 
-    return jsonb_build_object('cleared', v_cleared, 'deleted', v_deleted);
+    return jsonb_build_object('cleared', v_cleared, 'deleted', v_deleted, 'purged', v_purged);
 end;
 $$;
 
@@ -4476,6 +4479,15 @@ begin
     if tg_op = 'DELETE' and public.ledger_deletion_allows_delete(old.ledger_id) then
         return old;
     end if;
+    if tg_op = 'DELETE'
+       and current_user = 'postgres'
+       and current_setting('kuranote.purge_deleted_flow', true) = 'on'
+       and exists (
+           select 1 from public.transaction_record r
+           where r.id = old.transaction_record_id and r.status = 'deleted'
+       ) then
+        return old;
+    end if;
  select type into v_type from public.transaction_record where id=coalesce(new.transaction_record_id,old.transaction_record_id);
  if v_type='balance_adjustment' then
   if tg_op <> 'INSERT' or current_user <> 'postgres' then
@@ -5739,6 +5751,44 @@ $$;
 
 
 ALTER FUNCTION "public"."ledger_entity_activity_summary"("p_target_type" "text", "p_snapshot" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_id_in_recurring_entry"("p_ledger_id" "uuid", "p_id" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select exists (
+        select 1
+        from public.recurring_entry e
+        where e.ledger_id = p_ledger_id
+          and strpos(e.template::text, p_id::text) > 0
+    );
+$$;
+
+
+ALTER FUNCTION "public"."ledger_id_in_recurring_entry"("p_ledger_id" "uuid", "p_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."ledger_id_in_undoable_activity"("p_ledger_id" "uuid", "p_id" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select exists (
+        select 1
+        from public.ledger_activity a
+        join public.ledger_activity_target t on t.activity_id = a.id
+        where a.ledger_id = p_ledger_id
+          and a.created_at >= now() - make_interval(days => public.ledger_activity_undo_days())
+          and (
+              t.target_id = p_id
+              or strpos(coalesce(t.before::text, ''), p_id::text) > 0
+              or strpos(coalesce(t.after::text, ''), p_id::text) > 0
+          )
+    );
+$$;
+
+
+ALTER FUNCTION "public"."ledger_id_in_undoable_activity"("p_ledger_id" "uuid", "p_id" "uuid") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."ledger_setting_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") RETURNS "jsonb"
@@ -7931,6 +7981,191 @@ $$;
 
 
 ALTER FUNCTION "public"."prevent_used_category_type_change"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."purge_deleted_ledger_data"() RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_cutoff timestamptz := now() - make_interval(days => public.ledger_activity_undo_days());
+    v_row record;
+    v_deleted boolean;
+    v_records integer := 0;
+    v_aliases integer := 0;
+    v_merchants integer := 0;
+    v_tags integer := 0;
+    v_categories integer := 0;
+    v_accounts integer := 0;
+    v_failed integer := 0;
+begin
+    perform set_config('kuranote.purge_deleted_flow', 'on', true);
+
+    -- 1. 删除满 7 天的记录。
+    for v_row in
+        select r.id, r.ledger_id
+        from public.transaction_record r
+        where r.status = 'deleted'
+          and r.deleted_at < v_cutoff
+          and not exists (
+              select 1
+              from public.transaction_item ti
+              where ti.transaction_record_id = r.id
+                and (
+                    exists (select 1 from public.transaction_item_refund_link l
+                            where ti.id in (l.refunded_item_id, l.refund_income_item_id))
+                    or exists (select 1 from public.transaction_item_reimbursement_link l
+                               where ti.id in (l.target_expense_item_id, l.reimbursement_income_item_id))
+                )
+          )
+    loop
+        if public.ledger_id_in_undoable_activity(v_row.ledger_id, v_row.id) then
+            continue;
+        end if;
+        begin
+            delete from public.transaction_payment where transaction_record_id = v_row.id;
+            delete from public.transaction_item where transaction_record_id = v_row.id;
+            delete from public.transaction_record where id = v_row.id;
+            v_records := v_records + 1;
+        exception when others then
+            v_failed := v_failed + 1;
+        end;
+    end loop;
+
+    -- 2. 删除满 7 天的别名（商家本身还在用的）。
+    for v_row in
+        select ma.id, m.ledger_id
+        from public.merchant_alias ma
+        join public.merchant m on m.id = ma.merchant_id
+        where ma.is_archived
+          and ma.archived_at < v_cutoff
+    loop
+        if public.ledger_id_in_undoable_activity(v_row.ledger_id, v_row.id) then
+            continue;
+        end if;
+        begin
+            delete from public.merchant_alias where id = v_row.id;
+            v_aliases := v_aliases + 1;
+        exception when others then
+            v_failed := v_failed + 1;
+        end;
+    end loop;
+
+    -- 3. 商家：没有记录、定期记账、可撤回的操作用到。别名与分类关联一起删。
+    for v_row in
+        select m.id, m.ledger_id
+        from public.merchant m
+        where m.is_archived
+          and m.archived_at < v_cutoff
+          and not exists (select 1 from public.transaction_record r where r.merchant_id = m.id)
+    loop
+        if public.ledger_id_in_undoable_activity(v_row.ledger_id, v_row.id)
+           or public.ledger_id_in_recurring_entry(v_row.ledger_id, v_row.id)
+           or exists (
+               select 1 from public.merchant_alias ma
+               where ma.merchant_id = v_row.id
+                 and public.ledger_id_in_undoable_activity(v_row.ledger_id, ma.id)
+           ) then
+            continue;
+        end if;
+        begin
+            delete from public.merchant_alias where merchant_id = v_row.id;
+            delete from public.merchant where id = v_row.id;
+            delete from public.ledger_entity_activity_state
+            where target_type = 'merchant' and target_id = v_row.id;
+            v_merchants := v_merchants + 1;
+        exception when others then
+            v_failed := v_failed + 1;
+        end;
+    end loop;
+
+    -- 4. 商家分类：删除时已去掉与商家的关联。
+    for v_row in
+        select mt.id, mt.ledger_id
+        from public.merchant_tags mt
+        where mt.is_archived
+          and mt.archived_at < v_cutoff
+    loop
+        if public.ledger_id_in_undoable_activity(v_row.ledger_id, v_row.id) then
+            continue;
+        end if;
+        begin
+            delete from public.merchant_tags where id = v_row.id;
+            delete from public.ledger_entity_activity_state
+            where target_type = 'merchant_tag' and target_id = v_row.id;
+            v_tags := v_tags + 1;
+        exception when others then
+            v_failed := v_failed + 1;
+        end;
+    end loop;
+
+    -- 5. 分类：先删小分类，大分类等下面的小分类都删掉后再删。
+    loop
+        v_deleted := false;
+        for v_row in
+            select c.id, c.ledger_id
+            from public.category c
+            where c.is_archived
+              and c.archived_at < v_cutoff
+              and not exists (select 1 from public.category child where child.parent_id = c.id)
+              and not exists (select 1 from public.transaction_item ti where ti.category_id = c.id)
+              and not exists (select 1 from public.budget b where b.category_id = c.id)
+        loop
+            if public.ledger_id_in_undoable_activity(v_row.ledger_id, v_row.id)
+               or public.ledger_id_in_recurring_entry(v_row.ledger_id, v_row.id) then
+                continue;
+            end if;
+            begin
+                delete from public.category where id = v_row.id;
+                delete from public.ledger_entity_activity_state
+                where target_type = 'category' and target_id = v_row.id;
+                v_categories := v_categories + 1;
+                v_deleted := true;
+            exception when others then
+                v_failed := v_failed + 1;
+            end;
+        end loop;
+        exit when not v_deleted;
+    end loop;
+
+    -- 6. 账户：没有记录、定期记账、可撤回的操作用到。持有人是账户自身的设定，一起删。
+    for v_row in
+        select a.id, a.ledger_id
+        from public.account a
+        where a.is_archived
+          and a.archived_at < v_cutoff
+          and not exists (select 1 from public.transaction_item ti where ti.account_id = a.id)
+          and not exists (select 1 from public.transaction_payment p where p.account_id = a.id)
+    loop
+        if public.ledger_id_in_undoable_activity(v_row.ledger_id, v_row.id)
+           or public.ledger_id_in_recurring_entry(v_row.ledger_id, v_row.id) then
+            continue;
+        end if;
+        begin
+            delete from public.account_holder where account_id = v_row.id;
+            delete from public.account where id = v_row.id;
+            delete from public.ledger_entity_activity_state
+            where target_type = 'account' and target_id = v_row.id;
+            v_accounts := v_accounts + 1;
+        exception when others then
+            v_failed := v_failed + 1;
+        end;
+    end loop;
+
+    return jsonb_build_object(
+        'records', v_records,
+        'aliases', v_aliases,
+        'merchants', v_merchants,
+        'merchantTags', v_tags,
+        'categories', v_categories,
+        'accounts', v_accounts,
+        'failed', v_failed
+    );
+end;
+$$;
+
+
+ALTER FUNCTION "public"."purge_deleted_ledger_data"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."recalculate_refund_link_target_status"() RETURNS "trigger"
@@ -17114,6 +17349,14 @@ REVOKE ALL ON FUNCTION "public"."ledger_entity_activity_summary"("p_target_type"
 
 
 
+REVOKE ALL ON FUNCTION "public"."ledger_id_in_recurring_entry"("p_ledger_id" "uuid", "p_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."ledger_id_in_undoable_activity"("p_ledger_id" "uuid", "p_id" "uuid") FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."ledger_setting_activity_snapshot"("p_target_type" "text", "p_target_id" "uuid") FROM PUBLIC;
 
 
@@ -17252,6 +17495,11 @@ REVOKE ALL ON FUNCTION "public"."prevent_disable_special_status_with_active_item
 
 
 REVOKE ALL ON FUNCTION "public"."prevent_used_category_type_change"() FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."purge_deleted_ledger_data"() FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."purge_deleted_ledger_data"() TO "service_role";
 
 
 
