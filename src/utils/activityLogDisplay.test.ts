@@ -59,8 +59,11 @@ describe("操作记录显示", () => {
           recurringAuto: true,
           viaApiToken: true,
         }),
-      )?.name,
-    ).toBe(m.recurringActor);
+      ),
+    ).toMatchObject({
+      avatarUrl: "/icons/icon-192.png",
+      name: m.recurringActor,
+    });
   });
 
   it("按东京时间分成今天、昨天和日期", () => {
