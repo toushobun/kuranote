@@ -42,12 +42,14 @@ describe("apiTokenRouteScope", () => {
     expect(new Set(operationIds).size).toBe(operationIds.length);
   });
 
-  it("不开放删除接口，修改只开放记录", () => {
-    expect(
-      apiTokenRouteScopes
-        .filter((scope) => scope.method === "patch")
-        .map((scope) => scope.path),
-    ).toEqual(["/api/transactions/{transactionRecordId}"]);
+  it("修改和删除只开放单条记录，不开放批量删除", () => {
+    for (const method of ["patch", "delete"] as const) {
+      expect(
+        apiTokenRouteScopes
+          .filter((scope) => scope.method === method)
+          .map((scope) => scope.path),
+      ).toEqual(["/api/transactions/{transactionRecordId}"]);
+    }
     expect(
       apiTokenRouteScopes.some((scope) => scope.path.includes("batch-delete")),
     ).toBe(false);
@@ -96,8 +98,8 @@ describe("apiTokenRouteScope", () => {
       findApiTokenRouteScope(
         "DELETE",
         "/api/transactions/{transactionRecordId}",
-      ),
-    ).toBeNull();
+      )?.write,
+    ).toBe(true);
   });
 
   it("从实际路径取出账本 ID", () => {
