@@ -2,6 +2,7 @@
  * API 令牌（#1402）能用的接口白名单。路径写成 OpenAPI 文档里的完整形式，
  * ledgerFrom 指出请求里哪一处带 ledgerId（必须等于令牌的账本）。
  * 记录只开放新增和修改（修改按 ledgerId 限定在令牌的账本内），
+ * 小票照片只开放申请上传与确认（新增记录时用 attachmentIds 认领），
  * 不开放删除、账本设置、成员、令牌管理等接口。
  */
 export type ApiTokenLedgerSource = "json" | "none" | "param" | "query";
@@ -109,6 +110,20 @@ export const apiTokenRouteScopes: readonly ApiTokenRouteScope[] = [
     method: "get",
     path: "/api/transactions/{transactionRecordId}",
     write: false,
+  },
+  {
+    ledgerFrom: "json",
+    operationId: "requestAttachmentUpload",
+    method: "post",
+    path: "/api/transactions/attachments/upload-requests",
+    write: true,
+  },
+  {
+    ledgerFrom: "json",
+    operationId: "confirmAttachmentUpload",
+    method: "post",
+    path: "/api/transactions/attachments/{attachmentId}/confirm",
+    write: true,
   },
   {
     ledgerFrom: "json",
