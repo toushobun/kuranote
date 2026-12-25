@@ -251,7 +251,7 @@ export const DialogButtons: Story = {
     await expect(cancel.getBoundingClientRect().top).toBe(
       submit.getBoundingClientRect().top,
     );
-    const archive = dialog.getByRole("button", { name: "归档该分类" });
+    const archive = dialog.getByRole("button", { name: "删除该分类" });
     await expect(archive.getBoundingClientRect().bottom).toBeLessThan(
       cancel.getBoundingClientRect().top,
     );

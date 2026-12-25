@@ -145,7 +145,7 @@ export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
   [merchantErrorCodes.aliasDuplicate]: "商家别名已存在，请修改后重试。",
   [merchantErrorCodes.aliasInvalid]: "商家别名指定不正确。",
   [merchantErrorCodes.aliasTooLong]: "商家别名不能超过 100 个字符。",
-  [merchantErrorCodes.archiveFailed]: "商家归档失败，请稍后重试。",
+  [merchantErrorCodes.archiveFailed]: "商家删除失败，请稍后重试。",
   [merchantErrorCodes.authRequired]: sharedErrorMessages.authRequired,
   [merchantErrorCodes.createFailed]:
     "商家新增失败。请确认商家名称是否重复，或稍后重试。",
@@ -161,7 +161,7 @@ export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
   [merchantErrorCodes.merchantInvalid]: "商家指定不正确。",
   [merchantErrorCodes.merchantListFailed]: "商家列表加载失败，请稍后重试。",
   [merchantErrorCodes.merchantMergeFailed]:
-    "商家合并失败。其中一个商家可能已被归档或合并，请刷新后重试。",
+    "商家合并失败。其中一个商家可能已被删除或合并，请刷新后重试。",
   [merchantErrorCodes.merchantMergeInvalid]: "请选择另一个商家来合并。",
   [merchantErrorCodes.merchantMergeNameInvalid]:
     "合并后的名称只能从两个商家的名称中选择。",
@@ -169,7 +169,7 @@ export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
   [merchantErrorCodes.merchantMergeOptionsLoadFailed]:
     "商家列表读取失败，请稍后重试。",
   [merchantErrorCodes.merchantReadFailed]: "商家信息读取失败，请稍后重试。",
-  [merchantErrorCodes.merchantTagArchiveFailed]: "分类归档失败，请稍后重试。",
+  [merchantErrorCodes.merchantTagArchiveFailed]: "分类删除失败，请稍后重试。",
   [merchantErrorCodes.merchantTagCreateFailed]:
     "分类新增失败。请确认分类名称是否重复，或稍后重试。",
   [merchantErrorCodes.merchantTagIconInvalid]: "请选择分类图标。",

@@ -133,7 +133,7 @@ export function MerchantEditTemplate({
           {...archiveConfirmation.dialogProps}
           confirmLabel={merchantText.archive}
           description={merchantText.archiveDescription}
-          pendingLabel={actionPendingMessages.archive}
+          pendingLabel={actionPendingMessages.remove}
           title={merchantText.archiveConfirmTitle}
         />
         <UnsavedChangesDialog {...guard.dialogProps} />

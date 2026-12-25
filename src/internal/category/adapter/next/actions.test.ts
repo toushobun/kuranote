@@ -254,12 +254,12 @@ describe("Category Server Actions", () => {
     consoleError.mockRestore();
   });
 
-  it("编辑和归档成功时返回成功状态并失效缓存且不跳转", async () => {
+  it("编辑和删除成功时返回成功状态并失效缓存且不跳转", async () => {
     await expect(updateCategory({}, createUpdateFormData())).resolves.toEqual({
       success: "保存成功",
     });
     await expect(archiveCategory({}, createArchiveFormData())).resolves.toEqual(
-      { success: "归档成功" },
+      { success: "删除成功" },
     );
 
     expect(mocks.update).toHaveBeenCalledWith({

@@ -35,7 +35,7 @@ export const WithArchive: Story = {
         startIcon={<ArchiveRoundedIcon />}
         variant="outlined"
       >
-        归档该分类
+        删除该分类
       </Button>
     ),
   },

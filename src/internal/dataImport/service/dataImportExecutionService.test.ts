@@ -1240,7 +1240,7 @@ describe("余额变更导入", () => {
           d.transactionImportService.createBalanceAdjustment,
         ).not.toHaveBeenCalled();
         expect(result.details[0].reason).toBe(
-          "该账户已归档，无法导入余额变更。",
+          "该账户已删除，无法导入余额变更。",
         );
       }
     },
