@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import {
   parseTransactionListDisplaySettings,
+  readStaleTransactionListUrlSettings,
   transactionsListHref,
 } from "./transactionListUrl";
 
@@ -67,5 +68,29 @@ describe("transactionListUrl", () => {
       parseTransactionListDisplaySettings({ group: ["year", "merchant"] })
         .groupBy,
     ).toBe("year");
+  });
+});
+
+describe("readStaleTransactionListUrlSettings（#1431）", () => {
+  const current = {
+    filters: { recordType: "all" as const },
+    groupBy: "month" as const,
+  };
+
+  afterEach(() => window.history.replaceState(null, "", "/"));
+
+  it("网址里的筛选与页面数据不一致时返回网址里的设置", () => {
+    window.history.replaceState(null, "", "/transactions?type=expense");
+    expect(readStaleTransactionListUrlSettings(current)).toMatchObject({
+      filters: { recordType: "expense" },
+      groupBy: "month",
+    });
+  });
+
+  it("一致或不在明细页时返回 null", () => {
+    window.history.replaceState(null, "", "/transactions");
+    expect(readStaleTransactionListUrlSettings(current)).toBeNull();
+    window.history.replaceState(null, "", "/dashboard?type=expense");
+    expect(readStaleTransactionListUrlSettings(current)).toBeNull();
   });
 });
