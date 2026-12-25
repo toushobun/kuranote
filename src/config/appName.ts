@@ -9,3 +9,6 @@ export const appWordmarkSrc = "/assets/kura-brand/wordmark.png";
 
 /** 首页字标右上角的小爪印（单色 SVG 遮罩）。 */
 export const appWordmarkPawSrc = "/assets/kura-brand/paw.svg";
+
+/** 吉祥物头像（App 图标）：系统自动做的操作（如定期记账自动记下）的头像。 */
+export const appMascotAvatarSrc = "/icons/icon-192.png";

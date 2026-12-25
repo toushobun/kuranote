@@ -1,4 +1,5 @@
 import { activityLogMessages as m } from "config/activityLogMessages";
+import { appMascotAvatarSrc } from "config/appName";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
   isEntityTarget,
@@ -211,7 +212,7 @@ export function groupActivitiesByDay(
   return groups;
 }
 
-/** 操作人：定期记账自动记下的显示为「定期记账」；经 API 令牌写入的名字后面标上「API」。 */
+/** 操作人：定期记账自动记下的显示为「定期记账」（吉祥物头像）；经 API 令牌写入的名字后面标上「API」。 */
 export function getActivityActor(
   members: Record<string, ActivityMember>,
   activity: Pick<
@@ -221,7 +222,7 @@ export function getActivityActor(
 ): ActivityMember | null {
   if (activity.recurringAuto) {
     return {
-      avatarUrl: null,
+      avatarUrl: appMascotAvatarSrc,
       color: null,
       name: m.recurringActor,
       userId: recurringActorSeed,
