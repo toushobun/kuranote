@@ -6,6 +6,7 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { DashboardRecentTransactionsHeader } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
 import { DashboardQuickActions } from "templates/dashboard/Dashboard";
+import { DashboardPreparedGreeting } from "templates/dashboard/DashboardPreparedGreeting";
 import { DashboardWordmark } from "templates/dashboard/DashboardWordmark";
 import {
   dashboardContentFrameSx,
@@ -97,23 +98,7 @@ function DashboardHeroPanelSkeleton() {
         }}
       >
         <DashboardWordmark />
-        <Stack
-          spacing={heroLayout.greetingSpacing}
-          sx={{
-            flex: 1,
-            justifyContent: "center",
-            pl: heroLayout.greetingPaddingLeft,
-          }}
-        >
-          <Skeleton
-            width="72%"
-            sx={{ fontSize: heroLayout.greetingFontSize }}
-          />
-          <Skeleton
-            width="86%"
-            sx={{ fontSize: heroLayout.subtitleFontSize }}
-          />
-        </Stack>
+        <DashboardPreparedGreeting />
       </Stack>
 
       <Box sx={summaryGridSx}>
