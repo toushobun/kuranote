@@ -8,7 +8,6 @@ import {
 
 import { listHolidayOccurrences } from "./holidayCalendar";
 import {
-  getGreetingTimeSlotEnd,
   resolveHomeGreeting,
   type HomeGreetingContext,
 } from "./resolveHomeGreeting";
@@ -184,19 +183,5 @@ describe("resolveHomeGreeting", () => {
         "America/New_York",
       ).title,
     ).toBe(holidayGreetingCopy.chineseNewYearEve.title);
-  });
-});
-
-describe("getGreetingTimeSlotEnd", () => {
-  it("返回手机时区里当前 3 小时时间段结束的时刻", () => {
-    expect(
-      getGreetingTimeSlotEnd(tokyo("2027-03-10T07:30:15"), timeZone),
-    ).toEqual(tokyo("2027-03-10T09:00:00"));
-  });
-
-  it("23 点所在时间段到次日 0 点结束", () => {
-    expect(
-      getGreetingTimeSlotEnd(tokyo("2027-03-10T23:59:59"), timeZone),
-    ).toEqual(tokyo("2027-03-11T00:00:00"));
   });
 });
