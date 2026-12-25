@@ -76,6 +76,24 @@ describe("apiTokenRouteScope", () => {
     expect(findApiTokenRouteScope("PATCH", "/api/transactions")).toBeNull();
     expect(
       findApiTokenRouteScope(
+        "POST",
+        "/api/transactions/attachments/upload-requests",
+      )?.write,
+    ).toBe(true);
+    expect(
+      findApiTokenRouteScope(
+        "POST",
+        "/api/transactions/attachments/{attachmentId}/confirm",
+      )?.write,
+    ).toBe(true);
+    expect(
+      findApiTokenRouteScope(
+        "DELETE",
+        "/api/transactions/attachments/{attachmentId}",
+      ),
+    ).toBeNull();
+    expect(
+      findApiTokenRouteScope(
         "DELETE",
         "/api/transactions/{transactionRecordId}",
       ),
