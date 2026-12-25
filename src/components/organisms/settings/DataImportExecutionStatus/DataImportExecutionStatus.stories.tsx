@@ -86,7 +86,7 @@ export const BalanceAdjustmentResult: Story = {
           sheet: "balanceAdjustment",
           rowNumbers: [4],
           status: "failed",
-          reason: "该账户已归档，无法导入余额变更。",
+          reason: "该账户已删除，无法导入余额变更。",
         },
       ],
     },

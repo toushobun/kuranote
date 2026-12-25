@@ -176,7 +176,7 @@ describe("errorHandlingMiddleware", () => {
     [
       new ValidationError(
         "balance_adjustment_account_archived",
-        "该账户已归档，无法撤销余额调整",
+        "该账户已删除，无法撤销余额调整",
       ),
       400,
     ],

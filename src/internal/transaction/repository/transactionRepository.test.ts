@@ -284,7 +284,7 @@ describe("TransactionRepository", () => {
       repository.void(ledgerId, transactionRecordId),
     ).rejects.toMatchObject({
       name: "ValidationError",
-      message: "该账户已归档，无法撤销余额调整",
+      message: "该账户已删除，无法撤销余额调整",
     });
   });
   describe("创建余额变更", () => {
@@ -312,7 +312,7 @@ describe("TransactionRepository", () => {
     it.each([
       [
         "balance_adjustment_account_archived",
-        "该账户已归档，无法导入余额变更。",
+        "该账户已删除，无法导入余额变更。",
       ],
       [
         "amount_invalid",

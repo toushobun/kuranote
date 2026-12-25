@@ -6,7 +6,7 @@ import { createAccountExportQueryService } from "./accountExportQueryService";
 function setup() {
   const accountRepository = {
     findSummariesByIds: vi.fn().mockResolvedValue([
-      { id: "account", name: "已归档账户", currency: "JPY", type: "bank" },
+      { id: "account", name: "已删除的账户", currency: "JPY", type: "bank" },
       { id: "none", name: "公共账户", currency: "JPY", type: "other" },
       { id: "grandma", name: "奶奶的钱包", currency: "JPY", type: "cash" },
     ]),
@@ -58,7 +58,7 @@ describe("accountExportQueryService", () => {
       "cash",
     ]);
     expect(result[0]).toMatchObject({
-      name: "已归档账户",
+      name: "已删除的账户",
       holder: { name: "账本显示名", displayColor: "rose" },
     });
     expect(result[1].holder).toBeNull();

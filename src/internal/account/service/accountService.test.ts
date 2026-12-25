@@ -403,7 +403,7 @@ describe("AccountService", () => {
     expect(repository.update).not.toHaveBeenCalled();
   });
 
-  it("归档成功时写入固定时间和当前用户", async () => {
+  it("删除成功时写入固定时间和当前用户", async () => {
     const repository = createRepository();
     const service = createAccountService({
       accountRepository: repository,

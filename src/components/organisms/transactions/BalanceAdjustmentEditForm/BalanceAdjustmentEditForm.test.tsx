@@ -143,7 +143,7 @@ describe("BalanceAdjustmentEditForm", () => {
 
   it("余额调整删除失败时留在确认弹窗内显示错误", async () => {
     const deleteAction = vi.fn(async () => ({
-      error: "该账户已归档，无法撤销余额调整",
+      error: "该账户已删除，无法撤销余额调整",
       errorKey: "delete-error-1",
     }));
     setup(false, { deleteAction });
@@ -152,7 +152,7 @@ describe("BalanceAdjustmentEditForm", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "删除" }));
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      "该账户已归档，无法撤销余额调整",
+      "该账户已删除，无法撤销余额调整",
     );
   });
 
@@ -173,7 +173,7 @@ describe("BalanceAdjustmentEditForm", () => {
   it("归档账户禁止删除但允许保存", () => {
     setup(true);
     expect(
-      screen.getByText("该账户已归档，无法撤销余额调整"),
+      screen.getByText("该账户已删除，无法撤销余额调整"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "删除" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "保存修改" })).toBeEnabled();

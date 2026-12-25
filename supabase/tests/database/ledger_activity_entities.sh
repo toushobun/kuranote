@@ -68,6 +68,11 @@ where s.target_id in (
   select id from public.merchant where name like '${marker}%'
   union all select id from public.category where name like '${marker}%'
 );
+delete from public.merchant_tag_links l using public.merchant_tags mt
+where mt.id = l.tag_id and mt.name like '${marker}%';
+delete from public.ledger_entity_activity_state s
+where s.target_id in (select id from public.merchant_tags where name like '${marker}%');
+delete from public.merchant_tags where name like '${marker}%';
 delete from public.merchant_alias ma using public.merchant m
 where m.id = ma.merchant_id and m.name like '${marker}%';
 delete from public.merchant_alias where alias like '${marker}%';
@@ -204,6 +209,23 @@ query "update public.ledger_entity_activity_state set snapshot = (select after f
 undo "${owner_id}" "${create_activity}" >/dev/null
 check "撤回新增商家后商家被归档" "t" \
   "$(query "select is_archived from public.merchant where id = '${merchant_b}'")"
+
+# 商家分类（#1437）：删除记一条、撤回后分类与商家关联都恢复
+tag_id="$(run_as "${owner_id}" "select public.create_merchant_tag('${ledger_id}', '${marker}标签', 'store');")"
+check "新增商家分类记一条 create" "create" \
+  "$(query "select change from public.ledger_activity_target where target_id = '${tag_id}'")"
+run_as "${owner_id}" "insert into public.merchant_tag_links (merchant_id, tag_id) values ('${merchant_a}', '${tag_id}');" >/dev/null
+run_as "${owner_id}" "select public.archive_merchant_tag('${ledger_id}', '${tag_id}');" >/dev/null
+tag_delete="$(latest_activity "${tag_id}")"
+check "删除商家分类与去掉关联的商家合成一条" "merchant:update,merchant_tag:delete" \
+  "$(query "select string_agg(target_type || ':' || change, ',' order by target_type, change)
+            from public.ledger_activity_target where activity_id = '${tag_delete}'")"
+check "按商家筛选能找到删除商家分类，商家分类排在前面" "merchant_tag" \
+  "$(run_as "${owner_id}" "select public.load_ledger_activities('${ledger_id}', 1, null, null, null, 'merchant') -> 0 -> 'targets' -> 0 ->> 'targetType';")"
+check "撤回删除商家分类成功" '{"undone": 2, "skipped": 0}' "$(undo "${owner_id}" "${tag_delete}")"
+check "撤回后商家分类恢复、商家重新关联" "false|1" \
+  "$(query "select mt.is_archived || '|' || (select count(*) from public.merchant_tag_links l where l.tag_id = mt.id and l.merchant_id = '${merchant_a}')
+            from public.merchant_tags mt where mt.id = '${tag_id}'")"
 
 if [[ "${failures}" -gt 0 ]]; then
   echo "${failures} 项失败" >&2

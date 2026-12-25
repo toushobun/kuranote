@@ -29,7 +29,7 @@ export const activityLogMessages = {
     entity: {
       create: (label: string) => `新增了${label}`,
       update: (label: string) => `修改了${label}`,
-      delete: (label: string) => `归档了${label}`,
+      delete: (label: string) => `删除了${label}`,
       restore: (label: string) => `恢复了${label}`,
       many: (verb: string, count: number, label: string) =>
         `${verb} ${count} 个${label}`,
@@ -59,6 +59,7 @@ export const activityLogMessages = {
     merchant: "商家",
     category: "分类",
     account: "账户",
+    merchant_tag: "商家分类",
     ledger: "账本",
     member: "成员",
     invite: "邀请",
@@ -70,10 +71,10 @@ export const activityLogMessages = {
   entityChangeVerbs: {
     create: "新增了",
     update: "修改了",
-    delete: "归档了",
+    delete: "删除了",
     restore: "恢复了",
   },
-  archivedSuffix: "（已归档）",
+  archivedSuffix: "（已删除）",
   recordTypes: {
     transfer: "账户周转",
     balance_adjustment: "余额变更",
@@ -148,7 +149,6 @@ export const activityLogMessages = {
     batch: "批量操作",
     merge: "合并",
     move: "移动",
-    archive: "归档",
   },
   undoSucceeded: "已撤回",
 } as const;

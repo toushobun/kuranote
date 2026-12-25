@@ -1130,6 +1130,7 @@ begin
         when 'merchant' then (select m.ledger_id from public.merchant m where m.id = p_target_id)
         when 'category' then (select c.ledger_id from public.category c where c.id = p_target_id)
         when 'account' then (select a.ledger_id from public.account a where a.id = p_target_id)
+        when 'merchant_tag' then (select mt.ledger_id from public.merchant_tags mt where mt.id = p_target_id)
     end;
     if v_ledger_id is null then
         return;
@@ -1230,6 +1231,8 @@ begin
             perform public.capture_entity_activity('merchant', (v_row ->> 'merchant_id')::uuid);
         when 'merchant_tag_links' then
             perform public.capture_entity_activity('merchant', (v_row ->> 'merchant_id')::uuid);
+        when 'merchant_tags' then
+            perform public.capture_entity_activity('merchant_tag', (v_row ->> 'id')::uuid);
         when 'category' then
             perform public.capture_entity_activity('category', (v_row ->> 'id')::uuid);
         when 'account' then
@@ -5398,6 +5401,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_filter_group"("p_target_typ
     select case
         when p_target_type = 'import' then 'transaction_record'
         when p_target_type in ('member', 'invite') then 'ledger'
+        when p_target_type = 'merchant_tag' then 'merchant'
         else p_target_type
     end;
 $$;
@@ -5426,7 +5430,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_activity_target" (
     "after" "jsonb",
     "summary" "jsonb" NOT NULL,
     CONSTRAINT "ledger_activity_target_change_check" CHECK (("change" = ANY (ARRAY['create'::"text", 'update'::"text", 'delete'::"text", 'restore'::"text"]))),
-    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text", 'recurring'::"text"])))
+    CONSTRAINT "ledger_activity_target_target_type_check" CHECK (("target_type" = ANY (ARRAY['transaction_record'::"text", 'merchant'::"text", 'category'::"text", 'account'::"text", 'merchant_tag'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'import'::"text", 'recurring'::"text"])))
 );
 
 
@@ -5440,6 +5444,7 @@ CREATE OR REPLACE FUNCTION "public"."ledger_activity_target_undo_phase"("p_targe
     select case
         when p_target.target_type = 'transaction_record' then 2
         when p_target.change in ('create', 'restore') then 3
+        when p_target.target_type = 'merchant_tag' then -1
         when p_target.change = 'update' then 0
         else 1
     end;
@@ -5725,6 +5730,15 @@ begin
         into v_snapshot
         from public.account a
         where a.id = p_target_id;
+    elsif p_target_type = 'merchant_tag' then
+        select jsonb_build_object(
+            'name', mt.name,
+            'icon', mt.icon,
+            'archived', mt.is_archived
+        )
+        into v_snapshot
+        from public.merchant_tags mt
+        where mt.id = p_target_id;
     end if;
     return v_snapshot;
 end;
@@ -6545,12 +6559,12 @@ begin
                         'after', case
                             when target_count.n = 1 or t.target_type <> 'transaction_record' then t.after
                         end
-                    ) order by t.target_type = 'transaction_record', t.target_id), '[]'::jsonb)
+                    ) order by t.target_type = 'transaction_record', t.target_type <> 'merchant_tag', t.target_id), '[]'::jsonb)
                     from (
                         select t2.*
                         from public.ledger_activity_target t2
                         where t2.activity_id = a.id
-                        order by t2.target_type = 'transaction_record', t2.target_id
+                        order by t2.target_type = 'transaction_record', t2.target_type <> 'merchant_tag', t2.target_id
                         limit 50
                     ) t
                 )
@@ -9304,6 +9318,17 @@ begin
         if v_archived then
             perform public.set_entity_archived('account', p_target_id, true);
         end if;
+    elsif p_target_type = 'merchant_tag' then
+        if not v_archived then
+            perform public.set_entity_archived('merchant_tag', p_target_id, false);
+        end if;
+        update public.merchant_tags
+        set name = p_before ->> 'name',
+            icon = p_before ->> 'icon'
+        where id = p_target_id;
+        if v_archived then
+            perform public.set_entity_archived('merchant_tag', p_target_id, true);
+        end if;
     end if;
 end;
 $$;
@@ -9535,6 +9560,15 @@ begin
             archived_by = case when p_archived then v_user_id end,
             updated_by = v_user_id
         where id = p_target_id and is_archived is distinct from p_archived;
+    elsif p_target_type = 'merchant_tag' then
+        update public.merchant_tags
+        set is_archived = p_archived,
+            archived_at = case when p_archived then now() end,
+            archived_by = case when p_archived then v_user_id end
+        where id = p_target_id and is_archived is distinct from p_archived;
+        if p_archived then
+            delete from public.merchant_tag_links where tag_id = p_target_id;
+        end if;
     end if;
 end;
 $$;
@@ -9611,6 +9645,23 @@ $$;
 
 
 ALTER FUNCTION "public"."sync_account_name_scope"("p_account_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."sync_recurring_occurrence_on_record_status"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+begin
+    update public.recurring_entry_occurrence o
+    set status = case when new.status = 'deleted' then 'skipped' else 'recorded' end
+    where o.transaction_record_id = new.id
+      and o.status = case when new.status = 'deleted' then 'recorded' else 'skipped' end;
+    return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."sync_recurring_occurrence_on_record_status"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."sync_transaction_attachments"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_attachment_ids" "uuid"[]) RETURNS "void"
@@ -14313,7 +14364,7 @@ CREATE TABLE IF NOT EXISTS "public"."ledger_entity_activity_state" (
     "ledger_id" "uuid" NOT NULL,
     "snapshot" "jsonb" NOT NULL,
     "tx_id" "xid8" NOT NULL,
-    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'recurring'::"text"])))
+    CONSTRAINT "ledger_entity_activity_state_target_type_check" CHECK (("target_type" = ANY (ARRAY['merchant'::"text", 'category'::"text", 'account'::"text", 'merchant_tag'::"text", 'ledger'::"text", 'member'::"text", 'invite'::"text", 'recurring'::"text"])))
 );
 
 
@@ -15749,6 +15800,10 @@ CREATE OR REPLACE TRIGGER "merchant_tag_links_validate_ledger" BEFORE INSERT OR 
 
 
 
+CREATE CONSTRAINT TRIGGER "merchant_tags_capture_activity" AFTER INSERT OR DELETE OR UPDATE ON "public"."merchant_tags" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."capture_entity_activity_trigger"();
+
+
+
 CREATE OR REPLACE TRIGGER "merchant_tags_require_management_permission" BEFORE INSERT OR DELETE OR UPDATE ON "public"."merchant_tags" FOR EACH ROW EXECUTE FUNCTION "public"."enforce_ledger_management_permission"('ledger_id');
 
 
@@ -15870,6 +15925,10 @@ CREATE OR REPLACE TRIGGER "transaction_record_require_write_permission" BEFORE I
 
 
 CREATE OR REPLACE TRIGGER "transaction_record_set_updated_at" BEFORE UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."set_updated_at"();
+
+
+
+CREATE OR REPLACE TRIGGER "transaction_record_sync_recurring_occurrence" AFTER UPDATE OF "status" ON "public"."transaction_record" FOR EACH ROW WHEN (("old"."status" IS DISTINCT FROM "new"."status")) EXECUTE FUNCTION "public"."sync_recurring_occurrence_on_record_status"();
 
 
 
@@ -17598,6 +17657,10 @@ REVOKE ALL ON FUNCTION "public"."set_entity_archived"("p_target_type" "text", "p
 
 
 REVOKE ALL ON FUNCTION "public"."sync_account_name_scope"("p_account_id" "uuid") FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."sync_recurring_occurrence_on_record_status"() FROM PUBLIC;
 
 
 
