@@ -1,3 +1,4 @@
+import { listPageSize } from "config/listPaging";
 import {
   isRecordTarget,
   isSettingTarget,
@@ -10,7 +11,7 @@ import {
 import type { ActivityLogRepository } from "internal/activityLog/repository/activityLogRepository";
 
 /** 一页的条数。 */
-export const activityLogPageSize = 30;
+export const activityLogPageSize = listPageSize;
 
 export type ActivityLogService = {
   listActivities(input: {
