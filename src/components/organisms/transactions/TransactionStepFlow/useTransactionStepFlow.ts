@@ -65,7 +65,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
       initialValues,
     });
   const photos = useReceiptPhotos({ ledgerId: props.ledgerId });
-  const photoEntryStatus = useReceiptPhotoEntry({ form, photos, props });
+  const photoEntry = useReceiptPhotoEntry({ form, photos, props });
   const formId = useId();
   // 开始等待建议时的小票；之后与之不同即视为用户动过小票
   //（选账户、加 / 删 / 编辑明细、改分类 / 金额 / 特殊状态 / 关联、改备注 / 时间）。
@@ -136,11 +136,12 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
   );
   const [saveState, saveAction, saving] = useActionState<ActionState, FormData>(
     (state, data) =>
-      guard.runSaveAction(data, async (values) =>
-        (await photos.prepareForSave(values))
+      guard.runSaveAction(data, async (values) => {
+        photoEntry.rememberEditedNotes();
+        return (await photos.prepareForSave(values))
           ? props.action(state, values)
-          : { error: transactionAttachmentMessages.photoUploadBlock },
-      ),
+          : { error: transactionAttachmentMessages.photoUploadBlock };
+      }),
     {},
   );
   const [methodOpen, setMethodOpen] = useState(false);
@@ -306,7 +307,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
     methodOpen,
     setMethodOpen,
     itemsLoading: waiting,
-    photoEntryStatus,
+    photoEntryStatus: photoEntry.status,
     paymentsLoading: waiting && !form.payments[0]?.accountId,
     merchantPicker,
     requestClose: guard.requestClose,
