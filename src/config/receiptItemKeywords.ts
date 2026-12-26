@@ -69,6 +69,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     keywords: words(`
       パン 食パン ロールパン メロンパン あんパン カレーパン クリームパン ランチパック 菓子パン 惣菜パン
       クロワッサン ベーグル バゲット デニッシュ マフィン 面包 吐司
+      バターロール レーズンバター マーガリン入り 黄油卷
     `),
   },
   {
