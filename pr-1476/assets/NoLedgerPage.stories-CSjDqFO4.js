@@ -1,0 +1,9 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";import{n,t as r}from"./SettingsPageLayout-ByF98EdI.js";import{a as i,c as a,r as o}from"./LedgerSetupAbandonButton-CxoM_h32.js";import{i as s,n as c,r as l,t as u}from"./useLedgerSetupWizardLauncher-06tu9UUv.js";import{n as d,t as f}from"./noLedgerMessages-DZLtrGN5.js";import{n as p,t as m}from"./NoLedgerEmptyState-GqDwntNI.js";function h({back:e,setupInProgress:t,setupWizardActions:n,title:i}){let a=c(n);return(0,g.jsxs)(r,{back:e,title:i,children:[(0,g.jsx)(m,{launcher:a,setupInProgress:t}),(0,g.jsx)(l,{launcher:a})]})}var g,_=e((()=>{g=t(),p(),s(),u(),n(),h.__docgenInfo={description:``,methods:[],displayName:`NoLedgerPageTemplate`,props:{setupInProgress:{required:!0,tsType:{name:`union`,raw:`LedgerSetupInProgressSummary | null`,elements:[{name:`LedgerSetupInProgressSummary`},{name:`null`}]},description:``},setupWizardActions:{required:!0,tsType:{name:`LedgerSetupWizardLauncherActions`},description:``}}}})),v,y,b,x;e((()=>{f(),i(),_(),v={title:`Templates/Ledgers/NoLedgerPageTemplate`,component:h,args:{...d.pages.accounts,setupInProgress:null,setupWizardActions:o()},decorators:a},y={name:`账户管理`},b={name:`明细`,args:{...d.pages.transactions,back:void 0}},y.parameters={...y.parameters,docs:{...y.parameters?.docs,source:{originalSource:`{
+  name: "账户管理"
+}`,...y.parameters?.docs?.source}}},b.parameters={...b.parameters,docs:{...b.parameters?.docs,source:{originalSource:`{
+  name: "明细",
+  args: {
+    ...noLedgerMessages.pages.transactions,
+    back: undefined
+  }
+}`,...b.parameters?.docs?.source}}},x=[`WithBack`,`WithoutBack`]}))();export{y as WithBack,b as WithoutBack,x as __namedExportsOrder,v as default};
