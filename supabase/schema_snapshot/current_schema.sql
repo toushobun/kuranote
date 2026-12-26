@@ -3024,7 +3024,7 @@ begin
         where c.id = v_item_category_id
           and c.ledger_id = p_ledger_id
           and c.is_archived = false
-          and c.parent_id is not null
+          and (c.parent_id is not null or c.system_key = 'consumption_tax')
           and c.type in ('expense', 'income');
 
         if v_item_category_type is null then
@@ -11484,7 +11484,7 @@ begin
             from public.category c
             where c.id = v_category_id
               and c.ledger_id = p_ledger_id
-              and c.parent_id is not null
+              and (c.parent_id is not null or c.system_key = 'consumption_tax')
               and c.type in ('expense', 'income')
               and (
                   c.is_archived = false
@@ -12387,7 +12387,7 @@ begin
         where c.id = v_item_category_id
           and c.ledger_id = p_ledger_id
           and c.is_archived = false
-          and c.parent_id is not null
+          and (c.parent_id is not null or c.system_key = 'consumption_tax')
           and c.type in ('expense', 'income');
 
         if v_item_category_type is null then
