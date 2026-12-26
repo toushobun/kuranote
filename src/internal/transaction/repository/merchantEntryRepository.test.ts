@@ -103,3 +103,17 @@ it("按商品名查分类的 RPC 传入账本与商品名", async () => {
     p_notes: ["おにぎり"],
   });
 });
+
+it("商家明细 RPC 传入账本、商家与上限并转成驼峰字段", async () => {
+  const { rpc, repository } = setup([
+    { note: "おにぎり", category_id: "category" },
+  ]);
+  expect(
+    await repository.loadMerchantItemHistory("ledger", "merchant", 300),
+  ).toEqual([{ note: "おにぎり", categoryId: "category" }]);
+  expect(rpc).toHaveBeenCalledWith("load_merchant_item_history", {
+    p_ledger_id: "ledger",
+    p_merchant_id: "merchant",
+    p_limit: 300,
+  });
+});

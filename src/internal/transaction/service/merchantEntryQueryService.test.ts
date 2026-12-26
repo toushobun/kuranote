@@ -25,6 +25,7 @@ function setup(userId: string | null = "user") {
     loadItemNoteCategories: vi
       .fn()
       .mockResolvedValue([{ note: "おにぎり", categoryId: merchantId }]),
+    loadMerchantItemHistory: vi.fn().mockResolvedValue([]),
   };
   return {
     repository,
@@ -257,23 +258,52 @@ it.each([
   expect(result?.accountId).toBe(offsetEntry.accountId);
 });
 
-it("按商品名查分类：去重后读取，账本成员才能查，空列表报参数错误", async () => {
+it("按商品名查分类：去重后读取，账本成员才能查；不传商家时不读商家明细", async () => {
   const { service, repository, ledgerAccessService } = setup();
   expect(
     await service.getItemNoteCategories({
       ledgerId,
       notes: ["おにぎり", " おにぎり ", "お茶"],
     }),
-  ).toEqual([{ note: "おにぎり", categoryId: merchantId }]);
+  ).toEqual({
+    categories: [{ note: "おにぎり", categoryId: merchantId }],
+    merchantCategoryId: null,
+  });
   expect(repository.loadItemNoteCategories).toHaveBeenCalledWith(ledgerId, [
     "おにぎり",
     "お茶",
   ]);
+  expect(repository.loadMerchantItemHistory).not.toHaveBeenCalled();
   expect(ledgerAccessService.getActiveMemberRole).toHaveBeenCalledWith({
     ledgerId,
     userId: "user",
   });
   await expect(
-    service.getItemNoteCategories({ ledgerId, notes: [] }),
+    service.getItemNoteCategories({ ledgerId, notes: [""] }),
   ).rejects.toBeInstanceOf(ValidationError);
+});
+
+it("传商家时读这个商家最近 300 条明细，找相近商品名并返回最常用分类", async () => {
+  const { service, repository } = setup();
+  repository.loadItemNoteCategories.mockResolvedValue([]);
+  repository.loadMerchantItemHistory.mockResolvedValue([
+    { note: "ローストチキン( ジル", categoryId: "meat" },
+    { note: "春菊", categoryId: "vegetable" },
+    { note: null, categoryId: "vegetable" },
+  ]);
+  expect(
+    await service.getItemNoteCategories({
+      ledgerId,
+      merchantId,
+      notes: ["ローストチキン(バル"],
+    }),
+  ).toEqual({
+    categories: [{ note: "ローストチキン(バル", categoryId: "meat" }],
+    merchantCategoryId: "vegetable",
+  });
+  expect(repository.loadMerchantItemHistory).toHaveBeenCalledWith(
+    ledgerId,
+    merchantId,
+    300,
+  );
 });

@@ -34,6 +34,11 @@ export interface MerchantEntryRepository {
     ledgerId: string,
     notes: string[],
   ): Promise<ItemNoteCategory[]>;
+  loadMerchantItemHistory(
+    ledgerId: string,
+    merchantId: string,
+    limit: number,
+  ): Promise<{ note: string | null; categoryId: string }[]>;
 }
 
 export function createMerchantEntryRepository(
@@ -90,6 +95,17 @@ export function createMerchantEntryRepository(
       });
       if (error) fail(error.code);
       return (data ?? []) as ItemNoteCategory[];
+    },
+    async loadMerchantItemHistory(ledgerId, merchantId, limit) {
+      const { data, error } = await supabase.rpc("load_merchant_item_history", {
+        p_ledger_id: ledgerId,
+        p_merchant_id: merchantId,
+        p_limit: limit,
+      });
+      if (error) fail(error.code);
+      return (
+        (data ?? []) as { note: string | null; category_id: string }[]
+      ).map((row) => ({ note: row.note, categoryId: row.category_id }));
     },
   };
 }

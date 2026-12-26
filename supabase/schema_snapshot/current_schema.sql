@@ -6670,6 +6670,27 @@ $$;
 ALTER FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) RETURNS TABLE("note" "text", "category_id" "uuid")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select i.note, i.category_id
+    from public.transaction_item i
+    join public.transaction_record r on r.id = i.transaction_record_id and r.ledger_id = i.ledger_id
+    join public.category c on c.id = i.category_id and c.ledger_id = i.ledger_id
+    where i.ledger_id = p_ledger_id
+      and r.merchant_id = p_merchant_id
+      and r.status = 'active'
+      and c.parent_id is not null and not c.is_archived
+      and public.current_user_is_active_ledger_member(p_ledger_id)
+    order by r.transaction_at desc, r.created_at desc, i.sort_order, i.id
+    limit greatest(p_limit, 0);
+$$;
+
+
+ALTER FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_date_end" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_record_type" "text" DEFAULT 'all'::"text", "p_merchant_id" "uuid" DEFAULT NULL::"uuid", "p_account_id" "uuid" DEFAULT NULL::"uuid", "p_parent_category_id" "uuid" DEFAULT NULL::"uuid", "p_category_id" "uuid" DEFAULT NULL::"uuid", "p_member_id" "uuid" DEFAULT NULL::"uuid", "p_special_statuses" "text"[] DEFAULT NULL::"text"[], "p_offset" integer DEFAULT 0, "p_limit" integer DEFAULT 20, "p_holder_id" "text" DEFAULT NULL::"text", "p_query" "text" DEFAULT NULL::"text") RETURNS TABLE("group_id" "text", "group_key" "text", "group_label" "text", "income" numeric, "expense" numeric, "balance" numeric, "transaction_count" integer, "latest_transaction_at" timestamp with time zone, "shared_payment_record_count" integer, "shared_payment_record_total_amount" numeric, "group_currency" "text", "missing_rate_count" integer)
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -17520,6 +17541,11 @@ GRANT ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p
 
 REVOKE ALL ON FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) TO "authenticated";
 
 
 
