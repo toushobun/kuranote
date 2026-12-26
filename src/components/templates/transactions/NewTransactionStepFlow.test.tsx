@@ -369,6 +369,7 @@ describe("NewTransactionStepFlow", () => {
           "/transactions",
           "collapse",
           expect.objectContaining({ x: expect.any(Number) }),
+          { coverNavigation: true },
         ),
       );
       expect(router.push).not.toHaveBeenCalled();

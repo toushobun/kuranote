@@ -1,6 +1,9 @@
+"use client";
+
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import Link from "next/link";
 
+import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 
 import type { ActionButtonProps } from "./ActionButton/ActionButton";
@@ -18,23 +21,35 @@ export type CreateButtonProps =
     });
 
 export function CreateButton(props: CreateButtonProps) {
-  if (typeof props.href === "string") {
-    const { href, sx, ...linkProps } = props;
-    return (
-      <PrimaryActionButton
-        {...linkProps}
-        href={href}
-        startIcon={<AddRoundedIcon />}
-        sx={[createButtonBaseSx, ...(Array.isArray(sx) ? sx : [sx])]}
-      />
-    );
-  }
+  if (typeof props.href === "string") return <CreateLinkButton {...props} />;
 
   const { sx, ...buttonProps } = props;
 
   return (
     <PrimaryActionButton
       {...buttonProps}
+      startIcon={<AddRoundedIcon />}
+      sx={[createButtonBaseSx, ...(Array.isArray(sx) ? sx : [sx])]}
+    />
+  );
+}
+
+/** 打开新增页面的按钮：新页面从按钮中心圆形展开（#1383）。 */
+function CreateLinkButton({
+  href,
+  onClick,
+  sx,
+  ...linkProps
+}: Extract<CreateButtonProps, { href: string }>) {
+  const reveal = useNavigationTransitionClick(href, "expand");
+  return (
+    <PrimaryActionButton
+      {...linkProps}
+      href={href}
+      onClick={(event) => {
+        onClick?.(event);
+        reveal(event);
+      }}
       startIcon={<AddRoundedIcon />}
       sx={[createButtonBaseSx, ...(Array.isArray(sx) ? sx : [sx])]}
     />
