@@ -2,6 +2,7 @@ import { activityLogMessages as m } from "config/activityLogMessages";
 import { appMascotAvatarSrc } from "config/appName";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
+  type ActivityDayCount,
   isEntityTarget,
   isRecordTarget,
   isSettingTarget,
@@ -28,6 +29,7 @@ import {
   formatYearMonth,
 } from "utils/recurring/recurringFormat";
 import { ledgerRoleLabels } from "types/ledgers";
+import { getDateKeyInTimeZone, weekDayLabels } from "utils/transactions";
 import { formatAmount } from "utils/accounts";
 
 const partsFormat = new Intl.DateTimeFormat("zh-CN", {
@@ -198,26 +200,64 @@ export function getActivityShape(activity: LedgerActivity): ActivityShape {
   };
 }
 
-/** 按天分组（今天 / 昨天 / 12月20日），保持原有顺序。 */
-export function groupActivitiesByDay(
-  activities: readonly LedgerActivity[],
+/** 撤回期限（7 天）。这一天及之后的日子放进「可撤回 · 7 天内」，可撤回的操作一定在里面。 */
+const undoWindowMs = 7 * 86_400_000;
+
+export const recentActivitySectionKey = "recent";
+
+export type ActivityDayGroup = { count: number; day: string; label: string };
+
+export type ActivitySection = {
+  count: number;
+  days: ActivityDayGroup[];
+  key: string;
+  label: string;
+};
+
+function dayGroupLabel(day: string, now: Date) {
+  const today = getDateKeyInTimeZone(now.toISOString(), serverFallbackTimeZone);
+  if (day === today) return m.today;
+  const yesterday = getDateKeyInTimeZone(
+    new Date(now.getTime() - 86_400_000).toISOString(),
+    serverFallbackTimeZone,
+  );
+  if (day === yesterday) return m.yesterday;
+  const [year, month, date] = day.split("-").map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
+  return m.dayLabel(month, date, weekDayLabels[weekday]);
+}
+
+/**
+ * 每天的条数分成「可撤回 · 7 天内」一组与之前按月的各组（#1455）。
+ * dayCounts 按日期新的在前（东京时间 YYYY-MM-DD）。
+ */
+export function groupActivityDays(
+  dayCounts: readonly ActivityDayCount[],
   now: Date = new Date(),
-) {
-  const groups: { key: string; label: string; activities: LedgerActivity[] }[] =
-    [];
-  for (const activity of activities) {
-    const date = new Date(activity.createdAt);
-    const key = dayKey(date);
-    const last = groups.at(-1);
-    if (last?.key === key) last.activities.push(activity);
-    else
-      groups.push({
-        activities: [activity],
+): ActivitySection[] {
+  const recentFrom = getDateKeyInTimeZone(
+    new Date(now.getTime() - undoWindowMs).toISOString(),
+    serverFallbackTimeZone,
+  );
+  const sections: ActivitySection[] = [];
+  for (const { count, day } of dayCounts) {
+    const recent = day >= recentFrom;
+    const key = recent ? recentActivitySectionKey : day.slice(0, 7);
+    let section = sections.at(-1);
+    if (section?.key !== key) {
+      const [year, month] = key.split("-").map(Number);
+      section = {
+        count: 0,
+        days: [],
         key,
-        label: formatDayLabel(date, now),
-      });
+        label: recent ? m.recentSection : m.monthLabel(year, month),
+      };
+      sections.push(section);
+    }
+    section.count += count;
+    section.days.push({ count, day, label: dayGroupLabel(day, now) });
   }
-  return groups;
+  return sections;
 }
 
 /** 操作人：定期记账自动记下的显示为「定期记账」（吉祥物头像）；经 API 令牌写入的名字后面标上「API」。 */

@@ -1,5 +1,6 @@
 export type {
   ActivityChange,
+  ActivityDayCount,
   ActivityEntitySnapshot,
   ActivityEntitySummary,
   ActivityEntityTarget,

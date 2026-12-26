@@ -1,40 +1,35 @@
 "use client";
 
 import Chip from "@mui/material/Chip";
-import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { Fragment } from "react";
+import { useRef } from "react";
 
-import { DataItemCard } from "atoms/ui/DataItemCard";
-import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { activityLogMessages as m } from "config/activityLogMessages";
 import { routePaths } from "config/paths";
 import {
   activityFilterTypes,
+  type ActivityDayCount,
   type ActivityFilterType,
   type ActivityLogPage,
 } from "internal/activityLog";
-import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
+import { useStuckGroupHeaders } from "lib/react/useStuckGroupHeaders";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { ActivityMemberFilter } from "organisms/settings/ActivityMemberFilter/ActivityMemberFilter";
 import { ActivityLogDetailDrawer } from "organisms/settings/ActivityLogDetailDrawer/ActivityLogDetailDrawer";
-import { ActivityLogRow } from "organisms/settings/ActivityLogRow/ActivityLogRow";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
+  LoadActivityLogDayCountsAction,
   LoadActivityLogPageAction,
   UndoLedgerActivityAction,
 } from "types/activityLog";
 import {
-  formatActivityTime,
   getActivityActor,
-  getActivityTargetText,
-  getActivityUndoView,
-  getActivityVerb,
-  groupActivitiesByDay,
+  recentActivitySectionKey,
 } from "utils/activityLogDisplay";
 
+import { ActivityLogSectionCard } from "./ActivityLogSectionCard";
 import { useActivityLog } from "./useActivityLog";
 
 const targetTypeFilters: (ActivityFilterType | null)[] = [
@@ -45,9 +40,12 @@ const targetTypeFilters: (ActivityFilterType | null)[] = [
 export type ActivityLogTemplateProps = {
   /** 当前用户能否写记录（只读成员看不到撤回）。 */
   canUndo: boolean;
-  initialPage: ActivityLogPage;
+  initialDayCounts: ActivityDayCount[];
+  /** 默认展开那一天的第一页。 */
+  initialDayPage: ActivityLogPage | null;
+  loadDayCountsAction: LoadActivityLogDayCountsAction;
   loadPageAction: LoadActivityLogPageAction;
-  /** 「今天 / 昨天」的基准时间；Story 与测试里固定。 */
+  /** 「今天 / 昨天」与 7 天内的基准时间；Story 与测试里固定。 */
   now?: Date;
   undoAction: UndoLedgerActivityAction;
 };
@@ -81,25 +79,33 @@ export function ActivityTargetTypeFilterRow({
   );
 }
 
-/** 操作记录（#1324）：谁对哪笔记录做了什么，7 天内可以撤回。 */
+/** 操作记录（#1324）：7 天内的一组可以撤回，更早的按月分组；每组里一天一行，点开才读那天的记录（#1455）。 */
 export function ActivityLogTemplate({
   canUndo,
-  initialPage,
+  initialDayCounts,
+  initialDayPage,
+  loadDayCountsAction,
   loadPageAction,
   now,
   undoAction,
 }: ActivityLogTemplateProps) {
-  const log = useActivityLog({ initialPage, loadPageAction, undoAction });
-  const { page } = log;
-  const groups = groupActivitiesByDay(page.activities, now);
-  const members = Object.values(page.members);
+  const log = useActivityLog({
+    initialDayCounts,
+    initialDayPage,
+    loadDayCountsAction,
+    loadPageAction,
+    now,
+    undoAction,
+  });
+  const listRef = useRef<HTMLDivElement>(null);
+  useStuckGroupHeaders(
+    listRef,
+    [...log.expandedSections, ...log.expandedDays].join("|"),
+  );
+  const members = Object.values(log.members);
   const { actorUserId, targetType } = log.filters;
-
-  const filterRow = (
-    <ActivityTargetTypeFilterRow
-      onChange={(type) => log.changeFilters({ targetType: type })}
-      value={targetType}
-    />
+  const olderIndex = log.sections.findIndex(
+    (section) => section.key !== recentActivitySectionKey,
   );
 
   return (
@@ -116,10 +122,19 @@ export function ActivityLogTemplate({
         ) : undefined
       }
       title={m.title}
-      toolbar={filterRow}
+      toolbar={
+        <ActivityTargetTypeFilterRow
+          onChange={(type) => log.changeFilters({ targetType: type })}
+          value={targetType}
+        />
+      }
     >
-      <Stack spacing={1.5}>
-        {page.activities.length === 0 && !log.loading ? (
+      <Stack
+        ref={listRef}
+        spacing={0.5}
+        sx={{ opacity: log.countsLoading ? 0.7 : 1 }}
+      >
+        {log.sections.length === 0 && !log.countsLoading ? (
           <Typography
             color="textSecondary"
             sx={{ py: 4, textAlign: "center" }}
@@ -127,67 +142,52 @@ export function ActivityLogTemplate({
           >
             {m.empty}
           </Typography>
-        ) : (
-          <DataItemCardList sx={{ opacity: log.loading ? 0.7 : 1 }}>
-            {groups.map((group) => (
-              <Stack key={group.key} spacing={0.75}>
-                <Typography
-                  component="h2"
-                  sx={{ color: "text.secondary", fontWeight: 700, px: 1 }}
-                  variant="body2"
-                >
-                  {group.label}
-                </Typography>
-                <DataItemCard disablePadding sx={{ overflow: "hidden" }}>
-                  {group.activities.map((activity, index) => {
-                    const view = getActivityUndoView(activity);
-                    return (
-                      <Fragment key={activity.id}>
-                        {index > 0 ? <Divider /> : null}
-                        <ActivityLogRow
-                          actor={getActivityActor(page.members, activity)}
-                          actorUserId={activity.actorUserId}
-                          canUndo={canUndo && view.kind === "available"}
-                          onOpen={() => log.openDetail(activity.id)}
-                          onUndo={() => void log.undo(activity)}
-                          targetText={getActivityTargetText(
-                            activity,
-                            page.names,
-                          )}
-                          time={formatActivityTime(activity.createdAt)}
-                          undone={view.kind === "undone"}
-                          verb={getActivityVerb(activity)}
-                        />
-                      </Fragment>
-                    );
-                  })}
-                </DataItemCard>
-              </Stack>
-            ))}
-          </DataItemCardList>
-        )}
-        {log.loadError ? (
+        ) : null}
+        {log.sections.map((section, index) => (
+          <Stack key={section.key} spacing={0.75}>
+            {index === olderIndex ? (
+              <Typography
+                component="h2"
+                sx={{ color: "text.secondary", fontWeight: 700, pt: 1, px: 1 }}
+                variant="body2"
+              >
+                {m.olderSection}
+              </Typography>
+            ) : null}
+            <ActivityLogSectionCard
+              canUndo={canUndo}
+              dayStates={log.dayStates}
+              expanded={log.expandedSections.has(section.key)}
+              expandedDays={log.expandedDays}
+              members={log.members}
+              names={log.names}
+              onLoadMore={log.loadMore}
+              onOpen={log.openDetail}
+              onRetry={log.retryDay}
+              onToggle={() => log.toggleSection(section.key)}
+              onToggleDay={log.toggleDay}
+              onUndo={(activity) => void log.undo(activity)}
+              section={section}
+            />
+          </Stack>
+        ))}
+        {log.countsError ? (
           <Typography
             color="error"
             sx={{ textAlign: "center" }}
             variant="body2"
           >
-            {log.loadError}
+            {log.countsError}
           </Typography>
         ) : null}
-        <LoadMoreOnVisible
-          enabled={page.nextCursor !== null && !log.loadError}
-          isLoading={log.loading}
-          onVisible={log.loadMore}
-        />
       </Stack>
       <ActivityLogDetailDrawer
         activity={log.selected}
         actor={
-          log.selected ? getActivityActor(page.members, log.selected) : null
+          log.selected ? getActivityActor(log.members, log.selected) : null
         }
         canUndo={canUndo}
-        names={page.names}
+        names={log.names}
         now={now}
         onClose={log.closeDetail}
         onUndo={(activity) => void log.undo(activity)}

@@ -24,6 +24,7 @@ function createRepository(
     findApiTokenActivityIds: vi.fn().mockResolvedValue([]),
     findNames: vi.fn().mockResolvedValue(activityNames),
     listMemberUserIds: vi.fn().mockResolvedValue(["user-a"]),
+    loadDayCounts: vi.fn().mockResolvedValue([]),
     loadPage: vi.fn().mockResolvedValue([]),
     undo: vi.fn().mockResolvedValue({ skipped: 0, undone: 1 }),
     ...overrides,
@@ -67,6 +68,7 @@ describe("activityLogService", () => {
     expect(repository.loadPage).toHaveBeenCalledWith({
       actorUserId: null,
       before: null,
+      day: null,
       ledgerId: "ledger-1",
       limit: activityLogPageSize,
       targetType: null,
@@ -176,5 +178,27 @@ describe("activityLogService", () => {
       undone: 1,
     });
     expect(repository.undo).toHaveBeenCalledWith("activity-1");
+  });
+});
+
+describe("listDayCounts", () => {
+  it("按当前账本与筛选读取每天的条数", async () => {
+    const dayCounts = [{ count: 3, day: "2026-12-23" }];
+    const repository = createRepository({
+      loadDayCounts: vi.fn().mockResolvedValue(dayCounts),
+    });
+    const service = createActivityLogService({
+      ledgerId: "ledger-1",
+      repository,
+    });
+
+    await expect(
+      service.listDayCounts({ actorUserId: "user-a", targetType: "merchant" }),
+    ).resolves.toBe(dayCounts);
+    expect(repository.loadDayCounts).toHaveBeenCalledWith({
+      actorUserId: "user-a",
+      ledgerId: "ledger-1",
+      targetType: "merchant",
+    });
   });
 });

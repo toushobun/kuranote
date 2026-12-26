@@ -9,6 +9,7 @@ import { designTokens } from "theme/theme";
 import { mainPageGutterInsetSx, mainPageGutterX } from "./mainPageGutter";
 import { PageHeader } from "./PageHeader";
 import { PageShell } from "./PageShell";
+import { SettingsStickyHeader } from "./SettingsStickyHeader";
 import { fullViewportPageBackgroundSx } from "./fullViewportPageBackgroundSx";
 import { createStickyPageHeaderSx } from "./stickyPageHeaderSx";
 
@@ -63,13 +64,12 @@ export function SettingsPageLayout({
       <PageShell maxWidth="xs" sx={settingsPageShellSx}>
         <Stack spacing={{ xs: 2, sm: 2.5 }} useFlexGap>
           {stickyHeader ? (
-            <Stack
-              spacing={{ xs: 2, sm: 2.5 }}
+            <SettingsStickyHeader
               sx={[settingsStickyHeaderSx, settingsStickyHeaderBleedSx]}
             >
               {headerRow}
               {toolbar}
-            </Stack>
+            </SettingsStickyHeader>
           ) : (
             headerRow
           )}

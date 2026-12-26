@@ -32,7 +32,8 @@ import {
   getActivityUndoView,
   getActivityVerb,
   getSingleTargetText,
-  groupActivitiesByDay,
+  groupActivityDays,
+  recentActivitySectionKey,
 } from "./activityLogDisplay";
 
 describe("操作记录显示", () => {
@@ -66,26 +67,42 @@ describe("操作记录显示", () => {
     });
   });
 
-  it("按东京时间分成今天、昨天和日期", () => {
-    const groups = groupActivitiesByDay(
+  it("7 天内（含撤回期限那天）一组按天，更早的按月分组", () => {
+    // 基准 2026-12-23 12:00（东京）：7 天前是 12-16 12:00，12-16 那天还在「7 天内」。
+    const sections = groupActivityDays(
       [
-        ledgerActivity({ createdAt: "2026-12-23T02:40:00.000Z", id: "a" }),
-        ledgerActivity({ createdAt: "2026-12-22T16:10:00.000Z", id: "b" }),
-        ledgerActivity({ createdAt: "2026-12-22T12:00:00.000Z", id: "c" }),
-        ledgerActivity({ createdAt: "2026-12-20T09:00:00.000Z", id: "d" }),
+        { count: 2, day: "2026-12-23" },
+        { count: 1, day: "2026-12-22" },
+        { count: 4, day: "2026-12-20" },
+        { count: 3, day: "2026-12-16" },
+        { count: 5, day: "2026-12-15" },
+        { count: 6, day: "2026-12-01" },
+        { count: 7, day: "2026-11-30" },
       ],
       activityLogNow,
     );
 
-    expect(groups.map((group) => group.label)).toEqual([
+    expect(
+      sections.map(({ count, key, label }) => ({ count, key, label })),
+    ).toEqual([
+      { count: 10, key: recentActivitySectionKey, label: m.recentSection },
+      { count: 11, key: "2026-12", label: "2026年12月" },
+      { count: 7, key: "2026-11", label: "2026年11月" },
+    ]);
+    expect(sections[0].days.map((day) => day.label)).toEqual([
       m.today,
       m.yesterday,
-      "12月20日",
+      "12月20日 周日",
+      "12月16日 周三",
     ]);
-    expect(groups[0].activities.map((activity) => activity.id)).toEqual([
-      "a",
-      "b",
+    expect(sections[1].days.map((day) => day.day)).toEqual([
+      "2026-12-15",
+      "2026-12-01",
     ]);
+    expect(groupActivityDays([], activityLogNow)).toEqual([]);
+  });
+
+  it("时间按东京时间显示", () => {
     expect(formatActivityTime("2026-12-23T02:40:00.000Z")).toBe("11:40");
     expect(
       formatActivityDateTime("2026-12-20T09:00:00.000Z", activityLogNow),

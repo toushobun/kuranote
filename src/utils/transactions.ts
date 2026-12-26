@@ -9,7 +9,15 @@ import type {
 import { getCurrencySymbol } from "utils/currency";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 
-const weekDayLabels = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+export const weekDayLabels = [
+  "周日",
+  "周一",
+  "周二",
+  "周三",
+  "周四",
+  "周五",
+  "周六",
+];
 const minimumDateLabelRefreshDelayMs = 1;
 
 export function formatNumber(amount: string, currency?: string) {

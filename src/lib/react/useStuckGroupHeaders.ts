@@ -40,7 +40,12 @@ export function useStuckGroupHeaders(
 }
 
 function isHeaderStuck(header: HTMLElement) {
-  if (header.getAttribute("aria-expanded") !== "true") return false;
+  // 标题本身或它直接包着的按钮标着展开。
+  if (
+    !header.matches('[aria-expanded="true"]') &&
+    !header.querySelector(':scope > [aria-expanded="true"]')
+  )
+    return false;
   const group = header.parentElement;
   if (!group) return false;
   const stickyTop = readStickyTop(header);
