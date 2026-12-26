@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";function t({background:e,coverBackground:t={bgcolor:`inherit`},coverHeight:n,top:r}){return{...e,position:`sticky`,top:r,zIndex:3,"&::before":{...t,bottom:`100%`,content:`""`,height:n??r,left:0,position:`absolute`,right:0}}}var n=e((()=>{}));export{n,t};
