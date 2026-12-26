@@ -21,12 +21,16 @@ import {
   merchantEntrySuggestionsQuerySchema,
   itemNoteCategoriesInputSchema,
   type FrequentMerchant,
-  type ItemNoteCategory,
+  type ItemNoteCategories,
   type MerchantEntrySuggestions,
 } from "internal/transaction/schema";
 import { requireTransactionUserId } from "internal/transaction/service/read/transactionReadAccess";
 import { frequentMerchantLimit } from "internal/transaction/service/read/recentUsage";
 import { buildMerchantEntrySuggestions } from "internal/transaction/util/merchantEntrySuggestions";
+import { resolveReceiptItemCategories } from "internal/transaction/util/receiptItemCategories";
+
+// 相近商品名与商家常用分类看这个商家最近的多少条明细。
+const merchantItemHistoryLimit = 300;
 
 import type { TransactionOffsetEntry } from "internal/transaction/entity/offsetEntry";
 
@@ -46,7 +50,8 @@ export interface MerchantEntryQueryService {
   getItemNoteCategories(input: {
     ledgerId: string;
     notes: string[];
-  }): Promise<ItemNoteCategory[]>;
+    merchantId?: string;
+  }): Promise<ItemNoteCategories>;
 }
 
 type MerchantEntryQueryServiceDependencies = {
@@ -150,10 +155,22 @@ export function createMerchantEntryQueryService({
       requireTransactionUserId(currentUserId);
       const parsed = itemNoteCategoriesInputSchema.safeParse(input);
       if (!parsed.success) invalid();
-      await authorize(parsed.data.ledgerId);
-      return repository.loadItemNoteCategories(parsed.data.ledgerId, [
-        ...new Set(parsed.data.notes),
+      const { ledgerId, merchantId } = parsed.data;
+      await authorize(ledgerId);
+      const notes = [...new Set(parsed.data.notes)];
+      const [exact, merchantHistory] = await Promise.all([
+        notes.length > 0
+          ? repository.loadItemNoteCategories(ledgerId, notes)
+          : [],
+        merchantId
+          ? repository.loadMerchantItemHistory(
+              ledgerId,
+              merchantId,
+              merchantItemHistoryLimit,
+            )
+          : [],
       ]);
+      return resolveReceiptItemCategories(notes, exact, merchantHistory);
     },
   };
 }

@@ -749,18 +749,28 @@ export const merchantEntrySuggestionsSchema = z.object({
     }),
   ),
 });
-/** #1420：拍照记账按识别出的商品名（明细备注）带出以前记过的分类。 */
+/**
+ * #1420：拍照记账按识别出的商品名（明细备注）带出以前记过的分类；
+ * 传商家时还在这个商家的明细里找相近商品名，并返回这个商家最常用的分类。
+ */
 export const itemNoteCategoriesInputSchema =
   transactionLedgerQuerySchema.extend({
     notes: z
       .array(z.string().trim().min(1).max(transactionItemNoteMaxLength))
-      .min(1)
       .max(itemNoteCategoriesMaxNotes),
+    merchantId: z.string().uuid().optional(),
   });
-export const itemNoteCategoriesSchema = z.array(
-  z.object({ note: z.string(), categoryId: z.string().uuid() }),
-);
-export type ItemNoteCategory = z.infer<typeof itemNoteCategoriesSchema>[number];
+const itemNoteCategorySchema = z.object({
+  note: z.string(),
+  categoryId: z.string().uuid(),
+});
+export const itemNoteCategoriesSchema = z.object({
+  categories: z.array(itemNoteCategorySchema),
+  /** 这个商家最常用的分类（没传商家或商家没有记录时为 null）。 */
+  merchantCategoryId: z.string().uuid().nullable(),
+});
+export type ItemNoteCategory = z.infer<typeof itemNoteCategorySchema>;
+export type ItemNoteCategories = z.infer<typeof itemNoteCategoriesSchema>;
 export const frequentMerchantsSchema = z.array(
   z.object({
     merchantId: z.string().uuid(),

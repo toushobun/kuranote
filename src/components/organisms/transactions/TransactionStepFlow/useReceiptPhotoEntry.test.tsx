@@ -42,7 +42,12 @@ beforeEach(() => {
   });
   mocks.uploadReceiptPhoto.mockReturnValue(new Promise(() => {}));
   fetchMock.mockResolvedValue(
-    new Response(JSON.stringify([{ note: "お弁当", categoryId: "lunch" }])),
+    new Response(
+      JSON.stringify({
+        categories: [{ note: "お弁当", categoryId: "lunch" }],
+        merchantCategoryId: "coffee",
+      }),
+    ),
   );
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -52,7 +57,7 @@ afterEach(() => {
 });
 
 describe("拍照记账（#1420）", () => {
-  it("识别中显示「识别中…」，识别后填好商家、时间、明细备注、分类与税费", async () => {
+  it("识别中显示「识别中…」，识别后填好商家、时间、明细备注、分类（没记过的用商家常用分类）与税费", async () => {
     let finish: (value: unknown) => void = () => {};
     mocks.recognizeReceipt.mockReturnValue(
       new Promise((resolve) => {
@@ -83,6 +88,7 @@ describe("拍照记账（#1420）", () => {
     expect(screen.getAllByText("税费").length).toBeGreaterThan(0);
     expect(screen.getAllByText("¥150").length).toBeGreaterThan(0);
     expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(screen.getByText("饮料")).toBeInTheDocument();
     expect(screen.queryByText("识别中…")).toBeNull();
     expect(props.onMerchantSelect).toHaveBeenCalledWith(
       expect.objectContaining({ id: "life" }),
@@ -95,12 +101,13 @@ describe("拍照记账（#1420）", () => {
         body: JSON.stringify({
           ledgerId: "ledger-1",
           notes: ["お弁当", "お茶"],
+          merchantId: "life",
         }),
       }),
     );
   });
 
-  it("明细对不上合计时只填一条合计", async () => {
+  it("明细对不上合计时只填一条合计，分类用商家常用分类", async () => {
     mocks.recognizeReceipt.mockResolvedValue({
       fields,
       receiptItems: {
@@ -111,9 +118,9 @@ describe("拍照记账（#1420）", () => {
     });
     renderTransactionFlow({ itemsOptions, photoRequest });
     expect((await screen.findAllByText("¥1,650")).length).toBeGreaterThan(0);
-    expect(screen.getByText("未选择分类")).toBeInTheDocument();
+    expect(screen.getByText("饮料")).toBeInTheDocument();
+    expect(screen.queryByText("未选择分类")).toBeNull();
     expect(screen.queryByText("お弁当")).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("识别失败时提示「识别失败」，照片留着", async () => {

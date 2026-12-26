@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { transactionEntryApiPaths } from "config/paths";
-import type { ItemNoteCategory } from "internal/transaction";
+import type { ItemNoteCategories } from "internal/transaction";
 import { fetchClientJson } from "lib/api/clientQuery";
 import { buildReceiptPhotoDraft } from "lib/receiptOcr/receiptPhotoDraft";
 import type { ReceiptPhotoController } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
@@ -38,20 +38,34 @@ export function useReceiptPhotoEntry({
   }, []);
   const categoryOptions = props.itemsOptions?.categoryOptions ?? [];
 
-  async function loadNoteCategories(notes: string[]) {
-    if (notes.length === 0) return new Map<string, string>();
-    const result = await fetchClientJson<ItemNoteCategory[]>(
+  const usable = (categoryId: string | null | undefined) =>
+    categoryId && categoryOptions.some((category) => category.id === categoryId)
+      ? categoryId
+      : undefined;
+
+  async function loadItemCategories(notes: string[], merchantId: string) {
+    if (notes.length === 0 && !merchantId)
+      return {
+        byNote: new Map<string, string>(),
+        merchantCategoryId: undefined,
+      };
+    const result = await fetchClientJson<ItemNoteCategories>(
       transactionEntryApiPaths.itemNoteCategories,
       undefined,
-      { ledgerId: props.ledgerId, notes },
+      {
+        ledgerId: props.ledgerId,
+        notes,
+        ...(merchantId ? { merchantId } : {}),
+      },
     );
-    return new Map(
-      (result ?? [])
-        .filter(({ categoryId }) =>
-          categoryOptions.some((category) => category.id === categoryId),
-        )
-        .map(({ note, categoryId }) => [note, categoryId]),
-    );
+    return {
+      byNote: new Map(
+        (result?.categories ?? []).flatMap(({ note, categoryId }) =>
+          usable(categoryId) ? [[note, categoryId] as const] : [],
+        ),
+      ),
+      merchantCategoryId: usable(result?.merchantCategoryId),
+    };
   }
 
   async function recognize(file: File) {
@@ -65,18 +79,20 @@ export function useReceiptPhotoEntry({
         props.merchants,
       );
       if (!draft) throw new Error("receipt not recognized");
-      // 以前记过同样备注（含数量）的优先，其次是同一商品名。
-      const noteCategories = await loadNoteCategories([
-        ...new Set(
-          draft.items.flatMap((item) =>
-            [item.note, item.name].filter((text): text is string => !!text),
-          ),
-        ),
-      ]);
-      if (!mounted.current) return;
       const merchant = props.merchants.find(
         (item) => item.id === draft.merchantId,
       );
+      const { byNote, merchantCategoryId } = await loadItemCategories(
+        [
+          ...new Set(
+            draft.items.flatMap((item) =>
+              [item.note, item.name].filter((text): text is string => !!text),
+            ),
+          ),
+        ],
+        form.selectedMerchantId || merchant?.id || "",
+      );
+      if (!mounted.current) return;
       if (merchant && !form.selectedMerchantId) {
         form.handleMerchantChange(merchant.id);
         props.onMerchantSelect(merchant);
@@ -87,9 +103,11 @@ export function useReceiptPhotoEntry({
       if (draft.time) form.handleTimeChange(draft.time);
       for (const item of draft.items) {
         const id = form.addItem(
-          (item.note && noteCategories.get(item.note)) ??
-            (item.name && noteCategories.get(item.name)) ??
-            "",
+          pickItemCategory([
+            item.note && byNote.get(item.note),
+            item.name && byNote.get(item.name),
+            merchantCategoryId,
+          ]),
           String(item.amount),
           null,
           null,
@@ -141,4 +159,14 @@ export function useReceiptPhotoEntry({
   }, [props.suggestions, props.suggestionsMerchantId]);
 
   return status;
+}
+
+/**
+ * 明细分类按候选顺序取第一个有的：以前记过同样备注（含数量）→ 同一商品名（含相近写法）
+ * → 这个商家最常用的分类；都没有时为「未选择分类」。
+ */
+export function pickItemCategory(
+  candidates: readonly (string | null | undefined | false)[],
+) {
+  return candidates.find((id): id is string => !!id) ?? "";
 }
