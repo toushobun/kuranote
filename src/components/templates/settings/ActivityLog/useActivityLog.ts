@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { activityLogMessages as m } from "config/activityLogMessages";
 import type {
-  ActivityLogPage,
+  ActivityDayCount,
   ActivityFilterType,
+  ActivityLogCursor,
+  ActivityLogNames,
+  ActivityLogPage,
+  ActivityMember,
   LedgerActivity,
 } from "internal/activityLog";
-
-export type ActivityLogFilters = {
-  actorUserId: string | null;
-  targetType: ActivityFilterType | null;
-};
-import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import type {
+  LoadActivityLogDayCountsAction,
   LoadActivityLogPageAction,
   UndoLedgerActivityAction,
 } from "types/activityLog";
@@ -23,90 +22,257 @@ import {
   activityTouchesRecords,
   getActivityUndoLabel,
   getActivityUndoView,
+  groupActivityDays,
+  type ActivitySection,
 } from "utils/activityLogDisplay";
 
-/** 合并两页：成员与名称取并集，操作按顺序接在后面。 */
-export function mergeActivityLogPages(
-  current: ActivityLogPage,
-  next: ActivityLogPage,
-): ActivityLogPage {
-  const known = new Set(current.activities.map((activity) => activity.id));
+export type ActivityLogFilters = {
+  actorUserId: string | null;
+  targetType: ActivityFilterType | null;
+};
+
+/** 展开的某一天：已读出的操作、下一页游标与读取状态。 */
+export type ActivityDayState = {
+  activities: LedgerActivity[];
+  error: string | null;
+  loading: boolean;
+  nextCursor: ActivityLogCursor | null;
+};
+
+type ActivityDirectory = {
+  members: Record<string, ActivityMember>;
+  names: ActivityLogNames;
+};
+
+/** 合并名称表：成员与名称取并集（切换筛选后成员菜单里的人不会变少）。 */
+export function mergeActivityDirectory(
+  current: ActivityDirectory,
+  page: Pick<ActivityLogPage, "members" | "names">,
+): ActivityDirectory {
   return {
-    activities: [
-      ...current.activities,
-      ...next.activities.filter((activity) => !known.has(activity.id)),
-    ],
-    members: { ...current.members, ...next.members },
+    members: { ...current.members, ...page.members },
     names: {
-      accounts: { ...current.names.accounts, ...next.names.accounts },
-      categories: { ...current.names.categories, ...next.names.categories },
-      merchants: { ...current.names.merchants, ...next.names.merchants },
+      accounts: { ...current.names.accounts, ...page.names.accounts },
+      categories: { ...current.names.categories, ...page.names.categories },
+      merchants: { ...current.names.merchants, ...page.names.merchants },
     },
-    nextCursor: next.nextCursor,
+  };
+}
+
+/** 默认展开：最新的一天和它所在的分组。 */
+export function getDefaultActivityExpansion(sections: ActivitySection[]) {
+  const section = sections[0];
+  const day = section?.days[0]?.day ?? null;
+  return {
+    day,
+    days: new Set(day ? [day] : []),
+    sections: new Set(section ? [section.key] : []),
+  };
+}
+
+function appendUnique(current: LedgerActivity[], next: LedgerActivity[]) {
+  const known = new Set(current.map((activity) => activity.id));
+  return [...current, ...next.filter((activity) => !known.has(activity.id))];
+}
+
+function dayStateFromPage(page: ActivityLogPage): ActivityDayState {
+  return {
+    activities: page.activities,
+    error: null,
+    loading: false,
+    nextCursor: page.nextCursor,
   };
 }
 
 export function useActivityLog({
-  initialPage,
+  initialDayCounts,
+  initialDayPage,
+  loadDayCountsAction,
   loadPageAction,
+  now,
   undoAction,
 }: {
-  initialPage: ActivityLogPage;
+  initialDayCounts: ActivityDayCount[];
+  /** 默认展开那一天的第一页（SSR 一起读好）。 */
+  initialDayPage: ActivityLogPage | null;
+  loadDayCountsAction: LoadActivityLogDayCountsAction;
   loadPageAction: LoadActivityLogPageAction;
+  now?: Date;
   undoAction: UndoLedgerActivityAction;
 }) {
   const confirm = useConfirmDialog();
-  const [page, setPage] = useState(initialPage);
+  const [dayCounts, setDayCounts] = useState(initialDayCounts);
+  const sections = useMemo(
+    () => groupActivityDays(dayCounts, now),
+    [dayCounts, now],
+  );
+  const [initialExpansion] = useState(() =>
+    getDefaultActivityExpansion(groupActivityDays(initialDayCounts, now)),
+  );
+  const [expandedSections, setExpandedSections] = useState(
+    initialExpansion.sections,
+  );
+  const [expandedDays, setExpandedDays] = useState(initialExpansion.days);
+  const [dayStates, setDayStates] = useState<Record<string, ActivityDayState>>(
+    () =>
+      initialExpansion.day && initialDayPage
+        ? { [initialExpansion.day]: dayStateFromPage(initialDayPage) }
+        : {},
+  );
+  const [directory, setDirectory] = useState<ActivityDirectory>(() => ({
+    members: initialDayPage?.members ?? {},
+    names: initialDayPage?.names ?? {
+      accounts: {},
+      categories: {},
+      merchants: {},
+    },
+  }));
   const [filters, setFilters] = useState<ActivityLogFilters>({
     actorUserId: null,
     targetType: null,
   });
+  const [countsLoading, setCountsLoading] = useState(false);
+  const [countsError, setCountsError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [undoSucceeded, setUndoSucceeded] = useState(false);
-  const [loading, runTask] = useBackgroundTask();
+  // 切换筛选后，旧筛选的读取结果作废。
+  const generationRef = useRef(0);
 
-  const reload = useCallback(
-    async (nextFilters: ActivityLogFilters) => {
-      const state = await loadPageAction({ ...nextFilters, before: null });
-      if (state.page) {
-        // 成员列表保留全部，切换筛选后菜单里的人不会变少。
-        const loaded = state.page;
-        setPage((current) => ({
-          ...loaded,
-          members: { ...current.members, ...loaded.members },
-        }));
-        setLoadError(null);
-      } else {
-        setLoadError(state.error ?? m.loadMoreFailed);
-      }
+  const loadDay = useCallback(
+    async (
+      day: string,
+      before: ActivityLogCursor | null,
+      nextFilters: ActivityLogFilters,
+    ) => {
+      const generation = generationRef.current;
+      setDayStates((current) => ({
+        ...current,
+        [day]: {
+          activities: current[day]?.activities ?? [],
+          error: null,
+          loading: true,
+          nextCursor: current[day]?.nextCursor ?? null,
+        },
+      }));
+      const state = await loadPageAction({ ...nextFilters, before, day });
+      if (generation !== generationRef.current) return;
+      const page = state.page;
+      if (page)
+        setDirectory((current) => mergeActivityDirectory(current, page));
+      setDayStates((current) => {
+        const previous = current[day];
+        if (!page)
+          return {
+            ...current,
+            [day]: {
+              activities: previous?.activities ?? [],
+              error: state.error ?? m.loadMoreFailed,
+              loading: false,
+              nextCursor: previous?.nextCursor ?? null,
+            },
+          };
+        return {
+          ...current,
+          [day]: {
+            activities: before
+              ? appendUnique(previous?.activities ?? [], page.activities)
+              : page.activities,
+            error: null,
+            loading: false,
+            nextCursor: page.nextCursor,
+          },
+        };
+      });
     },
     [loadPageAction],
+  );
+
+  /** 重新读每天的条数；keepExpansion=false 时回到默认展开（切换筛选）。 */
+  const reload = useCallback(
+    async (nextFilters: ActivityLogFilters, keepExpansion: boolean) => {
+      const generation = ++generationRef.current;
+      setCountsLoading(true);
+      const state = await loadDayCountsAction(nextFilters);
+      if (generation !== generationRef.current) return;
+      setCountsLoading(false);
+      if (!state.dayCounts) {
+        setCountsError(state.error ?? m.loadMoreFailed);
+        return;
+      }
+      setCountsError(null);
+      setDayCounts(state.dayCounts);
+      const known = new Set(state.dayCounts.map(({ day }) => day));
+      let days: Set<string>;
+      if (keepExpansion) {
+        days = new Set([...expandedDays].filter((day) => known.has(day)));
+      } else {
+        const expansion = getDefaultActivityExpansion(
+          groupActivityDays(state.dayCounts, now),
+        );
+        days = expansion.days;
+        setExpandedSections(expansion.sections);
+      }
+      setExpandedDays(days);
+      // 撤回后展开着的日子先保留旧内容，读完再替换；其他日子下次展开时重新读。
+      setDayStates((current) =>
+        Object.fromEntries(
+          Object.entries(current).filter(
+            ([day]) => keepExpansion && days.has(day),
+          ),
+        ),
+      );
+      await Promise.all(
+        [...days].map((day) => loadDay(day, null, nextFilters)),
+      );
+    },
+    [expandedDays, loadDay, loadDayCountsAction, now],
   );
 
   const changeFilters = useCallback(
     (change: Partial<ActivityLogFilters>) => {
       const next = { ...filters, ...change };
       setFilters(next);
-      void runTask(() => reload(next));
+      void reload(next, false);
     },
-    [filters, reload, runTask],
+    [filters, reload],
   );
 
-  const loadMore = useCallback(() => {
-    const before = page.nextCursor;
-    if (!before) return;
-    void runTask(async () => {
-      const state = await loadPageAction({ ...filters, before });
-      if (state.page) {
-        const loaded = state.page;
-        setPage((current) => mergeActivityLogPages(current, loaded));
-        setLoadError(null);
-      } else {
-        setLoadError(state.error ?? m.loadMoreFailed);
-      }
+  const toggleSection = useCallback((key: string) => {
+    setExpandedSections((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
     });
-  }, [filters, loadPageAction, page.nextCursor, runTask]);
+  }, []);
+
+  const toggleDay = useCallback(
+    (day: string) => {
+      const expanding = !expandedDays.has(day);
+      setExpandedDays((current) => {
+        const next = new Set(current);
+        if (!next.delete(day)) next.add(day);
+        return next;
+      });
+      if (expanding && !dayStates[day]) void loadDay(day, null, filters);
+    },
+    [dayStates, expandedDays, filters, loadDay],
+  );
+
+  const loadMore = useCallback(
+    (day: string) => {
+      const state = dayStates[day];
+      if (!state?.nextCursor || state.loading) return;
+      void loadDay(day, state.nextCursor, filters);
+    },
+    [dayStates, filters, loadDay],
+  );
+
+  const retryDay = useCallback(
+    (day: string) => {
+      void loadDay(day, dayStates[day]?.nextCursor ?? null, filters);
+    },
+    [dayStates, filters, loadDay],
+  );
 
   const undo = useCallback(
     async (activity: LedgerActivity) => {
@@ -117,7 +283,7 @@ export function useActivityLog({
         action: async () => {
           const state = await undoAction(activity.id);
           if (!state.result) return state.error ?? m.loadMoreFailed;
-          await reload(filters);
+          await reload(filters, true);
           return null;
         },
         confirmLabel: batch
@@ -139,20 +305,36 @@ export function useActivityLog({
     [confirm, filters, reload, undoAction],
   );
 
-  const selected =
-    page.activities.find((activity) => activity.id === selectedId) ?? null;
+  const selected = useMemo(() => {
+    if (!selectedId) return null;
+    for (const state of Object.values(dayStates)) {
+      const found = state.activities.find(
+        (activity) => activity.id === selectedId,
+      );
+      if (found) return found;
+    }
+    return null;
+  }, [dayStates, selectedId]);
 
   return {
     changeFilters,
-    filters,
     closeDetail: () => setSelectedId(null),
     closeUndoSuccess: () => setUndoSucceeded(false),
-    loadError,
+    countsError,
+    countsLoading,
+    dayStates,
+    expandedDays,
+    expandedSections,
+    filters,
     loadMore,
-    loading,
+    members: directory.members,
+    names: directory.names,
     openDetail: setSelectedId,
-    page,
+    retryDay,
+    sections,
     selected,
+    toggleDay,
+    toggleSection,
     undo,
     undoSucceeded,
   };

@@ -220,6 +220,10 @@ const routeSpecs: RouteSpec[] = [
         method: "get",
         path: "/{ledgerId}/activities",
       },
+      listActivityDayCountsRoute: {
+        method: "get",
+        path: "/{ledgerId}/activities/day-counts",
+      },
       undoActivityRoute: {
         method: "post",
         path: "/{ledgerId}/activities/{activityId}/undo",

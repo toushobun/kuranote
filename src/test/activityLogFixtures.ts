@@ -1,4 +1,5 @@
 import type {
+  ActivityDayCount,
   ActivityLogNames,
   ActivityLogPage,
   ActivityMember,
@@ -181,6 +182,31 @@ export const activityLogPageFixture: ActivityLogPage = {
   names: activityNames,
   nextCursor: null,
 };
+
+/** 与 activityLogPageFixture 对应的每天条数（东京时间），另有上个月的一天。 */
+export const activityDayCountsFixture: ActivityDayCount[] = [
+  { count: 2, day: "2026-12-23" },
+  { count: 1, day: "2026-12-22" },
+  { count: 1, day: "2026-12-20" },
+  { count: 3, day: "2026-11-30" },
+];
+
+/** 默认展开的今天（2026-12-23）那一页。 */
+export const activityTodayPageFixture: ActivityLogPage = {
+  ...activityLogPageFixture,
+  activities: activityLogPageFixture.activities.slice(0, 2),
+};
+
+/** 只有一条操作时的条数与那一天的一页（Story 与测试里换掉今天的内容）。 */
+export function singleActivityDay(activity: LedgerActivity): {
+  dayCounts: ActivityDayCount[];
+  page: ActivityLogPage;
+} {
+  return {
+    dayCounts: [{ count: 1, day: "2026-12-23" }],
+    page: { ...activityLogPageFixture, activities: [activity] },
+  };
+}
 
 export function entitySnapshot(
   overrides: Partial<ActivityEntitySnapshot> = {},

@@ -207,3 +207,73 @@ describe("ReceiptItemsSection 明细备注", () => {
     expect(screen.queryByText("牛すき焼き重")).not.toBeInTheDocument();
   });
 });
+
+describe("ReceiptItemsSection 系统明细排在最下面（#1459）", () => {
+  function item(
+    id: number,
+    category: TransactionItemSummary["category"],
+  ): TransactionItemSummary {
+    return {
+      id,
+      amount: "100",
+      categoryId: category?.id ?? "",
+      category,
+    } as TransactionItemSummary;
+  }
+  const tax = {
+    id: "tax",
+    name: "税费",
+    type: "expense",
+    parentId: null,
+    parentName: null,
+    systemKey: "consumption_tax",
+  } as const;
+  const lunch = {
+    id: "lunch",
+    name: "午餐",
+    type: "expense",
+    parentId: "food",
+    parentName: "餐饮",
+  } as const;
+
+  function renderItems(items: TransactionItemSummary[]) {
+    const form = {
+      selectedAccount: { currency: "JPY" },
+      itemSummaries: items,
+      openItemSheet: vi.fn(),
+      removeItem: vi.fn(),
+      openSheet: vi.fn(),
+    } as unknown as ReturnType<typeof useTransactionForm>;
+    render(
+      <ReceiptItemsSection
+        form={form}
+        invalidItems={[]}
+        canAddItem={false}
+        onAmount={vi.fn()}
+      />,
+    );
+  }
+
+  it("税费先加也排在普通明细和未选择分类后面，中间有分隔线", () => {
+    renderItems([item(1, tax), item(2, lunch), item(3, undefined)]);
+    const groups = screen
+      .getAllByRole("group")
+      .map((group) => group.getAttribute("aria-label"));
+    expect(groups).toEqual(["餐饮", "税费"]);
+    const separator = screen.getByRole("separator");
+    expect(
+      screen.getByText("未选择分类").compareDocumentPosition(separator) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      separator.compareDocumentPosition(
+        screen.getByRole("group", { name: "税费" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("只有系统明细时不显示分隔线", () => {
+    renderItems([item(1, tax)]);
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+});

@@ -248,6 +248,22 @@ check "过了撤回期限的快照被清空、摘要保留" "true|true" \
 check "超过 90 天的操作记录被删除" "0" \
   "$(query "select count(*) from public.ledger_activity where id = '${delete_activity}'")"
 
+# 按天分组（#1455）：每天的条数与只读某一天
+old_day="$(query "select ((now() - interval '8 days') at time zone 'Asia/Tokyo')::date")"
+check "每天的条数里有 8 天前那天，条数与那天的操作一致" \
+  "$(query "select count(*) from public.ledger_activity
+            where ledger_id = '${ledger_id}' and (created_at at time zone 'Asia/Tokyo')::date = '${old_day}'")" \
+  "$(run_as "${owner_id}" "select elem ->> 'count' from jsonb_array_elements(
+      public.load_ledger_activity_day_counts('${ledger_id}')) elem where elem ->> 'day' = '${old_day}';")"
+check "只读 8 天前那天：包含那天的操作，没有别的日子" "true|true" \
+  "$(run_as "${owner_id}" "select bool_or(elem ->> 'id' = '${create_activity}') || '|'
+      || bool_and(((elem ->> 'createdAt')::timestamptz at time zone 'Asia/Tokyo')::date = '${old_day}')
+      from jsonb_array_elements(public.load_ledger_activities('${ledger_id}', 20, p_day => '${old_day}')) elem;")"
+check "时区无效时报错" "invalid_time_zone" \
+  "$(run_as "${owner_id}" "select public.load_ledger_activity_day_counts('${ledger_id}', p_time_zone => 'Nowhere/City');" 2>&1 | grep -o 'invalid_time_zone' | head -n 1 || true)"
+check "不是账本成员不能读每天的条数" "ledger_forbidden" \
+  "$(run_as "00000000-0000-4000-8000-0000000009ff" "select public.load_ledger_activity_day_counts('${ledger_id}');" 2>&1 | grep -o 'ledger_forbidden' | head -n 1 || true)"
+
 if [[ "${failures}" -gt 0 ]]; then
   echo "${failures} 项失败" >&2
   exit 1

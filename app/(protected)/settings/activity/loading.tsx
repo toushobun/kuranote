@@ -1,8 +1,10 @@
+import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 
-import { DataItemCard } from "atoms/ui/DataItemCard";
+import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { activityLogMessages as m } from "config/activityLogMessages";
@@ -23,16 +25,33 @@ export default function SettingsActivityLoading() {
           </LoadingInert>
         }
       >
-        <DataItemCard>
+        {/* 与页面一样：7 天内一组，默认展开最新一天。 */}
+        <DataItemCard disablePadding>
           <Stack
             aria-busy="true"
             aria-label={m.loading}
             divider={<Divider />}
             role="status"
-            spacing={1.5}
           >
+            <Stack
+              direction="row"
+              sx={{ alignItems: "center", height: 56, px: dataItemCardPadding }}
+            >
+              <Typography sx={{ flex: 1, fontSize: 16, fontWeight: 700 }}>
+                {m.recentSection}
+              </Typography>
+              <Skeleton variant="text" width={40} />
+            </Stack>
+            <Box sx={{ height: 44, pl: 3, pr: dataItemCardPadding }}>
+              <Skeleton height={44} variant="text" width="30%" />
+            </Box>
             {[0, 1, 2, 3].map((index) => (
-              <Stack direction="row" key={index} spacing={1.5}>
+              <Stack
+                direction="row"
+                key={index}
+                spacing={1.5}
+                sx={{ p: dataItemCardPadding }}
+              >
                 <Skeleton height={36} variant="circular" width={36} />
                 <Stack sx={{ flex: 1 }}>
                   <Skeleton variant="text" width="55%" />

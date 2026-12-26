@@ -2,6 +2,7 @@ import { listPageSize } from "config/listPaging";
 import {
   isRecordTarget,
   isSettingTarget,
+  type ActivityDayCount,
   type ActivityLogCursor,
   type ActivityLogPage,
   type ActivityFilterType,
@@ -17,8 +18,14 @@ export type ActivityLogService = {
   listActivities(input: {
     actorUserId: string | null;
     before: ActivityLogCursor | null;
+    /** 只读这一天（东京时间，YYYY-MM-DD）。 */
+    day?: string | null;
     targetType?: ActivityFilterType | null;
   }): Promise<ActivityLogPage>;
+  listDayCounts(input: {
+    actorUserId: string | null;
+    targetType?: ActivityFilterType | null;
+  }): Promise<ActivityDayCount[]>;
   undo(activityId: string): Promise<ActivityUndoResult>;
 };
 
@@ -128,11 +135,17 @@ export function createActivityLogService({
   repository,
 }: ActivityLogServiceDependencies): ActivityLogService {
   return {
-    async listActivities({ actorUserId, before, targetType = null }) {
+    async listActivities({
+      actorUserId,
+      before,
+      day = null,
+      targetType = null,
+    }) {
       const [loaded, memberUserIds] = await Promise.all([
         repository.loadPage({
           actorUserId,
           before,
+          day,
           ledgerId,
           limit: activityLogPageSize,
           targetType,
@@ -160,6 +173,10 @@ export function createActivityLogService({
             ? { createdAt: last.createdAt, id: last.id }
             : null,
       };
+    },
+
+    listDayCounts({ actorUserId, targetType = null }) {
+      return repository.loadDayCounts({ actorUserId, ledgerId, targetType });
     },
 
     undo(activityId) {

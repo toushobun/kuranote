@@ -36,6 +36,7 @@ import {
   ReceiptLine,
 } from "./ReceiptLine";
 import { KuraItemIcon, KuraItemLabel } from "atoms/icons";
+import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import type { ReceiptPhotoEntryStatus } from "../TransactionStepFlow/useReceiptPhotoEntry";
 
 type IndexedItem = { item: TransactionItemSummary; index: number };
@@ -94,6 +95,51 @@ export function ReceiptItemsSection({
       });
     }
   });
+
+  // 税费、手续费等系统明细固定排在最下面（#1459）。
+  const groupEntries = [...groups];
+  const normalGroups = groupEntries.filter(
+    ([, group]) => !isRootExpenseSystemKey(group.category.systemKey),
+  );
+  const systemGroups = groupEntries.filter(([, group]) =>
+    isRootExpenseSystemKey(group.category.systemKey),
+  );
+  const showSystemDivider =
+    systemGroups.length > 0 &&
+    (normalGroups.length > 0 || uncategorized.length > 0);
+
+  function renderGroup([id, { label, iconName, category, entries }]: [
+    string,
+    ItemGroup,
+  ]) {
+    return (
+      <Box key={id} role="group" aria-label={label} sx={groupSx}>
+        <Box sx={groupHeaderSx}>
+          <Typography
+            variant="caption"
+            noWrap
+            sx={{ minWidth: 0, fontWeight: 700 }}
+          >
+            <KuraItemLabel icon={iconName}>{label}</KuraItemLabel>
+          </Typography>
+          {groups.size > 1 && (
+            <Typography variant="caption" sx={subtotalSx}>
+              {formatStepItemAmount(
+                {
+                  amount: String(
+                    sumAmountTexts(entries.map(({ item }) => item.amount)),
+                  ),
+                  category,
+                },
+                currency,
+              )}
+            </Typography>
+          )}
+        </Box>
+        {entries.map(renderItem)}
+      </Box>
+    );
+  }
 
   function renderItem({ item, index }: IndexedItem) {
     const amount = formatStepItemAmount(item, currency);
@@ -338,34 +384,10 @@ export function ReceiptItemsSection({
           {m.automaticNotice}
         </Typography>
       )}
-      {[...groups].map(([id, { label, iconName, category, entries }]) => (
-        <Box key={id} role="group" aria-label={label} sx={groupSx}>
-          <Box sx={groupHeaderSx}>
-            <Typography
-              variant="caption"
-              noWrap
-              sx={{ minWidth: 0, fontWeight: 700 }}
-            >
-              <KuraItemLabel icon={iconName}>{label}</KuraItemLabel>
-            </Typography>
-            {groups.size > 1 && (
-              <Typography variant="caption" sx={subtotalSx}>
-                {formatStepItemAmount(
-                  {
-                    amount: String(
-                      sumAmountTexts(entries.map(({ item }) => item.amount)),
-                    ),
-                    category,
-                  },
-                  currency,
-                )}
-              </Typography>
-            )}
-          </Box>
-          {entries.map(renderItem)}
-        </Box>
-      ))}
+      {normalGroups.map(renderGroup)}
       {uncategorized.map(renderItem)}
+      {showSystemDivider && <Box role="separator" sx={systemDividerSx} />}
+      {systemGroups.map(renderGroup)}
       {!readOnly &&
         (photoEntryStatus === "recognizing" ? (
           <ReceiptLoadingRow label={m.photoRecognizing} />
@@ -424,6 +446,12 @@ const groupHeaderSx = {
   gap: 1,
   color: transactionAccentColor,
   mb: 0.875, // B
+};
+
+const systemDividerSx = {
+  borderTop: "1px dashed",
+  borderColor: "divider",
+  my: 2,
 };
 
 const subtotalSx = {

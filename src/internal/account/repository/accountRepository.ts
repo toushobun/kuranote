@@ -102,6 +102,11 @@ export type AccountLedgerMember = {
   user_id: string;
 };
 
+export type ActiveAccountWebsite = {
+  icon_url: string | null;
+  website_url: string | null;
+};
+
 type AccountWebsiteInput = { websiteUrl?: string; iconUrl?: string | null };
 
 export type CreateAccountInput = AccountWebsiteInput & {
@@ -143,7 +148,11 @@ export interface AccountRepository {
     accountIds: string[],
   ): Promise<(AccountSummary & { type: AccountType })[]>;
   findActiveLedger(ledgerId: string): Promise<AccountLedgerSummary | null>;
-  isActiveAccount(ledgerId: string, accountId: string): Promise<boolean>;
+  /** 未删除的账户及其当前网址 / 图标；不存在或已删除时为 null。 */
+  findActiveAccount(
+    ledgerId: string,
+    accountId: string,
+  ): Promise<ActiveAccountWebsite | null>;
   listAccounts(
     ledgerId: string,
     includeArchived?: boolean,
@@ -360,10 +369,10 @@ export function createSupabaseAccountRepository(
         : null;
     },
 
-    async isActiveAccount(ledgerId, accountId) {
+    async findActiveAccount(ledgerId, accountId) {
       const { data, error } = await supabase
         .from("account")
-        .select("id")
+        .select("website_url, icon_url")
         .eq("id", accountId)
         .eq("ledger_id", ledgerId)
         .eq("is_archived", false)
@@ -377,7 +386,9 @@ export function createSupabaseAccountRepository(
         );
       }
 
-      return Boolean(data);
+      return data
+        ? { icon_url: data.icon_url, website_url: data.website_url }
+        : null;
     },
 
     async listAccounts(ledgerId, includeArchived = false) {

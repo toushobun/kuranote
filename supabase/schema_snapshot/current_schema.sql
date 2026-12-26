@@ -6542,7 +6542,7 @@ $$;
 ALTER FUNCTION "public"."load_item_note_categories"("p_ledger_id" "uuid", "p_notes" "text"[]) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer DEFAULT 30, "p_before_created_at" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_before_id" "uuid" DEFAULT NULL::"uuid", "p_actor_user_id" "uuid" DEFAULT NULL::"uuid", "p_target_type" "text" DEFAULT NULL::"text") RETURNS "jsonb"
+CREATE OR REPLACE FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer DEFAULT 20, "p_before_created_at" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_before_id" "uuid" DEFAULT NULL::"uuid", "p_actor_user_id" "uuid" DEFAULT NULL::"uuid", "p_target_type" "text" DEFAULT NULL::"text", "p_day" "date" DEFAULT NULL::"date", "p_time_zone" "text" DEFAULT 'Asia/Tokyo'::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -6554,6 +6554,9 @@ begin
     end if;
     if not public.current_user_is_active_ledger_member(p_ledger_id) then
         raise exception 'ledger_forbidden' using errcode = '42501';
+    end if;
+    if p_day is not null and (p_time_zone is null or not exists (select 1 from pg_timezone_names where name = p_time_zone)) then
+        raise exception 'invalid_time_zone' using errcode = '22023';
     end if;
 
     select coalesce(jsonb_agg(row_data order by created_at desc, id desc), '[]'::jsonb)
@@ -6609,11 +6612,18 @@ begin
               )
           )
           and (
+              p_day is null
+              or (
+                  a.created_at >= (p_day::timestamp at time zone p_time_zone)
+                  and a.created_at < ((p_day + 1)::timestamp at time zone p_time_zone)
+              )
+          )
+          and (
               p_before_created_at is null
               or (a.created_at, a.id) < (p_before_created_at, p_before_id)
           )
         order by a.created_at desc, a.id desc
-        limit least(greatest(coalesce(p_limit, 30), 1), 100)
+        limit least(greatest(coalesce(p_limit, 20), 1), 100)
     ) page;
 
     return v_result;
@@ -6621,7 +6631,50 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text") OWNER TO "postgres";
+ALTER FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text", "p_day" "date", "p_time_zone" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."load_ledger_activity_day_counts"("p_ledger_id" "uuid", "p_actor_user_id" "uuid" DEFAULT NULL::"uuid", "p_target_type" "text" DEFAULT NULL::"text", "p_time_zone" "text" DEFAULT 'Asia/Tokyo'::"text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_result jsonb;
+begin
+    if auth.uid() is null then
+        raise exception 'not_authenticated' using errcode = '28000';
+    end if;
+    if not public.current_user_is_active_ledger_member(p_ledger_id) then
+        raise exception 'ledger_forbidden' using errcode = '42501';
+    end if;
+    if p_time_zone is null or not exists (select 1 from pg_timezone_names where name = p_time_zone) then
+        raise exception 'invalid_time_zone' using errcode = '22023';
+    end if;
+
+    select coalesce(jsonb_agg(jsonb_build_object('day', day, 'count', n) order by day desc), '[]'::jsonb)
+    into v_result
+    from (
+        select (a.created_at at time zone p_time_zone)::date as day, count(*) as n
+        from public.ledger_activity a
+        where a.ledger_id = p_ledger_id
+          and (p_actor_user_id is null or a.actor_user_id = p_actor_user_id)
+          and (
+              p_target_type is null
+              or exists (
+                  select 1 from public.ledger_activity_target t
+                  where t.activity_id = a.id
+                    and public.ledger_activity_filter_group(t.target_type) = p_target_type
+              )
+          )
+        group by 1
+    ) days;
+
+    return v_result;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."load_ledger_activity_day_counts"("p_ledger_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text", "p_time_zone" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) RETURNS "jsonb"
@@ -17534,8 +17587,13 @@ GRANT ALL ON FUNCTION "public"."load_item_note_categories"("p_ledger_id" "uuid",
 
 
 
-REVOKE ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text") TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text", "p_day" "date", "p_time_zone" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer, "p_before_created_at" timestamp with time zone, "p_before_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text", "p_day" "date", "p_time_zone" "text") TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."load_ledger_activity_day_counts"("p_ledger_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text", "p_time_zone" "text") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_ledger_activity_day_counts"("p_ledger_id" "uuid", "p_actor_user_id" "uuid", "p_target_type" "text", "p_time_zone" "text") TO "authenticated";
 
 
 
