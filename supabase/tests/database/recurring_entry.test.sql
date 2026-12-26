@@ -115,6 +115,22 @@ select isnt(public.create_recurring_entry_transaction(pg_temp.u(11), '2026-12-28
     'amount', 52300, 'toAmount', null, 'feeAmount', null, 'note', null)), null, '写入转账');
 select is((select count(*)::integer from public.transaction_record where ledger_id = pg_temp.u(1)), 2, '共写入 2 笔');
 
+select diag('记下的那笔被删除（#1437）');
+update public.transaction_record r
+set status = 'deleted', deleted_at = now(), deleted_by = pg_temp.s(31)
+from public.recurring_entry_occurrence o
+where o.transaction_record_id = r.id and o.recurring_entry_id = pg_temp.u(10) and o.due_date = '2026-12-30';
+select is((select status from public.recurring_entry_occurrence
+  where recurring_entry_id = pg_temp.u(10) and due_date = '2026-12-30'), 'skipped', '记录被删除后这一期改为跳过');
+update public.transaction_record r
+set status = 'active', deleted_at = null, deleted_by = null
+from public.recurring_entry_occurrence o
+where o.transaction_record_id = r.id and o.recurring_entry_id = pg_temp.u(10) and o.due_date = '2026-12-30';
+select is((select status from public.recurring_entry_occurrence
+  where recurring_entry_id = pg_temp.u(10) and due_date = '2026-12-30'), 'recorded', '恢复记录后这一期改回已记');
+select is((select status from public.recurring_entry_occurrence
+  where recurring_entry_id = pg_temp.u(10) and due_date = '2026-11-30'), 'skipped', '手动跳过的一期不受影响');
+
 update public.recurring_entry set enabled = false where id = pg_temp.u(11);
 select is(public.create_recurring_entry_transaction(pg_temp.u(11), '2027-01-27', '2027-01-27T00:00:00+09:00',
   jsonb_build_object('type', 'transfer')), null, '关掉的规则不自动写入');

@@ -45,12 +45,12 @@ export type CategoryValidationErrorCode =
   | typeof categoryErrorCodes.typeInvalid;
 
 export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
-  [categoryErrorCodes.archiveFailed]: "分类归档失败。",
+  [categoryErrorCodes.archiveFailed]: "分类删除失败。",
   [categoryErrorCodes.categoryInvalid]: "分类指定不正确。",
   [categoryErrorCodes.createFailed]:
     "分类新增失败。请确认分类名称是否重复，或稍后重试。",
   [categoryErrorCodes.iconInvalid]: "请选择图标库中的分类图标。",
-  [categoryErrorCodes.ledgerInvalid]: "账本不存在或已归档。",
+  [categoryErrorCodes.ledgerInvalid]: "账本不存在或已删除。",
   [categoryErrorCodes.mergeConflict]: "小分类已发生变化，请刷新页面后重试。",
   [categoryErrorCodes.mergeFailed]: "小分类合并失败，请稍后重试。",
   [categoryErrorCodes.mergeInvalid]: "只能合并同为支出或同为收入的两个小分类。",
@@ -85,7 +85,7 @@ export const categoryLoadErrorMessages = {
 
 /** 分类写入查询失败时的文案。 */
 export const categoryWriteErrorMessages = {
-  archiveFailed: "分类归档失败，请稍后重试。",
+  archiveFailed: "分类删除失败，请稍后重试。",
   createFailed: "分类创建失败，请稍后重试。",
   updateFailed: "分类更新失败，请稍后重试。",
 } as const;

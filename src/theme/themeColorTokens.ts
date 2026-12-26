@@ -29,6 +29,8 @@ type ThemeColorToken = {
   chipBackground: string;
   chipBorder: string;
   chipText: string;
+  /** 列表行里持有人个性色的账户名（加粗小字），比 chipText 更鲜一点。 */
+  accountText: string;
 };
 
 export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
@@ -48,6 +50,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#e6f8ef",
     chipBorder: "#91d9bf",
     chipText: "#17664d",
+    accountText: "#1b805e",
   },
   aqua: {
     label: "青碧",
@@ -65,6 +68,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#e4f7f8",
     chipBorder: "#8ad7db",
     chipText: "#17656a",
+    accountText: "#1b8086",
   },
   sky: {
     label: "天空蓝",
@@ -82,6 +86,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#e8f4ff",
     chipBorder: "#9acfff",
     chipText: "#1f5f9e",
+    accountText: "#2c79c0",
   },
   indigo: {
     label: "靛青",
@@ -99,6 +104,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#edefff",
     chipBorder: "#adb6f0",
     chipText: "#3f4c9a",
+    accountText: "#505db3",
   },
   lavender: {
     label: "薰衣草",
@@ -116,6 +122,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#f2ebff",
     chipBorder: "#c6a9ef",
     chipText: "#65419e",
+    accountText: "#7a57b8",
   },
   magenta: {
     label: "玫紫",
@@ -133,6 +140,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#faeaf8",
     chipBorder: "#df9cda",
     chipText: "#863680",
+    accountText: "#a04b9c",
   },
   sakura: {
     label: "粉樱",
@@ -150,6 +158,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#ffeaf1",
     chipBorder: "#efa4bd",
     chipText: "#9b3d5e",
+    accountText: "#be577b",
   },
   rose: {
     label: "玫瑰红",
@@ -167,6 +176,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#ffe8ec",
     chipBorder: "#e996a4",
     chipText: "#8e2e3f",
+    accountText: "#b13e51",
   },
   amber: {
     label: "琥珀橙",
@@ -184,6 +194,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#fff1d9",
     chipBorder: "#e3b86d",
     chipText: "#7a541f",
+    accountText: "#a6732a",
   },
   lime: {
     label: "青柠",
@@ -201,6 +212,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     chipBackground: "#eff9d6",
     chipBorder: "#b6dc69",
     chipText: "#526f1f",
+    accountText: "#6f952b",
   },
 };
 

@@ -51,9 +51,15 @@ export const MultipleAndUnassignedHolders: Story = {
     accounts: [
       {
         ...flowFixture.accounts[0],
-        holders: [{ display_name: "我" }, { display_name: "妻子" }],
+        holders: [
+          { display_color: "jade", display_name: "我" },
+          { display_color: "sakura", display_name: "妻子" },
+        ],
       },
-      { ...flowFixture.accounts[1], holders: [{ display_name: "奶奶" }] },
+      {
+        ...flowFixture.accounts[1],
+        holders: [{ display_color: null, display_name: "奶奶" }],
+      },
       { ...flowFixture.accounts[2], holders: [] },
     ],
   },

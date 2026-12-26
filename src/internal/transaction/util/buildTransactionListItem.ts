@@ -85,6 +85,7 @@ export function buildTransactionListItem({
         : null,
       account_currency: account?.currency ?? fallbackCurrency,
       account_name: account?.name ?? transactionFallbackLabels.account,
+      account_type: account?.type ?? null,
       amount: item?.balance_delta ?? "0",
       converted_amount: "0",
       categoryItems: [],
@@ -211,6 +212,7 @@ export function buildTransactionListItem({
             payments.length,
           )
         : accountName,
+    account_type: account?.type ?? null,
     amount: String(Math.abs(displayAmount)),
     converted_amount: (() => {
       const converted = convertLedgerAmount(displayAmount, record.ledger_rate);

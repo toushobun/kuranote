@@ -35,6 +35,7 @@ export type TransactionListItem = {
   account_currency: string;
   account_id?: string;
   account_name: string;
+  account_type?: AccountType | null;
   amount: string;
   /** 单笔展示仍为原币；本字段仅供日期/月度合计使用。 */
   converted_amount: string | null;
@@ -64,8 +65,10 @@ export type TransactionListItem = {
 export type TransactionAccountOption = {
   icon_url?: string | null;
   currency: string;
-  /** 新增记账流程（#943）带持有人；其他表单不读取。 */
-  holders?: { display_name: string }[];
+  /** 新增记账流程（#943）带账户名个性色（只有一位成员持有人时）；其他表单不读取。 */
+  color?: ThemeColorKey | null;
+  /** 新增记账流程（#943）带持有人与其个性色（占位持有人为 null）；其他表单不读取。 */
+  holders?: { display_color: ThemeColorKey | null; display_name: string }[];
   id: string;
   name: string;
   /** 新增记账流程（#943）带账户类型；其他表单不读取。 */

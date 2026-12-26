@@ -32,7 +32,9 @@ export const flowMessages = {
   photoUnrecognized: "识别失败",
   loadingPayments: "正在读取常用账户…",
   accounts: "收支账户",
-  holder: (names: string[]) => `持有人：${names.join("、") || "未指定"}`,
+  holderLabel: "持有人：",
+  holderSeparator: "、",
+  holderUnassigned: "未指定",
   recommended: "推荐账户",
   otherAccounts: "其他账户",
   allAccounts: "全部账户",
@@ -88,8 +90,8 @@ export const flowMessages = {
     `修改明细 ${index} 金额：${amount}`,
   removeItem: (index: number) => `删除明细 ${index}`,
   chooseAccount: "选择收支账户",
-  // 只读小票里不在可选账户中的付款账户（已归档）。
-  archivedAccount: "已归档账户",
+  // 只读小票里不在可选账户中的付款账户（已删除）。
+  archivedAccount: "已删除的账户",
   changePaymentAccount: (index: number, income: boolean) =>
     `更换${income ? "收款" : "支付"}账户 ${index}`,
   editPaymentAmount: (index: number, amount: string, income: boolean) =>

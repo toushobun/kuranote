@@ -111,14 +111,14 @@ export const updateMerchantRoute = createRoute({
 
 export const archiveMerchantRoute = createRoute({
   tags: [openApiTags.merchant],
-  summary: "删除（归档）商家",
+  summary: "删除商家",
   method: "delete",
   path: "/{ledgerId}/merchants/{merchantId}",
   request: { params: merchantParamsSchema },
   responses: {
     200: {
       content: { "application/json": { schema: okResponseSchema } },
-      description: "归档成功",
+      description: "删除成功",
     },
     ...errorResponses,
   },
@@ -126,7 +126,7 @@ export const archiveMerchantRoute = createRoute({
 
 export const batchArchiveMerchantsRoute = createRoute({
   tags: [openApiTags.merchant],
-  summary: "批量删除（归档）商家",
+  summary: "批量删除商家",
   description: "已经删除的商家跳过并计数。",
   method: "post",
   path: "/{ledgerId}/merchants/batch-delete",

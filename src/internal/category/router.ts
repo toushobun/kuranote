@@ -103,14 +103,14 @@ export const updateCategoryRoute = createRoute({
 
 export const archiveCategoryRoute = createRoute({
   tags: [openApiTags.category],
-  summary: "删除（归档）分类",
+  summary: "删除分类",
   method: "delete",
   path: "/{ledgerId}/categories/{categoryId}",
   request: { params: categoryParamsSchema },
   responses: {
     200: {
       content: { "application/json": { schema: okResponseSchema } },
-      description: "归档成功",
+      description: "删除成功",
     },
     ...errorResponses,
   },
@@ -140,7 +140,7 @@ export const reorderCategoriesRoute = createRoute({
 
 export const batchArchiveCategoriesRoute = createRoute({
   tags: [openApiTags.category],
-  summary: "批量删除（归档）小分类",
+  summary: "批量删除小分类",
   description: "大分类、系统分类和已经删除的分类跳过并计数。",
   method: "post",
   path: "/{ledgerId}/categories/batch-delete",

@@ -10,6 +10,7 @@ import {
   flowFixture,
   accountStepFixture,
 } from "test/mocks/transactionStepFlow";
+import { themeColorTokens } from "theme/themeColorTokens";
 import { AccountStep } from "./AccountStep";
 import type { AccountStepProps } from "./AccountStep.types";
 
@@ -88,24 +89,58 @@ describe("AccountStep", () => {
       accounts: [
         {
           ...flowFixture.accounts[0],
-          holders: [{ display_name: "我" }, { display_name: "妻子" }],
+          holders: [
+            { display_color: "jade", display_name: "我" },
+            { display_color: "sakura", display_name: "妻子" },
+          ],
         },
-        { ...flowFixture.accounts[1], holders: [{ display_name: "奶奶" }] },
+        {
+          ...flowFixture.accounts[1],
+          holders: [{ display_color: null, display_name: "奶奶" }],
+        },
         { ...flowFixture.accounts[2], holders: [] },
         { ...flowFixture.accounts[3], holders: undefined },
       ],
     });
+    const holderText = (name: string) =>
+      within(screen.getByRole("radio", { name })).getByText(/^持有人：/)
+        .textContent;
+    expect(holderText("现金 JPY")).toBe("持有人：我、妻子");
+    expect(holderText("PayPay JPY")).toBe("持有人：奶奶");
+    expect(holderText("招商银行卡 CNY")).toBe("持有人：未指定");
+    expect(holderText("乐天银行 JPY")).toBe("持有人：未指定");
+  });
+  it("账户名与成员持有人名按个性色加粗显示，占位持有人与无个性色账户保持默认", () => {
+    setup({
+      accounts: [
+        {
+          ...flowFixture.accounts[0],
+          color: "jade",
+          holders: [
+            { display_color: "jade", display_name: "我" },
+            { display_color: null, display_name: "奶奶" },
+          ],
+        },
+        { ...flowFixture.accounts[1], color: null },
+      ],
+    });
+    const cash = within(screen.getByRole("radio", { name: "现金 JPY" }));
     expect(
-      within(screen.getByRole("radio", { name: "现金 JPY" })).getByText(
-        "持有人：我、妻子",
-      ),
-    ).toBeInTheDocument();
+      cash.getByText("现金", { selector: ".MuiListItemText-primary" }),
+    ).toHaveStyle({
+      color: themeColorTokens.jade.accountText,
+      fontWeight: "700",
+    });
+    expect(cash.getByText("我")).toHaveStyle({
+      color: themeColorTokens.jade.accountText,
+    });
+    expect(cash.getByText("奶奶")).not.toHaveStyle({ fontWeight: "700" });
     expect(
       within(screen.getByRole("radio", { name: "PayPay JPY" })).getByText(
-        "持有人：奶奶",
+        "PayPay",
+        { selector: ".MuiListItemText-primary" },
       ),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("持有人：未指定")).toHaveLength(2);
+    ).not.toHaveStyle({ fontWeight: "700" });
   });
   it("单选账户时通知外部，并按传入的选中账户展示", async () => {
     const { props, rerender } = setup();

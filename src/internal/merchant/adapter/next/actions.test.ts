@@ -196,7 +196,7 @@ describe("Merchant Server Actions", () => {
       action: archiveMerchant,
       expected: merchantErrorMessages[merchantErrorCodes.merchantInvalid],
       formData: merchantForm({ merchantId: "invalid" }),
-      name: "归档商家",
+      name: "删除商家",
     },
   ])(
     "$name 校验失败时返回 inline error state",

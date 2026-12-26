@@ -1,5 +1,7 @@
 import { z } from "@hono/zod-openapi";
 
+import { accountTypes } from "internal/account";
+
 const uuidSchema = z.string().uuid();
 const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 
@@ -30,6 +32,7 @@ const transactionListItemSchema = z.object({
   account_color: z.string().nullable().optional(),
   account_currency: z.string(),
   account_name: z.string(),
+  account_type: z.enum(accountTypes).nullable().optional(),
   amount: z.string(),
   categoryItems: z.array(categoryItemSchema),
   created_at: z.string(),
@@ -49,9 +52,9 @@ export const dashboardResponseSchema = z.object({
     z.object({
       balance: z.union([z.number(), z.string()]),
       currency: z.string(),
-      iconUrl: z.string().nullable(),
       id: z.string(),
       name: z.string(),
+      type: z.enum(accountTypes),
     }),
   ),
   hasLedger: z.boolean().optional(),

@@ -59,8 +59,11 @@ describe("操作记录显示", () => {
           recurringAuto: true,
           viaApiToken: true,
         }),
-      )?.name,
-    ).toBe(m.recurringActor);
+      ),
+    ).toMatchObject({
+      avatarUrl: "/icons/icon-192.png",
+      name: m.recurringActor,
+    });
   });
 
   it("按东京时间分成今天、昨天和日期", () => {
@@ -272,7 +275,7 @@ describe("操作记录显示", () => {
     );
   });
 
-  it("一次归档多个分类", () => {
+  it("一次删除多个分类", () => {
     const archived = (name: string, id: string) =>
       entityTarget({
         after: { archived: true, kind: "expense", name, parentId: null },
@@ -290,6 +293,37 @@ describe("操作记录显示", () => {
     );
     expect(getActivityTargetText(activity, activityNames)).toBe("饮食、早餐");
     expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.batch);
+  });
+
+  it("删除商家分类时只显示商家分类，不显示去掉关联的商家", () => {
+    const activity = ledgerActivity({
+      targets: [
+        entityTarget({
+          after: { archived: false, kind: null, name: "全家", parentId: null },
+          before: { archived: false, kind: null, name: "全家", parentId: null },
+          change: "update",
+          targetId: "m1",
+          targetType: "merchant",
+        }),
+        entityTarget({
+          after: { archived: true, kind: null, name: "便利店", parentId: null },
+          before: {
+            archived: false,
+            kind: null,
+            name: "便利店",
+            parentId: null,
+          },
+          change: "delete",
+          targetId: "t1",
+          targetType: "merchant_tag",
+        }),
+      ],
+      targetCount: 2,
+    });
+
+    expect(getActivityVerb(activity)).toBe("删除了商家分类");
+    expect(getActivityTargetText(activity, activityNames)).toBe("便利店");
+    expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.delete);
   });
 
   it("商家等不能撤回的原因", () => {

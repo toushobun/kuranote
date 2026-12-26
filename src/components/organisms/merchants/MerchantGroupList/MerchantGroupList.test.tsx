@@ -214,7 +214,7 @@ describe("MerchantGroupList", () => {
       "100",
     );
     expect(
-      screen.getByRole("button", { name: "归档分类" }),
+      screen.getByRole("button", { name: "删除分类" }),
     ).toBeInTheDocument();
   });
 
@@ -309,7 +309,7 @@ describe("MerchantGroupList", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: "编辑超市" }));
-    fireEvent.click(screen.getByRole("button", { name: "归档分类" }));
+    fireEvent.click(screen.getByRole("button", { name: "删除分类" }));
     await waitFor(() => expect(archiveAction).toHaveBeenCalledOnce());
     expect(
       screen.getByRole("heading", { name: "编辑分类" }),

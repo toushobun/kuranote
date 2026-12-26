@@ -1,13 +1,15 @@
 /**
  * API 令牌（#1402）能用的接口白名单。路径写成 OpenAPI 文档里的完整形式，
  * ledgerFrom 指出请求里哪一处带 ledgerId（必须等于令牌的账本）。
- * 不开放删除、账本设置、成员、令牌管理等接口。
+ * 记录开放新增、修改和删除（按 ledgerId 限定在令牌的账本内，删除可在操作记录撤回），
+ * 小票照片只开放申请上传与确认（新增记录时用 attachmentIds 认领），
+ * 不开放批量删除、账本设置、成员、令牌管理等接口。
  */
 export type ApiTokenLedgerSource = "json" | "none" | "param" | "query";
 
 export type ApiTokenRouteScope = {
   ledgerFrom: ApiTokenLedgerSource;
-  method: "get" | "post";
+  method: "delete" | "get" | "patch" | "post";
   /** GPT Actions 的函数名。 */
   operationId: string;
   path: string;
@@ -38,6 +40,27 @@ export const apiTokenRouteScopes: readonly ApiTokenRouteScope[] = [
     method: "get",
     path: "/api/ledgers/{ledgerId}/categories",
     write: false,
+  },
+  {
+    ledgerFrom: "param",
+    operationId: "createCategory",
+    method: "post",
+    path: "/api/ledgers/{ledgerId}/categories",
+    write: true,
+  },
+  {
+    ledgerFrom: "param",
+    operationId: "updateCategory",
+    method: "patch",
+    path: "/api/ledgers/{ledgerId}/categories/{categoryId}",
+    write: true,
+  },
+  {
+    ledgerFrom: "param",
+    operationId: "deleteCategory",
+    method: "delete",
+    path: "/api/ledgers/{ledgerId}/categories/{categoryId}",
+    write: true,
   },
   {
     ledgerFrom: "param",
@@ -111,9 +134,37 @@ export const apiTokenRouteScopes: readonly ApiTokenRouteScope[] = [
   },
   {
     ledgerFrom: "json",
+    operationId: "requestAttachmentUpload",
+    method: "post",
+    path: "/api/transactions/attachments/upload-requests",
+    write: true,
+  },
+  {
+    ledgerFrom: "json",
+    operationId: "confirmAttachmentUpload",
+    method: "post",
+    path: "/api/transactions/attachments/{attachmentId}/confirm",
+    write: true,
+  },
+  {
+    ledgerFrom: "json",
     operationId: "createTransaction",
     method: "post",
     path: "/api/transactions",
+    write: true,
+  },
+  {
+    ledgerFrom: "json",
+    operationId: "updateTransaction",
+    method: "patch",
+    path: "/api/transactions/{transactionRecordId}",
+    write: true,
+  },
+  {
+    ledgerFrom: "query",
+    operationId: "deleteTransaction",
+    method: "delete",
+    path: "/api/transactions/{transactionRecordId}",
     write: true,
   },
   {

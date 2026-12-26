@@ -42,7 +42,7 @@ export const transactionBatchDeleteMessages = {
   deleted: (count: number) => `已删除 ${count} 笔`,
   nothingDeleted: "没有删除任何记录",
   skipped: {
-    accountArchived: (count: number) => `${count} 笔的账户已归档，没有删除`,
+    accountArchived: (count: number) => `${count} 笔的账户已删除，没有删除`,
     forbidden: (count: number) => `${count} 笔是别人记的，没有删除`,
     linked: (count: number) => `${count} 笔有退款或报销关联，没有删除`,
     notFound: (count: number) => `${count} 笔已经被删除`,

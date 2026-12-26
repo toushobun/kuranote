@@ -1,3 +1,4 @@
+import type { AccountType } from "types/accounts";
 import type {
   TransactionAmountSummary,
   TransactionListItem,
@@ -8,7 +9,7 @@ export type DashboardAmountSummary = TransactionAmountSummary;
 export type DashboardAccountSummary = {
   id: string;
   name: string;
-  iconUrl: string | null;
+  type: AccountType;
   currency: string;
   balance: number | string;
 };

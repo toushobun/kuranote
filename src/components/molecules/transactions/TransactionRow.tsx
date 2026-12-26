@@ -6,6 +6,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 
+import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
 import { TransactionOriginalAmount } from "atoms/transactions/TransactionOriginalAmount";
@@ -17,7 +18,7 @@ import {
   noMerchantLabel,
   type TransactionBusinessStatus,
 } from "internal/transaction";
-import { themeColorTokens } from "theme/themeColorTokens";
+import { accountColorTextSx } from "theme/accountColorTextSx";
 import {
   transactionCategorySummaryMessages,
   transactionSharedPaymentMessages,
@@ -126,7 +127,9 @@ export function TransactionRow({
   const metaSegments = [
     showAccount || isAdjustment
       ? {
-          color: getMemberColor(item.account_color),
+          color: accountColorTextSx(item.account_color)?.color ?? mutedText,
+          fontWeight: accountColorTextSx(item.account_color)?.fontWeight,
+          icon: item.account_type ?? undefined,
           key: "account",
           kind: "text" as const,
           label: item.account_name,
@@ -265,12 +268,29 @@ export function TransactionRow({
                     {segment.kind === "action" ? (
                       segment.node
                     ) : (
-                      <Typography
-                        noWrap
-                        sx={{ color: segment.color, fontSize: 11 }}
-                      >
-                        {segment.label}
-                      </Typography>
+                      <>
+                        {segment.icon ? (
+                          <Box
+                            component="span"
+                            sx={{ flexShrink: 0, fontSize: 11, mr: 0.5 }}
+                          >
+                            <AccountTypeIcon
+                              fontSize="inherit"
+                              type={segment.icon}
+                            />
+                          </Box>
+                        ) : null}
+                        <Typography
+                          noWrap
+                          sx={{
+                            color: segment.color,
+                            fontSize: 11,
+                            fontWeight: segment.fontWeight,
+                          }}
+                        >
+                          {segment.label}
+                        </Typography>
+                      </>
                     )}
                   </Fragment>
                 ))}
@@ -598,10 +618,6 @@ function compareCategoryAmountDesc(
   if (!Number.isFinite(amountB)) return -1;
 
   return amountB - amountA;
-}
-
-function getMemberColor(colorKey: TransactionRowItem["account_color"]) {
-  return colorKey ? themeColorTokens[colorKey].chipText : mutedText;
 }
 
 function subscribeToTimeZone() {

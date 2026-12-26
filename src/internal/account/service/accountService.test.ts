@@ -403,7 +403,7 @@ describe("AccountService", () => {
     expect(repository.update).not.toHaveBeenCalled();
   });
 
-  it("归档成功时写入固定时间和当前用户", async () => {
+  it("删除成功时写入固定时间和当前用户", async () => {
     const repository = createRepository();
     const service = createAccountService({
       accountRepository: repository,
@@ -586,7 +586,7 @@ describe("AccountService 占位持有人", () => {
     ]);
   });
 
-  it("记账用账户候选带账户类型与持有人显示名，只含未归档账户", async () => {
+  it("记账用账户候选带账户类型、账户个性色与持有人显示名和个性色，只含未归档账户", async () => {
     const repository = createRepository();
     mockPlaceholderAccount(repository);
     vi.mocked(repository.listHolders).mockResolvedValue([
@@ -608,11 +608,17 @@ describe("AccountService 占位持有人", () => {
 
     expect(options).toEqual([
       expect.objectContaining({
-        holders: [{ display_name: "奶奶" }, { display_name: "妻子" }],
+        // 成员持有人只有一位：与明细列表行相同，账户名取其个性色。
+        color: "sky",
+        holders: [
+          { display_color: null, display_name: "奶奶" },
+          { display_color: "sky", display_name: "妻子" },
+        ],
         type: "cash",
       }),
     ]);
     expect(Object.keys(options[0]).sort()).toEqual([
+      "color",
       "currency",
       "holders",
       "icon_url",

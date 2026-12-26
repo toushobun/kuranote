@@ -13,9 +13,9 @@ const meta = {
       createDashboardAccountSummary(),
       createDashboardAccountSummary({
         balance: "128000",
-        iconUrl: "/apple-touch-icon.png",
         id: "00000000-0000-4000-8000-000000008002",
-        name: "有图标的账户",
+        name: "信用卡",
+        type: "credit_card",
       }),
     ],
     hasLedger: true,

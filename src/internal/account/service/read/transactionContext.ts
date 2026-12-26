@@ -33,10 +33,11 @@ export function buildTransactionAccountContext({
       holders,
       settings,
     }),
-    accounts: accounts.map(({ currency, id, name }) => ({
+    accounts: accounts.map(({ currency, id, name, type }) => ({
       currency,
       id,
       name,
+      type,
     })),
     holderIdsByAccountId,
     showRecorder: members.length > 1,

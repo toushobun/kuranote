@@ -28,12 +28,12 @@ describe("CategoryDialogActions", () => {
     const onCancel = vi.fn();
     render(
       <CategoryDialogActions disabled onCancel={onCancel} submitLabel="保存">
-        <button type="button">归档该分类</button>
+        <button type="button">删除该分类</button>
       </CategoryDialogActions>,
     );
     const cancel = screen.getByRole("button", { name: "取消" });
     const submit = screen.getByRole("button", { name: "保存" });
-    const archive = screen.getByRole("button", { name: "归档该分类" });
+    const archive = screen.getByRole("button", { name: "删除该分类" });
     expect(submit).toBeDisabled();
     expect(cancel).toBeEnabled();
     expect(cancel.parentElement).toBe(submit.parentElement);

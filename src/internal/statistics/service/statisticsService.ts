@@ -114,9 +114,9 @@ export function createStatisticsService({
           .map((account) => ({
             balance: account.currentBalance,
             currency: account.currency,
-            iconUrl: account.iconUrl,
             id: account.id,
             name: account.name,
+            type: account.type,
           })),
         hasLedger: true,
         monthLabel,
