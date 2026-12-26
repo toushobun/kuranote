@@ -107,6 +107,25 @@ describe("拍照记账（#1420）", () => {
     );
   });
 
+  it("没记过的商品先按关键词词典猜分类，猜不出才用商家常用分类", async () => {
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: {
+        items: [
+          { name: "おにぎり 鮭", amount: 1000 },
+          { name: "商品A", amount: 500 },
+        ],
+        tax: 150,
+        matchesTotal: true,
+      },
+    });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("おにぎり 鮭")).toBeInTheDocument();
+    expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(screen.getByText("饮料")).toBeInTheDocument();
+    expect(screen.queryByText("未选择分类")).toBeNull();
+  });
+
   it("明细对不上合计时只填一条合计，分类用商家常用分类", async () => {
     mocks.recognizeReceipt.mockResolvedValue({
       fields,

@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { transactionEntryApiPaths } from "config/paths";
 import type { ItemNoteCategories } from "internal/transaction";
 import { fetchClientJson } from "lib/api/clientQuery";
+import { guessReceiptItemCategory } from "lib/receiptOcr/receiptItemKeywordCategory";
 import { buildReceiptPhotoDraft } from "lib/receiptOcr/receiptPhotoDraft";
 import type { ReceiptPhotoController } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
 import type { useTransactionForm } from "organisms/transactions/TransactionForm/useTransactionForm";
@@ -106,6 +107,7 @@ export function useReceiptPhotoEntry({
           pickItemCategory([
             item.note && byNote.get(item.note),
             item.name && byNote.get(item.name),
+            item.name && guessReceiptItemCategory(item.name, categoryOptions),
             merchantCategoryId,
           ]),
           String(item.amount),
@@ -163,7 +165,7 @@ export function useReceiptPhotoEntry({
 
 /**
  * 明细分类按候选顺序取第一个有的：以前记过同样备注（含数量）→ 同一商品名（含相近写法）
- * → 这个商家最常用的分类；都没有时为「未选择分类」。
+ * → 内置关键词词典猜的分类 → 这个商家最常用的分类；都没有时为「未选择分类」。
  */
 export function pickItemCategory(
   candidates: readonly (string | null | undefined | false)[],
