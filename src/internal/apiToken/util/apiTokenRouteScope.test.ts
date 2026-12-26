@@ -75,6 +75,10 @@ describe("apiTokenRouteScope", () => {
       findApiTokenRouteScope("PATCH", "/api/transactions/{transactionRecordId}")
         ?.write,
     ).toBe(true);
+    expect(
+      findApiTokenRouteScope("POST", "/api/ledgers/{ledgerId}/categories")
+        ?.write,
+    ).toBe(true);
     expect(findApiTokenRouteScope("PATCH", "/api/transactions")).toBeNull();
     expect(
       findApiTokenRouteScope(
