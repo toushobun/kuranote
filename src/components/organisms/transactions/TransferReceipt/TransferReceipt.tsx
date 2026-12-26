@@ -13,8 +13,7 @@ import {
   flowMessages as m,
   transferReceiptMessages as t,
 } from "config/transactionStepFlowMessages";
-import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
-import { AccountStep } from "organisms/transactions/AccountStep/AccountStep";
+import { ReceiptAccountDrawer } from "organisms/transactions/ReceiptAccountDrawer/ReceiptAccountDrawer";
 import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
 import { ReceiptIssueAlerts } from "organisms/transactions/ReceiptParts/ReceiptIssueAlerts";
@@ -278,23 +277,20 @@ export function TransferReceipt(props: TransferReceiptProps) {
           )}
         </Stack>
       </Box>
-      <TransactionBottomEditorDrawer
+      <ReceiptAccountDrawer
         open={w.picker !== null}
         suspended={!!creation?.editor}
         title={t.accountTitle(w.picker === "target" ? t.target : t.source)}
         onClose={() => w.setPicker(null)}
-      >
-        <AccountStep
-          accounts={w.pickerAccounts}
-          selectedAccount={w.pickerSelectedAccount}
-          onSelect={w.selectAccount}
-          onAddAccount={
-            creation?.addAccount
-              ? (onCreated) => creation.addAccount?.(onCreated)
-              : undefined
-          }
-        />
-      </TransactionBottomEditorDrawer>
+        accounts={w.pickerAccounts}
+        selectedAccount={w.pickerSelectedAccount}
+        onSelect={w.selectAccount}
+        onAddAccount={
+          creation?.addAccount
+            ? (onCreated) => creation.addAccount?.(onCreated)
+            : undefined
+        }
+      />
       <TransactionItemAmountDrawer
         open={w.feeOpen}
         title={t.feeTitle(w.currency)}

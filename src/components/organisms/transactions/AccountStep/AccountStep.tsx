@@ -1,158 +1,152 @@
 "use client";
-import { SelectionSectionHeader } from "molecules/transactions/SelectionSectionHeader/SelectionSectionHeader";
-import { Fragment, useLayoutEffect, useRef } from "react";
-import RadioButtonCheckedRoundedIcon from "@mui/icons-material/RadioButtonCheckedRounded";
-import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
+import { useLayoutEffect, useRef } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import List from "@mui/material/List";
-import ListItemButton from "@mui/material/ListItemButton";
-import ListItemText from "@mui/material/ListItemText";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
+import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
+import { defaultPickerColumns } from "internal/user";
+import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
+import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
-import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import { accountColorTextSx } from "theme/accountColorTextSx";
+import { accountTypeOptions } from "types/accounts";
 import type { TransactionAccountOption } from "types/transactions";
 import type { AccountStepProps } from "./AccountStep.types";
 
-/** 「持有人：我、妻子」：成员持有人名按各自个性色显示，占位持有人保持默认色。 */
-function AccountHolderNames({
-  holders,
-}: {
-  holders: NonNullable<TransactionAccountOption["holders"]>;
-}) {
-  return (
-    <>
-      {m.holderLabel}
-      {holders.length === 0
-        ? m.holderUnassigned
-        : holders.map((holder, index) => (
-            <Fragment key={`${holder.display_name}-${index}`}>
-              {index > 0 && m.holderSeparator}
-              <Box
-                component="span"
-                sx={accountColorTextSx(holder.display_color) ?? undefined}
-              >
-                {holder.display_name}
-              </Box>
-            </Fragment>
-          ))}
-    </>
-  );
-}
+const recommendedSectionKey = "recommended";
 
-/** 收支账户列表（#943）：任务 9 起在小票的账户选择抽屉里使用，标题由抽屉显示。 */
-export function AccountStep(props: AccountStepProps) {
-  const recommended = (props.recommendedAccountIds ?? []).flatMap((id) =>
-    props.accounts.filter((account) => account.id === id),
-  );
-  const others = props.accounts.filter(
-    (account) => !recommended.some((item) => item.id === account.id),
-  );
-  const selectRef = useRef(props.onSelect);
+/** 打开新增账户层，新增成功后直接选中该账户；没有新增入口时返回 undefined。 */
+export function useAddAccountAndSelect({
+  onAddAccount,
+  onSelect,
+}: Pick<AccountStepProps, "onAddAccount" | "onSelect">) {
+  const selectRef = useRef(onSelect);
   useLayoutEffect(() => {
-    selectRef.current = props.onSelect;
+    selectRef.current = onSelect;
   });
-  const addAccount = props.onAddAccount
+  return onAddAccount
     ? () =>
-        props.onAddAccount?.(async (account) => {
+        onAddAccount(async (account) => {
           selectRef.current(account);
           return true;
         })
     : undefined;
-  const accountList = (accounts: TransactionAccountOption[]) => (
-    <List disablePadding>
-      {accounts.map((account) => (
-        <ListItemButton
-          key={account.id}
-          onClick={() => props.onSelect(account)}
-          sx={[
-            rowSx,
-            props.selectedAccount?.id === account.id
-              ? { bgcolor: "action.selected", borderColor: "primary.main" }
-              : {},
-          ]}
-          role="radio"
-          aria-checked={props.selectedAccount?.id === account.id}
-          aria-label={`${account.name} ${account.currency}`}
-        >
+}
+
+/**
+ * 收支账户选择（#943）：与选商家相同的左栏 + 网格（左栏为推荐与各账户类型）。
+ * 账户名按持有人个性色显示，持有人不另写；账户有多个币种时格子下方写币种。
+ */
+export function AccountStep(props: AccountStepProps) {
+  const columns = props.columns ?? defaultPickerColumns;
+  const addAccount = useAddAccountAndSelect(props);
+
+  if (props.accounts.length === 0) {
+    return (
+      <EmptyState
+        title={m.noAccounts}
+        illustration={
+          <ThemedIllustration
+            alt=""
+            assetPath="/assets/kura-account-form/account_illustration"
+            sx={{ width: 180, maxWidth: "100%" }}
+          />
+        }
+        action={
+          props.onAddAccount && (
+            <Button variant="contained" onClick={addAccount}>
+              {m.addAccount}
+            </Button>
+          )
+        }
+      />
+    );
+  }
+
+  const showCurrency =
+    new Set(props.accounts.map((account) => account.currency)).size > 1;
+  const recommended = (props.recommendedAccountIds ?? []).flatMap((id) =>
+    props.accounts.filter((account) => account.id === id),
+  );
+  const typeSections = accountTypeOptions
+    .map((option) => ({
+      ...option,
+      accounts: props.accounts.filter(
+        (account) => (account.type ?? "other") === option.value,
+      ),
+    }))
+    .filter((section) => section.accounts.length > 0);
+  const selectedType = props.selectedAccount
+    ? (props.accounts.find(
+        (account) => account.id === props.selectedAccount?.id,
+      )?.type ?? "other")
+    : undefined;
+
+  function accountCell(account: TransactionAccountOption, prefix?: string) {
+    const radioLabel = `${account.name} ${account.currency}`;
+    return (
+      <PickerGridCell
+        key={account.id}
+        columns={columns}
+        label={account.name}
+        labelSx={accountColorTextSx(account.color) ?? undefined}
+        radioLabel={prefix ? `${prefix} ${radioLabel}` : radioLabel}
+        subtitle={showCurrency ? account.currency : undefined}
+        icon={
           <EntityAvatar
             kind="account"
             iconUrl={account.icon_url}
             toneKey={account.id}
             name={account.name}
-            size={36}
+            size={columns === 4 ? 40 : 48}
           />
-          <ListItemText
-            primary={account.name}
-            secondary={<AccountHolderNames holders={account.holders ?? []} />}
-            slotProps={{
-              primary: { sx: accountColorTextSx(account.color) ?? undefined },
-            }}
-          />
-          <Typography variant="body2" color="textSecondary">
-            {account.currency}
-          </Typography>
-          {props.selectedAccount?.id === account.id ? (
-            <RadioButtonCheckedRoundedIcon color="primary" />
-          ) : (
-            <RadioButtonUncheckedRoundedIcon color="disabled" />
-          )}
-        </ListItemButton>
-      ))}
-    </List>
-  );
-  return props.accounts.length === 0 ? (
-    <EmptyState
-      title={m.noAccounts}
-      illustration={
-        <ThemedIllustration
-          alt=""
-          assetPath="/assets/kura-account-form/account_illustration"
-          sx={{ width: 180, maxWidth: "100%" }}
-        />
-      }
-      action={
-        props.onAddAccount && (
-          <Button variant="contained" onClick={addAccount}>
-            {m.addAccount}
-          </Button>
-        )
-      }
-    />
-  ) : (
-    <Stack spacing={2} role="radiogroup" aria-label={m.accounts}>
-      {recommended.length > 0 ? (
-        <>
-          <SelectionSectionHeader
-            title={m.recommended}
-            addLabel={m.addAccount}
-            onAdd={addAccount}
-          />
-          {accountList(recommended)}
-          {others.length > 0 && (
-            <>
-              <Typography sx={{ fontWeight: "bold" }}>
-                {m.otherAccounts}
-              </Typography>
-              {accountList(others)}
-            </>
-          )}
-        </>
-      ) : (
-        <>
-          <SelectionSectionHeader
-            title={m.allAccounts}
-            addLabel={m.addAccount}
-            onAdd={addAccount}
-          />
-          {accountList(props.accounts)}
-        </>
-      )}
-    </Stack>
+        }
+        selected={props.selectedAccount?.id === account.id}
+        onClick={() => props.onSelect(account)}
+      />
+    );
+  }
+
+  return (
+    <Box
+      role="radiogroup"
+      aria-label={m.accounts}
+      sx={{ display: "flex", flex: 1, height: "100%", minHeight: 0 }}
+    >
+      <SectionGridPicker
+        columns={columns}
+        initialSectionKey={selectedType}
+        sections={[
+          ...(recommended.length > 0
+            ? [
+                {
+                  key: recommendedSectionKey,
+                  label: m.recommended,
+                  title: m.recommended,
+                  content: recommended.map((account) =>
+                    accountCell(account, m.recommended),
+                  ),
+                },
+              ]
+            : []),
+          ...typeSections.map((section) => ({
+            key: section.value,
+            label: section.label,
+            title: (
+              <Box
+                component="span"
+                sx={{ alignItems: "center", display: "inline-flex", gap: 0.75 }}
+              >
+                <AccountTypeIcon type={section.value} />
+                {section.label}
+              </Box>
+            ),
+            content: section.accounts.map((account) => accountCell(account)),
+          })),
+        ]}
+      />
+    </Box>
   );
 }

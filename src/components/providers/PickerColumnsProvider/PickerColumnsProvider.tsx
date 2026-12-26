@@ -15,7 +15,7 @@ import {
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import type { PickerColumnsAction, PickerColumnsActionState } from "types/user";
 
-type PickerKind = "merchant" | "category";
+type PickerKind = "merchant" | "category" | "account";
 
 function usePickerColumnState(
   kind: PickerKind,
@@ -67,11 +67,13 @@ export function PickerColumnsProvider({
   children,
   initialMerchantColumns = defaultPickerColumns,
   initialCategoryColumns = defaultPickerColumns,
+  initialAccountColumns = defaultPickerColumns,
   updateAction,
 }: {
   children: ReactNode;
   initialMerchantColumns?: PickerColumns;
   initialCategoryColumns?: PickerColumns;
+  initialAccountColumns?: PickerColumns;
   updateAction?: PickerColumnsAction;
 }) {
   const merchant = usePickerColumnState(
@@ -84,9 +86,14 @@ export function PickerColumnsProvider({
     initialCategoryColumns,
     updateAction,
   );
+  const account = usePickerColumnState(
+    "account",
+    initialAccountColumns,
+    updateAction,
+  );
 
   return (
-    <PickerColumnsContext.Provider value={{ merchant, category }}>
+    <PickerColumnsContext.Provider value={{ merchant, category, account }}>
       {children}
       <ActionFailureFeedback
         state={merchant.failure}
@@ -94,6 +101,10 @@ export function PickerColumnsProvider({
       />
       <ActionFailureFeedback
         state={category.failure}
+        title={userErrorMessages.pickerColumnsUpdateFailed}
+      />
+      <ActionFailureFeedback
+        state={account.failure}
         title={userErrorMessages.pickerColumnsUpdateFailed}
       />
     </PickerColumnsContext.Provider>

@@ -14,6 +14,7 @@ import {
   expectCreatedReceiptPayment,
   submitReceiptCreationForm,
   submitReceiptCreation,
+  openPickerMenuItem,
 } from "test/receiptCreation";
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
@@ -269,7 +270,7 @@ describe("EditTransactionReceiptTemplate", () => {
       if (kind === "merchant") await openMerchantPicker();
       else click("更换支付账户 1");
       if (kind === "merchant") addMerchantFromSearch("新商家");
-      else click("新增账户");
+      else openPickerMenuItem("新增账户");
       const field = await screen.findByLabelText(
         kind === "merchant" ? /商家名称/ : /账户名称/,
       );
@@ -289,7 +290,7 @@ describe("EditTransactionReceiptTemplate", () => {
   it("新增不同币种账户后直接选中，不弹确认且保留明细金额", async () => {
     renderReceipt({}, receiptCreationData({ currency: "CNY" }));
     click("更换支付账户 1");
-    click("新增账户");
+    openPickerMenuItem("新增账户");
     await submitReceiptCreationForm("account", "新账户");
     await waitFor(() =>
       expect(new FormData(receiptForm()).get("accountId")).toBe("new-account"),
@@ -328,7 +329,7 @@ describe("EditTransactionReceiptTemplate", () => {
       receiptCreationData(),
     );
     click(`更换支付账户 ${row}`);
-    click("新增账户");
+    openPickerMenuItem("新增账户");
     await submitReceiptCreation("account", "新账户");
     await screen.findByRole("button", { name: `更换支付账户 ${row}` });
     const data = new FormData(receiptForm());
@@ -654,7 +655,7 @@ describe("EditTransactionReceiptTemplate", () => {
       if (kind === "金额") click("修改明细 1 金额：¥800");
       if (kind === "账户" || kind === "新增账户") click("更换支付账户 1");
       if (kind === "新增账户") {
-        click("新增账户");
+        openPickerMenuItem("新增账户");
         fireEvent.change(await screen.findByLabelText(/账户名称/), {
           target: { value: "子层修改" },
         });
@@ -665,7 +666,7 @@ describe("EditTransactionReceiptTemplate", () => {
         expect(screen.getByLabelText(/账户名称/)).toHaveValue("子层修改");
         await backFromGuard();
         click("放弃修改");
-        await screen.findByRole("button", { name: "新增账户" });
+        await screen.findByRole("button", { name: "设置" });
         await backFromGuard();
       }
       await findCloseLink();

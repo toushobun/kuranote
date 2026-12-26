@@ -15,6 +15,7 @@ type ProtectedLayoutShellProps = {
   transactionColorScheme: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  accountPickerColumns?: PickerColumns;
   updatePickerColumnsAction?: PickerColumnsAction;
 };
 
@@ -25,6 +26,7 @@ export function ProtectedLayoutShell({
   transactionColorScheme,
   merchantPickerColumns,
   categoryPickerColumns,
+  accountPickerColumns,
   updatePickerColumnsAction,
 }: ProtectedLayoutShellProps) {
   return (
@@ -34,6 +36,7 @@ export function ProtectedLayoutShell({
       transactionColorScheme={transactionColorScheme}
       merchantPickerColumns={merchantPickerColumns}
       categoryPickerColumns={categoryPickerColumns}
+      accountPickerColumns={accountPickerColumns}
       updatePickerColumnsAction={updatePickerColumnsAction}
     >
       {children}

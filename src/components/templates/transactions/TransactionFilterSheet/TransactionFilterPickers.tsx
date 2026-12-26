@@ -1,6 +1,5 @@
 "use client";
 
-import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
@@ -233,21 +232,21 @@ export function TransactionFilterAccountPicker({
   open: boolean;
   selectedAccountId?: string;
 }) {
+  const { columns } = usePickerColumns("account");
   return (
     <FilterPickerDrawer
       onClose={onClose}
       open={open}
       title={m.accountPickerTitle}
     >
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-        <AccountStep
-          accounts={accounts}
-          selectedAccount={accounts.find(
-            (account) => account.id === selectedAccountId,
-          )}
-          onSelect={(account) => onSelect(account.id)}
-        />
-      </Box>
+      <AccountStep
+        accounts={accounts}
+        columns={columns}
+        selectedAccount={accounts.find(
+          (account) => account.id === selectedAccountId,
+        )}
+        onSelect={(account) => onSelect(account.id)}
+      />
     </FilterPickerDrawer>
   );
 }

@@ -57,7 +57,7 @@ export function createSupabaseCurrentLedgerRepository(
       const appUserQuery = supabase
         .from("app_user")
         .select(
-          "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns",
+          "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns",
         )
         .eq("id", userId);
       type AppUserRows = QueryData<typeof appUserQuery>;
@@ -116,6 +116,13 @@ export function createSupabaseCurrentLedgerRepository(
           ? {
               categoryPickerColumns: resolvePickerColumns(
                 preferenceRow.category_picker_columns,
+              ),
+            }
+          : {}),
+        ...(preferenceRow?.account_picker_columns !== undefined
+          ? {
+              accountPickerColumns: resolvePickerColumns(
+                preferenceRow.account_picker_columns,
               ),
             }
           : {}),

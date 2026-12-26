@@ -64,7 +64,9 @@ export function SectionGridPicker({
     if (scroll && node) {
       scroll.scrollTop = offset(node, scroll);
       // 段内已选的格子在可视范围下方时，再往下滚到它完整露出。
-      const selected = node.querySelector<HTMLElement>('[aria-pressed="true"]');
+      const selected = node.querySelector<HTMLElement>(
+        '[aria-pressed="true"], [aria-checked="true"]',
+      );
       if (selected) {
         const hiddenBelow =
           selected.getBoundingClientRect().bottom -

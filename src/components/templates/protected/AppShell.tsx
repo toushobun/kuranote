@@ -33,6 +33,7 @@ type AppShellProps = {
   transactionColorScheme: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  accountPickerColumns?: PickerColumns;
   updatePickerColumnsAction?: PickerColumnsAction;
 };
 
@@ -43,6 +44,7 @@ export function AppShell({
   transactionColorScheme,
   merchantPickerColumns,
   categoryPickerColumns,
+  accountPickerColumns,
   updatePickerColumnsAction,
 }: AppShellProps) {
   return (
@@ -55,6 +57,7 @@ export function AppShell({
           <PickerColumnsProvider
             initialMerchantColumns={merchantPickerColumns}
             initialCategoryColumns={categoryPickerColumns}
+            initialAccountColumns={accountPickerColumns}
             updateAction={updatePickerColumnsAction}
           >
             <NavigationTransitionProvider>

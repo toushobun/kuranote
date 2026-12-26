@@ -19,6 +19,7 @@ import {
   expectCreatedReceiptPayment,
   submitReceiptCreation,
   waitMerchantDrawerClosed,
+  openPickerMenuItem,
 } from "test/receiptCreation";
 import {
   act,
@@ -1363,15 +1364,15 @@ describe("TransactionStepFlow 页内新增", () => {
       const { form } = await setupCreationFlow();
       const before = [...new FormData(form).entries()];
       click(`更换支付账户 ${row}`);
-      click("新增账户");
+      openPickerMenuItem("新增账户");
       fireEvent.change(await screen.findByLabelText(/账户名称/), {
         target: { value: "取消的内容" },
       });
       click("取消");
       click("放弃修改");
-      await screen.findByRole("button", { name: "新增账户" });
+      await screen.findByRole("button", { name: "设置" });
       expect([...new FormData(form).entries()]).toEqual(before);
-      click("新增账户");
+      openPickerMenuItem("新增账户");
       await submitReceiptCreation("account", "新账户");
       await screen.findByRole("button", { name: `更换支付账户 ${row}` });
       expectCreatedReceiptPayment(form, row);
@@ -1467,7 +1468,7 @@ describe("TransactionStepFlow 页内新增", () => {
     const { form } = await setupCreationFlow();
     const before = [...new FormData(form).entries()];
     click("更换支付账户 1");
-    click("新增账户");
+    openPickerMenuItem("新增账户");
     const balance = await screen.findByLabelText("初始金额");
     fireEvent.focus(balance);
     await screen.findByLabelText("金额计算器");
@@ -1476,7 +1477,7 @@ describe("TransactionStepFlow 页内新增", () => {
     await waitKeypadClosed();
     expect(balance).toHaveValue("0");
     await backFromGuard();
-    await screen.findByRole("button", { name: "新增账户" });
+    await screen.findByRole("button", { name: "设置" });
     expect(screen.queryByRole("dialog", { name: "尚未保存" })).toBeNull();
     expect([...new FormData(form).entries()]).toEqual(before);
   });

@@ -23,6 +23,7 @@ export type CurrentLedgerContext = {
   transactionColorScheme?: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  accountPickerColumns?: PickerColumns;
 };
 import type {
   PickerColumns,

@@ -23,6 +23,7 @@ export default async function ProtectedLayout({
     transactionColorScheme,
     merchantPickerColumns,
     categoryPickerColumns,
+    accountPickerColumns,
   } = await getCurrentLedgerContext();
   if (currentLedger) scheduleRecurringAutoEntries(currentLedger.id);
 
@@ -36,6 +37,7 @@ export default async function ProtectedLayout({
         }
         merchantPickerColumns={merchantPickerColumns ?? defaultPickerColumns}
         categoryPickerColumns={categoryPickerColumns ?? defaultPickerColumns}
+        accountPickerColumns={accountPickerColumns ?? defaultPickerColumns}
         updatePickerColumnsAction={updatePickerColumns}
         themeKey={themeKey ?? defaultUserThemeKey}
         transactionColorScheme={

@@ -34,6 +34,7 @@ export type UpdateCurrentUserProfileInput = {
   transactionColorScheme?: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  accountPickerColumns?: PickerColumns;
   homeGreetingEnabled?: boolean;
   homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
 };
@@ -201,6 +202,9 @@ export function createUserService({
     }
     if (input.categoryPickerColumns !== undefined) {
       normalizedInput.categoryPickerColumns = input.categoryPickerColumns;
+    }
+    if (input.accountPickerColumns !== undefined) {
+      normalizedInput.accountPickerColumns = input.accountPickerColumns;
     }
     if (input.homeGreetingEnabled !== undefined) {
       normalizedInput.homeGreetingEnabled = input.homeGreetingEnabled;

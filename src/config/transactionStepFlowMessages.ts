@@ -33,9 +33,7 @@ export const flowMessages = {
   holderLabel: "持有人：",
   holderSeparator: "、",
   holderUnassigned: "未指定",
-  recommended: "推荐账户",
-  otherAccounts: "其他账户",
-  allAccounts: "全部账户",
+  recommended: "推荐",
   noAccounts: "还没有收支账户",
   addAccount: "新增账户",
   addItem: "添加明细",
@@ -303,5 +301,6 @@ export const pickerDrawerMessages = {
   columnLabel: (columns: number) => `${columns} 个`,
   manageMerchants: "管理商家",
   manageCategories: "管理分类",
+  manageAccounts: "管理账户",
   managementLoading: "管理页读取中",
 } as const;
