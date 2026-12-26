@@ -5,10 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import type { PickerColumnsActionState } from "types/user";
 import { flowFixture } from "test/mocks/transactionStepFlow";
-import {
-  ReceiptCreationTestProviders,
-  openPickerMenuItem,
-} from "test/receiptCreation";
+import { ReceiptCreationTestProviders } from "test/receiptCreation";
 import {
   expectEmbeddedPageFrame,
   postEmbeddedPageClose,
@@ -34,9 +31,14 @@ function drawer(overrides: Partial<AccountStepProps> = {}) {
 
 describe("ReceiptAccountDrawer", () => {
   it("每行个数按账户单独保存", () => {
-    const action = vi.fn(
-      async (_state: PickerColumnsActionState, _data: FormData) => ({}),
-    );
+    const action =
+      vi.fn<
+        (
+          state: PickerColumnsActionState,
+          data: FormData,
+        ) => Promise<PickerColumnsActionState>
+      >();
+    action.mockResolvedValue({});
     render(
       <PickerColumnsProvider updateAction={action}>
         {drawer()}
@@ -50,22 +52,10 @@ describe("ReceiptAccountDrawer", () => {
     expect(data.get("columns")).toBe("3");
   });
 
-  it("设置菜单新增账户后直接选中新账户", async () => {
-    const onSelect = vi.fn();
-    const created = flowFixture.accounts[2];
-    const onAddAccount = vi.fn<NonNullable<AccountStepProps["onAddAccount"]>>(
-      (onCreated) => void onCreated(created),
-    );
-    render(drawer({ onSelect, onAddAccount }), {
+  it("设置菜单只有管理账户（新增在管理页），打开后叠在抽屉上，关闭后刷新", () => {
+    render(drawer({ onAddAccount: vi.fn() }), {
       wrapper: ReceiptCreationTestProviders,
     });
-    openPickerMenuItem("新增账户");
-    expect(onAddAccount).toHaveBeenCalledOnce();
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith(created);
-  });
-
-  it("没有新增回调时设置菜单只有管理账户，打开后叠在抽屉上，关闭后刷新", () => {
-    render(drawer(), { wrapper: ReceiptCreationTestProviders });
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),

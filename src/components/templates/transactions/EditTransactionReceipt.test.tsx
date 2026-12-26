@@ -10,11 +10,8 @@ import {
   ReceiptCreationTestProviders,
   receiptCreationData,
   addMerchantFromSearch,
-  receiptCreationPayments,
-  expectCreatedReceiptPayment,
   submitReceiptCreationForm,
   submitReceiptCreation,
-  openPickerMenuItem,
 } from "test/receiptCreation";
 import type { ReceiptCreationData } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import {
@@ -71,6 +68,12 @@ const emptySuggestions: MerchantEntrySuggestions = {
   automaticCategoryIds: [],
   quickAmounts: [],
   recommendedAccountIds: [],
+};
+
+/** 账本还没有账户、小票也没有付款：只能从选账户抽屉的空状态新增账户。 */
+const withoutAccounts = {
+  accountOptions: [],
+  initialValues: { ...initialValues, payments: [] },
 };
 
 function renderReceipt(
@@ -265,12 +268,18 @@ describe("EditTransactionReceiptTemplate", () => {
   it.each(["merchant", "account"] as const)(
     "打开并取消新增 %s 不改变小票也不触发未保存",
     async (kind) => {
-      renderReceipt({}, receiptCreationData());
+      renderReceipt(
+        kind === "merchant" ? {} : withoutAccounts,
+        receiptCreationData(),
+      );
       const before = [...new FormData(receiptForm()).entries()];
-      if (kind === "merchant") await openMerchantPicker();
-      else click("更换支付账户 1");
-      if (kind === "merchant") addMerchantFromSearch("新商家");
-      else openPickerMenuItem("新增账户");
+      if (kind === "merchant") {
+        await openMerchantPicker();
+        addMerchantFromSearch("新商家");
+      } else {
+        click("添加付款账户");
+        click("新增账户");
+      }
       const field = await screen.findByLabelText(
         kind === "merchant" ? /商家名称/ : /账户名称/,
       );
@@ -288,9 +297,9 @@ describe("EditTransactionReceiptTemplate", () => {
   );
 
   it("新增不同币种账户后直接选中，不弹确认且保留明细金额", async () => {
-    renderReceipt({}, receiptCreationData({ currency: "CNY" }));
-    click("更换支付账户 1");
-    openPickerMenuItem("新增账户");
+    renderReceipt(withoutAccounts, receiptCreationData({ currency: "CNY" }));
+    click("添加付款账户");
+    click("新增账户");
     await submitReceiptCreationForm("account", "新账户");
     await waitFor(() =>
       expect(new FormData(receiptForm()).get("accountId")).toBe("new-account"),
@@ -316,25 +325,6 @@ describe("EditTransactionReceiptTemplate", () => {
     expect(data.getAll("itemAmount")).toEqual(["800"]);
     expect(data.get("note")).toBe(initialValues.note);
     expect(data.get("accountId")).toBe("paypay");
-  });
-
-  it.each([1, 2])("新增账户替换发起的第 %i 行付款并保留其他行", async (row) => {
-    renderReceipt(
-      {
-        initialValues: {
-          ...initialValues,
-          payments: receiptCreationPayments,
-        },
-      },
-      receiptCreationData(),
-    );
-    click(`更换支付账户 ${row}`);
-    openPickerMenuItem("新增账户");
-    await submitReceiptCreation("account", "新账户");
-    await screen.findByRole("button", { name: `更换支付账户 ${row}` });
-    const data = new FormData(receiptForm());
-    expectCreatedReceiptPayment(receiptForm(), row);
-    expect(data.get("note")).toBe(initialValues.note);
   });
 
   it("显示预填的小票，保存修改下方是删除", () => {
@@ -641,7 +631,10 @@ describe("EditTransactionReceiptTemplate", () => {
     "编辑小票打开%s层后逐层返回，父表单与滚动保留",
     async (kind) => {
       routerMock.push.mockClear();
-      renderReceipt({}, receiptCreationData());
+      renderReceipt(
+        kind === "新增账户" ? withoutAccounts : {},
+        receiptCreationData(),
+      );
       click("修改备注：编辑前备注");
       fireEvent.change(await screen.findByRole("textbox", { name: "备注" }), {
         target: { value: "父小票修改" },
@@ -653,9 +646,10 @@ describe("EditTransactionReceiptTemplate", () => {
       window.scrollTo(0, 2000);
       if (kind === "商家") await openMerchantPicker();
       if (kind === "金额") click("修改明细 1 金额：¥800");
-      if (kind === "账户" || kind === "新增账户") click("更换支付账户 1");
+      if (kind === "账户") click("更换支付账户 1");
       if (kind === "新增账户") {
-        openPickerMenuItem("新增账户");
+        click("添加付款账户");
+        click("新增账户");
         fireEvent.change(await screen.findByLabelText(/账户名称/), {
           target: { value: "子层修改" },
         });
@@ -666,7 +660,7 @@ describe("EditTransactionReceiptTemplate", () => {
         expect(screen.getByLabelText(/账户名称/)).toHaveValue("子层修改");
         await backFromGuard();
         click("放弃修改");
-        await screen.findByRole("button", { name: "设置" });
+        await screen.findByRole("button", { name: "新增账户" });
         await backFromGuard();
       }
       await findCloseLink();
