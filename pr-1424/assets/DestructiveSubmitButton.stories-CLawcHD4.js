@@ -1,3 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";import{n,t as r}from"./DestructiveSubmitButton-BQhRChsQ.js";var i,a,o,s;e((()=>{i=t(),n(),a={title:`Molecules/UI/DestructiveSubmitButton`,component:r,decorators:[e=>(0,i.jsx)(`form`,{onSubmit:e=>e.preventDefault(),children:(0,i.jsx)(e,{})})],args:{confirmLabel:`归档`,description:`删除后该分类不会在记账选择中显示，确定要删除吗？`,label:`删除该分类`,pending:!1,pendingLabel:`删除中…`,state:{},title:`删除该分类？`}},o={name:`破坏性操作确认按钮`},o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{
-  name: "破坏性操作确认按钮"
-}`,...o.parameters?.docs?.source}}},s=[`Default`]}))();export{o as Default,s as __namedExportsOrder,a as default};
