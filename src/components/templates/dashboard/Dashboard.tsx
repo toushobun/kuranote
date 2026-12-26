@@ -10,7 +10,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
 import { homeGreetingDefault } from "config/homeGreetingMessages";
@@ -103,7 +103,7 @@ export function DashboardTemplate({
         currency={monthSummary.currency}
         hasLedger={hasLedger}
         income={monthSummary.income}
-        onOpenSetupWizard={() => setupWizard.openWizard("resume")}
+        onOpenSetupWizard={(event) => setupWizard.openWizard("resume", event)}
         continuePending={
           setupWizard.state.status === "loading" &&
           setupWizard.state.intent === "resume"
@@ -114,7 +114,7 @@ export function DashboardTemplate({
         accounts={accountSummaries}
         hasLedger={hasLedger}
         monthLabel={monthLabel}
-        onCreateLedger={() => setupWizard.openWizard("create")}
+        onCreateLedger={(event) => setupWizard.openWizard("create", event)}
       />
 
       <DashboardQuickActions hasLedger={hasLedger} />
@@ -168,7 +168,7 @@ function DashboardHeroPanel({
   currency: string;
   hasLedger: boolean;
   income: string;
-  onOpenSetupWizard: () => void;
+  onOpenSetupWizard: (event: MouseEvent) => void;
   continuePending: boolean;
 }) {
   return (
