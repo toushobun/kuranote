@@ -21,11 +21,19 @@ describe("translateReceiptItemName（#1464）", () => {
     expect(translateReceiptItemName("たいやき")).toBe("鲷鱼烧");
     expect(translateReceiptItemName("ごはん")).toBe("米饭");
     expect(translateReceiptItemName("ちくわいか")).toBe("竹轮鱿鱼");
-    expect(translateReceiptItemName("みたいな")).toBe("みたいな");
+    expect(translateReceiptItemName("みたいな")).toBe("");
   });
 
-  it("查不到的部分保留原文", () => {
-    expect(translateReceiptItemName("国産ナントカ")).toBe("国产ナントカ");
+  it("有查不到的词时只写认出的商品词，不写半中半日", () => {
+    expect(translateReceiptItemName("ほにゃらら豚肉ほにゃ")).toBe("猪肉");
+    expect(translateReceiptItemName("ほにゃらら焼酎")).toBe("烧酒");
+    expect(translateReceiptItemName("ほにゃらマーガリン")).toBe("人造黄油");
+    // 产地、规格这类修饰词不单独写。
+    expect(translateReceiptItemName("国産ナントカ 3個入")).toBe("");
+    expect(translateReceiptItemName("S8B本生本 ス 439")).toBe("");
+  });
+
+  it("只有数字、英文、符号时原样保留", () => {
     expect(translateReceiptItemName("ABC-123")).toBe("ABC-123");
   });
 });

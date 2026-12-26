@@ -90,6 +90,8 @@ export function buildReceiptPhotoDraft(
     items: splitItems
       ? receiptItems.items.map((item) => {
           const label = translateReceiptItemName(item.name);
+          // 认不出商品词时不写备注（分类仍按日文原名猜）。
+          if (!label) return { amount: item.amount, name: item.name };
           return {
             amount: item.amount,
             name: item.name,

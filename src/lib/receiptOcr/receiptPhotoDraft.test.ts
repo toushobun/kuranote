@@ -125,4 +125,19 @@ describe("buildReceiptPhotoDraft", () => {
     );
     expect(draft?.merchantId).toBe("seven711");
   });
+
+  it("认不出商品词的明细不写备注", () => {
+    const draft = buildReceiptPhotoDraft(
+      {
+        fields: { ...fields, total: 188 },
+        receiptItems: {
+          items: [{ name: "S8B本生本 ス 439", amount: 188, quantity: 2 }],
+          tax: 0,
+          matchesTotal: true,
+        },
+      },
+      [],
+    );
+    expect(draft?.items).toEqual([{ amount: 188, name: "S8B本生本 ス 439" }]);
+  });
 });

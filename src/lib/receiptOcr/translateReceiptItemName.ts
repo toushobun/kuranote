@@ -1,49 +1,90 @@
-import { receiptItemZhTerms } from "config/receiptItemZhTerms";
+import {
+  receiptItemZhModifiers,
+  receiptItemZhTerms,
+} from "config/receiptItemZhTerms";
 
 import { normalizeReceiptItemText } from "./receiptItemKeywordCategory";
 
 const KANA =
   /[\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff\uff66-\uff9f]/;
+// 没认出的假名、汉字：有这些就说明商品名里有查不到的词。
+const MEANINGFUL = /[\u3041-\u3096\u30a1-\u30fa\u3400-\u9fff\uff66-\uff9d]/;
 const KANA_READING = /\([\u3041-\u3096\u30a1-\u30fa\u30fc]+\)/g;
 // 两个假名以内的词（なし、いか、たい…）容易是别的词的一部分，只在前后不是假名时才替换。
 const SHORT_KANA_TERM = 2;
 
-const terms = new Map<string, { zh: string; shortKana: boolean }>();
-for (const [ja, zh] of receiptItemZhTerms) {
-  const key = normalizeReceiptItemText(ja);
-  if (!key || terms.has(key)) continue;
-  terms.set(key, {
-    zh,
-    shortKana:
-      [...ja].every((char) => KANA.test(char)) && key.length <= SHORT_KANA_TERM,
-  });
-}
+type Term = { zh: string; modifier: boolean; shortKana: boolean };
+
+const terms = new Map<string, Term>();
+for (const [list, modifier] of [
+  [receiptItemZhTerms, false],
+  [receiptItemZhModifiers, true],
+] as const)
+  for (const [ja, zh] of list) {
+    const key = normalizeReceiptItemText(ja);
+    if (!key || terms.has(key)) continue;
+    terms.set(key, {
+      zh,
+      modifier,
+      shortKana:
+        [...ja].every((char) => KANA.test(char)) &&
+        key.length <= SHORT_KANA_TERM,
+    });
+  }
 // 长音等比较时会去掉，原文可能比词条长一点。
 const maxTermLength =
-  Math.max(...receiptItemZhTerms.map(([ja]) => ja.normalize("NFKC").length)) +
-  2;
+  Math.max(
+    ...[...receiptItemZhTerms, ...receiptItemZhModifiers].map(
+      ([ja]) => ja.normalize("NFKC").length,
+    ),
+  ) + 2;
+
+type Segment = { text: string; term: Term | null };
 
 /**
- * 小票上的日文商品名翻成中文（按对照表最长词逐段替换）。
- * 查不到的部分保留原文（用户 2026-12-26 定：不要因为一个词不认识就整条留日文）。
+ * 小票上的日文商品名写成中文备注（按对照表最长词逐段替换）。
+ *
+ * 整条都认出来（剩下的只有数字、英文、符号）时照常翻译，如「国产猪五花边角切片」；
+ * 有查不到的词时不写半中半日，只写认出的商品词（「xx猪肉xx」→「猪肉」，用户 2026-12-26 定），
+ * 一个商品词都没有就返回空（不写备注）。
  */
 export function translateReceiptItemName(name: string) {
-  // 「春菊(きくな)」这样括号里的读音，翻成中文后用不上。
-  const text = name.normalize("NFKC").replace(KANA_READING, "");
-  let result = "";
+  const segments = splitTerms(name.normalize("NFKC").replace(KANA_READING, ""));
+  const complete = segments.every(
+    (segment) => segment.term || !MEANINGFUL.test(segment.text),
+  );
+  if (complete)
+    return segments
+      .map((segment) => segment.term?.zh ?? segment.text)
+      .join("")
+      .trim();
+  return segments
+    .flatMap((segment) =>
+      segment.term && !segment.term.modifier ? [segment.term.zh] : [],
+    )
+    .join("");
+}
+
+function splitTerms(text: string): Segment[] {
+  const segments: Segment[] = [];
   let afterTerm = false;
   for (let index = 0; index < text.length; ) {
     const match = longestTermAt(text, index, afterTerm);
     afterTerm = !!match;
     if (match) {
-      result += match.zh;
+      segments.push({
+        text: text.slice(index, index + match.length),
+        term: match.term,
+      });
       index += match.length;
     } else {
-      result += text[index];
+      const last = segments.at(-1);
+      if (last && !last.term) last.text += text[index];
+      else segments.push({ text: text[index]!, term: null });
       index += 1;
     }
   }
-  return result;
+  return segments;
 }
 
 /** 从 start 开始最长的词条；afterTerm=前面刚替换过一个词（「わさび|なし」这样的词界）。 */
@@ -51,7 +92,7 @@ function longestTermAt(
   text: string,
   start: number,
   afterTerm: boolean,
-): { zh: string; length: number } | null {
+): { term: Term; length: number } | null {
   for (
     let length = Math.min(maxTermLength, text.length - start);
     length > 0;
@@ -64,7 +105,7 @@ function longestTermAt(
     if (!term) continue;
     if (term.shortKana && !isWordBoundary(text, start, length, afterTerm))
       continue;
-    return { zh: term.zh, length };
+    return { term, length };
   }
   return null;
 }
