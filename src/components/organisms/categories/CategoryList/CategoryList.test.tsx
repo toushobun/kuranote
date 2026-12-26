@@ -155,7 +155,7 @@ async function selectCoffeeIcon() {
 
 async function openArchiveConfirm(archive: HTMLElement) {
   fireEvent.click(archive);
-  return screen.findByRole("dialog", { name: "归档该分类？" });
+  return screen.findByRole("dialog", { name: "删除该分类？" });
 }
 
 afterEach(() => {
@@ -506,7 +506,7 @@ describe("CategoryList", () => {
     renderListWithTheme({ archiveCategoryAction });
     fireEvent.click(screen.getByRole("button", { name: "编辑餐饮" }));
     const dialog = within(screen.getByRole("dialog", { name: "编辑分类" }));
-    const archive = dialog.getByRole("button", { name: "归档该分类" });
+    const archive = dialog.getByRole("button", { name: "删除该分类" });
     const cancel = dialog.getByRole("button", { name: "取消" });
     const save = dialog.getByRole("button", { name: "保存" });
     expect(cancel.parentElement).toBe(save.parentElement);
@@ -524,20 +524,20 @@ describe("CategoryList", () => {
     expect(archiveCategoryAction).not.toHaveBeenCalled();
     expect(
       within(firstConfirm).getByText(
-        "归档后该分类不会在记账选择中显示，确定要归档吗？",
+        "删除后该分类不会在记账选择中显示，确定要删除吗？",
       ),
     ).toBeInTheDocument();
     fireEvent.click(within(firstConfirm).getByRole("button", { name: "取消" }));
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "归档该分类？" }),
+        screen.queryByRole("dialog", { name: "删除该分类？" }),
       ).not.toBeInTheDocument(),
     );
     expect(archiveCategoryAction).not.toHaveBeenCalled();
 
     const secondConfirm = await openArchiveConfirm(archive);
     fireEvent.click(
-      within(secondConfirm).getByRole("button", { name: "归档" }),
+      within(secondConfirm).getByRole("button", { name: "删除" }),
     );
     await waitFor(() => expect(archiveCategoryAction).toHaveBeenCalledOnce());
     expect(archiveCategoryAction.mock.calls[0][0].get("categoryId")).toBe(

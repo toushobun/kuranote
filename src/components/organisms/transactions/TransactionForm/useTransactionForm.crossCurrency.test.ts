@@ -373,7 +373,7 @@ describe("Issue #1202 记录退款入口的预览", () => {
   });
 });
 
-describe("Issue #1397 换收款账户币种时换算退款金额", () => {
+describe("Issue #1431 换收款账户币种时换算退款金额", () => {
   beforeEach(() => {
     mocks.fetchDaily.mockReset();
     mocks.markDirty.mockClear();

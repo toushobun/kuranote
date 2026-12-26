@@ -14,12 +14,12 @@ const meta = {
   ],
   args: {
     confirmLabel: "归档",
-    description: "归档后该分类不会在记账选择中显示，确定要归档吗？",
-    label: "归档该分类",
+    description: "删除后该分类不会在记账选择中显示，确定要删除吗？",
+    label: "删除该分类",
     pending: false,
-    pendingLabel: "归档中…",
+    pendingLabel: "删除中…",
     state: {},
-    title: "归档该分类？",
+    title: "删除该分类？",
   },
 } satisfies Meta<typeof DestructiveSubmitButton>;
 

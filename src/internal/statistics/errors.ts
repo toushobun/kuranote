@@ -7,7 +7,7 @@ export const statisticsErrorCodes = {
 export const statisticsErrorMessages = {
   categoriesLoadFailed: "统计分类数据加载失败，请稍后重试。",
   dashboardAccountsLoadFailed: "Dashboard 账户摘要加载失败，请稍后重试。",
-  ledgerInvalid: "账本不存在、已归档或您无法访问。",
+  ledgerInvalid: "账本不存在、已删除或您无法访问。",
   ledgerLoadFailed: "账本信息加载失败，请稍后重试。",
   monthlyLoadFailed: "统计数据加载失败，请稍后重试。",
   relatedDataLoadFailed: "统计关联数据加载失败，请稍后重试。",

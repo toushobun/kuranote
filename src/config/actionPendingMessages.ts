@@ -18,7 +18,6 @@ export const actionPendingMessages = {
   apply: "应用中…",
   continue: "继续中…",
   abandon: "放弃中…",
-  archive: "归档中…",
   connect: "连接中…",
   confirm: "确认中…",
   merge: "合并中…",

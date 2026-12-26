@@ -98,11 +98,11 @@ function renderTemplate({
 
 async function confirmCategoryArchive() {
   const confirmDialog = await screen.findByRole("dialog", {
-    name: "归档该分类？",
+    name: "删除该分类？",
   });
   fireEvent.click(
     within(confirmDialog).getByRole("button", {
-      name: "归档",
+      name: "删除",
     }),
   );
 }
@@ -162,7 +162,7 @@ describe("CategoriesActionStateTemplate", () => {
   it.each([
     ["新增", "新增分类", "新增分类", "新增成功"],
     ["编辑", "编辑餐饮", "保存", "保存成功"],
-    ["归档", "编辑餐饮", "归档该分类", "归档成功"],
+    ["删除", "编辑餐饮", "删除该分类", "删除成功"],
   ])(
     "%s 成功后关闭弹窗、显示提示并支持再次提交",
     async (_, opener, submit, message) => {
@@ -175,7 +175,7 @@ describe("CategoriesActionStateTemplate", () => {
         archiveCategoryAction: action,
       });
       expect(
-        screen.queryByText(/新增成功|保存成功|归档成功/),
+        screen.queryByText(/新增成功|保存成功|删除成功/),
       ).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "展开日常购物" }));
 
@@ -192,7 +192,7 @@ describe("CategoriesActionStateTemplate", () => {
           },
         );
         fireEvent.click(within(dialog).getByRole("button", { name: submit }));
-        if (submit === "归档该分类") {
+        if (submit === "删除该分类") {
           await confirmCategoryArchive();
         }
 
@@ -230,7 +230,7 @@ describe("CategoriesActionStateTemplate", () => {
         fireEvent.click(within(status).getByRole("button", { name: "关闭" }));
         await waitFor(() =>
           expect(
-            screen.queryByText(/新增成功|保存成功|归档成功/),
+            screen.queryByText(/新增成功|保存成功|删除成功/),
           ).not.toBeInTheDocument(),
         );
       }
@@ -248,10 +248,10 @@ describe("CategoriesActionStateTemplate", () => {
     const dialog = screen.getByRole("dialog", { name: "编辑分类" });
     const nameInput = within(dialog).getByRole("textbox", { name: "分类名称" });
     fireEvent.change(nameInput, { target: { value: "外食" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "归档该分类" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "删除该分类" }));
     await confirmCategoryArchive();
 
-    const confirmDialog = screen.getByRole("dialog", { name: "归档该分类？" });
+    const confirmDialog = screen.getByRole("dialog", { name: "删除该分类？" });
     expect(await within(confirmDialog).findByRole("alert")).toHaveTextContent(
       categoryWriteErrorMessages.archiveFailed,
     );
@@ -260,13 +260,13 @@ describe("CategoriesActionStateTemplate", () => {
     );
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: "归档该分类？" }),
+        screen.queryByRole("dialog", { name: "删除该分类？" }),
       ).not.toBeInTheDocument(),
     );
     expect(dialog).toBeInTheDocument();
     expect(nameInput).toHaveValue("外食");
     expect(
-      screen.queryByText(/新增成功|保存成功|归档成功/),
+      screen.queryByText(/新增成功|保存成功|删除成功/),
     ).not.toBeInTheDocument();
     expect(window.location.pathname).toBe("/categories");
     expect(window.location.search).toBe("");

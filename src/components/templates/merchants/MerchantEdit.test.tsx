@@ -200,11 +200,11 @@ describe("MerchantEditTemplate #1125", () => {
       .spyOn(HTMLFormElement.prototype, "requestSubmit")
       .mockImplementation(() => {});
     renderTemplate();
-    fireEvent.click(screen.getByRole("button", { name: "归档商家" }));
+    fireEvent.click(screen.getByRole("button", { name: "删除商家" }));
     expect(
-      screen.getByRole("heading", { name: "归档商家？" }),
+      screen.getByRole("heading", { name: "删除商家？" }),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "归档商家" }));
+    fireEvent.click(screen.getByRole("button", { name: "删除商家" }));
     expect(submit).toHaveBeenCalledOnce();
     submit.mockRestore();
   });

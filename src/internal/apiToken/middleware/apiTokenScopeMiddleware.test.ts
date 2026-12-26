@@ -76,6 +76,10 @@ function createApp(auth: RequestDependencies["auth"]) {
     handler("updateTransaction");
     return c.json({ ok: true });
   });
+  transactions.delete("/:transactionRecordId", (c) => {
+    handler("deleteTransaction");
+    return c.json({ ok: true });
+  });
   app.route("/ledgers", accounts);
   app.route("/ledgers", merchants);
   app.route("/transactions", transactions);
@@ -222,6 +226,32 @@ describe("apiTokenScopeMiddleware", () => {
 
     await expectForbidden(response, apiTokenErrorCodes.routeForbidden);
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("可记账令牌只能删除自己账本的单条记录，只读令牌不能删除", async () => {
+    const recordPath = "/api/transactions/00000000-0000-4000-8000-000000000046";
+    const writable = createApp(tokenAuth(true));
+    const readOnly = createApp(tokenAuth(false));
+
+    const allowed = await writable.app.request(
+      `${recordPath}?ledgerId=${ledgerId}`,
+      { method: "DELETE" },
+    );
+    const otherLedger = await writable.app.request(
+      `${recordPath}?ledgerId=${otherLedgerId}`,
+      { method: "DELETE" },
+    );
+    const readOnlyResponse = await readOnly.app.request(
+      `${recordPath}?ledgerId=${ledgerId}`,
+      { method: "DELETE" },
+    );
+
+    expect(allowed.status).toBe(200);
+    expect(writable.handler).toHaveBeenCalledTimes(1);
+    expect(writable.handler).toHaveBeenCalledWith("deleteTransaction");
+    await expectForbidden(otherLedger, apiTokenErrorCodes.ledgerForbidden);
+    await expectForbidden(readOnlyResponse, apiTokenErrorCodes.readOnly);
+    expect(readOnly.handler).not.toHaveBeenCalled();
   });
 
   it("网页登录的请求不受限制", async () => {

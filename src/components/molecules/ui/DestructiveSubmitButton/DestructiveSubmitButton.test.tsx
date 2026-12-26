@@ -113,7 +113,7 @@ describe("DestructiveSubmitButton", () => {
         >
           <DestructiveSubmitButton
             {...buttonProps}
-            pendingLabel="归档中…"
+            pendingLabel="删除中…"
             state={state}
           />
         </form>

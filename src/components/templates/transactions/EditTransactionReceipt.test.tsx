@@ -423,7 +423,7 @@ describe("EditTransactionReceiptTemplate", () => {
     expect(receipt.textContent).toContain("合计$12.5");
     expect(receipt.textContent).toContain("USD$12.5");
     expect(receipt.textContent).not.toContain("¥");
-    expect(receipt.textContent).not.toContain("已归档账户");
+    expect(receipt.textContent).not.toContain("已删除的账户");
   });
 
   it("点商家打开商家列表，没有新增商家入口；换商家只换商家本身", async () => {

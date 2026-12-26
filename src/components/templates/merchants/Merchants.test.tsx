@@ -67,7 +67,7 @@ describe("MerchantsTemplate", () => {
   it.each([
     ["created", "保存成功"],
     ["updated", "保存成功"],
-    ["archived", "归档成功"],
+    ["archived", "删除成功"],
   ] as const)(
     "操作后返回列表显示对应成功提示，关闭时清除结果参数并保留筛选：%s",
     async (result, title) => {

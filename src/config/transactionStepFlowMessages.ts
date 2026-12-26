@@ -86,8 +86,8 @@ export const flowMessages = {
     `修改明细 ${index} 金额：${amount}`,
   removeItem: (index: number) => `删除明细 ${index}`,
   chooseAccount: "选择收支账户",
-  // 只读小票里不在可选账户中的付款账户（已归档）。
-  archivedAccount: "已归档账户",
+  // 只读小票里不在可选账户中的付款账户（已删除）。
+  archivedAccount: "已删除的账户",
   changePaymentAccount: (index: number, income: boolean) =>
     `更换${income ? "收款" : "支付"}账户 ${index}`,
   editPaymentAmount: (index: number, amount: string, income: boolean) =>

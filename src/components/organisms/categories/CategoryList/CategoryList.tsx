@@ -453,7 +453,7 @@ export function CategoryList({
                 fullWidth
                 label={categoryArchiveMessages.action}
                 pending={archivePending}
-                pendingLabel={actionPendingMessages.archive}
+                pendingLabel={actionPendingMessages.remove}
                 startIcon={<ArchiveRoundedIcon />}
                 state={archiveState}
                 title={categoryArchiveConfirmMessages.title}
