@@ -9,6 +9,10 @@ const KANA =
   /[\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff\uff66-\uff9f]/;
 // 没认出的假名、汉字：有这些就说明商品名里有查不到的词。
 const MEANINGFUL = /[\u3041-\u3096\u30a1-\u30fa\u3400-\u9fff\uff66-\uff9d]/;
+// OCR 常把边框、印章认成括号引号。
+const STRAY_MARKS = /[「」『』]/g;
+// 量词认丢后剩在末尾的数字（「4コ」→「4」）。
+const TRAILING_COUNT = /(?<=[\u3040-\u30ff\u4e00-\u9fff])\d+$/;
 const KANA_READING = /\([\u3041-\u3096\u30a1-\u30fa\u30fc]+\)/g;
 // 两个假名以内的词（なし、いか、たい…）容易是别的词的一部分，只在前后不是假名时才替换。
 const SHORT_KANA_TERM = 2;
@@ -49,7 +53,9 @@ type Segment = { text: string; term: Term | null };
  * 一个商品词都没有就返回空（不写备注）。
  */
 export function translateReceiptItemName(name: string) {
-  const segments = splitTerms(name.normalize("NFKC").replace(KANA_READING, ""));
+  const segments = splitTerms(
+    name.normalize("NFKC").replace(KANA_READING, "").replace(STRAY_MARKS, ""),
+  );
   const complete = segments.every(
     (segment) => segment.term || !MEANINGFUL.test(segment.text),
   );
@@ -57,7 +63,8 @@ export function translateReceiptItemName(name: string) {
     return segments
       .map((segment) => segment.term?.zh ?? segment.text)
       .join("")
-      .trim();
+      .trim()
+      .replace(TRAILING_COUNT, "");
   return segments
     .flatMap((segment) =>
       segment.term && !segment.term.modifier ? [segment.term.zh] : [],

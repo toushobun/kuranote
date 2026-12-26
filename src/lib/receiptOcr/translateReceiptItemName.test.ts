@@ -36,4 +36,13 @@ describe("translateReceiptItemName（#1464）", () => {
   it("只有数字、英文、符号时原样保留", () => {
     expect(translateReceiptItemName("ABC-123")).toBe("ABC-123");
   });
+
+  it("7-Eleven 的葡萄干黄油卷（OCR 把「入り」认成片假名时也算）", () => {
+    expect(translateReceiptItemName("7Pマーガリン入りレーズンバター4コ")).toBe(
+      "葡萄干黄油卷",
+    );
+    expect(translateReceiptItemName("7Pマーカリンイリレースンハター4」")).toBe(
+      "葡萄干黄油卷",
+    );
+  });
 });
