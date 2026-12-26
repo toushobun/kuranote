@@ -6,6 +6,7 @@ import {
 
 const merchants = [
   { id: "seven", name: "セブン-イレブン", searchTexts: [] },
+  { id: "kohyo", name: "KOHYO超市", searchTexts: [] },
   {
     id: "hanamasa",
     name: "ハナマサ",
@@ -34,6 +35,10 @@ describe("matchReceiptMerchant", () => {
     expect(matchReceiptMerchant("セブンイレブン 渋谷店", merchants)).toBe(
       "seven",
     );
+  });
+  it("商家名包含店名里的一个词时也匹配（3 个字以上）", () => {
+    expect(matchReceiptMerchant("KOHYO SUFRMARKE", merchants)).toBe("kohyo");
+    expect(matchReceiptMerchant("JR 森ノ宮", merchants)).toBeNull();
   });
   it("商家备注不参与匹配，没有店名或找不到时返回 null", () => {
     expect(matchReceiptMerchant("ローソン 新宿店", merchants)).toBeNull();
