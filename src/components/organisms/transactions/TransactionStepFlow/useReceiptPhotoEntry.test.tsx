@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("拍照记账（#1420）", () => {
-  it("识别中显示「识别中…」，识别后填好商家、时间、明细备注、分类（没记过的用商家常用分类）与税费", async () => {
+  it("识别中显示「识别中…」且不能保存，识别后填好商家、时间、明细备注、分类（没记过的用商家常用分类）与税费", async () => {
     let finish: (value: unknown) => void = () => {};
     mocks.recognizeReceipt.mockReturnValue(
       new Promise((resolve) => {
@@ -66,6 +66,7 @@ describe("拍照记账（#1420）", () => {
     );
     const { props } = renderTransactionFlow({ itemsOptions, photoRequest });
     expect(await screen.findByText("识别中…")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "保存记账" })).toBeDisabled();
     expect(mocks.uploadReceiptPhoto).toHaveBeenCalledWith(
       photoRequest.file,
       "ledger-1",
@@ -91,6 +92,7 @@ describe("拍照记账（#1420）", () => {
     expect(screen.getByText("餐饮")).toBeInTheDocument();
     expect(screen.getByText("饮料")).toBeInTheDocument();
     expect(screen.queryByText("识别中…")).toBeNull();
+    expect(screen.getByRole("button", { name: "保存记账" })).toBeEnabled();
     expect(props.onMerchantSelect).toHaveBeenCalledWith(
       expect.objectContaining({ id: "life" }),
     );
