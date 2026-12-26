@@ -62,22 +62,11 @@ describe("AccountStep", () => {
     setup();
     expect(screen.queryByRole("button", { name: "新增账户" })).toBeNull();
   });
-  it("账户有多个币种时格子写币种，只有一个币种时不写", () => {
-    const { rerender, props } = setup();
+  it("格子只写账户名，不写币种", () => {
+    setup();
     expect(
-      within(screen.getByRole("radio", { name: "现金 JPY" })).getByText("JPY"),
-    ).toBeInTheDocument();
-    rerender(
-      <AccountStep
-        {...props}
-        accounts={flowFixture.accounts.filter(
-          ({ currency }) => currency === "JPY",
-        )}
-      />,
-    );
-    expect(
-      within(screen.getByRole("radio", { name: "现金 JPY" })).queryByText(
-        "JPY",
+      within(screen.getByRole("radio", { name: "招商银行卡 CNY" })).queryByText(
+        "CNY",
       ),
     ).toBeNull();
   });

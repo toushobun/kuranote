@@ -1,24 +1,17 @@
 "use client";
 import { useState } from "react";
-import AddIcon from "@mui/icons-material/Add";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { routePaths } from "config/paths";
-import {
-  flowMessages,
-  pickerDrawerMessages,
-} from "config/transactionStepFlowMessages";
+import { pickerDrawerMessages } from "config/transactionStepFlowMessages";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { EmbeddedPageOverlay } from "molecules/ui/EmbeddedPageOverlay/EmbeddedPageOverlay";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
-import {
-  AccountStep,
-  useAddAccountAndSelect,
-} from "organisms/transactions/AccountStep/AccountStep";
+import { AccountStep } from "organisms/transactions/AccountStep/AccountStep";
 import type { AccountStepProps } from "organisms/transactions/AccountStep/AccountStep.types";
 
 /**
- * 小票（收支、账户周转）的选账户抽屉：头部设置可新增账户（新增后直接选中）、
- * 打开账户管理（叠在记账页上，草稿不丢）与切换每行个数，和选商家抽屉一致。
+ * 小票（收支、账户周转）的选账户抽屉：头部设置可打开账户管理（叠在记账页上，草稿不丢）
+ * 与切换每行个数，和选商家抽屉一致；新增账户统一在账户管理页，没有可选账户时空状态保留新增入口。
  */
 export function ReceiptAccountDrawer({
   open,
@@ -34,7 +27,6 @@ export function ReceiptAccountDrawer({
 }) {
   const [managing, setManaging] = useState(false);
   const { columns, pending, changeColumns } = usePickerColumns("account");
-  const addAccount = useAddAccountAndSelect(step);
   return (
     <TransactionBottomEditorDrawer
       open={open}
@@ -46,15 +38,6 @@ export function ReceiptAccountDrawer({
         pending,
         onColumnsChange: changeColumns,
         actions: [
-          ...(addAccount
-            ? [
-                {
-                  label: flowMessages.addAccount,
-                  icon: <AddIcon />,
-                  onClick: addAccount,
-                },
-              ]
-            : []),
           {
             label: pickerDrawerMessages.manageAccounts,
             icon: <ListAltOutlinedIcon />,

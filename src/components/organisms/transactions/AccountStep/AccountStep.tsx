@@ -18,7 +18,7 @@ import type { AccountStepProps } from "./AccountStep.types";
 const recommendedSectionKey = "recommended";
 
 /** 打开新增账户层，新增成功后直接选中该账户；没有新增入口时返回 undefined。 */
-export function useAddAccountAndSelect({
+function useAddAccountAndSelect({
   onAddAccount,
   onSelect,
 }: Pick<AccountStepProps, "onAddAccount" | "onSelect">) {
@@ -37,7 +37,7 @@ export function useAddAccountAndSelect({
 
 /**
  * 收支账户选择（#943）：与选商家相同的左栏 + 网格（左栏为推荐与各账户类型）。
- * 账户名按持有人个性色显示，持有人不另写；账户有多个币种时格子下方写币种。
+ * 格子只写账户名，按持有人个性色显示（持有人、币种不另写）。
  */
 export function AccountStep(props: AccountStepProps) {
   const columns = props.columns ?? defaultPickerColumns;
@@ -65,8 +65,6 @@ export function AccountStep(props: AccountStepProps) {
     );
   }
 
-  const showCurrency =
-    new Set(props.accounts.map((account) => account.currency)).size > 1;
   const recommended = (props.recommendedAccountIds ?? []).flatMap((id) =>
     props.accounts.filter((account) => account.id === id),
   );
@@ -93,7 +91,6 @@ export function AccountStep(props: AccountStepProps) {
         label={account.name}
         labelSx={accountColorTextSx(account.color) ?? undefined}
         radioLabel={prefix ? `${prefix} ${radioLabel}` : radioLabel}
-        subtitle={showCurrency ? account.currency : undefined}
         icon={
           <EntityAvatar
             kind="account"

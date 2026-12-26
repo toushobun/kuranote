@@ -13,7 +13,6 @@ import type { MerchantEntrySuggestions } from "internal/transaction";
 import {
   ReceiptCreationTestProviders,
   submitReceiptCreation,
-  openPickerMenuItem,
 } from "test/receiptCreation";
 import {
   addEntryPaymentAccount,
@@ -298,7 +297,7 @@ describe("NewTransactionStepFlow", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: "添加付款账户" }),
     );
-    openPickerMenuItem("新增账户");
+    click("新增账户");
     await submitReceiptCreation("account", "新账户");
     await screen.findByRole("button", { name: "更换支付账户 1" });
     expect(paymentLine()).toHaveTextContent("新账户");

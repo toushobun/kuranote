@@ -1,8 +1,5 @@
 import { expect } from "vitest";
-import {
-  receiptCreationPayments,
-  createdAccount,
-} from "test/mocks/receiptCreation";
+import { createdAccount } from "test/mocks/receiptCreation";
 export { receiptCreationPayments } from "test/mocks/receiptCreation";
 import { receiptCreationData } from "test/mocks/receiptCreation";
 export { receiptCreationData } from "test/mocks/receiptCreation";
@@ -53,19 +50,10 @@ export async function submitReceiptCreation(
   );
 }
 
-export function expectCreatedReceiptPayment(
-  form: HTMLFormElement,
-  row: number,
-) {
+/** 账本还没有账户时从选账户抽屉空状态新增，新账户写进小票付款，明细不变。 */
+export function expectCreatedFirstPayment(form: HTMLFormElement) {
   const data = new FormData(form);
-  expect(data.getAll("paymentAccountId")).toEqual(
-    receiptCreationPayments.map((payment, index) =>
-      index === row - 1 ? createdAccount.id : payment.accountId,
-    ),
-  );
-  expect(data.getAll("paymentAmount")).toEqual(
-    receiptCreationPayments.map((payment) => payment.amount),
-  );
+  expect(data.get("accountId")).toBe(createdAccount.id);
   expect(data.getAll("itemAmount")).toEqual(["800"]);
 }
 

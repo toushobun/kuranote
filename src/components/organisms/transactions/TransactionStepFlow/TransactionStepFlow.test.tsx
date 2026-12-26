@@ -16,10 +16,9 @@ import {
   receiptCreationData,
   addMerchantFromSearch,
   receiptCreationPayments,
-  expectCreatedReceiptPayment,
+  expectCreatedFirstPayment,
   submitReceiptCreation,
   waitMerchantDrawerClosed,
-  openPickerMenuItem,
 } from "test/receiptCreation";
 import {
   act,
@@ -1322,11 +1321,13 @@ describe("TransactionStepFlow 页内新增", () => {
   async function setupCreationFlow(
     initialPayments: TransactionFormInitialValues["payments"] = receiptCreationPayments,
     creation = receiptCreationData(),
+    accounts = flowFixture.accounts,
   ) {
     const view = renderEntryComponent(
       <ReceiptCreationProvider data={creation}>
         <TransactionStepFlow
           {...flowFixture}
+          accounts={accounts}
           suggestionsMerchantId="seven"
           suggestions={emptySuggestions}
           itemsOptions={{
@@ -1358,26 +1359,23 @@ describe("TransactionStepFlow 页内新增", () => {
     expect(new FormData(form).get("accountId")).toBe("paypay");
   });
 
-  it.each([1, 2])(
-    "在新增小票第 %i 行取消不改内容，保存后只替换发起行",
-    async (row) => {
-      const { form } = await setupCreationFlow();
-      const before = [...new FormData(form).entries()];
-      click(`更换支付账户 ${row}`);
-      openPickerMenuItem("新增账户");
-      fireEvent.change(await screen.findByLabelText(/账户名称/), {
-        target: { value: "取消的内容" },
-      });
-      click("取消");
-      click("放弃修改");
-      await screen.findByRole("button", { name: "设置" });
-      expect([...new FormData(form).entries()]).toEqual(before);
-      openPickerMenuItem("新增账户");
-      await submitReceiptCreation("account", "新账户");
-      await screen.findByRole("button", { name: `更换支付账户 ${row}` });
-      expectCreatedReceiptPayment(form, row);
-    },
-  );
+  it("还没有账户时从空状态新增：取消不改内容，保存后写进付款", async () => {
+    const { form } = await setupCreationFlow([], receiptCreationData(), []);
+    const before = [...new FormData(form).entries()];
+    click("添加付款账户");
+    click("新增账户");
+    fireEvent.change(await screen.findByLabelText(/账户名称/), {
+      target: { value: "取消的内容" },
+    });
+    click("取消");
+    click("放弃修改");
+    await screen.findByRole("button", { name: "新增账户" });
+    expect([...new FormData(form).entries()]).toEqual(before);
+    click("新增账户");
+    await submitReceiptCreation("account", "新账户");
+    await screen.findByRole("button", { name: "更换支付账户 1" });
+    expectCreatedFirstPayment(form);
+  });
   it("后退先确认全屏商家自身，放弃后保留父小票和抽屉搜索，再后退只关抽屉", async () => {
     const { container, form } = await setupCreationFlow();
     const before = [...new FormData(form).entries()];
@@ -1465,10 +1463,10 @@ describe("TransactionStepFlow 页内新增", () => {
     },
   );
   it("新增账户的金额键盘后退丢弃草稿，第二次后退关闭干净的账户层", async () => {
-    const { form } = await setupCreationFlow();
+    const { form } = await setupCreationFlow([], receiptCreationData(), []);
     const before = [...new FormData(form).entries()];
-    click("更换支付账户 1");
-    openPickerMenuItem("新增账户");
+    click("添加付款账户");
+    click("新增账户");
     const balance = await screen.findByLabelText("初始金额");
     fireEvent.focus(balance);
     await screen.findByLabelText("金额计算器");
@@ -1477,7 +1475,7 @@ describe("TransactionStepFlow 页内新增", () => {
     await waitKeypadClosed();
     expect(balance).toHaveValue("0");
     await backFromGuard();
-    await screen.findByRole("button", { name: "设置" });
+    await screen.findByRole("button", { name: "新增账户" });
     expect(screen.queryByRole("dialog", { name: "尚未保存" })).toBeNull();
     expect([...new FormData(form).entries()]).toEqual(before);
   });
