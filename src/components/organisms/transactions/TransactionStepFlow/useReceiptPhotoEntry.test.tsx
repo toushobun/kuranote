@@ -1,0 +1,126 @@
+import { screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setupGuardHistoryMock } from "test/mockGuardHistory";
+import { receiptTaxItemsOptions } from "test/mocks/transactionReceipt";
+import { renderTransactionFlow } from "test/transactionStepFlow";
+
+setupGuardHistoryMock();
+
+const mocks = vi.hoisted(() => ({
+  recognizeReceipt: vi.fn(),
+  uploadReceiptPhoto: vi.fn(),
+}));
+vi.mock("lib/receiptOcr/receiptOcrEngine", () => ({
+  recognizeReceipt: mocks.recognizeReceipt,
+}));
+vi.mock("utils/transactionPhotoUpload", () => ({
+  uploadReceiptPhoto: mocks.uploadReceiptPhoto,
+}));
+vi.mock("utils/transactionAttachmentClient", () => ({
+  loadReceiptPhotos: vi.fn().mockResolvedValue([]),
+  discardReceiptPhoto: vi.fn().mockResolvedValue(undefined),
+}));
+
+const fetchMock = vi.fn();
+const itemsOptions = { ...receiptTaxItemsOptions, initialItems: [] };
+const photoRequest = {
+  id: 1,
+  file: new File(["receipt"], "receipt.jpg", { type: "image/jpeg" }),
+};
+const fields = {
+  total: 1650,
+  date: "2026-12-20",
+  time: "18:05",
+  registrationNumber: null,
+  storeName: "ライフ 新宿店",
+};
+
+beforeEach(() => {
+  Object.assign(URL, {
+    createObjectURL: vi.fn(() => "blob:receipt"),
+    revokeObjectURL: vi.fn(),
+  });
+  mocks.uploadReceiptPhoto.mockReturnValue(new Promise(() => {}));
+  fetchMock.mockResolvedValue(
+    new Response(JSON.stringify([{ note: "お弁当", categoryId: "lunch" }])),
+  );
+  vi.stubGlobal("fetch", fetchMock);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+describe("拍照记账（#1420）", () => {
+  it("识别中显示「识别中…」，识别后填好商家、时间、明细备注、分类与税费", async () => {
+    let finish: (value: unknown) => void = () => {};
+    mocks.recognizeReceipt.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { props } = renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("识别中…")).toBeInTheDocument();
+    expect(mocks.uploadReceiptPhoto).toHaveBeenCalledWith(
+      photoRequest.file,
+      "ledger-1",
+    );
+
+    finish({
+      fields,
+      receiptItems: {
+        items: [
+          { name: "お弁当", amount: 1000 },
+          { name: "お茶", amount: 500 },
+        ],
+        tax: 150,
+        matchesTotal: true,
+      },
+    });
+
+    expect(await screen.findByText("お弁当")).toBeInTheDocument();
+    expect(screen.getByText("お茶")).toBeInTheDocument();
+    expect(screen.getAllByText("税费").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("¥150").length).toBeGreaterThan(0);
+    expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(screen.queryByText("识别中…")).toBeNull();
+    expect(props.onMerchantSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "life" }),
+    );
+    expect(screen.getByText(/12月20日 18:05/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/transactions/item-note-categories",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          ledgerId: "ledger-1",
+          notes: ["お弁当", "お茶"],
+        }),
+      }),
+    );
+  });
+
+  it("明细对不上合计时只填一条合计", async () => {
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: {
+        items: [{ name: "お弁当", amount: 1000 }],
+        tax: 0,
+        matchesTotal: false,
+      },
+    });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect((await screen.findAllByText("¥1,650")).length).toBeGreaterThan(0);
+    expect(screen.getByText("未选择分类")).toBeInTheDocument();
+    expect(screen.queryByText("お弁当")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("识别失败时提示「识别失败」，照片留着", async () => {
+    mocks.recognizeReceipt.mockRejectedValue(new Error("model"));
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("识别失败")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("识别中…")).toBeNull());
+    expect(mocks.uploadReceiptPhoto).toHaveBeenCalledTimes(1);
+  });
+});

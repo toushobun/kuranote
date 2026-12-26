@@ -1,0 +1,144 @@
+"use client";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { transactionEntryApiPaths } from "config/paths";
+import type { ItemNoteCategory } from "internal/transaction";
+import { fetchClientJson } from "lib/api/clientQuery";
+import { buildReceiptPhotoDraft } from "lib/receiptOcr/receiptPhotoDraft";
+import type { ReceiptPhotoController } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
+import type { useTransactionForm } from "organisms/transactions/TransactionForm/useTransactionForm";
+import type { TransactionStepFlowProps } from "./TransactionStepFlow.types";
+
+export type ReceiptPhotoEntryStatus = "recognizing" | "failed" | null;
+
+/** 拍照记账带进来的照片；id 变了就重新识别。 */
+export type ReceiptPhotoRequest = { id: number; file: File };
+
+/**
+ * 拍照记账（#1420）：照片加进小票并在手机上本地识别，
+ * 识别出的商家、时间、明细（商品名写进备注）、外税「税费」填进小票。
+ */
+export function useReceiptPhotoEntry({
+  form,
+  photos,
+  props,
+}: {
+  form: ReturnType<typeof useTransactionForm>;
+  photos: ReceiptPhotoController;
+  props: TransactionStepFlowProps;
+}) {
+  const [status, setStatus] = useState<ReceiptPhotoEntryStatus>(null);
+  const handledRequestId = useRef<number | null>(null);
+  const pendingAccountMerchantId = useRef<string | null>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  const categoryOptions = props.itemsOptions?.categoryOptions ?? [];
+
+  async function loadNoteCategories(notes: string[]) {
+    if (notes.length === 0) return new Map<string, string>();
+    const result = await fetchClientJson<ItemNoteCategory[]>(
+      transactionEntryApiPaths.itemNoteCategories,
+      undefined,
+      { ledgerId: props.ledgerId, notes },
+    );
+    return new Map(
+      (result ?? [])
+        .filter(({ categoryId }) =>
+          categoryOptions.some((category) => category.id === categoryId),
+        )
+        .map(({ note, categoryId }) => [note, categoryId]),
+    );
+  }
+
+  async function recognize(file: File) {
+    photos.addFiles([file]);
+    setStatus("recognizing");
+    try {
+      const { recognizeReceipt } =
+        await import("lib/receiptOcr/receiptOcrEngine");
+      const draft = buildReceiptPhotoDraft(
+        await recognizeReceipt(file),
+        props.merchants,
+      );
+      if (!draft) throw new Error("receipt not recognized");
+      // 以前记过同样备注（含数量）的优先，其次是同一商品名。
+      const noteCategories = await loadNoteCategories([
+        ...new Set(
+          draft.items.flatMap((item) =>
+            [item.note, item.name].filter((text): text is string => !!text),
+          ),
+        ),
+      ]);
+      if (!mounted.current) return;
+      const merchant = props.merchants.find(
+        (item) => item.id === draft.merchantId,
+      );
+      if (merchant && !form.selectedMerchantId) {
+        form.handleMerchantChange(merchant.id);
+        props.onMerchantSelect(merchant);
+        if (merchant.hasTransactions)
+          pendingAccountMerchantId.current = merchant.id;
+      }
+      if (draft.date) form.handleDateChange(draft.date);
+      if (draft.time) form.handleTimeChange(draft.time);
+      for (const item of draft.items) {
+        const id = form.addItem(
+          (item.note && noteCategories.get(item.note)) ??
+            (item.name && noteCategories.get(item.name)) ??
+            "",
+          String(item.amount),
+          null,
+          null,
+          null,
+        );
+        if (item.note) form.updateItem(id, { note: item.note });
+      }
+      const taxCategory = categoryOptions.find(
+        (category) => category.systemKey === "consumption_tax",
+      );
+      if (draft.tax > 0 && taxCategory)
+        form.addItem(taxCategory.id, String(draft.tax), null, null, null);
+      setStatus(null);
+    } catch {
+      if (mounted.current) setStatus("failed");
+    }
+  }
+
+  const startRequest = useEffectEvent((request: ReceiptPhotoRequest) => {
+    if (handledRequestId.current === request.id) return;
+    handledRequestId.current = request.id;
+    void recognize(request.file);
+  });
+  const request = props.photoRequest;
+  useEffect(() => {
+    if (request) startRequest(request);
+  }, [request]);
+
+  // 识别出的商家有记账记录时，付款账户沿用这个商家平时的账户。
+  const applyAccount = useEffectEvent(() => {
+    const merchantId = pendingAccountMerchantId.current;
+    if (
+      !merchantId ||
+      props.suggestionsMerchantId !== merchantId ||
+      !props.suggestions
+    )
+      return;
+    pendingAccountMerchantId.current = null;
+    const primary = form.payments[0];
+    const account = props.accounts.find(
+      (item) => item.id === props.suggestions?.recommendedAccountIds[0],
+    );
+    if (!primary || primary.accountId || !account) return;
+    form.handlePaymentAccountChange(primary.key, account.id);
+    props.onAccountSelect(account);
+  });
+  useEffect(() => {
+    applyAccount();
+  }, [props.suggestions, props.suggestionsMerchantId]);
+
+  return status;
+}

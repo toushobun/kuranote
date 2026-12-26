@@ -6517,6 +6517,31 @@ $$;
 ALTER FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."load_item_note_categories"("p_ledger_id" "uuid", "p_notes" "text"[]) RETURNS "jsonb"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'note', picked.note, 'categoryId', picked.category_id
+    ) order by picked.note), '[]'::jsonb)
+    from (
+        select distinct on (i.note) i.note, i.category_id
+        from public.transaction_item i
+        join public.transaction_record r on r.id = i.transaction_record_id and r.ledger_id = i.ledger_id
+        join public.category c on c.id = i.category_id and c.ledger_id = i.ledger_id
+        where i.ledger_id = p_ledger_id
+          and i.note = any(p_notes)
+          and r.status = 'active'
+          and c.parent_id is not null and not c.is_archived
+          and public.current_user_is_active_ledger_member(p_ledger_id)
+        order by i.note, r.transaction_at desc, r.created_at desc, i.id desc
+    ) picked;
+$$;
+
+
+ALTER FUNCTION "public"."load_item_note_categories"("p_ledger_id" "uuid", "p_notes" "text"[]) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."load_ledger_activities"("p_ledger_id" "uuid", "p_limit" integer DEFAULT 30, "p_before_created_at" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_before_id" "uuid" DEFAULT NULL::"uuid", "p_actor_user_id" "uuid" DEFAULT NULL::"uuid", "p_target_type" "text" DEFAULT NULL::"text") RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -17480,6 +17505,11 @@ GRANT ALL ON FUNCTION "public"."load_filtered_transaction_page"("p_ledger_id" "u
 
 REVOKE ALL ON FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."load_item_note_categories"("p_ledger_id" "uuid", "p_notes" "text"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_item_note_categories"("p_ledger_id" "uuid", "p_notes" "text"[]) TO "authenticated";
 
 
 

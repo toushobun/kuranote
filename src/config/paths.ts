@@ -173,6 +173,7 @@ export const transactionEntryApiPaths = {
       ledgerId,
       merchantId,
     })}`,
+  itemNoteCategories: "/api/transactions/item-note-categories",
 };
 
 /** 记账后台上传（#1270）。 */

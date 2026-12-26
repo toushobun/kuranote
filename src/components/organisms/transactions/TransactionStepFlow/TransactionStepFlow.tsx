@@ -87,6 +87,7 @@ function TransactionStepFlowContent(
             successMessage={w.saveState.success}
             saving={w.saving}
             itemsLoading={w.itemsLoading}
+            photoEntryStatus={w.photoEntryStatus}
             paymentsLoading={w.paymentsLoading}
             onMerchantClick={w.merchantPicker.openPicker}
             onAccountSelect={props.onAccountSelect}
@@ -111,6 +112,7 @@ function TransactionStepFlowContent(
         open={props.active && w.methodOpen}
         onClose={() => w.setMethodOpen(false)}
         onMethodChange={props.onMethodChange}
+        onPhotoSelect={props.onPhotoSelect}
       />
       <UnsavedChangesDialog {...w.dialogProps} />
     </BackLayerScope>

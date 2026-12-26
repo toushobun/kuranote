@@ -1,6 +1,9 @@
 import { z } from "@hono/zod-openapi";
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
-import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
+import {
+  itemNoteCategoriesMaxNotes,
+  transactionItemNoteMaxLength,
+} from "config/transactionItemLimits";
 import {
   parseTimeZoneOffsetMinutes,
   toTransactionTimestamp,
@@ -746,6 +749,18 @@ export const merchantEntrySuggestionsSchema = z.object({
     }),
   ),
 });
+/** #1420：拍照记账按识别出的商品名（明细备注）带出以前记过的分类。 */
+export const itemNoteCategoriesInputSchema =
+  transactionLedgerQuerySchema.extend({
+    notes: z
+      .array(z.string().trim().min(1).max(transactionItemNoteMaxLength))
+      .min(1)
+      .max(itemNoteCategoriesMaxNotes),
+  });
+export const itemNoteCategoriesSchema = z.array(
+  z.object({ note: z.string(), categoryId: z.string().uuid() }),
+);
+export type ItemNoteCategory = z.infer<typeof itemNoteCategoriesSchema>[number];
 export const frequentMerchantsSchema = z.array(
   z.object({
     merchantId: z.string().uuid(),
