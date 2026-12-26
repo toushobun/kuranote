@@ -9,6 +9,7 @@ export const activityLogMessages = {
   yesterday: "昨天",
   undo: "撤回",
   undone: "已撤回",
+  undoSuccess: "撤回成功",
   viewRecord: "查看记录",
   close: "关闭",
   loadMoreFailed: "读取失败，请稍后重试。",

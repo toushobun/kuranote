@@ -128,7 +128,7 @@ describe("useTransactionBatchDelete", () => {
   });
 
   describe("左滑删除一笔", () => {
-    it("确认后只删这一笔，删掉时不弹结果提示", async () => {
+    it("确认后只删这一笔，删掉时提示删除成功", async () => {
       const deleteAction = vi.fn().mockResolvedValue({
         summary: { deletedCount: 1, skipped: noneSkipped },
       });
@@ -144,7 +144,10 @@ describe("useTransactionBatchDelete", () => {
 
       await waitFor(() => expect(onDeleted).toHaveBeenCalled());
       expect(deleteAction).toHaveBeenCalledWith(["a"]);
-      expect(result.current.feedback).toBeNull();
+      expect(result.current.feedback).toEqual({
+        description: null,
+        title: "删除成功",
+      });
     });
 
     it("没删掉时说明原因", async () => {

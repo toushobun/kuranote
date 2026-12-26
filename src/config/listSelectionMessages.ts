@@ -12,4 +12,5 @@ export const listSelectionMessages = {
 export const listRowSwipeMessages = {
   copy: "复制",
   delete: "删除",
+  deleteSuccess: "删除成功",
 } as const;

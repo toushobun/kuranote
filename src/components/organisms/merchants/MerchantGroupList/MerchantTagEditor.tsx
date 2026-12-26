@@ -14,8 +14,10 @@ import { actionPendingMessages } from "config/actionPendingMessages";
 import { defaultMerchantTagIcon } from "config/merchantTagIcons";
 import { merchantText } from "config/merchantText";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
+import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { MerchantFailureFeedback } from "organisms/merchants/MerchantFailureFeedback/MerchantFailureFeedback";
 import { MerchantTagIconField } from "organisms/merchants/MerchantTagIconField/MerchantTagIconField";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import type {
   MerchantTag,
   MerchantTagActionState,
@@ -51,6 +53,7 @@ export function MerchantTagEditor({
   const [shown, setShown] = useState(target);
   const [name, setName] = useState("");
   const [icon, setIcon] = useState<string>(defaultMerchantTagIcon);
+  const [successTitle, setSuccessTitle] = useState<string | null>(null);
   if (target && target !== shown) {
     setShown(target);
     setName(target.kind === "edit" ? target.tag.name : "");
@@ -62,7 +65,10 @@ export function MerchantTagEditor({
   ): MerchantTagStateAction {
     return async (previousState, formData) => {
       const nextState = await action(previousState, formData);
-      if (!nextState.error) onClose();
+      if (!nextState.error) {
+        onClose();
+        setSuccessTitle(nextState.success ?? null);
+      }
       return nextState;
     };
   }
@@ -170,6 +176,12 @@ export function MerchantTagEditor({
       <MerchantFailureFeedback
         state={archiveState}
         title={merchantText.categoryArchiveErrorTitle}
+      />
+      <SuccessFeedbackDialog
+        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+        onClose={() => setSuccessTitle(null)}
+        open={successTitle !== null}
+        title={successTitle ?? ""}
       />
     </>
   );
