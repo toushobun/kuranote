@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { MouseEvent } from "react";
 
 import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
@@ -16,7 +17,7 @@ type DashboardMonthSummaryCardProps = {
   hasLedger?: boolean;
   monthLabel: string;
   /** 无账本时「创建第一个账本」：打开创建账本向导。 */
-  onCreateLedger?: () => void;
+  onCreateLedger?: (event: MouseEvent) => void;
 };
 
 export function DashboardMonthSummaryCard({
@@ -97,7 +98,7 @@ export function DashboardMonthSummaryCard({
 function DashboardNoLedgerAccountState({
   onCreateLedger,
 }: {
-  onCreateLedger?: () => void;
+  onCreateLedger?: (event: MouseEvent) => void;
 }) {
   return (
     <Stack

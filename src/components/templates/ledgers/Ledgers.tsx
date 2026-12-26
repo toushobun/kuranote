@@ -13,6 +13,7 @@ import Typography from "@mui/material/Typography";
 import {
   createElement,
   type ElementType,
+  type MouseEvent,
   useEffect,
   useRef,
   useState,
@@ -140,7 +141,7 @@ export function LedgersTemplate({
       stickyHeader
       action={
         <CreateButton
-          onClick={() => setupWizard.openWizard("create")}
+          onClick={(event) => setupWizard.openWizard("create", event)}
           pending={
             setupWizard.state.status === "loading" &&
             setupWizard.state.intent === "create"
@@ -187,7 +188,7 @@ export function LedgersTemplate({
               <LedgerSetupInProgressItem
                 abandonAction={setupWizardActions.wizard.abandonSetup}
                 onAbandoned={setupWizard.closeWizard}
-                onContinue={() => setupWizard.openWizard("resume")}
+                onContinue={(event) => setupWizard.openWizard("resume", event)}
                 pending={
                   setupWizard.state.status === "loading" &&
                   setupWizard.state.intent === "resume"
@@ -341,7 +342,7 @@ function LedgerSetupInProgressItem({
 }: {
   abandonAction: LedgerSetupAbandonAction;
   onAbandoned: () => void;
-  onContinue: () => void;
+  onContinue: (event: MouseEvent) => void;
   pending: boolean;
   setup: LedgerSetupInProgressSummary;
 }) {

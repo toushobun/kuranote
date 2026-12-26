@@ -27,7 +27,8 @@ export function LedgerSetupWizardLauncher({
   completeHref,
   launcher,
 }: LedgerSetupWizardLauncherProps) {
-  const { cancel, closeWizard, retry, state, wizardActions } = launcher;
+  const { cancel, closeWizard, retry, revealed, state, wizardActions } =
+    launcher;
 
   return (
     <>
@@ -43,6 +44,7 @@ export function LedgerSetupWizardLauncher({
           onClose={closeWizard}
           open
           progress={state.view.progress}
+          revealLayer={revealed}
         />
       ) : null}
 
@@ -54,6 +56,7 @@ export function LedgerSetupWizardLauncher({
         }
         onClose={cancel}
         open={state.status === "loading" || state.status === "error"}
+        revealLayer={revealed}
       >
         <Box sx={bodySx}>
           {state.status === "error" ? (

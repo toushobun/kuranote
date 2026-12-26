@@ -30,6 +30,7 @@ import {
   openLedgerSetupAbandonConfirm,
   discardLedgerSetupWizardChanges,
 } from "test/ledgerSetupAbandon";
+import { NavigationTransitionProvider } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import {
@@ -46,7 +47,8 @@ setupGuardHistoryMock();
 const routerRefreshMock = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: routerRefreshMock }),
+  usePathname: () => "/ledgers",
+  useRouter: () => ({ push: vi.fn(), refresh: routerRefreshMock }),
 }));
 
 function LauncherHarness({
@@ -59,6 +61,9 @@ function LauncherHarness({
   return (
     <>
       <button onClick={() => launcher.openWizard("create")}>打开</button>
+      <button onClick={(event) => launcher.openWizard("create", event)}>
+        展开打开
+      </button>
       <button onClick={() => launcher.openWizard("resume")}>继续</button>
       <LedgerSetupWizardLauncher launcher={launcher} />
     </>
@@ -379,5 +384,48 @@ describe("LedgerSetupWizardLauncher", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(routerRefreshMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("从按钮圆形展开打开、收回关闭", () => {
+  afterEach(() => {
+    // @ts-expect-error 测试结束后移除桩函数，恢复 jsdom 未实现的状态。
+    delete document.startViewTransition;
+  });
+
+  it("弹框作为展开的那一层，关闭时缩回按钮", async () => {
+    const directions: (string | null)[] = [];
+    document.startViewTransition = vi.fn((update) => {
+      directions.push(
+        document.documentElement.getAttribute("data-navigation-direction"),
+      );
+      void Promise.resolve().then(update as () => Promise<void>);
+      return { finished: new Promise(() => {}), skipTransition: vi.fn() };
+    }) as unknown as typeof document.startViewTransition;
+    render(
+      <NavigationTransitionProvider>
+        <ConfirmDialogTestProviders>
+          <LauncherHarness
+            actions={createLedgerSetupWizardLauncherActionMocks()}
+          />
+        </ConfirmDialogTestProviders>
+      </NavigationTransitionProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "展开打开" }));
+    const dialog = await findWizardDialog();
+    expect(directions).toEqual(["expand"]);
+    expect(
+      dialog.closest("[data-navigation-reveal-layer]"),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "关闭创建账本向导" }),
+    );
+    await discardLedgerSetupWizardChanges();
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(directions).toEqual(["expand", "collapse"]);
   });
 });

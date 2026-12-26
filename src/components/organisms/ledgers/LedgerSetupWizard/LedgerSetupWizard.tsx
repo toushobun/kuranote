@@ -50,6 +50,8 @@ type LedgerSetupWizardProps = {
   /** 打开时显示在顶部提示条的内容（例如已有创建中账本时的提示）。 */
   initialNotice?: LedgerSetupWizardNotice | null;
   onClose: () => void;
+  /** 从按钮圆形展开打开、关闭时收回（见 WizardDialog revealLayer）。 */
+  revealLayer?: boolean;
   open: boolean;
   /** 打开时的创建中账本进度；有进度时恢复到上次的步骤。 */
   progress: LedgerSetupProgress | null;
@@ -75,6 +77,7 @@ function LedgerSetupWizardContent({
   defaults,
   initialNotice,
   onClose,
+  revealLayer,
   open,
   progress: initialProgress,
 }: LedgerSetupWizardProps) {
@@ -185,6 +188,7 @@ function LedgerSetupWizardContent({
         disabled={busy}
         onClose={guard.requestClose}
         open={open}
+        revealLayer={revealLayer}
         headerContent={
           wizard.completeScreen ? undefined : (
             <>

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import Link from "next/link";
+import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { designTokens } from "theme/theme";
@@ -11,6 +12,7 @@ import {
   useNavigationReturnClick,
   useNavigationTransition,
   useNavigationTransitionClick,
+  useRevealInPage,
 } from "./NavigationTransitionProvider";
 import type { NavigationDirection } from "./NavigationTransitionProvider";
 
@@ -366,6 +368,67 @@ describe("useNavigationReturnClick", () => {
       "data-navigation-direction",
       "back",
     );
+  });
+});
+
+describe("useRevealInPage", () => {
+  function Overlay() {
+    const reveal = useRevealInPage();
+    const [open, setOpen] = useState(false);
+    const toggle = (next: boolean) => {
+      const update = () => setOpen(next);
+      if (!reveal?.(next ? "expand" : "collapse", { x: 5, y: 6 }, update))
+        update();
+    };
+    return (
+      <>
+        <button onClick={() => toggle(true)} type="button">
+          打开
+        </button>
+        <button onClick={() => toggle(false)} type="button">
+          关闭
+        </button>
+        {open ? <div data-testid="layer" /> : null}
+      </>
+    );
+  }
+
+  it("打开：转场里同步更新后才命名那一层，连底部导航一起盖住；关闭：旧画面里命名", () => {
+    const root = document.documentElement;
+    render(
+      <NavigationTransitionProvider>
+        <Overlay />
+      </NavigationTransitionProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "打开" }));
+    expect(screen.queryByTestId("layer")).not.toBeInTheDocument();
+    expect(root).toHaveAttribute("data-navigation-direction", "expand");
+    expect(root).toHaveAttribute("data-navigation-cover-nav");
+    expect(root.style.getPropertyValue("--navigation-origin-x")).toBe("5px");
+    expect(root).not.toHaveAttribute("data-navigation-reveal-phase");
+    act(() => void transitions[0].update());
+    expect(screen.getByTestId("layer")).toBeInTheDocument();
+    expect(root).toHaveAttribute("data-navigation-reveal-phase", "new");
+    expect(navigation.push).not.toHaveBeenCalled();
+    root.removeAttribute("data-navigation-reveal-phase");
+
+    fireEvent.click(screen.getByRole("button", { name: "关闭" }));
+    expect(root).toHaveAttribute("data-navigation-reveal-phase", "old");
+    act(() => void transitions[1].update());
+    expect(screen.queryByTestId("layer")).not.toBeInTheDocument();
+    expect(root).not.toHaveAttribute("data-navigation-reveal-phase");
+  });
+
+  it("不支持 View Transitions 时返回 false，由调用方直接更新", () => {
+    // @ts-expect-error 模拟不支持 View Transitions 的浏览器。
+    delete document.startViewTransition;
+    render(
+      <NavigationTransitionProvider>
+        <Overlay />
+      </NavigationTransitionProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "打开" }));
+    expect(screen.getByTestId("layer")).toBeInTheDocument();
   });
 });
 

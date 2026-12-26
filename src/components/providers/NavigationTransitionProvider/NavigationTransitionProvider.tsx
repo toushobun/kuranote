@@ -2,6 +2,7 @@
 
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { usePathname, useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import {
   createContext,
   useCallback,
@@ -47,6 +48,17 @@ export type NavigationEntry = {
   direction: NavigationDirection;
   origin?: NavigationOrigin;
 };
+/**
+ * 当前页里打开 / 关闭全屏弹层（如创建账本向导）时圆形展开 / 收回：
+ * update 里同步改状态打开或关闭弹层，弹层根元素带 navigationRevealLayerAttribute。
+ * 返回是否已播放动画；为 false 时 update 未执行，调用方照常更新。
+ */
+export type RevealInPage = (
+  direction: "expand" | "collapse",
+  origin: NavigationOrigin,
+  update: () => void,
+) => boolean;
+const RevealInPageContext = createContext<RevealInPage | null>(null);
 const NavigationEntryContext = createContext<
   (() => NavigationEntry | null) | null
 >(null);
@@ -208,8 +220,12 @@ export const navigationTransitionStyles = {
     { zIndex: 1 },
 } as const;
 
-function prefersReducedMotion() {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+/** 支持 View Transitions 且未开启减弱动态效果。 */
+function canAnimate() {
+  return (
+    typeof document.startViewTransition === "function" &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 /** 以 origin 为圆心、能盖满整个视口的半径。 */
@@ -246,50 +262,38 @@ export function NavigationTransitionProvider({
 
   const currentEntry = useCallback(() => entry.current, []);
 
-  const start = useCallback<StartNavigation>(
-    (href, direction, origin, options) => {
-      if (
-        typeof document.startViewTransition !== "function" ||
-        prefersReducedMotion()
-      )
-        return false;
-      const target = new URL(href, window.location.href);
-      if (
-        target.origin !== window.location.origin ||
-        target.pathname === window.location.pathname
-      )
-        return false;
-
+  /**
+   * 设好方向与圆心后开始转场；update 收到 done，新画面提交后调用。
+   * 收回：旧画面里给要缩回的那一层命名；展开：等新画面提交后再命名（见 done）。
+   */
+  const run = useCallback(
+    (
+      direction: NavigationDirection,
+      origin: NavigationOrigin | undefined,
+      options: NavigationOptions | undefined,
+      update: (done: () => void) => void,
+    ) => {
       const root = document.documentElement;
       root.setAttribute(directionAttribute, direction);
-      entry.current = { direction, origin, pathname: target.pathname };
       if (options?.coverNavigation)
         root.setAttribute(coverNavigationAttribute, "");
-      // 收回：旧画面里给要缩回的那一层命名；展开：等新页面提交后再命名（见 done）。
       if (direction === "collapse") root.setAttribute(phaseAttribute, "old");
       if (origin) {
         root.style.setProperty(originX, `${origin.x}px`);
         root.style.setProperty(originY, `${origin.y}px`);
         root.style.setProperty(originRadius, `${coverRadius(origin)}px`);
       }
+      function committed() {
+        if (direction === "expand") root.setAttribute(phaseAttribute, "new");
+        if (direction === "collapse") root.removeAttribute(phaseAttribute);
+      }
       const transition = document.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
-            const timer = window.setTimeout(() => {
-              transition.skipTransition();
-              done();
-            }, maxWait);
-            function done() {
-              window.clearTimeout(timer);
-              finish.current = null;
-              if (direction === "expand")
-                root.setAttribute(phaseAttribute, "new");
-              if (direction === "collapse")
-                root.removeAttribute(phaseAttribute);
+            update(() => {
+              committed();
               resolve();
-            }
-            finish.current = done;
-            router.push(href);
+            });
           }),
       );
       transition.finished.finally(() => {
@@ -299,16 +303,59 @@ export function NavigationTransitionProvider({
         for (const name of [originX, originY, originRadius])
           root.style.removeProperty(name);
       });
+      return transition;
+    },
+    [],
+  );
+
+  const start = useCallback<StartNavigation>(
+    (href, direction, origin, options) => {
+      if (!canAnimate()) return false;
+      const target = new URL(href, window.location.href);
+      if (
+        target.origin !== window.location.origin ||
+        target.pathname === window.location.pathname
+      )
+        return false;
+
+      entry.current = { direction, origin, pathname: target.pathname };
+      const transition = run(direction, origin, options, (committed) => {
+        const timer = window.setTimeout(() => {
+          transition.skipTransition();
+          done();
+        }, maxWait);
+        function done() {
+          window.clearTimeout(timer);
+          finish.current = null;
+          committed();
+        }
+        finish.current = done;
+        router.push(href);
+      });
       return true;
     },
-    [router],
+    [router, run],
+  );
+
+  const revealInPage = useCallback<RevealInPage>(
+    (direction, origin, update) => {
+      if (!canAnimate()) return false;
+      run(direction, origin, { coverNavigation: true }, (committed) => {
+        flushSync(update);
+        committed();
+      });
+      return true;
+    },
+    [run],
   );
 
   return (
     <NavigationTransitionContext.Provider value={start}>
       <NavigationEntryContext.Provider value={currentEntry}>
-        <GlobalStyles styles={navigationTransitionStyles} />
-        {children}
+        <RevealInPageContext.Provider value={revealInPage}>
+          <GlobalStyles styles={navigationTransitionStyles} />
+          {children}
+        </RevealInPageContext.Provider>
       </NavigationEntryContext.Provider>
     </NavigationTransitionContext.Provider>
   );
@@ -326,6 +373,11 @@ export function useNavigationTransition() {
 export function useNavigationEntry() {
   const get = useContext(NavigationEntryContext);
   return useCallback(() => get?.() ?? null, [get]);
+}
+
+/** 取得当前页里圆形展开 / 收回弹层的入口；不在 Provider 内时为 null，调用方直接更新。 */
+export function useRevealInPage() {
+  return useContext(RevealInPageContext);
 }
 
 /** 元素中心的视口坐标，作为圆形展开 / 收回的圆心。 */
