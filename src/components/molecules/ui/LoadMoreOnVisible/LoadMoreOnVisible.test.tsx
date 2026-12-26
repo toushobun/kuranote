@@ -61,6 +61,18 @@ describe("LoadMoreOnVisible", () => {
     expect(onVisible).not.toHaveBeenCalled();
   });
 
+  it("html 只隐藏横向溢出（overflow-y 被算成 auto）时仍以视口为观察根节点", () => {
+    document.documentElement.style.overflowX = "hidden";
+    try {
+      render(
+        <LoadMoreOnVisible enabled isLoading={false} onVisible={vi.fn()} />,
+      );
+      expect(observers[0].options?.root).toBeNull();
+    } finally {
+      document.documentElement.style.overflowX = "";
+    }
+  });
+
   it("正在读取时暂停观察；读取完成仍在视口内可继续加载下一页", () => {
     const onVisible = vi.fn();
     const { rerender } = render(

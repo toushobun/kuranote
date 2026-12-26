@@ -1,3 +1,4 @@
+import { listPageSize } from "config/listPaging";
 import type { CurrentLedger } from "internal/ledger";
 import type {
   AccountOptionDbRow,
@@ -10,7 +11,7 @@ import type {
 } from "internal/db-types";
 import type { ThemeColorKey } from "theme/themeColorTokens";
 
-export const transactionPageSize = 20;
+export const transactionPageSize = listPageSize;
 export const activeTransactionRecordTypes = [
   "normal",
   "transfer",
