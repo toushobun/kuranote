@@ -1,9 +1,11 @@
+import { matchReceiptChainMerchant } from "./receiptChainMerchant";
 import { translateReceiptItemName } from "./translateReceiptItemName";
 import type { ReceiptOcrResult } from "./receiptOcrEngine";
 
 type MatchableMerchant = {
   id: string;
   name: string;
+  icon_url?: string | null;
   searchTexts: readonly { kind: "formal" | "alias" | "note"; text: string }[];
 };
 
@@ -71,14 +73,18 @@ export function matchReceiptMerchant(
 
 /** 认不出合计也认不出明细时返回 null（显示「识别失败」）。 */
 export function buildReceiptPhotoDraft(
-  result: Pick<ReceiptOcrResult, "fields" | "receiptItems">,
+  result: Pick<ReceiptOcrResult, "fields" | "receiptItems"> &
+    Partial<Pick<ReceiptOcrResult, "text">>,
   merchants: readonly MatchableMerchant[],
 ): ReceiptPhotoDraft | null {
-  const { fields, receiptItems } = result;
+  const { fields, receiptItems, text = "" } = result;
   const splitItems = receiptItems.matchesTotal && receiptItems.items.length > 0;
   if (!splitItems && fields.total === null) return null;
   return {
-    merchantId: matchReceiptMerchant(fields.storeName, merchants),
+    // 店名对不上（logo 认不准、商家名写成中文或简称）时，再按全文里的连锁店名找。
+    merchantId:
+      matchReceiptMerchant(fields.storeName, merchants) ??
+      matchReceiptChainMerchant(text, fields.registrationNumber, merchants),
     date: fields.date,
     time: fields.time,
     items: splitItems

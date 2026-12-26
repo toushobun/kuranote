@@ -105,4 +105,24 @@ describe("buildReceiptPhotoDraft", () => {
       ),
     ).toBeNull();
   });
+
+  it("店名对不上时按全文里的连锁店名找商家（商家名写成简称、头像是官网）", () => {
+    const draft = buildReceiptPhotoDraft(
+      {
+        text: "スセフンーワン\nセブンーイレブン",
+        fields: { ...fields, storeName: "スセフンーワン" },
+        receiptItems: { items: [], tax: 0, matchesTotal: false },
+      },
+      [
+        {
+          id: "seven711",
+          name: "711",
+          icon_url:
+            "https://example.supabase.co/storage/v1/object/public/website-icons/www.sej.co.jp",
+          searchTexts: [],
+        },
+      ],
+    );
+    expect(draft?.merchantId).toBe("seven711");
+  });
 });
