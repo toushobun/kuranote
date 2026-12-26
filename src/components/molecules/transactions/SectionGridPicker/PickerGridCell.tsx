@@ -3,7 +3,7 @@ import { defaultPickerColumns, type PickerColumns } from "internal/user";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
-import { alpha } from "@mui/material/styles";
+import { alpha, type SxProps, type Theme } from "@mui/material/styles";
 import { designTokens } from "theme/theme";
 
 export function PickerGridCell({
@@ -13,6 +13,8 @@ export function PickerGridCell({
   selected = false,
   disabled = false,
   columns = defaultPickerColumns,
+  labelSx,
+  radioLabel,
   onClick,
 }: {
   label: string;
@@ -21,11 +23,17 @@ export function PickerGridCell({
   selected?: boolean;
   disabled?: boolean;
   columns?: PickerColumns;
+  /** 名称的额外样式（如账户名按持有人个性色显示）。 */
+  labelSx?: SxProps<Theme>;
+  /** 传入时按单选项（role="radio"）朗读，用于在 radiogroup 里选一个（如收支账户）。 */
+  radioLabel?: string;
   onClick: () => void;
 }) {
   return (
     <ButtonBase
-      aria-pressed={selected}
+      {...(radioLabel
+        ? { "aria-checked": selected, "aria-label": radioLabel, role: "radio" }
+        : { "aria-pressed": selected })}
       disabled={disabled}
       onClick={onClick}
       sx={(theme) => ({
@@ -63,16 +71,19 @@ export function PickerGridCell({
       </Box>
       <Typography
         variant="body2"
-        sx={{
-          fontWeight: selected ? 700 : 400,
-          fontSize: columns === 4 ? "0.75rem" : undefined,
-          width: "100%",
-          display: "-webkit-box",
-          WebkitBoxOrient: "vertical",
-          WebkitLineClamp: 2,
-          overflow: "hidden",
-          overflowWrap: "anywhere",
-        }}
+        sx={[
+          {
+            fontWeight: selected ? 700 : 400,
+            fontSize: columns === 4 ? "0.75rem" : undefined,
+            width: "100%",
+            display: "-webkit-box",
+            WebkitBoxOrient: "vertical",
+            WebkitLineClamp: 2,
+            overflow: "hidden",
+            overflowWrap: "anywhere",
+          },
+          ...(Array.isArray(labelSx) ? labelSx : [labelSx]),
+        ]}
       >
         {label}
       </Typography>

@@ -23,6 +23,20 @@ describe("user schema", () => {
     });
   });
 
+  it.each([
+    ["merchant", "merchantPickerColumns"],
+    ["category", "categoryPickerColumns"],
+    ["account", "accountPickerColumns"],
+  ])("%s 选择器的列数写入 %s", (picker, field) => {
+    const data = new FormData();
+    data.set("picker", picker);
+    data.set("columns", "3");
+    expect(parsePickerColumnsForm(data)).toEqual({
+      ok: true,
+      value: { [field]: 3 },
+    });
+  });
+
   it.each(["2", "5", "3.5", "", "abc"])("拒绝非法列数 %s", (columns) => {
     const data = new FormData();
     data.set("picker", "merchant");

@@ -31,6 +31,7 @@ export type UpdateUserProfileInput = {
   transactionColorScheme?: TransactionColorScheme;
   merchantPickerColumns?: PickerColumns;
   categoryPickerColumns?: PickerColumns;
+  accountPickerColumns?: PickerColumns;
   homeGreetingEnabled?: boolean;
   homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
   updatedBy: string;
@@ -97,6 +98,7 @@ type AppUserRow = {
   transaction_color_scheme: string;
   merchant_picker_columns: number;
   category_picker_columns: number;
+  account_picker_columns: number;
   home_greeting_enabled: boolean;
   home_greeting_holiday_countries: string[];
 };
@@ -152,6 +154,7 @@ function toUserProfile(row: AppUserRow, logger: Logger): UserProfile {
     themeKey: toUserThemeKey(row.theme_key, logger, row.id),
     merchantPickerColumns: resolvePickerColumns(row.merchant_picker_columns),
     categoryPickerColumns: resolvePickerColumns(row.category_picker_columns),
+    accountPickerColumns: resolvePickerColumns(row.account_picker_columns),
     homeGreetingEnabled: row.home_greeting_enabled,
     homeGreetingHolidayCountries: resolveHomeGreetingHolidayCountries(
       row.home_greeting_holiday_countries,
@@ -213,7 +216,7 @@ function toRows<T>(data: unknown, toRow: (row: unknown) => T | null) {
 }
 
 const userProfileColumns =
-  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, merchant_picker_columns, category_picker_columns, home_greeting_enabled, home_greeting_holiday_countries";
+  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, merchant_picker_columns, category_picker_columns, account_picker_columns, home_greeting_enabled, home_greeting_holiday_countries";
 
 export function createSupabaseUserRepository(
   supabase: AuthenticatedSupabaseClient,
@@ -349,6 +352,7 @@ export function createSupabaseUserRepository(
         transaction_color_scheme?: TransactionColorScheme;
         merchant_picker_columns?: PickerColumns;
         category_picker_columns?: PickerColumns;
+        account_picker_columns?: PickerColumns;
         home_greeting_enabled?: boolean;
         home_greeting_holiday_countries?: HomeGreetingHolidayCountry[];
         updated_by: string;
@@ -372,6 +376,9 @@ export function createSupabaseUserRepository(
       }
       if (input.categoryPickerColumns !== undefined) {
         updates.category_picker_columns = input.categoryPickerColumns;
+      }
+      if (input.accountPickerColumns !== undefined) {
+        updates.account_picker_columns = input.accountPickerColumns;
       }
       if (input.homeGreetingEnabled !== undefined) {
         updates.home_greeting_enabled = input.homeGreetingEnabled;

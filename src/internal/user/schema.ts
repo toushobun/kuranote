@@ -52,6 +52,7 @@ export const updateUserProfileRequestSchema = z
     transactionColorScheme: transactionColorSchemeSchema.optional(),
     merchantPickerColumns: pickerColumnsSchema.optional(),
     categoryPickerColumns: pickerColumnsSchema.optional(),
+    accountPickerColumns: pickerColumnsSchema.optional(),
     homeGreetingEnabled: z.boolean().optional(),
     homeGreetingHolidayCountries: z
       .array(z.enum(homeGreetingHolidayCountries))
@@ -66,6 +67,7 @@ export const updateUserProfileRequestSchema = z
       input.transactionColorScheme !== undefined ||
       input.merchantPickerColumns !== undefined ||
       input.categoryPickerColumns !== undefined ||
+      input.accountPickerColumns !== undefined ||
       input.homeGreetingEnabled !== undefined ||
       input.homeGreetingHolidayCountries !== undefined,
     { message: userErrorMessages.profileUpdateRequired },
@@ -81,14 +83,21 @@ export const userProfileResponseSchema = z.object({
   transactionColorScheme: transactionColorSchemeSchema,
   merchantPickerColumns: pickerColumnsSchema,
   categoryPickerColumns: pickerColumnsSchema,
+  accountPickerColumns: pickerColumnsSchema,
   homeGreetingEnabled: z.boolean(),
   homeGreetingHolidayCountries: z.array(z.enum(homeGreetingHolidayCountries)),
 });
 
+const pickerColumnsFieldByPicker = {
+  account: "accountPickerColumns",
+  category: "categoryPickerColumns",
+  merchant: "merchantPickerColumns",
+} as const;
+
 export function parsePickerColumnsForm(formData: FormData) {
   const result = z
     .object({
-      picker: z.enum(["merchant", "category"]),
+      picker: z.enum(["merchant", "category", "account"]),
       columns: z
         .enum(["3", "4"])
         .transform((value): 3 | 4 => (value === "3" ? 3 : 4)),
@@ -107,10 +116,9 @@ export function parsePickerColumnsForm(formData: FormData) {
 
   return {
     ok: true as const,
-    value:
-      result.data.picker === "merchant"
-        ? { merchantPickerColumns: result.data.columns }
-        : { categoryPickerColumns: result.data.columns },
+    value: {
+      [pickerColumnsFieldByPicker[result.data.picker]]: result.data.columns,
+    },
   };
 }
 

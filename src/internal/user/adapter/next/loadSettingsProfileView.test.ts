@@ -29,6 +29,7 @@ const profile = {
   transactionColorScheme: "expense_green_income_red",
   merchantPickerColumns: 4,
   categoryPickerColumns: 4,
+  accountPickerColumns: 4,
   homeGreetingEnabled: true,
   homeGreetingHolidayCountries: ["CN"],
 };
