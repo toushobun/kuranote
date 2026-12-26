@@ -154,3 +154,30 @@ export const CustomConfirmation: Story = {
     />
   ),
 };
+
+export const ShortConfirmation: Story = {
+  name: "短文案确认（宽度随文字收窄）",
+  render: () => (
+    <ConfirmationDialog
+      confirmLabel="撤回"
+      description="账户余额会随之变化。"
+      onCancel={() => undefined}
+      onConfirm={() => undefined}
+      open
+      title="撤回这次删除？"
+    />
+  ),
+};
+
+export const LongDescriptionConfirmation: Story = {
+  name: "长文案确认（到上限后折行）",
+  render: () => (
+    <ConfirmationDialog
+      description="选中的 12 笔记录会一起删除，其中 3 笔有退款或报销关联，关联的原支出会恢复成未结清状态，账户余额也会随之变化。"
+      onCancel={() => undefined}
+      onConfirm={() => undefined}
+      open
+      title="删除选中的记录？"
+    />
+  ),
+};
