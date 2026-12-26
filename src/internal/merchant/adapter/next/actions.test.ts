@@ -447,10 +447,19 @@ describe("Merchant Server Actions", () => {
     expect(firstState.errorKey).not.toBe(secondState.errorKey);
   });
 
-  it("标签新增、更新、归档与排序成功后返回 inline 成功态并刷新页面", async () => {
-    await expect(runAction(createMerchantTag)).resolves.toEqual({});
-    await expect(runAction(updateMerchantTag)).resolves.toEqual({});
-    await expect(runAction(archiveMerchantTag)).resolves.toEqual({});
+  it("标签新增、更新、删除与排序成功后返回成功态并刷新页面", async () => {
+    await expect(runAction(createMerchantTag)).resolves.toEqual({
+      success: "新增成功",
+      successKey: expect.any(String),
+    });
+    await expect(runAction(updateMerchantTag)).resolves.toEqual({
+      success: "保存成功",
+      successKey: expect.any(String),
+    });
+    await expect(runAction(archiveMerchantTag)).resolves.toEqual({
+      success: "删除成功",
+      successKey: expect.any(String),
+    });
     const reorderForm = merchantForm();
     reorderForm.set("tagIds", JSON.stringify([tagId]));
     await expect(reorderMerchantTags(reorderForm)).resolves.toEqual({});

@@ -28,6 +28,7 @@ export const merchantText = {
   archiveConfirmTitle: "删除商家？",
   archiveDescription: "删除后不会出现在新的记账选项中，既有记录仍会保留。",
   archiveSuccess: "删除成功",
+  categoryCreateSuccess: "新增成功",
   categoryArchiveErrorTitle: "分类删除失败",
   categoryCreateErrorTitle: "分类新增失败",
   untaggedCategory: "其他",

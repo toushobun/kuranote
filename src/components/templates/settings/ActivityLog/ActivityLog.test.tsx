@@ -87,6 +87,7 @@ describe("ActivityLogTemplate", () => {
       before: null,
       targetType: null,
     });
+    expect(await screen.findByText(m.undoSuccess)).toBeInTheDocument();
   });
 
   it("批量里有改过的记录时，确认弹窗写明并只撤能撤的", async () => {
@@ -118,6 +119,7 @@ describe("ActivityLogTemplate", () => {
     expect(
       await within(dialog).findByText("这次操作已经不能撤回了"),
     ).toBeInTheDocument();
+    expect(screen.queryByText(m.undoSuccess)).not.toBeInTheDocument();
   });
 
   it("按成员筛选时重新读取", async () => {

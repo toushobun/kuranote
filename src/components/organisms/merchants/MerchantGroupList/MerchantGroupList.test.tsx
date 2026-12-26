@@ -218,6 +218,24 @@ describe("MerchantGroupList", () => {
     ).toBeInTheDocument();
   });
 
+  it("保存分类成功后关闭弹窗并提示保存成功", async () => {
+    const updateAction = vi.fn(async () => ({
+      success: "保存成功",
+      successKey: "success-1",
+    }));
+    renderGroupList({ updateTagAction: updateAction });
+
+    fireEvent.click(screen.getByRole("button", { name: "编辑超市" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存" }));
+
+    expect(await screen.findByText("保存成功")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("heading", { name: "编辑分类" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
   it("新增失败时保留对话框和用户输入", async () => {
     let resolveCreate:
       | ((state: { error: string; errorKey: string }) => void)
