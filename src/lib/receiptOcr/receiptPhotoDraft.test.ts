@@ -68,8 +68,13 @@ describe("buildReceiptPhotoDraft", () => {
       date: "2026-12-24",
       time: "18:05",
       items: [
-        { amount: 2799, name: "牛肩ロース", note: "牛肩ロース" },
-        { amount: 4089, name: "豚バラ", note: "豚バラ ×2" },
+        {
+          amount: 2799,
+          name: "牛肩ロース",
+          label: "牛肩里脊",
+          note: "牛肩里脊",
+        },
+        { amount: 4089, name: "豚バラ", label: "猪五花", note: "猪五花 ×2" },
       ],
       tax: 551,
     });
