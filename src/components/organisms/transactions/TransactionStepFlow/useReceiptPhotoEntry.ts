@@ -4,15 +4,26 @@ import { transactionEntryApiPaths } from "config/paths";
 import type { ItemNoteCategories } from "internal/transaction";
 import { fetchClientJson } from "lib/api/clientQuery";
 import { guessReceiptItemCategory } from "lib/receiptOcr/receiptItemKeywordCategory";
-import { buildReceiptPhotoDraft } from "lib/receiptOcr/receiptPhotoDraft";
+import {
+  buildReceiptPhotoDraft,
+  receiptItemNote,
+  stripReceiptItemQuantity,
+} from "lib/receiptOcr/receiptPhotoDraft";
 import type { ReceiptPhotoController } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
 import type { useTransactionForm } from "organisms/transactions/TransactionForm/useTransactionForm";
+import {
+  readRememberedReceiptItemNote,
+  rememberReceiptItemNotes,
+} from "utils/receiptItemNoteMemory";
 import type { TransactionStepFlowProps } from "./TransactionStepFlow.types";
 
 export type ReceiptPhotoEntryStatus = "recognizing" | "failed" | null;
 
 /** 拍照记账带进来的照片；id 变了就重新识别。 */
 export type ReceiptPhotoRequest = { id: number; file: File };
+
+/** 识别填进小票的明细：保存时对比备注，用户改过的按商品原名记住。 */
+type RecognizedItem = { id: number; name: string; label: string };
 
 /**
  * 拍照记账（#1420）：照片加进小票并在手机上本地识别，
@@ -30,6 +41,7 @@ export function useReceiptPhotoEntry({
   const [status, setStatus] = useState<ReceiptPhotoEntryStatus>(null);
   const handledRequestId = useRef<number | null>(null);
   const pendingAccountMerchantId = useRef<string | null>(null);
+  const recognizedItems = useRef<RecognizedItem[]>([]);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -75,11 +87,12 @@ export function useReceiptPhotoEntry({
     try {
       const { recognizeReceipt } =
         await import("lib/receiptOcr/receiptOcrEngine");
-      const draft = buildReceiptPhotoDraft(
+      const recognized = buildReceiptPhotoDraft(
         await recognizeReceipt(file),
         props.merchants,
       );
-      if (!draft) throw new Error("receipt not recognized");
+      if (!recognized) throw new Error("receipt not recognized");
+      const draft = { ...recognized, items: recognized.items.map(withMemory) };
       const merchant = props.merchants.find(
         (item) => item.id === draft.merchantId,
       );
@@ -120,6 +133,12 @@ export function useReceiptPhotoEntry({
           null,
         );
         if (item.note) form.updateItem(id, { note: item.note });
+        if (item.name)
+          recognizedItems.current.push({
+            id,
+            name: item.name,
+            label: item.label ?? "",
+          });
       }
       const taxCategory = categoryOptions.find(
         (category) => category.systemKey === "consumption_tax",
@@ -130,6 +149,39 @@ export function useReceiptPhotoEntry({
     } catch {
       if (mounted.current) setStatus("failed");
     }
+  }
+
+  // 用户 2026-12-27 定：改过的中文备注记住，下次同一商品直接用（先只记在这台手机上）。
+  function withMemory<
+    T extends { name?: string; label?: string; quantity?: number },
+  >(item: T) {
+    const remembered = item.name
+      ? readRememberedReceiptItemNote(props.ledgerId, item.name)
+      : undefined;
+    if (remembered === undefined) return item;
+    if (remembered === "")
+      return { ...item, label: undefined, note: undefined };
+    return {
+      ...item,
+      label: remembered,
+      note: receiptItemNote(remembered, item.quantity),
+    };
+  }
+
+  /** 保存时调用：识别带出的备注被用户改过的，按商品原名记住。 */
+  function rememberEditedNotes() {
+    const notes = new Map(
+      form.itemSummaries.map((item) => [item.id, item.note ?? ""]),
+    );
+    rememberReceiptItemNotes(
+      props.ledgerId,
+      recognizedItems.current.flatMap(({ id, name, label }) => {
+        const note = notes.get(id);
+        if (note === undefined) return [];
+        const edited = stripReceiptItemQuantity(note);
+        return edited === label ? [] : [{ name, note: edited }];
+      }),
+    );
   }
 
   const startRequest = useEffectEvent((request: ReceiptPhotoRequest) => {
@@ -164,7 +216,7 @@ export function useReceiptPhotoEntry({
     applyAccount();
   }, [props.suggestions, props.suggestionsMerchantId]);
 
-  return status;
+  return { status, rememberEditedNotes };
 }
 
 /**

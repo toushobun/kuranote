@@ -74,7 +74,13 @@ describe("buildReceiptPhotoDraft", () => {
           label: "牛肩里脊",
           note: "牛肩里脊",
         },
-        { amount: 4089, name: "豚バラ", label: "猪五花", note: "猪五花 ×2" },
+        {
+          amount: 4089,
+          name: "豚バラ",
+          label: "猪五花",
+          quantity: 2,
+          note: "猪五花 ×2",
+        },
       ],
       tax: 551,
     });
@@ -138,6 +144,8 @@ describe("buildReceiptPhotoDraft", () => {
       },
       [],
     );
-    expect(draft?.items).toEqual([{ amount: 188, name: "S8B本生本 ス 439" }]);
+    expect(draft?.items).toEqual([
+      { amount: 188, name: "S8B本生本 ス 439", quantity: 2 },
+    ]);
   });
 });

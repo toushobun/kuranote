@@ -1,8 +1,17 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { receiptTaxItemsOptions } from "test/mocks/transactionReceipt";
-import { renderTransactionFlow } from "test/transactionStepFlow";
+import { pressItemAmountKey } from "test/transactionAmountDrawer";
+import {
+  addEntryPaymentAccount,
+  clickEntryButton as click,
+  renderTransactionFlow,
+} from "test/transactionStepFlow";
+import {
+  readRememberedReceiptItemNote,
+  rememberReceiptItemNotes,
+} from "utils/receiptItemNoteMemory";
 
 setupGuardHistoryMock();
 
@@ -36,6 +45,7 @@ const fields = {
 };
 
 beforeEach(() => {
+  window.localStorage.clear();
   Object.assign(URL, {
     createObjectURL: vi.fn(() => "blob:receipt"),
     revokeObjectURL: vi.fn(),
@@ -151,5 +161,56 @@ describe("拍照记账（#1420）", () => {
     expect(await screen.findByText("识别失败")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("识别中…")).toBeNull());
     expect(mocks.uploadReceiptPhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it("改过的中文备注保存时按商品原名记住，没改的不记", async () => {
+    const receiptItems = {
+      items: [
+        { name: "お弁当", amount: 1000 },
+        { name: "お茶", amount: 500 },
+      ],
+      tax: 150,
+      matchesTotal: true,
+    };
+    mocks.recognizeReceipt.mockResolvedValue({ fields, receiptItems });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("便当")).toBeInTheDocument();
+    click("修改明细 1 金额：¥1,000");
+    fireEvent.change(await screen.findByLabelText("明细备注"), {
+      target: { value: "幕之内便当" },
+    });
+    pressItemAmountKey("确定");
+    await waitFor(() =>
+      expect(screen.queryByLabelText("金额计算器")).not.toBeInTheDocument(),
+    );
+    await addEntryPaymentAccount();
+    click("保存记账");
+    await waitFor(() =>
+      expect(readRememberedReceiptItemNote("ledger-1", "お弁当")).toBe(
+        "幕之内便当",
+      ),
+    );
+    // 没改的不记。
+    expect(readRememberedReceiptItemNote("ledger-1", "お茶")).toBeUndefined();
+  });
+
+  it("记住过的商品识别时用记住的写法，数量照写", async () => {
+    rememberReceiptItemNotes("ledger-1", [
+      { name: "お弁当", note: "幕之内便当" },
+    ]);
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: {
+        items: [
+          { name: "お弁当", amount: 1000, quantity: 2 },
+          { name: "お茶", amount: 500 },
+        ],
+        tax: 150,
+        matchesTotal: true,
+      },
+    });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("幕之内便当 ×2")).toBeInTheDocument();
+    expect(screen.getByText("茶")).toBeInTheDocument();
   });
 });

@@ -18,7 +18,13 @@ export type ReceiptPhotoDraft = {
   time: string | null;
   /** 明细加起来对得上合计时逐条（商品名写进备注，2 个以上末尾写「×2」），否则只有一条合计。 */
   /** name=小票原文（猜分类用），label=写进备注的中文名，note=label 加数量。 */
-  items: { amount: number; note?: string; name?: string; label?: string }[];
+  items: {
+    amount: number;
+    note?: string;
+    name?: string;
+    label?: string;
+    quantity?: number;
+  }[];
   /** 外税多出的部分，记一条「税费」明细；没有为 0。 */
   tax: number;
 };
@@ -90,16 +96,29 @@ export function buildReceiptPhotoDraft(
     items: splitItems
       ? receiptItems.items.map((item) => {
           const label = translateReceiptItemName(item.name);
+          const quantity = item.quantity ? { quantity: item.quantity } : {};
           // 认不出商品词时不写备注（分类仍按日文原名猜）。
-          if (!label) return { amount: item.amount, name: item.name };
+          if (!label)
+            return { amount: item.amount, name: item.name, ...quantity };
           return {
             amount: item.amount,
             name: item.name,
             label,
-            note: item.quantity ? `${label} ×${item.quantity}` : label,
+            ...quantity,
+            note: receiptItemNote(label, item.quantity),
           };
         })
       : [{ amount: fields.total! }],
     tax: splitItems ? receiptItems.tax : 0,
   };
+}
+
+/** 明细备注 = 中文商品名，2 个以上末尾写「×2」。 */
+export function receiptItemNote(label: string, quantity?: number) {
+  return quantity ? `${label} ×${quantity}` : label;
+}
+
+/** 去掉备注末尾的数量（「猪五花 ×2」→「猪五花」）。 */
+export function stripReceiptItemQuantity(note: string) {
+  return note.replace(/\s*[×xX]\s*\d+$/, "").trim();
 }
