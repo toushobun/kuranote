@@ -19,6 +19,7 @@ import { NavigationTransitionProvider } from "providers/NavigationTransitionProv
 import { PickerColumnsProvider } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { DynamicMuiThemeProvider } from "providers/DynamicMuiThemeProvider";
+import { navigationRevealPageAttribute } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { UserThemeProvider, useUserTheme } from "theme/UserThemeProvider";
 import { getUserThemeCssRule } from "theme/userThemeCssVariables";
 import { appZIndex } from "theme/zIndex";
@@ -79,6 +80,8 @@ function AppShellContent({
 
   return (
     <Box
+      // 圆形展开 / 收回新增页面时，整页作为那一层（#1383）。
+      {...{ [navigationRevealPageAttribute]: true }}
       sx={{
         minHeight: "100dvh",
         pb: bottomNavigationLayout.shellPaddingBottom,

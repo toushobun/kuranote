@@ -17,6 +17,7 @@ import { homeGreetingDefault } from "config/homeGreetingMessages";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
+import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
@@ -445,6 +446,27 @@ function DashboardSummaryPill({
   );
 }
 
+/** 首页快捷入口：点进去时有动画（#1444）。 */
+function QuickActionLink({
+  children,
+  href,
+}: {
+  children: ReactNode;
+  href: string;
+}) {
+  const push = useNavigationTransitionClick(href, "forward");
+  return (
+    <Box
+      component={Link}
+      href={href}
+      onClick={push}
+      sx={{ color: "inherit", textDecoration: "none" }}
+    >
+      {children}
+    </Box>
+  );
+}
+
 /** 首页的快捷入口（定期记账、拍照记账…）；加载画面里也直接显示。 */
 export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
   const router = useRouter();
@@ -534,14 +556,9 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
         );
 
         return action.href ? (
-          <Box
-            component={Link}
-            href={action.href}
-            key={action.id}
-            sx={{ color: "inherit", textDecoration: "none" }}
-          >
+          <QuickActionLink href={action.href} key={action.id}>
             {content}
-          </Box>
+          </QuickActionLink>
         ) : action.onPhotoSelect ? (
           <Box component="label" key={action.id} sx={photoActionSx}>
             {content}

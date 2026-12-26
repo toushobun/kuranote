@@ -265,7 +265,12 @@ describe("BottomNavigationBar", () => {
 
       fireEvent.click(link);
 
-      expect(transition.start).toHaveBeenCalledWith(href, direction, undefined);
+      expect(transition.start).toHaveBeenCalledWith(
+        href,
+        direction,
+        undefined,
+        undefined,
+      );
       expect(link.getAttribute("aria-current")).toBe("page");
     });
 
@@ -297,6 +302,7 @@ describe("BottomNavigationBar", () => {
         "/transactions/new?returnTo=%2Fdashboard",
         "expand",
         { x: 188, y: 768 },
+        { coverNavigation: true },
       );
     });
 

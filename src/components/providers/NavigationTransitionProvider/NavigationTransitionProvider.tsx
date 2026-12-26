@@ -16,7 +16,7 @@ import { designTokens } from "theme/theme";
 /**
  * forward / back：进入下一层、返回上一层（iOS 式推入）。
  * tabLeft / tabRight：底部导航切到左侧 / 右侧的主页面，整页左右滑动。
- * expand / collapse：记一笔从记账按钮中心圆形展开、关闭时收回（需要 origin）。
+ * expand / collapse：打开全屏的新建页面时从按钮中心圆形展开、返回时收回（需要 origin）。
  */
 export type NavigationDirection =
   | "forward"
@@ -29,10 +29,16 @@ export type NavigationDirection =
 /** 圆形展开 / 收回的圆心（视口坐标）。 */
 export type NavigationOrigin = { x: number; y: number };
 
+export type NavigationOptions = {
+  /** 圆形展开 / 收回时连底部导航一起盖住（记一笔这类盖住整屏的层）。 */
+  coverNavigation?: boolean;
+};
+
 export type StartNavigation = (
   href: string,
   direction: NavigationDirection,
   origin?: NavigationOrigin,
+  options?: NavigationOptions,
 ) => boolean;
 
 const NavigationTransitionContext = createContext<StartNavigation | null>(null);
@@ -69,12 +75,18 @@ const originRadius = "--navigation-origin-radius";
 const revealCircle = (radius: string) =>
   `circle(${radius} at var(${originX}) var(${originY}))`;
 
-/** 记一笔的全屏层（加载骨架、记账弹框）带上这个属性，圆形展开 / 收回时单独成层。 */
+/** 盖住整屏的全屏层（记一笔的加载骨架、记账弹框）带上这个属性，圆形展开 / 收回时单独成层。 */
 export const navigationRevealLayerAttribute = "data-navigation-reveal-layer";
+/** 页面外框带上这个属性：页面里没有全屏层时，整页作为展开 / 收回的那一层。 */
+export const navigationRevealPageAttribute = "data-navigation-reveal-page";
 const navigationRevealLayerName = "navigation-reveal-layer";
+// 只在新画面（展开）或旧画面（收回）里给那一层命名：页面外框新旧都在，两边都命名就成了「同一层变形」。
+const phaseAttribute = "data-navigation-reveal-phase";
+const coverNavigationAttribute = "data-navigation-cover-nav";
+const inRevealPhase = `html[${phaseAttribute}]`;
 
-/** 用在底部导航的 sx：圆形展开 / 收回时不单独成层，跟着页面一起被圆形盖住或露出。 */
-export const duringNavigationRevealSelector = `${expand} &, ${collapse} &`;
+/** 用在底部导航的 sx：盖住整屏的展开 / 收回时不单独成层，跟着页面一起被圆形盖住或露出。 */
+export const duringNavigationRevealSelector = `html[${coverNavigationAttribute}] &`;
 
 export const navigationTransitionStyles = {
   "@keyframes navigationPushIn": {
@@ -159,7 +171,7 @@ export const navigationTransitionStyles = {
     to: { opacity: 0 },
   },
   // 记一笔的全屏层在圆形展开 / 收回期间单独成层，页面其余部分留在 root。
-  [`${expand} [${navigationRevealLayerAttribute}], ${collapse} [${navigationRevealLayerAttribute}]`]:
+  [`${inRevealPhase} [${navigationRevealLayerAttribute}], ${inRevealPhase}:not(:has([${navigationRevealLayerAttribute}])) [${navigationRevealPageAttribute}]`]:
     { viewTransitionName: navigationRevealLayerName },
   // 圆里先是主题色浅色，再显出记一笔（#1383）。
   [`html[${directionAttribute}]::view-transition-group(${navigationRevealLayerName})`]:
@@ -172,6 +184,8 @@ export const navigationTransitionStyles = {
   },
   [`${expand}::view-transition-new(${navigationRevealLayerName})`]: {
     animation: `navigationRevealLayerFadeIn ${reveal.expand}ms ${reveal.easing} both`,
+    // 整页成层时页面背景在 body 上，补上背景，淡入后与真实页面一致。
+    background: "var(--user-theme-page-bg)",
   },
   // 收回：下面直接是要回去的页面，记一笔先褪回主题色，圆再缩回按钮中心。
   [`${collapse}::view-transition-old(root)`]: { animation: "none", opacity: 0 },
@@ -181,6 +195,7 @@ export const navigationTransitionStyles = {
   },
   [`${collapse}::view-transition-old(${navigationRevealLayerName})`]: {
     animation: `navigationRevealLayerFadeOut ${reveal.collapse}ms ${reveal.easing} both`,
+    background: "var(--user-theme-page-bg)",
   },
   // 推入本身就是出场动画，骨架不再叠加淡入（只改时长，不会在动画结束后重播）。
   [`html[${directionAttribute}] [data-loading-fade]`]: {
@@ -188,6 +203,9 @@ export const navigationTransitionStyles = {
   },
   [`html[${directionAttribute}]::view-transition-group(${navigationFixedLayerName}), html[${directionAttribute}]::view-transition-old(${navigationFixedLayerName}), html[${directionAttribute}]::view-transition-new(${navigationFixedLayerName})`]:
     { animation: "none" },
+  // 整页圆形展开时，那一层（页面外框）比底部导航先排，不抬高的话会盖住导航。
+  [`html[${directionAttribute}]::view-transition-group(${navigationFixedLayerName})`]:
+    { zIndex: 1 },
 } as const;
 
 function prefersReducedMotion() {
@@ -229,7 +247,7 @@ export function NavigationTransitionProvider({
   const currentEntry = useCallback(() => entry.current, []);
 
   const start = useCallback<StartNavigation>(
-    (href, direction, origin) => {
+    (href, direction, origin, options) => {
       if (
         typeof document.startViewTransition !== "function" ||
         prefersReducedMotion()
@@ -245,6 +263,10 @@ export function NavigationTransitionProvider({
       const root = document.documentElement;
       root.setAttribute(directionAttribute, direction);
       entry.current = { direction, origin, pathname: target.pathname };
+      if (options?.coverNavigation)
+        root.setAttribute(coverNavigationAttribute, "");
+      // 收回：旧画面里给要缩回的那一层命名；展开：等新页面提交后再命名（见 done）。
+      if (direction === "collapse") root.setAttribute(phaseAttribute, "old");
       if (origin) {
         root.style.setProperty(originX, `${origin.x}px`);
         root.style.setProperty(originY, `${origin.y}px`);
@@ -260,6 +282,10 @@ export function NavigationTransitionProvider({
             function done() {
               window.clearTimeout(timer);
               finish.current = null;
+              if (direction === "expand")
+                root.setAttribute(phaseAttribute, "new");
+              if (direction === "collapse")
+                root.removeAttribute(phaseAttribute);
               resolve();
             }
             finish.current = done;
@@ -268,6 +294,8 @@ export function NavigationTransitionProvider({
       );
       transition.finished.finally(() => {
         root.removeAttribute(directionAttribute);
+        root.removeAttribute(phaseAttribute);
+        root.removeAttribute(coverNavigationAttribute);
         for (const name of [originX, originY, originRadius])
           root.style.removeProperty(name);
       });
@@ -330,10 +358,37 @@ export function useNavigationTransitionClick(
   return useCallback(
     (event: MouseEvent) => {
       if (!start || !isPlainLeftClick(event)) return false;
-      if (!start(href, direction)) return false;
+      const origin =
+        direction === "expand" && event.currentTarget instanceof Element
+          ? elementCenter(event.currentTarget)
+          : undefined;
+      if (!start(href, direction, origin)) return false;
       event.preventDefault();
       return true;
     },
     [direction, href, start],
+  );
+}
+
+/**
+ * 给返回 / 取消链接的 onClick：按进来的原路退回——圆形展开进来的缩回原按钮，其余向右退出。
+ * 返回是否已接管；不能做动画时保持 Link 原有行为。
+ */
+export function useNavigationReturnClick(href: string) {
+  const start = useNavigationTransition();
+  const navigationEntry = useNavigationEntry();
+  return useCallback(
+    (event: MouseEvent) => {
+      if (!start || !isPlainLeftClick(event)) return false;
+      const entry = navigationEntry();
+      const started =
+        entry?.direction === "expand" && entry.origin
+          ? start(href, "collapse", entry.origin)
+          : start(href, "back");
+      if (!started) return false;
+      event.preventDefault();
+      return true;
+    },
+    [href, navigationEntry, start],
   );
 }
