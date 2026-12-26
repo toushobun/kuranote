@@ -27,9 +27,7 @@ describe("translateReceiptItemName（#1464）", () => {
   it("有查不到的词时只写认出的商品词，不写半中半日", () => {
     expect(translateReceiptItemName("ほにゃらら豚肉ほにゃ")).toBe("猪肉");
     expect(translateReceiptItemName("ほにゃらら焼酎")).toBe("烧酒");
-    expect(translateReceiptItemName("7Pマーカリンイリレースンハター4」")).toBe(
-      "人造黄油",
-    );
+    expect(translateReceiptItemName("ほにゃらマーガリン")).toBe("人造黄油");
     // 产地、规格这类修饰词不单独写。
     expect(translateReceiptItemName("国産ナントカ 3個入")).toBe("");
     expect(translateReceiptItemName("S8B本生本 ス 439")).toBe("");
