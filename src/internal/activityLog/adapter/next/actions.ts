@@ -2,9 +2,16 @@
 
 import { z } from "zod";
 
-import type { ActivityLogPage, ActivityUndoResult } from "internal/activityLog";
+import type {
+  ActivityDayCount,
+  ActivityLogPage,
+  ActivityUndoResult,
+} from "internal/activityLog";
 import { revalidateActivityUndo } from "internal/activityLog/adapter/next/revalidate";
-import { activityFilterTypes } from "internal/activityLog/entity/activityLog";
+import {
+  activityDayPattern,
+  activityFilterTypes,
+} from "internal/activityLog/entity/activityLog";
 import { activityLogErrorMessages } from "internal/activityLog/errors";
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
@@ -13,9 +20,15 @@ import { createServerRequestDependencies } from "internal/shared/context/createS
 import { AppError } from "internal/shared/errors/appError";
 import type { ActionState } from "types/actions";
 
+const loadDayCountsSchema = z.object({
+  actorUserId: z.string().uuid().nullable(),
+  targetType: z.enum(activityFilterTypes).nullable().optional(),
+});
+
 const loadPageSchema = z.object({
   actorUserId: z.string().uuid().nullable(),
   targetType: z.enum(activityFilterTypes).nullable().optional(),
+  day: z.string().regex(activityDayPattern).nullable().optional(),
   before: z
     .object({
       createdAt: z.string().datetime({ offset: true }),
@@ -53,7 +66,7 @@ async function withActivityLogService<T extends object>(
   }
 }
 
-/** 筛选成员或滚动到底时读取下一页。 */
+/** 展开某一天、或在那一天里滚动到底时读取下一页。 */
 export async function loadActivityLogPage(
   input: z.input<typeof loadPageSchema>,
 ): Promise<ActionState & { page?: ActivityLogPage }> {
@@ -64,6 +77,22 @@ export async function loadActivityLogPage(
     "load activity page",
     activityLogErrorMessages.loadFailed,
     async (service) => ({ page: await service.listActivities(parsed.data) }),
+  );
+}
+
+/** 筛选或撤回后重新读取每天的条数（分组标题上的数字）。 */
+export async function loadActivityLogDayCounts(
+  input: z.input<typeof loadDayCountsSchema>,
+): Promise<ActionState & { dayCounts?: ActivityDayCount[] }> {
+  const parsed = loadDayCountsSchema.safeParse(input);
+  if (!parsed.success)
+    return createErrorState(activityLogErrorMessages.loadFailed);
+  return withActivityLogService(
+    "load activity day counts",
+    activityLogErrorMessages.loadFailed,
+    async (service) => ({
+      dayCounts: await service.listDayCounts(parsed.data),
+    }),
   );
 }
 

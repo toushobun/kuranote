@@ -3,14 +3,20 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { activityLogMessages as m } from "config/activityLogMessages";
+import { expandableGroupText } from "config/expandableGroupText";
+import type { ActivityDayCount, ActivityLogPage } from "internal/activityLog";
 import {
+  activityDayCountsFixture,
   activityLogNow,
   activityLogPageFixture,
+  activityTodayPageFixture,
   importActivity,
   merchantMergeActivity,
+  singleActivityDay,
 } from "test/activityLogFixtures";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import type {
+  LoadActivityLogDayCountsAction,
   LoadActivityLogPageAction,
   UndoLedgerActivityAction,
 } from "types/activityLog";
@@ -19,6 +25,11 @@ import { ActivityLogTemplate } from "./ActivityLog";
 
 function renderTemplate({
   canUndo = true,
+  dayCounts = activityDayCountsFixture,
+  dayPage = activityTodayPageFixture,
+  loadDayCountsAction = vi.fn<LoadActivityLogDayCountsAction>(async () => ({
+    dayCounts: activityDayCountsFixture,
+  })),
   loadPageAction = vi.fn<LoadActivityLogPageAction>(async () => ({
     page: activityLogPageFixture,
   })),
@@ -27,6 +38,9 @@ function renderTemplate({
   })),
 }: {
   canUndo?: boolean;
+  dayCounts?: ActivityDayCount[];
+  dayPage?: ActivityLogPage | null;
+  loadDayCountsAction?: LoadActivityLogDayCountsAction;
   loadPageAction?: LoadActivityLogPageAction;
   undoAction?: UndoLedgerActivityAction;
 } = {}) {
@@ -34,37 +48,104 @@ function renderTemplate({
     <ConfirmDialogTestProviders>
       <ActivityLogTemplate
         canUndo={canUndo}
-        initialPage={activityLogPageFixture}
+        initialDayCounts={dayCounts}
+        initialDayPage={dayPage}
+        loadDayCountsAction={loadDayCountsAction}
         loadPageAction={loadPageAction}
         now={activityLogNow}
         undoAction={undoAction}
       />
     </ConfirmDialogTestProviders>,
   );
-  return { loadPageAction, undoAction };
+  return { loadDayCountsAction, loadPageAction, undoAction };
 }
 
 describe("ActivityLogTemplate", () => {
-  it("按天分组显示，可撤回的行有撤回按钮", () => {
+  it("7 天内一组、更早按月；默认只展开今天，可撤回的行有撤回按钮", () => {
     renderTemplate();
 
     expect(screen.getByRole("heading", { name: m.title })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: m.today })).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: m.yesterday }),
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel(m.recentSection, true),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(m.olderSection)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel("2026年11月", false),
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "12月20日" }),
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel(m.today, true),
+      }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel(m.yesterday, false),
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel("12月20日 周日", false),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(m.groupCount(4))).toBeInTheDocument();
     expect(screen.getByText("全家 · ¥1,280 → ¥1,580")).toBeInTheDocument();
-    // 修改、批量删除可撤回；已撤回与之后又被改过的不行。
+    // 今天的修改、批量删除都可撤回。
     expect(screen.getAllByRole("button", { name: m.undo })).toHaveLength(2);
-    expect(screen.getByText(m.undone)).toBeInTheDocument();
+  });
+
+  it("点开别的日子才读那天的记录", async () => {
+    const user = userEvent.setup();
+    const { loadPageAction } = renderTemplate({
+      loadPageAction: vi.fn<LoadActivityLogPageAction>(async () => ({
+        page: {
+          ...activityLogPageFixture,
+          activities: [activityLogPageFixture.activities[2]],
+        },
+      })),
+    });
+
+    await user.click(
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel(m.yesterday, false),
+      }),
+    );
+
+    expect(loadPageAction).toHaveBeenCalledWith({
+      actorUserId: null,
+      before: null,
+      day: "2026-12-22",
+      targetType: null,
+    });
+    expect(await screen.findByText(m.undone)).toBeInTheDocument();
+  });
+
+  it("收起分组后不显示里面的日子", async () => {
+    const user = userEvent.setup();
+    renderTemplate();
+
+    await user.click(
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel(m.recentSection, true),
+      }),
+    );
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", {
+          name: expandableGroupText.toggleLabel(m.yesterday, false),
+        }),
+      ).not.toBeInTheDocument(),
+    );
   });
 
   it("撤回前确认，确认后调用撤回并重新读取", async () => {
     const user = userEvent.setup();
-    const { loadPageAction, undoAction } = renderTemplate();
+    const { loadDayCountsAction, loadPageAction, undoAction } =
+      renderTemplate();
 
     await user.click(screen.getAllByRole("button", { name: m.undo })[0]);
     const dialog = await screen.findByRole("dialog");
@@ -82,9 +163,14 @@ describe("ActivityLogTemplate", () => {
     await waitFor(() =>
       expect(undoAction).toHaveBeenCalledWith("activity-update"),
     );
+    expect(loadDayCountsAction).toHaveBeenCalledWith({
+      actorUserId: null,
+      targetType: null,
+    });
     expect(loadPageAction).toHaveBeenCalledWith({
       actorUserId: null,
       before: null,
+      day: "2026-12-23",
       targetType: null,
     });
     expect(await screen.findByText(m.undoSuccess)).toBeInTheDocument();
@@ -122,9 +208,13 @@ describe("ActivityLogTemplate", () => {
     expect(screen.queryByText(m.undoSuccess)).not.toBeInTheDocument();
   });
 
-  it("按成员筛选时重新读取", async () => {
+  it("按成员筛选时重新读取条数和最新那天", async () => {
     const user = userEvent.setup();
-    const { loadPageAction } = renderTemplate();
+    const { loadDayCountsAction, loadPageAction } = renderTemplate({
+      loadDayCountsAction: vi.fn<LoadActivityLogDayCountsAction>(async () => ({
+        dayCounts: [{ count: 1, day: "2026-12-22" }],
+      })),
+    });
 
     await user.click(screen.getByRole("button", { name: m.allMembers }));
     await user.click(await screen.findByRole("menuitem", { name: "小美" }));
@@ -133,9 +223,19 @@ describe("ActivityLogTemplate", () => {
       expect(loadPageAction).toHaveBeenCalledWith({
         actorUserId: "user-b",
         before: null,
+        day: "2026-12-22",
         targetType: null,
       }),
     );
+    expect(loadDayCountsAction).toHaveBeenCalledWith({
+      actorUserId: "user-b",
+      targetType: null,
+    });
+    expect(
+      screen.queryByRole("button", {
+        name: expandableGroupText.toggleLabel("2026年11月", false),
+      }),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "小美" })).toBeInTheDocument();
   });
 
@@ -160,43 +260,32 @@ describe("ActivityLogTemplate", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("按对象种类筛选时重新读取", async () => {
+  it("按对象种类筛选时重新读取条数", async () => {
     const user = userEvent.setup();
-    const { loadPageAction } = renderTemplate();
+    const { loadDayCountsAction } = renderTemplate();
 
     await user.click(
       screen.getByRole("button", { name: m.targetLabels.merchant }),
     );
 
     await waitFor(() =>
-      expect(loadPageAction).toHaveBeenCalledWith({
+      expect(loadDayCountsAction).toHaveBeenCalledWith({
         actorUserId: null,
-        before: null,
         targetType: "merchant",
       }),
     );
   });
 
+  it("没有操作记录时显示空状态", () => {
+    renderTemplate({ dayCounts: [], dayPage: null });
+
+    expect(screen.getByText(m.empty)).toBeInTheDocument();
+  });
+
   it("撤回合并：确认弹窗标题为「撤回这次合并？」", async () => {
     const user = userEvent.setup();
-    render(
-      <ConfirmDialogTestProviders>
-        <ActivityLogTemplate
-          canUndo
-          initialPage={{
-            ...activityLogPageFixture,
-            activities: [merchantMergeActivity],
-          }}
-          loadPageAction={vi.fn<LoadActivityLogPageAction>(async () => ({
-            page: activityLogPageFixture,
-          }))}
-          now={activityLogNow}
-          undoAction={vi.fn<UndoLedgerActivityAction>(async () => ({
-            result: { skipped: 0, undone: 4 },
-          }))}
-        />
-      </ConfirmDialogTestProviders>,
-    );
+    const { dayCounts, page } = singleActivityDay(merchantMergeActivity);
+    renderTemplate({ dayCounts, dayPage: page });
 
     expect(screen.getByText(m.verbs.entity.merge("商家"))).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: m.undo }));
@@ -208,23 +297,11 @@ describe("ActivityLogTemplate", () => {
 
   it("导入只显示一行摘要、没有撤回按钮；可按账本筛选", async () => {
     const user = userEvent.setup();
-    const loadPageAction = vi.fn<LoadActivityLogPageAction>(async () => ({
-      page: activityLogPageFixture,
-    }));
-    render(
-      <ConfirmDialogTestProviders>
-        <ActivityLogTemplate
-          canUndo
-          initialPage={{
-            ...activityLogPageFixture,
-            activities: [importActivity],
-          }}
-          loadPageAction={loadPageAction}
-          now={activityLogNow}
-          undoAction={vi.fn<UndoLedgerActivityAction>()}
-        />
-      </ConfirmDialogTestProviders>,
-    );
+    const { dayCounts, page } = singleActivityDay(importActivity);
+    const { loadDayCountsAction } = renderTemplate({
+      dayCounts,
+      dayPage: page,
+    });
 
     expect(screen.getByText(m.verbs.setting.importCreate)).toBeInTheDocument();
     expect(
@@ -235,9 +312,8 @@ describe("ActivityLogTemplate", () => {
       screen.getByRole("button", { name: m.targetLabels.ledger }),
     );
     await waitFor(() =>
-      expect(loadPageAction).toHaveBeenCalledWith({
+      expect(loadDayCountsAction).toHaveBeenCalledWith({
         actorUserId: null,
-        before: null,
         targetType: "ledger",
       }),
     );

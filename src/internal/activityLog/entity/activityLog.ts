@@ -252,6 +252,12 @@ export type ActivityLogNames = {
 
 export type ActivityLogCursor = { createdAt: string; id: string };
 
+/** 分组用的日期（东京时间）：YYYY-MM-DD。 */
+export const activityDayPattern = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 某一天（东京时间，YYYY-MM-DD）的操作条数。 */
+export type ActivityDayCount = { count: number; day: string };
+
 export type ActivityLogPage = {
   activities: LedgerActivity[];
   members: Record<string, ActivityMember>;

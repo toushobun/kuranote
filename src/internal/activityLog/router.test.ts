@@ -31,6 +31,7 @@ const page = {
 function createApp() {
   const service = {
     listActivities: vi.fn().mockResolvedValue(page),
+    listDayCounts: vi.fn().mockResolvedValue([{ count: 3, day: "2026-12-23" }]),
     undo: vi.fn().mockResolvedValue({ skipped: 0, undone: 1 }),
   };
   const createService = vi.fn().mockReturnValue(service);
@@ -64,7 +65,7 @@ describe("activityLogRouter", () => {
     const { app, createService, getAccessibleLedger, service } = createApp();
 
     const response = await app.request(
-      `/ledgers/${ledgerId}/activities?targetType=merchant&beforeCreatedAt=2026-12-23T10:00:00.000Z&beforeId=${activityId}`,
+      `/ledgers/${ledgerId}/activities?targetType=merchant&day=2026-12-23&beforeCreatedAt=2026-12-23T10:00:00.000Z&beforeId=${activityId}`,
     );
 
     expect(response.status).toBe(200);
@@ -74,8 +75,37 @@ describe("activityLogRouter", () => {
     expect(service.listActivities).toHaveBeenCalledWith({
       actorUserId: null,
       before: { createdAt: "2026-12-23T10:00:00.000Z", id: activityId },
+      day: "2026-12-23",
       targetType: "merchant",
     });
+  });
+
+  it("读取每天的条数", async () => {
+    const { app, getAccessibleLedger, service } = createApp();
+
+    const response = await app.request(
+      `/ledgers/${ledgerId}/activities/day-counts?actorUserId=${userId}`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      dayCounts: [{ count: 3, day: "2026-12-23" }],
+    });
+    expect(getAccessibleLedger).toHaveBeenCalledWith({ ledgerId, userId });
+    expect(service.listDayCounts).toHaveBeenCalledWith({
+      actorUserId: userId,
+      targetType: null,
+    });
+  });
+
+  it("日期格式不对时拒绝", async () => {
+    const { app } = createApp();
+
+    const response = await app.request(
+      `/ledgers/${ledgerId}/activities?day=12-23`,
+    );
+
+    expect(response.status).toBe(400);
   });
 
   it("游标只给一半时返回 400", async () => {

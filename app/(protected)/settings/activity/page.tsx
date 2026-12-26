@@ -1,4 +1,5 @@
 import {
+  loadActivityLogDayCounts,
   loadActivityLogPage,
   undoLedgerActivity,
 } from "internal/activityLog/adapter/next/actions";
@@ -10,11 +11,13 @@ export default async function SettingsActivityRoute() {
   const noLedgerPage = await loadNoLedgerPage("activity");
   if (noLedgerPage) return noLedgerPage;
 
-  const { canUndo, page } = await loadActivityLog();
+  const { canUndo, dayCounts, dayPage } = await loadActivityLog();
   return (
     <ActivityLogTemplate
       canUndo={canUndo}
-      initialPage={page}
+      initialDayCounts={dayCounts}
+      initialDayPage={dayPage}
+      loadDayCountsAction={loadActivityLogDayCounts}
       loadPageAction={loadActivityLogPage}
       undoAction={undoLedgerActivity}
     />

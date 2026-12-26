@@ -50,7 +50,7 @@ import {
   groupHeaderAttribute,
   readStickyTop,
   useStuckGroupHeaders,
-} from "./useStuckGroupHeaders";
+} from "lib/react/useStuckGroupHeaders";
 
 const monthContentPaddingX = 0.75;
 

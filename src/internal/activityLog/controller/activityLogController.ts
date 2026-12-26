@@ -2,6 +2,7 @@ import type { z } from "@hono/zod-openapi";
 
 import { revalidateActivityUndo } from "internal/activityLog/adapter/next/revalidate";
 import type {
+  activityDayCountsQuerySchema,
   activityLedgerParamsSchema,
   activityListQuerySchema,
   activityParamsSchema,
@@ -24,7 +25,7 @@ export const listActivitiesHandler = async (
   }>,
 ) => {
   const service = await getActivityLogService(c);
-  const { actorUserId, beforeCreatedAt, beforeId, targetType } =
+  const { actorUserId, beforeCreatedAt, beforeId, day, targetType } =
     c.req.valid("query");
   const page = await service.listActivities({
     actorUserId: actorUserId ?? null,
@@ -32,9 +33,25 @@ export const listActivitiesHandler = async (
       beforeCreatedAt && beforeId
         ? { createdAt: beforeCreatedAt, id: beforeId }
         : null,
+    day: day ?? null,
     targetType: targetType ?? null,
   });
   return c.json(page, 200);
+};
+
+export const listActivityDayCountsHandler = async (
+  c: ControllerContext<{
+    param: z.infer<typeof activityLedgerParamsSchema>;
+    query: z.infer<typeof activityDayCountsQuerySchema>;
+  }>,
+) => {
+  const service = await getActivityLogService(c);
+  const { actorUserId, targetType } = c.req.valid("query");
+  const dayCounts = await service.listDayCounts({
+    actorUserId: actorUserId ?? null,
+    targetType: targetType ?? null,
+  });
+  return c.json({ dayCounts }, 200);
 };
 
 export const undoActivityHandler = async (

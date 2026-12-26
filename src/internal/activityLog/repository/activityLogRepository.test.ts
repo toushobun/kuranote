@@ -145,8 +145,9 @@ describe("createSupabaseActivityLogRepository", () => {
     await createSupabaseActivityLogRepository(client, logger).loadPage({
       actorUserId: "user-a",
       before: { createdAt: "2026-12-23T00:00:00Z", id: "a" },
+      day: "2026-12-22",
       ledgerId: "ledger-1",
-      limit: 30,
+      limit: 20,
       targetType: "merchant",
     });
 
@@ -154,9 +155,30 @@ describe("createSupabaseActivityLogRepository", () => {
       p_actor_user_id: "user-a",
       p_before_created_at: "2026-12-23T00:00:00Z",
       p_before_id: "a",
+      p_day: "2026-12-22",
       p_ledger_id: "ledger-1",
-      p_limit: 30,
+      p_limit: 20,
       p_target_type: "merchant",
+      p_time_zone: "Asia/Tokyo",
+    });
+  });
+
+  it("按东京时间读取每天的条数", async () => {
+    const dayCounts = [{ count: 2, day: "2026-12-22" }];
+    const { client, rpc } = createClient({}, { data: dayCounts, error: null });
+
+    await expect(
+      createSupabaseActivityLogRepository(client, logger).loadDayCounts({
+        actorUserId: null,
+        ledgerId: "ledger-1",
+        targetType: null,
+      }),
+    ).resolves.toEqual(dayCounts);
+    expect(rpc).toHaveBeenCalledWith("load_ledger_activity_day_counts", {
+      p_actor_user_id: null,
+      p_ledger_id: "ledger-1",
+      p_target_type: null,
+      p_time_zone: "Asia/Tokyo",
     });
   });
 

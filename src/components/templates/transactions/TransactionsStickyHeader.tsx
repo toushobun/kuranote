@@ -1,12 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import Box from "@mui/material/Box";
 
 import { transactionListStickyTopVar } from "organisms/transactions/TransactionMonthList/transactionListStickyTop";
 
 import { createStickyPageHeaderSx } from "templates/layout/stickyPageHeaderSx";
+import { useStickyHeaderBottomVar } from "templates/layout/useStickyHeaderBottomVar";
 
 import { transactionPagePaddingTop } from "./transactionsPageLayout";
 
@@ -20,37 +21,22 @@ export function TransactionsStickyHeader({
   children: ReactNode;
 }) {
   const headerRef = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const header = headerRef.current;
-    const frame = header?.closest<HTMLElement>("[data-page-background]");
-    if (!header || !frame) return;
-
-    // 月份标题的停靠位置 = 这一排的停靠位置 + 这一排的高度。
-    const update = () => {
-      const top = Number.parseFloat(globalThis.getComputedStyle(header).top);
-      const offset = (Number.isFinite(top) ? top : 0) + header.offsetHeight;
-      frame.style.setProperty(transactionListStickyTopVar, `${offset}px`);
-    };
-
-    update();
-    // 选择模式切换等会改变这一排的高度；不支持 ResizeObserver 的环境只在窗口尺寸变化时更新。
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(header);
-    globalThis.addEventListener("resize", update);
-    return () => {
-      observer?.disconnect();
-      globalThis.removeEventListener("resize", update);
-      frame.style.removeProperty(transactionListStickyTopVar);
-    };
-  }, []);
+  useStickyHeaderBottomVar(
+    headerRef,
+    transactionListStickyTopVar,
+    findPageFrame,
+  );
 
   return (
     <Box ref={headerRef} sx={stickyHeaderSx}>
       {children}
     </Box>
   );
+}
+
+// 月份标题的停靠位置写在整页外框上（列表不在这一排的兄弟节点里）。
+function findPageFrame(header: HTMLElement) {
+  return header.closest<HTMLElement>("[data-page-background]");
 }
 
 // 与页面顶部内边距一致（AppShell 顶部安全区 + 明细页 pt），停在原位。

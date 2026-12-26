@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
   ActivityChange,
+  ActivityDayCount,
   ActivityEntitySnapshot,
   ActivityEntitySummary,
   ActivityEntityType,
@@ -26,6 +27,7 @@ import {
   activityLogErrorCodes,
   activityLogErrorMessages,
 } from "internal/activityLog/errors";
+import { serverFallbackTimeZone } from "config/dateTime";
 import {
   AuthorizationError,
   ConflictError,
@@ -40,10 +42,18 @@ export interface ActivityLogRepository {
   loadPage(input: {
     actorUserId: string | null;
     before: ActivityLogCursor | null;
+    /** 只读这一天（东京时间，YYYY-MM-DD）。 */
+    day: string | null;
     ledgerId: string;
     limit: number;
     targetType: ActivityFilterType | null;
   }): Promise<LedgerActivity[]>;
+  /** 每天的操作条数（新的在前）。 */
+  loadDayCounts(input: {
+    actorUserId: string | null;
+    ledgerId: string;
+    targetType: ActivityFilterType | null;
+  }): Promise<ActivityDayCount[]>;
   listMemberUserIds(ledgerId: string): Promise<string[]>;
   findMembers(
     ledgerId: string,
@@ -253,17 +263,33 @@ export function createSupabaseActivityLogRepository(
   }
 
   return {
-    async loadPage({ actorUserId, before, ledgerId, limit, targetType }) {
+    async loadPage({ actorUserId, before, day, ledgerId, limit, targetType }) {
       const { data, error } = await supabase.rpc("load_ledger_activities", {
         p_actor_user_id: actorUserId,
         p_before_created_at: before?.createdAt ?? null,
         p_before_id: before?.id ?? null,
+        p_day: day,
         p_ledger_id: ledgerId,
         p_limit: limit,
         p_target_type: targetType,
+        p_time_zone: serverFallbackTimeZone,
       });
       if (error) throw loadFailed("load activities", error.code);
       return ((data ?? []) as ActivityRow[]).map(toLedgerActivity);
+    },
+
+    async loadDayCounts({ actorUserId, ledgerId, targetType }) {
+      const { data, error } = await supabase.rpc(
+        "load_ledger_activity_day_counts",
+        {
+          p_actor_user_id: actorUserId,
+          p_ledger_id: ledgerId,
+          p_target_type: targetType,
+          p_time_zone: serverFallbackTimeZone,
+        },
+      );
+      if (error) throw loadFailed("load activity day counts", error.code);
+      return (data ?? []) as ActivityDayCount[];
     },
 
     async findRecurringAutoRecordIds(recordIds) {
