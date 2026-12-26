@@ -15,10 +15,12 @@ import { createLedgerSetupProgressFixture } from "test/mocks/ledgerSetup";
 import type { LedgerSetupProgress } from "types/ledgers";
 import { designTokens, theme } from "theme/theme";
 
+import { peekPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { DashboardTemplate } from "./Dashboard";
 
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: vi.fn() }),
+  useRouter: () => ({ push, refresh: vi.fn() }),
 }));
 
 function renderDashboard(
@@ -68,6 +70,19 @@ describe("DashboardTemplate", () => {
     expect(screen.getAllByText("敬请期待")).toHaveLength(2);
     expect(screen.getByText("近期记录")).toBeInTheDocument();
     expect(screen.getByText("还没有记账记录。")).toBeInTheDocument();
+  });
+
+  it("拍照记账选好照片后带着照片打开记一笔（#1420）", () => {
+    const { container } = renderDashboard();
+    const input =
+      container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    expect(input.closest("label")).toHaveTextContent("拍照记账");
+    const file = new File(["receipt"], "receipt.jpg", { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(peekPendingReceiptPhoto()).toBe(file);
+    expect(push).toHaveBeenCalledWith(
+      "/transactions/new?returnTo=%2Fdashboard",
+    );
   });
 
   it("首页合计显示已换算金额，不显示按记录汇率换算说明", () => {

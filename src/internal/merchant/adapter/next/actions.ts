@@ -311,7 +311,7 @@ export const createMerchantTag: MerchantTagStateAction =
       );
     }
     revalidateMerchantMutation();
-    return {};
+    return createSuccessState(merchantText.categoryCreateSuccess);
   };
 
 export const updateMerchantTag: MerchantTagStateAction =
@@ -334,7 +334,7 @@ export const updateMerchantTag: MerchantTagStateAction =
       );
     }
     revalidateMerchantMutation();
-    return {};
+    return createSuccessState(merchantText.saveSuccess);
   };
 
 export const archiveMerchantTag: MerchantTagStateAction =
@@ -357,7 +357,7 @@ export const archiveMerchantTag: MerchantTagStateAction =
       );
     }
     revalidateMerchantMutation();
-    return {};
+    return createSuccessState(merchantText.archiveSuccess);
   };
 
 export const reorderMerchantTags: MerchantTagReorderAction =

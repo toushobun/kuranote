@@ -1,4 +1,5 @@
 "use client";
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
@@ -35,6 +36,7 @@ import {
   ReceiptLine,
 } from "./ReceiptLine";
 import { KuraItemIcon, KuraItemLabel } from "atoms/icons";
+import type { ReceiptPhotoEntryStatus } from "../TransactionStepFlow/useReceiptPhotoEntry";
 
 type IndexedItem = { item: TransactionItemSummary; index: number };
 type ItemGroup = {
@@ -51,6 +53,7 @@ export function ReceiptItemsSection({
   invalidItems,
   canAddItem,
   itemsLoading = false,
+  photoEntryStatus = null,
   readOnly = false,
   onAmount,
 }: {
@@ -60,6 +63,8 @@ export function ReceiptItemsSection({
   invalidItems: readonly TransactionItemSummary[];
   canAddItem: boolean;
   itemsLoading?: boolean;
+  /** 拍照记账（#1420）：识别中显示「识别中…」，识别失败时提示一行。 */
+  photoEntryStatus?: ReceiptPhotoEntryStatus;
   readOnly?: boolean;
   onAmount: (id: number) => void;
 }) {
@@ -323,6 +328,11 @@ export function ReceiptItemsSection({
 
   return (
     <>
+      {!readOnly && photoEntryStatus === "failed" && (
+        <Alert severity="warning" sx={photoFailedSx}>
+          {m.photoUnrecognized}
+        </Alert>
+      )}
       {!readOnly && showAutomaticNotice && (
         <Typography variant="caption" sx={automaticNoticeSx}>
           {m.automaticNotice}
@@ -357,7 +367,9 @@ export function ReceiptItemsSection({
       ))}
       {uncategorized.map(renderItem)}
       {!readOnly &&
-        (itemsLoading ? (
+        (photoEntryStatus === "recognizing" ? (
+          <ReceiptLoadingRow label={m.photoRecognizing} />
+        ) : itemsLoading ? (
           <ReceiptLoadingRow label={m.loadingItems} />
         ) : (
           <ReceiptAddButton
@@ -378,6 +390,7 @@ export function ReceiptItemsSection({
  * 所以组后接未选分类时只需补 8px 就是 C。
  */
 const itemNoteSx = { overflowWrap: "anywhere" };
+const photoFailedSx = { mb: 1 };
 const manualSettlementSwitchSx = {
   m: 0,
   width: "100%",

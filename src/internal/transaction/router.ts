@@ -13,6 +13,7 @@ import {
 import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddleware";
 import {
   frequentMerchantsHandler,
+  itemNoteCategoriesHandler,
   merchantEntrySuggestionsHandler,
 } from "internal/transaction/controller/merchantEntryController";
 import {
@@ -48,6 +49,8 @@ import {
   attachmentUploadRequestSchema,
   merchantEntrySuggestionsQuerySchema,
   merchantEntrySuggestionsSchema,
+  itemNoteCategoriesInputSchema,
+  itemNoteCategoriesSchema,
   frequentMerchantsSchema,
   createTransactionRequestSchema,
   errorResponseSchema,
@@ -169,6 +172,29 @@ export const merchantEntrySuggestionsRoute = createRoute({
       description: "商家记账建议",
     },
     ...readErrorResponses,
+  },
+});
+
+export const itemNoteCategoriesRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "按商品名带出以前记过的分类",
+  description:
+    "拍照记账用：每个商品名（明细备注）取最近一笔记录里的分类，没记过的不返回。",
+  method: "post",
+  path: "/item-note-categories",
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: itemNoteCategoriesInputSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: { "application/json": { schema: itemNoteCategoriesSchema } },
+      description: "商品名与分类",
+    },
+    ...errorResponses,
   },
 });
 
@@ -396,6 +422,7 @@ transactionRouter.openapi(
   merchantEntrySuggestionsRoute,
   merchantEntrySuggestionsHandler,
 );
+transactionRouter.openapi(itemNoteCategoriesRoute, itemNoteCategoriesHandler);
 // 放在最后：/{transactionRecordId} 会匹配任意单段路径。
 transactionRouter.openapi(
   getTransactionDetailRoute,

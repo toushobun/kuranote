@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   BackLayerScope,
   transactionBackLayerLevels,
@@ -23,6 +23,11 @@ import type {
   TransactionEntryMethod,
 } from "types/transactions";
 import type { TransactionRetryDraft } from "utils/transactionSaveQueue/retryDraft";
+import {
+  clearPendingReceiptPhoto,
+  peekPendingReceiptPhoto,
+} from "utils/pendingReceiptPhoto";
+import type { ReceiptPhotoRequest } from "organisms/transactions/TransactionStepFlow/useReceiptPhotoEntry";
 
 import { useNewTransactionStepFlow } from "./useNewTransactionStepFlow";
 
@@ -65,6 +70,18 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
     syncMethodUrl: props.syncMethodUrl,
   });
   const [merchantTouched, setMerchantTouched] = useState(false);
+  // 拍照记账（#1420）：首页选好的照片在打开时取走；切换方式里再选照片时换新的。
+  const [photoRequest, setPhotoRequest] = useState<ReceiptPhotoRequest | null>(
+    () => {
+      const file = peekPendingReceiptPhoto();
+      return file ? { id: 1, file } : null;
+    },
+  );
+  useEffect(() => clearPendingReceiptPhoto(), []);
+  function selectPhoto(file: File) {
+    setPhotoRequest((current) => ({ id: (current?.id ?? 0) + 1, file }));
+    if (w.method !== "merchant") w.onMethodChange("merchant");
+  }
   const [transferTouched, setTransferTouched] = useState(false);
   const touchMerchant = useCallback(() => setMerchantTouched(true), []);
   const touchTransfer = useCallback(() => setTransferTouched(true), []);
@@ -82,6 +99,7 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
           }
           onClose={w.onClose}
           onMethodChange={w.onMethodChange}
+          onPhotoSelect={selectPhoto}
         />
       );
     }
@@ -112,6 +130,8 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
         }}
         onClose={w.onClose}
         onMethodChange={w.onMethodChange}
+        photoRequest={photoRequest}
+        onPhotoSelect={selectPhoto}
         {...w.flowHandlers}
       />
     );

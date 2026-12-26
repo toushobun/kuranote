@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useTransactionReceiptForm } from "organisms/transactions/TransactionConfirmStep/useTransactionReceiptForm";
 import { useReceiptPhotos } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
+import { useReceiptPhotoEntry } from "./useReceiptPhotoEntry";
 import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
 import type { TransactionFormInitialValues } from "organisms/transactions/TransactionForm/TransactionForm.types";
 import { useReceiptMerchantPicker } from "organisms/transactions/ReceiptMerchantDrawer/useReceiptMerchantPicker";
@@ -64,6 +65,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
       initialValues,
     });
   const photos = useReceiptPhotos({ ledgerId: props.ledgerId });
+  const photoEntryStatus = useReceiptPhotoEntry({ form, photos, props });
   const formId = useId();
   // 开始等待建议时的小票；之后与之不同即视为用户动过小票
   //（选账户、加 / 删 / 编辑明细、改分类 / 金额 / 特殊状态 / 关联、改备注 / 时间）。
@@ -304,6 +306,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
     methodOpen,
     setMethodOpen,
     itemsLoading: waiting,
+    photoEntryStatus,
     paymentsLoading: waiting && !form.payments[0]?.accountId,
     merchantPicker,
     requestClose: guard.requestClose,

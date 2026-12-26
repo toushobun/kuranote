@@ -63,6 +63,7 @@ export function useActivityLog({
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [undoSucceeded, setUndoSucceeded] = useState(false);
   const [loading, runTask] = useBackgroundTask();
 
   const reload = useCallback(
@@ -131,7 +132,9 @@ export function useActivityLog({
         pendingLabel: m.confirm.pending,
         title: m.confirm.title(getActivityUndoLabel(activity)),
       });
-      if (accepted) setSelectedId(null);
+      if (!accepted) return;
+      setSelectedId(null);
+      setUndoSucceeded(true);
     },
     [confirm, filters, reload, undoAction],
   );
@@ -143,6 +146,7 @@ export function useActivityLog({
     changeFilters,
     filters,
     closeDetail: () => setSelectedId(null),
+    closeUndoSuccess: () => setUndoSucceeded(false),
     loadError,
     loadMore,
     loading,
@@ -150,5 +154,6 @@ export function useActivityLog({
     page,
     selected,
     undo,
+    undoSucceeded,
   };
 }

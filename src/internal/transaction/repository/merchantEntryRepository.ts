@@ -3,7 +3,10 @@ import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authe
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 import type { MerchantEntryHistoryRecord } from "internal/transaction/entity/merchantEntryHistory";
 import { merchantEntryErrorMessages } from "internal/transaction/errors";
-import type { FrequentMerchant } from "internal/transaction/schema";
+import type {
+  FrequentMerchant,
+  ItemNoteCategory,
+} from "internal/transaction/schema";
 
 import type { TransactionOffsetEntry } from "internal/transaction/entity/offsetEntry";
 
@@ -27,6 +30,10 @@ export interface MerchantEntryRepository {
     merchantId: string,
     limit: number,
   ): Promise<MerchantEntryHistoryRecord[]>;
+  loadItemNoteCategories(
+    ledgerId: string,
+    notes: string[],
+  ): Promise<ItemNoteCategory[]>;
 }
 
 export function createMerchantEntryRepository(
@@ -75,6 +82,14 @@ export function createMerchantEntryRepository(
       );
       if (error) fail(error.code);
       return (data ?? []) as MerchantEntryHistoryRecord[];
+    },
+    async loadItemNoteCategories(ledgerId, notes) {
+      const { data, error } = await supabase.rpc("load_item_note_categories", {
+        p_ledger_id: ledgerId,
+        p_notes: notes,
+      });
+      if (error) fail(error.code);
+      return (data ?? []) as ItemNoteCategory[];
     },
   };
 }

@@ -2,6 +2,7 @@ import type { z } from "@hono/zod-openapi";
 import { requireAuthenticatedUserId } from "internal/shared/auth/authContext";
 import type { ControllerContext } from "internal/shared/http/controllerContext";
 import type {
+  itemNoteCategoriesInputSchema,
   transactionLedgerQuerySchema,
   merchantEntrySuggestionsQuerySchema,
 } from "internal/transaction/schema";
@@ -31,6 +32,22 @@ export async function merchantEntrySuggestionsHandler(
       .get("container")
       .transaction.merchantEntryQueryService.getMerchantSuggestions(
         c.req.valid("query"),
+      ),
+    200,
+  );
+}
+
+export async function itemNoteCategoriesHandler(
+  c: ControllerContext<{
+    json: z.infer<typeof itemNoteCategoriesInputSchema>;
+  }>,
+) {
+  requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  return c.json(
+    await c
+      .get("container")
+      .transaction.merchantEntryQueryService.getItemNoteCategories(
+        c.req.valid("json"),
       ),
     200,
   );

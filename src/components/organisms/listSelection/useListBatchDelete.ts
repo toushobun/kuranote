@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { listRowSwipeMessages } from "config/listSelectionMessages";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import type { ActionState } from "types/actions";
 import type {
@@ -42,8 +43,8 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
   );
 
   /**
-   * 确认后删除。多选时删完退出多选并提示结果；左滑删一项（#1387）时删掉的行直接消失，
-   * 只在没删掉时说明原因。
+   * 确认后删除。多选时删完退出多选并提示结果；左滑删一项（#1387）时删掉了只提示
+   * 「删除成功」，没删掉时说明原因。
    */
   async function confirmAndDelete(ids: string[], single: boolean) {
     if (!deleteAction || ids.length === 0) return;
@@ -61,7 +62,11 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
     });
     if (!confirmed || !summary) return;
     if (!single) selection.exit();
-    if (!single || summary.deletedCount === 0) setFeedback(toFeedback(summary));
+    setFeedback(
+      single && summary.deletedCount > 0
+        ? { description: null, title: listRowSwipeMessages.deleteSuccess }
+        : toFeedback(summary),
+    );
     if (summary.deletedCount > 0) onDeleted?.();
   }
 

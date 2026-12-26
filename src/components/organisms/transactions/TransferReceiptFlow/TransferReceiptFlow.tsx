@@ -37,6 +37,8 @@ type TransferReceiptFlowProps = {
   draftValues?: TransferDraftValues;
   onClose: () => void;
   onMethodChange: (method: TransactionEntryMethod) => void;
+  /** 切换方式里选了「从拍照记账」的照片（#1420）。 */
+  onPhotoSelect?: (file: File) => void;
 };
 
 /**
@@ -109,6 +111,7 @@ function TransferReceiptFlowContent(
         open={props.active && methodOpen}
         onClose={() => setMethodOpen(false)}
         onMethodChange={props.onMethodChange}
+        onPhotoSelect={props.onPhotoSelect}
       />
       <UnsavedChangesDialog {...guard.dialogProps} />
     </BackLayerScope>

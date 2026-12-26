@@ -16,6 +16,8 @@ import {
   type ActivityLogPage,
 } from "internal/activityLog";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
+import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { ActivityMemberFilter } from "organisms/settings/ActivityMemberFilter/ActivityMemberFilter";
 import { ActivityLogDetailDrawer } from "organisms/settings/ActivityLogDetailDrawer/ActivityLogDetailDrawer";
 import { ActivityLogRow } from "organisms/settings/ActivityLogRow/ActivityLogRow";
@@ -189,6 +191,12 @@ export function ActivityLogTemplate({
         now={now}
         onClose={log.closeDetail}
         onUndo={(activity) => void log.undo(activity)}
+      />
+      <SuccessFeedbackDialog
+        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+        onClose={log.closeUndoSuccess}
+        open={log.undoSucceeded}
+        title={m.undoSuccess}
       />
     </SettingsPageLayout>
   );

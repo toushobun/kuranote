@@ -22,6 +22,7 @@ export type TransactionConfirmStepProps = TransactionReceiptProps & {
   saving: boolean;
   saveDisabled?: boolean;
   itemsLoading?: boolean;
+  photoEntryStatus?: import("../TransactionStepFlow/useReceiptPhotoEntry").ReceiptPhotoEntryStatus;
   paymentsLoading?: boolean;
   onMerchantClick: () => void;
   /** 客户端校验失败时取消守卫的保存后退出意图。 */
