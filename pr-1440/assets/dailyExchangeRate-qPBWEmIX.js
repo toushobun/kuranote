@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,r as n}from"./clientQuery-CER5ou3R.js";var r,i=e((()=>{n(),r=(e,n)=>t(`/api/exchange-rates/daily?`+new URLSearchParams(e).toString(),n)}));export{i as n,r as t};
