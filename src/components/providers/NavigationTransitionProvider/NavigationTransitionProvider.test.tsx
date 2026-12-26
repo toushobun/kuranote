@@ -8,6 +8,7 @@ import {
   NavigationTransitionProvider,
   navigationTransitionStyles,
   useNavigationEntry,
+  useNavigationReturnClick,
   useNavigationTransition,
   useNavigationTransitionClick,
 } from "./NavigationTransitionProvider";
@@ -262,6 +263,112 @@ describe("useNavigationEntry", () => {
   });
 });
 
+describe("圆形展开 / 收回的成层时机", () => {
+  function Buttons() {
+    const start = useNavigationTransition();
+    return (
+      <>
+        <button
+          onClick={() => start?.("/accounts/new", "expand", { x: 1, y: 2 })}
+          type="button"
+        >
+          展开
+        </button>
+        <button
+          onClick={() => start?.("/accounts", "collapse", { x: 1, y: 2 })}
+          type="button"
+        >
+          收回
+        </button>
+      </>
+    );
+  }
+
+  it("展开：新页面提交后才给那一层命名；收回：旧画面里命名，新页面提交后取消", async () => {
+    const root = document.documentElement;
+    const { rerender } = render(
+      <NavigationTransitionProvider>
+        <Buttons />
+      </NavigationTransitionProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "展开" }));
+    expect(root).not.toHaveAttribute("data-navigation-reveal-phase");
+    void transitions[0].update();
+    navigation.pathname = "/accounts/new";
+    rerender(
+      <NavigationTransitionProvider>
+        <Buttons />
+      </NavigationTransitionProvider>,
+    );
+    expect(root).toHaveAttribute("data-navigation-reveal-phase", "new");
+    root.removeAttribute("data-navigation-reveal-phase");
+
+    window.history.replaceState(null, "", "/accounts/new");
+    fireEvent.click(screen.getByRole("button", { name: "收回" }));
+    expect(root).toHaveAttribute("data-navigation-reveal-phase", "old");
+    void transitions[1].update();
+    navigation.pathname = "/accounts";
+    rerender(
+      <NavigationTransitionProvider>
+        <Buttons />
+      </NavigationTransitionProvider>,
+    );
+    expect(root).not.toHaveAttribute("data-navigation-reveal-phase");
+    await act(async () => {});
+  });
+});
+
+describe("useNavigationReturnClick", () => {
+  function Flow() {
+    const start = useNavigationTransition();
+    const onBack = useNavigationReturnClick("/accounts");
+    return (
+      <>
+        <button
+          onClick={() => start?.("/accounts/new", "expand", { x: 10, y: 20 })}
+          type="button"
+        >
+          新增
+        </button>
+        <Link href="/accounts" onClick={onBack}>
+          返回
+        </Link>
+      </>
+    );
+  }
+  const view = () => (
+    <NavigationTransitionProvider>
+      <Flow />
+    </NavigationTransitionProvider>
+  );
+
+  it("圆形展开进来的页面返回时缩回原按钮", () => {
+    const { rerender } = render(view());
+    fireEvent.click(screen.getByRole("button", { name: "新增" }));
+    navigation.pathname = "/accounts/new";
+    window.history.replaceState(null, "", "/accounts/new");
+    rerender(view());
+
+    fireEvent.click(screen.getByRole("link", { name: "返回" }));
+    expect(document.startViewTransition).toHaveBeenCalledTimes(2);
+    expect(document.documentElement).toHaveAttribute(
+      "data-navigation-direction",
+      "collapse",
+    );
+  });
+
+  it("其余页面返回时向右退出", () => {
+    navigation.pathname = "/accounts/new";
+    window.history.replaceState(null, "", "/accounts/new");
+    render(view());
+    fireEvent.click(screen.getByRole("link", { name: "返回" }));
+    expect(document.documentElement).toHaveAttribute(
+      "data-navigation-direction",
+      "back",
+    );
+  });
+});
+
 describe("useNavigationTransitionClick", () => {
   it("不在 Provider 内时保持 Link 原有行为", () => {
     render(<TestLink href="/accounts" />);
@@ -303,7 +410,7 @@ describe("navigationTransitionStyles", () => {
     const layer = "navigation-reveal-layer";
     expect(
       styles[
-        `html[data-navigation-direction="expand"] [data-navigation-reveal-layer], html[data-navigation-direction="collapse"] [data-navigation-reveal-layer]`
+        `html[data-navigation-reveal-phase] [data-navigation-reveal-layer], html[data-navigation-reveal-phase]:not(:has([data-navigation-reveal-layer])) [data-navigation-reveal-page]`
       ],
     ).toEqual({ viewTransitionName: layer });
     expect(
@@ -317,6 +424,7 @@ describe("navigationTransitionStyles", () => {
       ],
     ).toEqual({
       animation: expect.stringContaining("navigationRevealLayerFadeIn"),
+      background: "var(--user-theme-page-bg)",
     });
     expect(
       styles[
@@ -324,6 +432,7 @@ describe("navigationTransitionStyles", () => {
       ],
     ).toEqual({
       animation: expect.stringContaining("navigationRevealLayerFadeOut"),
+      background: "var(--user-theme-page-bg)",
     });
   });
 });

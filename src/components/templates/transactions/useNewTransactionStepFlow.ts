@@ -56,6 +56,7 @@ export function useNewTransactionStepFlow({
             href,
             "collapse",
             entry?.origin ?? quickRecordButtonOrigin(),
+            { coverNavigation: true },
           );
     if (started) return;
     router.push(href);

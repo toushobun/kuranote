@@ -1,8 +1,11 @@
+"use client";
+
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Link from "next/link";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
+import { useNavigationReturnClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 
 type PageFormActionsProps = (
@@ -27,6 +30,8 @@ export function PageFormActions({
   submitDisabled = false,
   submitLabel,
 }: PageFormActionsProps) {
+  // 取消和返回键一样按原路退回（#1383）。
+  const returnClick = useNavigationReturnClick(cancelHref ?? "");
   return (
     <Stack direction="row" spacing={1.5}>
       <Button
@@ -36,7 +41,7 @@ export function PageFormActions({
           ? { onClick: onCancel, type: "button" as const }
           : pending
             ? { type: "button" as const }
-            : { component: Link, href: cancelHref })}
+            : { component: Link, href: cancelHref, onClick: returnClick })}
         sx={{ borderRadius: `${designTokens.radius.full}px` }}
         variant="outlined"
       >

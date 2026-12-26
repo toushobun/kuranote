@@ -15,6 +15,7 @@ import ListItemText from "@mui/material/ListItemText";
 import Link from "next/link";
 import { merchantPresetMessages as messages } from "config/merchantPresetMessages";
 import { routePaths } from "config/paths";
+import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { appZIndex } from "theme/zIndex";
 import { designTokens } from "theme/theme";
 
@@ -27,6 +28,11 @@ export function MerchantAddSheet({
   onPreset: () => void;
   open: boolean;
 }) {
+  // 手动填写打开全屏的新增商家页：从这一行圆形展开（#1383）。
+  const revealManual = useNavigationTransitionClick(
+    routePaths.merchantsNew,
+    "expand",
+  );
   return (
     <BottomSheetDrawer
       sx={{ zIndex: appZIndex.bottomSheet }}
@@ -63,6 +69,7 @@ export function MerchantAddSheet({
           <ListItemButton
             component={Link}
             href={routePaths.merchantsNew}
+            onClick={revealManual}
             sx={choiceSx}
           >
             <ListItemIcon sx={choiceIconSx}>

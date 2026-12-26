@@ -150,7 +150,10 @@ export function BottomNavigationBar({
     const origin =
       direction === "expand" ? elementCenter(event.currentTarget) : undefined;
     flushSync(() => setPendingHref(pendingTarget));
-    if (startNavigation(href, direction, origin)) event.preventDefault();
+    // 记一笔盖住整屏，展开时连底部导航一起盖住。
+    const options = origin ? { coverNavigation: true } : undefined;
+    if (startNavigation(href, direction, origin, options))
+      event.preventDefault();
   }
 
   return (
