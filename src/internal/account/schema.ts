@@ -57,8 +57,14 @@ export const accountWebsiteFieldsSchema = z.object({
     .refine((url) => parseWebsiteUrl(url) !== undefined, {
       message: accountErrorMessages[accountErrorCodes.websiteUrlInvalid],
     })
-    .optional(),
-  previewIconUrl: z.string().optional(),
+    .optional()
+    .openapi({
+      description:
+        "官网网址；空字符串表示清除。新增或改了网址且 previewIconUrl 不是本网址图标时，保存时自动获取图标",
+    }),
+  previewIconUrl: z.string().optional().openapi({
+    description: "已获取的本网址图标地址；网址没变时传空表示改用文字图标",
+  }),
 });
 
 const accountFieldsSchema = accountWebsiteFieldsSchema.extend({
