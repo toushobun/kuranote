@@ -441,7 +441,7 @@ function DashboardSummaryPill({
   );
 }
 
-/** 首页快捷入口：进入下一层页面（如定期记账列表），新页从右侧推入（#1383）。 */
+/** 首页快捷入口：点进去时有动画（#1444）。 */
 function QuickActionLink({
   children,
   href,
