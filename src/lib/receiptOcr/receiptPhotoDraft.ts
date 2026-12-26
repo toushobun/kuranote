@@ -26,13 +26,21 @@ function normalizeName(text: string) {
   return text.normalize("NFKC").toLowerCase().replace(IGNORED, "");
 }
 
-/** 按小票上的店名找已有商家（正式名、别名），取匹配最长的那个；找不到返回 null。 */
+/**
+ * 按小票上的店名找已有商家（正式名、别名），取匹配最长的那个；找不到返回 null。
+ * 店名包含商家名（「肉のハナマサ 新宿店」⊃「ハナマサ」），
+ * 或商家名包含店名里的一个词（「KOHYO超市」⊃「KOHYO」，3 个字以上）都算。
+ */
 export function matchReceiptMerchant(
   storeName: string | null,
   merchants: readonly MatchableMerchant[],
 ): string | null {
   if (!storeName) return null;
   const store = normalizeName(storeName);
+  const words = storeName
+    .split(/\s+/)
+    .map(normalizeName)
+    .filter((word) => word.length >= 3);
   let best: { id: string; length: number } | null = null;
   for (const merchant of merchants) {
     const names = [
@@ -43,9 +51,17 @@ export function matchReceiptMerchant(
     ];
     for (const name of names) {
       const normalized = normalizeName(name);
-      if (normalized.length < 2 || !store.includes(normalized)) continue;
-      if (!best || normalized.length > best.length)
-        best = { id: merchant.id, length: normalized.length };
+      const length =
+        normalized.length >= 2 && store.includes(normalized)
+          ? normalized.length
+          : Math.max(
+              0,
+              ...words
+                .filter((word) => normalized.includes(word))
+                .map((word) => word.length),
+            );
+      if (length > 0 && (!best || length > best.length))
+        best = { id: merchant.id, length };
     }
   }
   return best?.id ?? null;

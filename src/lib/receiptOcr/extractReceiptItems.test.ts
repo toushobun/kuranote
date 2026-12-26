@@ -75,7 +75,7 @@ describe("extractReceiptItems", () => {
     ].join("\n");
     const { items, matchesTotal } = extractReceiptItems(text, 1333);
     expect(items).toEqual([
-      { name: "シューケット6 割引1 20%", amount: 158 },
+      { name: "シューケット6", amount: 158 },
       { name: "牛バラ切り落とし", amount: 1175 },
     ]);
     expect(matchesTotal).toBe(true);
@@ -106,5 +106,40 @@ describe("extractReceiptItems", () => {
       tax: 0,
       matchesTotal: false,
     });
+  });
+
+  it("折扣被认到下一条商品前面、单独一个负数、金额紧贴文字时也能对上合计", () => {
+    const text = [
+      "0171 2026/12/25（金） 12:16",
+      "PARMチョコレートバ 498",
+      "有料レジ袋(大) 7",
+      "かに甲羅グラタン 598",
+      "割引",
+      "きはた切り落とし 20%",
+      "-120",
+      "398",
+      "牡蛎グラタン3個入 割引1 20% -80 598",
+      "割引1",
+      "彩り香味野菜で味わうサ 20% -120 234",
+      "ポイルロプ (加熟1,580",
+      "割引1",
+      "春菊(きくな） 20% -316 198",
+      "小 計 ￥3,475",
+      "外税 8% ￥278",
+      "合計 ￥3,753",
+    ].join("\n");
+    const { items, tax, matchesTotal } = extractReceiptItems(text, 3753);
+    expect(items).toEqual([
+      { name: "PARMチョコレートバ", amount: 498 },
+      { name: "有料レジ袋(大)", amount: 7 },
+      { name: "かに甲羅グラタン", amount: 478 },
+      { name: "きはた切り落とし", amount: 318 },
+      { name: "牡蛎グラタン3個入", amount: 478 },
+      { name: "彩り香味野菜で味わうサ", amount: 234 },
+      { name: "ポイルロプ (加熟", amount: 1264 },
+      { name: "春菊(きくな)", amount: 198 },
+    ]);
+    expect(tax).toBe(278);
+    expect(matchesTotal).toBe(true);
   });
 });

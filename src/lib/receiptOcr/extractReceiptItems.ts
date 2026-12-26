@@ -35,6 +35,10 @@ const TAX_LINE = /(?:外\s*税|税\s*抜|外\s*\d+\s*%|^(?!.*内).*消費税)/;
 // 行尾金额：前面要有空格或「¥」「*」，后面可跟税率记号（※、米、軽）。
 const TRAILING_AMOUNT =
   /(?:^|[\s¥\\*※])(-?\d{1,3}(?:\s?[,，.。]\s?\d{3})+|-?\d{1,6})\s*[※米*軽涨]?\s*$/;
+// 「(加熱1,580」这种千分位金额紧贴在文字后面（中间没有空格）。
+const GLUED_AMOUNT = /(\d{1,3}(?:[,，]\d{3})+)\s*[※米*軽涨]?\s*$/;
+// 商品名后面跟着的「割引1 20%」「20%」不是名称的一部分。
+const TRAILING_DISCOUNT_NOTE = /\s*(?:(?:割引|値引)\S*.*|\d{1,2}\s*%)\s*$/;
 const LEADING_MARKS =
   /^(?:[*※■□◆●・()（）]|外(?=\S)|\d{3,4}(?=\D)|\d?\s*0\d{3}(?=\D)|[一ー-]\d*(?=\s))+\s*/;
 const TRAILING_CODE = /\s*\d{8,}\s*$/;
@@ -43,6 +47,7 @@ const MAX_TAX_RATE = 0.11;
 
 function cleanName(raw: string): string {
   return raw
+    .replace(TRAILING_DISCOUNT_NOTE, "")
     .replace(TRAILING_CODE, "")
     .replace(LEADING_MARKS, "")
     .replace(/[¥\\*※\s]+$/, "")
@@ -56,7 +61,7 @@ function hasName(text: string): boolean {
 function trailingAmount(
   line: string,
 ): { amount: number; before: string } | null {
-  const match = TRAILING_AMOUNT.exec(line);
+  const match = TRAILING_AMOUNT.exec(line) ?? GLUED_AMOUNT.exec(line);
   if (!match) return null;
   const amount = parseAmount(match[1]);
   if (amount === null) return null;
@@ -105,12 +110,22 @@ function readItems(lines: string[]): ReceiptItem[] {
       const name = inner ? cleanName(inner.before) : "";
       if (inner && inner.amount > 0 && hasName(name)) {
         items.push({ name, amount: inner.amount + found.amount });
-      } else if (items.length > 0 && DISCOUNT_LINE.test(line)) {
+      } else if (
+        items.length > 0 &&
+        (DISCOUNT_LINE.test(line) || !hasName(cleanName(found.before)))
+      ) {
+        // 单独的折扣行，或只剩「-120」一个数（「割引」被认到别的行）。
         items[items.length - 1].amount += found.amount;
       }
       continue;
     }
     if (found && found.amount > 0) {
+      // 上一条的折扣被认到这一行前面：「牡蛎グラタン 割引1 20% -80 598」。
+      const discount = trailingAmount(found.before);
+      if (discount && discount.amount < 0 && items.length > 0) {
+        items[items.length - 1].amount += discount.amount;
+        found.before = discount.before;
+      }
       const name = cleanName(found.before);
       if (hasName(name)) {
         items.push({ name, amount: found.amount });
