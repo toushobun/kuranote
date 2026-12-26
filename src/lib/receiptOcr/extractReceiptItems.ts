@@ -141,11 +141,18 @@ function readItems(lines: string[]): ReceiptItem[] {
   return items.filter((item) => item.amount > 0);
 }
 
+// 金额后面跟着的英文字（小票边上的装饰、广告字被拼进同一行，如「*460 7-Elever」）。
+const TRAILING_NOISE = /(\*?[¥￥]?\d[\d,，]*)(?:\s+\S*[A-Za-z]{3,}\S*)+$/;
+
+function stripTrailingNoise(line: string) {
+  return line.replace(TRAILING_NOISE, "$1");
+}
+
 export function extractReceiptItems(
   text: string,
   total: number | null,
 ): ReceiptItems {
-  const lines = receiptLines(text);
+  const lines = receiptLines(text).map(stripTrailingNoise);
   const items = readItems(lines);
   const sum = items.reduce((acc, item) => acc + item.amount, 0);
   if (total === null || items.length === 0) {

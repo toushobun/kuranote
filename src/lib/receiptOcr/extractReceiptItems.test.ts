@@ -142,4 +142,43 @@ describe("extractReceiptItems", () => {
     expect(tax).toBe(278);
     expect(matchesTotal).toBe(true);
   });
+
+  it("7-Eleven 小票：值引额并进上一件，外税两档合起来记税费", () => {
+    const text = [
+      "2026年12月26日（土）20:14 责138",
+      "7Pマーカリンイリレースンハター4コ *168",
+      "7P于 3個入 *178",
+      "粗挽きホクンマート *198",
+      "本生本び 43g *188",
+      "值引額 -30",
+      "7p低脂肪牛乳, 1000ml *198",
+      "アサヒSD生シ ッ缶 340m1 207",
+      "（商品代金 ￥1,137)",
+      "（值引合計 -30)",
+      "税率8%対象 -30",
+      "小 計（税抜8%） ￥900",
+      "消费税等（8%） ￥72",
+      "小 計（税抜10%） ¥207",
+      "消费税等（10%） ￥20",
+      "合計十 ￥1,199",
+    ].join("\n");
+    const { items, tax, matchesTotal } = extractReceiptItems(text, 1199);
+    expect(items.map((item) => item.amount)).toEqual([
+      168, 178, 198, 158, 198, 207,
+    ]);
+    expect(tax).toBe(92);
+    expect(matchesTotal).toBe(true);
+  });
+
+  it("金额后面拼进来的英文装饰字去掉", () => {
+    const text = [
+      "2026年12月11日（金）12:09",
+      "クリーミー海老ドリア *460 7-Elever",
+      "レジ袋 弁当1枚 3 Christnas",
+      "合計 ￥463",
+    ].join("\n");
+    const { items, matchesTotal } = extractReceiptItems(text, 463);
+    expect(items.map((item) => item.amount)).toEqual([460, 3]);
+    expect(matchesTotal).toBe(true);
+  });
 });

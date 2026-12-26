@@ -5,6 +5,7 @@ import {
   extractReceiptFields,
 } from "./extractReceiptFields";
 import { extractReceiptItems, type ReceiptItems } from "./extractReceiptItems";
+import { groupReceiptLines } from "./groupReceiptLines";
 import {
   estimateSkewDegrees,
   isSideways,
@@ -24,8 +25,11 @@ const RECEIPT_OCR_MODEL = {
 const MAX_LONG_SIDE = 2400;
 const MAX_UPSCALE = 2;
 const SKEW_SAMPLE_LONG_SIDE = 1000;
+const MIN_CONFIDENCE = 0.3;
 
 export type ReceiptOcrResult = {
+  /** 识别出的全文（按行）。 */
+  text: string;
   fields: ReceiptFields;
   receiptItems: ReceiptItems;
 };
@@ -36,7 +40,11 @@ let servicePromise: Promise<PaddleOcrService> | null = null;
 export function loadReceiptOcr(): Promise<PaddleOcrService> {
   servicePromise ??= (async () => {
     const { PaddleOcrService: Service } = await import("ppu-paddle-ocr/web");
-    const service = new Service({ model: RECEIPT_OCR_MODEL });
+    // 检测按送去识别的图原样大小做（默认会缩到约 3/4），小票行距密时缩小后上下两行会被框成一个。
+    const service = new Service({
+      model: RECEIPT_OCR_MODEL,
+      detection: { maxSideLength: MAX_LONG_SIDE },
+    });
     await service.initialize();
     return service;
   })().catch((error: unknown) => {
@@ -158,13 +166,21 @@ export async function recognizeReceipt(file: Blob): Promise<ReceiptOcrResult> {
   let best: { score: number; text: string } | null = null;
   for (const degrees of candidates) {
     const canvas = rotateCanvas(photo, degrees);
-    const result = await service.recognize(canvas);
-    const score = confidenceScore(result.lines);
-    if (!best || score > best.score) best = { score, text: result.text };
+    // 逐框识别、自己分行：库按 y 分行，小票拍歪时会把上下两行拼进同一张图认成乱码。
+    // 半角片假名的商品名置信度常在 0.3～0.5，默认 0.5 会丢掉整行商品名。
+    const result = await service.recognize(canvas, {
+      strategy: "per-box",
+      flatten: true,
+      minimumConfidence: MIN_CONFIDENCE,
+    });
+    const score = confidenceScore([result.results]);
+    if (!best || score > best.score)
+      best = { score, text: groupReceiptLines(result.results) };
   }
   if (!best) throw new Error("no recognition candidate");
   const fields = extractReceiptFields(best.text);
   return {
+    text: best.text,
     fields,
     receiptItems: extractReceiptItems(best.text, fields.total),
   };
