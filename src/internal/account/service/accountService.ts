@@ -355,10 +355,15 @@ export function createAccountService({
     return { holderPlaceholderId, holderUserIds: [] };
   }
 
-  function normalizeWebsiteFields(input: {
-    websiteUrl?: string;
-    previewIconUrl?: string;
-  }) {
+  /**
+   * 网址与保存的图标：预览里已获取的本网址图标直接沿用；
+   * 新增账户或改了网址却没点「获取图标」时，保存时自动获取（失败则用文字图标，不影响保存）。
+   * 网址没变且预览里没有图标（例如点了「改用文字图标」）时不再获取。
+   */
+  async function normalizeWebsiteFields(
+    input: { websiteUrl?: string; previewIconUrl?: string },
+    currentWebsiteUrl?: string | null,
+  ) {
     if (input.websiteUrl === undefined) return {};
     const result = accountWebsiteFieldsSchema.safeParse(input);
     if (!result.success) {
@@ -366,10 +371,29 @@ export function createAccountService({
       throw new ValidationError(code, accountErrorMessages[code]);
     }
     const websiteUrl = input.websiteUrl.trim();
+    const reusableIconUrl = getReusableWebsiteIconUrl(
+      websiteUrl,
+      input.previewIconUrl,
+    );
+    const shouldFetch =
+      websiteUrl !== "" &&
+      reusableIconUrl === null &&
+      websiteUrl !== currentWebsiteUrl;
     return {
       websiteUrl,
-      iconUrl: getReusableWebsiteIconUrl(websiteUrl, input.previewIconUrl),
+      iconUrl: shouldFetch
+        ? await fetchIconUrlOrNull(websiteUrl)
+        : reusableIconUrl,
     };
+  }
+
+  async function fetchIconUrlOrNull(websiteUrl: string) {
+    try {
+      return (await websiteIconService.fetchIcon(websiteUrl)).url;
+    } catch {
+      // 获取失败只是没有图标，账户照常保存；用户仍可在编辑页手动重新获取。
+      return null;
+    }
   }
 
   return {
@@ -382,7 +406,7 @@ export function createAccountService({
       const role = await requireActiveMemberRole(ledgerId, userId);
       requireManagement(role);
 
-      if (!(await accountRepository.isActiveAccount(ledgerId, accountId))) {
+      if (!(await accountRepository.findActiveAccount(ledgerId, accountId))) {
         throw new NotFoundError(
           accountErrorCodes.accountNotFound,
           accountErrorMessages[accountErrorCodes.accountNotFound],
@@ -410,7 +434,7 @@ export function createAccountService({
       const members = await accountRepository.listActiveMembers(input.ledgerId);
 
       const accountId = await accountRepository.create({
-        ...normalizeWebsiteFields(input),
+        ...(await normalizeWebsiteFields(input)),
         currency: normalizeCurrency(input.currency),
         ...(await requireValidHolder(input, members)),
         initialBalance: normalizeInitialBalance(input.initialBalance),
@@ -597,12 +621,11 @@ export function createAccountService({
         throw new ValidationError(code, accountErrorMessages[code]);
       }
 
-      if (
-        !(await accountRepository.isActiveAccount(
-          input.ledgerId,
-          input.accountId,
-        ))
-      ) {
+      const current = await accountRepository.findActiveAccount(
+        input.ledgerId,
+        input.accountId,
+      );
+      if (!current) {
         throw new NotFoundError(
           accountErrorCodes.accountNotFound,
           accountErrorMessages[accountErrorCodes.accountNotFound],
@@ -613,7 +636,7 @@ export function createAccountService({
       const updated = await accountRepository.update({
         ...adjustment.data,
         accountId: input.accountId,
-        ...normalizeWebsiteFields(input),
+        ...(await normalizeWebsiteFields(input, current.website_url)),
         currency: normalizeCurrency(input.currency),
         ...(await requireValidHolder(input, members)),
         ledgerId: input.ledgerId,

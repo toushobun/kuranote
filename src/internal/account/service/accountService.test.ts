@@ -50,7 +50,9 @@ function createRepository(): AccountRepository {
       id: ledgerId,
     }),
     findSummariesByIds: vi.fn().mockResolvedValue([]),
-    isActiveAccount: vi.fn().mockResolvedValue(true),
+    findActiveAccount: vi
+      .fn()
+      .mockResolvedValue({ icon_url: null, website_url: null }),
     listAccounts: vi.fn().mockResolvedValue([]),
     listLedgerRates: vi.fn().mockResolvedValue(new Map()),
     listAccountIdsWithTransactions: vi.fn().mockResolvedValue([]),
@@ -107,12 +109,21 @@ function createService(
   repository: AccountRepository,
   ledgerAccessService = createLedgerAccessService(),
   ledgerPlaceholderMemberQueryService = createPlaceholderQueryService(),
+  websiteIconService = createWebsiteIconServiceMock(),
 ) {
   return createAccountService({
     accountRepository: repository,
     ledgerAccessService,
     ledgerPlaceholderMemberQueryService,
+    websiteIconService,
   });
+}
+
+function createWebsiteIconServiceMock(
+  fetchIcon: () => Promise<{ url: string }> = () =>
+    Promise.reject(new Error("测试中不访问网络")),
+) {
+  return { fetchIcon: vi.fn(fetchIcon) };
 }
 
 describe("AccountService", () => {
@@ -143,20 +154,93 @@ describe("AccountService", () => {
   it.each([
     ["旧网址图标", previewIconUrl],
     ["任意图片地址", "https://example.net/photo.png"],
-    ["获取失败或清除图标", ""],
-  ])("编辑账户时可保存新网址并丢弃%s", async (_label, candidate) => {
+    ["清除图标", ""],
+  ])("网址没变时丢弃%s，不自动获取", async (_label, candidate) => {
     const repository = createRepository();
-    await createService(repository).update({
+    vi.mocked(repository.findActiveAccount).mockResolvedValue({
+      icon_url: null,
+      website_url: "https://example.net",
+    });
+    const iconService = createWebsiteIconServiceMock();
+    await createService(repository, undefined, undefined, iconService).update({
       ...createInput(),
       accountId,
       websiteUrl: "https://example.net",
       previewIconUrl: candidate,
     });
+    expect(iconService.fetchIcon).not.toHaveBeenCalled();
     expect(repository.update).toHaveBeenCalledWith(
       expect.objectContaining({
         websiteUrl: "https://example.net",
         iconUrl: null,
       }),
+    );
+  });
+
+  it("新增账户填了网址但没点获取图标时，保存时自动获取", async () => {
+    const repository = createRepository();
+    const iconService = createWebsiteIconServiceMock(async () => ({
+      url: previewIconUrl,
+    }));
+    await createService(repository, undefined, undefined, iconService).create({
+      ...createInput(),
+      websiteUrl,
+      previewIconUrl: "",
+    });
+    expect(iconService.fetchIcon).toHaveBeenCalledWith(websiteUrl);
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ websiteUrl, iconUrl: previewIconUrl }),
+    );
+  });
+
+  it("编辑时改了网址但没点获取图标，保存时按新网址自动获取", async () => {
+    const repository = createRepository();
+    vi.mocked(repository.findActiveAccount).mockResolvedValue({
+      icon_url: null,
+      website_url: "https://example.net",
+    });
+    const iconService = createWebsiteIconServiceMock(async () => ({
+      url: previewIconUrl,
+    }));
+    await createService(repository, undefined, undefined, iconService).update({
+      ...createInput(),
+      accountId,
+      websiteUrl,
+      // 旧网址的图标不属于新网址，不沿用。
+      previewIconUrl:
+        "https://project.supabase.co/storage/v1/object/public/website-icons/example.net",
+    });
+    expect(iconService.fetchIcon).toHaveBeenCalledWith(websiteUrl);
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({ websiteUrl, iconUrl: previewIconUrl }),
+    );
+  });
+
+  it("保存时自动获取图标失败也照常保存，使用文字图标", async () => {
+    const repository = createRepository();
+    await createService(repository).update({
+      ...createInput(),
+      accountId,
+      websiteUrl,
+      previewIconUrl: "",
+    });
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({ websiteUrl, iconUrl: null }),
+    );
+  });
+
+  it("预览里已有本网址图标时直接沿用，不重复获取", async () => {
+    const repository = createRepository();
+    const iconService = createWebsiteIconServiceMock();
+    await createService(repository, undefined, undefined, iconService).update({
+      ...createInput(),
+      accountId,
+      websiteUrl,
+      previewIconUrl,
+    });
+    expect(iconService.fetchIcon).not.toHaveBeenCalled();
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({ websiteUrl, iconUrl: previewIconUrl }),
     );
   });
 
@@ -394,7 +478,7 @@ describe("AccountService", () => {
 
   it("更新不存在或已删除的账户时返回 account_not_found", async () => {
     const repository = createRepository();
-    vi.mocked(repository.isActiveAccount).mockResolvedValue(false);
+    vi.mocked(repository.findActiveAccount).mockResolvedValue(null);
     const service = createService(repository);
 
     await expect(
