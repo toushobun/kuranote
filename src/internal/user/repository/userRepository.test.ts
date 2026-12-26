@@ -23,6 +23,7 @@ const profileRow = {
   transaction_color_scheme: "expense_green_income_red",
   merchant_picker_columns: 4,
   category_picker_columns: 4,
+  account_picker_columns: 4,
   home_greeting_enabled: true,
   home_greeting_holiday_countries: ["CN"],
 };
@@ -51,6 +52,7 @@ describe("createSupabaseUserRepository.findById", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      accountPickerColumns: 4,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });
@@ -122,6 +124,7 @@ describe("createSupabaseUserRepository.findById", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      accountPickerColumns: 4,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });
@@ -178,6 +181,7 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      accountPickerColumns: 4,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });
@@ -347,6 +351,7 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       transactionColorScheme: "expense_green_income_red",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
+      accountPickerColumns: 4,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });

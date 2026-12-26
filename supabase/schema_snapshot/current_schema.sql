@@ -14192,6 +14192,8 @@ CREATE TABLE IF NOT EXISTS "public"."app_user" (
     "category_picker_columns" smallint DEFAULT 4 NOT NULL,
     "home_greeting_enabled" boolean DEFAULT true NOT NULL,
     "home_greeting_holiday_countries" "text"[] DEFAULT ARRAY['CN'::"text"] NOT NULL,
+    "account_picker_columns" smallint DEFAULT 4 NOT NULL,
+    CONSTRAINT "app_user_account_picker_columns_check" CHECK (("account_picker_columns" = ANY (ARRAY[3, 4]))),
     CONSTRAINT "app_user_avatar_url_check" CHECK ((("avatar_url" IS NULL) OR ("avatar_url" ~ '^https://'::"text"))),
     CONSTRAINT "app_user_category_picker_columns_check" CHECK (("category_picker_columns" = ANY (ARRAY[3, 4]))),
     CONSTRAINT "app_user_display_name_check" CHECK ((("length"(TRIM(BOTH FROM "display_name")) >= 1) AND ("length"(TRIM(BOTH FROM "display_name")) <= 100))),

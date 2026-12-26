@@ -85,6 +85,7 @@ export type UserProfile = {
   transactionColorScheme: TransactionColorScheme;
   merchantPickerColumns: PickerColumns;
   categoryPickerColumns: PickerColumns;
+  accountPickerColumns: PickerColumns;
   homeGreetingEnabled: boolean;
   homeGreetingHolidayCountries: HomeGreetingHolidayCountry[];
 };

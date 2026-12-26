@@ -11,9 +11,8 @@ import {
   flowMessages as m,
   transactionLinkCandidateMessages as linkMessages,
 } from "config/transactionStepFlowMessages";
-import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { AccountStep } from "organisms/transactions/AccountStep/AccountStep";
+import { ReceiptAccountDrawer } from "organisms/transactions/ReceiptAccountDrawer/ReceiptAccountDrawer";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
 import { ReceiptHeaderButton } from "organisms/transactions/ReceiptParts/ReceiptHeaderButton";
 import { ReceiptIssueAlerts } from "organisms/transactions/ReceiptParts/ReceiptIssueAlerts";
@@ -299,24 +298,21 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
           )}
         </Stack>
       </Box>
-      <TransactionBottomEditorDrawer
+      <ReceiptAccountDrawer
         open={w.accountPickerKey !== null}
         suspended={!!creation?.editor}
         title={m.accounts}
         onClose={() => w.setAccountPickerKey(null)}
-      >
-        <AccountStep
-          accounts={w.pickerAccounts}
-          recommendedAccountIds={props.suggestions?.recommendedAccountIds}
-          selectedAccount={w.pickerSelectedAccount}
-          onSelect={w.selectAccount}
-          onAddAccount={
-            creation?.addAccount
-              ? (onCreated) => creation.addAccount?.(onCreated)
-              : undefined
-          }
-        />
-      </TransactionBottomEditorDrawer>
+        accounts={w.pickerAccounts}
+        recommendedAccountIds={props.suggestions?.recommendedAccountIds}
+        selectedAccount={w.pickerSelectedAccount}
+        onSelect={w.selectAccount}
+        onAddAccount={
+          creation?.addAccount
+            ? (onCreated) => creation.addAccount?.(onCreated)
+            : undefined
+        }
+      />
       <TransactionItemAmountDrawer
         open={!!amountPayment}
         title={amountAccount?.name ?? m.chooseAccount}

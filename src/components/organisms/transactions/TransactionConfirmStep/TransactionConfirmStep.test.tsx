@@ -608,7 +608,7 @@ describe("TransactionConfirmStep", () => {
     expect(
       screen.getByRole("radiogroup", { name: "收支账户" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("推荐账户")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "推荐" })).toBeInTheDocument();
     selectAccount("现金 JPY");
     await waitFor(() =>
       expect(line("更换支付账户 1")).toHaveTextContent("现金"),
@@ -725,7 +725,7 @@ describe("TransactionConfirmStep", () => {
       accounts
         .getAllByRole("radio")
         .map((radio) => radio.getAttribute("aria-label")),
-    ).toEqual(["现金 JPY", "乐天银行 JPY"]);
+    ).toEqual(["推荐 现金 JPY", "现金 JPY", "乐天银行 JPY"]);
     click("关闭收支账户编辑");
     const addButton = await screen.findByRole("button", {
       name: "添加付款账户",
@@ -862,7 +862,7 @@ describe("TransactionConfirmStep", () => {
     )
       .getAllByRole("radio")
       .map((item) => item.getAttribute("aria-label"));
-    expect(accounts).toEqual(["现金 JPY", "乐天银行 JPY"]);
+    expect(accounts).toEqual(["推荐 现金 JPY", "现金 JPY", "乐天银行 JPY"]);
   });
 
   it("空备注显示占位，抽屉计数并保留已编辑备注", async () => {
