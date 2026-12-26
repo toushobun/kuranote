@@ -268,8 +268,8 @@ export function ConfirmationDialog({
       aria-busy={pending || undefined}
       aria-describedby={description ? descriptionId : undefined}
       aria-labelledby={titleId}
-      fullWidth
-      maxWidth="xs"
+      // 宽度跟着文字走（见 dialogPaperSx），不用 MUI 的固定档位。
+      maxWidth={false}
       // 处理中点背景、按 Esc 都不关闭，结果出来前不能离开。
       onClose={pending ? undefined : onCancel}
       open={open}
@@ -408,10 +408,16 @@ function feedbackAlertSx(isError: boolean) {
   };
 }
 
+// 确认框按内容收窄：短文案不再撑满屏幕，长文案在上限处折行。
+const confirmationDialogWidth = { min: 280, max: 400 } as const;
+const dialogScreenMargin = "24px";
+
 const dialogPaperSx = {
   borderRadius: `${designTokens.radius.xl}px`,
+  maxWidth: `min(${confirmationDialogWidth.max}px, calc(100% - ${dialogScreenMargin}))`,
+  minWidth: `min(${confirmationDialogWidth.min}px, calc(100% - ${dialogScreenMargin}))`,
   mx: 1.5,
-  width: "calc(100% - 24px)",
+  width: "fit-content",
 };
 
 // 从底部抽屉里弹出的确认框也要显示在抽屉之上。
