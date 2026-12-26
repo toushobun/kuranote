@@ -32,6 +32,7 @@ describe("NoLedgerEmptyState", () => {
           closeWizard: vi.fn(),
           openWizard,
           retry: vi.fn(),
+          revealed: false,
           state: { status: "closed" },
           wizardActions: createLedgerSetupWizardLauncherActionMocks().wizard,
         }}
@@ -41,6 +42,9 @@ describe("NoLedgerEmptyState", () => {
 
     expect(screen.getByText(noLedgerMessages.title)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: label }));
-    expect(openWizard).toHaveBeenCalledExactlyOnceWith(intent);
+    expect(openWizard).toHaveBeenCalledExactlyOnceWith(
+      intent,
+      expect.objectContaining({ type: "click" }),
+    );
   });
 });

@@ -28,7 +28,7 @@ export function NoLedgerEmptyState({
     <EmptyState
       action={
         <CreateButton
-          onClick={() => launcher.openWizard(intent)}
+          onClick={(event) => launcher.openWizard(intent, event)}
           pending={
             launcher.state.status === "loading" &&
             launcher.state.intent === intent

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { MouseEvent } from "react";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import Box from "@mui/material/Box";
 import LinearProgress from "@mui/material/LinearProgress";
@@ -25,7 +26,7 @@ const messages = ledgerSetupEntryMessages;
 type LedgerSetupContinueCardProps = {
   abandonAction: LedgerSetupAbandonAction;
   onAbandoned: () => void;
-  onContinue: () => void;
+  onContinue: (event: MouseEvent) => void;
   pending?: boolean;
   setup: LedgerSetupInProgressSummary;
 };

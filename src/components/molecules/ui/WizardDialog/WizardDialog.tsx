@@ -10,7 +10,9 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useId, useLayoutEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
+import { navigationRevealLayerAttribute } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { useWizardDialogSwitchPane } from "./wizardDialogSwitchContext";
+
 import {
   enterlessTransitionDuration,
   fullScreenHeaderPaddingTop,
@@ -34,6 +36,11 @@ type WizardDialogProps = {
   titleAction?: ReactNode;
   onClose: () => void;
   open: boolean;
+  /**
+   * 从按钮圆形展开打开 / 收回关闭（useRevealInPage）：根元素作为展开的那一层，
+   * 由圆形代替淡入淡出，打开、关闭都不再淡入淡出。
+   */
+  revealLayer?: boolean;
   title?: string;
   titleId?: string;
   ariaLabel?: string;
@@ -53,6 +60,7 @@ export function WizardDialog({
   titleAction,
   onClose,
   open,
+  revealLayer = false,
   title,
   titleId,
   ariaLabel,
@@ -132,8 +140,13 @@ export function WizardDialog({
       onClose={requestClose}
       open={open}
       transitionDuration={
-        disableEnterTransition ? enterlessTransitionDuration(theme) : undefined
+        revealLayer
+          ? 0
+          : disableEnterTransition
+            ? enterlessTransitionDuration(theme)
+            : undefined
       }
+      {...(revealLayer ? { [navigationRevealLayerAttribute]: true } : {})}
       slotProps={{
         paper: {
           "aria-label": ariaLabel,
