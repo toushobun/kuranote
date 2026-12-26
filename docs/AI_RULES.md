@@ -158,7 +158,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 每个 Route 必须写 `tags`（取自 `internal/shared/http/openApiTags.ts`，新分组在那里加）与中文 `summary`，参数或返回不直观时补一句 `description`；请求与响应用 zod schema 声明。
 - 按 `ledgerId` 操作账本的接口先用 `internal/shared/http/accessibleLedger` 的 `requireAccessibleLedger` 确认成员资格；写接口挂 `sameOriginMiddleware`，写入成功后调用与 Server Action 相同的 revalidate 函数。
 - 新 Route 要登记进 `routeRegistry.test.ts`，并补 Router 测试（成功状态码、参数校验失败 400、Service 调用参数）。
-- API 令牌（`Authorization: Bearer`，给 GPT 等外部程序用）只能调用 `internal/apiToken/util/apiTokenRouteScope.ts` 白名单里的接口，并且只能操作令牌所属账本；外部程序也需要的新接口要加进白名单（写明 ledgerId 的位置、是否需要「可记账」、operationId），记录可以新增、修改和删除单条，分类可以新增，批量删除、账本设置、成员与令牌管理等接口不加。白名单同时决定 GPT 用精简文档 `/api/openapi-gpt.json` 的内容（最多 30 个接口）。
+- API 令牌（`Authorization: Bearer`，给 GPT 等外部程序用）只能调用 `internal/apiToken/util/apiTokenRouteScope.ts` 白名单里的接口，并且只能操作令牌所属账本；外部程序也需要的新接口要加进白名单（写明 ledgerId 的位置、是否需要「可记账」、operationId），记录可以新增、修改和删除单条，分类可以新增、修改和删除单个，批量删除、账本设置、成员与令牌管理等接口不加。白名单同时决定 GPT 用精简文档 `/api/openapi-gpt.json` 的内容（最多 30 个接口）。
 
 ## 依赖管理
 

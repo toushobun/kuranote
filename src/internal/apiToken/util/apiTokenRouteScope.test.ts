@@ -42,13 +42,16 @@ describe("apiTokenRouteScope", () => {
     expect(new Set(operationIds).size).toBe(operationIds.length);
   });
 
-  it("修改和删除只开放单条记录，不开放批量删除", () => {
+  it("修改和删除只开放单条记录与分类，不开放批量删除", () => {
     for (const method of ["patch", "delete"] as const) {
       expect(
         apiTokenRouteScopes
           .filter((scope) => scope.method === method)
           .map((scope) => scope.path),
-      ).toEqual(["/api/transactions/{transactionRecordId}"]);
+      ).toEqual([
+        "/api/ledgers/{ledgerId}/categories/{categoryId}",
+        "/api/transactions/{transactionRecordId}",
+      ]);
     }
     expect(
       apiTokenRouteScopes.some((scope) => scope.path.includes("batch-delete")),
