@@ -50,6 +50,20 @@ export const apiTokenRouteScopes: readonly ApiTokenRouteScope[] = [
   },
   {
     ledgerFrom: "param",
+    operationId: "updateCategory",
+    method: "patch",
+    path: "/api/ledgers/{ledgerId}/categories/{categoryId}",
+    write: true,
+  },
+  {
+    ledgerFrom: "param",
+    operationId: "deleteCategory",
+    method: "delete",
+    path: "/api/ledgers/{ledgerId}/categories/{categoryId}",
+    write: true,
+  },
+  {
+    ledgerFrom: "param",
     operationId: "listMerchants",
     method: "get",
     path: "/api/ledgers/{ledgerId}/merchants",
