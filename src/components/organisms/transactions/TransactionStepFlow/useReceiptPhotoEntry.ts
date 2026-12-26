@@ -87,7 +87,9 @@ export function useReceiptPhotoEntry({
         [
           ...new Set(
             draft.items.flatMap((item) =>
-              [item.note, item.name].filter((text): text is string => !!text),
+              [item.note, item.label, item.name].filter(
+                (text): text is string => !!text,
+              ),
             ),
           ),
         ],
@@ -106,6 +108,8 @@ export function useReceiptPhotoEntry({
         const id = form.addItem(
           pickItemCategory([
             item.note && byNote.get(item.note),
+            item.label && byNote.get(item.label),
+            // 以前记的日文备注也能对上。
             item.name && byNote.get(item.name),
             item.name && guessReceiptItemCategory(item.name, categoryOptions),
             merchantCategoryId,

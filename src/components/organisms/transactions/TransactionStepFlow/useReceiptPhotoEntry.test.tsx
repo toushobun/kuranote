@@ -83,8 +83,9 @@ describe("拍照记账（#1420）", () => {
       },
     });
 
-    expect(await screen.findByText("お弁当")).toBeInTheDocument();
-    expect(screen.getByText("お茶")).toBeInTheDocument();
+    // 备注写中文，分类按以前记过的日文备注也能对上。
+    expect(await screen.findByText("便当")).toBeInTheDocument();
+    expect(screen.getByText("茶")).toBeInTheDocument();
     expect(screen.getAllByText("税费").length).toBeGreaterThan(0);
     expect(screen.getAllByText("¥150").length).toBeGreaterThan(0);
     expect(screen.getByText("餐饮")).toBeInTheDocument();
@@ -100,7 +101,7 @@ describe("拍照记账（#1420）", () => {
         method: "POST",
         body: JSON.stringify({
           ledgerId: "ledger-1",
-          notes: ["お弁当", "お茶"],
+          notes: ["便当", "お弁当", "茶", "お茶"],
           merchantId: "life",
         }),
       }),
@@ -120,7 +121,7 @@ describe("拍照记账（#1420）", () => {
       },
     });
     renderTransactionFlow({ itemsOptions, photoRequest });
-    expect(await screen.findByText("おにぎり 鮭")).toBeInTheDocument();
+    expect(await screen.findByText("饭团 三文鱼")).toBeInTheDocument();
     expect(screen.getByText("餐饮")).toBeInTheDocument();
     expect(screen.getByText("饮料")).toBeInTheDocument();
     expect(screen.queryByText("未选择分类")).toBeNull();

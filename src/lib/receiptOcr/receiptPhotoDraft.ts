@@ -1,3 +1,4 @@
+import { translateReceiptItemName } from "./translateReceiptItemName";
 import type { ReceiptOcrResult } from "./receiptOcrEngine";
 
 type MatchableMerchant = {
@@ -14,7 +15,8 @@ export type ReceiptPhotoDraft = {
   /** HH:MM */
   time: string | null;
   /** 明细加起来对得上合计时逐条（商品名写进备注，2 个以上末尾写「×2」），否则只有一条合计。 */
-  items: { amount: number; note?: string; name?: string }[];
+  /** name=小票原文（猜分类用），label=写进备注的中文名，note=label 加数量。 */
+  items: { amount: number; note?: string; name?: string; label?: string }[];
   /** 外税多出的部分，记一条「税费」明细；没有为 0。 */
   tax: number;
 };
@@ -80,11 +82,15 @@ export function buildReceiptPhotoDraft(
     date: fields.date,
     time: fields.time,
     items: splitItems
-      ? receiptItems.items.map((item) => ({
-          amount: item.amount,
-          name: item.name,
-          note: item.quantity ? `${item.name} ×${item.quantity}` : item.name,
-        }))
+      ? receiptItems.items.map((item) => {
+          const label = translateReceiptItemName(item.name);
+          return {
+            amount: item.amount,
+            name: item.name,
+            label,
+            note: item.quantity ? `${label} ×${item.quantity}` : label,
+          };
+        })
       : [{ amount: fields.total! }],
     tax: splitItems ? receiptItems.tax : 0,
   };
