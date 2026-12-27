@@ -10,9 +10,13 @@ import Link from "next/link";
 
 import { routePaths } from "config/paths";
 import { ErrorState } from "molecules/ui/ErrorState";
-import type { TransactionEditRestriction } from "internal/transaction";
+import type {
+  TransactionEditRestriction,
+  TransactionRecordMeta,
+} from "internal/transaction";
 import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { mergeReceiptOptions } from "organisms/transactions/ReceiptCreationProvider/useReceiptCreationState";
+import { ReceiptRecordMeta } from "organisms/transactions/ReceiptParts/ReceiptRecordMeta";
 import { TransferReceipt } from "organisms/transactions/TransferReceipt/TransferReceipt";
 import type {
   TransactionAccountOption,
@@ -33,6 +37,7 @@ type EditTransferTransactionTemplateProps = {
   /** 有限制时显示只读详情（#928）：小票没有铅笔，不显示保存。 */
   editRestriction: TransactionEditRestriction | null;
   initialValues: TransferEditInitialValues;
+  recordMeta: TransactionRecordMeta;
 };
 
 const editTransferTransactionFormId = "edit-transfer-transaction-form";
@@ -68,6 +73,7 @@ export function EditTransferTransactionTemplate({
   deleteAction,
   editRestriction,
   initialValues,
+  recordMeta,
 }: EditTransferTransactionTemplateProps) {
   const creation = useReceiptCreation();
   const accountOptions = useEditAccountOptions(
@@ -94,6 +100,7 @@ export function EditTransferTransactionTemplate({
             initialValues={initialValues}
             sourceType="transfer"
             readOnly={editRestriction !== null}
+            footer={<ReceiptRecordMeta meta={recordMeta} />}
             saving={editAction.isPending}
             saveDisabled={editAction.saveDisabled}
             onValidationFailed={editAction.onValidationFailed}

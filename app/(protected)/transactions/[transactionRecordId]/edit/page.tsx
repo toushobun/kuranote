@@ -46,6 +46,7 @@ export default async function TransactionEditPage({
           canDelete={canDelete}
           deleteAction={voidTransaction}
           editRestriction={editRestriction}
+          recordMeta={view.recordMeta}
         />
       </NewTransactionVisualFrame>
     );
@@ -68,6 +69,7 @@ export default async function TransactionEditPage({
             deleteAction={voidTransaction}
             editRestriction={editRestriction}
             initialValues={initialValues}
+            recordMeta={view.recordMeta}
           />
         </ReceiptCreationProvider>
       </NewTransactionVisualFrame>
@@ -94,6 +96,7 @@ export default async function TransactionEditPage({
             merchantOptions={view.merchantOptions}
             merchantTags={view.merchantTags}
             multiAccountPaymentEnabled={view.multiAccountPaymentEnabled}
+            recordMeta={view.recordMeta}
             transactionItemSpecialStatusEnabled={
               view.transactionItemSpecialStatusEnabled
             }

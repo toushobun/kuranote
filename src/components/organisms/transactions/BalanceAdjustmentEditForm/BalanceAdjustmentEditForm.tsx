@@ -20,6 +20,7 @@ import {
   balanceAdjustmentErrorMessages,
   type BalanceAdjustmentEditInitialValues,
   type TransactionEditRestriction,
+  type TransactionRecordMeta,
 } from "internal/transaction";
 import { EditTransactionActionButton } from "molecules/transactions/EditTransactionActionButton/EditTransactionActionButton";
 import { TransactionEditRestrictionAlert } from "molecules/transactions/TransactionEditRestrictionAlert";
@@ -30,6 +31,7 @@ import {
 import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
 import { ReceiptNoteSection } from "organisms/transactions/ReceiptParts/ReceiptNoteSection";
+import { ReceiptRecordMeta } from "organisms/transactions/ReceiptParts/ReceiptRecordMeta";
 import { ReceiptPaper } from "organisms/transactions/ReceiptParts/ReceiptPaper";
 import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/ReceiptSubmitButton";
 import { ReceiptTimeButton } from "organisms/transactions/ReceiptParts/ReceiptTimeButton";
@@ -53,6 +55,7 @@ export function BalanceAdjustmentEditForm({
   canDelete,
   deleteAction,
   editRestriction,
+  recordMeta,
 }: {
   initialValues: BalanceAdjustmentEditInitialValues;
   action: TransactionStateAction;
@@ -60,6 +63,7 @@ export function BalanceAdjustmentEditForm({
   deleteAction: TransactionStateAction;
   /** 有限制时显示只读详情（#928）。 */
   editRestriction: TransactionEditRestriction | null;
+  recordMeta: TransactionRecordMeta;
 }) {
   const readOnly = editRestriction !== null;
   const formId = "edit-balance-adjustment-form";
@@ -185,6 +189,7 @@ export function BalanceAdjustmentEditForm({
                 onChange={(event) => setNote(event.target.value)}
                 readOnly={readOnly}
               />
+              <ReceiptRecordMeta meta={recordMeta} />
             </ReceiptPaper>
             {readOnly ? null : (
               <ReceiptSubmitButton edit label={text.save} saving={pending} />

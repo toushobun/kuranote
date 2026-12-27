@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -485,6 +486,7 @@ describe("transactionRouter 明细查询 API", () => {
       canDelete: true,
       editRestriction: null,
       initialValues: { note: "午饭" },
+      recordMeta: recordMetaFixture,
     });
     const { app } = createApp({ getEditView });
 
@@ -497,6 +499,7 @@ describe("transactionRouter 明细查询 API", () => {
       canDelete: true,
       editRestriction: null,
       initialValues: { note: "午饭" },
+      recordMeta: recordMetaFixture,
     });
     expect(getEditView).toHaveBeenCalledWith(
       currentLedger,

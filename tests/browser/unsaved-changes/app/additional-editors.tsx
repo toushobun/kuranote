@@ -6,6 +6,7 @@ import { CategoriesActionStateTemplate } from "../../../../src/components/templa
 import { BalanceAdjustmentEditForm } from "../../../../src/components/organisms/transactions/BalanceAdjustmentEditForm/BalanceAdjustmentEditForm";
 import { accountHolderOptionsFixture } from "../../../../src/test/mocks/accountHolders";
 import { save, saveCategory, reorderCategory } from "./actions";
+import { recordMetaFixture } from "../../../../src/test/mocks/transactionRecordMeta";
 
 export function NewAccountEditor() {
   return (
@@ -66,6 +67,7 @@ export function BalanceEditor() {
       deleteAction={save}
       canDelete
       editRestriction={null}
+      recordMeta={recordMetaFixture}
     />
   );
 }

@@ -36,6 +36,7 @@ function createRepository(
     createTransfer: vi.fn(),
     isMultiAccountPaymentEnabled: vi.fn().mockResolvedValue(true),
     isSpecialStatusEnabled: vi.fn().mockResolvedValue(true),
+    findImportSource: vi.fn().mockResolvedValue(null),
     findActiveRecord: vi.fn().mockResolvedValue({
       created_at: "2026-06-04T01:00:00.000Z",
       created_by: userId,

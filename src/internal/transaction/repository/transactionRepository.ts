@@ -30,6 +30,7 @@ import type {
   TransactionFilterRecordType,
   TransactionGroupBy,
 } from "internal/transaction/entity/transactionGrouping";
+import type { TransactionImportSource } from "internal/transaction/entity/transactionReadModels";
 import type { TransactionSpecialStatusFilterValue } from "internal/transaction/entity/transactionSpecialStatus";
 import type { TransactionType } from "internal/transaction/entity/transactionType";
 import {
@@ -294,6 +295,16 @@ export interface TransactionFormRepository {
     ledgerId: string,
     transactionRecordId: string,
   ): Promise<TransactionRecordDbRow | null>;
+  /** 导入的记录返回来源（Excel / 随手记），亲手记的返回 null。 */
+  findImportSource(
+    ledgerId: string,
+    transactionRecordId: string,
+  ): Promise<TransactionImportSource | null>;
+  findUserSummaries(
+    ledgerId: string,
+    userIds: string[],
+  ): Promise<AppUserSummaryDbRow[]>;
+  listActiveMemberIds(ledgerId: string): Promise<string[]>;
   listItems(
     ledgerId: string,
     transactionRecordIds: string[],
@@ -812,7 +823,7 @@ export function createSupabaseTransactionRepository(
       const { data, error } = await supabase
         .from("transaction_record")
         .select(
-          "id, type, transaction_at, merchant_id, note, created_by, created_at, updated_at",
+          "id, type, transaction_at, merchant_id, note, created_by, created_at, updated_by, updated_at",
         )
         .eq("id", transactionRecordId)
         .eq("ledger_id", ledgerId)
@@ -834,6 +845,27 @@ export function createSupabaseTransactionRepository(
         );
       }
       return data as TransactionRecordDbRow | null;
+    },
+
+    async findImportSource(ledgerId, transactionRecordId) {
+      const { data, error } = await supabase
+        .from("transaction_record_import_source")
+        .select("source")
+        .eq("transaction_record_id", transactionRecordId)
+        .eq("ledger_id", ledgerId)
+        .maybeSingle();
+      if (error) {
+        logger.error("[transaction] failed to load record import source", {
+          databaseCode: error.code,
+          ledgerId,
+          transactionRecordId,
+        });
+        throw toRepositoryError(
+          transactionErrorCodes.updateFailed,
+          transactionLoadErrorMessages.recordLoadFailed,
+        );
+      }
+      return (data?.source as TransactionImportSource | undefined) ?? null;
     },
 
     async findUserSummaries(ledgerId, userIds) {

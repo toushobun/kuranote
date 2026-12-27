@@ -108,6 +108,13 @@ export const flowMessages = {
   noteCount: (count: number) => `${count} / 2000`,
   save: "保存记账",
   saveEdit: "保存修改",
+  recordMetaLabel: "记录人与修改记录",
+  recordMetaCreated: "记录",
+  recordMetaUpdated: "修改",
+  recordMetaImported: {
+    excel: "（Excel 导入）",
+    suishouji: "（随手记导入）",
+  },
   editTitle: "编辑记账",
   delete: "删除",
   selectMerchant: "请选择商家",

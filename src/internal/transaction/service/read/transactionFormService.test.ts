@@ -54,6 +54,9 @@ function createRepository(
 ): TransactionFormRepository {
   return {
     countAttachments: vi.fn().mockResolvedValue(0),
+    findImportSource: vi.fn().mockResolvedValue(null),
+    findUserSummaries: vi.fn().mockResolvedValue([]),
+    listActiveMemberIds: vi.fn().mockResolvedValue([]),
     findActiveRecord: vi.fn().mockResolvedValue(null),
     listItems: vi.fn().mockResolvedValue([]),
     listPayments: vi.fn().mockResolvedValue([]),
@@ -148,6 +151,9 @@ function createLinkedDependencies({
 }) {
   const repository: TransactionFormRepository = {
     countAttachments: vi.fn().mockResolvedValue(0),
+    findImportSource: vi.fn().mockResolvedValue(null),
+    findUserSummaries: vi.fn().mockResolvedValue([]),
+    listActiveMemberIds: vi.fn().mockResolvedValue([]),
     findActiveRecord: vi.fn().mockResolvedValue({
       created_at: "2026-08-03T01:00:00.000Z",
       created_by: userId,
@@ -285,6 +291,69 @@ describe("getEditTransactionView", () => {
       throw new Error("预期普通交易编辑视图");
     }
     expect(view.initialValues.items[0]?.businessNetAmount).toBeUndefined();
+  });
+
+  it("读出小票底部的记录人、修改人与导入来源（#712）", async () => {
+    const repository = createRepository({
+      findActiveRecord: vi.fn().mockResolvedValue({
+        created_at: "2026-06-04T01:00:00.000Z",
+        created_by: otherUserId,
+        id: transactionRecordId,
+        merchant_id: merchantId,
+        note: null,
+        transaction_at: "2026-06-04T01:30:05.000Z",
+        type: "normal",
+        updated_at: "2026-06-05T02:00:00.000Z",
+        updated_by: userId,
+      }),
+      findImportSource: vi.fn().mockResolvedValue("suishouji"),
+      findUserSummaries: vi.fn().mockResolvedValue([
+        { display_color: null, display_name: "小布", id: otherUserId },
+        { display_color: null, display_name: "鄧淞文", id: userId },
+      ]),
+      listActiveMemberIds: vi.fn().mockResolvedValue([userId, otherUserId]),
+      listItems: vi.fn().mockResolvedValue([
+        {
+          account_id: accountId,
+          amount: "1200.00",
+          balance_delta: "-1200.00",
+          category_id: categoryId,
+          note: null,
+          special_status: null,
+          transaction_record_id: transactionRecordId,
+        },
+      ]),
+      listPayments: vi.fn().mockResolvedValue([
+        {
+          account_id: accountId,
+          amount: "1200.00",
+          balance_delta: "-1200.00",
+          sort_order: 0,
+          transaction_record_id: transactionRecordId,
+        },
+      ]),
+    });
+
+    const view = await getEditTransactionView(
+      createDependencies(repository),
+      currentLedger,
+      transactionRecordId,
+    );
+
+    expect(view?.recordMeta).toEqual({
+      createdAt: "2026-06-04T01:00:00.000Z",
+      createdByName: "小布",
+      importSource: "suishouji",
+      updated: { at: "2026-06-05T02:00:00.000Z", byName: "鄧淞文" },
+    });
+    expect(repository.findImportSource).toHaveBeenCalledWith(
+      ledgerId,
+      transactionRecordId,
+    );
+    expect(repository.findUserSummaries).toHaveBeenCalledWith(ledgerId, [
+      otherUserId,
+      userId,
+    ]);
   });
 
   it("普通交易回填被其他记录退款 / 报销核销的金额，没有时为 0", async () => {

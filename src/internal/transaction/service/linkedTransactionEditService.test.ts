@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 import { describe, expect, it, vi } from "vitest";
 import type { CurrentLedger } from "internal/ledger";
 import {
@@ -96,6 +97,7 @@ function createIncomeView(
     ...formOptions(),
     canDelete: false,
     editRestriction: "linked",
+    recordMeta: recordMetaFixture,
     initialValues: {
       payments: [{ accountId: oldAccountId, amount: null }],
       items: [
@@ -134,6 +136,7 @@ function createTargetView(
     ...formOptions(),
     canDelete: false,
     editRestriction: "linked",
+    recordMeta: recordMetaFixture,
     initialValues: {
       payments: [{ accountId: oldAccountId, amount: null }],
       items: [
@@ -169,6 +172,7 @@ function createUnlinkedView(): EditTransactionView {
     ...formOptions(),
     canDelete: true,
     editRestriction: null,
+    recordMeta: recordMetaFixture,
     initialValues: {
       payments: [{ accountId: oldAccountId, amount: null }],
       items: [

@@ -51,6 +51,8 @@ export { defaultTransactionFilters } from "internal/transaction/entity/transacti
 export type {
   TransactionEditRestriction,
   TransactionGroupPage,
+  TransactionImportSource,
+  TransactionRecordMeta,
   TransactionMonthPage,
   TransactionSearchView,
 } from "internal/transaction/entity/transactionReadModels";

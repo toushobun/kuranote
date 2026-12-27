@@ -6,6 +6,7 @@ import type { save as saveAction } from "../actions";
 import { EditTransactionReceiptTemplate } from "../../../../../src/components/templates/transactions/EditTransactionReceipt";
 import { flowFixture } from "../../../../../src/test/mocks/transactionStepFlow";
 import { receiptItemsOptions } from "../../../../../src/test/mocks/transactionReceipt";
+import { recordMetaFixture } from "../../../../../src/test/mocks/transactionRecordMeta";
 
 const initialValues: TransactionFormInitialValues = {
   items: [{ amount: "800", categoryId: "lunch", specialStatus: null }],
@@ -30,6 +31,7 @@ export default function Receipt({
         accountOptions={flowFixture.accounts}
         action={save}
         attachmentCount={0}
+        recordMeta={recordMetaFixture}
         canDelete
         canWriteTransactions
         categoryOptions={receiptItemsOptions.categoryOptions}

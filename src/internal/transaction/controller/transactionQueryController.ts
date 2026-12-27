@@ -122,6 +122,7 @@ export const getTransactionDetailHandler = async (
       canDelete: view.canDelete,
       editRestriction: view.editRestriction,
       initialValues: view.initialValues,
+      recordMeta: view.recordMeta,
     },
     200,
   );

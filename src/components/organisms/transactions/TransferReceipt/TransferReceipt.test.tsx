@@ -65,6 +65,11 @@ function submittedForm(action: ReturnType<typeof vi.fn>) {
 }
 
 describe("TransferReceipt", () => {
+  it("小票最下方显示传入的附加内容（#712）", () => {
+    setup({ initialValues: editValues, footer: <p>记录 鄧淞文</p> });
+    expect(screen.getByText("记录 鄧淞文")).toBeInTheDocument();
+  });
+
   it("刚打开时转出、转入都未选择，金额待输入，还不标红", () => {
     setup();
     expect(

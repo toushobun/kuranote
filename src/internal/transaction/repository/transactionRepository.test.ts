@@ -934,6 +934,48 @@ describe("TransactionRepository", () => {
     expect(query.eq).toHaveBeenCalledWith("ledger_id", ledgerId);
     expect(query.eq).toHaveBeenCalledWith("status", "active");
   });
+  describe("findImportSource", () => {
+    it("返回导入记录的来源，限定账本与记录 ID", async () => {
+      const query = createQuery({ data: { source: "suishouji" }, error: null });
+      const { repository } = createRepository({
+        queries: { transaction_record_import_source: query },
+      });
+      await expect(
+        repository.findImportSource(ledgerId, transactionRecordId),
+      ).resolves.toBe("suishouji");
+      expect(query.eq).toHaveBeenCalledWith(
+        "transaction_record_id",
+        transactionRecordId,
+      );
+      expect(query.eq).toHaveBeenCalledWith("ledger_id", ledgerId);
+    });
+    it("亲手记的记录返回 null", async () => {
+      const { repository } = createRepository({
+        queries: {
+          transaction_record_import_source: createQuery({
+            data: null,
+            error: null,
+          }),
+        },
+      });
+      await expect(
+        repository.findImportSource(ledgerId, transactionRecordId),
+      ).resolves.toBeNull();
+    });
+    it("读取失败时转换为安全应用错误", async () => {
+      const { repository } = createRepository({
+        queries: {
+          transaction_record_import_source: createQuery({
+            data: null,
+            error: { code: "database_failure" },
+          }),
+        },
+      });
+      await expect(
+        repository.findImportSource(ledgerId, transactionRecordId),
+      ).rejects.toMatchObject({ name: RepositoryError.name });
+    });
+  });
 });
 describe("TransactionDashboardRepository", () => {
   const ledgerId = "00000000-0000-4000-8000-000000000032";

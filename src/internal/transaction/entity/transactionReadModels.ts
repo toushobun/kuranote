@@ -28,6 +28,21 @@ export type TransactionEditRestriction =
   | "linked"
   | "permission";
 
+/** 导入记录的来源（Excel / 随手记）。 */
+export type TransactionImportSource = "excel" | "suishouji";
+
+/**
+ * 编辑页小票底部的「记录 / 修改」（#712）。
+ * 名字为 null 表示不写名字（单人账本或找不到成员）。
+ */
+export type TransactionRecordMeta = {
+  createdAt: string;
+  createdByName: string | null;
+  importSource: TransactionImportSource | null;
+  /** 保存后没有再改过时为 null。 */
+  updated: { at: string; byName: string | null } | null;
+};
+
 export type TransactionRefundCandidate = {
   accountCurrency: string;
   /** 原支出首个付款账户；旧候选可以缺省。 */

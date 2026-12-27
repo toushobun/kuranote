@@ -1,7 +1,10 @@
 import type { MerchantSummary } from "internal/merchant";
 import type { CurrentLedger } from "internal/ledger";
 import { canModifyTransaction, canWriteTransaction } from "internal/ledger";
-import type { TransactionItemDbRow } from "internal/db-types";
+import type {
+  TransactionItemDbRow,
+  TransactionRecordDbRow,
+} from "internal/db-types";
 import type {
   TransactionIncomeLinkData,
   TransactionIncomeLinkedItem,
@@ -35,6 +38,10 @@ import {
   toRefundMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 import { transactionFallbackLabels } from "internal/transaction/util/transactionFallbackLabels";
+import {
+  buildTransactionRecordMeta,
+  getRecordMetaUserIds,
+} from "internal/transaction/util/buildTransactionRecordMeta";
 import { requireItemAccountId } from "internal/transaction/util/grouping/recordAccounts";
 import { hasBusinessNetAmountOffset } from "utils/transactions";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
@@ -140,13 +147,14 @@ async function buildEditTransactionView<
     role: currentLedger.currentUserRole,
     userId: dependencies.currentUserId,
   });
-  const [items, payments] = await Promise.all([
+  const [items, payments, recordMeta] = await Promise.all([
     dependencies.transactionRepository.listItems(currentLedger.id, [
       transactionRecordId,
     ]),
     dependencies.transactionRepository.listPayments(currentLedger.id, [
       transactionRecordId,
     ]),
+    loadTransactionRecordMeta(dependencies, currentLedger.id, record),
   ]);
   // 普通记录的付款账户来自 transaction_payment；转账 / 余额调整仍看明细账户。
   const recordAccountIds =
@@ -217,6 +225,7 @@ async function buildEditTransactionView<
         accountArchived: hasArchivedAccount,
       },
       ledgerName: currentLedger.name,
+      recordMeta,
     };
   }
   if (record.type === "transfer") {
@@ -278,6 +287,7 @@ async function buildEditTransactionView<
         type: "transfer" as const,
       } satisfies TransferEditInitialValues,
       ledgerName: currentLedger.name,
+      recordMeta,
     };
   }
 
@@ -477,7 +487,28 @@ async function buildEditTransactionView<
       type: resolveNormalTransactionDisplayType(items, options.categoryOptions),
     },
     ledgerName: currentLedger.name,
+    recordMeta,
   };
+}
+
+/** 编辑页小票底部的「记录 / 修改」（#712）：记录人、修改人的名字与导入来源。 */
+async function loadTransactionRecordMeta(
+  dependencies: TransactionFormReadDependencies,
+  ledgerId: string,
+  record: TransactionRecordDbRow,
+) {
+  const repository = dependencies.transactionRepository;
+  const [importSource, memberIds, users] = await Promise.all([
+    repository.findImportSource(ledgerId, record.id),
+    repository.listActiveMemberIds(ledgerId),
+    repository.findUserSummaries(ledgerId, getRecordMetaUserIds(record)),
+  ]);
+  return buildTransactionRecordMeta({
+    importSource,
+    record,
+    showNames: memberIds.length > 1,
+    users,
+  });
 }
 
 async function loadArchivedAccountOptions(

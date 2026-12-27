@@ -16,6 +16,7 @@ export type TransactionRecordDbRow = {
   note: string | null;
   created_by?: string | null;
   created_at: string;
+  updated_by?: string | null;
   updated_at?: string;
 };
 
