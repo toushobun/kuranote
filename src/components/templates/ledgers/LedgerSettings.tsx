@@ -259,6 +259,8 @@ function LedgerSettingsContent({
   }
 
   async function toggleFeature(field: LedgerFeatureField, checked: boolean) {
+    // 另一个开关保存中时不变灰，只是不响应。
+    if (settings.pendingField !== null) return;
     // 弹窗期间开关不动，点了确认才拨过去并保存。
     const copy =
       ledgerSettingsPageMessages.featureConfirm[field][
@@ -353,10 +355,7 @@ function LedgerSettingsContent({
           <SettingsSwitchEntry
             checked={settings.values.transactionItemSpecialStatusEnabled}
             description={ledgerSettingsPageMessages.specialStatusDescription}
-            disabled={
-              !canEditLedger ||
-              settings.pendingField === "multiAccountPaymentEnabled"
-            }
+            disabled={!canEditLedger}
             icon={ReceiptLongOutlinedIcon}
             isLast={false}
             label={ledgerSettingsPageMessages.specialStatus}
@@ -373,10 +372,7 @@ function LedgerSettingsContent({
           </SettingsSwitchEntry>
           <SettingsSwitchEntry
             checked={settings.values.multiAccountPaymentEnabled}
-            disabled={
-              !canEditLedger ||
-              settings.pendingField === "transactionItemSpecialStatusEnabled"
-            }
+            disabled={!canEditLedger}
             icon={PaymentsOutlinedIcon}
             isLast
             label={ledgerSettingsPageMessages.multiAccountPayment}
