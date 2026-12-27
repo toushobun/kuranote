@@ -5,10 +5,10 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useActionState, useCallback, useRef, type MouseEvent } from "react";
 
-import { createErrorState } from "internal/shared/adapter/next/actionState";
-import { userErrorMessages, type UserThemeKey } from "internal/user";
+import { PendingSpinner } from "atoms/ui/PendingSpinner/PendingSpinner";
+import { userErrorMessages } from "internal/user";
+import { useInstantSetting } from "lib/react/useInstantSetting";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { designTokens } from "theme/theme";
@@ -24,51 +24,23 @@ type UserThemePickerProps = {
 
 export function UserThemePicker({ action }: UserThemePickerProps) {
   const { themeKey, setThemeKey, themeKeys, tokens } = useUserTheme();
-  // 点击时记录切换前的主题，保存失败时回滚到这里。
-  const rollbackThemeKeyRef = useRef<UserThemeKey>(themeKey);
-  const trackedAction = useCallback<ThemeKeyAction>(
-    async (previousState, formData) => {
-      try {
-        const nextState = await action(previousState, formData);
-
-        if (nextState.error) {
-          setThemeKey(rollbackThemeKeyRef.current);
-        } else if (nextState.themeKey) {
-          setThemeKey(nextState.themeKey);
-        }
-
-        return nextState;
-      } catch {
-        // 网络中断等情况 Server Action 会直接抛出，同样回滚并显示安全文案。
-        setThemeKey(rollbackThemeKeyRef.current);
-        return createErrorState(userErrorMessages.themeKeyUpdateFailed);
-      }
+  // 先切换界面再写库；保存中在新主题上显示小转圈，失败回到原主题。
+  const theme = useInstantSetting({
+    apply: setThemeKey,
+    failureMessage: userErrorMessages.themeKeyUpdateFailed,
+    submit: (next) => {
+      const formData = new FormData();
+      formData.set("themeKey", next);
+      return action({}, formData);
     },
-    [action, setThemeKey],
-  );
-  const [state, formAction, isPending] = useActionState(trackedAction, {});
-
-  const selectThemeKey = (
-    event: MouseEvent<HTMLButtonElement>,
-    nextThemeKey: UserThemeKey,
-  ) => {
-    // 保存中或点击当前主题时不提交，避免并发写库导致回滚目标错乱。
-    if (isPending || nextThemeKey === themeKey) {
-      event.preventDefault();
-      return;
-    }
-
-    rollbackThemeKeyRef.current = themeKey;
-    // 乐观更新：先切换界面，再由表单提交写库。
-    setThemeKey(nextThemeKey);
-  };
+    value: themeKey,
+  });
 
   return (
     <>
       <Stack
-        action={formAction}
+        aria-busy={theme.pending}
         aria-label="个人主题"
-        component="form"
         direction="row"
         role="listbox"
         sx={{
@@ -83,20 +55,16 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
         }}
       >
         {themeKeys.map((key) => {
-          const theme = tokens[key];
+          const option = tokens[key];
           const selected = key === themeKey;
 
           return (
-            <Tooltip key={key} title={theme.name}>
+            <Tooltip key={key} title={option.name}>
               <ButtonBase
-                aria-label={`切换到${theme.name}`}
+                aria-label={`切换到${option.name}`}
                 aria-selected={selected}
-                aria-disabled={isPending}
-                name="themeKey"
-                onClick={(event) => selectThemeKey(event, key)}
+                onClick={() => void theme.change(key, key)}
                 role="option"
-                type="submit"
-                value={key}
                 sx={{
                   alignItems: "center",
                   bgcolor: "var(--user-theme-card-bg)",
@@ -117,16 +85,22 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
                     "border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease",
                 }}
               >
-                <Box
-                  aria-hidden="true"
-                  sx={{
-                    background: theme.component.buttonPrimaryBg,
-                    borderRadius: "50%",
-                    flexShrink: 0,
-                    height: 13,
-                    width: 13,
-                  }}
-                />
+                <PendingSpinner
+                  pending={theme.pendingTarget === key}
+                  size={13}
+                  sx={{ flexShrink: 0 }}
+                >
+                  <Box
+                    aria-hidden="true"
+                    sx={{
+                      background: option.component.buttonPrimaryBg,
+                      borderRadius: "50%",
+                      flexShrink: 0,
+                      height: 13,
+                      width: 13,
+                    }}
+                  />
+                </PendingSpinner>
                 <Typography
                   component="span"
                   sx={{
@@ -136,7 +110,7 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {theme.name}
+                  {option.name}
                 </Typography>
               </ButtonBase>
             </Tooltip>
@@ -144,7 +118,10 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
         })}
       </Stack>
 
-      <ActionFailureFeedback state={state} title={pickerText.errorTitle} />
+      <ActionFailureFeedback
+        state={theme.failure}
+        title={pickerText.errorTitle}
+      />
     </>
   );
 }

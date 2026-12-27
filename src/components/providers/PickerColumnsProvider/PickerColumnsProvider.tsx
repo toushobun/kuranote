@@ -1,19 +1,15 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+
 import {
   defaultPickerColumns,
   userErrorMessages,
   type PickerColumns,
 } from "internal/user";
+import { useInstantSetting } from "lib/react/useInstantSetting";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
-import type { PickerColumnsAction, PickerColumnsActionState } from "types/user";
+import type { PickerColumnsAction } from "types/user";
 
 type PickerKind = "merchant" | "category" | "account";
 
@@ -23,40 +19,26 @@ function usePickerColumnState(
   action?: PickerColumnsAction,
 ) {
   const [columns, setColumns] = useState(initial);
-  const [pending, setPending] = useState(false);
-  const [failure, setFailure] = useState<PickerColumnsActionState>({});
-  const busy = useRef(false);
+  const setting = useInstantSetting({
+    apply: setColumns,
+    failureMessage: userErrorMessages.pickerColumnsUpdateFailed,
+    submit: async (next) => {
+      if (!action) return;
+      const data = new FormData();
+      data.set("picker", kind);
+      data.set("columns", String(next));
+      return action({}, data);
+    },
+    value: columns,
+  });
 
-  async function changeColumns(next: PickerColumns) {
-    if (busy.current || next === columns) return;
-    setColumns(next);
-    if (!action) return;
-
-    busy.current = true;
-    setPending(true);
-    setFailure({});
-    const data = new FormData();
-    data.set("picker", kind);
-    data.set("columns", String(next));
-    try {
-      const result = await action({}, data);
-      if (result.error) {
-        setColumns(columns);
-        setFailure(result);
-      }
-    } catch {
-      setColumns(columns);
-      setFailure({
-        error: userErrorMessages.pickerColumnsUpdateFailed,
-        errorKey: crypto.randomUUID(),
-      });
-    } finally {
-      busy.current = false;
-      setPending(false);
-    }
-  }
-
-  return { columns, changeColumns, pending, failure };
+  return {
+    columns,
+    changeColumns: (next: PickerColumns) =>
+      void setting.change(next, String(next)),
+    pending: setting.pending,
+    failure: setting.failure,
+  };
 }
 
 type ColumnState = ReturnType<typeof usePickerColumnState>;

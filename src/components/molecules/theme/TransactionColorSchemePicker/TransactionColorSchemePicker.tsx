@@ -3,19 +3,17 @@
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useActionState, useCallback, useState } from "react";
 
+import { PendingSpinner } from "atoms/ui/PendingSpinner/PendingSpinner";
 import {
   transactionColorSchemes,
+  userErrorMessages,
   type TransactionColorScheme,
 } from "internal/user";
-import {
-  FailureFeedbackDialog,
-  SuccessFeedbackDialog,
-} from "molecules/ui/OperationFeedbackDialogs";
+import { useInstantSetting } from "lib/react/useInstantSetting";
+import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { useUserTheme } from "theme/UserThemeProvider";
 import {
   selectableOptionLabelSx,
@@ -29,7 +27,6 @@ import type { TransactionColorSchemeAction } from "types/user";
 
 const pickerText = {
   errorTitle: "保存失败",
-  successTitle: "保存成功",
   title: "收支颜色",
 } as const;
 
@@ -47,29 +44,17 @@ export function TransactionColorSchemePicker({
 }: TransactionColorSchemePickerProps) {
   const { setTransactionColorScheme, themeKey, transactionColorScheme } =
     useUserTheme();
-  const [isErrorOpen, setIsErrorOpen] = useState(false);
-  const [pendingScheme, setPendingScheme] =
-    useState<TransactionColorScheme | null>(null);
-  const [isSuccessOpen, setIsSuccessOpen] = useState(false);
-  const trackedAction = useCallback<TransactionColorSchemeAction>(
-    async (previousState, formData) => {
-      const nextState = await action(previousState, formData).finally(() => {
-        setPendingScheme(null);
-      });
-
-      if (nextState.error) {
-        setIsErrorOpen(true);
-      }
-      if (nextState.success && nextState.transactionColorScheme) {
-        setTransactionColorScheme(nextState.transactionColorScheme);
-        setIsSuccessOpen(true);
-      }
-
-      return nextState;
+  // 点了立即换色再写库；保存中在新选项上显示小转圈，失败回到原配色。
+  const colorScheme = useInstantSetting({
+    apply: setTransactionColorScheme,
+    failureMessage: userErrorMessages.transactionColorSchemeUpdateFailed,
+    submit: (next) => {
+      const formData = new FormData();
+      formData.set("transactionColorScheme", next);
+      return action({}, formData);
     },
-    [action, setTransactionColorScheme],
-  );
-  const [state, formAction, isPending] = useActionState(trackedAction, {});
+    value: transactionColorScheme,
+  });
 
   return (
     <>
@@ -80,48 +65,35 @@ export function TransactionColorSchemePicker({
           </Typography>
         </Box>
 
-        <Box component="form" action={formAction}>
-          <Stack spacing={1}>
-            {transactionColorSchemes.map((scheme) => (
-              <SchemeOption
-                disabled={isPending}
-                isPending={isPending && pendingScheme === scheme}
-                isSelected={transactionColorScheme === scheme}
-                key={scheme}
-                onSelect={() => setPendingScheme(scheme)}
-                scheme={scheme}
-                themeKey={themeKey}
-              />
-            ))}
-          </Stack>
-        </Box>
+        <Stack aria-busy={colorScheme.pending} spacing={1}>
+          {transactionColorSchemes.map((scheme) => (
+            <SchemeOption
+              isPending={colorScheme.pendingTarget === scheme}
+              isSelected={transactionColorScheme === scheme}
+              key={scheme}
+              onSelect={() => void colorScheme.change(scheme, scheme)}
+              scheme={scheme}
+              themeKey={themeKey}
+            />
+          ))}
+        </Stack>
       </Stack>
 
-      <FailureFeedbackDialog
-        description={state.error}
-        onClose={() => setIsErrorOpen(false)}
-        open={isErrorOpen}
+      <ActionFailureFeedback
+        state={colorScheme.failure}
         title={pickerText.errorTitle}
-      />
-      <SuccessFeedbackDialog
-        description={state.success}
-        onClose={() => setIsSuccessOpen(false)}
-        open={isSuccessOpen}
-        title={pickerText.successTitle}
       />
     </>
   );
 }
 
 function SchemeOption({
-  disabled,
   isPending,
   isSelected,
   onSelect,
   scheme,
   themeKey,
 }: {
-  disabled: boolean;
   isPending: boolean;
   isSelected: boolean;
   onSelect: () => void;
@@ -133,11 +105,7 @@ function SchemeOption({
   return (
     <ButtonBase
       aria-pressed={isSelected}
-      disabled={disabled}
-      name="transactionColorScheme"
       onClick={onSelect}
-      type="submit"
-      value={scheme}
       sx={selectableOptionSx(isSelected)}
     >
       <Stack spacing={0.8} sx={{ flex: 1, minWidth: 0 }}>
@@ -158,11 +126,11 @@ function SchemeOption({
         </Stack>
       </Stack>
 
-      {isPending ? (
-        <CircularProgress aria-label="保存中" size={20} />
-      ) : isSelected ? (
-        <CheckRoundedIcon aria-label="已选择" color="primary" />
-      ) : null}
+      <PendingSpinner color="primary" pending={isPending} size={20}>
+        {isSelected ? (
+          <CheckRoundedIcon aria-label="已选择" color="primary" />
+        ) : null}
+      </PendingSpinner>
     </ButtonBase>
   );
 }

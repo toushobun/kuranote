@@ -6,7 +6,6 @@ import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Collapse from "@mui/material/Collapse";
-import CircularProgress from "@mui/material/CircularProgress";
 import Snackbar from "@mui/material/Snackbar";
 import type { Theme } from "@mui/material/styles";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
@@ -15,6 +14,10 @@ import Typography from "@mui/material/Typography";
 import { useId, type ElementType, type ReactNode } from "react";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
+import {
+  PendingSpinner,
+  switchPendingSpinnerSx,
+} from "atoms/ui/PendingSpinner/PendingSpinner";
 import { designTokens } from "theme/theme";
 import type { AppRoutePath } from "config/paths";
 import { settingsComingSoonMessage } from "config/settingsMessages";
@@ -249,9 +252,7 @@ export function SettingsSwitchEntry({
             </Typography>
           ) : null}
         </Box>
-        {pending ? (
-          <CircularProgress aria-hidden size={16} sx={switchPendingSx} />
-        ) : null}
+        <PendingSpinner pending={pending} sx={switchPendingSpinnerSx} />
         <Switch
           checked={checked}
           disabled={disabled}
@@ -452,12 +453,6 @@ const switchExtraSx = {
 const switchDescriptionSx = {
   display: "block",
   fontWeight: 400,
-};
-
-const switchPendingSx = {
-  color: "text.secondary",
-  flexShrink: 0,
-  mr: 1,
 };
 
 const settingsChevronSx = {

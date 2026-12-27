@@ -4,10 +4,14 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { HomeGreetingSettingsAction } from "types/user";
+import type {
+  HomeGreetingSettingsAction,
+  HomeGreetingSettingsActionState,
+} from "types/user";
 
 import { HomeGreetingSettings } from "./HomeGreetingSettings";
 import { echoHomeGreetingSettingsAction } from "./homeGreetingSettingsTestUtils";
@@ -93,5 +97,32 @@ describe("HomeGreetingSettings", () => {
       "false",
     );
     expect(screen.getByText("问候语设置保存失败")).toBeInTheDocument();
+  });
+
+  it("保存中在点的国家上显示小转圈，期间再点其他国家不响应", async () => {
+    let finish: ((state: HomeGreetingSettingsActionState) => void) | undefined;
+    const action = renderSettings(
+      vi.fn(
+        () =>
+          new Promise<HomeGreetingSettingsActionState>((resolve) => {
+            finish = resolve;
+          }),
+      ),
+    );
+
+    const japan = screen.getByRole("button", { name: "日本" });
+    fireEvent.click(japan);
+
+    expect(await within(japan).findByTestId("pending-spinner")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "美国" }));
+    expect(action).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "美国" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+
+    await act(async () => {
+      finish?.({});
+    });
   });
 });

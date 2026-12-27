@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -46,7 +47,7 @@ describe("TransactionColorSchemePicker", () => {
     ).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("保存成功后切换 Provider 配色并显示成功反馈", async () => {
+  it("点击后立即切换配色并写库，成功不弹窗", async () => {
     const action = vi.fn<TransactionColorSchemeAction>(
       async (_state, formData) => ({
         success: "收支配色方案已保存。",
@@ -59,49 +60,48 @@ describe("TransactionColorSchemePicker", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /支出红 \/ 收入绿/ }));
 
-    await waitFor(() => {
-      expect(action).toHaveBeenCalledOnce();
-      expect(
-        screen.getByRole("button", { name: /支出红 \/ 收入绿/ }),
-      ).toHaveAttribute("aria-pressed", "true");
-    });
-    expect(screen.getByRole("status")).toHaveTextContent("保存成功");
+    expect(
+      screen.getByRole("button", { name: /支出红 \/ 收入绿/ }),
+    ).toHaveAttribute("aria-pressed", "true");
     expect(
       document.documentElement.style.getPropertyValue(
         "--user-theme-negative-amount",
       ),
     ).toBe("#E8547A");
+    await waitFor(() => expect(action).toHaveBeenCalledOnce());
+    expect(action.mock.calls[0][1].get("transactionColorScheme")).toBe(
+      "expense_red_income_green",
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("保存中状态显示在刚点击的目标方案上", async () => {
+  it("保存中在刚点击的方案上显示小转圈，其他方案不变灰也不响应", async () => {
     let finishSaving: (() => void) | undefined;
     const action = vi.fn<TransactionColorSchemeAction>(
       () =>
         new Promise((resolve) => {
           finishSaving = () =>
-            resolve({
-              success: "收支配色方案已保存。",
-              transactionColorScheme: "expense_red_income_green",
-            });
+            resolve({ transactionColorScheme: "expense_red_income_green" });
         }),
     );
     renderPicker(action);
 
     const target = screen.getByRole("button", { name: /支出红 \/ 收入绿/ });
+    const other = screen.getByRole("button", { name: /支出绿 \/ 收入红/ });
     fireEvent.click(target);
 
-    await waitFor(() => {
-      expect(screen.getByRole("progressbar", { name: "保存中" })).toBe(
-        target.querySelector('[role="progressbar"]'),
-      );
-    });
+    expect(await within(target).findByTestId("pending-spinner")).toBeVisible();
+    expect(other).not.toBeDisabled();
+    fireEvent.click(other);
+    expect(action).toHaveBeenCalledOnce();
+    expect(target).toHaveAttribute("aria-pressed", "true");
 
     await act(async () => {
       finishSaving?.();
     });
   });
 
-  it("保存失败时保持原选择并显示安全错误", async () => {
+  it("保存失败时回到原选择并显示安全错误", async () => {
     const action = vi.fn<TransactionColorSchemeAction>(async () => ({
       error: userErrorMessages.transactionColorSchemeUpdateFailed,
       errorKey: "error-1",
