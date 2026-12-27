@@ -90,16 +90,12 @@ export const designTokens = {
       minVisible: 400,
       press: 120,
     },
-    // 底部导航「记一笔」主按钮：按下像果冻一样压扁，松手果冻式回弹（#1477）。
+    // 底部导航「记一笔」主按钮：按下像果冻一样压扁，松手带回弹（#1477）。
     quickRecordPress: {
       press: 90,
       release: 280,
       squashX: 1.1,
       squashY: 0.86,
-      // 松手后的果冻回弹。
-      bounce: 380,
-      // 回弹和爪印先播一小段再展开记一笔，不然会被展开的画面直接盖住看不到。
-      launchDelay: 220,
     },
     // 点「记一笔」时从按钮迸出的一圈主题色爪印（#1477）。
     quickRecordPawBurst: {

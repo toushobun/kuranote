@@ -13,8 +13,6 @@ import { embeddedPageAttribute } from "utils/embeddedPage";
 
 import { BottomNavigationBar } from "./BottomNavigationBar";
 
-const quickRecordPress = designTokens.motion.quickRecordPress;
-
 let mockedPathname = "/dashboard";
 
 // 默认不在转场 Provider 内（null）；转场相关用例里换成桩函数。
@@ -22,7 +20,6 @@ const transition = vi.hoisted(() => ({
   canAnimate: true,
   start: null as null | ReturnType<typeof vi.fn>,
 }));
-const router = vi.hoisted(() => ({ push: vi.fn() }));
 
 vi.mock(
   "providers/NavigationTransitionProvider/NavigationTransitionProvider",
@@ -35,7 +32,6 @@ vi.mock(
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mockedPathname,
-  useRouter: () => router,
 }));
 
 vi.mock("next/link", () => ({
@@ -71,7 +67,6 @@ afterEach(() => {
   cleanup();
   transition.start = null;
   transition.canAnimate = true;
-  router.push.mockReset();
   vi.useRealTimers();
   document.documentElement.removeAttribute(embeddedPageAttribute);
 });
@@ -292,7 +287,12 @@ describe("BottomNavigationBar", () => {
 
       fireEvent.click(link);
 
-      expect(transition.start).toHaveBeenCalledWith(href, direction);
+      expect(transition.start).toHaveBeenCalledWith(
+        href,
+        direction,
+        undefined,
+        undefined,
+      );
       expect(link.getAttribute("aria-current")).toBe("page");
     });
 
@@ -311,8 +311,7 @@ describe("BottomNavigationBar", () => {
       expect(transition.start).not.toHaveBeenCalled();
     });
 
-    it("点记账按钮先回弹、迸出爪印，稍等再从按钮中心展开", () => {
-      vi.useFakeTimers();
+    it("点记账按钮从按钮中心展开", () => {
       mockedPathname = "/dashboard";
       const { container } = renderBottomNavigationBar();
       const button = within(container).getByLabelText("新增记录");
@@ -320,14 +319,6 @@ describe("BottomNavigationBar", () => {
         ({ height: 56, left: 160, top: 740, width: 56 }) as DOMRect;
 
       expect(fireEvent.click(button)).toBe(false);
-      expect(
-        within(container).getByTestId("quick-record-paw-burst"),
-      ).toBeInTheDocument();
-      expect(transition.start).not.toHaveBeenCalled();
-
-      act(() => {
-        vi.advanceTimersByTime(quickRecordPress.launchDelay);
-      });
       expect(transition.start).toHaveBeenCalledWith(
         "/transactions/new?returnTo=%2Fdashboard",
         "expand",
@@ -336,57 +327,30 @@ describe("BottomNavigationBar", () => {
       );
     });
 
-    it("等待展开期间再点不重复跳转", () => {
+    it("按下记账按钮就迸出一圈爪印，飞完后移除", () => {
       vi.useFakeTimers();
       const { container } = renderBottomNavigationBar();
-      const button = within(container).getByLabelText("新增记录");
 
-      fireEvent.click(button);
-      fireEvent.click(button);
-      act(() => {
-        vi.advanceTimersByTime(quickRecordPress.launchDelay);
-      });
-
-      expect(transition.start).toHaveBeenCalledTimes(1);
-    });
-
-    it("展开没能开始时直接跳转", () => {
-      vi.useFakeTimers();
-      transition.start = vi.fn(() => false);
-      const { container } = renderBottomNavigationBar();
-
-      fireEvent.click(within(container).getByLabelText("新增记录"));
-      act(() => {
-        vi.advanceTimersByTime(quickRecordPress.launchDelay);
-      });
-
-      expect(router.push).toHaveBeenCalledWith(
-        "/transactions/new?returnTo=%2Fdashboard",
-      );
-    });
-
-    it("不能做动画（减弱动态效果）时不拦截，交给 Link 原样跳转", () => {
-      transition.canAnimate = false;
-      const { container } = renderBottomNavigationBar();
-
-      fireEvent.click(within(container).getByLabelText("新增记录"));
-
+      fireEvent.pointerDown(within(container).getByLabelText("新增记录"));
       expect(
-        within(container).queryByTestId("quick-record-paw-burst"),
-      ).toBeNull();
-      expect(transition.start).not.toHaveBeenCalled();
-    });
-
-    it("爪印飞完后移除", () => {
-      vi.useFakeTimers();
-      const { container } = renderBottomNavigationBar();
-
-      fireEvent.click(within(container).getByLabelText("新增记录"));
+        within(container).getByTestId("quick-record-paw-burst"),
+      ).toBeInTheDocument();
       act(() => {
         vi.advanceTimersByTime(
           designTokens.motion.quickRecordPawBurst.duration,
         );
       });
+
+      expect(
+        within(container).queryByTestId("quick-record-paw-burst"),
+      ).toBeNull();
+    });
+
+    it("不能做动画（减弱动态效果）时不迸爪印", () => {
+      transition.canAnimate = false;
+      const { container } = renderBottomNavigationBar();
+
+      fireEvent.pointerDown(within(container).getByLabelText("新增记录"));
 
       expect(
         within(container).queryByTestId("quick-record-paw-burst"),
