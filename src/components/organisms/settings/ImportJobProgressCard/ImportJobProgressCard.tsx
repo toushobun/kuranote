@@ -1,3 +1,5 @@
+"use client";
+
 import Chip, { type ChipProps } from "@mui/material/Chip";
 import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
@@ -14,6 +16,8 @@ import {
   isImportJobActive,
   type ImportJobDisplayStatus,
 } from "utils/importJobDisplay";
+
+import { useSmoothImportProgress } from "./useSmoothImportProgress";
 
 export const importJobStatusChipColors: Record<
   ImportJobDisplayStatus,
@@ -65,6 +69,7 @@ export function ImportJobProgressCard({ job }: { job: ImportJobSummary }) {
           color={status === "completed" ? "success" : "primary"}
           height={8}
           job={job}
+          live={job.status === "running"}
         />
         <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
           <Typography variant="body2">
@@ -89,20 +94,32 @@ export function ImportJobProgressCard({ job }: { job: ImportJobSummary }) {
   );
 }
 
-/** 已处理笔数的进度条；入口页「正在后台导入」卡片也用它（#1242）。 */
+/**
+ * 已处理笔数的进度条；入口页「正在后台导入」卡片也用它（#1242）。
+ * live：进度在定时刷新时，两次刷新之间按速度平滑前进（#1249）。
+ */
 export function ImportJobProgressBar({
   color = "primary",
   height,
   job,
+  live = false,
 }: {
   color?: "primary" | "success";
   height: number;
   job: Pick<ImportJobSummary, "failureCount" | "successCount" | "totalCount">;
+  live?: boolean;
 }) {
   const processed = getImportJobProcessedCount(job);
+  const shown = useSmoothImportProgress({
+    live,
+    processed,
+    total: job.totalCount,
+  });
   return (
     <LinearProgress
       aria-label={m.progress(processed, job.totalCount)}
+      // 读屏读真实进度，补间只影响进度条的显示。
+      aria-valuenow={Math.round(toPercent(processed, job.totalCount))}
       color={color}
       sx={{
         borderRadius: `${designTokens.radius.full}px`,
@@ -111,10 +128,12 @@ export function ImportJobProgressBar({
           borderRadius: `${designTokens.radius.full}px`,
         },
       }}
-      value={
-        job.totalCount > 0 ? Math.round((processed / job.totalCount) * 100) : 0
-      }
+      value={toPercent(shown, job.totalCount)}
       variant="determinate"
     />
   );
+}
+
+function toPercent(count: number, total: number) {
+  return total > 0 ? (count / total) * 100 : 0;
 }
