@@ -12,6 +12,7 @@ export function createGuardHistoryPort() {
   let onPop = () => {};
   let position = { x: 0, y: 0 };
   let mode: ScrollRestoration = "auto";
+  const layerExits = new Set<() => void>();
   const port: GuardHistoryPort = {
     state: () => entries[index]!,
     href: () => (index === 0 ? "/previous" : "/edit"),
@@ -37,6 +38,10 @@ export function createGuardHistoryPort() {
       mode = next;
     }),
     afterTraversal: (callback) => queueMicrotask(callback),
+    afterLayerExit: (callback) => {
+      layerExits.add(callback);
+      return () => layerExits.delete(callback);
+    },
   };
   return {
     port,
@@ -51,6 +56,12 @@ export function createGuardHistoryPort() {
     },
     onPop: (callback: () => void) => {
       onPop = callback;
+    },
+    /** 模拟弹层收起动画结束。 */
+    finishLayerExits: () => {
+      const callbacks = [...layerExits];
+      layerExits.clear();
+      callbacks.forEach((callback) => callback());
     },
     flush: async () => {
       for (let i = 0; i < 20; i++) await Promise.resolve();

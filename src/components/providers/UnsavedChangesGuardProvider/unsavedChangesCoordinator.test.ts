@@ -247,4 +247,69 @@ describe("unsavedChangesCoordinator", () => {
     await b.back();
     expect(page.close).toHaveBeenCalledOnce();
   });
+  describe("弹层收起后重拍返回截图", () => {
+    it("弹层关闭后仍有修改时退回基准重压哨兵，仍只有一个哨兵", async () => {
+      const b = setup();
+      const page = b.register(true, null);
+      const calculator = b.register(false, 1);
+      await b.flush();
+      void calculator.guard.update(false, 1, false);
+      await b.flush();
+      expect(b.port.push).toHaveBeenCalledOnce();
+      b.finishLayerExits();
+      await b.flush();
+      expect(b.port.push).toHaveBeenCalledTimes(2);
+      expect(b.entries).toHaveLength(3);
+      expect(b.index()).toBe(2);
+      await b.back();
+      expect(page.close).toHaveBeenCalledOnce();
+      expect(calculator.close).not.toHaveBeenCalled();
+    });
+    it("弹层卸载关闭时同样重拍", async () => {
+      const b = setup();
+      b.register(true, null);
+      const calculator = b.register(false, 1);
+      await b.flush();
+      calculator.release();
+      await b.flush();
+      b.finishLayerExits();
+      await b.flush();
+      expect(b.port.push).toHaveBeenCalledTimes(2);
+      expect(b.entries).toHaveLength(3);
+    });
+    it("关闭后没有修改、或收起前又打开弹层、或已经后退时不重拍", async () => {
+      const clean = setup();
+      clean.register(false, null);
+      const cleanLayer = clean.register(false, 1);
+      await clean.flush();
+      void cleanLayer.guard.update(false, 1, false);
+      await clean.flush();
+      clean.finishLayerExits();
+      await clean.flush();
+      expect(clean.port.push).toHaveBeenCalledOnce();
+      expect(clean.index()).toBe(1);
+
+      const reopened = setup();
+      reopened.register(true, null);
+      const layer = reopened.register(false, 1);
+      await reopened.flush();
+      void layer.guard.update(false, 1, false);
+      void layer.guard.update(false, 1, true);
+      await reopened.flush();
+      reopened.finishLayerExits();
+      await reopened.flush();
+      expect(reopened.port.push).toHaveBeenCalledOnce();
+
+      const swiped = setup();
+      const page = swiped.register(true, null);
+      const drawer = swiped.register(false, 1);
+      await swiped.flush();
+      void drawer.guard.update(false, 1, false);
+      await swiped.back();
+      swiped.finishLayerExits();
+      await swiped.flush();
+      expect(page.close).toHaveBeenCalledOnce();
+      expect(swiped.port.push).toHaveBeenCalledOnce();
+    });
+  });
 });
