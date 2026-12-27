@@ -1,4 +1,5 @@
 import { getTransactionActionModuleMocks } from "internal/transaction/adapter/next/actions.testUtils";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 setupGuardHistoryMock();
 
@@ -128,6 +129,7 @@ function createView(side: "parent" | "child"): NormalEditView {
     canWriteTransactions: true,
     categoryOptions,
     editRestriction: null,
+    recordMeta: recordMetaFixture,
     initialValues: {
       expectedRecordUpdatedAt,
       payments: [{ accountId, amount: null }],

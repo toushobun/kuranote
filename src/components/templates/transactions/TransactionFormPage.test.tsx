@@ -23,6 +23,7 @@ import type { TransactionEditRestriction } from "internal/transaction";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
 import { transactionEditRestrictionMessages } from "utils/transactionMessages";
 import { useEditTransactionDirty } from "organisms/transactions/EditTransactionDirtyContext/EditTransactionDirtyContext";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 // 真实的转账小票在字段变化时经 useEditTransactionDirty 报告未保存。
 function TransferEditInput() {
   const markEditDirty = useEditTransactionDirty();
@@ -38,11 +39,13 @@ function TransferEditInput() {
 vi.mock("organisms/transactions/TransferReceipt/TransferReceipt", () => ({
   TransferReceipt: ({
     accountOptions,
+    footer,
     formId,
     readOnly,
     sourceType,
   }: {
     accountOptions: { currency: string; name: string }[];
+    footer?: ReactNode;
     formId: string;
     readOnly?: boolean;
     sourceType?: string;
@@ -57,6 +60,7 @@ vi.mock("organisms/transactions/TransferReceipt/TransferReceipt", () => ({
       id={formId}
     >
       <TransferEditInput />
+      {footer}
       {readOnly ? null : <button type="submit">保存修改</button>}
     </form>
   ),
@@ -104,6 +108,7 @@ describe("EditTransferTransactionTemplate", () => {
           archivedAccountOptions={archivedAccountOptions}
           canDelete={canDelete}
           editRestriction={editRestriction}
+          recordMeta={recordMetaFixture}
           accountOptions={[
             {
               id: "00000000-0000-4000-8000-000000000045",
@@ -144,6 +149,13 @@ describe("EditTransferTransactionTemplate", () => {
       "data-account-options",
       "日元现金（JPY）、美元储蓄（USD）",
     );
+  });
+
+  it("转账小票最下方显示记录人与修改人（#712）", () => {
+    const { container } = renderTemplate();
+    expect(
+      within(container).getByLabelText("记录人与修改记录"),
+    ).toHaveTextContent("记录鄧淞文2026/10/29 12:20修改小布2026/12/25 09:12");
   });
 
   it("无修改权限时显示转账的只读详情，不显示保存和删除", () => {

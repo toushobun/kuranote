@@ -17,6 +17,7 @@ import {
   formatTransactionMonthDay,
   formatTransactionRowAmount,
   formatTransactionTime,
+  formatRecordMetaTime,
   formatUnsignedCurrencyAmount,
   getCategoryLabel,
   getCurrentMonthRange,
@@ -257,6 +258,15 @@ describe("transactions utils", () => {
         timeZone: "Asia/Shanghai",
       }),
     ).toBe("09:02");
+  });
+
+  it("编辑页「记录 / 修改」时间按日本时间写到分钟（#712）", () => {
+    expect(formatRecordMetaTime("2026-10-29T03:20:59.000Z")).toBe(
+      "2026/10/29 12:20",
+    );
+    expect(formatRecordMetaTime("2026-12-31T15:05:00.000Z")).toBe(
+      "2027/01/01 00:05",
+    );
   });
 
   it("按日期分组交易并生成日别汇总", () => {

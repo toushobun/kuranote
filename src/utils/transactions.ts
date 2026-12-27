@@ -289,6 +289,26 @@ export function formatTransactionAt(value: string) {
   }).format(new Date(value));
 }
 
+const recordMetaTimeFormat = new Intl.DateTimeFormat("zh-CN", {
+  day: "2-digit",
+  hour: "2-digit",
+  hour12: false,
+  minute: "2-digit",
+  month: "2-digit",
+  timeZone: serverFallbackTimeZone,
+  year: "numeric",
+});
+
+/** 编辑页「记录 / 修改」的时间（#712），例：2026/10/29 12:20。 */
+export function formatRecordMetaTime(value: string) {
+  const parts = Object.fromEntries(
+    recordMetaTimeFormat
+      .formatToParts(new Date(value))
+      .map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}/${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`;
+}
+
 export function formatTransactionTime(
   value: string,
   options: { timeZone?: string } = {},

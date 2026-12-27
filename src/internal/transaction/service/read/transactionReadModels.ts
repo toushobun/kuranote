@@ -4,7 +4,10 @@ import type { CategoryType } from "internal/category";
 import type { MerchantEntryOptions, MerchantSummary } from "internal/merchant";
 import type { TransactionPayment } from "internal/transaction/entity/transactionPayment";
 import type { TransactionGroupBy } from "internal/transaction/entity/transactionGrouping";
-import type { TransactionEditRestriction } from "internal/transaction/entity/transactionReadModels";
+import type {
+  TransactionEditRestriction,
+  TransactionRecordMeta,
+} from "internal/transaction/entity/transactionReadModels";
 import type { TransactionType } from "internal/transaction/entity/transactionType";
 import type {
   TransactionBusinessStatus,
@@ -223,6 +226,8 @@ export type EditTransactionView<
   archivedAccountOptions?: TransactionAccountOption[];
   canDelete: boolean;
   editRestriction: TransactionEditRestriction | null;
+  /** 小票底部的「记录 / 修改」（#712）。 */
+  recordMeta: TransactionRecordMeta;
   initialValues:
     | BalanceAdjustmentEditInitialValues
     | TransferEditInitialValues

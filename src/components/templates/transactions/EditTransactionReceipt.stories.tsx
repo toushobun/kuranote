@@ -14,6 +14,7 @@ import { flowFixture } from "test/mocks/transactionStepFlow";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import { EditTransactionReceiptTemplate } from "./EditTransactionReceipt";
 import { NewTransactionVisualFrame } from "./NewTransactionVisualFrame";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 
 // 7-Eleven 的午餐 ¥800 + 咖啡 ¥250，用 PayPay 支付。
 const initialValues: TransactionFormInitialValues = {
@@ -81,6 +82,7 @@ const meta = {
     merchantOptions: flowFixture.merchants,
     merchantTags: flowFixture.merchantTags,
     multiAccountPaymentEnabled: true,
+    recordMeta: recordMetaFixture,
     transactionItemSpecialStatusEnabled: true,
   },
   parameters: { viewport: { defaultViewport: "mobile2" } },

@@ -1,6 +1,7 @@
 import { EditTransferTransactionTemplate } from "../../../../../src/components/templates/transactions/TransactionFormPage";
 import { save } from "../actions";
 import { Probe } from "../probe";
+import { recordMetaFixture } from "../../../../../src/test/mocks/transactionRecordMeta";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,7 @@ export default function Page() {
         canDelete
         deleteAction={save}
         editRestriction={null}
+        recordMeta={recordMetaFixture}
         initialValues={{
           accountId: "account-1",
           transferTargetAccountId: "account-2",

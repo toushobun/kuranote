@@ -13,7 +13,9 @@ import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type {
   FrequentMerchant,
   TransactionEditRestriction,
+  TransactionRecordMeta,
 } from "internal/transaction";
+import { ReceiptRecordMeta } from "organisms/transactions/ReceiptParts/ReceiptRecordMeta";
 import { ReceiptMerchantDrawer } from "organisms/transactions/ReceiptMerchantDrawer/ReceiptMerchantDrawer";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import { TransactionConfirmStep } from "organisms/transactions/TransactionConfirmStep/TransactionConfirmStep";
@@ -51,6 +53,7 @@ type EditTransactionReceiptTemplateProps = {
   merchantOptions: FlowMerchant[];
   merchantTags: MerchantTag[];
   multiAccountPaymentEnabled: boolean;
+  recordMeta: TransactionRecordMeta;
   transactionItemSpecialStatusEnabled: boolean;
 };
 
@@ -181,13 +184,16 @@ function EditTransactionReceipt({
         onMerchantClick={w.merchantPicker.openPicker}
         readOnly={readOnly}
         footer={
-          <TransactionOffsetActions
-            initialValues={props.initialValues}
-            canWriteTransactions={props.canWriteTransactions}
-            transactionItemSpecialStatusEnabled={
-              props.transactionItemSpecialStatusEnabled
-            }
-          />
+          <>
+            <TransactionOffsetActions
+              initialValues={props.initialValues}
+              canWriteTransactions={props.canWriteTransactions}
+              transactionItemSpecialStatusEnabled={
+                props.transactionItemSpecialStatusEnabled
+              }
+            />
+            <ReceiptRecordMeta meta={props.recordMeta} />
+          </>
         }
       />
       <ReceiptMerchantDrawer

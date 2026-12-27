@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import {
@@ -53,6 +53,8 @@ type TransferReceiptProps = {
   /** 只读详情（#928）：没有铅笔、提示条与保存按钮。 */
   readOnly?: boolean;
   errorMessage?: string | null;
+  /** 小票最下方的附加内容（编辑页的「记录 / 修改」，#712）。 */
+  footer?: ReactNode;
   saving?: boolean;
   saveDisabled?: boolean;
   /** 客户端校验拦截提交时通知外框（清除未完成的「保存并退出」）。 */
@@ -266,6 +268,7 @@ export function TransferReceipt(props: TransferReceiptProps) {
               onChange={w.handleNoteChange}
               readOnly={readOnly}
             />
+            {props.footer}
           </ReceiptPaper>
           {!readOnly && (
             <ReceiptSubmitButton

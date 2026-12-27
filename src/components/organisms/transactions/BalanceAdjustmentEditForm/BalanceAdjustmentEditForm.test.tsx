@@ -23,6 +23,7 @@ import type {
   TransactionActionState,
   TransactionStateAction,
 } from "types/transactions";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 const initialValues: BalanceAdjustmentEditInitialValues = {
   type: "balance_adjustment",
   accountId: "account",
@@ -67,6 +68,7 @@ function setup(
         canDelete={canDelete}
         deleteAction={deleteAction}
         editRestriction={editRestriction}
+        recordMeta={recordMetaFixture}
       />
     </ConfirmDialogTestProviders>,
   );
@@ -169,6 +171,12 @@ describe("BalanceAdjustmentEditForm", () => {
     expect(screen.queryByRole("button", { name: "保存修改" })).toBeNull();
     expect(screen.queryByRole("button", { name: "删除" })).toBeNull();
     expect(action).not.toHaveBeenCalled();
+  });
+  it("小票最下方显示记录人与修改人（#712）", () => {
+    setup();
+    expect(screen.getByLabelText("记录人与修改记录")).toHaveTextContent(
+      "记录鄧淞文2026/10/29 12:20修改小布2026/12/25 09:12",
+    );
   });
   it("归档账户禁止删除但允许保存", () => {
     setup(true);

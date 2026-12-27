@@ -5,6 +5,7 @@ import {
   TransactionPermissionDenied,
 } from "./TransactionFormPage";
 import { NewTransactionVisualFrame } from "./NewTransactionVisualFrame";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 
 const accountOptions = [
   {
@@ -31,6 +32,7 @@ const editArgs = {
   canDelete: true,
   deleteAction: noopAction,
   editRestriction: null,
+  recordMeta: recordMetaFixture,
 };
 
 const transferEditInitialValues = {

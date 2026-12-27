@@ -970,6 +970,18 @@ export const transactionDetailResponseSchema = z.object({
     .enum(["archivedAccount", "linked", "permission"])
     .nullable(),
   initialValues: z.looseObject({}),
+  recordMeta: z
+    .object({
+      createdAt: z.string(),
+      createdByName: z.string().nullable(),
+      importSource: z.enum(["excel", "suishouji"]).nullable(),
+      updated: z
+        .object({ at: z.string(), byName: z.string().nullable() })
+        .nullable(),
+    })
+    .describe(
+      "记录人与记账时间、最后修改人与修改时间；单人账本名字为 null，没改过时 updated 为 null。",
+    ),
 });
 
 export const transactionBatchVoidResponseSchema = z.object({

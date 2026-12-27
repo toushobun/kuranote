@@ -39,6 +39,7 @@ import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import { selectEntryAccount } from "test/transactionStepFlow";
 
 import { EditTransactionReceiptTemplate } from "./EditTransactionReceipt";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 
 const fetchClientJson = vi.hoisted(() => vi.fn());
 vi.mock("lib/api/clientQuery", () => ({ fetchClientJson }));
@@ -85,6 +86,7 @@ function renderReceipt(
       accountOptions={flowFixture.accounts}
       action={vi.fn(async () => ({}))}
       attachmentCount={0}
+      recordMeta={recordMetaFixture}
       canDelete
       canWriteTransactions
       categoryOptions={receiptItemsOptions.categoryOptions}
@@ -200,6 +202,7 @@ describe("EditTransactionReceiptTemplate", () => {
         accountOptions={flowFixture.accounts}
         action={vi.fn(async () => ({}))}
         attachmentCount={0}
+        recordMeta={recordMetaFixture}
         canDelete
         canWriteTransactions
         categoryOptions={receiptItemsOptions.categoryOptions}
@@ -220,6 +223,13 @@ describe("EditTransactionReceiptTemplate", () => {
     );
     expect(await screen.findByText("第二笔备注")).toBeInTheDocument();
     expect(screen.queryByText("第一笔未保存备注")).not.toBeInTheDocument();
+  });
+
+  it("小票最下方显示记录人与修改人（#712）", () => {
+    renderReceipt();
+    expect(screen.getByLabelText("记录人与修改记录")).toHaveTextContent(
+      "记录鄧淞文2026/10/29 12:20修改小布2026/12/25 09:12",
+    );
   });
 
   it("没有已保存照片时不读取照片，也不显示照片读取中", () => {

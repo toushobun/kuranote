@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ConfirmDialogProvider } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { BalanceAdjustmentEditForm } from "./BalanceAdjustmentEditForm";
+import { recordMetaFixture } from "test/mocks/transactionRecordMeta";
 const meta = {
   component: BalanceAdjustmentEditForm,
   title: "Organisms/Transactions/BalanceAdjustmentEditForm",
@@ -16,6 +17,7 @@ const meta = {
     canDelete: true,
     deleteAction: async () => ({}),
     editRestriction: null,
+    recordMeta: recordMetaFixture,
     initialValues: {
       type: "balance_adjustment",
       accountId: "account",
