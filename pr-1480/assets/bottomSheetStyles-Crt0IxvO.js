@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n=e((()=>{t=`var(--bottom-sheet-safe-area-bottom, env(safe-area-inset-bottom))`}));export{n,t};
