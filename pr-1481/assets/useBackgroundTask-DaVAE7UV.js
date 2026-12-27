@@ -1,1 +1,0 @@
-import{c as e,i as t}from"./preload-helper-D2yxXLVK.js";import{t as n}from"./react-DAMDAfNa.js";function r(){let[e,t]=(0,i.useState)(0),n=(0,i.useCallback)(async e=>{t(e=>e+1);try{await e()}finally{t(e=>e-1)}},[]);return[e>0,n]}var i,a=t((()=>{i=e(n())}));export{r as n,a as t};
