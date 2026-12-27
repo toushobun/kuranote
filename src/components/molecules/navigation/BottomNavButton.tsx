@@ -32,6 +32,8 @@ export function BottomNavButton({
     <Button
       aria-current={selected ? "page" : undefined}
       component={Link}
+      // 选中底色由底部导航统一滑动，不再叠一层灰色波纹（会出现两个框）。
+      disableRipple
       href={href}
       onClick={onClick}
       onNavigate={onNavigate}
@@ -58,6 +60,7 @@ export function BottomNavButton({
           component="span"
           sx={{
             display: "inline-flex",
+            "& img": { pointerEvents: "none" },
             transform: selected ? "translateY(-2px) scale(1.15)" : "none",
             transition: `transform ${indicator.iconPop}ms ${indicator.spring}`,
             "@media (prefers-reduced-motion: reduce)": { transition: "none" },
