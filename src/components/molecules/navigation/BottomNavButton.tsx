@@ -1,10 +1,13 @@
 "use client";
 
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 
 import { designTokens } from "theme/theme";
+
+const indicator = designTokens.motion.bottomNavigationIndicator;
 
 type BottomNavButtonProps = {
   href: string;
@@ -36,9 +39,6 @@ export function BottomNavButton({
       variant="text"
       sx={{
         alignItems: "center",
-        bgcolor: selected
-          ? "var(--user-theme-bottom-nav-active-bg)"
-          : "transparent",
         borderRadius: `${designTokens.radius.md}px`,
         color: selected
           ? "var(--user-theme-bottom-nav-active)"
@@ -48,9 +48,24 @@ export function BottomNavButton({
         fontWeight: selected ? 700 : 500,
         gap: icon ? 0.25 : 0,
         minWidth: 52,
+        // 选中底色由底部导航统一画一块在按钮下面滑动，按钮本身叠在上面。
+        position: "relative",
+        zIndex: 1,
       }}
     >
-      {icon}
+      {icon ? (
+        <Box
+          component="span"
+          sx={{
+            display: "inline-flex",
+            transform: selected ? "translateY(-2px) scale(1.15)" : "none",
+            transition: `transform ${indicator.iconPop}ms ${indicator.spring}`,
+            "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+          }}
+        >
+          {icon}
+        </Box>
+      ) : null}
       {label}
     </Button>
   );
