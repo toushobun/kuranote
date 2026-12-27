@@ -51,6 +51,13 @@ export function createUnsavedChangesCoordinator(
     id,
   );
   const sync = () => history.setDirty(protecting());
+  let cancelSnapshotRefresh = () => {};
+  const refreshSnapshotAfterLayerExit = () => {
+    cancelSnapshotRefresh();
+    cancelSnapshotRefresh = port.afterLayerExit(
+      () => void history.refreshSnapshot(),
+    );
+  };
   const finishLeave = (entry: Entry) => {
     if (!entry.savedLeave) return;
     entry.savedLeave = null;
@@ -58,6 +65,7 @@ export function createUnsavedChangesCoordinator(
   };
   return {
     handlePopState(event: PopStateEvent) {
+      cancelSnapshotRefresh();
       if (history.handlePopState()) event.stopImmediatePropagation();
     },
     createGuard(handlesLinks = true) {
@@ -86,17 +94,25 @@ export function createUnsavedChangesCoordinator(
           return () =>
             queueMicrotask(() => {
               if (entry.connection !== connection) return;
+              const closesLayer = isCurrent(entry) && entry.layer !== null;
               entries.delete(entry);
               finishLeave(entry);
               void sync();
+              if (closesLayer) refreshSnapshotAfterLayerExit();
             });
         },
         update(dirty: boolean, layer: number | null, active: boolean) {
           // 同页弹层可能只关闭而不卸载；路由离开则由登记清理确认。
           if (!active && entry.savedLeave === "close") finishLeave(entry);
-          if (active && !entry.active) entry.order = ++order;
+          const closesLayer = entry.layer !== null && entry.active && !active;
+          if (active && !entry.active) {
+            entry.order = ++order;
+            cancelSnapshotRefresh();
+          }
           Object.assign(entry, { dirty, layer, active });
-          return sync();
+          const synced = sync();
+          if (closesLayer) refreshSnapshotAfterLayerExit();
+          return synced;
         },
         isLinkOwner: () => {
           const guards = ordered().filter(

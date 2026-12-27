@@ -14,6 +14,9 @@ import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { createUnsavedChangesCoordinator } from "./unsavedChangesCoordinator";
 
+/** 弹层收起动画（MUI 默认 195ms，底部抽屉略长）结束后再重拍返回截图，留出余量。 */
+const layerExitSettleMs = 400;
+
 const UnsavedChangesGuardContext = createContext<ReturnType<
   typeof createUnsavedChangesCoordinator
 > | null>(null);
@@ -44,6 +47,10 @@ export function UnsavedChangesGuardProvider({
           window.history.scrollRestoration = mode;
         },
         afterTraversal: (callback) => window.requestAnimationFrame(callback),
+        afterLayerExit: (callback) => {
+          const timer = window.setTimeout(callback, layerExitSettleMs);
+          return () => window.clearTimeout(timer);
+        },
       },
       `${prefix}-${Date.now()}`,
       () => setSaveFeedback(({ id }) => ({ id: id + 1, open: true })),

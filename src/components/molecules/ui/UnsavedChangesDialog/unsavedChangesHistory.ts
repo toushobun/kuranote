@@ -20,6 +20,8 @@ export type GuardHistoryPort = {
   scrollRestoration: () => ScrollRestoration;
   setScrollRestoration: (mode: ScrollRestoration) => void;
   afterTraversal: (callback: () => void) => void;
+  /** 弹层收起动画结束后执行；返回取消函数。 */
+  afterLayerExit: (callback: () => void) => () => void;
 };
 
 /** 只遍历同 URL 的内部记录；实际路由离开由调用方在清理完成后执行。 */
@@ -171,9 +173,33 @@ export class UnsavedChangesHistory {
       await this.move("sentinel");
       return;
     }
+    this.pushSentinel();
+  }
+
+  private pushSentinel() {
     this.write("base");
     this.write("sentinel", true);
     this.hasSentinel = true;
+  }
+
+  /**
+   * iOS 左滑返回显示的是离开基准（压入哨兵）那一刻的截图；弹层打开时压入的哨兵会让截图留着弹层。
+   * 弹层收起后仍需保护时退回基准再重压哨兵，截图换成当前画面，仍只保留一个哨兵。
+   */
+  refreshSnapshot() {
+    return this.enqueue(async () => {
+      if (
+        !this.hasSentinel ||
+        !this.dirty ||
+        this.suspended ||
+        this.port.href() !== this.href
+      )
+        return;
+      await this.move("base");
+      // 从基准压入会截断旧哨兵；前进复用旧哨兵不一定重拍截图。
+      if (this.dirty && !this.suspended && this.port.href() === this.href)
+        this.pushSentinel();
+    });
   }
 
   private async remove() {
