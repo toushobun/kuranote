@@ -90,11 +90,27 @@ export const designTokens = {
       minVisible: 400,
       press: 120,
     },
-    // 底部导航「记一笔」主按钮：按下快速缩小，松手带轻微回弹。
+    // 底部导航「记一笔」主按钮：按下像果冻一样压扁，松手带回弹（#1477）。
     quickRecordPress: {
       press: 90,
-      release: 240,
-      scale: 0.9,
+      release: 280,
+      squashX: 1.06,
+      squashY: 0.9,
+    },
+    // 点「记一笔」时从按钮迸出的一圈主题色爪印（#1477）。
+    quickRecordPawBurst: {
+      count: 5,
+      distance: 38,
+      duration: 440,
+    },
+    // 底部导航选中项：浅色底块弹性滑到新标签，猫爪印沿弧线跳过去（#1477）。
+    bottomNavigationIndicator: {
+      slide: 460,
+      hop: 440,
+      hopHeight: 14,
+      iconPop: 400,
+      spring: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      hopEasing: "cubic-bezier(0.45, 0, 0.25, 1)",
     },
     // 通用折叠 / 展开时长（毫秒）。
     collapse: 280,

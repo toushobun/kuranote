@@ -19,6 +19,8 @@ import {
 } from "config/paths";
 import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
+import { BottomNavigationIndicator } from "organisms/navigation/BottomNavigationIndicator/BottomNavigationIndicator";
+import { QuickRecordPawBurst } from "organisms/navigation/QuickRecordPawBurst/QuickRecordPawBurst";
 import {
   duringNavigationRevealSelector,
   elementCenter,
@@ -91,15 +93,16 @@ const bottomNavigationIconNames = {
 
 const quickRecordPress = designTokens.motion.quickRecordPress;
 
-// 按下立即缩小变暗，松手时用略带回弹的曲线恢复，让主按钮有明确的触感反馈。
+// 按下像果冻一样压扁变暗，松手时用回弹曲线弹回，让主按钮有明确的触感反馈。
 const quickRecordPressSx = {
-  transition: `transform ${quickRecordPress.release}ms cubic-bezier(0.34, 1.56, 0.64, 1), filter ${quickRecordPress.release}ms ease`,
+  transformOrigin: "50% 100%",
+  transition: `transform ${quickRecordPress.release}ms ${designTokens.motion.bottomNavigationIndicator.spring}, filter ${quickRecordPress.release}ms ease`,
   "&:active": {
     bgcolor: "transparent",
     boxShadow: "none",
     filter: "brightness(0.92)",
     outline: "none",
-    transform: `scale(${quickRecordPress.scale})`,
+    transform: `scale(${quickRecordPress.squashX}, ${quickRecordPress.squashY})`,
     transition: `transform ${quickRecordPress.press}ms ease-out, filter ${quickRecordPress.press}ms ease-out`,
   },
   "@media (prefers-reduced-motion: reduce)": {
@@ -131,6 +134,11 @@ export function BottomNavigationBar({
     setPendingHref(null);
   }
   const pathname = pendingHref ?? currentPathname;
+  const selectedHref =
+    bottomNavigationOrder.find((href) => isBottomNavSelected(pathname, href)) ??
+    null;
+  // 每点一次记账按钮迸一圈爪印；飞完后移除。
+  const [pawBurstId, setPawBurstId] = useState<number | null>(null);
   const startNavigation = useNavigationTransition();
   const quickRecordHref = transactionsNewEntryHref({
     method: "merchant",
@@ -149,7 +157,10 @@ export function BottomNavigationBar({
     if (!startNavigation || !direction || !isPlainLeftClick(event)) return;
     const origin =
       direction === "expand" ? elementCenter(event.currentTarget) : undefined;
-    flushSync(() => setPendingHref(pendingTarget));
+    flushSync(() => {
+      setPendingHref(pendingTarget);
+      if (origin) setPawBurstId((id) => (id ?? 0) + 1);
+    });
     // 记一笔盖住整屏，展开时连底部导航一起盖住。
     const options = origin ? { coverNavigation: true } : undefined;
     if (startNavigation(href, direction, origin, options))
@@ -189,9 +200,11 @@ export function BottomNavigationBar({
             justifyContent: "space-around",
             minHeight: 64,
             overflow: "visible",
+            position: "relative",
             py: 0.75,
           }}
         >
+          <BottomNavigationIndicator selectedHref={selectedHref} />
           {bottomNavigationRouteGroups.left.map((route) => (
             <BottomNavButton
               href={route.href}
@@ -213,7 +226,7 @@ export function BottomNavigationBar({
                 )
               }
               onNavigate={() => setPendingHref(route.href)}
-              selected={isBottomNavSelected(pathname, route.href)}
+              selected={route.href === selectedHref}
             />
           ))}
           {canWriteTransactions ? (
@@ -273,6 +286,12 @@ export function BottomNavigationBar({
                 size={84}
                 sx={quickRecordIconSx}
               />
+              {pawBurstId === null ? null : (
+                <QuickRecordPawBurst
+                  key={pawBurstId}
+                  onDone={() => setPawBurstId(null)}
+                />
+              )}
             </Button>
           ) : (
             <Box aria-hidden="true" sx={{ height: 56, width: 56 }} />
@@ -298,7 +317,7 @@ export function BottomNavigationBar({
                 )
               }
               onNavigate={() => setPendingHref(route.href)}
-              selected={isBottomNavSelected(pathname, route.href)}
+              selected={route.href === selectedHref}
             />
           ))}
         </Stack>

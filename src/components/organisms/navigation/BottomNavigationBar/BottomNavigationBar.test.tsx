@@ -1,7 +1,14 @@
-import { cleanup, fireEvent, render, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  within,
+} from "@testing-library/react";
 import type { MouseEvent, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { designTokens } from "theme/theme";
 import { embeddedPageAttribute } from "utils/embeddedPage";
 
 import { BottomNavigationBar } from "./BottomNavigationBar";
@@ -140,6 +147,17 @@ describe("BottomNavigationBar", () => {
         .getByRole("link", { name: "我的" })
         .getAttribute("aria-current"),
     ).toBe("page");
+  });
+
+  it("选中项下面画出底块与猫爪印", () => {
+    const { container } = renderBottomNavigationBar();
+
+    expect(
+      within(container).getByTestId("bottom-navigation-indicator-pill"),
+    ).toBeInTheDocument();
+    expect(
+      within(container).getByTestId("bottom-navigation-indicator-paw"),
+    ).toBeInTheDocument();
   });
 
   it("新增记录页不选中明细导航", () => {
@@ -304,6 +322,42 @@ describe("BottomNavigationBar", () => {
         { x: 188, y: 768 },
         { coverNavigation: true },
       );
+    });
+
+    it("点记账按钮迸出一圈爪印，飞完后移除", () => {
+      mockedPathname = "/dashboard";
+      const { container } = renderBottomNavigationBar();
+      const button = within(container).getByLabelText("新增记录");
+
+      expect(
+        within(container).queryByTestId("quick-record-paw-burst"),
+      ).toBeNull();
+      vi.useFakeTimers();
+      fireEvent.click(button);
+      expect(
+        within(container).getByTestId("quick-record-paw-burst"),
+      ).toBeInTheDocument();
+      act(() => {
+        vi.advanceTimersByTime(
+          designTokens.motion.quickRecordPawBurst.duration,
+        );
+      });
+      vi.useRealTimers();
+
+      expect(
+        within(container).queryByTestId("quick-record-paw-burst"),
+      ).toBeNull();
+    });
+
+    it("点标签切换时不迸爪印", () => {
+      mockedPathname = "/dashboard";
+      const { container } = renderBottomNavigationBar();
+
+      fireEvent.click(within(container).getByRole("link", { name: "统计" }));
+
+      expect(
+        within(container).queryByTestId("quick-record-paw-burst"),
+      ).toBeNull();
     });
 
     it("不能做动画时仍由 Link 跳转", () => {
