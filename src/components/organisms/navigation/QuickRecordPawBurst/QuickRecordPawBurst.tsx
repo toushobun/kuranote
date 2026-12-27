@@ -6,10 +6,6 @@ import { keyframes } from "@mui/material/styles";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 
-import {
-  duringNavigationRevealSelector,
-  quickRecordPawBurstLayerName,
-} from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { designTokens } from "theme/theme";
 
 const burst = designTokens.motion.quickRecordPawBurst;
@@ -38,7 +34,7 @@ export function quickRecordPawOffset(index: number) {
 
 /**
  * 点「记一笔」时从记账猫咪迸出的一圈主题色小爪印（#1477）。
- * 记一笔圆形展开期间单独成层，飞在展开的圆上面；飞完调用 onDone。
+ * 先飞一小段，再被圆形展开的记一笔盖住；飞完调用 onDone。
  */
 export function QuickRecordPawBurst({ onDone }: { onDone: () => void }) {
   // 父组件每次渲染传进来的 onDone 可能是新函数，计时只在出现时开始一次。
@@ -64,9 +60,6 @@ export function QuickRecordPawBurst({ onDone }: { onDone: () => void }) {
         pointerEvents: "none",
         position: "absolute",
         width: pawSize,
-        [duringNavigationRevealSelector]: {
-          viewTransitionName: quickRecordPawBurstLayerName,
-        },
         "@media (prefers-reduced-motion: reduce)": { display: "none" },
       }}
     >

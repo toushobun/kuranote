@@ -66,8 +66,6 @@ const NavigationEntryContext = createContext<
 const directionAttribute = "data-navigation-direction";
 /** 底部导航单独成层，推入切页时固定不动。 */
 export const navigationFixedLayerName = "app-bottom-navigation";
-/** 点「记一笔」迸出的爪印：圆形展开期间单独成层，飞在展开的圆上面（#1477）。 */
-export const quickRecordPawBurstLayerName = "quick-record-paw-burst";
 
 const { duration, easing, underOffset, maxWait } =
   designTokens.motion.navigationPush;
@@ -220,15 +218,10 @@ export const navigationTransitionStyles = {
   // 整页圆形展开时，那一层（页面外框）比底部导航先排，不抬高的话会盖住导航。
   [`html[${directionAttribute}]::view-transition-group(${navigationFixedLayerName})`]:
     { zIndex: 1 },
-  // 爪印只显示正在飞的真实画面（新画面），截下来的旧画面藏起来，叠在展开的圆上面。
-  [`html[${directionAttribute}]::view-transition-group(${quickRecordPawBurstLayerName}), html[${directionAttribute}]::view-transition-new(${quickRecordPawBurstLayerName})`]:
-    { animation: "none", zIndex: 2 },
-  [`html[${directionAttribute}]::view-transition-old(${quickRecordPawBurstLayerName})`]:
-    { animation: "none", opacity: 0 },
 } as const;
 
 /** 支持 View Transitions 且未开启减弱动态效果。 */
-function canAnimate() {
+export function canAnimateNavigation() {
   return (
     typeof document.startViewTransition === "function" &&
     !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
@@ -317,7 +310,7 @@ export function NavigationTransitionProvider({
 
   const start = useCallback<StartNavigation>(
     (href, direction, origin, options) => {
-      if (!canAnimate()) return false;
+      if (!canAnimateNavigation()) return false;
       const target = new URL(href, window.location.href);
       if (
         target.origin !== window.location.origin ||
@@ -346,7 +339,7 @@ export function NavigationTransitionProvider({
 
   const revealInPage = useCallback<RevealInPage>(
     (direction, origin, update) => {
-      if (!canAnimate()) return false;
+      if (!canAnimateNavigation()) return false;
       run(direction, origin, { coverNavigation: true }, (committed) => {
         flushSync(update);
         committed();

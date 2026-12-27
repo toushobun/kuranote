@@ -5,9 +5,10 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import { keyframes } from "@mui/material/styles";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
@@ -24,6 +25,7 @@ import { QuickRecordPawBurst } from "organisms/navigation/QuickRecordPawBurst/Qu
 import {
   duringNavigationRevealSelector,
   elementCenter,
+  canAnimateNavigation,
   isPlainLeftClick,
   navigationFixedLayerName,
   useNavigationTransition,
@@ -111,12 +113,26 @@ const quickRecordPressSx = {
   },
 } as const;
 
+// 松手后果冻式回弹：先压扁、再拉高、最后轻轻落回（以底部为中心）。
+const quickRecordBounce = keyframes`
+  0% { transform: translateX(-50%) scale(${quickRecordPress.squashX}, ${quickRecordPress.squashY}); }
+  35% { transform: translateX(-50%) scale(0.92, 1.1); }
+  65% { transform: translateX(-50%) scale(1.04, 0.97); }
+  100% { transform: translateX(-50%) scale(1, 1); }
+`;
+
 const quickRecordIconSx = {
   bottom: "2px",
   left: "50%",
   pointerEvents: "none",
   position: "absolute",
   transform: "translateX(-50%)",
+  transformOrigin: "50% 100%",
+} as const;
+
+const quickRecordBouncingSx = {
+  ...quickRecordIconSx,
+  animation: `${quickRecordBounce} ${quickRecordPress.bounce}ms ease-out`,
 } as const;
 
 export function BottomNavigationBar({
@@ -140,6 +156,16 @@ export function BottomNavigationBar({
   // 每点一次记账按钮迸一圈爪印；飞完后移除。
   const [pawBurstId, setPawBurstId] = useState<number | null>(null);
   const startNavigation = useNavigationTransition();
+  const router = useRouter();
+  // 点记账按钮后等回弹和爪印播一小段再展开；等待期间再点不重复跳转。
+  const launchTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (launchTimer.current !== null)
+        window.clearTimeout(launchTimer.current);
+    },
+    [],
+  );
   const quickRecordHref = transactionsNewEntryHref({
     method: "merchant",
     // 关闭记一笔后回到当前页面（#1373）。
@@ -155,21 +181,39 @@ export function BottomNavigationBar({
     direction: NavigationDirection | null,
   ) {
     if (!startNavigation || !direction || !isPlainLeftClick(event)) return;
-    const origin =
-      direction === "expand" ? elementCenter(event.currentTarget) : undefined;
+    if (direction === "expand") {
+      launchQuickRecord(event, href, pendingTarget);
+      return;
+    }
+    flushSync(() => setPendingHref(pendingTarget));
+    if (startNavigation(href, direction)) event.preventDefault();
+  }
+
+  // 记一笔：先果冻回弹、迸出爪印，稍等一下再从按钮中心展开（记一笔盖住整屏，连底部导航一起盖住）。
+  function launchQuickRecord(
+    event: MouseEvent<HTMLElement>,
+    href: string,
+    pendingTarget: string,
+  ) {
+    if (!startNavigation || !canAnimateNavigation()) return;
+    event.preventDefault();
+    if (launchTimer.current !== null) return;
+    const origin = elementCenter(event.currentTarget);
     flushSync(() => {
       setPendingHref(pendingTarget);
-      if (origin) setPawBurstId((id) => (id ?? 0) + 1);
+      setPawBurstId((id) => (id ?? 0) + 1);
     });
-    // 记一笔盖住整屏，展开时连底部导航一起盖住。
-    const options = origin ? { coverNavigation: true } : undefined;
-    if (startNavigation(href, direction, origin, options))
-      event.preventDefault();
+    launchTimer.current = window.setTimeout(() => {
+      launchTimer.current = null;
+      if (!startNavigation(href, "expand", origin, { coverNavigation: true }))
+        router.push(href);
+    }, quickRecordPress.launchDelay);
   }
 
   return (
     <Paper
       elevation={0}
+      onContextMenu={(event) => event.preventDefault()}
       sx={{
         backdropFilter: "blur(20px)",
         bgcolor: "var(--user-theme-nav-bg)",
@@ -187,6 +231,10 @@ export function BottomNavigationBar({
         [duringNavigationRevealSelector]: { viewTransitionName: "none" },
         WebkitBackdropFilter: "blur(20px)",
         zIndex: bottomNavigationLayout.navigationZIndex,
+        // 长按按钮不弹出「存储图像」、链接预览等系统菜单，也不选中文字。
+        userSelect: "none",
+        WebkitTouchCallout: "none",
+        WebkitUserSelect: "none",
         // 叠在记账页上的管理页不显示底部导航，避免在叠层里跳去别的主页面。
         [`${embeddedPageSelector} &`]: { display: "none" },
       }}
@@ -284,7 +332,12 @@ export function BottomNavigationBar({
                 decorative
                 name="quickRecord"
                 size={84}
-                sx={quickRecordIconSx}
+                key={pawBurstId ?? "idle"}
+                sx={
+                  pawBurstId === null
+                    ? quickRecordIconSx
+                    : quickRecordBouncingSx
+                }
               />
               {pawBurstId === null ? null : (
                 <QuickRecordPawBurst
