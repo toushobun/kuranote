@@ -1,4 +1,8 @@
 import { matchReceiptChainMerchant } from "./receiptChainMerchant";
+import {
+  detectReceiptPaymentMethod,
+  type ReceiptPaymentMethod,
+} from "./receiptPaymentMethod";
 import { translateReceiptItemName } from "./translateReceiptItemName";
 import type { ReceiptOcrResult } from "./receiptOcrEngine";
 
@@ -27,6 +31,8 @@ export type ReceiptPhotoDraft = {
   }[];
   /** 外税多出的部分，记一条「税费」明细；没有为 0。 */
   tax: number;
+  /** 小票上印的支付方式；没印为 null。 */
+  paymentMethod: ReceiptPaymentMethod | null;
 };
 
 // 店名与商家名比较时去掉空白、横线、中点等，全角半角统一。
@@ -110,6 +116,7 @@ export function buildReceiptPhotoDraft(
         })
       : [{ amount: fields.total! }],
     tax: splitItems ? receiptItems.tax : 0,
+    paymentMethod: detectReceiptPaymentMethod(text),
   };
 }
 
