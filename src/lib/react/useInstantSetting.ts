@@ -1,6 +1,12 @@
 import { useRef, useState } from "react";
 
+import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import type { ActionState } from "types/actions";
+
+const feedbackTitles = {
+  failure: "保存失败",
+  success: "保存成功",
+} as const;
 
 type InstantSettingOptions<T> = {
   /** 当前显示的值（由调用方持有，例如主题 Provider 或组件 state）。 */
@@ -15,7 +21,7 @@ type InstantSettingOptions<T> = {
 
 /**
  * 点了立即生效的设置（开关、主题、选项等）共用的保存流程：
- * 先显示新值并锁定，保存中忽略再次点击（不变灰）；失败撤回原值并给出失败状态。
+ * 先显示新值并锁定，保存中忽略再次点击（不变灰）；成功提示「保存成功」，失败撤回原值并提示原因。
  * 不用 useActionState / async transition，避免保存未完成时挡住页面跳转。
  */
 export function useInstantSetting<T>({
@@ -24,41 +30,43 @@ export function useInstantSetting<T>({
   submit,
   value,
 }: InstantSettingOptions<T>) {
-  const [pendingTarget, setPendingTarget] = useState<string | null>(null);
-  const [failure, setFailure] = useState<ActionState>({});
+  const [pending, setPending] = useState(false);
+  const [feedback, setFeedback] = useState<OperationFeedbackState | null>(null);
   const busy = useRef(false);
 
-  /** target 标记这次改动发生在哪个控件上，用来在那里显示小转圈。 */
-  async function change(next: T, target: string) {
+  async function change(next: T) {
     if (busy.current || Object.is(next, value)) return;
     busy.current = true;
     const previous = value;
     apply(next);
-    setPendingTarget(target);
-    setFailure({});
+    setPending(true);
+    setFeedback(null);
 
     try {
       const result = await submit(next);
       if (result?.error) {
         apply(previous);
-        setFailure({
-          ...result,
-          errorKey: result.errorKey ?? crypto.randomUUID(),
-        });
+        setFeedback(failure(result.error));
+      } else {
+        setFeedback({ kind: "success", title: feedbackTitles.success });
       }
     } catch {
       apply(previous);
-      setFailure({ error: failureMessage, errorKey: crypto.randomUUID() });
+      setFeedback(failure(failureMessage));
     } finally {
       busy.current = false;
-      setPendingTarget(null);
+      setPending(false);
     }
   }
 
   return {
     change,
-    failure,
-    pending: pendingTarget !== null,
-    pendingTarget,
+    closeFeedback: () => setFeedback(null),
+    feedback,
+    pending,
   };
+}
+
+function failure(message: string): OperationFeedbackState {
+  return { kind: "failure", message, title: feedbackTitles.failure };
 }

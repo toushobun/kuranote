@@ -7,10 +7,6 @@ import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import {
-  PendingSpinner,
-  switchPendingSpinnerSx,
-} from "atoms/ui/PendingSpinner/PendingSpinner";
 import { homeGreetingSettingsMessages as messages } from "config/homeGreetingMessages";
 import {
   homeGreetingHolidayCountries,
@@ -18,7 +14,8 @@ import {
   type HomeGreetingHolidayCountry,
 } from "internal/user";
 import { useInstantSetting } from "lib/react/useInstantSetting";
-import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import {
   selectableOptionLabelSx,
   selectableOptionSx,
@@ -43,15 +40,13 @@ function toFormData(settings: HomeGreetingSettingsValue) {
   return formData;
 }
 
-const enabledTarget = "enabled";
-
 /** 首页问候语：启用开关与节日国家。改动立即显示并保存，失败时回到保存前的状态。 */
 export function HomeGreetingSettings({
   action,
   initialSettings,
 }: HomeGreetingSettingsProps) {
   const [settings, setSettings] = useState(initialSettings);
-  // 改动立即显示再写库；保存中在改动的开关 / 国家旁显示小转圈，失败回到保存前。
+  // 改动立即显示再写库；成功 / 失败弹提示，失败回到保存前。
   const greeting = useInstantSetting({
     apply: setSettings,
     failureMessage: userErrorMessages.homeGreetingSettingsUpdateFailed,
@@ -61,40 +56,31 @@ export function HomeGreetingSettings({
 
   const toggleCountry = (country: HomeGreetingHolidayCountry) => {
     const selected = settings.holidayCountries.includes(country);
-    void greeting.change(
-      {
-        ...settings,
-        holidayCountries: homeGreetingHolidayCountries.filter((item) =>
-          item === country
-            ? !selected
-            : settings.holidayCountries.includes(item),
-        ),
-      },
-      country,
-    );
+    void greeting.change({
+      ...settings,
+      holidayCountries: homeGreetingHolidayCountries.filter((item) =>
+        item === country ? !selected : settings.holidayCountries.includes(item),
+      ),
+    });
   };
 
   return (
     <>
       <Stack aria-busy={greeting.pending} spacing={1.5}>
-        <Stack direction="row" sx={{ alignItems: "center" }}>
-          <Typography
-            component="h3"
-            sx={{ ...settingOptionGroupTitleSx, flex: 1 }}
-          >
+        <Stack
+          direction="row"
+          sx={{ alignItems: "center", justifyContent: "space-between" }}
+        >
+          <Typography component="h3" sx={settingOptionGroupTitleSx}>
             {messages.enabled}
           </Typography>
-          <PendingSpinner
-            pending={greeting.pendingTarget === enabledTarget}
-            sx={switchPendingSpinnerSx}
-          />
           <Switch
             checked={settings.enabled}
             onChange={(event) =>
-              void greeting.change(
-                { ...settings, enabled: event.target.checked },
-                enabledTarget,
-              )
+              void greeting.change({
+                ...settings,
+                enabled: event.target.checked,
+              })
             }
             slotProps={{ input: { "aria-label": messages.enabled } }}
           />
@@ -117,15 +103,9 @@ export function HomeGreetingSettings({
                   <Typography component="span" sx={selectableOptionLabelSx}>
                     {messages.countries[country]}
                   </Typography>
-                  <PendingSpinner
-                    color="primary"
-                    pending={greeting.pendingTarget === country}
-                    size={20}
-                  >
-                    {selected ? (
-                      <CheckRoundedIcon aria-hidden color="primary" />
-                    ) : null}
-                  </PendingSpinner>
+                  {selected ? (
+                    <CheckRoundedIcon aria-hidden color="primary" />
+                  ) : null}
                 </ButtonBase>
               );
             })}
@@ -133,9 +113,10 @@ export function HomeGreetingSettings({
         ) : null}
       </Stack>
 
-      <ActionFailureFeedback
-        state={greeting.failure}
-        title={messages.errorTitle}
+      <OperationFeedback
+        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+        feedback={greeting.feedback}
+        onClose={greeting.closeFeedback}
       />
     </>
   );

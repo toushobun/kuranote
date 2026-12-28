@@ -8,7 +8,7 @@ import {
   type PickerColumns,
 } from "internal/user";
 import { useInstantSetting } from "lib/react/useInstantSetting";
-import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import type { PickerColumnsAction } from "types/user";
 
 type PickerKind = "merchant" | "category" | "account";
@@ -23,7 +23,7 @@ function usePickerColumnState(
     apply: setColumns,
     failureMessage: userErrorMessages.pickerColumnsUpdateFailed,
     submit: async (next) => {
-      if (!action) return;
+      if (!action) return {};
       const data = new FormData();
       data.set("picker", kind);
       data.set("columns", String(next));
@@ -34,10 +34,12 @@ function usePickerColumnState(
 
   return {
     columns,
+    // 单独渲染（测试、Storybook）没有 Action 时只切换显示，不提示保存成功。
     changeColumns: (next: PickerColumns) =>
-      void setting.change(next, String(next)),
+      action ? void setting.change(next) : setColumns(next),
+    closeFeedback: setting.closeFeedback,
+    feedback: setting.feedback,
     pending: setting.pending,
-    failure: setting.failure,
   };
 }
 
@@ -77,17 +79,20 @@ export function PickerColumnsProvider({
   return (
     <PickerColumnsContext.Provider value={{ merchant, category, account }}>
       {children}
-      <ActionFailureFeedback
-        state={merchant.failure}
-        title={userErrorMessages.pickerColumnsUpdateFailed}
+      <OperationFeedback
+        aboveModal
+        feedback={merchant.feedback}
+        onClose={merchant.closeFeedback}
       />
-      <ActionFailureFeedback
-        state={category.failure}
-        title={userErrorMessages.pickerColumnsUpdateFailed}
+      <OperationFeedback
+        aboveModal
+        feedback={category.feedback}
+        onClose={category.closeFeedback}
       />
-      <ActionFailureFeedback
-        state={account.failure}
-        title={userErrorMessages.pickerColumnsUpdateFailed}
+      <OperationFeedback
+        aboveModal
+        feedback={account.feedback}
+        onClose={account.closeFeedback}
       />
     </PickerColumnsContext.Provider>
   );

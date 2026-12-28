@@ -504,6 +504,5 @@ export const homeGreetingSettingsMessages = {
   } satisfies Record<HomeGreetingHolidayCountry, string>,
   enabled: "启用",
   entry: "首页问候语",
-  errorTitle: "保存失败",
   holidays: "节日",
 } as const;
