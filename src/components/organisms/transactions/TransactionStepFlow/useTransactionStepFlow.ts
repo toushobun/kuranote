@@ -137,7 +137,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
   const [saveState, saveAction, saving] = useActionState<ActionState, FormData>(
     (state, data) =>
       guard.runSaveAction(data, async (values) => {
-        photoEntry.rememberEditedNotes();
+        photoEntry.rememberChoices();
         return (await photos.prepareForSave(values))
           ? props.action(state, values)
           : { error: transactionAttachmentMessages.photoUploadBlock };

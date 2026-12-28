@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { receiptTaxItemsOptions } from "test/mocks/transactionReceipt";
+import { TransactionStepFlow } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow";
 import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import {
   addEntryPaymentAccount,
@@ -12,6 +13,10 @@ import {
   readRememberedReceiptItemNote,
   rememberReceiptItemNotes,
 } from "utils/receiptItemNoteMemory";
+import {
+  readRememberedReceiptPaymentAccount,
+  rememberReceiptPaymentAccount,
+} from "utils/receiptPaymentAccountMemory";
 
 setupGuardHistoryMock();
 
@@ -163,7 +168,7 @@ describe("拍照记账（#1420）", () => {
     expect(mocks.uploadReceiptPhoto).toHaveBeenCalledTimes(1);
   });
 
-  it("改过的中文备注保存时按商品原名记住，没改的不记", async () => {
+  it("保存时记住改过的中文备注（没改的不记）和小票支付方式用的账户", async () => {
     const receiptItems = {
       items: [
         { name: "お弁当", amount: 1000 },
@@ -172,7 +177,11 @@ describe("拍照记账（#1420）", () => {
       tax: 150,
       matchesTotal: true,
     };
-    mocks.recognizeReceipt.mockResolvedValue({ fields, receiptItems });
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems,
+      text: "QUICPay支払 ¥1,650",
+    });
     renderTransactionFlow({ itemsOptions, photoRequest });
     expect(await screen.findByText("便当")).toBeInTheDocument();
     click("修改明细 1 金额：¥1,000");
@@ -192,6 +201,10 @@ describe("拍照记账（#1420）", () => {
     );
     // 没改的不记。
     expect(readRememberedReceiptItemNote("ledger-1", "お茶")).toBeUndefined();
+    // 小票上的支付方式记住这次选的账户。
+    expect(readRememberedReceiptPaymentAccount("ledger-1", "quicpay")).toBe(
+      "paypay",
+    );
   });
 
   it("记住过的商品识别时用记住的写法，数量照写", async () => {
@@ -213,4 +226,60 @@ describe("拍照记账（#1420）", () => {
     expect(await screen.findByText("幕之内便当 ×2")).toBeInTheDocument();
     expect(screen.getByText("茶")).toBeInTheDocument();
   });
+
+  it("小票支付方式记过账户时直接带出这个账户", async () => {
+    rememberReceiptPaymentAccount("ledger-1", "quicpay", "bank");
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: { items: [], tax: 0, matchesTotal: false },
+      text: "QUICPay支払 ¥1,650",
+    });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("乐天银行")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["QUICPay支払 ¥1,650", false],
+    ["お預り ¥2,000\nお釣り ¥350", true],
+  ])(
+    "商家习惯是现金账户时，只有现金小票才带出（%s）",
+    async (text, fillsCash) => {
+      mocks.recognizeReceipt.mockResolvedValue({
+        fields,
+        receiptItems: { items: [], tax: 0, matchesTotal: false },
+        text,
+      });
+      const { props, rerender } = renderTransactionFlow({
+        itemsOptions,
+        photoRequest,
+      });
+      await waitFor(() =>
+        expect(props.onMerchantSelect).toHaveBeenCalledWith(
+          expect.objectContaining({ id: "life" }),
+        ),
+      );
+      // 选中商家后才读到这个商家的记账习惯。
+      rerender(
+        <TransactionStepFlow
+          {...props}
+          suggestionsMerchantId="life"
+          suggestions={{
+            recommendedAccountIds: ["cash"],
+            automaticCategoryIds: [],
+            quickAmounts: [],
+          }}
+        />,
+      );
+      if (fillsCash)
+        await waitFor(() =>
+          expect(props.onAccountSelect).toHaveBeenCalledWith(
+            expect.objectContaining({ id: "cash" }),
+          ),
+        );
+      else {
+        expect(await screen.findByText("添加付款账户")).toBeInTheDocument();
+        expect(props.onAccountSelect).not.toHaveBeenCalled();
+      }
+    },
+  );
 });

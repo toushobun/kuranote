@@ -83,6 +83,7 @@ describe("buildReceiptPhotoDraft", () => {
         },
       ],
       tax: 551,
+      paymentMethod: null,
     });
   });
   it("明细对不上合计时只填一条合计", () => {

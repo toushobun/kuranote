@@ -11,10 +11,15 @@ import {
 } from "lib/receiptOcr/receiptPhotoDraft";
 import type { ReceiptPhotoController } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
 import type { useTransactionForm } from "organisms/transactions/TransactionForm/useTransactionForm";
+import type { ReceiptPaymentMethod } from "lib/receiptOcr/receiptPaymentMethod";
 import {
   readRememberedReceiptItemNote,
   rememberReceiptItemNotes,
 } from "utils/receiptItemNoteMemory";
+import {
+  readRememberedReceiptPaymentAccount,
+  rememberReceiptPaymentAccount,
+} from "utils/receiptPaymentAccountMemory";
 import type { TransactionStepFlowProps } from "./TransactionStepFlow.types";
 
 export type ReceiptPhotoEntryStatus = "recognizing" | "failed" | null;
@@ -42,6 +47,7 @@ export function useReceiptPhotoEntry({
   const handledRequestId = useRef<number | null>(null);
   const pendingAccountMerchantId = useRef<string | null>(null);
   const recognizedItems = useRef<RecognizedItem[]>([]);
+  const paymentMethod = useRef<ReceiptPaymentMethod | null>(null);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -109,12 +115,24 @@ export function useReceiptPhotoEntry({
         form.selectedMerchantId || merchant?.id || "",
       );
       if (!mounted.current) return;
+      paymentMethod.current = draft.paymentMethod;
+      const rememberedAccount = draft.paymentMethod
+        ? props.accounts.find(
+            (account) =>
+              account.id ===
+              readRememberedReceiptPaymentAccount(
+                props.ledgerId,
+                draft.paymentMethod!,
+              ),
+          )
+        : undefined;
       if (merchant && !form.selectedMerchantId) {
         form.handleMerchantChange(merchant.id);
         props.onMerchantSelect(merchant);
-        if (merchant.hasTransactions)
+        if (merchant.hasTransactions && !rememberedAccount)
           pendingAccountMerchantId.current = merchant.id;
       }
+      if (rememberedAccount) fillAccount(rememberedAccount);
       if (draft.date) form.handleDateChange(draft.date);
       if (draft.time) form.handleTimeChange(draft.time);
       for (const item of draft.items) {
@@ -168,7 +186,19 @@ export function useReceiptPhotoEntry({
     };
   }
 
-  /** 保存时调用：识别带出的备注被用户改过的，按商品原名记住。 */
+  /** 保存时调用：记住改过的备注，以及小票支付方式对应的付款账户。 */
+  function rememberChoices() {
+    const accountId = form.payments[0]?.accountId;
+    if (paymentMethod.current && accountId)
+      rememberReceiptPaymentAccount(
+        props.ledgerId,
+        paymentMethod.current,
+        accountId,
+      );
+    rememberEditedNotes();
+  }
+
+  /** 识别带出的备注被用户改过的，按商品原名记住。 */
   function rememberEditedNotes() {
     const notes = new Map(
       form.itemSummaries.map((item) => [item.id, item.note ?? ""]),
@@ -194,7 +224,15 @@ export function useReceiptPhotoEntry({
     if (request) startRequest(request);
   }, [request]);
 
-  // 识别出的商家有记账记录时，付款账户沿用这个商家平时的账户。
+  function fillAccount(account: (typeof props.accounts)[number]) {
+    const primary = form.payments[0];
+    if (!primary || primary.accountId) return;
+    form.handlePaymentAccountChange(primary.key, account.id);
+    props.onAccountSelect(account);
+  }
+
+  // 小票上的支付方式没记过账户时，付款账户沿用这个商家平时的账户；
+  // 但小票不是现金付的，就不带出现金账户（让用户自己选，保存后记住）。
   const applyAccount = useEffectEvent(() => {
     const merchantId = pendingAccountMerchantId.current;
     if (
@@ -204,19 +242,19 @@ export function useReceiptPhotoEntry({
     )
       return;
     pendingAccountMerchantId.current = null;
-    const primary = form.payments[0];
     const account = props.accounts.find(
       (item) => item.id === props.suggestions?.recommendedAccountIds[0],
     );
-    if (!primary || primary.accountId || !account) return;
-    form.handlePaymentAccountChange(primary.key, account.id);
-    props.onAccountSelect(account);
+    if (!account) return;
+    const method = paymentMethod.current;
+    if (method && method !== "cash" && account.type === "cash") return;
+    fillAccount(account);
   });
   useEffect(() => {
     applyAccount();
   }, [props.suggestions, props.suggestionsMerchantId]);
 
-  return { status, rememberEditedNotes };
+  return { status, rememberChoices };
 }
 
 /**
