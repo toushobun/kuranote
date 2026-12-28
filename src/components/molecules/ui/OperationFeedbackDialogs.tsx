@@ -15,7 +15,16 @@ import Portal from "@mui/material/Portal";
 import Snackbar from "@mui/material/Snackbar";
 import type { SxProps, Theme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
@@ -25,6 +34,8 @@ import { confirmDialogZIndex } from "theme/zIndex";
 import type { UserThemeKey } from "theme/userThemeTokens";
 import type { ActionState } from "types/actions";
 import { preloadImage } from "utils/preloadImage";
+
+import { feedbackStack } from "./feedbackStack";
 
 const dialogText = {
   cancel: "取消",
@@ -73,25 +84,82 @@ export type FeedbackDialogProps = {
 
 type FeedbackTone = "error" | "pending" | "success";
 
+type FeedbackDialogInternalProps = FeedbackDialogProps & {
+  /** 收起动画结束后（useFeedbackToasts 在这时才移除这一条）。 */
+  onExited?: () => void;
+  tone: FeedbackTone;
+};
+
+/**
+ * 打开期间登记到共用叠放，返回往上让出的距离。收起后保持最后的位置淡出，
+ * 不跟着跳回底部。
+ */
+function useFeedbackStackOffset(
+  open: boolean,
+  onClose: () => void,
+  element: HTMLElement | null,
+) {
+  const [id, setId] = useState<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  const [lastOffset, setLastOffset] = useState(0);
+
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const registeredId = feedbackStack.register(() => onCloseRef.current());
+    setId(registeredId);
+    return () => feedbackStack.unregister(registeredId);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (id === null || !element) return;
+    const measure = () => feedbackStack.setHeight(id, element.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, id]);
+
+  const offset = useSyncExternalStore(
+    feedbackStack.subscribe,
+    () => (id === null ? null : feedbackStack.offsetOf(id)),
+    () => null,
+  );
+  if (offset !== null && offset !== lastOffset) setLastOffset(offset);
+  return offset ?? lastOffset;
+}
+
 function FeedbackDialog({
   aboveModal = false,
   bottomOffset,
   description,
   onClose,
+  onExited,
   open,
   title,
   tone,
-}: FeedbackDialogProps & { tone: FeedbackTone }) {
+}: FeedbackDialogInternalProps) {
   const isError = tone === "error";
   const isPending = tone === "pending";
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const stackOffset = useFeedbackStackOffset(open, onClose, element);
   const snackbar = (
     <Snackbar
       anchorOrigin={{ horizontal: "center", vertical: "bottom" }}
       // 处理中不自动消失，变成成功 / 失败后再开始计时。
       autoHideDuration={isPending ? null : 3000}
-      onClose={onClose}
+      // 点页面别处不收起：连续操作时旧提示要留着，被新的往上挤。
+      onClose={(_, reason) => {
+        if (reason !== "clickaway") onClose();
+      }}
       open={open}
-      sx={feedbackSnackbarSx(bottomOffset, aboveModal)}
+      ref={setElement}
+      slotProps={onExited ? { transition: { onExited } } : undefined}
+      sx={feedbackSnackbarSx(bottomOffset, aboveModal, stackOffset)}
     >
       <Alert
         closeText="关闭"
@@ -133,7 +201,11 @@ export function SuccessFeedbackDialog(props: FeedbackDialogProps) {
 
 /** 同一个提示从「处理中」变成成功 / 失败（如后台上传的保存，#1270）。 */
 export function ProgressFeedbackDialog(
-  props: FeedbackDialogProps & { tone: FeedbackTone },
+  props: FeedbackDialogProps & {
+    /** 收起动画结束后（列表里有多条时在这时移除）。 */
+    onExited?: () => void;
+    tone: FeedbackTone;
+  },
 ) {
   return <FeedbackDialog {...props} />;
 }
@@ -145,7 +217,79 @@ export function FailureFeedbackDialog({
   return <FeedbackDialog {...props} aboveModal={aboveModal} tone="error" />;
 }
 
-/** 一次操作的结果反馈，成功与失败同一时间只显示其中一个。 */
+type FeedbackToastInput = {
+  description?: ReactNode;
+  /** 这一条收起时（自动消失、点关闭、被新的挤出叠放）。 */
+  onClose?: () => void;
+  title: ReactNode;
+};
+
+type FeedbackToast = FeedbackToastInput & {
+  id: number;
+  open: boolean;
+  tone: "error" | "success";
+};
+
+/**
+ * 每调用一次就弹出一条新的提示条，已经显示着的往上挤（#1490）。
+ * 连续操作（连续保存、连续改设置等）用这个，不要用一个 open 状态反复打开。
+ */
+export function useFeedbackToasts({
+  aboveModal,
+  bottomOffset,
+}: Pick<FeedbackDialogProps, "aboveModal" | "bottomOffset"> = {}) {
+  const [toasts, setToasts] = useState<readonly FeedbackToast[]>([]);
+  const nextIdRef = useRef(0);
+
+  const show = useCallback(
+    (tone: FeedbackToast["tone"], toast: FeedbackToastInput) => {
+      nextIdRef.current += 1;
+      const id = nextIdRef.current;
+      setToasts((current) => [...current, { ...toast, id, open: true, tone }]);
+    },
+    [],
+  );
+  const showSuccess = useCallback(
+    (toast: FeedbackToastInput) => show("success", toast),
+    [show],
+  );
+  const showFailure = useCallback(
+    (toast: FeedbackToastInput) => show("error", toast),
+    [show],
+  );
+
+  function close(toast: FeedbackToast) {
+    if (!toast.open) return;
+    setToasts((current) =>
+      current.map((item) =>
+        item.id === toast.id ? { ...item, open: false } : item,
+      ),
+    );
+    toast.onClose?.();
+  }
+
+  function remove(id: number) {
+    setToasts((current) => current.filter((item) => item.id !== id));
+  }
+
+  const element = toasts.map((toast) => (
+    <FeedbackDialog
+      aboveModal={toast.tone === "error" ? (aboveModal ?? true) : aboveModal}
+      bottomOffset={bottomOffset}
+      description={toast.description}
+      key={toast.id}
+      onClose={() => close(toast)}
+      onExited={() => remove(toast.id)}
+      open={toast.open}
+      title={toast.title}
+      tone={toast.tone}
+    />
+  ));
+
+  return { element, showFailure, showSuccess };
+}
+
+/** 一次操作的结果反馈：每次换成新的结果对象就弹出一条新的提示条。 */
 export type OperationFeedbackState =
   | { kind: "success"; title: string }
   | { kind: "failure"; message: string; title: string };
@@ -163,25 +307,38 @@ export function OperationFeedback({
   feedback,
   onClose,
 }: OperationFeedbackProps) {
-  return (
-    <>
-      <SuccessFeedbackDialog
-        aboveModal={aboveModal}
-        bottomOffset={bottomOffset}
-        onClose={onClose}
-        open={feedback?.kind === "success"}
-        title={feedback?.kind === "success" ? feedback.title : ""}
-      />
-      <FailureFeedbackDialog
-        aboveModal={aboveModal}
-        bottomOffset={bottomOffset}
-        description={feedback?.kind === "failure" ? feedback.message : ""}
-        onClose={onClose}
-        open={feedback?.kind === "failure"}
-        title={feedback?.kind === "failure" ? feedback.title : ""}
-      />
-    </>
-  );
+  const { element, showFailure, showSuccess } = useFeedbackToasts({
+    aboveModal,
+    bottomOffset,
+  });
+  const latestFeedbackRef = useRef(feedback);
+  const shownFeedbackRef = useRef<OperationFeedbackState | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useLayoutEffect(() => {
+    latestFeedbackRef.current = feedback;
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    if (!feedback || shownFeedbackRef.current === feedback) return;
+    shownFeedbackRef.current = feedback;
+    // 只有最新的一条收起时才通知调用方清掉结果，较早的一条到时消失不影响新的。
+    const closeIfLatest = () => {
+      if (latestFeedbackRef.current === feedback) onCloseRef.current();
+    };
+    if (feedback.kind === "success") {
+      showSuccess({ onClose: closeIfLatest, title: feedback.title });
+    } else {
+      showFailure({
+        description: feedback.message,
+        onClose: closeIfLatest,
+        title: feedback.title,
+      });
+    }
+  }, [feedback, showFailure, showSuccess]);
+
+  return <>{element}</>;
 }
 
 type ActionFailureFeedbackProps = Omit<
@@ -346,10 +503,18 @@ export function DeleteConfirmationDialog({
 }
 
 function feedbackSnackbarSx(
-  bottomOffset?: string,
-  aboveModal = false,
+  bottomOffset: string | undefined,
+  aboveModal: boolean,
+  stackOffset: number,
 ): SxProps<Theme> {
   return (theme) => ({
+    // 被新的提示条挤上去。用 translate 而不是 transform：MUI 在 sm 以上用 transform 水平居中。
+    translate: `0 ${-stackOffset}px`,
+    transition: theme.transitions.create("translate", {
+      duration: theme.transitions.duration.short,
+      easing: theme.transitions.easing.easeOut,
+    }),
+    "@media (prefers-reduced-motion: reduce)": { transition: "none" },
     ...(bottomOffset
       ? {
           // MUI Snackbar 在 sm 以上会重设 bottom，这里保持传入偏移。

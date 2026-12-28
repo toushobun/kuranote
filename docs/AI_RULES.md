@@ -213,6 +213,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 进入下一层页面的列表项 / 卡片统一用 `src/components/atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink.tsx`：按下时整行 / 整张卡片叠与展开行相同的文字色 10% 状态层（`rowPressColors`，不用主题色、灰色波纹或内容变淡；列表有左右内边距时用 `navigationPressBleedVar` 让颜色贴到边缘），点击后新页从右推入、旧页向左退（`NavigationTransitionProvider`，View Transitions）。返回上一层用 `PageBackButton`（同一缓动曲线反向滑出）。底部导航切换、浏览器 / 手势返回不加推入动画；不要故意停顿，骨架照常显示。
 - 展开 / 收起、选择等不跳转的整行按钮：按下颜色要盖满整行（左右贴到卡片边缘，旁边有编辑 / 拖动等操作时连操作区一起），复用 `src/theme/actionHoverSx.ts` 的 `rowPressSx`（按钮本身就是整行）或 `rowPressWithinSx`（颜色画在整行容器上），搭配 `disableRipple`。颜色为文字色 10%（悬停 5%），按下立刻上色、松手淡出，不用灰色波纹、中性灰或主题色。
 - 新增交互时，逐一确认按下、处理中、完成、失败阶段的用户反馈是否明确；成功 / 失败提示仍按现有业务方式处理。
+- 操作结果的底部提示条统一用 `src/components/molecules/ui/OperationFeedbackDialogs.tsx` 的共用组件：同时显示的多条按出现顺序往上叠（新的在最下面，最多 3 条，叠放逻辑在同目录 `feedbackStack.ts`），点页面别处不收起。同一处可能连续操作的（连续保存、连续改设置、连续移动等）用 `useFeedbackToasts()` 每次弹一条新的，不要用一个 `open` 状态反复打开，也不要自己算 `bottom` 错开。
 - 加载状态分两种：进入新页面（路由的 `loading.tsx` / 首屏）或整块内容换成新结果（切换筛选等）用骨架；在现有内容上继续加载（展开分组、滚动加载更多、抽屉内读取候选等）统一用 `src/components/atoms/ui/InlineLoading/InlineLoading.tsx` 的居中小转圈，不放骨架、不加说明文字，也不要各自插入 `CircularProgress`。
 - 路由 `loading.tsx` / 骨架里，按钮、切换、筛选、搜索框、固定的菜单入口与标题直接显示真实组件（与页面共用同一个组件，不另画一份），只有要读取的数据画成骨架。读取完成前不能操作的包在 `src/components/atoms/ui/LoadingInert/LoadingInert.tsx` 里（样子不变、不变灰），只是跳转的链接照常可点。
 - 会持续变多的列表（明细、操作记录、导入记录等）不要一次读完：每次读 `src/config/listPaging.ts` 的 `listPageSize`（20 条），服务端按游标分页，滚到底用 `src/components/molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible.tsx` 自动读下一页（无限滚动，不放「加载更多」按钮）。不要自己写 IntersectionObserver。

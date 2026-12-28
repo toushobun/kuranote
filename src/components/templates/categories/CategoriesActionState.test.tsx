@@ -18,7 +18,7 @@ import {
   categoryErrorMessages,
   categoryWriteErrorMessages,
 } from "internal/category";
-import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
+import { useFeedbackToasts } from "molecules/ui/OperationFeedbackDialogs";
 import { dragSortable, dropSortable, mockSortableRects } from "test/sortable";
 
 import type {
@@ -205,15 +205,10 @@ describe("CategoriesActionStateTemplate", () => {
         const snackbar = status.closest(".MuiSnackbar-root");
         expect(snackbar).not.toBeNull();
         if (!snackbar) throw new Error("未找到成功提示容器");
-        expect(SuccessFeedbackDialog).toHaveBeenCalledWith(
-          expect.objectContaining({
-            bottomOffset:
-              "calc(calc(90px + env(safe-area-inset-bottom)) + 8px)",
-            open: true,
-            title: message,
-          }),
-          undefined,
-        );
+        expect(useFeedbackToasts).toHaveBeenCalledWith({
+          aboveModal: true,
+          bottomOffset: "calc(calc(90px + env(safe-area-inset-bottom)) + 8px)",
+        });
         expect(Number(getComputedStyle(snackbar).zIndex)).toBeGreaterThan(
           modalZIndex,
         );

@@ -7,8 +7,6 @@ import { appZIndex } from "theme/zIndex";
 const bottomNavigationReservePx = 90;
 // 通用页面需要避开固定底部导航栏、向上溢出的中央记账图标与 iPhone home indicator。
 const shellPaddingBottom = `calc(${bottomNavigationReservePx}px + env(safe-area-inset-bottom))`;
-// 多条错误提示同时显示时，每条提示条向上错开的间距。
-const stackedFeedbackGapPx = 88;
 
 export const bottomNavigationLayout = {
   // 底部导航主体约 64px，中央快速记账图标会向上溢出，因此首页内容区额外预留空间。
@@ -38,9 +36,4 @@ export function quickRecordButtonOrigin(): NavigationOrigin {
   const rect = button?.getBoundingClientRect();
   if (button && rect && rect.width > 0) return elementCenter(button);
   return { x: window.innerWidth / 2, y: window.innerHeight };
-}
-
-// 第 index 条（从 0 开始）叠放提示条距底部的位置。
-export function stackedFeedbackBottomOffset(index: number): string {
-  return `calc(${bottomNavigationLayout.feedbackBottomOffset} + ${index * stackedFeedbackGapPx}px)`;
 }

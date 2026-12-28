@@ -1,10 +1,16 @@
 "use client";
 
-import { useActionState, useState, type ComponentProps } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 
 import {
   ActionFailureFeedback,
-  SuccessFeedbackDialog,
+  useFeedbackToasts,
 } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import {
@@ -20,20 +26,18 @@ import { CategoriesTemplate } from "./Categories";
 
 const initialCategoryActionState: CategoryActionState = {};
 
-function CategorySuccessFeedback({ state }: { state: CategoryActionState }) {
-  const [closedState, setClosedState] = useState<CategoryActionState | null>(
-    null,
-  );
+/** 每次操作完成（新的结果对象）弹一条成功提示，连续移动、编辑时新的把旧的往上挤。 */
+function useCategorySuccessToast(
+  state: CategoryActionState,
+  showSuccess: ReturnType<typeof useFeedbackToasts>["showSuccess"],
+) {
+  const shownStateRef = useRef(state);
 
-  return (
-    <SuccessFeedbackDialog
-      aboveModal
-      bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-      onClose={() => setClosedState(state)}
-      open={!!state.success && state !== closedState}
-      title={state.success}
-    />
-  );
+  useEffect(() => {
+    if (shownStateRef.current === state) return;
+    shownStateRef.current = state;
+    if (state.success) showSuccess({ title: state.success });
+  }, [showSuccess, state]);
 }
 
 type CategoriesActionStateTemplateProps = Omit<
@@ -88,6 +92,16 @@ export function CategoriesActionStateTemplate({
   const [reorderState, setReorderState] = useState<CategoryActionState>(
     initialCategoryActionState,
   );
+  const successToasts = useFeedbackToasts({
+    aboveModal: true,
+    bottomOffset: bottomNavigationLayout.feedbackBottomOffset,
+  });
+  const { showSuccess } = successToasts;
+  useCategorySuccessToast(createFeedback, showSuccess);
+  useCategorySuccessToast(updateState, showSuccess);
+  useCategorySuccessToast(archiveState, showSuccess);
+  useCategorySuccessToast(mergeState, showSuccess);
+  useCategorySuccessToast(moveFeedback, showSuccess);
 
   return (
     <>
@@ -108,11 +122,7 @@ export function CategoriesActionStateTemplate({
         updatePending={updatePending}
         updateState={updateState}
       />
-      <CategorySuccessFeedback state={createFeedback} />
-      <CategorySuccessFeedback state={updateState} />
-      <CategorySuccessFeedback state={archiveState} />
-      <CategorySuccessFeedback state={mergeState} />
-      <CategorySuccessFeedback state={moveFeedback} />
+      {successToasts.element}
       <ActionFailureFeedback
         aboveModal
         state={createState}
