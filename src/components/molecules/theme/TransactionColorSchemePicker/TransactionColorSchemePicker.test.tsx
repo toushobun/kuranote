@@ -5,7 +5,6 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -47,7 +46,7 @@ describe("TransactionColorSchemePicker", () => {
     ).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("点击后立即切换配色并写库，成功不弹窗", async () => {
+  it("点击后立即切换配色并写库，成功后提示保存成功", async () => {
     const action = vi.fn<TransactionColorSchemeAction>(
       async (_state, formData) => ({
         success: "收支配色方案已保存。",
@@ -72,10 +71,10 @@ describe("TransactionColorSchemePicker", () => {
     expect(action.mock.calls[0][1].get("transactionColorScheme")).toBe(
       "expense_red_income_green",
     );
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent("保存成功");
   });
 
-  it("保存中在刚点击的方案上显示小转圈，其他方案不变灰也不响应", async () => {
+  it("保存中其他方案不变灰，再点也不响应", async () => {
     let finishSaving: (() => void) | undefined;
     const action = vi.fn<TransactionColorSchemeAction>(
       () =>
@@ -90,7 +89,6 @@ describe("TransactionColorSchemePicker", () => {
     const other = screen.getByRole("button", { name: /支出绿 \/ 收入红/ });
     fireEvent.click(target);
 
-    expect(await within(target).findByTestId("pending-spinner")).toBeVisible();
     expect(other).not.toBeDisabled();
     fireEvent.click(other);
     expect(action).toHaveBeenCalledOnce();

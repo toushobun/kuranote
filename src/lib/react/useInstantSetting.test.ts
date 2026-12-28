@@ -30,18 +30,17 @@ function renderSetting(submit: (value: string) => Promise<ActionState>) {
 }
 
 describe("useInstantSetting", () => {
-  it("先显示新值并记录处理中的控件，保存完成后结束", async () => {
+  it("先显示新值并锁定，保存成功后提示保存成功", async () => {
     const saving = deferred();
     const submit = vi.fn(() => saving.promise);
     const { result } = renderSetting(submit);
 
     let run!: Promise<void>;
     act(() => {
-      run = result.current.setting.change("b", "option-b");
+      run = result.current.setting.change("b");
     });
     expect(result.current.value).toBe("b");
     expect(result.current.setting.pending).toBe(true);
-    expect(result.current.setting.pendingTarget).toBe("option-b");
     expect(submit).toHaveBeenCalledWith("b");
 
     await act(async () => {
@@ -49,8 +48,11 @@ describe("useInstantSetting", () => {
       await run;
     });
     expect(result.current.value).toBe("b");
-    expect(result.current.setting.pendingTarget).toBeNull();
-    expect(result.current.setting.failure).toEqual({});
+    expect(result.current.setting.pending).toBe(false);
+    expect(result.current.setting.feedback).toEqual({
+      kind: "success",
+      title: "保存成功",
+    });
   });
 
   it("保存中忽略再次点击，点当前值也不提交", async () => {
@@ -59,16 +61,16 @@ describe("useInstantSetting", () => {
     const { result } = renderSetting(submit);
 
     act(() => {
-      void result.current.setting.change("a", "option-a");
+      void result.current.setting.change("a");
     });
     expect(submit).not.toHaveBeenCalled();
 
     let run!: Promise<void>;
     act(() => {
-      run = result.current.setting.change("b", "option-b");
+      run = result.current.setting.change("b");
     });
     act(() => {
-      void result.current.setting.change("c", "option-c");
+      void result.current.setting.change("c");
     });
     expect(submit).toHaveBeenCalledOnce();
     expect(result.current.value).toBe("b");
@@ -83,11 +85,14 @@ describe("useInstantSetting", () => {
     const { result } = renderSetting(async () => ({ error: "服务端错误" }));
 
     await act(async () => {
-      await result.current.setting.change("b", "option-b");
+      await result.current.setting.change("b");
     });
     expect(result.current.value).toBe("a");
-    expect(result.current.setting.failure.error).toBe("服务端错误");
-    expect(result.current.setting.failure.errorKey).toEqual(expect.any(String));
+    expect(result.current.setting.feedback).toEqual({
+      kind: "failure",
+      message: "服务端错误",
+      title: "保存失败",
+    });
   });
 
   it("Server Action 抛出时撤回原值并显示安全文案", async () => {
@@ -96,10 +101,13 @@ describe("useInstantSetting", () => {
     });
 
     await act(async () => {
-      await result.current.setting.change("b", "option-b");
+      await result.current.setting.change("b");
     });
     expect(result.current.value).toBe("a");
-    expect(result.current.setting.failure.error).toBe("保存失败了");
+    expect(result.current.setting.feedback).toMatchObject({
+      kind: "failure",
+      message: "保存失败了",
+    });
     expect(result.current.setting.pending).toBe(false);
   });
 });

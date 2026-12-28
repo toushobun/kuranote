@@ -6,17 +6,13 @@ import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
-import { PendingSpinner } from "atoms/ui/PendingSpinner/PendingSpinner";
 import { userErrorMessages } from "internal/user";
 import { useInstantSetting } from "lib/react/useInstantSetting";
-import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { designTokens } from "theme/theme";
 import type { ThemeKeyAction } from "types/user";
-
-const pickerText = {
-  errorTitle: "保存失败",
-} as const;
 
 type UserThemePickerProps = {
   action: ThemeKeyAction;
@@ -24,7 +20,7 @@ type UserThemePickerProps = {
 
 export function UserThemePicker({ action }: UserThemePickerProps) {
   const { themeKey, setThemeKey, themeKeys, tokens } = useUserTheme();
-  // 先切换界面再写库；保存中在新主题上显示小转圈，失败回到原主题。
+  // 先切换界面再写库；成功 / 失败弹提示，失败回到原主题。
   const theme = useInstantSetting({
     apply: setThemeKey,
     failureMessage: userErrorMessages.themeKeyUpdateFailed,
@@ -63,7 +59,7 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
               <ButtonBase
                 aria-label={`切换到${option.name}`}
                 aria-selected={selected}
-                onClick={() => void theme.change(key, key)}
+                onClick={() => void theme.change(key)}
                 role="option"
                 sx={{
                   alignItems: "center",
@@ -85,22 +81,16 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
                     "border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease",
                 }}
               >
-                <PendingSpinner
-                  pending={theme.pendingTarget === key}
-                  size={13}
-                  sx={{ flexShrink: 0 }}
-                >
-                  <Box
-                    aria-hidden="true"
-                    sx={{
-                      background: option.component.buttonPrimaryBg,
-                      borderRadius: "50%",
-                      flexShrink: 0,
-                      height: 13,
-                      width: 13,
-                    }}
-                  />
-                </PendingSpinner>
+                <Box
+                  aria-hidden="true"
+                  sx={{
+                    background: option.component.buttonPrimaryBg,
+                    borderRadius: "50%",
+                    flexShrink: 0,
+                    height: 13,
+                    width: 13,
+                  }}
+                />
                 <Typography
                   component="span"
                   sx={{
@@ -118,9 +108,10 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
         })}
       </Stack>
 
-      <ActionFailureFeedback
-        state={theme.failure}
-        title={pickerText.errorTitle}
+      <OperationFeedback
+        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+        feedback={theme.feedback}
+        onClose={theme.closeFeedback}
       />
     </>
   );
