@@ -37,10 +37,7 @@ import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
 import { LedgerSpecialStatusBadges } from "molecules/ledgers/LedgerSpecialStatusBadges/LedgerSpecialStatusBadges";
-import {
-  FailureFeedbackDialog,
-  SuccessFeedbackDialog,
-} from "molecules/ui/OperationFeedbackDialogs";
+import { useFeedbackToasts } from "molecules/ui/OperationFeedbackDialogs";
 import { SectionCard } from "molecules/ui/SectionCard";
 import {
   BackLayerScope,
@@ -57,10 +54,7 @@ import { LedgerDeletion } from "organisms/ledgers/LedgerDeletion/LedgerDeletion"
 import type { DeleteLedgerAction } from "organisms/ledgers/LedgerDeletion/useLedgerDeletion";
 import { LedgerInviteEntry } from "organisms/ledgers/LedgerInviteEntry/LedgerInviteEntry";
 import { getLedgerIcon } from "organisms/ledgers/ledgerIcon/ledgerIcon";
-import {
-  bottomNavigationLayout,
-  stackedFeedbackBottomOffset,
-} from "organisms/navigation/bottomNavigationLayout";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import {
   SettingsEntryButton,
   SettingsEntryGroupCard,
@@ -158,9 +152,9 @@ function useSettingsForm({
 
 export type LedgerSettingsSaveResult = "updated";
 
-type ErrorFeedback = {
-  id: string;
-  message: string;
+const saveSuccessToast = {
+  description: ledgerSettingsPageMessages.saved,
+  title: "保存成功",
 };
 
 type LedgerSettingsTemplateProps = LedgerSettingsView & {
@@ -203,11 +197,6 @@ function LedgerSettingsContent({
   saveResult = null,
   updateLedgerSettingsAction,
 }: LedgerSettingsTemplateProps) {
-  const [errorFeedbacks, setErrorFeedbacks] = useState<ErrorFeedback[]>([]);
-  const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(
-    saveResult !== null,
-  );
-  const [previousSaveResult, setPreviousSaveResult] = useState(saveResult);
   const [selectedMember, setSelectedMember] =
     useState<LedgerSettingsMember | null>(null);
   const [editingField, setEditingField] = useState<LedgerBasicInfoField | null>(
@@ -219,8 +208,13 @@ function LedgerSettingsContent({
   });
   const confirm = useConfirmDialog();
   const enqueuedErrorKeysRef = useRef(new Set<string>());
-  const errorFeedbackIdRef = useRef(0);
   const clearResultParam = useClearQueryParam("result");
+  // 连续保存时每次各弹一条，新的把旧的往上挤（#1490）。
+  const feedbackToasts = useFeedbackToasts({
+    bottomOffset: bottomNavigationLayout.feedbackBottomOffset,
+  });
+  const { showFailure, showSuccess } = feedbackToasts;
+  const shownSaveResultRef = useRef<LedgerSettingsSaveResult | null>(null);
   const LedgerIcon = getLedgerIcon(ledger.name, iconIndex);
   const hasRowsAfterMembers = canEditLedger || placeholderMembers.length > 0;
 
@@ -229,34 +223,20 @@ function LedgerSettingsContent({
     if (enqueuedErrorKeysRef.current.has(errorKey)) return;
     enqueuedErrorKeysRef.current.add(errorKey);
 
-    errorFeedbackIdRef.current += 1;
-    const id = `${errorKey}-${errorFeedbackIdRef.current}`;
+    showFailure({
+      description: errorMessage,
+      title: ledgerSettingsPageMessages.saveFailed,
+    });
+  }, [errorMessage, errorKey, showFailure]);
 
-    setErrorFeedbacks((feedbacks) => [
-      ...feedbacks,
-      { id, message: errorMessage },
-    ]);
-  }, [errorMessage, errorKey]);
-
-  if (saveResult !== previousSaveResult) {
-    setPreviousSaveResult(saveResult);
-
-    if (saveResult !== null) {
-      setIsSaveSuccessOpen(true);
+  // 保存后跳回本页（网址带 result）时提示一次，关闭时清掉网址参数。
+  useEffect(() => {
+    if (saveResult === null || shownSaveResultRef.current === saveResult) {
+      return;
     }
-  }
-
-  function closeErrorFeedback(id: string) {
-    setErrorFeedbacks((feedbacks) =>
-      feedbacks.filter((feedback) => feedback.id !== id),
-    );
-  }
-
-  function closeSaveSuccessDialog() {
-    setIsSaveSuccessOpen(false);
-
-    if (saveResult !== null) clearResultParam();
-  }
+    shownSaveResultRef.current = saveResult;
+    showSuccess({ ...saveSuccessToast, onClose: clearResultParam });
+  }, [clearResultParam, saveResult, showSuccess]);
 
   async function toggleFeature(field: LedgerFeatureField, checked: boolean) {
     // 另一个开关保存中时不变灰，只是不响应。
@@ -275,12 +255,12 @@ function LedgerSettingsContent({
     });
     if (!confirmed) return;
     const saved = await settings.save({ [field]: checked }, field);
-    if (saved) setIsSaveSuccessOpen(true);
+    if (saved) showSuccess(saveSuccessToast);
   }
 
   async function saveBasicInfo(field: LedgerBasicInfoField, value: string) {
     const saved = await settings.save({ [field]: value });
-    if (saved) setIsSaveSuccessOpen(true);
+    if (saved) showSuccess(saveSuccessToast);
     return saved;
   }
 
@@ -442,29 +422,12 @@ function LedgerSettingsContent({
         currentUserId={currentUser.userId}
         ledger={ledger}
         member={selectedMember}
-        onSaved={() => setIsSaveSuccessOpen(true)}
+        onSaved={() => showSuccess(saveSuccessToast)}
         onClose={() => setSelectedMember(null)}
         updateLedgerSettingsAction={updateLedgerSettingsAction}
       />
 
-      {errorFeedbacks.map((feedback, index) => (
-        <FailureFeedbackDialog
-          aboveModal
-          bottomOffset={stackedFeedbackBottomOffset(index)}
-          description={feedback.message}
-          key={feedback.id}
-          onClose={() => closeErrorFeedback(feedback.id)}
-          open
-          title={ledgerSettingsPageMessages.saveFailed}
-        />
-      ))}
-      <SuccessFeedbackDialog
-        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-        description={ledgerSettingsPageMessages.saved}
-        onClose={closeSaveSuccessDialog}
-        open={isSaveSuccessOpen}
-        title="保存成功"
-      />
+      {feedbackToasts.element}
     </SettingsPageLayout>
   );
 }

@@ -32,8 +32,8 @@ import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { ledgerSettingsHref, routePaths } from "config/paths";
 import type { CurrentLedgerRole, LedgerWithMemberCount } from "internal/ledger";
 import {
-  FailureFeedbackDialog,
   SuccessFeedbackDialog,
+  useFeedbackToasts,
 } from "molecules/ui/OperationFeedbackDialogs";
 import { getLedgerSetupProgressSummary } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupProgressSummary";
 import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonButton/LedgerSetupAbandonButton";
@@ -41,10 +41,7 @@ import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLa
 import { getLedgerIcon } from "organisms/ledgers/ledgerIcon/ledgerIcon";
 import { NoLedgerEmptyState } from "organisms/ledgers/NoLedgerEmptyState/NoLedgerEmptyState";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
-import {
-  bottomNavigationLayout,
-  stackedFeedbackBottomOffset,
-} from "organisms/navigation/bottomNavigationLayout";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import {
   SettingsPageLayout,
   settingsPageActionButtonSx,
@@ -60,11 +57,6 @@ import type {
 } from "types/ledgers";
 
 export type LedgerSwitchResult = "switched";
-
-type ErrorFeedback = {
-  id: string;
-  message: string;
-};
 
 type LedgersTemplateProps = {
   currentLedgerId: string | null;
@@ -90,14 +82,16 @@ export function LedgersTemplate({
 }: LedgersTemplateProps) {
   const currentLedger =
     ledgers.find((ledger) => ledger.id === currentLedgerId) ?? ledgers[0];
-  const [errorFeedbacks, setErrorFeedbacks] = useState<ErrorFeedback[]>([]);
   const [isSwitchSuccessOpen, setIsSwitchSuccessOpen] = useState(
     switchResult !== null,
   );
   const [previousSwitchResult, setPreviousSwitchResult] =
     useState(switchResult);
   const enqueuedErrorKeysRef = useRef(new Set<string>());
-  const errorFeedbackIdRef = useRef(0);
+  const errorToasts = useFeedbackToasts({
+    bottomOffset: bottomNavigationLayout.feedbackBottomOffset,
+  });
+  const { showFailure } = errorToasts;
   const clearResultParam = useClearQueryParam("result");
   // 「新增账本」「继续创建」共用：已有创建中账本时向导恢复到该账本，从「新增账本」打开时提示。
   const setupWizard = useLedgerSetupWizardLauncher(setupWizardActions);
@@ -107,14 +101,8 @@ export function LedgersTemplate({
     if (enqueuedErrorKeysRef.current.has(errorKey)) return;
     enqueuedErrorKeysRef.current.add(errorKey);
 
-    errorFeedbackIdRef.current += 1;
-    const id = `${errorKey}-${errorFeedbackIdRef.current}`;
-
-    setErrorFeedbacks((feedbacks) => [
-      ...feedbacks,
-      { id, message: errorMessage },
-    ]);
-  }, [errorMessage, errorKey]);
+    showFailure({ description: errorMessage, title: "账本切换失败" });
+  }, [errorMessage, errorKey, showFailure]);
 
   if (switchResult !== previousSwitchResult) {
     setPreviousSwitchResult(switchResult);
@@ -122,12 +110,6 @@ export function LedgersTemplate({
     if (switchResult !== null) {
       setIsSwitchSuccessOpen(true);
     }
-  }
-
-  function closeErrorFeedback(id: string) {
-    setErrorFeedbacks((feedbacks) =>
-      feedbacks.filter((feedback) => feedback.id !== id),
-    );
   }
 
   function closeSwitchSuccessDialog() {
@@ -200,16 +182,7 @@ export function LedgersTemplate({
         </Stack>
       </Stack>
 
-      {errorFeedbacks.map((feedback, index) => (
-        <FailureFeedbackDialog
-          bottomOffset={stackedFeedbackBottomOffset(index)}
-          description={feedback.message}
-          key={feedback.id}
-          onClose={() => closeErrorFeedback(feedback.id)}
-          open
-          title="账本切换失败"
-        />
-      ))}
+      {errorToasts.element}
       <SuccessFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         description={

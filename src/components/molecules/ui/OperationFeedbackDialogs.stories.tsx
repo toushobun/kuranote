@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import {
@@ -8,6 +9,7 @@ import {
   OperationFeedback,
   ProgressFeedbackDialog,
   SuccessFeedbackDialog,
+  useFeedbackToasts,
 } from "./OperationFeedbackDialogs";
 
 const meta = {
@@ -52,6 +54,39 @@ export const Failure: Story = {
       title="保存失败"
     />
   ),
+};
+
+function StackedToastsDemo() {
+  const toasts = useFeedbackToasts();
+
+  return (
+    <Box sx={{ display: "flex", gap: 1, p: 2 }}>
+      <Button
+        onClick={() => toasts.showSuccess({ title: "保存成功" })}
+        variant="contained"
+      >
+        保存
+      </Button>
+      <Button
+        color="error"
+        onClick={() =>
+          toasts.showFailure({
+            description: "请稍后再试，或检查网络连接。",
+            title: "保存失败",
+          })
+        }
+        variant="outlined"
+      >
+        失败
+      </Button>
+      {toasts.element}
+    </Box>
+  );
+}
+
+export const Stacked: Story = {
+  name: "连续弹出（新的把旧的往上挤）",
+  render: () => <StackedToastsDemo />,
 };
 
 export const OperationFailure: Story = {

@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
-import type { ReactNode } from "react";
+import { act, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { UserThemeProvider } from "theme/UserThemeProvider";
@@ -20,6 +20,7 @@ import {
   FailureFeedbackDialog,
   OperationFeedback,
   SuccessFeedbackDialog,
+  useFeedbackToasts,
 } from "./OperationFeedbackDialogs";
 
 vi.mock("utils/preloadImage", () => ({ preloadImage: vi.fn() }));
@@ -212,6 +213,75 @@ describe("OperationFeedback", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("换成新的结果时再弹一条，旧的一条收起不清掉新的结果", () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <OperationFeedback
+        feedback={{ kind: "success", title: "保存成功" }}
+        onClose={onClose}
+      />,
+    );
+
+    rerender(
+      <OperationFeedback
+        feedback={{ kind: "success", title: "保存成功" }}
+        onClose={onClose}
+      />,
+    );
+
+    const statuses = screen.getAllByRole("status");
+    expect(statuses).toHaveLength(2);
+
+    fireEvent.click(within(statuses[0]).getByRole("button", { name: "关闭" }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(within(statuses[1]).getByRole("button", { name: "关闭" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useFeedbackToasts", () => {
+  function ToastHarness({
+    onReady,
+  }: {
+    onReady: (toasts: ReturnType<typeof useFeedbackToasts>) => void;
+  }) {
+    const toasts = useFeedbackToasts();
+    onReady(toasts);
+    return <>{toasts.element}</>;
+  }
+
+  it("每调用一次弹出一条新的，旧的保留显示", () => {
+    let toasts: ReturnType<typeof useFeedbackToasts> | null = null;
+    render(<ToastHarness onReady={(value) => (toasts = value)} />);
+
+    act(() => toasts?.showSuccess({ title: "保存成功" }));
+    act(() => toasts?.showSuccess({ title: "保存成功" }));
+    act(() =>
+      toasts?.showFailure({ description: "请稍后再试。", title: "保存失败" }),
+    );
+
+    expect(screen.getAllByRole("status")).toHaveLength(2);
+    expect(screen.getByRole("alert")).toHaveTextContent("请稍后再试。");
+  });
+
+  it("超过 3 条时最早的一条提前收起并通知调用方", () => {
+    let toasts: ReturnType<typeof useFeedbackToasts> | null = null;
+    const onOldestClose = vi.fn();
+    render(<ToastHarness onReady={(value) => (toasts = value)} />);
+
+    act(() =>
+      toasts?.showSuccess({ onClose: onOldestClose, title: "第 1 条" }),
+    );
+    act(() => toasts?.showSuccess({ title: "第 2 条" }));
+    act(() => toasts?.showSuccess({ title: "第 3 条" }));
+    expect(onOldestClose).not.toHaveBeenCalled();
+
+    act(() => toasts?.showSuccess({ title: "第 4 条" }));
+
+    expect(onOldestClose).toHaveBeenCalledTimes(1);
   });
 });
 
