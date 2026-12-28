@@ -9,8 +9,8 @@ type KeywordCategoryOption = Pick<
   "id" | "name" | "iconName" | "parentId" | "systemKey" | "type"
 >;
 
-// 长音、中点、空白 OCR 常漏常多，比较时去掉。
-const IGNORED = /[\s\-‐－―ー・･]/g;
+// 长音、中点、空白 OCR 常漏常多，比较时去掉；汉字「一」常被认成长音（「キリンー番搾り」），一起去掉。
+const IGNORED = /[\s\-‐－―ー・･一]/g;
 const KATAKANA = /[\u30a1-\u30f6]/g;
 const VOICED_MARKS = /[\u3099\u309a]/g;
 const SMALL_KANA = /[ぁぃぅぇぉっゃゅょゎ]/g;

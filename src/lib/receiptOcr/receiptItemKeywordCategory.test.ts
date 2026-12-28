@@ -121,6 +121,15 @@ describe("normalizeReceiptItemText", () => {
 });
 
 describe("guessReceiptItemCategory", () => {
+  it("7-Eleven 2026-12-28 小票：PET 瓶饮料不算宠物，「一番搾り」认成「ー番搾り」也是饮料", () => {
+    expectGuesses({
+      "コカ・コーラペットボトル1.5L": "🧃 饮料",
+      "コカ・コーラヘットボト1.5L": "🧃 饮料",
+      キリンー番搾り缶350m: "🧃 饮料",
+      "ダイセン シロバラキャンディー ミルク": "🍿 零食",
+    });
+  });
+
   it("超市（KOHYO 实拍小票）", () => {
     expectGuesses({
       PARMチョコレートバ: "🍿 零食",

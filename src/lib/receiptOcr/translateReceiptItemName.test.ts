@@ -45,4 +45,19 @@ describe("translateReceiptItemName（#1464）", () => {
       "葡萄干黄油卷",
     );
   });
+
+  it("7-Eleven 2026-12-28 小票：YG=酸奶、牛奶糖、不写塑料瓶、「一」认成长音也能对上", () => {
+    expect(translateReceiptItemName("明治ブルガリアYGジューシーBB")).toBe(
+      "明治酸奶",
+    );
+    expect(
+      translateReceiptItemName("ダイセン シロバラキャンディー ミルク"),
+    ).toBe("牛奶糖");
+    expect(translateReceiptItemName("コカ・コーラペットボトル1.5L")).toBe(
+      "可口可乐1.5L",
+    );
+    expect(translateReceiptItemName("キリンー番搾り缶350ml")).toBe(
+      "麒麟一番榨啤酒罐装350ml",
+    );
+  });
 });
