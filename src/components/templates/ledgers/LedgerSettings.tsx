@@ -273,7 +273,9 @@ function LedgerSettingsContent({
       description: copy.description,
       title: copy.title,
     });
-    if (confirmed) void settings.save({ [field]: checked }, field);
+    if (!confirmed) return;
+    const saved = await settings.save({ [field]: checked }, field);
+    if (saved) setIsSaveSuccessOpen(true);
   }
 
   async function saveBasicInfo(field: LedgerBasicInfoField, value: string) {

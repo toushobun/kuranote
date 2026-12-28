@@ -4,7 +4,6 @@ import {
   fireEvent,
   render,
   screen,
-  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -99,7 +98,7 @@ describe("HomeGreetingSettings", () => {
     expect(screen.getByText("问候语设置保存失败")).toBeInTheDocument();
   });
 
-  it("保存中在点的国家上显示小转圈，期间再点其他国家不响应", async () => {
+  it("保存中再点其他国家不响应，保存成功后提示", async () => {
     let finish: ((state: HomeGreetingSettingsActionState) => void) | undefined;
     const action = renderSettings(
       vi.fn(
@@ -113,7 +112,6 @@ describe("HomeGreetingSettings", () => {
     const japan = screen.getByRole("button", { name: "日本" });
     fireEvent.click(japan);
 
-    expect(await within(japan).findByTestId("pending-spinner")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "美国" }));
     expect(action).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "美国" })).toHaveAttribute(
@@ -124,5 +122,6 @@ describe("HomeGreetingSettings", () => {
     await act(async () => {
       finish?.({});
     });
+    expect(screen.getByRole("status")).toHaveTextContent("保存成功");
   });
 });

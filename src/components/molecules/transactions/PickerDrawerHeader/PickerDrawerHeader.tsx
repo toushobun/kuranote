@@ -14,7 +14,6 @@ import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
-import { PendingSpinner } from "atoms/ui/PendingSpinner/PendingSpinner";
 import { pickerDrawerMessages as m } from "config/transactionStepFlowMessages";
 import { pickerColumnOptions, type PickerColumns } from "internal/user";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
@@ -133,24 +132,13 @@ export function PickerDrawerHeader({
           ))}
           {!!settings.actions?.length && <Divider />}
           <Box sx={{ px: 2, py: 1 }}>
-            <Stack
-              direction="row"
-              spacing={0.75}
-              sx={{ alignItems: "center", mb: 0.5 }}
+            <Typography
+              variant="caption"
+              color="textSecondary"
+              sx={{ display: "block", fontWeight: 700, mb: 0.5 }}
             >
-              <Typography
-                variant="caption"
-                color="textSecondary"
-                sx={{ fontWeight: 700 }}
-              >
-                {m.columns}
-              </Typography>
-              <PendingSpinner
-                pending={Boolean(settings.pending)}
-                size={12}
-                sx={{ color: "text.secondary" }}
-              />
-            </Stack>
+              {m.columns}
+            </Typography>
             <ToggleButtonGroup
               aria-busy={settings.pending}
               aria-label={m.columns}

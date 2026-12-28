@@ -6,14 +6,14 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { PendingSpinner } from "atoms/ui/PendingSpinner/PendingSpinner";
 import {
   transactionColorSchemes,
   userErrorMessages,
   type TransactionColorScheme,
 } from "internal/user";
 import { useInstantSetting } from "lib/react/useInstantSetting";
-import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
+import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { useUserTheme } from "theme/UserThemeProvider";
 import {
   selectableOptionLabelSx,
@@ -26,7 +26,6 @@ import type { UserThemeKey } from "theme/userThemeTokens";
 import type { TransactionColorSchemeAction } from "types/user";
 
 const pickerText = {
-  errorTitle: "保存失败",
   title: "收支颜色",
 } as const;
 
@@ -44,7 +43,7 @@ export function TransactionColorSchemePicker({
 }: TransactionColorSchemePickerProps) {
   const { setTransactionColorScheme, themeKey, transactionColorScheme } =
     useUserTheme();
-  // 点了立即换色再写库；保存中在新选项上显示小转圈，失败回到原配色。
+  // 点了立即换色再写库；成功 / 失败弹提示，失败回到原配色。
   const colorScheme = useInstantSetting({
     apply: setTransactionColorScheme,
     failureMessage: userErrorMessages.transactionColorSchemeUpdateFailed,
@@ -68,10 +67,9 @@ export function TransactionColorSchemePicker({
         <Stack aria-busy={colorScheme.pending} spacing={1}>
           {transactionColorSchemes.map((scheme) => (
             <SchemeOption
-              isPending={colorScheme.pendingTarget === scheme}
               isSelected={transactionColorScheme === scheme}
               key={scheme}
-              onSelect={() => void colorScheme.change(scheme, scheme)}
+              onSelect={() => void colorScheme.change(scheme)}
               scheme={scheme}
               themeKey={themeKey}
             />
@@ -79,22 +77,21 @@ export function TransactionColorSchemePicker({
         </Stack>
       </Stack>
 
-      <ActionFailureFeedback
-        state={colorScheme.failure}
-        title={pickerText.errorTitle}
+      <OperationFeedback
+        bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
+        feedback={colorScheme.feedback}
+        onClose={colorScheme.closeFeedback}
       />
     </>
   );
 }
 
 function SchemeOption({
-  isPending,
   isSelected,
   onSelect,
   scheme,
   themeKey,
 }: {
-  isPending: boolean;
   isSelected: boolean;
   onSelect: () => void;
   scheme: TransactionColorScheme;
@@ -126,11 +123,9 @@ function SchemeOption({
         </Stack>
       </Stack>
 
-      <PendingSpinner color="primary" pending={isPending} size={20}>
-        {isSelected ? (
-          <CheckRoundedIcon aria-label="已选择" color="primary" />
-        ) : null}
-      </PendingSpinner>
+      {isSelected ? (
+        <CheckRoundedIcon aria-label="已选择" color="primary" />
+      ) : null}
     </ButtonBase>
   );
 }

@@ -14,10 +14,6 @@ import Typography from "@mui/material/Typography";
 import { useId, type ElementType, type ReactNode } from "react";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import {
-  PendingSpinner,
-  switchPendingSpinnerSx,
-} from "atoms/ui/PendingSpinner/PendingSpinner";
 import { designTokens } from "theme/theme";
 import type { AppRoutePath } from "config/paths";
 import { settingsComingSoonMessage } from "config/settingsMessages";
@@ -208,7 +204,7 @@ type SettingsSwitchEntryProps = {
   isLast: boolean;
   label: string;
   onChange: (checked: boolean) => void;
-  /** 即时保存中：开关保持原样式（已拨到新值），忽略再次拨动，并在左侧显示小转圈。 */
+  /** 即时保存中：开关保持原样式（已拨到新值），忽略再次拨动。 */
   pending?: boolean;
   /** 行下方的补充内容（与文字左缘对齐），如开启后可用的状态标签。 */
   children?: ReactNode;
@@ -252,7 +248,6 @@ export function SettingsSwitchEntry({
             </Typography>
           ) : null}
         </Box>
-        <PendingSpinner pending={pending} sx={switchPendingSpinnerSx} />
         <Switch
           checked={checked}
           disabled={disabled}
