@@ -24,7 +24,7 @@ describe("PickerDrawerHeader", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("显示提供的菜单项和 3/4 列选项", () => {
+  it("显示提供的菜单项和每行 3～6 个滑杆", () => {
     const change = vi.fn();
     const add = vi.fn();
     render(
@@ -41,10 +41,41 @@ describe("PickerDrawerHeader", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(screen.queryByRole("menuitem", { name: "从预设添加" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "3 个" }));
-    expect(change).toHaveBeenCalledWith(3);
+    const slider = screen.getByRole("slider", { name: "每行显示" });
+    expect(slider).toHaveAttribute("aria-valuemin", "3");
+    expect(slider).toHaveAttribute("aria-valuemax", "6");
+    expect(screen.queryByRole("slider", { name: "常用商家显示" })).toBeNull();
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(change).toHaveBeenCalledWith(6);
     fireEvent.click(screen.getByRole("menuitem", { name: "新增商家" }));
     expect(add).toHaveBeenCalledOnce();
+  });
+
+  it("传入常用显示数量时显示 3～24 的滑杆，松手才保存", () => {
+    const changeCount = vi.fn();
+    render(
+      <PickerDrawerHeader
+        title="选择商家"
+        closeLabel="关闭"
+        onClose={vi.fn()}
+        settings={{
+          columns: 4,
+          onColumnsChange: vi.fn(),
+          frequentCount: {
+            label: "常用商家显示",
+            value: 8,
+            onChange: changeCount,
+          },
+        }}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    const slider = screen.getByRole("slider", { name: "常用商家显示" });
+    expect(slider).toHaveAttribute("aria-valuemin", "3");
+    expect(slider).toHaveAttribute("aria-valuemax", "24");
+    expect(screen.getByText("8 个")).toBeInTheDocument();
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(changeCount).toHaveBeenCalledWith(9);
   });
 
   it("手指一碰到菜单外就关闭菜单，不依赖 click / pointerup", async () => {

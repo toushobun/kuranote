@@ -30,14 +30,58 @@ describe("user schema", () => {
   ])("%s 选择器的列数写入 %s", (picker, field) => {
     const data = new FormData();
     data.set("picker", picker);
-    data.set("columns", "3");
+    data.set("columns", "6");
     expect(parsePickerColumnsForm(data)).toEqual({
       ok: true,
-      value: { [field]: 3 },
+      value: { [field]: 6 },
     });
   });
 
-  it.each(["2", "5", "3.5", "", "abc"])("拒绝非法列数 %s", (columns) => {
+  it.each([
+    ["merchant", "frequentMerchantCount", "24"],
+    ["account", "recommendedAccountCount", "3"],
+  ])("%s 选择器的常用显示数量写入 %s", (picker, field, count) => {
+    const data = new FormData();
+    data.set("picker", picker);
+    data.set("frequentCount", count);
+    expect(parsePickerColumnsForm(data)).toEqual({
+      ok: true,
+      value: { [field]: Number(count) },
+    });
+  });
+
+  it.each([
+    ["merchant", "2"],
+    ["merchant", "25"],
+    ["merchant", "8.5"],
+    ["account", ""],
+  ])("拒绝 %s 非法常用显示数量 %s", (picker, count) => {
+    const data = new FormData();
+    data.set("picker", picker);
+    data.set("frequentCount", count);
+    expect(parsePickerColumnsForm(data)).toEqual({
+      ok: false,
+      error: userErrorMessages.pickerFrequentCountInvalid,
+    });
+  });
+
+  it("明细（分类）选择器没有常用显示数量，也不能同时传两个字段", () => {
+    const category = new FormData();
+    category.set("picker", "category");
+    category.set("frequentCount", "8");
+    const both = new FormData();
+    both.set("picker", "merchant");
+    both.set("columns", "4");
+    both.set("frequentCount", "8");
+    for (const data of [category, both]) {
+      expect(parsePickerColumnsForm(data)).toEqual({
+        ok: false,
+        error: userErrorMessages.pickerColumnsInvalid,
+      });
+    }
+  });
+
+  it.each(["2", "7", "3.5", "", "abc"])("拒绝非法列数 %s", (columns) => {
     const data = new FormData();
     data.set("picker", "merchant");
     data.set("columns", columns);

@@ -19,14 +19,20 @@ export function ReceiptAccountDrawer({
   title,
   onClose,
   ...step
-}: Omit<AccountStepProps, "columns"> & {
+}: Omit<AccountStepProps, "columns" | "recommendedCount"> & {
   open: boolean;
   suspended?: boolean;
   title: string;
   onClose: () => void;
 }) {
   const [managing, setManaging] = useState(false);
-  const { columns, pending, changeColumns } = usePickerColumns("account");
+  const {
+    columns,
+    pending,
+    changeColumns,
+    frequentCount,
+    changeFrequentCount,
+  } = usePickerColumns("account");
   return (
     <TransactionBottomEditorDrawer
       open={open}
@@ -37,6 +43,15 @@ export function ReceiptAccountDrawer({
         columns,
         pending,
         onColumnsChange: changeColumns,
+        ...(frequentCount !== undefined && changeFrequentCount
+          ? {
+              frequentCount: {
+                label: pickerDrawerMessages.recommendedAccountCount,
+                value: frequentCount,
+                onChange: changeFrequentCount,
+              },
+            }
+          : {}),
         actions: [
           {
             label: pickerDrawerMessages.manageAccounts,
@@ -47,7 +62,11 @@ export function ReceiptAccountDrawer({
       }}
       onClose={onClose}
     >
-      <AccountStep {...step} columns={columns} />
+      <AccountStep
+        {...step}
+        columns={columns}
+        recommendedCount={frequentCount}
+      />
       {managing && (
         <EmbeddedPageOverlay
           href={routePaths.accounts}

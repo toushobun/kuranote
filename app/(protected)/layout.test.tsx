@@ -30,6 +30,7 @@ vi.mock("internal/user/adapter/next/actions", () => ({
   updatePickerColumns: vi.fn(),
 }));
 
+import { defaultPickerPreferences } from "internal/user";
 import ProtectedLayout from "./layout";
 
 function getShell(result: ReactElement<Record<string, unknown>>) {
@@ -44,8 +45,13 @@ describe("ProtectedLayout", () => {
       email: "user@example.com",
       themeKey: "emeraldMorning",
       transactionColorScheme: "expense_red_income_green",
-      merchantPickerColumns: 3,
-      categoryPickerColumns: 4,
+      pickerPreferences: {
+        merchantPickerColumns: 6,
+        categoryPickerColumns: 4,
+        accountPickerColumns: 4,
+        frequentMerchantCount: 24,
+        recommendedAccountCount: 3,
+      },
     });
   });
 
@@ -64,8 +70,13 @@ describe("ProtectedLayout", () => {
       canWriteTransactions: true,
       themeKey: "emeraldMorning",
       transactionColorScheme: "expense_red_income_green",
-      merchantPickerColumns: 3,
-      categoryPickerColumns: 4,
+      pickerPreferences: {
+        merchantPickerColumns: 6,
+        categoryPickerColumns: 4,
+        accountPickerColumns: 4,
+        frequentMerchantCount: 24,
+        recommendedAccountCount: 3,
+      },
     });
   });
 
@@ -83,5 +94,6 @@ describe("ProtectedLayout", () => {
     const shell = getShell(result);
     expect(shell.props.themeKey).toBe("amberWarmth");
     expect(shell.props.transactionColorScheme).toBe("expense_green_income_red");
+    expect(shell.props.pickerPreferences).toEqual(defaultPickerPreferences);
   });
 });

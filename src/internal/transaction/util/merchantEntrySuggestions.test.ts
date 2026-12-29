@@ -86,7 +86,7 @@ describe("merchantEntrySuggestions", () => {
         .automaticCategoryIds,
     ).toEqual(items.map((item) => item.categoryId));
   });
-  it("多账户每笔各计一次，去重并排除归档账户，不按金额加权，同次数不额外排序且最多推荐三个", () => {
+  it("多账户每笔各计一次，去重并排除归档账户，不按金额加权，同次数不额外排序，按可选上限全部返回", () => {
     const payment = (accountId: string, isArchived = false) => ({
       accountId,
       currency: "JPY",
@@ -108,7 +108,7 @@ describe("merchantEntrySuggestions", () => {
     ];
     expect(
       buildMerchantEntrySuggestions(records).recommendedAccountIds,
-    ).toEqual(["c", "b", "a"]);
+    ).toEqual(["c", "b", "a", "d", "e"]);
   });
   it("同一小分类按币种分别保留上次及常用金额，直接使用 RPC 金额字符串", () => {
     const samples = [

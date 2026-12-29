@@ -1,9 +1,81 @@
-export const pickerColumnOptions = [3, 4] as const;
+/** 选择抽屉每行显示数量；数据库 app_user.*_picker_columns 的 check 约束与此保持一致。 */
+export const pickerColumnOptions = [3, 4, 5, 6] as const;
 export type PickerColumns = (typeof pickerColumnOptions)[number];
 export const defaultPickerColumns = 4 satisfies PickerColumns;
 
+function isPickerColumns(value: unknown): value is PickerColumns {
+  return pickerColumnOptions.some((option) => option === value);
+}
+
 export function resolvePickerColumns(value: unknown): PickerColumns {
-  return value === 3 ? 3 : defaultPickerColumns;
+  return isPickerColumns(value) ? value : defaultPickerColumns;
+}
+
+/**
+ * 选择抽屉顶部「常用商家」「推荐账户」最多显示几个；
+ * 数据库 app_user.frequent_merchant_count / recommended_account_count 的 check 约束与此保持一致。
+ */
+export const pickerFrequentCountRange = { min: 3, max: 24 } as const;
+export const defaultFrequentMerchantCount = 8;
+export const defaultRecommendedAccountCount = 3;
+
+export function isPickerFrequentCount(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    value >= pickerFrequentCountRange.min &&
+    value <= pickerFrequentCountRange.max
+  );
+}
+
+export function resolvePickerFrequentCount(
+  value: unknown,
+  fallback: number,
+): number {
+  return isPickerFrequentCount(value) ? value : fallback;
+}
+
+/** 选择抽屉的显示偏好（每行数量、常用/推荐数量），存在 app_user，跨设备共用。 */
+export type PickerPreferences = {
+  merchantPickerColumns: PickerColumns;
+  categoryPickerColumns: PickerColumns;
+  accountPickerColumns: PickerColumns;
+  frequentMerchantCount: number;
+  recommendedAccountCount: number;
+};
+
+export const defaultPickerPreferences: PickerPreferences = {
+  merchantPickerColumns: defaultPickerColumns,
+  categoryPickerColumns: defaultPickerColumns,
+  accountPickerColumns: defaultPickerColumns,
+  frequentMerchantCount: defaultFrequentMerchantCount,
+  recommendedAccountCount: defaultRecommendedAccountCount,
+};
+
+/** app_user 里选择抽屉偏好相关的列（select 时一起读）。 */
+export const pickerPreferenceColumns =
+  "merchant_picker_columns, category_picker_columns, account_picker_columns, frequent_merchant_count, recommended_account_count";
+
+export function resolvePickerPreferences(row: {
+  merchant_picker_columns?: unknown;
+  category_picker_columns?: unknown;
+  account_picker_columns?: unknown;
+  frequent_merchant_count?: unknown;
+  recommended_account_count?: unknown;
+}): PickerPreferences {
+  return {
+    merchantPickerColumns: resolvePickerColumns(row.merchant_picker_columns),
+    categoryPickerColumns: resolvePickerColumns(row.category_picker_columns),
+    accountPickerColumns: resolvePickerColumns(row.account_picker_columns),
+    frequentMerchantCount: resolvePickerFrequentCount(
+      row.frequent_merchant_count,
+      defaultFrequentMerchantCount,
+    ),
+    recommendedAccountCount: resolvePickerFrequentCount(
+      row.recommended_account_count,
+      defaultRecommendedAccountCount,
+    ),
+  };
 }
 
 /** 首页问候语可显示节日的国家；数据库 app_user.home_greeting_holiday_countries 的 check 约束与此保持一致。 */
@@ -75,7 +147,7 @@ export function resolveUserThemeKey(value: unknown): {
     : { isFallback: true, value: defaultUserThemeKey };
 }
 
-export type UserProfile = {
+export type UserProfile = PickerPreferences & {
   avatarUrl: string | null;
   displayName: string;
   email: string | null;
@@ -83,9 +155,6 @@ export type UserProfile = {
   status: UserStatus;
   themeKey: UserThemeKey;
   transactionColorScheme: TransactionColorScheme;
-  merchantPickerColumns: PickerColumns;
-  categoryPickerColumns: PickerColumns;
-  accountPickerColumns: PickerColumns;
   homeGreetingEnabled: boolean;
   homeGreetingHolidayCountries: HomeGreetingHolidayCountry[];
 };

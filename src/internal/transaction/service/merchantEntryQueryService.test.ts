@@ -55,7 +55,7 @@ describe("merchantEntryQueryService", () => {
     });
     expect(repository.loadFrequentMerchantCounts).toHaveBeenCalledWith(
       ledgerId,
-      8,
+      24,
     );
     expect(repository.loadMerchantHistory).toHaveBeenCalledWith(
       ledgerId,

@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
-import Box from "@mui/material/Box";
 import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -11,16 +10,25 @@ import ListItemText from "@mui/material/ListItemText";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
-import ToggleButton from "@mui/material/ToggleButton";
-import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import Typography from "@mui/material/Typography";
 import { pickerDrawerMessages as m } from "config/transactionStepFlowMessages";
-import { pickerColumnOptions, type PickerColumns } from "internal/user";
+import {
+  pickerColumnOptions,
+  pickerFrequentCountRange,
+  type PickerColumns,
+} from "internal/user";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { BottomSheetHandle } from "molecules/ui/BottomSheetDrawer/BottomSheetHandle";
 import { designTokens } from "theme/theme";
 import { amountKeypadZIndex } from "theme/zIndex";
+import { PickerSettingSlider } from "./PickerSettingSlider";
 import { suppressPressClick } from "./suppressPressClick";
+
+const frequentCountMarks = [
+  pickerFrequentCountRange.min,
+  12,
+  pickerFrequentCountRange.max,
+].map((value) => ({ value, label: String(value) }));
 
 export type PickerDrawerSettings = {
   actions?: {
@@ -32,6 +40,13 @@ export type PickerDrawerSettings = {
   columns: PickerColumns;
   pending?: boolean;
   onColumnsChange: (columns: PickerColumns) => void;
+  /** 顶部「常用」「推荐」段最多显示几个（只有商家、账户抽屉有）。 */
+  frequentCount?: {
+    label: string;
+    value: number;
+    pending?: boolean;
+    onChange: (count: number) => void;
+  };
 };
 
 export function PickerDrawerHeader({
@@ -131,48 +146,34 @@ export function PickerDrawerHeader({
             </MenuItem>
           ))}
           {!!settings.actions?.length && <Divider />}
-          <Box sx={{ px: 2, py: 1 }}>
-            <Typography
-              variant="caption"
-              color="textSecondary"
-              sx={{ display: "block", fontWeight: 700, mb: 0.5 }}
-            >
-              {m.columns}
-            </Typography>
-            <ToggleButtonGroup
-              aria-busy={settings.pending}
-              aria-label={m.columns}
-              exclusive
-              fullWidth
-              size="small"
-              value={settings.columns}
-              onChange={(_, value: PickerColumns | null) => {
-                if (value !== null) settings.onColumnsChange(value);
-              }}
-              sx={{
-                "& .MuiToggleButton-root": {
-                  flex: 1,
-                  textTransform: "none",
-                  "&.Mui-selected": {
-                    bgcolor: "primary.main",
-                    color: "primary.contrastText",
-                    "@media (hover: none)": {
-                      "&:hover": { bgcolor: "primary.main" },
-                    },
-                    "@media (hover: hover)": {
-                      "&:hover": { bgcolor: "primary.dark" },
-                    },
-                  },
-                },
-              }}
-            >
-              {pickerColumnOptions.map((columns) => (
-                <ToggleButton key={columns} value={columns}>
-                  {m.columnLabel(columns)}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Box>
+          <PickerSettingSlider
+            label={m.columns}
+            value={settings.columns}
+            min={pickerColumnOptions[0]}
+            max={pickerColumnOptions[pickerColumnOptions.length - 1]}
+            marks={pickerColumnOptions.map((value) => ({
+              value,
+              label: String(value),
+            }))}
+            pending={settings.pending}
+            onCommit={(value) => {
+              const columns = pickerColumnOptions.find(
+                (option) => option === value,
+              );
+              if (columns !== undefined) settings.onColumnsChange(columns);
+            }}
+          />
+          {settings.frequentCount && (
+            <PickerSettingSlider
+              label={settings.frequentCount.label}
+              value={settings.frequentCount.value}
+              min={pickerFrequentCountRange.min}
+              max={pickerFrequentCountRange.max}
+              marks={frequentCountMarks}
+              pending={settings.frequentCount.pending}
+              onCommit={settings.frequentCount.onChange}
+            />
+          )}
         </Menu>
       )}
     </>

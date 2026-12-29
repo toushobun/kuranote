@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import { defaultPickerPreferences } from "internal/user";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -71,6 +72,7 @@ describe("createSupabaseCurrentLedgerRepository", () => {
     await expect(
       repository.getContext(userId, "user@example.com"),
     ).resolves.toEqual({
+      pickerPreferences: defaultPickerPreferences,
       currentLedger: null,
       email: "user@example.com",
       ledgers: [],
@@ -138,7 +140,7 @@ describe("createSupabaseCurrentLedgerRepository", () => {
     ).resolves.toMatchObject({ themeKey: "deepSeaStarlight" });
     expect(supabase.queries[0].calls).toContainEqual({
       args: [
-        "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns",
+        "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns, frequent_merchant_count, recommended_account_count",
       ],
       method: "select",
     });

@@ -17,11 +17,20 @@ import type { MerchantStepProps } from "organisms/transactions/MerchantStep/Merc
 export function ReceiptMerchantDrawer({
   picker,
   ...selection
-}: Omit<MerchantStepProps, "onSelect" | "onAddMerchant" | "columns"> & {
+}: Omit<
+  MerchantStepProps,
+  "onSelect" | "onAddMerchant" | "columns" | "frequentCount"
+> & {
   picker: ReturnType<typeof useReceiptMerchantPicker>;
 }) {
   const [managing, setManaging] = useState(false);
-  const { columns, pending, changeColumns } = usePickerColumns("merchant");
+  const {
+    columns,
+    pending,
+    changeColumns,
+    frequentCount,
+    changeFrequentCount,
+  } = usePickerColumns("merchant");
   return (
     <TransactionBottomEditorDrawer
       open={picker.open}
@@ -32,6 +41,15 @@ export function ReceiptMerchantDrawer({
         columns,
         pending,
         onColumnsChange: changeColumns,
+        ...(frequentCount !== undefined && changeFrequentCount
+          ? {
+              frequentCount: {
+                label: pickerDrawerMessages.frequentMerchantCount,
+                value: frequentCount,
+                onChange: changeFrequentCount,
+              },
+            }
+          : {}),
         actions: [
           {
             label: pickerDrawerMessages.manageMerchants,
@@ -45,6 +63,7 @@ export function ReceiptMerchantDrawer({
       <MerchantStep
         {...selection}
         columns={columns}
+        frequentCount={frequentCount}
         onSelect={picker.selectMerchant}
         onAddMerchant={picker.onAddMerchant}
       />

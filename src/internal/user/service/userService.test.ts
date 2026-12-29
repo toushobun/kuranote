@@ -33,6 +33,8 @@ const activeProfile: UserProfile = {
   merchantPickerColumns: 4,
   categoryPickerColumns: 4,
   accountPickerColumns: 4,
+  frequentMerchantCount: 8,
+  recommendedAccountCount: 3,
   homeGreetingEnabled: true,
   homeGreetingHolidayCountries: ["CN"],
 };

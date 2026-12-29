@@ -72,17 +72,16 @@ describe("ReceiptMerchantDrawer", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "换商家" }));
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
-    const three = screen.getByRole("button", { name: "3 个" });
-    const four = screen.getByRole("button", { name: "4 个" });
-    expect(four).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(three);
-    expect(three).toHaveAttribute("aria-pressed", "true");
+    const slider = screen.getByRole("slider", { name: "每行显示" });
+    expect(slider).toHaveAttribute("aria-valuenow", "4");
+    fireEvent.keyDown(slider, { key: "End" });
+    expect(slider).toHaveAttribute("aria-valuenow", "6");
     const data = action.mock.calls[0][1];
     expect(data.get("picker")).toBe("merchant");
-    expect(data.get("columns")).toBe("3");
+    expect(data.get("columns")).toBe("6");
     finish({ error: "测试保存失败" });
     await screen.findByText("测试保存失败");
-    expect(four).toHaveAttribute("aria-pressed", "true");
+    expect(slider).toHaveAttribute("aria-valuenow", "4");
   });
 
   it("设置菜单管理商家在抽屉上叠开商家管理页，关闭后回到抽屉并刷新", () => {

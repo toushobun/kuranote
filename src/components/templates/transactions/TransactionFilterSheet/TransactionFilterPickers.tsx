@@ -199,7 +199,7 @@ export function TransactionFilterMerchantPicker({
   open: boolean;
   selectedMerchantId?: string;
 }) {
-  const { columns } = usePickerColumns("merchant");
+  const { columns, frequentCount } = usePickerColumns("merchant");
   return (
     <FilterPickerDrawer
       onClose={onClose}
@@ -208,6 +208,7 @@ export function TransactionFilterMerchantPicker({
     >
       <MerchantStep
         columns={columns}
+        frequentCount={frequentCount}
         frequentMerchants={filterOptions.frequentMerchants}
         merchantTags={filterOptions.merchantTags}
         merchants={filterOptions.merchants}

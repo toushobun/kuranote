@@ -8,6 +8,7 @@ import {
   useLayoutEffect,
   useState,
 } from "react";
+import { recommendedAccountPrefillLimit } from "internal/transaction";
 import { useTransactionReceiptForm } from "organisms/transactions/TransactionConfirmStep/useTransactionReceiptForm";
 import { useReceiptPhotos } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
 import { useReceiptPhotoEntry } from "./useReceiptPhotoEntry";
@@ -173,6 +174,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
       if (touched || primary?.accountId !== props.offsetEntry.accountId) return;
       const currency = props.offsetEntry.candidates[0]?.accountCurrency;
       const recommended = props.suggestions?.recommendedAccountIds
+        .slice(0, recommendedAccountPrefillLimit)
         .map((id) => props.accounts.find((account) => account.id === id))
         .find((account) => account?.currency === currency);
       if (recommended) {

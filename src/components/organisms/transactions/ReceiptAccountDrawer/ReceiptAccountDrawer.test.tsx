@@ -30,7 +30,7 @@ function drawer(overrides: Partial<AccountStepProps> = {}) {
 }
 
 describe("ReceiptAccountDrawer", () => {
-  it("每行个数按账户单独保存", () => {
+  it("每行个数、推荐显示数量按账户单独保存", () => {
     const action =
       vi.fn<
         (
@@ -46,10 +46,19 @@ describe("ReceiptAccountDrawer", () => {
       { wrapper: ReceiptCreationTestProviders },
     );
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
-    fireEvent.click(screen.getByRole("button", { name: "3 个" }));
+    fireEvent.keyDown(screen.getByRole("slider", { name: "每行显示" }), {
+      key: "Home",
+    });
     const data = action.mock.calls[0][1];
     expect(data.get("picker")).toBe("account");
     expect(data.get("columns")).toBe("3");
+    fireEvent.keyDown(screen.getByRole("slider", { name: "推荐账户显示" }), {
+      key: "ArrowRight",
+    });
+    const countData = action.mock.calls[1][1];
+    expect(countData.get("picker")).toBe("account");
+    expect(countData.get("frequentCount")).toBe("4");
+    expect(countData.get("columns")).toBeNull();
   });
 
   it("设置菜单只有管理账户（新增在管理页），打开后叠在抽屉上，关闭后刷新", () => {

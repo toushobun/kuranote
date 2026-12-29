@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { defaultPickerPreferences } from "internal/user";
 import { routePaths } from "config/paths";
 import { currentLedgerLoadErrorMessages } from "internal/ledger/errors/currentLedger";
 import { getAuthContext } from "internal/shared/auth/authContext";
@@ -155,6 +156,7 @@ describe("getCurrentLedgerContext", () => {
     mocks.createClient.mockResolvedValue(supabase.client);
 
     await expect(getCurrentLedgerContext()).resolves.toEqual({
+      pickerPreferences: defaultPickerPreferences,
       currentLedger: null,
       email: "test@example.com",
       ledgers: [],
@@ -170,7 +172,7 @@ describe("getCurrentLedgerContext", () => {
         calls: [
           {
             args: [
-              "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns",
+              "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns, frequent_merchant_count, recommended_account_count",
             ],
             method: "select",
           },
@@ -219,6 +221,7 @@ describe("getCurrentLedgerContext", () => {
     mocks.createClient.mockResolvedValue(supabase.client);
 
     await expect(getCurrentLedgerContext()).resolves.toEqual({
+      pickerPreferences: defaultPickerPreferences,
       currentLedger: null,
       email: "test@example.com",
       ledgers: [],
@@ -261,6 +264,7 @@ describe("getCurrentLedgerContext", () => {
     mocks.createClient.mockResolvedValue(supabase.client);
 
     await expect(getCurrentLedgerContext()).resolves.toEqual({
+      pickerPreferences: defaultPickerPreferences,
       currentLedger: {
         baseCurrency: "JPY",
         currentUserId: "user-1",

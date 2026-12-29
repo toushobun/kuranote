@@ -4,8 +4,14 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { defaultPickerColumns } from "internal/user";
-import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
+import {
+  defaultPickerColumns,
+  defaultRecommendedAccountCount,
+} from "internal/user";
+import {
+  PickerGridCell,
+  pickerGridMetrics,
+} from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
@@ -65,9 +71,9 @@ export function AccountStep(props: AccountStepProps) {
     );
   }
 
-  const recommended = (props.recommendedAccountIds ?? []).flatMap((id) =>
-    props.accounts.filter((account) => account.id === id),
-  );
+  const recommended = (props.recommendedAccountIds ?? [])
+    .flatMap((id) => props.accounts.filter((account) => account.id === id))
+    .slice(0, props.recommendedCount ?? defaultRecommendedAccountCount);
   const typeSections = accountTypeOptions
     .map((option) => ({
       ...option,
@@ -97,7 +103,7 @@ export function AccountStep(props: AccountStepProps) {
             iconUrl={account.icon_url}
             toneKey={account.id}
             name={account.name}
-            size={columns === 4 ? 40 : 48}
+            size={pickerGridMetrics(columns).icon}
           />
         }
         selected={props.selectedAccount?.id === account.id}

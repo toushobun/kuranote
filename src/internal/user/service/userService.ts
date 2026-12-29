@@ -9,7 +9,7 @@ import {
 import type { UserLedgerDisplayName } from "internal/user/entity/userLedgerDisplayName";
 import type {
   HomeGreetingHolidayCountry,
-  PickerColumns,
+  PickerPreferences,
   TransactionColorScheme,
   UserProfile,
   UserThemeKey,
@@ -27,14 +27,11 @@ import type {
   UserRepository,
 } from "internal/user/repository/userRepository";
 
-export type UpdateCurrentUserProfileInput = {
+export type UpdateCurrentUserProfileInput = Partial<PickerPreferences> & {
   avatarUrl?: string | null;
   displayName?: string;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
-  merchantPickerColumns?: PickerColumns;
-  categoryPickerColumns?: PickerColumns;
-  accountPickerColumns?: PickerColumns;
   homeGreetingEnabled?: boolean;
   homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
 };
@@ -205,6 +202,12 @@ export function createUserService({
     }
     if (input.accountPickerColumns !== undefined) {
       normalizedInput.accountPickerColumns = input.accountPickerColumns;
+    }
+    if (input.frequentMerchantCount !== undefined) {
+      normalizedInput.frequentMerchantCount = input.frequentMerchantCount;
+    }
+    if (input.recommendedAccountCount !== undefined) {
+      normalizedInput.recommendedAccountCount = input.recommendedAccountCount;
     }
     if (input.homeGreetingEnabled !== undefined) {
       normalizedInput.homeGreetingEnabled = input.homeGreetingEnabled;

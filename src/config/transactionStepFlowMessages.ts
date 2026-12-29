@@ -307,7 +307,9 @@ export const offsetEntryMessages = {
 export const pickerDrawerMessages = {
   settings: "设置",
   columns: "每行显示",
-  columnLabel: (columns: number) => `${columns} 个`,
+  frequentMerchantCount: "常用商家显示",
+  recommendedAccountCount: "推荐账户显示",
+  countLabel: (count: number) => `${count} 个`,
   manageMerchants: "管理商家",
   manageCategories: "管理分类",
   manageAccounts: "管理账户",
