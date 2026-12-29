@@ -81,6 +81,8 @@ describe("translateReceiptItemName（#1464）", () => {
 
   it("只认出厂家名时不写备注", () => {
     expect(translateReceiptItemName("森永チョス")).toBe("");
+    expect(translateReceiptItemName("森永")).toBe("");
+    expect(translateReceiptItemName("カルビー 120g")).toBe("");
     expect(translateReceiptItemName("明治ホゲホゲ")).toBe("");
   });
 

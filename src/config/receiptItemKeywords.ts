@@ -195,6 +195,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "wellness",
     icons: ["wellness"],
     names: ["保健", "サプリ"],
     keywords: words(`
@@ -269,6 +270,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     ),
   },
   {
+    key: "home",
     icons: ["furniture"],
     names: ["家具", "家居", "インテリア"],
     keywords: words(`
@@ -287,6 +289,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "electronics",
     icons: ["electronics", "electronics-store", "appliance"],
     names: ["数码", "电子", "デジタル", "ガジェット"],
     keywords: words(`
@@ -303,6 +306,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
   },
   {
     // 书、文具
+    key: "stationery",
     icons: ["books", "reading", "education"],
     names: ["书", "書", "資料", "资料", "文具", "教育"],
     keywords: words(`

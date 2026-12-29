@@ -81,13 +81,20 @@ export function translateReceiptItemName(name: string) {
   const complete = segments.every(
     (segment) => segment.term || !MEANINGFUL.test(segment.text),
   );
-  if (complete)
+  if (complete) {
+    // 只认出厂家名（「森永」「明治」）不算，不写备注。
+    const named = segments.flatMap((segment) =>
+      segment.term && segment.term.kind !== "modifier" ? [segment.term] : [],
+    );
+    if (named.length > 0 && named.every((term) => term.kind === "brand"))
+      return "";
     return segments
       .map((segment) => segment.term?.zh ?? segment.text)
       .join("")
       .trim()
       .replace(TRAILING_COUNT, "");
-  // 认不全时只写认出的商品词；只认出厂家名（「森永」「明治」）不算，不写备注。
+  }
+  // 认不全时只写认出的商品词；只认出厂家名也不写。
   const found = segments.flatMap((segment) => {
     if (segment.term)
       return segment.term.kind === "modifier" ? [] : [segment.term];
