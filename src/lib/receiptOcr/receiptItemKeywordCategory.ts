@@ -2,6 +2,7 @@ import {
   receiptItemKeywordRules,
   type ReceiptItemKeywordRule,
 } from "config/receiptItemKeywords";
+import type { KuraItemIconName } from "config/kuraItemIcons";
 import type { TransactionCategoryOption } from "types/transactions";
 
 type KeywordCategoryOption = Pick<
@@ -31,13 +32,39 @@ export function normalizeReceiptItemText(text: string) {
     .replace(IGNORED, "");
 }
 
+// 5 个字以上的词，OCR 认丢一个字也算对上（「ブルガリア」认成「ルガリア」）。
+const FUZZY_MIN_LENGTH = 5;
+
+// 去掉头尾一个字容易变成别的词（「スプライト」→「フライト」），6 个字以上才允许。
+const FUZZY_EDGE_MIN_LENGTH = 6;
+
+/** 统一写法后的词去掉一个字的各种写法；短词不做（太容易误中）。 */
+export function fuzzyVariants(normalized: string): string[] {
+  const chars = [...normalized];
+  if (chars.length < FUZZY_MIN_LENGTH) return [];
+  const edges = chars.length >= FUZZY_EDGE_MIN_LENGTH;
+  return [
+    ...new Set(
+      chars.flatMap((_, index) =>
+        !edges && (index === 0 || index === chars.length - 1)
+          ? []
+          : [[...chars.slice(0, index), ...chars.slice(index + 1)].join("")],
+      ),
+    ),
+  ];
+}
+
 const normalizedRules = receiptItemKeywordRules.map((rule) => ({
   rule,
   // length 按原写法算（「コーヒー」去掉长音后只剩 2 个字，不能输给「アイス」）。
-  keywords: rule.keywords.map((keyword) => ({
-    text: normalizeReceiptItemText(keyword),
-    length: keyword.normalize("NFKC").length,
-  })),
+  keywords: rule.keywords.map((keyword) => {
+    const text = normalizeReceiptItemText(keyword);
+    return {
+      text,
+      length: keyword.normalize("NFKC").length,
+      variants: fuzzyVariants(text),
+    };
+  }),
   names: rule.names.map(normalizeReceiptItemText),
 }));
 
@@ -45,31 +72,63 @@ type KeywordMatch = {
   entry: (typeof normalizedRules)[number];
   length: number;
   end: number;
+  fuzzy?: boolean;
 };
 
-/** 商品名里命中的规则：关键词越长越优先；一样长时取靠后的（日文复合词中心词在后，如「オレンジジュース」）。 */
+/** 商品名里命中的规则：完整命中优先于认丢一个字；再按关键词越长越优先；一样长时取靠后的（日文复合词中心词在后，如「オレンジジュース」）。 */
 function matchRules(itemName: string): KeywordMatch[] {
   const text = normalizeReceiptItemText(itemName);
   const matches: KeywordMatch[] = [];
   for (const entry of normalizedRules) {
     let best: KeywordMatch | null = null;
     for (const keyword of entry.keywords) {
-      const index = text.lastIndexOf(keyword.text);
-      if (index < 0) continue;
-      const match = {
-        entry,
-        length: keyword.length,
-        end: index + keyword.text.length,
-      };
-      if (!best || compareMatches(match, best) < 0) best = match;
+      const match =
+        exactMatch(entry, keyword, text) ?? fuzzyMatch(entry, keyword, text);
+      if (match && (!best || compareMatches(match, best) < 0)) best = match;
     }
     if (best) matches.push(best);
   }
   return matches.sort(compareMatches);
 }
 
+type NormalizedKeyword = (typeof normalizedRules)[number]["keywords"][number];
+
+function exactMatch(
+  entry: KeywordMatch["entry"],
+  keyword: NormalizedKeyword,
+  text: string,
+): KeywordMatch | null {
+  const index = text.lastIndexOf(keyword.text);
+  return index < 0
+    ? null
+    : { entry, length: keyword.length, end: index + keyword.text.length };
+}
+
+/** 认丢一个字时排在所有完整命中之后。 */
+function fuzzyMatch(
+  entry: KeywordMatch["entry"],
+  keyword: NormalizedKeyword,
+  text: string,
+): KeywordMatch | null {
+  for (const variant of keyword.variants) {
+    const index = text.lastIndexOf(variant);
+    if (index >= 0)
+      return {
+        entry,
+        length: keyword.length,
+        end: index + variant.length,
+        fuzzy: true,
+      };
+  }
+  return null;
+}
+
 function compareMatches(a: KeywordMatch, b: KeywordMatch) {
-  return b.length - a.length || b.end - a.end;
+  return (
+    Number(a.fuzzy ?? false) - Number(b.fuzzy ?? false) ||
+    b.length - a.length ||
+    b.end - a.end
+  );
 }
 
 /** 规则对应到账本里的哪个分类：图标和名称都对上 > 只有图标（按规则顺序）> 只有名称；同档小分类优先。 */
@@ -80,20 +139,20 @@ function findRuleCategory(
   let best: { id: string; score: number } | null = null;
   for (const category of categories) {
     if (category.type !== "expense" || category.systemKey) continue;
-    const iconIndex = category.iconName
-      ? rule.icons.indexOf(
-          category.iconName as ReceiptItemKeywordRule["icons"][number],
-        )
-      : -1;
+    const icon = category.iconName as KuraItemIconName | null | undefined;
+    const iconIndex = icon ? rule.icons.indexOf(icon) : -1;
+    const fallbackIndex = icon ? (rule.fallbackIcons ?? []).indexOf(icon) : -1;
     const categoryName = normalizeReceiptItemText(category.name);
     const nameHit = names.some((name) => categoryName.includes(name));
-    if (iconIndex < 0 && !nameHit) continue;
+    if (iconIndex < 0 && !nameHit && fallbackIndex < 0) continue;
     const tier =
       iconIndex >= 0 && nameHit
         ? 0
         : iconIndex >= 0
           ? 1 + iconIndex
-          : 1 + rule.icons.length;
+          : nameHit
+            ? 1 + rule.icons.length
+            : 2 + rule.icons.length + fallbackIndex;
     const score = tier * 2 + (category.parentId ? 0 : 1);
     if (!best || score < best.score) best = { id: category.id, score };
   }

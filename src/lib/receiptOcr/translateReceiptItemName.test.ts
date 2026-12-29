@@ -60,4 +60,33 @@ describe("translateReceiptItemName（#1464）", () => {
       "麒麟一番榨啤酒罐装350ml",
     );
   });
+
+  it("LIFE 2026-12-29 小票：厂家名和商品分开，牛奶面包卷不当牛奶", () => {
+    expect(translateReceiptItemName("パルテノプレーン２８０")).toBe("希腊酸奶");
+    expect(translateReceiptItemName("パスコ　牛乳ロール　４コ")).toBe(
+      "Pasco牛奶面包卷",
+    );
+    expect(translateReceiptItemName("ロッテカスタードケーキ６")).toBe(
+      "乐天卡仕达蛋糕",
+    );
+    expect(translateReceiptItemName("森永チョイス")).toBe("黄油饼干");
+    expect(translateReceiptItemName("明治ブルガリアフローズン")).toBe(
+      "明治冷冻酸奶",
+    );
+    expect(translateReceiptItemName("オハヨージャージーカフェ")).toBe(
+      "OHAYO咖啡牛奶",
+    );
+    expect(translateReceiptItemName("トマト")).toBe("番茄");
+  });
+
+  it("只认出厂家名时不写备注", () => {
+    expect(translateReceiptItemName("森永チョス")).toBe("");
+    expect(translateReceiptItemName("明治ホゲホゲ")).toBe("");
+  });
+
+  it("OCR 认丢一个字的长商品词也能对上", () => {
+    expect(translateReceiptItemName("ロテカスタードケー6")).toBe("卡仕达蛋糕");
+    // 5 个字的词去掉头尾容易变成别的词，不算
+    expect(translateReceiptItemName("フライドポテト")).toBe("薯条");
+  });
 });
