@@ -282,6 +282,31 @@ describe("guessReceiptItemCategory", () => {
     expect(guessReceiptItemCategory("おむつ", withBaby)).toBe("baby");
   });
 
+  it("宝宝分类拆成奶粉/尿不湿/玩具/宝宝用品时各归各的，不落到子育支援金", () => {
+    const ledger = [
+      ...defaults,
+      category("formula", "奶粉", "baby", "宝宝"),
+      category("diaper", "尿不湿", "baby", "宝宝"),
+      category("goods", "宝宝用品", "pacifier", "宝宝"),
+      category("toy", "玩具", "toy-blocks", "宝宝"),
+    ];
+    const pick = (name: string) => guessReceiptItemCategory(name, ledger);
+    expect(pick("明治ほほえみ らくらくキューブ")).toBe("formula");
+    expect(pick("メリーズパンツ Lサイズ")).toBe("diaper");
+    expect(pick("ピジョン 母乳実感 哺乳びん")).toBe("goods");
+    expect(pick("トミカ")).toBe("toy");
+  });
+
+  it("有「宠物用品」分类时猫砂记那里，猫粮记宠物图标的分类", () => {
+    const ledger = [
+      ...defaults,
+      category("food", "粮", "pet", "宠物"),
+      category("supplies", "宠物用品", "hair-salon", "宠物"),
+    ];
+    expect(guessReceiptItemCategory("固まる猫砂", ledger)).toBe("supplies");
+    expect(guessReceiptItemCategory("キャットフード", ledger)).toBe("food");
+  });
+
   it("图标改过时按分类名找", () => {
     const renamed = [category("drink", "饮料", "default")];
     expect(guessReceiptItemCategory("緑茶", renamed)).toBe("drink");

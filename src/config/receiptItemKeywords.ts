@@ -19,6 +19,8 @@ export type ReceiptItemKeywordRule = {
   key?: ReceiptProductRuleKey;
   icons: readonly KuraItemIconName[];
   names: readonly string[];
+  /** 名称对不上时再按这些名称找（奶粉没有「奶粉」分类时记到「宝宝用品」）。 */
+  fallbackNames?: readonly string[];
   /** 图标、名称都对不上时再按这些图标找（面包没有面包/主食分类时记成食材）。 */
   fallbackIcons?: readonly KuraItemIconName[];
   keywords: readonly string[];
@@ -27,6 +29,8 @@ export type ReceiptItemKeywordRule = {
 function words(text: string) {
   return text.split(/\s+/).filter(Boolean);
 }
+
+const BABY_NAMES = ["宝宝", "婴儿", "育儿", "母婴", "ベビー", "子供"];
 
 const baseRules: readonly ReceiptItemKeywordRule[] = [
   {
@@ -203,26 +207,59 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
       保健品 维生素 蛋白粉
     `),
   },
+  // 母婴：默认分类里的 👶 是「子育支援金」（金融），所以 👶 图标不单独作数，
+  // 先找名称对得上的（奶粉/尿不湿/玩具 → 宝宝用品），都没有时记日用品。
   {
-    // 默认分类里的 👶 是「子育支援金」（金融），所以先找日用品，只有分类名也对得上才用 👶 分类
+    key: "babyFormula",
+    icons: [],
+    names: ["奶粉", "ミルク"],
+    fallbackNames: BABY_NAMES,
+    fallbackIcons: ["pacifier", "toiletries"],
+    keywords: words("粉ミルク 液体ミルク 奶粉"),
+  },
+  {
+    key: "babyDiaper",
+    icons: [],
+    names: ["尿不湿", "纸尿裤", "尿布", "おむつ", "オムツ"],
+    fallbackNames: BABY_NAMES,
+    fallbackIcons: ["pacifier", "toiletries"],
+    keywords: words("おむつ オムツ パンパース メリーズ ムーニー 尿不湿 纸尿裤"),
+  },
+  {
+    key: "toy",
+    icons: ["toy-blocks"],
+    names: ["玩具", "おもちゃ"],
+    fallbackNames: BABY_NAMES,
+    fallbackIcons: ["pacifier"],
+    keywords: words("おもちゃ オモチャ 玩具"),
+  },
+  {
     key: "baby",
-    icons: ["toiletries", "baby"],
-    names: ["宝宝", "婴儿", "育儿", "母婴", "ベビー", "子供"],
-    keywords: words(`
-      おむつ オムツ おしりふき 粉ミルク 液体ミルク 離乳食 ベビー パンパース メリーズ ムーニー
-      尿不湿 纸尿裤 奶粉
-    `),
+    icons: ["pacifier"],
+    names: BABY_NAMES,
+    fallbackIcons: ["toiletries"],
+    keywords: words("おしりふき 離乳食 ベビー"),
   },
   {
     key: "pet",
     icons: ["pet"],
-    names: ["宠物", "ペット", "猫", "狗", "犬"],
+    names: ["宠物", "ペット", "猫", "狗", "犬", "粮"],
     keywords: words(`
-      ペット ペットフード キャットフード ドッグフード 猫砂 ねこ砂 ペットシーツ ちゅーる 猫用 犬用
+      ペット ペットフード キャットフード ドッグフード ちゅーる 猫用 犬用
       宠物 猫粮 狗粮
     `),
   },
   {
+    // 宠物用品（猫砂、尿垫）：有「宠物用品」分类时记那里，否则同宠物粮
+    key: "petSupplies",
+    icons: [],
+    names: ["宠物用品", "ペット用品"],
+    fallbackNames: ["宠物", "ペット"],
+    fallbackIcons: ["pet"],
+    keywords: words("猫砂 ねこ砂 ペットシーツ"),
+  },
+  {
+    key: "tops",
     icons: ["shirt", "dress"],
     names: ["上衣", "衣服", "穿衣", "服装"],
     keywords: words(`
@@ -232,6 +269,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "bottoms",
     icons: ["pants", "dress"],
     names: ["下裤", "裤", "ボトムス", "穿衣", "服装"],
     keywords: words(`
@@ -240,6 +278,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "shoes",
     icons: ["shoes", "dress"],
     names: ["鞋", "靴", "穿衣", "服装"],
     keywords: words(
@@ -247,6 +286,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     ),
   },
   {
+    key: "underwear",
     icons: ["underwear", "dress"],
     names: ["内衣", "下着", "穿衣", "服装"],
     keywords: words(`
@@ -255,6 +295,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "accessory",
     icons: ["jewelry", "dress"],
     names: ["饰品", "配饰", "アクセサリー", "穿衣"],
     keywords: words(`
