@@ -322,6 +322,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
     keywords: words("コピー プリント 印刷 証明写真 打印 复印"),
   },
   {
+    key: "parcel",
     icons: ["parcel"],
     names: ["快递", "邮费", "郵便", "送料"],
     keywords: words(
@@ -403,6 +404,7 @@ const baseRules: readonly ReceiptItemKeywordRule[] = [
   },
   {
     // 默认分类里没有烟，只按分类名找
+    key: "tobacco",
     icons: [],
     names: ["烟", "タバコ", "たばこ"],
     keywords: words("タバコ たばこ 煙草 アイコス 香烟"),
