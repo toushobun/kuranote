@@ -6,6 +6,7 @@ import { fetchClientJson } from "lib/api/clientQuery";
 import { guessReceiptItemCategory } from "lib/receiptOcr/receiptItemKeywordCategory";
 import {
   buildReceiptPhotoDraft,
+  buildReceiptPhotoDraftFromAi,
   receiptItemNote,
   stripReceiptItemQuantity,
 } from "lib/receiptOcr/receiptPhotoDraft";
@@ -20,6 +21,7 @@ import {
   readRememberedReceiptPaymentAccount,
   rememberReceiptPaymentAccount,
 } from "utils/receiptPaymentAccountMemory";
+import { recognizeReceiptWithAi } from "utils/receiptAiClient";
 import type { TransactionStepFlowProps } from "./TransactionStepFlow.types";
 
 export type ReceiptPhotoEntryStatus = "recognizing" | "failed" | null;
@@ -31,7 +33,7 @@ export type ReceiptPhotoRequest = { id: number; file: File };
 type RecognizedItem = { id: number; name: string; label: string };
 
 /**
- * 拍照记账（#1420）：照片加进小票并在手机上本地识别，
+ * 拍照记账（#1420）：照片加进小票，先交给 AI 识别（#1517），不行再在手机上本地识别，
  * 识别出的商家、时间、明细（商品名写进备注）、外税「税费」填进小票。
  */
 export function useReceiptPhotoEntry({
@@ -87,16 +89,42 @@ export function useReceiptPhotoEntry({
     };
   }
 
+  /** #1517：先交给 AI 看照片；没配置、失败或对不上时返回 null。 */
+  async function recognizeWithAi(file: File) {
+    const result = await recognizeReceiptWithAi(
+      file,
+      props.ledgerId,
+      categoryOptions.flatMap((category) =>
+        category.type === "expense" && category.parentId && !category.systemKey
+          ? [
+              {
+                id: category.id,
+                name: category.parentName
+                  ? `${category.parentName}›${category.name}`
+                  : category.name,
+              },
+            ]
+          : [],
+      ),
+    );
+    return result && buildReceiptPhotoDraftFromAi(result, props.merchants);
+  }
+
+  async function recognizeLocally(file: File) {
+    const { recognizeReceipt } =
+      await import("lib/receiptOcr/receiptOcrEngine");
+    return buildReceiptPhotoDraft(
+      await recognizeReceipt(file),
+      props.merchants,
+    );
+  }
+
   async function recognize(file: File) {
     photos.addFiles([file]);
     setStatus("recognizing");
     try {
-      const { recognizeReceipt } =
-        await import("lib/receiptOcr/receiptOcrEngine");
-      const recognized = buildReceiptPhotoDraft(
-        await recognizeReceipt(file),
-        props.merchants,
-      );
+      const recognized =
+        (await recognizeWithAi(file)) ?? (await recognizeLocally(file));
       if (!recognized) throw new Error("receipt not recognized");
       const draft = { ...recognized, items: recognized.items.map(withMemory) };
       const merchant = props.merchants.find(
@@ -142,6 +170,7 @@ export function useReceiptPhotoEntry({
             item.label && byNote.get(item.label),
             // 以前记的日文备注也能对上。
             item.name && byNote.get(item.name),
+            usable(item.categoryId),
             item.name && guessReceiptItemCategory(item.name, categoryOptions),
             merchantCategoryId,
           ]),
@@ -259,7 +288,7 @@ export function useReceiptPhotoEntry({
 
 /**
  * 明细分类按候选顺序取第一个有的：以前记过同样备注（含数量）→ 同一商品名（含相近写法）
- * → 内置关键词词典猜的分类 → 这个商家最常用的分类；都没有时为「未选择分类」。
+ * → AI 选的分类 → 内置关键词词典猜的分类 → 这个商家最常用的分类；都没有时为「未选择分类」。
  */
 export function pickItemCategory(
   candidates: readonly (string | null | undefined | false)[],

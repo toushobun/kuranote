@@ -288,6 +288,10 @@ const routeSpecs: RouteSpec[] = [
         method: "post",
         path: "/item-note-categories",
       },
+      receiptAiRecognitionRoute: {
+        method: "post",
+        path: "/receipt-ai-recognitions",
+      },
       transactionAttachmentsRoute: {
         method: "get",
         path: "/{transactionRecordId}/attachments",

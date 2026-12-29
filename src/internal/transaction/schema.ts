@@ -32,6 +32,8 @@ import {
   type TransactionSpecialStatus,
 } from "internal/transaction/entity/transactionSpecialStatus";
 import { getFormText } from "utils/formData";
+import { receiptAiLimits } from "config/receiptAi";
+import { receiptPaymentMethods } from "lib/receiptOcr/receiptPaymentMethod";
 
 import {
   invalid,
@@ -764,6 +766,51 @@ const itemNoteCategorySchema = z.object({
   note: z.string(),
   categoryId: z.string().uuid(),
 });
+/** #1517：拍照记账 AI 识别。 */
+export const receiptAiRecognitionInputSchema =
+  transactionLedgerQuerySchema.extend({
+    image: z
+      .string()
+      .min(1)
+      .max(receiptAiLimits.maxImageBase64Length)
+      .regex(/^[A-Za-z0-9+/]+={0,2}$/)
+      .openapi({ description: "照片（base64，不含 data: 前缀）" }),
+    mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+    categories: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(100),
+          name: z.string().trim().min(1).max(200),
+        }),
+      )
+      .max(receiptAiLimits.maxCategories)
+      .openapi({ description: "可选的支出分类（名称写「大分类›小分类」）" }),
+  });
+const receiptAiItemSchema = z.object({
+  /** 小票上的商品名原文。 */
+  name: z.string(),
+  /** 中文备注（商品是什么）。 */
+  note: z.string(),
+  amount: z.number().int(),
+  quantity: z.number().int().positive().nullable(),
+  /** 从传入的分类里选的 id；没有合适的为 null。 */
+  categoryId: z.string().nullable(),
+});
+export const receiptAiRecognitionSchema = z.object({
+  storeName: z.string().nullable(),
+  registrationNumber: z.string().nullable(),
+  /** YYYY-MM-DD */
+  date: z.string().nullable(),
+  /** HH:MM */
+  time: z.string().nullable(),
+  total: z.number().int().nullable(),
+  items: z.array(receiptAiItemSchema),
+  /** 外税合计（税込小票为 0）。 */
+  tax: z.number().int(),
+  paymentMethod: z.enum(receiptPaymentMethods).nullable(),
+});
+export type ReceiptAiRecognition = z.infer<typeof receiptAiRecognitionSchema>;
+
 export const itemNoteCategoriesSchema = z.object({
   categories: z.array(itemNoteCategorySchema),
   /** 这个商家最常用的分类（没传商家或商家没有记录时为 null）。 */

@@ -3,6 +3,7 @@ import { requireAuthenticatedUserId } from "internal/shared/auth/authContext";
 import type { ControllerContext } from "internal/shared/http/controllerContext";
 import type {
   itemNoteCategoriesInputSchema,
+  receiptAiRecognitionInputSchema,
   transactionLedgerQuerySchema,
   merchantEntrySuggestionsQuerySchema,
 } from "internal/transaction/schema";
@@ -49,6 +50,21 @@ export async function itemNoteCategoriesHandler(
       .transaction.merchantEntryQueryService.getItemNoteCategories(
         c.req.valid("json"),
       ),
+    200,
+  );
+}
+
+/** #1517：拍照记账 AI 识别。 */
+export async function receiptAiRecognitionHandler(
+  c: ControllerContext<{
+    json: z.infer<typeof receiptAiRecognitionInputSchema>;
+  }>,
+) {
+  requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  return c.json(
+    await c
+      .get("container")
+      .transaction.receiptAiService.recognize(c.req.valid("json")),
     200,
   );
 }

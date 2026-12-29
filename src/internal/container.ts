@@ -2,6 +2,9 @@ import { createDailyExchangeRateRepository } from "internal/exchangeRate/reposit
 import { createDailyExchangeRateService } from "internal/exchangeRate/service/dailyExchangeRateService";
 import { createMerchantEntryQueryService } from "internal/transaction/service/merchantEntryQueryService";
 import { createMerchantEntryRepository } from "internal/transaction/repository/merchantEntryRepository";
+import { createReceiptAiService } from "internal/transaction/service/receiptAiService";
+import { createGeminiReceiptClient } from "internal/transaction/util/geminiReceiptClient";
+import { receiptAiDefaultModel } from "config/receiptAi";
 import { createMerchantPresetRepository } from "internal/merchant/repository/merchantPresetRepository";
 import { createMerchantPresetService } from "internal/merchant/service/merchantPresetService";
 import { getLedgerSetupTemplate } from "internal/ledger/entity/ledgerSetupTemplate/getLedgerSetupTemplate";
@@ -160,6 +163,7 @@ export type RequestContainer = {
     readonly merchantEntryQueryService: ReturnType<
       typeof createMerchantEntryQueryService
     >;
+    readonly receiptAiService: ReturnType<typeof createReceiptAiService>;
     readonly service: ReturnType<typeof createTransactionService>;
     readonly linkedTransactionEditService: ReturnType<
       typeof createLinkedTransactionEditService
@@ -681,6 +685,15 @@ export function createRequestContainer(
               dependencies.supabase,
               dependencies.logger,
             ),
+          }),
+          receiptAiService: createReceiptAiService({
+            currentUserId,
+            ledgerAccessService,
+            client: createGeminiReceiptClient(
+              process.env.GEMINI_API_KEY,
+              process.env.GEMINI_RECEIPT_MODEL || receiptAiDefaultModel,
+            ),
+            logger: dependencies.logger,
           }),
           linkedTransactionEditService: createLinkedTransactionEditService({
             linkedTransactionItemService,

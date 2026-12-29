@@ -174,6 +174,7 @@ export const transactionEntryApiPaths = {
       merchantId,
     })}`,
   itemNoteCategories: "/api/transactions/item-note-categories",
+  receiptAiRecognitions: "/api/transactions/receipt-ai-recognitions",
 };
 
 /** 记账后台上传（#1270）。 */

@@ -5,6 +5,7 @@ import {
 } from "./receiptPaymentMethod";
 import { translateReceiptItemName } from "./translateReceiptItemName";
 import type { ReceiptOcrResult } from "./receiptOcrEngine";
+import type { ReceiptAiRecognition } from "internal/transaction";
 
 type MatchableMerchant = {
   id: string;
@@ -28,6 +29,8 @@ export type ReceiptPhotoDraft = {
     name?: string;
     label?: string;
     quantity?: number;
+    /** AI 从账本分类里选的分类（#1517）。 */
+    categoryId?: string;
   }[];
   /** 外税多出的部分，记一条「税费」明细；没有为 0。 */
   tax: number;
@@ -117,6 +120,59 @@ export function buildReceiptPhotoDraft(
       : [{ amount: fields.total! }],
     tax: splitItems ? receiptItems.tax : 0,
     paymentMethod: detectReceiptPaymentMethod(text),
+  };
+}
+
+/**
+ * #1517：AI 识别结果换成拍照记账的草稿。明细加外税对得上合计（或没认出合计）才逐条，
+ * 否则只记一条合计；AI 没写中文时再用词库翻译。
+ */
+export function buildReceiptPhotoDraftFromAi(
+  result: ReceiptAiRecognition,
+  merchants: readonly MatchableMerchant[],
+): ReceiptPhotoDraft | null {
+  const itemsTotal =
+    result.items.reduce((sum, item) => sum + item.amount, 0) + result.tax;
+  const splitItems =
+    result.items.length > 0 &&
+    (result.total === null || itemsTotal === result.total);
+  if (!splitItems && result.total === null) return null;
+  return {
+    merchantId:
+      matchReceiptMerchant(result.storeName, merchants) ??
+      matchReceiptChainMerchant(
+        result.storeName ?? "",
+        result.registrationNumber,
+        merchants,
+      ),
+    date: result.date,
+    time: result.time,
+    items: splitItems
+      ? result.items.map((item) => {
+          const label = item.note.trim() || translateReceiptItemName(item.name);
+          const quantity = item.quantity ? { quantity: item.quantity } : {};
+          const categoryId = item.categoryId
+            ? { categoryId: item.categoryId }
+            : {};
+          if (!label)
+            return {
+              amount: item.amount,
+              name: item.name,
+              ...quantity,
+              ...categoryId,
+            };
+          return {
+            amount: item.amount,
+            name: item.name,
+            label,
+            ...quantity,
+            ...categoryId,
+            note: receiptItemNote(label, item.quantity ?? undefined),
+          };
+        })
+      : [{ amount: result.total! }],
+    tax: splitItems ? result.tax : 0,
+    paymentMethod: result.paymentMethod,
   };
 }
 

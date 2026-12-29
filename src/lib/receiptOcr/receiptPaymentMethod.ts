@@ -1,17 +1,19 @@
 /** 小票上印的支付方式（拍照记账按它记住用户选的付款账户）。 */
-export type ReceiptPaymentMethod =
-  | "quicpay"
-  | "id"
-  | "nanaco"
-  | "waon"
-  | "edy"
-  | "transit"
-  | "paypay"
-  | "rakuten_pay"
-  | "d_payment"
-  | "au_pay"
-  | "credit"
-  | "cash";
+export const receiptPaymentMethods = [
+  "quicpay",
+  "id",
+  "nanaco",
+  "waon",
+  "edy",
+  "transit",
+  "paypay",
+  "rakuten_pay",
+  "d_payment",
+  "au_pay",
+  "credit",
+  "cash",
+] as const;
+export type ReceiptPaymentMethod = (typeof receiptPaymentMethods)[number];
 
 // 越具体的越靠前：QUICPay/iD 小票上也印「クレジット売上票」，现金找零小票上可能有积分卡字样。
 const patterns: readonly (readonly [ReceiptPaymentMethod, RegExp])[] = [

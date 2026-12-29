@@ -14,6 +14,7 @@ import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddl
 import {
   frequentMerchantsHandler,
   itemNoteCategoriesHandler,
+  receiptAiRecognitionHandler,
   merchantEntrySuggestionsHandler,
 } from "internal/transaction/controller/merchantEntryController";
 import {
@@ -54,6 +55,8 @@ import {
   merchantEntrySuggestionsSchema,
   itemNoteCategoriesInputSchema,
   itemNoteCategoriesSchema,
+  receiptAiRecognitionInputSchema,
+  receiptAiRecognitionSchema,
   frequentMerchantsSchema,
   createTransactionRequestSchema,
   errorResponseSchema,
@@ -197,6 +200,32 @@ export const itemNoteCategoriesRoute = createRoute({
       content: { "application/json": { schema: itemNoteCategoriesSchema } },
       description: "商品名与分类",
     },
+    ...errorResponses,
+  },
+});
+
+export const receiptAiRecognitionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "AI 识别小票照片",
+  description:
+    "拍照记账用（#1517）：照片交给 Gemini，返回店名、日期、合计、每件商品（中文备注、从传入分类里选的分类）、外税与支付方式。没配置 AI 或识别失败时返回 503，网页会退回本地识别。",
+  method: "post",
+  path: "/receipt-ai-recognitions",
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: receiptAiRecognitionInputSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: receiptAiRecognitionSchema },
+      },
+      description: "识别结果",
+    },
+    503: { description: "AI 识别没配置或失败" },
     ...errorResponses,
   },
 });
@@ -438,6 +467,10 @@ transactionRouter.openapi(
   merchantEntrySuggestionsHandler,
 );
 transactionRouter.openapi(itemNoteCategoriesRoute, itemNoteCategoriesHandler);
+transactionRouter.openapi(
+  receiptAiRecognitionRoute,
+  receiptAiRecognitionHandler,
+);
 transactionRouter.openapi(merchantSpendingRoute, getMerchantSpendingHandler);
 // 放在最后：/{transactionRecordId} 会匹配任意单段路径。
 transactionRouter.openapi(
