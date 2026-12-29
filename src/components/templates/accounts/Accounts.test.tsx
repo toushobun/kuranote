@@ -18,6 +18,7 @@ const routerPushMock = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: routerPushMock, replace: routerReplaceMock }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
 afterEach(() => {
@@ -201,6 +202,41 @@ describe("AccountsTemplate", () => {
       <AccountsTemplate {...baseProps} accounts={[bankAccount]} />,
     );
 
+    expect(
+      within(container).getByRole("link", { name: /三菱UFJ银行/ }),
+    ).toHaveAttribute("href", `/accounts/${bankAccount.id}/edit`);
+  });
+
+  it("类型筛选写进网址，点进账户再返回时保持筛选", () => {
+    const { container } = renderWithUserTheme(
+      <AccountsTemplate {...baseProps} accounts={[bankAccount]} />,
+    );
+
+    fireEvent.click(within(container).getByRole("button", { name: "银行卡" }));
+
+    expect(window.location.search).toBe("?type=bank");
+    expect(
+      within(container).getByRole("link", { name: /三菱UFJ银行/ }),
+    ).toHaveAttribute(
+      "href",
+      `/accounts/${bankAccount.id}/edit?returnTo=${encodeURIComponent("/accounts?type=bank")}`,
+    );
+  });
+
+  it("按网址里的类型筛选显示，不认识的类型当作全部", () => {
+    window.history.replaceState(null, "", "/accounts?type=bank");
+    const first = renderWithUserTheme(
+      <AccountsTemplate {...baseProps} accounts={[bankAccount]} />,
+    );
+    expect(
+      within(first.container).getByRole("button", { name: "银行卡" }),
+    ).toHaveClass("MuiChip-filled");
+    first.unmount();
+
+    window.history.replaceState(null, "", "/accounts?type=unknown");
+    const { container } = renderWithUserTheme(
+      <AccountsTemplate {...baseProps} accounts={[bankAccount]} />,
+    );
     expect(
       within(container).getByRole("link", { name: /三菱UFJ银行/ }),
     ).toHaveAttribute("href", `/accounts/${bankAccount.id}/edit`);

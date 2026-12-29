@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { activityLogMessages as m } from "config/activityLogMessages";
 import type {
@@ -25,6 +25,11 @@ import {
   groupActivityDays,
   type ActivitySection,
 } from "utils/activityLogDisplay";
+
+import {
+  saveActivityLogViewSnapshot,
+  takeActivityLogViewSnapshot,
+} from "./activityLogViewSnapshot";
 
 export type ActivityLogFilters = {
   actorUserId: string | null;
@@ -228,6 +233,57 @@ export function useActivityLog({
     [expandedDays, loadDay, loadDayCountsAction, now],
   );
 
+  // 从记录页返回时，恢复点「查看记录」前的筛选、展开与滚动位置。
+  useEffect(() => {
+    const snapshot = takeActivityLogViewSnapshot();
+    if (!snapshot) return;
+    let cancelled = false;
+    async function restore(view: NonNullable<typeof snapshot>) {
+      const generation = ++generationRef.current;
+      setFilters(view.filters);
+      const filtered =
+        view.filters.actorUserId !== null || view.filters.targetType !== null;
+      let known = new Set(initialDayCounts.map(({ day }) => day));
+      if (filtered) {
+        setCountsLoading(true);
+        const state = await loadDayCountsAction(view.filters);
+        if (cancelled || generation !== generationRef.current) return;
+        setCountsLoading(false);
+        if (!state.dayCounts) {
+          setCountsError(state.error ?? m.loadMoreFailed);
+          return;
+        }
+        setDayCounts(state.dayCounts);
+        known = new Set(state.dayCounts.map(({ day }) => day));
+        setDayStates({});
+      }
+      const days = view.days.filter((day) => known.has(day));
+      setExpandedSections(new Set(view.sections));
+      setExpandedDays(new Set(days));
+      await Promise.all(days.map((day) => loadDay(day, null, view.filters)));
+      if (cancelled || generation !== generationRef.current) return;
+      globalThis.requestAnimationFrame(() =>
+        globalThis.scrollTo?.({ top: view.scrollY }),
+      );
+    }
+    void restore(snapshot);
+    return () => {
+      cancelled = true;
+    };
+    // 只在进入页面时恢复一次。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** 点「查看记录」离开前记下当前的浏览状态。 */
+  const rememberView = useCallback(() => {
+    saveActivityLogViewSnapshot({
+      days: [...expandedDays],
+      filters,
+      scrollY: globalThis.scrollY,
+      sections: [...expandedSections],
+    });
+  }, [expandedDays, expandedSections, filters]);
+
   const changeFilters = useCallback(
     (change: Partial<ActivityLogFilters>) => {
       const next = { ...filters, ...change };
@@ -330,6 +386,7 @@ export function useActivityLog({
     members: directory.members,
     names: directory.names,
     openDetail: setSelectedId,
+    rememberView,
     retryDay,
     sections,
     selected,

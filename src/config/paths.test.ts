@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  accountEditHref,
+  accountsListHref,
+  merchantsListHref,
+  returnToWithResult,
+  routePaths,
   merchantResultValues,
   merchantsResultHref,
   accountResultValues,
@@ -141,5 +146,43 @@ describe("transaction entry paths", () => {
     expect(transactionCopyHref({ method: "transfer", recordId: "r-2" })).toBe(
       "/transactions/new?method=transfer&copyFrom=r-2",
     );
+  });
+});
+
+describe("管理列表的返回网址", () => {
+  it("列表网址只带非默认的搜索词 / 筛选", () => {
+    expect(merchantsListHref("  LIFE ")).toBe("/merchants?q=LIFE");
+    expect(merchantsListHref("")).toBe("/merchants");
+    expect(accountsListHref("bank")).toBe("/accounts?type=bank");
+    expect(accountEditHref("a-1", "/accounts?type=bank")).toBe(
+      `/accounts/a-1/edit?returnTo=${encodeURIComponent("/accounts?type=bank")}`,
+    );
+  });
+
+  it("保存后回到列表页时带上保存结果，回到其他页面时原样返回", () => {
+    expect(
+      returnToWithResult(
+        "/merchants?q=LIFE",
+        routePaths.merchants,
+        "updated",
+        "/merchants?result=updated",
+      ),
+    ).toBe("/merchants?q=LIFE&result=updated");
+    expect(
+      returnToWithResult(
+        "/merchants/m-1?returnTo=%2Fmerchants%3Fq%3DLIFE",
+        routePaths.merchants,
+        "updated",
+        "/merchants?result=updated",
+      ),
+    ).toBe("/merchants/m-1?returnTo=%2Fmerchants%3Fq%3DLIFE");
+    expect(
+      returnToWithResult(
+        null,
+        routePaths.accounts,
+        "updated",
+        "/accounts?result=updated",
+      ),
+    ).toBe("/accounts?result=updated");
   });
 });

@@ -10,7 +10,10 @@ import {
   merchantText,
 } from "config/merchantText";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
-import { routePaths } from "config/paths";
+import { listViewParams, merchantsListHref, routePaths } from "config/paths";
+import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
+import { useScrollTopOnChange } from "lib/navigation/useScrollTopOnChange";
+import { useUrlQueryParam } from "lib/navigation/useUrlQueryParam";
 import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
@@ -82,10 +85,15 @@ export function MerchantsTemplate({
   updateAction,
 }: MerchantsTemplateProps) {
   const [addView, setAddView] = useState<"sheet" | "preset" | null>(null);
-  const [keyword, setKeyword] = useState("");
+  // 搜索词写进网址：点进商家再返回时回到刚才的搜索结果。
+  const [keyword, setKeyword] = useUrlQueryParam(listViewParams.query);
   // 商家很多时，输入优先，列表稍后跟上。
   const deferredKeyword = useDeferredValue(keyword);
   const isSearching = normalizeSearchText(deferredKeyword).length > 0;
+  const listHref = merchantsListHref(isSearching ? deferredKeyword : null);
+  const [initialListHref] = useState(listHref);
+  useReturnScrollRestore(initialListHref, listHref);
+  useScrollTopOnChange(deferredKeyword);
   const clearResultParam = useClearQueryParam("result", "count");
   const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(
     saveResult !== null,
@@ -159,6 +167,7 @@ export function MerchantsTemplate({
               canManageMerchants={canManageMerchants}
               keyword={deferredKeyword}
               merchants={merchants}
+              returnTo={listHref}
             />
           ) : hasMerchants || (canManageMerchants && tags.length > 0) ? (
             <MerchantGroupList

@@ -9,7 +9,12 @@ import type {
 
 import { redirect } from "next/navigation";
 
-import { merchantResultValues, merchantsResultHref } from "config/paths";
+import {
+  merchantResultValues,
+  merchantsResultHref,
+  returnToWithResult,
+  routePaths,
+} from "config/paths";
 import { merchantText } from "config/merchantText";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { createRequestContainer } from "internal/container";
@@ -170,11 +175,15 @@ export const updateMerchant: MerchantStateAction =
       return createSuccessState(merchantText.saveSuccess);
     }
     revalidateMerchantMutation(validation.value.merchantId);
-    // 从商家详情页进来时（#1502）保存后回到详情页。
+    // 从商家详情页进来时（#1502）保存后回到详情页；从搜索结果进来时回到搜索结果。
     return redirectAfterGuardedSave(
       formData,
-      getSafeNextPath(formData.get("returnTo")) ??
+      returnToWithResult(
+        getSafeNextPath(formData.get("returnTo")),
+        routePaths.merchants,
+        merchantResultValues.updated,
         merchantsResultHref(merchantResultValues.updated),
+      ),
     );
   };
 
