@@ -88,6 +88,11 @@ describe("translateReceiptItemName（#1464）", () => {
 
   it("OCR 认丢一个字的长商品词也能对上", () => {
     expect(translateReceiptItemName("ロテカスタードケー6")).toBe("卡仕达蛋糕");
+    // 8 个字以上的长词认丢两个字也算
+    expect(translateReceiptItemName("明治ルガリアフローン")).toBe(
+      "明治冷冻酸奶",
+    );
+    expect(translateReceiptItemName("パルテプレーン280")).toBe("希腊酸奶");
     // 5 个字的词去掉头尾容易变成别的词，不算
     expect(translateReceiptItemName("フライドポテト")).toBe("薯条");
   });
