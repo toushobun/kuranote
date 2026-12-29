@@ -1794,6 +1794,7 @@ describe("批量删除明细（#1327）", () => {
       service.voidMany({ ledgerId, transactionRecordIds: ids }),
     ).resolves.toEqual({
       deletedCount: 1,
+      removedIds: [ids[3], ids[0]],
       skipped: { accountArchived: 0, forbidden: 1, linked: 1, notFound: 1 },
     });
     expect(repository.voidMany).toHaveBeenCalledWith(ledgerId, [
@@ -1819,7 +1820,28 @@ describe("批量删除明细（#1327）", () => {
       service.voidMany({ ledgerId, transactionRecordIds: [ids[0]] }),
     ).resolves.toEqual({
       deletedCount: 0,
+      removedIds: [],
       skipped: { accountArchived: 1, forbidden: 0, linked: 0, notFound: 0 },
+    });
+  });
+
+  it("之前已经被删除的记录也算拿掉了，列表可以马上去掉这一行", async () => {
+    const repository = createRepository({
+      listActiveRecordCreators: vi
+        .fn()
+        .mockResolvedValue([{ created_by: userId, id: ids[1] }]),
+      voidMany: vi
+        .fn()
+        .mockResolvedValue([{ outcome: "not_found", record_id: ids[1] }]),
+    });
+    const { service } = createService("member", repository);
+
+    await expect(
+      service.voidMany({ ledgerId, transactionRecordIds: [ids[0], ids[1]] }),
+    ).resolves.toEqual({
+      deletedCount: 0,
+      removedIds: [ids[0], ids[1]],
+      skipped: { accountArchived: 0, forbidden: 0, linked: 0, notFound: 2 },
     });
   });
 

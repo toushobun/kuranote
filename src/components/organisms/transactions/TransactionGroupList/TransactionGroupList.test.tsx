@@ -15,7 +15,10 @@ import {
 } from "@/test/mocks/transactions";
 import { swipeRow } from "@/test/swipeRow";
 import type { TransactionRowProps } from "molecules/transactions/TransactionRow";
-import { ListRowDeleteContext } from "organisms/listSelection/useListRowDelete";
+import {
+  ListRemovedRowsContext,
+  ListRowDeleteContext,
+} from "organisms/listSelection/useListRowDelete";
 
 import { toTransactionLinkCandidates } from "internal/transaction";
 import { TransactionLinkCandidateCards } from "organisms/transactions/TransactionLinkCandidateCards/TransactionLinkCandidateCards";
@@ -46,6 +49,36 @@ const defaultGroup = createTransactionDateGroup({
 });
 
 describe("TransactionGroupList", () => {
+  it("刚删掉的记录马上不显示，删空的日期也不显示", () => {
+    const groups = [
+      createTransactionDateGroup({
+        date: "2026-06-05",
+        items: [
+          createTransactionListItem({ id: "kept", merchant_name: "便利店" }),
+          createTransactionListItem({ id: "removed-1", merchant_name: "超市" }),
+        ],
+        label: "5日（周五）",
+      }),
+      createTransactionDateGroup({
+        date: "2026-06-04",
+        items: [createTransactionListItem({ id: "removed-2" })],
+        label: "4日（周四）",
+      }),
+    ];
+    const { container } = render(
+      <ListRemovedRowsContext.Provider
+        value={new Set(["removed-1", "removed-2"])}
+      >
+        <TransactionGroupList groups={groups} />
+      </ListRemovedRowsContext.Provider>,
+    );
+
+    expect(within(container).getByTestId("row-kept")).toBeInTheDocument();
+    expect(within(container).queryByTestId("row-removed-1")).toBeNull();
+    expect(within(container).queryByTestId("row-removed-2")).toBeNull();
+    expect(within(container).queryByText("4日（周四）")).toBeNull();
+  });
+
   it("显示分组日期标签", () => {
     const { container } = render(
       <TransactionGroupList groups={[defaultGroup]} />,

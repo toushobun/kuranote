@@ -21,14 +21,12 @@ export function toTransactionBatchDeleteFeedback(
       ? m.skipped.accountArchived(skipped.accountArchived)
       : null,
     skipped.forbidden > 0 ? m.skipped.forbidden(skipped.forbidden) : null,
-    skipped.notFound > 0 ? m.skipped.notFound(skipped.notFound) : null,
   ].filter((line) => line !== null);
+  // 之前已经被删除的记录也算删掉了（列表里还显示着只是因为没重新读取）。
+  const removedCount = summary.removedIds.length;
   return {
     description: lines.length > 0 ? lines.join("；") : null,
-    title:
-      summary.deletedCount > 0
-        ? m.deleted(summary.deletedCount)
-        : m.nothingDeleted,
+    title: removedCount > 0 ? m.deleted(removedCount) : m.nothingDeleted,
   };
 }
 
