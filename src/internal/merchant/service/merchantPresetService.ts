@@ -3,6 +3,7 @@ import {
   type LedgerSetupService,
 } from "internal/ledger";
 import type { MerchantMergeOptions } from "internal/merchant/entity/merchantMergeOptions";
+import type { MerchantPresetMatch } from "internal/merchant/entity/merchantPresetMatch";
 import type { MerchantPresetOptions } from "internal/merchant/entity/merchantPresetOptions";
 import {
   merchantErrorCodes,
@@ -24,6 +25,7 @@ import {
 } from "internal/shared/errors/appError";
 import {
   buildMerchantChecklist,
+  findMerchantPresetKeyByName,
   getAddedMerchantPresetKeys,
   getMerchantPresetMatchNames,
 } from "utils/merchantPresets";
@@ -44,6 +46,13 @@ export interface MerchantPresetService {
    * 账本里已有这家预设商家时不重复添加，同样返回名称，由调用方找到已有商家。
    */
   addByName(ledgerId: string, name: string): Promise<string[] | null>;
+  /** 新增商家时名称对上、且账本里还没有的预设商家（#1505）；没有时返回 null。 */
+  matchByName(
+    ledgerId: string,
+    name: string,
+  ): Promise<MerchantPresetMatch | null>;
+  /** 新增商家页「直接添加」（#1505）：按预设添加一家还没添加的商家，返回新商家 ID。 */
+  addByKey(ledgerId: string, key: string): Promise<string>;
   /** 合并商家抽屉的候选：账本里的商家 + 还没添加的预设商家（#1250）。 */
   loadMergeOptions(
     input: ArchiveMerchantServiceInput,
@@ -59,7 +68,7 @@ export function createMerchantPresetService({
 }: {
   merchantService: Pick<
     MerchantService,
-    "assertCanManage" | "getMerchant" | "listMergeOptions"
+    "assertCanManage" | "getMerchant" | "listActiveOptions" | "listMergeOptions"
   >;
   repository: MerchantPresetRepository;
   templateService: Pick<LedgerSetupService, "getTemplate">;
@@ -131,28 +140,56 @@ export function createMerchantPresetService({
       const region = await repository.getRegion(ledgerId);
       const template = templateService.getTemplate(region ?? "jp");
       if (!template) return null;
-      const normalized = normalizeSearchText(name);
-      // 只认唯一指向一家预设商家的名称，同一个别名属于多家时不猜。
-      // 中日拆成两条的同一品牌都对上时，优先账本所在地区的那条。
-      const regionByKey = new Map(
-        template.merchants.map(({ key, regions }) => [key, regions]),
-      );
-      const matches = [...getMerchantPresetMatchNames(template)].filter(
-        ([, names]) =>
-          names.some((value) => normalizeSearchText(value) === normalized),
-      );
-      const match =
-        matches.find(([key]) =>
-          regionByKey.get(key)?.includes(region ?? "jp"),
-        ) ?? matches[0];
-      if (!match) return null;
-      const [key, names] = match;
+      const key = findMerchantPresetKeyByName(template, region, name);
+      if (!key) return null;
       // 已有同名商家时 RPC 会跳过，不修改已有资料。
       await repository.add({
         ledgerId,
         payload: buildLedgerSetupMerchantPayload([key], template),
       });
-      return names;
+      return getMerchantPresetMatchNames(template).get(key) ?? [];
+    },
+    async matchByName(ledgerId, name) {
+      const { region, template, addedKeys } = await loadContext(ledgerId);
+      if (!template) return null;
+      const key = findMerchantPresetKeyByName(template, region, name);
+      const preset = template.merchants.find(
+        (merchant) => merchant.key === key,
+      );
+      if (!preset || addedKeys.includes(preset.key)) return null;
+      const tagNameByKey = new Map(
+        template.merchantTags.map((tag) => [tag.key, tag.name]),
+      );
+      return {
+        aliases: preset.aliases.map(({ alias }) => alias),
+        iconUrl: buildStoredWebsiteIconUrl(preset.websiteUrl),
+        key: preset.key,
+        name: preset.name,
+        tagNames: preset.tagKeys.flatMap(
+          (tagKey) => tagNameByKey.get(tagKey) ?? [],
+        ),
+        websiteUrl: preset.websiteUrl,
+      };
+    },
+    async addByKey(ledgerId, key) {
+      const { template, addedKeys } = await loadContext(ledgerId);
+      const preset = template?.merchants.find(
+        (merchant) => merchant.key === key,
+      );
+      if (!template || !preset || addedKeys.includes(key)) invalidPreset();
+      await repository.add({
+        ledgerId,
+        payload: buildLedgerSetupMerchantPayload([key], template),
+      });
+      const created = (
+        await merchantService.listActiveOptions({ ledgerId })
+      ).find(
+        (merchant) =>
+          normalizeSearchText(merchant.name) ===
+          normalizeSearchText(preset.name),
+      );
+      if (!created) invalidPreset();
+      return created.id;
     },
     async loadMergeOptions(input) {
       const [source, ledgerOptions, { template, addedKeys }] =

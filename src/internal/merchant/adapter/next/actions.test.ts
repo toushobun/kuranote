@@ -17,6 +17,8 @@ import type { MerchantActionState, MerchantStateAction } from "types/merchants";
 
 const mocks = vi.hoisted(() => ({
   addPresets: vi.fn(),
+  addPresetByKey: vi.fn(),
+  matchPreset: vi.fn(),
   loadPresets: vi.fn(),
   archiveMerchant: vi.fn(),
   archiveMerchants: vi.fn(),
@@ -65,6 +67,7 @@ import {
   createMerchantTag,
   fetchMerchantIcon,
   loadMerchantMergeOptions,
+  matchMerchantPreset,
   mergeMerchants,
   reorderMerchantTags,
   reorderMerchants,
@@ -126,6 +129,8 @@ beforeEach(() => {
     merchant: {
       presetService: {
         add: mocks.addPresets,
+        addByKey: mocks.addPresetByKey,
+        matchByName: mocks.matchPreset,
         load: mocks.loadPresets,
         loadMergeOptions: mocks.loadMergeOptions,
         mergeIntoPreset: mocks.mergeIntoPreset,
@@ -378,6 +383,47 @@ describe("Merchant Server Actions", () => {
     await expect(
       runAction(createMerchant, merchantForm({ returnTo })),
     ).rejects.toThrow(`NEXT_REDIRECT:${expected}`);
+  });
+
+  it("直接添加（带 presetKey）按预设添加，不按表单新建，成功后同样返回来源页面", async () => {
+    mocks.addPresetByKey.mockResolvedValue(merchantId);
+    await expect(
+      runAction(
+        createMerchant,
+        merchantForm({ presetKey: "lawson", returnTo: "/transactions/new" }),
+      ),
+    ).rejects.toThrow("NEXT_REDIRECT:/transactions/new");
+    expect(mocks.addPresetByKey).toHaveBeenCalledWith(ledgerId, "lawson");
+    expect(mocks.createMerchant).not.toHaveBeenCalled();
+    expect(mocks.revalidateMerchantMutation).toHaveBeenCalled();
+  });
+
+  it("记一笔内直接添加返回新商家，供选中", async () => {
+    mocks.addPresetByKey.mockResolvedValue(merchantId);
+    mocks.getMerchant.mockResolvedValue({
+      aliases: [],
+      display_name: "ローソン",
+      icon_url: null,
+      id: merchantId,
+      name: "ローソン",
+      note: null,
+      tags: [],
+    });
+    const data = merchantForm({ presetKey: "lawson" });
+    data.set("presentation", "dialog");
+    await expect(runAction(createMerchant, data)).resolves.toMatchObject({
+      createdMerchant: { id: merchantId, name: "ローソン" },
+    });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+
+  it("名称对上预设时返回预设资料，读取失败时返回 null 不打扰", async () => {
+    const preset = { key: "lawson", name: "ローソン" };
+    mocks.matchPreset.mockResolvedValueOnce(preset);
+    await expect(matchMerchantPreset("罗森")).resolves.toBe(preset);
+    expect(mocks.matchPreset).toHaveBeenCalledWith(ledgerId, "罗森");
+    mocks.matchPreset.mockRejectedValueOnce(new Error("boom"));
+    await expect(matchMerchantPreset("罗森")).resolves.toBeNull();
   });
 
   it("弹窗方式一次保存商家和别名并返回成功状态，不跳转", async () => {

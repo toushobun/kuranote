@@ -566,6 +566,36 @@ export const batchArchiveMerchantsRequestSchema = z.object({
   merchantIds: batchIdsSchema,
 });
 
+export const merchantPresetMatchQuerySchema = z.object({
+  name: z.string().trim().min(1).max(merchantNameMaxLength),
+});
+export const merchantPresetParamsSchema = merchantLedgerParamsSchema.extend({
+  presetKey: z.string().regex(presetKeyPattern),
+});
+export const merchantPresetMatchResponseSchema = z.object({
+  preset: z
+    .object({
+      aliases: z.array(z.string()),
+      iconUrl: z.string().nullable(),
+      key: z.string(),
+      name: z.string(),
+      tagNames: z.array(z.string()),
+      websiteUrl: z.string().nullable(),
+    })
+    .nullable(),
+});
+export const merchantPresetCreatedResponseSchema = z.object({
+  merchantId: z.string().uuid(),
+});
+
+/** 新增商家页「直接添加」（#1505）：提交的表单带 presetKey 时按预设添加。 */
+export function parseMerchantPresetKey(formData: FormData) {
+  const presetKey = formData.get("presetKey");
+  return typeof presetKey === "string" && presetKeyPattern.test(presetKey)
+    ? presetKey
+    : null;
+}
+
 export const okResponseSchema = z.object({ ok: z.literal(true) });
 export const errorResponseSchema = z.object({
   error: z.object({

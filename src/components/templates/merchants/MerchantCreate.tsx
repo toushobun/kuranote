@@ -11,6 +11,7 @@ import { MerchantForm } from "organisms/merchants/MerchantForm/MerchantForm";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type {
   MerchantIconStateAction,
+  MerchantPresetMatchAction,
   MerchantStateAction,
   MerchantTag,
 } from "types/merchants";
@@ -29,6 +30,8 @@ export type MerchantCreateTemplateProps = {
   /** 从记一笔搜索不到时带来的关键词，预填到商家名称。 */
   initialName?: string;
   ledgerId: string;
+  /** 名称对上还没添加的预设商家时提醒（#1505）。 */
+  matchPresetAction: MerchantPresetMatchAction;
   returnTo?: string | null;
   tags: MerchantTag[];
 };
@@ -62,6 +65,7 @@ export function MerchantCreateBody({
   fetchIconAction,
   initialName,
   ledgerId,
+  matchPresetAction,
   returnTo = null,
   onCancel,
   formId,
@@ -87,6 +91,7 @@ export function MerchantCreateBody({
           fetchIconAction={fetchIconAction}
           initialName={initialName}
           ledgerId={ledgerId}
+          matchPresetAction={matchPresetAction}
           pending={pending}
           onCancel={onCancel}
           returnTo={returnTo}

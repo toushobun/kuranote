@@ -34,6 +34,11 @@ function setup(
         name: "西松屋1",
       }),
     ),
+    listActiveOptions: vi
+      .fn()
+      .mockResolvedValue([
+        { icon_url: null, id: "created-lawson", name: "ローソン" },
+      ]),
     listMergeOptions: vi.fn().mockResolvedValue({
       options: [],
       sourceRecordCount: 12,
@@ -244,6 +249,63 @@ describe("merchantPresetService", () => {
       );
       expect(repository.getRegion).not.toHaveBeenCalled();
       expect(repository.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("新增商家时名称对上预设 #1505", () => {
+    it("中文别名对上日本预设时返回日文正式名、别名、分类与图标", async () => {
+      const match = await setup().service.matchByName("ledger", " 罗森 ");
+
+      expect(match).toMatchObject({
+        key: "lawson",
+        name: "ローソン",
+        tagNames: ["便利店"],
+        websiteUrl: "https://www.lawson.co.jp/",
+      });
+      expect(match?.aliases).toContain("罗森");
+      expect(match?.iconUrl).toContain("lawson.co.jp");
+    });
+
+    it("中国地区账本对上同一品牌时优先中国版", async () => {
+      expect(
+        (await setup("cn").service.matchByName("ledger", "罗森"))?.key,
+      ).toBe("lawson_cn");
+    });
+
+    it("账本里已有这家预设商家、或没对上时返回 null", async () => {
+      expect(
+        await setup("jp", ["ローソン"]).service.matchByName("ledger", "罗森"),
+      ).toBeNull();
+      expect(
+        await setup().service.matchByName("ledger", "街角的无名小店"),
+      ).toBeNull();
+    });
+
+    it("直接添加按预设写入并返回新商家 ID", async () => {
+      const { service, repository } = setup();
+
+      await expect(service.addByKey("ledger", "lawson")).resolves.toBe(
+        "created-lawson",
+      );
+      expect(repository.add).toHaveBeenCalledWith({
+        ledgerId: "ledger",
+        payload: expect.objectContaining({
+          merchants: [expect.objectContaining({ name: "ローソン" })],
+        }),
+      });
+    });
+
+    it("已添加或不存在的预设拒绝写入", async () => {
+      const added = setup("jp", ["ローソン"]);
+      await expect(
+        added.service.addByKey("ledger", "lawson"),
+      ).rejects.toBeInstanceOf(ValidationError);
+      const unknown = setup();
+      await expect(
+        unknown.service.addByKey("ledger", "no_such_preset"),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(added.repository.add).not.toHaveBeenCalled();
+      expect(unknown.repository.add).not.toHaveBeenCalled();
     });
   });
 

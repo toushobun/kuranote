@@ -3,6 +3,7 @@ import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   createMerchant,
   fetchMerchantIcon,
+  matchMerchantPreset,
 } from "internal/merchant/adapter/next/actions";
 import { loadMerchantCreateView } from "internal/merchant/adapter/next/loadMerchantEditorViews";
 import { getSafeNextPath } from "lib/navigation/safeNextPath";
@@ -30,6 +31,7 @@ export default async function MerchantCreatePage({
       fetchIconAction={fetchMerchantIcon}
       initialName={params.name?.trim() ?? ""}
       ledgerId={view.ledgerId}
+      matchPresetAction={matchMerchantPreset}
       returnTo={returnTo}
       tags={view.tags}
     />

@@ -23,6 +23,7 @@ export type { MerchantExportSummary } from "internal/merchant/entity/merchantExp
 export type { MerchantExportQueryService } from "internal/merchant/service/merchantExportQueryService";
 
 export type { MerchantPresetOptions } from "internal/merchant/entity/merchantPresetOptions";
+export type { MerchantPresetMatch } from "internal/merchant/entity/merchantPresetMatch";
 export type {
   MerchantMergeOption,
   MerchantMergeOptions,
