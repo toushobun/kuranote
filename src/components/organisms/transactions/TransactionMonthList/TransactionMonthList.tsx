@@ -65,7 +65,7 @@ type TransactionMonthListProps = {
    * 每次点击换一个 id；这一组还没读到时先继续读取更多分组。
    */
   focusRequest?: { groupKey: string; id: number } | null;
-  /** 待上传的记账（#1270），只在按月分组、没有筛选时传入。 */
+  /** 待上传的记账（#1270）。筛选、搜索结果只传已有行的改动（不含新增）。 */
   pendingOverlay?: PendingTransactionOverlay;
   timeGroupView: TransactionTimeGroupViewData;
 };
@@ -345,15 +345,15 @@ function TransactionMonthListContent({
           const isExpanded = expandedGroupIds.has(group.id);
           const loadedDateGroups = dateGroupsByGroupId[group.id];
           const dateGroups =
-            loadedDateGroups &&
-            pendingOverlay &&
-            timeGroupView.groupBy === "month"
+            loadedDateGroups && pendingOverlay
               ? applyPendingTransactionOverlay(
                   loadedDateGroups,
                   pendingOverlay,
                   {
                     currency: group.summary.currency,
-                    monthKey: group.key,
+                    ...(timeGroupView.groupBy === "month"
+                      ? { monthKey: group.key }
+                      : {}),
                   },
                 )
               : loadedDateGroups;

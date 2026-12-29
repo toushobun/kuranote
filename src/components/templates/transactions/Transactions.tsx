@@ -116,7 +116,6 @@ export function TransactionsTemplate({
   );
   const router = useRouter();
   const clearResultParam = useClearQueryParam("result");
-  const pendingOverlay = usePendingTransactionOverlay();
 
   const {
     activeFilterChips,
@@ -156,6 +155,10 @@ export function TransactionsTemplate({
     loadMoreGroupsAction,
     returnTo,
     timeGroupView,
+  });
+  // 有筛选、自定义分组时不知道新增的记录是否符合条件，只叠加已有行的改动。
+  const pendingOverlay = usePendingTransactionOverlay({
+    includeAddedRows: !hasActiveDisplaySettings,
   });
 
   const merchantTotal = useMerchantFilterTotal({
@@ -297,9 +300,7 @@ export function TransactionsTemplate({
                     .join("|")}`}
                   loadGroupItemsAction={loadGroupItems}
                   loadMoreGroupsAction={loadMoreGroups}
-                  pendingOverlay={
-                    hasActiveDisplaySettings ? undefined : pendingOverlay
-                  }
+                  pendingOverlay={pendingOverlay}
                   timeGroupView={groupView}
                 />
               </ListBatchDeleteScope>
