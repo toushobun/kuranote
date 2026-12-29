@@ -10249,6 +10249,19 @@ with args as (
           and strpos(lower(btrim(ma.alias, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
     ) as ids
 )
+, matched_categories as materialized (
+    select c.id
+    from public.category c
+    left join public.category pc
+      on pc.id = c.parent_id and pc.ledger_id = c.ledger_id
+    cross join args
+    where c.ledger_id = p_ledger_id
+      and args.term <> ''
+      and (
+          strpos(lower(c.name), args.term) > 0
+          or strpos(lower(coalesce(pc.name, '')), args.term) > 0
+      )
+)
 select
     tr.id as record_id,
     tr.transaction_at,
@@ -10262,7 +10275,13 @@ left join public.ledger_member_display_setting setting
   on setting.ledger_id = tr.ledger_id and setting.user_id = tr.created_by
 left join lateral (
     select
-        (array_agg(ti.note order by ti.sort_order, ti.id))[1] as first_note,
+        coalesce(bool_or(
+            (select term from args) <> ''
+            and (
+                strpos(lower(coalesce(ti.note, '')), (select term from args)) > 0
+                or ti.category_id in (select id from matched_categories)
+            )
+        ), false) as has_item_match,
         coalesce(bool_or(
             ti.category_id is null
             and (select amount_term from args) ~ '[0-9]'
@@ -10302,7 +10321,8 @@ where tr.ledger_id = p_ledger_id
               or tr.merchant_id = any(alias_merchants.ids)
           )
       )
-      or strpos(lower(left(btrim(coalesce(case when tr.type = 'normal' then coalesce(tr.note, amounts.first_note) else tr.note end, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
+      or amounts.has_item_match
+      or strpos(lower(left(btrim(coalesce(tr.note, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
       or strpos(lower(left(btrim(coalesce(nullif(btrim(setting.display_name, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), ''), au.display_name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
       or (
           args.amount_term ~ '[0-9]'

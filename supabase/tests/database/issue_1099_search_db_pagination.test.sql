@@ -33,7 +33,7 @@ from (
     from generate_series(1, 23) seq
 ) item;
 
--- 记录备注为 NULL 时只取首条明细备注；普通记录同时验证整笔净额和明细金额。
+-- 记录备注与每条明细备注都参与搜索；普通记录同时验证整笔净额和明细金额。
 insert into public.transaction_record (
     id, ledger_id, type, transaction_at, merchant_id, title, note, created_by, updated_by
 )
@@ -292,13 +292,13 @@ select results_eq(
     '交易时间、创建时间、记录 ID 依次倒序');
 
 select is((pg_temp.search_page('1099首明细备注')->>'totalCount')::integer, 1,
-    '记录备注为空时采用第一条明细备注');
-select is((pg_temp.search_page('1099后续明细备注')->>'totalCount')::integer, 0,
-    '不会用第二条明细备注替代第一条');
+    '第一条明细备注可被搜索');
+select is((pg_temp.search_page('1099后续明细备注')->>'totalCount')::integer, 1,
+    '第二条及以后的明细备注也能命中整张小票');
 select is((pg_temp.search_page('1099记录备注优先')->>'totalCount')::integer, 1,
-    '记录备注优先于明细备注');
-select is((pg_temp.search_page('1099明细被覆盖')->>'totalCount')::integer, 0,
-    '记录有备注时不会额外搜索明细备注');
+    '记录备注可被搜索');
+select is((pg_temp.search_page('1099明细被覆盖')->>'totalCount')::integer, 1,
+    '记录有备注时明细备注也能命中');
 select is((pg_temp.search_page('1099尾部不可匹配')->>'totalCount')::integer, 0,
     '字段超过 80 字的后半段不命中');
 select is((pg_temp.search_page('1099长备注空白')->>'totalCount')::integer, 1,
