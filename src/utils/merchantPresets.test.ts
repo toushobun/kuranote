@@ -8,15 +8,20 @@ import {
 describe("merchantPresets", () => {
   const template = getLedgerSetupTemplate("jp")!;
   it("正式同名仍判重，跨商家的歧义别名不判重", () => {
-    expect(getAddedMerchantPresetKeys(template, ["邮局"], ["邮局"])).toContain(
-      "post_office",
-    );
+    expect(
+      getAddedMerchantPresetKeys(template, ["郵便局"], ["郵便局"]),
+    ).toContain("post_office");
     expect(
       getAddedMerchantPresetKeys(template, ["中国邮政", "邮局"], ["中国邮政"]),
     ).not.toContain("post_office");
     expect(
       getAddedMerchantPresetKeys(template, ["邮局"], ["邮局"]),
     ).not.toContain("china_post");
+  });
+  it("中日拆开的同一品牌共用的中文名仍判重，两条都算已添加", () => {
+    const added = getAddedMerchantPresetKeys(template, ["优衣库"]);
+    expect(added).toContain("uniqlo");
+    expect(added).toContain("uniqlo_cn");
   });
   it("按模板标签排序，保留图标并显示别名而不显示网址", () => {
     const checklist = buildMerchantChecklist(template);

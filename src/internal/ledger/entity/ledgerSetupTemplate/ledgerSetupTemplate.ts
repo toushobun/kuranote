@@ -52,6 +52,8 @@ export type LedgerSetupMerchantTemplate = {
   websiteUrl: string | null;
   regions: readonly LedgerSetupRegion[];
   generic?: boolean;
+  /** 中日两边都有的日本品牌拆成两条（日文名 / 中文名）时，中国版填日本版的 key，共用的名称仍用于判重。 */
+  brandKey?: string;
 };
 
 /** 地区账户候选。现金候选的第一项是该地区的默认现金账户。 */

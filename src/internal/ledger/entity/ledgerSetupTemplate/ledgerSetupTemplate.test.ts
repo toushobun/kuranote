@@ -42,7 +42,7 @@ describe("地区模板", () => {
   });
   it("按地区提供账户候选，币种不是模板入口", () => {
     expect(template.region).toBe("jp");
-    expect(template.version).toBe(5);
+    expect(template.version).toBe(6);
     expect(getLedgerSetupTemplate("JPY")).toBeNull();
     expect(
       getLedgerSetupTemplate("cn")?.accountCandidatesByRegion.cn.e_money,
@@ -51,24 +51,27 @@ describe("地区模板", () => {
     expect(template.accountCandidatesByRegion.cn.cash).toEqual(["人民币现金"]);
     expect(ledgerSetupAccountTypes).toHaveLength(4);
   });
-  it("商家唯一目录收录日本115家和中国独有79家", () => {
-    expect(template.merchants).toHaveLength(194);
+  it("商家唯一目录收录日本337家和中国独有91家", () => {
+    expect(template.merchants).toHaveLength(428);
     expect(
       template.merchants.filter((m) => m.regions.includes("jp")),
-    ).toHaveLength(115);
+    ).toHaveLength(337);
     expect(
       template.merchants.filter((m) => !m.regions.includes("jp")),
-    ).toHaveLength(79);
-    expect(new Set(template.merchants.map((m) => m.key)).size).toBe(194);
+    ).toHaveLength(91);
+    expect(new Set(template.merchants.map((m) => m.key)).size).toBe(428);
     expect(getLedgerSetupTemplate("cn")?.merchants).toBe(template.merchants);
   });
-  it("7个分类中只有前4类默认勾选", () => {
+  it("10个分类中只有前4类默认勾选", () => {
     expect(template.merchantTags.map((t) => t.name)).toEqual([
       "超市",
       "便利店",
       "餐饮",
       "购物订阅",
+      "百货商场",
       "交通",
+      "旅行住宿",
+      "娱乐休闲",
       "生活缴费",
       "公共服务",
     ]);
@@ -80,7 +83,27 @@ describe("地区模板", () => {
       false,
       false,
       false,
+      false,
+      false,
+      false,
     ]);
+  });
+  it("日本商家正式名用日文，原中文名留作别名", () => {
+    const merchant = (key: string) =>
+      template.merchants.find((m) => m.key === key)!;
+    expect(merchant("aeon")).toMatchObject({ name: "イオン" });
+    expect(merchant("aeon").aliases).toContainEqual({
+      alias: "永旺",
+      locale: "zh",
+    });
+    expect(merchant("seven_eleven")).toMatchObject({
+      name: "セブン-イレブン",
+      regions: ["jp"],
+    });
+    expect(merchant("seven_eleven_cn")).toMatchObject({
+      name: "711",
+      regions: ["cn"],
+    });
   });
   it("共用商家只定义一次，跨分类保留全部标签", () => {
     expect(template.merchants.find((m) => m.key === "apple")).toMatchObject({

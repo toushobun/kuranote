@@ -133,10 +133,18 @@ export function createMerchantPresetService({
       if (!template) return null;
       const normalized = normalizeSearchText(name);
       // 只认唯一指向一家预设商家的名称，同一个别名属于多家时不猜。
-      const match = [...getMerchantPresetMatchNames(template)].find(
+      // 中日拆成两条的同一品牌都对上时，优先账本所在地区的那条。
+      const regionByKey = new Map(
+        template.merchants.map(({ key, regions }) => [key, regions]),
+      );
+      const matches = [...getMerchantPresetMatchNames(template)].filter(
         ([, names]) =>
           names.some((value) => normalizeSearchText(value) === normalized),
       );
+      const match =
+        matches.find(([key]) =>
+          regionByKey.get(key)?.includes(region ?? "jp"),
+        ) ?? matches[0];
       if (!match) return null;
       const [key, names] = match;
       // 已有同名商家时 RPC 会跳过，不修改已有资料。

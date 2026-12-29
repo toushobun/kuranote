@@ -13015,7 +13015,7 @@ begin
        or jsonb_typeof(p_payload -> 'multiAccountPaymentEnabled') is distinct from 'boolean'
        or jsonb_array_length(p_payload -> 'accounts') > 50
        or jsonb_array_length(p_payload -> 'merchantTags') > 50
-       or jsonb_array_length(p_payload -> 'merchants') > 300 then
+       or jsonb_array_length(p_payload -> 'merchants') > 600 then
         raise exception 'ledger_setup_payload_invalid'
             using errcode = '22023', detail = 'ledger_setup_payload_invalid';
     end if;
