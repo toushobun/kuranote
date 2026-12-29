@@ -190,3 +190,8 @@ function isCurrentPathProtectedRoute() {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   );
 }
+
+/** Provider 外（公开页、单元测试）退回默认主题，只读取当前主题时用。 */
+export function useUserThemeKeyOrDefault(): UserThemeKey {
+  return useContext(UserThemeContext)?.themeKey ?? defaultUserThemeKey;
+}
