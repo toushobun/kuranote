@@ -6671,19 +6671,14 @@ CREATE OR REPLACE FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" 
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    with candidates as (
-        select r.id, r.transaction_at, r.created_at, t.tier
+    with picked as (
+        select r.id, r.transaction_at, r.created_at
         from public.transaction_record r
-        cross join lateral (select public.entry_habit_tier(r.id, r.created_by) as tier) t
         where r.ledger_id = p_ledger_id and r.merchant_id = p_merchant_id
           and r.status = 'active'
           and public.current_user_is_active_ledger_member(p_ledger_id)
-          and t.tier is not null
-    ), picked as (
-        select c.id, c.transaction_at, c.created_at
-        from candidates c
-        where c.tier = (select min(tier) from candidates)
-        order by c.transaction_at desc, c.created_at desc, c.id desc
+          and public.entry_habit_tier(r.id, r.created_by) = 1
+        order by r.transaction_at desc, r.created_at desc, r.id desc
         limit greatest(p_limit, 0)
     )
     select coalesce(jsonb_agg(jsonb_build_object(
@@ -7267,18 +7262,16 @@ begin
   if source_account is null then return null; end if;
 
   -- 先用原商家索引定位关联历史，首次报销才聚合账本的报销关联。
-  -- 关联历史按记账人习惯：先看自己亲手记的，没有再看其他成员亲手记的；导入的不算。
+  -- 关联历史只看自己亲手记的；其他成员的和导入的都不算。
   select h.merchant_id into preferred_merchant
-    from (select h0.*, min(h0.habit_tier) over () as best_tier
-      from public.transaction_offset_merchant_history(p_ledger_id, p_kind, source.merchant_id) h0) h
-    where h.habit_tier = h.best_tier
+    from public.transaction_offset_merchant_history(p_ledger_id, p_kind, source.merchant_id) h
+    where h.habit_tier = 1
     group by h.merchant_id
     order by count(*) desc, max(h.transaction_at) desc, h.merchant_id limit 1;
   if preferred_merchant is null and p_kind = 'reimbursement' then
     select h.merchant_id into preferred_merchant
-      from (select h0.*, min(h0.habit_tier) over () as best_tier
-        from public.transaction_offset_merchant_history(p_ledger_id, p_kind) h0) h
-      where h.habit_tier = h.best_tier
+      from public.transaction_offset_merchant_history(p_ledger_id, p_kind) h
+      where h.habit_tier = 1
       group by h.merchant_id
       order by count(*) desc, max(h.transaction_at) desc, h.merchant_id limit 1;
   end if;
