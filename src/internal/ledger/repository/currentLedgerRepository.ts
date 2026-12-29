@@ -16,7 +16,8 @@ import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 import {
-  resolvePickerColumns,
+  pickerPreferenceColumns,
+  resolvePickerPreferences,
   resolveTransactionColorScheme,
   resolveUserThemeKey,
   type TransactionColorScheme,
@@ -57,7 +58,7 @@ export function createSupabaseCurrentLedgerRepository(
       const appUserQuery = supabase
         .from("app_user")
         .select(
-          "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns",
+          `current_ledger_id, transaction_color_scheme, theme_key, ${pickerPreferenceColumns}` as const,
         )
         .eq("id", userId);
       type AppUserRows = QueryData<typeof appUserQuery>;
@@ -104,29 +105,9 @@ export function createSupabaseCurrentLedgerRepository(
 
       const appUserRows: AppUserRows = appUserData ?? [];
       const preferenceRow = appUserRows[0];
-      const pickerPreferences = {
-        ...(preferenceRow?.merchant_picker_columns !== undefined
-          ? {
-              merchantPickerColumns: resolvePickerColumns(
-                preferenceRow.merchant_picker_columns,
-              ),
-            }
-          : {}),
-        ...(preferenceRow?.category_picker_columns !== undefined
-          ? {
-              categoryPickerColumns: resolvePickerColumns(
-                preferenceRow.category_picker_columns,
-              ),
-            }
-          : {}),
-        ...(preferenceRow?.account_picker_columns !== undefined
-          ? {
-              accountPickerColumns: resolvePickerColumns(
-                preferenceRow.account_picker_columns,
-              ),
-            }
-          : {}),
-      };
+      const pickerPreferences = preferenceRow
+        ? resolvePickerPreferences(preferenceRow)
+        : undefined;
       const storedCurrentLedgerId = appUserRows.find(
         (row) => typeof row.current_ledger_id === "string",
       )?.current_ledger_id;
@@ -208,7 +189,7 @@ export function createSupabaseCurrentLedgerRepository(
         currentLedger: currentLedger ?? ledgers[0] ?? null,
         ...(transactionColorScheme ? { transactionColorScheme } : {}),
         ...(themeKey ? { themeKey } : {}),
-        ...pickerPreferences,
+        ...(pickerPreferences ? { pickerPreferences } : {}),
       };
     },
 

@@ -24,6 +24,8 @@ const profileRow = {
   merchant_picker_columns: 4,
   category_picker_columns: 4,
   account_picker_columns: 4,
+  frequent_merchant_count: 8,
+  recommended_account_count: 3,
   home_greeting_enabled: true,
   home_greeting_holiday_countries: ["CN"],
 };
@@ -53,6 +55,8 @@ describe("createSupabaseUserRepository.findById", () => {
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
+      frequentMerchantCount: 8,
+      recommendedAccountCount: 3,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });
@@ -125,6 +129,8 @@ describe("createSupabaseUserRepository.findById", () => {
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
+      frequentMerchantCount: 8,
+      recommendedAccountCount: 3,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });
@@ -182,6 +188,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
+      frequentMerchantCount: 8,
+      recommendedAccountCount: 3,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });
@@ -352,6 +360,8 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
+      frequentMerchantCount: 8,
+      recommendedAccountCount: 3,
       homeGreetingEnabled: true,
       homeGreetingHolidayCountries: ["CN"],
     });

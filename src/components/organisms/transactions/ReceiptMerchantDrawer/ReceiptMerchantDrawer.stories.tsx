@@ -50,7 +50,79 @@ export const ThreeColumns: Story = {
   name: "每行 3 个",
   decorators: [
     (Story) => (
-      <PickerColumnsProvider initialMerchantColumns={3}>
+      <PickerColumnsProvider initialPreferences={{ merchantPickerColumns: 3 }}>
+        <Story />
+      </PickerColumnsProvider>
+    ),
+  ],
+};
+
+export const SixColumns: Story = {
+  name: "每行 6 个",
+  decorators: [
+    (Story) => (
+      <PickerColumnsProvider initialPreferences={{ merchantPickerColumns: 6 }}>
+        <Story />
+      </PickerColumnsProvider>
+    ),
+  ],
+};
+
+const realNames = [
+  "セブン-イレブン",
+  "ファミリーマート",
+  "ローソン",
+  "Amazon",
+  "楽天市場",
+  "無印良品",
+  "UNIQLO",
+  "マツモトキヨシ",
+  "JR东日本",
+  "東京メトロ",
+  "スターバックス",
+  "マクドナルド",
+  "すき家",
+  "サイゼリヤ",
+  "イオン",
+  "西友",
+  "ドン・キホーテ",
+  "ヨドバシカメラ",
+  "ビックカメラ",
+  "ダイソー",
+  "Apple",
+  "Netflix",
+  "东京电力",
+  "东京燃气",
+  "公司",
+  "ニトリ",
+  "コストコ",
+  "成城石井",
+];
+const realMerchants = realNames.map((name, index) => ({
+  ...flowFixture.merchants[index % flowFixture.merchants.length],
+  id: `real-${index}`,
+  name,
+  icon_url: null,
+  tags: [flowFixture.merchantTags[index % flowFixture.merchantTags.length]],
+}));
+
+export const SixColumnsManyFrequent: Story = {
+  name: "每行 6 个 · 常用 24 个",
+  args: {
+    merchants: realMerchants,
+    frequentMerchants: realMerchants.slice(0, 24).map((merchant, index) => ({
+      merchantId: merchant.id,
+      recordCount: 100 - index,
+    })),
+  },
+  decorators: [
+    (Story) => (
+      <PickerColumnsProvider
+        initialPreferences={{
+          merchantPickerColumns: 6,
+          frequentMerchantCount: 24,
+        }}
+      >
         <Story />
       </PickerColumnsProvider>
     ),

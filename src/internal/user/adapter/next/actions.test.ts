@@ -383,7 +383,7 @@ describe("updatePickerColumns", () => {
   it("非法值不执行写库", async () => {
     const data = new FormData();
     data.set("picker", "category");
-    data.set("columns", "5");
+    data.set("columns", "7");
     expect(await updatePickerColumns({}, data)).toMatchObject({
       error: userErrorMessages.pickerColumnsInvalid,
     });

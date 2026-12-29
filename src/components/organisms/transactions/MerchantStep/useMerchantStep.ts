@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { defaultFrequentMerchantCount } from "internal/user";
 import { matchMerchantKeyword } from "utils/merchants";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
 import type { MerchantStepProps } from "./MerchantStep.types";
@@ -8,10 +9,15 @@ export function useMerchantStep({
   merchants,
   merchantTags,
   frequentMerchants,
+  frequentCount = defaultFrequentMerchantCount,
   selectedMerchantId,
 }: Pick<
   MerchantStepProps,
-  "merchants" | "merchantTags" | "frequentMerchants" | "selectedMerchantId"
+  | "merchants"
+  | "merchantTags"
+  | "frequentMerchants"
+  | "frequentCount"
+  | "selectedMerchantId"
 >) {
   const [search, setSearch] = useState("");
   const keyword = search.trim();
@@ -25,10 +31,12 @@ export function useMerchantStep({
     );
     return match ? [{ merchant, subtitle: match.caption }] : [];
   });
-  const frequent = frequentMerchants.flatMap((item) => {
-    const merchant = byId.get(item.merchantId);
-    return merchant ? [merchant] : [];
-  });
+  const frequent = frequentMerchants
+    .flatMap((item) => {
+      const merchant = byId.get(item.merchantId);
+      return merchant ? [merchant] : [];
+    })
+    .slice(0, frequentCount);
   // 预设添加后的刷新可能先收到商家数据，再收到标签列表。
   const allTags = [
     ...unique.flatMap((merchant) => merchant.tags),

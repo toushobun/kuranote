@@ -179,26 +179,34 @@ describe("MerchantStep", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("常用商家直接显示传入数据，不在前端重复截取", () => {
-    const merchants = Array.from({ length: 10 }, (_, index) => ({
-      ...flowFixture.merchants[0],
-      id: `merchant-${index}`,
-      name: `商家${index}`,
-      searchTexts: [{ kind: "formal" as const, text: `商家${index}` }],
-    }));
-    setup({
-      merchants,
-      frequentMerchants: merchants.map((merchant) => ({
-        merchantId: merchant.id,
-        recordCount: 1,
-      })),
-    });
-    expect(
-      within(screen.getByRole("group", { name: "常用" })).getAllByRole(
-        "button",
-      ),
-    ).toHaveLength(10);
-  });
+  it.each([
+    [undefined, 8],
+    [3, 3],
+    [24, 10],
+  ])(
+    "常用商家按设置的显示数量 %s 截取（传入 10 个）",
+    (frequentCount, shown) => {
+      const merchants = Array.from({ length: 10 }, (_, index) => ({
+        ...flowFixture.merchants[0],
+        id: `merchant-${index}`,
+        name: `商家${index}`,
+        searchTexts: [{ kind: "formal" as const, text: `商家${index}` }],
+      }));
+      setup({
+        merchants,
+        frequentCount,
+        frequentMerchants: merchants.map((merchant) => ({
+          merchantId: merchant.id,
+          recordCount: 1,
+        })),
+      });
+      expect(
+        within(screen.getByRole("group", { name: "常用" })).getAllByRole(
+          "button",
+        ),
+      ).toHaveLength(shown);
+    },
+  );
   it("多标签商家出现在两个标签段，搜索时去重", () => {
     setup({
       merchants: [

@@ -8,10 +8,11 @@ import {
 import type { UserLedgerDisplayName } from "internal/user/entity/userLedgerDisplayName";
 import {
   resolveHomeGreetingHolidayCountries,
-  resolvePickerColumns,
+  pickerPreferenceColumns,
+  resolvePickerPreferences,
   type HomeGreetingHolidayCountry,
   resolveTransactionColorScheme,
-  type PickerColumns,
+  type PickerPreferences,
   resolveUserThemeKey,
   type TransactionColorScheme,
   type UserProfile,
@@ -24,14 +25,11 @@ import {
   type LedgerDisplayNameConflictCode,
 } from "internal/user/errors";
 
-export type UpdateUserProfileInput = {
+export type UpdateUserProfileInput = Partial<PickerPreferences> & {
   avatarUrl?: string | null;
   displayName?: string;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
-  merchantPickerColumns?: PickerColumns;
-  categoryPickerColumns?: PickerColumns;
-  accountPickerColumns?: PickerColumns;
   homeGreetingEnabled?: boolean;
   homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
   updatedBy: string;
@@ -99,6 +97,8 @@ type AppUserRow = {
   merchant_picker_columns: number;
   category_picker_columns: number;
   account_picker_columns: number;
+  frequent_merchant_count: number;
+  recommended_account_count: number;
   home_greeting_enabled: boolean;
   home_greeting_holiday_countries: string[];
 };
@@ -152,9 +152,7 @@ function toUserProfile(row: AppUserRow, logger: Logger): UserProfile {
     id: row.id,
     status: toUserStatus(row.status),
     themeKey: toUserThemeKey(row.theme_key, logger, row.id),
-    merchantPickerColumns: resolvePickerColumns(row.merchant_picker_columns),
-    categoryPickerColumns: resolvePickerColumns(row.category_picker_columns),
-    accountPickerColumns: resolvePickerColumns(row.account_picker_columns),
+    ...resolvePickerPreferences(row),
     homeGreetingEnabled: row.home_greeting_enabled,
     homeGreetingHolidayCountries: resolveHomeGreetingHolidayCountries(
       row.home_greeting_holiday_countries,
@@ -216,7 +214,7 @@ function toRows<T>(data: unknown, toRow: (row: unknown) => T | null) {
 }
 
 const userProfileColumns =
-  "id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, merchant_picker_columns, category_picker_columns, account_picker_columns, home_greeting_enabled, home_greeting_holiday_countries";
+  `id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, ${pickerPreferenceColumns}, home_greeting_enabled, home_greeting_holiday_countries` as const;
 
 export function createSupabaseUserRepository(
   supabase: AuthenticatedSupabaseClient,
@@ -350,9 +348,11 @@ export function createSupabaseUserRepository(
         display_name?: string;
         theme_key?: UserThemeKey;
         transaction_color_scheme?: TransactionColorScheme;
-        merchant_picker_columns?: PickerColumns;
-        category_picker_columns?: PickerColumns;
-        account_picker_columns?: PickerColumns;
+        merchant_picker_columns?: PickerPreferences["merchantPickerColumns"];
+        category_picker_columns?: PickerPreferences["categoryPickerColumns"];
+        account_picker_columns?: PickerPreferences["accountPickerColumns"];
+        frequent_merchant_count?: number;
+        recommended_account_count?: number;
         home_greeting_enabled?: boolean;
         home_greeting_holiday_countries?: HomeGreetingHolidayCountry[];
         updated_by: string;
@@ -379,6 +379,12 @@ export function createSupabaseUserRepository(
       }
       if (input.accountPickerColumns !== undefined) {
         updates.account_picker_columns = input.accountPickerColumns;
+      }
+      if (input.frequentMerchantCount !== undefined) {
+        updates.frequent_merchant_count = input.frequentMerchantCount;
+      }
+      if (input.recommendedAccountCount !== undefined) {
+        updates.recommended_account_count = input.recommendedAccountCount;
       }
       if (input.homeGreetingEnabled !== undefined) {
         updates.home_greeting_enabled = input.homeGreetingEnabled;

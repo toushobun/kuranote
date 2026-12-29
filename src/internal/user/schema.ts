@@ -8,6 +8,7 @@ import {
 import {
   homeGreetingHolidayCountries,
   pickerColumnOptions,
+  pickerFrequentCountRange,
   transactionColorSchemes,
   userStatuses,
   userThemeKeys,
@@ -43,6 +44,15 @@ const themeKeySchema = z.enum(userThemeKeys, {
 const pickerColumnsSchema = z.literal([...pickerColumnOptions], {
   error: userErrorMessages.pickerColumnsInvalid,
 });
+const pickerFrequentCountSchema = z
+  .number({ error: userErrorMessages.pickerFrequentCountInvalid })
+  .int({ error: userErrorMessages.pickerFrequentCountInvalid })
+  .min(pickerFrequentCountRange.min, {
+    error: userErrorMessages.pickerFrequentCountInvalid,
+  })
+  .max(pickerFrequentCountRange.max, {
+    error: userErrorMessages.pickerFrequentCountInvalid,
+  });
 
 export const updateUserProfileRequestSchema = z
   .object({
@@ -53,6 +63,8 @@ export const updateUserProfileRequestSchema = z
     merchantPickerColumns: pickerColumnsSchema.optional(),
     categoryPickerColumns: pickerColumnsSchema.optional(),
     accountPickerColumns: pickerColumnsSchema.optional(),
+    frequentMerchantCount: pickerFrequentCountSchema.optional(),
+    recommendedAccountCount: pickerFrequentCountSchema.optional(),
     homeGreetingEnabled: z.boolean().optional(),
     homeGreetingHolidayCountries: z
       .array(z.enum(homeGreetingHolidayCountries))
@@ -68,6 +80,8 @@ export const updateUserProfileRequestSchema = z
       input.merchantPickerColumns !== undefined ||
       input.categoryPickerColumns !== undefined ||
       input.accountPickerColumns !== undefined ||
+      input.frequentMerchantCount !== undefined ||
+      input.recommendedAccountCount !== undefined ||
       input.homeGreetingEnabled !== undefined ||
       input.homeGreetingHolidayCountries !== undefined,
     { message: userErrorMessages.profileUpdateRequired },
@@ -84,6 +98,8 @@ export const userProfileResponseSchema = z.object({
   merchantPickerColumns: pickerColumnsSchema,
   categoryPickerColumns: pickerColumnsSchema,
   accountPickerColumns: pickerColumnsSchema,
+  frequentMerchantCount: pickerFrequentCountSchema,
+  recommendedAccountCount: pickerFrequentCountSchema,
   homeGreetingEnabled: z.boolean(),
   homeGreetingHolidayCountries: z.array(z.enum(homeGreetingHolidayCountries)),
 });
@@ -94,32 +110,59 @@ const pickerColumnsFieldByPicker = {
   merchant: "merchantPickerColumns",
 } as const;
 
-export function parsePickerColumnsForm(formData: FormData) {
-  const result = z
-    .object({
-      picker: z.enum(["merchant", "category", "account"]),
-      columns: z
-        .enum(["3", "4"])
-        .transform((value): 3 | 4 => (value === "3" ? 3 : 4)),
-    })
-    .safeParse({
-      picker: formData.get("picker"),
-      columns: formData.get("columns"),
-    });
+/** 只有商家、账户抽屉有顶部「常用」「推荐」段。 */
+const pickerFrequentCountFieldByPicker = {
+  account: "recommendedAccountCount",
+  merchant: "frequentMerchantCount",
+} as const;
 
-  if (!result.success) {
+/**
+ * 选择抽屉设置菜单的表单：picker + columns（每行显示数量）
+ * 或 picker + frequentCount（常用/推荐显示数量）二选一。
+ */
+export function parsePickerColumnsForm(formData: FormData) {
+  const picker = z
+    .enum(["merchant", "category", "account"])
+    .safeParse(formData.get("picker"));
+  const columns = formData.get("columns");
+  const frequentCount = formData.get("frequentCount");
+
+  if (picker.success && columns !== null && frequentCount === null) {
+    const parsed = pickerColumnsSchema.safeParse(Number(columns));
+    if (parsed.success) {
+      return {
+        ok: true as const,
+        value: { [pickerColumnsFieldByPicker[picker.data]]: parsed.data },
+      };
+    }
     return {
       error: userErrorMessages.pickerColumnsInvalid,
       ok: false as const,
     };
   }
 
-  return {
-    ok: true as const,
-    value: {
-      [pickerColumnsFieldByPicker[result.data.picker]]: result.data.columns,
-    },
-  };
+  if (
+    picker.success &&
+    picker.data !== "category" &&
+    frequentCount !== null &&
+    columns === null
+  ) {
+    const parsed = pickerFrequentCountSchema.safeParse(Number(frequentCount));
+    if (parsed.success) {
+      return {
+        ok: true as const,
+        value: {
+          [pickerFrequentCountFieldByPicker[picker.data]]: parsed.data,
+        },
+      };
+    }
+    return {
+      error: userErrorMessages.pickerFrequentCountInvalid,
+      ok: false as const,
+    };
+  }
+
+  return { error: userErrorMessages.pickerColumnsInvalid, ok: false as const };
 }
 
 export function parseTransactionColorSchemeForm(formData: FormData) {

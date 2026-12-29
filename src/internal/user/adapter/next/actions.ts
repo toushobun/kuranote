@@ -63,7 +63,7 @@ export async function updateThemeKey(
   }
 }
 
-/** 选择器列数由客户端立即更新，避免刷新布局回灌旧值。 */
+/** 选择器每行数量、常用数量由客户端立即更新，避免刷新布局回灌旧值。 */
 export async function updatePickerColumns(
   _previousState: PickerColumnsActionState,
   formData: FormData,
@@ -76,7 +76,7 @@ export async function updatePickerColumns(
     await createRequestContainer(
       dependencies,
     ).user.service.updateCurrentProfile(parsed.value);
-    return createSuccessState("每行显示数量已保存。");
+    return createSuccessState("显示数量已保存。");
   } catch (error) {
     if (error instanceof AppError) return createErrorState(error.message);
     console.error("[user] picker columns action failed unexpectedly", {

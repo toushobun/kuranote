@@ -7,7 +7,10 @@ import { EmptyState } from "molecules/ui/EmptyState";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
-import { PickerGridCell } from "molecules/transactions/SectionGridPicker/PickerGridCell";
+import {
+  PickerGridCell,
+  pickerGridMetrics,
+} from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import { KuraItemIcon } from "atoms/icons";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
@@ -29,7 +32,7 @@ export function MerchantStep(props: MerchantStepProps) {
           <EntityAvatar
             kind="merchant"
             name={merchant.name}
-            size={columns === 4 ? 40 : 48}
+            size={pickerGridMetrics(columns).icon}
             toneKey={merchant.id}
             iconUrl={merchant.icon_url}
           />

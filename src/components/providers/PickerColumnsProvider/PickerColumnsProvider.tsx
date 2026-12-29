@@ -3,104 +3,157 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 import {
-  defaultPickerColumns,
+  defaultPickerPreferences,
   userErrorMessages,
   type PickerColumns,
+  type PickerPreferences,
 } from "internal/user";
 import { useInstantSetting } from "lib/react/useInstantSetting";
 import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import type { PickerColumnsAction } from "types/user";
 
 type PickerKind = "merchant" | "category" | "account";
+/** 表单字段：columns = 每行显示数量，frequentCount = 顶部常用/推荐显示数量。 */
+type PickerSettingField = "columns" | "frequentCount";
 
-function usePickerColumnState(
+function usePickerSettingState<T extends number>(
   kind: PickerKind,
-  initial: PickerColumns,
+  field: PickerSettingField,
+  initial: T,
   action?: PickerColumnsAction,
 ) {
-  const [columns, setColumns] = useState(initial);
+  const [value, setValue] = useState(initial);
   const setting = useInstantSetting({
-    apply: setColumns,
+    apply: setValue,
     failureMessage: userErrorMessages.pickerColumnsUpdateFailed,
     submit: async (next) => {
       if (!action) return {};
       const data = new FormData();
       data.set("picker", kind);
-      data.set("columns", String(next));
+      data.set(field, String(next));
       return action({}, data);
     },
-    value: columns,
+    value,
   });
 
   return {
-    columns,
+    value,
     // 单独渲染（测试、Storybook）没有 Action 时只切换显示，不提示保存成功。
-    changeColumns: (next: PickerColumns) =>
-      action ? void setting.change(next) : setColumns(next),
+    change: (next: T) => (action ? void setting.change(next) : setValue(next)),
     closeFeedback: setting.closeFeedback,
     feedback: setting.feedback,
     pending: setting.pending,
   };
 }
 
-type ColumnState = ReturnType<typeof usePickerColumnState>;
-type ColumnsByKind = Record<PickerKind, ColumnState>;
-const PickerColumnsContext = createContext<ColumnsByKind | null>(null);
+type SettingState<T extends number> = ReturnType<
+  typeof usePickerSettingState<T>
+>;
+type PickerState = {
+  columns: SettingState<PickerColumns>;
+  /** 类别（明细）抽屉没有常用段。 */
+  frequentCount?: SettingState<number>;
+};
+type StateByKind = Record<PickerKind, PickerState>;
+const PickerColumnsContext = createContext<StateByKind | null>(null);
 
 export function PickerColumnsProvider({
   children,
-  initialMerchantColumns = defaultPickerColumns,
-  initialCategoryColumns = defaultPickerColumns,
-  initialAccountColumns = defaultPickerColumns,
+  initialPreferences = defaultPickerPreferences,
   updateAction,
 }: {
   children: ReactNode;
-  initialMerchantColumns?: PickerColumns;
-  initialCategoryColumns?: PickerColumns;
-  initialAccountColumns?: PickerColumns;
+  initialPreferences?: Partial<PickerPreferences>;
   updateAction?: PickerColumnsAction;
 }) {
-  const merchant = usePickerColumnState(
+  const initial = { ...defaultPickerPreferences, ...initialPreferences };
+  const merchantColumns = usePickerSettingState(
     "merchant",
-    initialMerchantColumns,
+    "columns",
+    initial.merchantPickerColumns,
     updateAction,
   );
-  const category = usePickerColumnState(
+  const merchantFrequent = usePickerSettingState(
+    "merchant",
+    "frequentCount",
+    initial.frequentMerchantCount,
+    updateAction,
+  );
+  const categoryColumns = usePickerSettingState(
     "category",
-    initialCategoryColumns,
+    "columns",
+    initial.categoryPickerColumns,
     updateAction,
   );
-  const account = usePickerColumnState(
+  const accountColumns = usePickerSettingState(
     "account",
-    initialAccountColumns,
+    "columns",
+    initial.accountPickerColumns,
     updateAction,
   );
+  const accountRecommended = usePickerSettingState(
+    "account",
+    "frequentCount",
+    initial.recommendedAccountCount,
+    updateAction,
+  );
+  const settings = [
+    merchantColumns,
+    merchantFrequent,
+    categoryColumns,
+    accountColumns,
+    accountRecommended,
+  ];
 
   return (
-    <PickerColumnsContext.Provider value={{ merchant, category, account }}>
+    <PickerColumnsContext.Provider
+      value={{
+        merchant: { columns: merchantColumns, frequentCount: merchantFrequent },
+        category: { columns: categoryColumns },
+        account: { columns: accountColumns, frequentCount: accountRecommended },
+      }}
+    >
       {children}
-      <OperationFeedback
-        aboveModal
-        feedback={merchant.feedback}
-        onClose={merchant.closeFeedback}
-      />
-      <OperationFeedback
-        aboveModal
-        feedback={category.feedback}
-        onClose={category.closeFeedback}
-      />
-      <OperationFeedback
-        aboveModal
-        feedback={account.feedback}
-        onClose={account.closeFeedback}
-      />
+      {settings.map((setting, index) => (
+        <OperationFeedback
+          // 五个设置固定顺序，索引即身份。
+          key={index}
+          aboveModal
+          feedback={setting.feedback}
+          onClose={setting.closeFeedback}
+        />
+      ))}
     </PickerColumnsContext.Provider>
   );
 }
 
+/** 选择抽屉的每行显示数量与顶部常用/推荐显示数量。 */
 export function usePickerColumns(kind: PickerKind) {
   const context = useContext(PickerColumnsContext);
   // 单独渲染的组件测试和 Storybook 不需要调用服务端 Action。
-  const standalone = usePickerColumnState(kind, defaultPickerColumns);
-  return context?.[kind] ?? standalone;
+  const standaloneColumns = usePickerSettingState(
+    kind,
+    "columns",
+    defaultPickerPreferences[`${kind}PickerColumns`],
+  );
+  const standaloneFrequent = usePickerSettingState(
+    kind,
+    "frequentCount",
+    kind === "account"
+      ? defaultPickerPreferences.recommendedAccountCount
+      : defaultPickerPreferences.frequentMerchantCount,
+  );
+  const state: PickerState = context?.[kind] ?? {
+    columns: standaloneColumns,
+    frequentCount: kind === "category" ? undefined : standaloneFrequent,
+  };
+  const frequent = state.frequentCount;
+
+  return {
+    columns: state.columns.value,
+    changeColumns: state.columns.change,
+    pending: state.columns.pending || Boolean(frequent?.pending),
+    frequentCount: frequent?.value,
+    changeFrequentCount: frequent?.change,
+  };
 }

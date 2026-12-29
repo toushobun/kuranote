@@ -322,7 +322,18 @@ export const ThreeColumns: Story = {
   name: "每行 3 个",
   decorators: [
     (Story) => (
-      <PickerColumnsProvider initialCategoryColumns={3}>
+      <PickerColumnsProvider initialPreferences={{ categoryPickerColumns: 3 }}>
+        <Story />
+      </PickerColumnsProvider>
+    ),
+  ],
+};
+
+export const SixColumns: Story = {
+  name: "每行 6 个",
+  decorators: [
+    (Story) => (
+      <PickerColumnsProvider initialPreferences={{ categoryPickerColumns: 6 }}>
         <Story />
       </PickerColumnsProvider>
     ),

@@ -1,5 +1,6 @@
 "use client";
 
+import { pickerGridMetrics } from "./PickerGridCell";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
@@ -203,7 +204,7 @@ export function SectionGridPicker({
               sx={{
                 display: "grid",
                 gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                gap: columns === 4 ? 0.5 : 0.75,
+                gap: pickerGridMetrics(columns).gap,
               }}
             >
               {section.content}

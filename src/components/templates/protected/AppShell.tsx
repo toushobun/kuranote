@@ -5,7 +5,7 @@ import Container from "@mui/material/Container";
 import type { ReactNode } from "react";
 
 import type {
-  PickerColumns,
+  PickerPreferences,
   TransactionColorScheme,
   UserThemeKey,
 } from "internal/user";
@@ -32,9 +32,7 @@ type AppShellProps = {
   children: ReactNode;
   themeKey: UserThemeKey;
   transactionColorScheme: TransactionColorScheme;
-  merchantPickerColumns?: PickerColumns;
-  categoryPickerColumns?: PickerColumns;
-  accountPickerColumns?: PickerColumns;
+  pickerPreferences?: PickerPreferences;
   updatePickerColumnsAction?: PickerColumnsAction;
 };
 
@@ -43,9 +41,7 @@ export function AppShell({
   children,
   themeKey,
   transactionColorScheme,
-  merchantPickerColumns,
-  categoryPickerColumns,
-  accountPickerColumns,
+  pickerPreferences,
   updatePickerColumnsAction,
 }: AppShellProps) {
   return (
@@ -56,9 +52,7 @@ export function AppShell({
       <DynamicMuiThemeProvider>
         <ConfirmDialogProvider>
           <PickerColumnsProvider
-            initialMerchantColumns={merchantPickerColumns}
-            initialCategoryColumns={categoryPickerColumns}
-            initialAccountColumns={accountPickerColumns}
+            initialPreferences={pickerPreferences}
             updateAction={updatePickerColumnsAction}
           >
             <NavigationTransitionProvider>

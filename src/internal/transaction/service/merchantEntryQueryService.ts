@@ -25,7 +25,10 @@ import {
   type MerchantEntrySuggestions,
 } from "internal/transaction/schema";
 import { requireTransactionUserId } from "internal/transaction/service/read/transactionReadAccess";
-import { frequentMerchantLimit } from "internal/transaction/service/read/recentUsage";
+import {
+  frequentMerchantLimit,
+  recommendedAccountPrefillLimit,
+} from "internal/transaction/service/read/recentUsage";
 import { buildMerchantEntrySuggestions } from "internal/transaction/util/merchantEntrySuggestions";
 import { resolveReceiptItemCategories } from "internal/transaction/util/receiptItemCategories";
 
@@ -100,16 +103,18 @@ export function createMerchantEntryQueryService({
       const accounts = buildMerchantEntrySuggestions(
         data.merchantHistory,
       ).recommendedAccountIds;
-      const recommendedAccountId = accounts.find((id) =>
-        data.merchantHistory.some((record) =>
-          record.payments.some(
-            (payment) =>
-              payment.accountId === id &&
-              payment.currency === currency &&
-              !payment.isArchived,
+      const recommendedAccountId = accounts
+        .slice(0, recommendedAccountPrefillLimit)
+        .find((id) =>
+          data.merchantHistory.some((record) =>
+            record.payments.some(
+              (payment) =>
+                payment.accountId === id &&
+                payment.currency === currency &&
+                !payment.isArchived,
+            ),
           ),
-        ),
-      );
+        );
       return {
         ...data.entry,
         accountId: recommendedAccountId ?? data.entry.accountId,

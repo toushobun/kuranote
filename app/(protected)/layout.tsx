@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { getCurrentLedgerContext } from "internal/ledger/adapter/next/currentLedger";
 import { canWriteTransaction } from "internal/ledger";
 import {
-  defaultPickerColumns,
+  defaultPickerPreferences,
   defaultTransactionColorScheme,
   defaultUserThemeKey,
 } from "internal/user";
@@ -17,14 +17,8 @@ export default async function ProtectedLayout({
 }: {
   children: ReactNode;
 }) {
-  const {
-    currentLedger,
-    themeKey,
-    transactionColorScheme,
-    merchantPickerColumns,
-    categoryPickerColumns,
-    accountPickerColumns,
-  } = await getCurrentLedgerContext();
+  const { currentLedger, themeKey, transactionColorScheme, pickerPreferences } =
+    await getCurrentLedgerContext();
   if (currentLedger) scheduleRecurringAutoEntries(currentLedger.id);
 
   return (
@@ -35,9 +29,7 @@ export default async function ProtectedLayout({
             ? canWriteTransaction(currentLedger.currentUserRole)
             : false
         }
-        merchantPickerColumns={merchantPickerColumns ?? defaultPickerColumns}
-        categoryPickerColumns={categoryPickerColumns ?? defaultPickerColumns}
-        accountPickerColumns={accountPickerColumns ?? defaultPickerColumns}
+        pickerPreferences={pickerPreferences ?? defaultPickerPreferences}
         updatePickerColumnsAction={updatePickerColumns}
         themeKey={themeKey ?? defaultUserThemeKey}
         transactionColorScheme={
