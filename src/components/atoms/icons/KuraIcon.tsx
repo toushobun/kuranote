@@ -1,7 +1,16 @@
+"use client";
+
 import Box from "@mui/material/Box";
 import type { SxProps, Theme } from "@mui/material/styles";
 
-import { kuraIconRegistry, type KuraIconName } from "./kuraIconRegistry";
+import { useUserThemeKeyOrDefault } from "theme/UserThemeProvider";
+import { userThemeTokens } from "theme/userThemeTokens";
+
+import {
+  kuraIconRegistry,
+  resolveKuraIconSrc,
+  type KuraIconName,
+} from "./kuraIconRegistry";
 
 export type KuraIconSize = "sm" | "md" | "lg";
 
@@ -32,6 +41,11 @@ export function KuraIcon({
   className,
 }: KuraIconProps) {
   const entry = kuraIconRegistry[name];
+  const themeKey = useUserThemeKeyOrDefault();
+  const src = resolveKuraIconSrc(
+    entry,
+    userThemeTokens[themeKey].illustration.assetSuffix,
+  );
   const px = typeof size === "number" ? size : sizeMap[size];
   const resolvedLabel = decorative ? "" : (label ?? entry.label);
 
@@ -41,7 +55,7 @@ export function KuraIcon({
       aria-hidden={decorative ? true : undefined}
       className={className}
       component="img"
-      src={entry.src}
+      src={src}
       sx={[
         {
           display: "inline-block",

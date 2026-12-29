@@ -1,5 +1,10 @@
+import { existsSync } from "node:fs";
+
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
+import { UserThemeProvider } from "theme/UserThemeProvider";
+import { userThemeKeys, userThemeTokens } from "theme/userThemeTokens";
 
 import { KuraIcon } from "./KuraIcon";
 import { KURA_ICON_NAMES, kuraIconRegistry } from "./kuraIconRegistry";
@@ -40,6 +45,26 @@ describe("KuraIcon", () => {
     expect(img?.getAttribute("alt")).toBe("");
   });
 
+  it("导航图标按当前主题取对应配色的图片", () => {
+    render(
+      <UserThemeProvider initialThemeKey="lavenderDream">
+        <KuraIcon name="quickRecord" />
+      </UserThemeProvider>,
+    );
+    expect(screen.getByRole("img", { name: "记一笔" })).toHaveAttribute(
+      "src",
+      "/assets/kura-icons/quick-record_lavender_dream.png",
+    );
+  });
+
+  it("不在主题 Provider 内时导航图标用默认主题", () => {
+    render(<KuraIcon name="home" />);
+    expect(screen.getByRole("img", { name: "首页" })).toHaveAttribute(
+      "src",
+      "/assets/kura-icons/home_amber_warmth.png",
+    );
+  });
+
   it("size=number 时可正常渲染", () => {
     const { container } = render(<KuraIcon name="statistics" size={96} />);
     expect(container.querySelector("img")).not.toBeNull();
@@ -76,6 +101,25 @@ describe("kuraIconRegistry", () => {
       const { container } = render(<KuraIcon name={name} />);
       expect(container.querySelector("img")).not.toBeNull();
       cleanup();
+    }
+  });
+
+  it("按主题换色的图标每个主题都有图片", () => {
+    const themedNames = KURA_ICON_NAMES.filter(
+      (name) => kuraIconRegistry[name].themed,
+    );
+    expect(themedNames).toEqual([
+      "home",
+      "transactions",
+      "quickRecord",
+      "statistics",
+      "profile",
+    ]);
+    for (const name of themedNames) {
+      for (const key of userThemeKeys) {
+        const file = `public${kuraIconRegistry[name].src}_${userThemeTokens[key].illustration.assetSuffix}.png`;
+        expect(existsSync(file), file).toBe(true);
+      }
     }
   });
 
