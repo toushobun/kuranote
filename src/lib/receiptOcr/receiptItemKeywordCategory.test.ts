@@ -130,6 +130,27 @@ describe("guessReceiptItemCategory", () => {
     });
   });
 
+  it("LIFE 2026-12-29 小票：厂家名不影响分类，牛奶面包卷是面包", () => {
+    expectGuesses({
+      パルテノプレーン２８０: "🥬 做饭食材/调料",
+      "パスコ　牛乳ロール　４コ": "🥬 做饭食材/调料",
+      ロッテカスタードケーキ６: "🍿 零食",
+      森永チョイス: "🍿 零食",
+      明治ブルガリアフローズン: "🍿 零食",
+      オハヨージャージーカフェ: "🧃 饮料",
+      トマト: "🥬 做饭食材/调料",
+      // OCR 认丢一个字
+      ロテカスタードケー6: "🍿 零食",
+    });
+  });
+
+  it("有面包/主食分类时面包记到那里", () => {
+    const withBread = [...defaults, category("主食", "🍚 主食", "rice")];
+    expect(
+      guessReceiptItemCategory("パスコ　牛乳ロール　４コ", withBread),
+    ).toBe("主食");
+  });
+
   it("超市（KOHYO 实拍小票）", () => {
     expectGuesses({
       PARMチョコレートバ: "🍿 零食",
