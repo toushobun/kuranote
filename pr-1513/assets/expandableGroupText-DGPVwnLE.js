@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n=e((()=>{t={toggleLabel:(e,t)=>`${t?`收起`:`展开`}${e}`}}));export{n,t};
