@@ -20,6 +20,12 @@ describe("地区草稿", () => {
     );
     expect(isLedgerSetupDraftMatchingTemplate(draft)).toBe(true);
   });
+  it("功能开关默认打开", () => {
+    expect(createDefaultLedgerSetupDraft("jp").features).toEqual({
+      multiAccountPaymentEnabled: true,
+      specialStatusEnabled: true,
+    });
+  });
   it("中国默认选择中国商家和共用商家", () => {
     const draft = createDefaultLedgerSetupDraft("cn");
     expect(draft.merchants.selectedKeys).toContain("hema");
