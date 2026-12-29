@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";function t(){return window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches??!1}var n,r=e((()=>{n=`(prefers-reduced-motion: reduce)`}));export{t as n,n as r,r as t};
