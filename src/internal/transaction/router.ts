@@ -330,7 +330,8 @@ export const merchantSpendingRoute = createRoute({
 export const searchTransactionGroupsRoute = createRoute({
   tags: [openApiTags.transaction],
   summary: "搜索明细（按月份分组）",
-  description: "与明细页搜索一致：匹配商家（含别名）、分类、备注等。",
+  description:
+    "与明细页搜索一致：匹配商家（含别名）、记录备注、任一明细的分类（含大分类）与明细备注、记录人、金额。",
   method: "get",
   path: "/search/groups",
   request: { query: transactionSearchQuerySchema },
