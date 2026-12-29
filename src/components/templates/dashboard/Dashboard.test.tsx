@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   createDashboardAmountSummary,
+  createDashboardRecentTransaction,
   createDashboardViewData,
   createNoLedgerDashboardViewData,
 } from "@/test/mocks/dashboard";
@@ -15,6 +16,7 @@ import { createLedgerSetupProgressFixture } from "test/mocks/ledgerSetup";
 import type { LedgerSetupProgress } from "types/ledgers";
 import { designTokens, theme } from "theme/theme";
 
+import { swipeRow } from "@/test/swipeRow";
 import { peekPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { DashboardTemplate } from "./Dashboard";
 
@@ -70,6 +72,23 @@ describe("DashboardTemplate", () => {
     expect(screen.getAllByText("敬请期待")).toHaveLength(2);
     expect(screen.getByText("近期记录")).toBeInTheDocument();
     expect(screen.getByText("还没有记账记录。")).toBeInTheDocument();
+  });
+
+  it("近期记录和明细列表一样可以左滑复制、删除（#1387）", () => {
+    renderDashboard({
+      data: createDashboardViewData({
+        recentTransactions: [createDashboardRecentTransaction({ id: "r-1" })],
+      }),
+      deleteTransactionsAction: vi.fn(),
+    });
+
+    swipeRow(screen.getByRole("link", { name: /便利店/ }), 300, 100);
+
+    expect(screen.getByRole("link", { name: "复制" })).toHaveAttribute(
+      "href",
+      "/transactions/new?copyFrom=r-1&returnTo=%2Fdashboard",
+    );
+    expect(screen.getByRole("button", { name: "删除" })).toBeInTheDocument();
   });
 
   it("拍照记账选好照片后带着照片打开记一笔（#1420）", () => {

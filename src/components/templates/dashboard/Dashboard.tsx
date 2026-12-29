@@ -19,10 +19,13 @@ import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { transactionBatchDeleteMessages } from "config/transactionMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { DashboardMonthSummaryCard } from "organisms/dashboard/DashboardMonthSummaryCard/DashboardMonthSummaryCard";
 import { DashboardRecentTransactions } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
+import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
+import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { LedgerSetupContinueCard } from "organisms/ledgers/LedgerSetupContinueCard/LedgerSetupContinueCard";
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
@@ -33,6 +36,7 @@ import {
   typographyStyles,
 } from "theme/typographyTokens";
 import type { DashboardViewData } from "types/dashboard";
+import type { TransactionBatchVoidAction } from "types/transactions";
 import type { HomeGreetingContext } from "lib/homeGreeting/resolveHomeGreeting";
 import type {
   LedgerSetupAbandonAction,
@@ -45,6 +49,8 @@ import {
   dashboardContentFrameSx,
   dashboardHeroLayout as heroLayout,
 } from "./dashboardLayout";
+import { useTransactionBatchDelete } from "templates/transactions/useTransactionBatchDelete";
+
 import { DashboardWordmark } from "./DashboardWordmark";
 import { useHomeGreeting } from "./useHomeGreeting";
 
@@ -70,6 +76,8 @@ type QuickAction = {
 
 type DashboardTemplateProps = {
   data: DashboardViewData;
+  /** 近期记录的删除（#1387）。 */
+  deleteTransactionsAction?: TransactionBatchVoidAction;
   /** 有账本时首页大标题下方的问候语；没有账本时不读取。 */
   greeting?: HomeGreetingContext | null;
   /** 没有已完成账本时的创建中账本；有已完成账本时不读取，为 null。 */
@@ -79,6 +87,7 @@ type DashboardTemplateProps = {
 
 export function DashboardTemplate({
   data,
+  deleteTransactionsAction,
   greeting = null,
   setupInProgress = null,
   setupWizardActions,
@@ -89,6 +98,12 @@ export function DashboardTemplate({
   // 只有在没有已完成账本时才提示继续创建。
   const continueSetup = hasLedger ? null : setupInProgress;
   const setupWizard = useLedgerSetupWizardLauncher(setupWizardActions);
+  const router = useRouter();
+  // 删除后重新读取首页。
+  const batchDelete = useTransactionBatchDelete({
+    deleteAction: deleteTransactionsAction,
+    onDeleted: () => router.refresh(),
+  });
 
   return (
     <DashboardContentFrame>
@@ -119,9 +134,16 @@ export function DashboardTemplate({
 
       <DashboardQuickActions hasLedger={hasLedger} />
 
-      <DashboardRecentTransactions
-        hasLedger={hasLedger}
-        transactions={recentTransactions}
+      {/* 首页没有多选入口（#1387）。 */}
+      <ListBatchDeleteScope batchDelete={batchDelete} selectable={false}>
+        <DashboardRecentTransactions
+          hasLedger={hasLedger}
+          transactions={recentTransactions}
+        />
+      </ListBatchDeleteScope>
+      <ListBatchDeleteControls
+        batchDelete={batchDelete}
+        unit={transactionBatchDeleteMessages.unit}
       />
 
       <LedgerSetupWizardLauncher launcher={setupWizard} />

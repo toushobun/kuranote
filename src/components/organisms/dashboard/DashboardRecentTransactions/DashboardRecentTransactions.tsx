@@ -10,6 +10,7 @@ import Link from "next/link";
 import { routePaths, transactionEditHref } from "config/paths";
 import { dashboardRecentTransactionCount } from "@/constants/recentUsage";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
+import { transactionRowCopyHref } from "molecules/transactions/transactionRowCopyHref";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import type { DashboardRecentTransaction } from "types/dashboard";
@@ -47,6 +48,7 @@ export function DashboardRecentTransactions({
               .slice(0, dashboardRecentTransactionCount)
               .map((item) => (
                 <TransactionRowLink
+                  copyHref={transactionRowCopyHref(item, routePaths.dashboard)}
                   href={transactionEditHref(item.id, routePaths.dashboard)}
                   item={item}
                   key={item.id}
