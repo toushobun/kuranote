@@ -122,7 +122,7 @@ describe("MerchantGroupList", () => {
     expect(screen.getByText("当前分类下还没有商家。")).toBeInTheDocument();
   });
 
-  it("只读成员不显示编辑、排序与新增分类，商家行不能点进编辑页", () => {
+  it("只读成员不显示编辑、排序与新增分类，商家行只能进详情", () => {
     renderGroupList({ canManageMerchants: false });
     fireEvent.click(screen.getByRole("button", { name: "展开超市" }));
 
@@ -135,8 +135,12 @@ describe("MerchantGroupList", () => {
     expect(
       screen.queryByRole("button", { name: "新增分类" }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.getByText("来福超市")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /^编辑/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "来福超市的消费详情" }),
+    ).toBeInTheDocument();
   });
 
   it("拖动分类时实时让位，松手后提交分类排序", async () => {

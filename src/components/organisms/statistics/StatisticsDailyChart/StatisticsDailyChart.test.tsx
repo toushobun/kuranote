@@ -29,7 +29,7 @@ describe("StatisticsDailyChart", () => {
       screen.getByRole("img", { name: "每日支出趋势，最多的是 2 日 ¥26,800" }),
     ).toBeInTheDocument();
     expect(screen.getByText("3万")).toBeInTheDocument();
-    expect(container.querySelector('[data-day="2"]')).toHaveStyle({
+    expect(container.querySelector('[data-bar-index="1"]')).toHaveStyle({
       height: "89.33333333333333%",
     });
   });
@@ -37,7 +37,7 @@ describe("StatisticsDailyChart", () => {
   it("还没到的日子显示固定高度的占位", () => {
     const { container } = renderChart(["1000", "0", "0"], 1);
 
-    expect(container.querySelector('[data-day="3"]')).toHaveStyle({
+    expect(container.querySelector('[data-bar-index="2"]')).toHaveStyle({
       height: "10px",
     });
   });

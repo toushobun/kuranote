@@ -50,6 +50,12 @@ export type {
 } from "internal/transaction/entity/transactionGrouping";
 export { defaultTransactionFilters } from "internal/transaction/entity/transactionGrouping";
 export type {
+  MerchantSpendingMonth,
+  MerchantSpendingSummary,
+  MerchantSpendingTotal,
+  TransactionSearchMerchantHit,
+} from "internal/transaction/entity/merchantSpending";
+export type {
   TransactionEditRestriction,
   TransactionGroupPage,
   TransactionImportSource,

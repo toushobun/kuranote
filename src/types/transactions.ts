@@ -41,6 +41,12 @@ export const transactionTypeOptions = [
 ] as const;
 
 export type { TransactionBusinessStatus };
+export type {
+  MerchantSpendingMonth,
+  MerchantSpendingSummary,
+  MerchantSpendingTotal,
+  TransactionSearchMerchantHit,
+} from "internal/transaction";
 export type { TransactionRecordStorageType, TransactionType };
 export type TransactionRecordType = TransactionType | "transfer";
 /** 新增记账的方式（#943）：从商家记账 / 账户周转 / 标准记账。 */

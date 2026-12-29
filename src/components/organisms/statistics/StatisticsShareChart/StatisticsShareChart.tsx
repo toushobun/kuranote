@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { statisticsPageMessages } from "config/statisticsMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { statisticsCardTitleSx } from "organisms/statistics/statisticsStyles";
 import { designTokens } from "theme/theme";
 import { formatAmount } from "utils/accounts";
 import type { StatisticsShareSlice } from "utils/statistics";
@@ -57,7 +58,7 @@ export function StatisticsShareChart({
 
   return (
     <SectionCard sx={{ borderRadius: `${designTokens.radius.xl}px` }}>
-      <Typography component="h2" sx={titleSx}>
+      <Typography component="h2" sx={statisticsCardTitleSx}>
         {statisticsPageMessages.shareTitle}
       </Typography>
       <Stack direction="row" spacing={2} sx={{ alignItems: "center", mt: 2 }}>
@@ -156,12 +157,6 @@ function sliceLabelColor(index: number, slice: StatisticsShareSlice) {
     ? "var(--user-theme-card-bg)"
     : "var(--user-theme-balance-text)";
 }
-
-const titleSx = {
-  color: "var(--user-theme-balance-text)",
-  fontSize: 17,
-  fontWeight: 900,
-};
 
 const donutSx = {
   flexShrink: 0,

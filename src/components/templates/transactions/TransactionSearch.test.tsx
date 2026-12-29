@@ -16,8 +16,11 @@ import type {
   TransactionGroupPage,
   TransactionListItem,
   TransactionMonthPage,
+  TransactionSearchMerchantHit,
   TransactionSearchView,
 } from "types/transactions";
+
+import { createMerchantSpendingTotal } from "test/mocks/merchantSpending";
 
 import { TransactionSearchTemplate } from "./TransactionSearch";
 import { transactionSearchDebounceMs } from "./useTransactionSearch";
@@ -129,6 +132,7 @@ function renderSearch({
   isLoading = false,
   loadGroupItemsAction,
   loadGroupPageAction,
+  merchantHits,
   searchView = createSearchView(),
 }: {
   deleteTransactionsAction?: ComponentProps<
@@ -146,6 +150,7 @@ function renderSearch({
     query: string,
     offset: number,
   ) => Promise<TransactionGroupPage>;
+  merchantHits?: TransactionSearchMerchantHit[];
   searchView?: TransactionSearchView;
 } = {}) {
   return render(
@@ -156,6 +161,7 @@ function renderSearch({
       isLoading={isLoading}
       loadGroupItemsAction={loadGroupItemsAction}
       loadGroupPageAction={loadGroupPageAction}
+      merchantHits={merchantHits}
       searchView={searchView}
     />,
   );
@@ -170,6 +176,29 @@ describe("TransactionSearchTemplate", () => {
     expect(input.parentElement).toHaveStyle({ fontSize: "16px" });
     expect(screen.getByText("共 2 条结果")).toBeInTheDocument();
     expect(screen.getByText("便利店")).toBeInTheDocument();
+  });
+
+  it("命中商家时在结果数下方显示商家合计卡，点进商家详情", () => {
+    renderSearch({
+      merchantHits: [
+        {
+          iconUrl: null,
+          id: "m-1",
+          name: "7-Eleven",
+          total: createMerchantSpendingTotal({ merchantId: "m-1" }),
+        },
+      ],
+    });
+
+    expect(
+      screen.getByRole("link", { name: "7-Eleven的消费详情" }),
+    ).toHaveAttribute(
+      "href",
+      `/merchants/m-1?returnTo=${encodeURIComponent(
+        "/transactions/search?q=%E4%BE%BF%E5%88%A9%E5%BA%97",
+      )}`,
+    );
+    expect(screen.getByText("312 笔")).toBeInTheDocument();
   });
 
   it("结果行和明细列表一样可以左滑复制、删除（#1387）", () => {

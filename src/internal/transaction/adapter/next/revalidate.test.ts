@@ -2,7 +2,11 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { routePaths, transactionEditPagePath } from "config/paths";
+import {
+  merchantDetailPagePath,
+  routePaths,
+  transactionEditPagePath,
+} from "config/paths";
 import { revalidateTransactionMutation } from "internal/transaction/adapter/next/revalidate";
 
 const mocks = vi.hoisted(() => ({ revalidatePath: vi.fn() }));
@@ -22,6 +26,10 @@ describe("revalidateTransactionMutation", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledWith(routePaths.recurring);
     expect(mocks.revalidatePath).toHaveBeenCalledWith(
       transactionEditPagePath,
+      "page",
+    );
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(
+      merchantDetailPagePath,
       "page",
     );
   });

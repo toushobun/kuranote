@@ -60,6 +60,11 @@ type TransactionMonthListProps = {
     offset: number,
   ) => Promise<TransactionMonthPage>;
   loadMoreGroupsAction?: (offset: number) => Promise<TransactionGroupPage>;
+  /**
+   * 展开某一组并滚到它（如商家详情页点每月柱状图，#1502）。
+   * 每次点击换一个 id；这一组还没读到时先继续读取更多分组。
+   */
+  focusRequest?: { groupKey: string; id: number } | null;
   /** 待上传的记账（#1270），只在按月分组、没有筛选时传入。 */
   pendingOverlay?: PendingTransactionOverlay;
   timeGroupView: TransactionTimeGroupViewData;
@@ -77,6 +82,7 @@ export function TransactionMonthList(props: TransactionMonthListProps) {
 }
 
 function TransactionMonthListContent({
+  focusRequest = null,
   loadGroupItemsAction,
   loadMoreGroupsAction,
   pendingOverlay,
@@ -288,6 +294,42 @@ function TransactionMonthListContent({
     });
   }, [isGroupPending, loadMoreGroupsAction, nextGroupOffset, runGroupTask]);
 
+  const handledFocusIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!focusRequest || handledFocusIdRef.current === focusRequest.id) return;
+    const group = groups.find((item) => item.key === focusRequest.groupKey);
+    if (!group) {
+      if (nextGroupOffset === null) {
+        handledFocusIdRef.current = focusRequest.id;
+      } else {
+        loadMoreGroups();
+      }
+      return;
+    }
+    handledFocusIdRef.current = focusRequest.id;
+    if (!expandedGroupIds.has(group.id)) {
+      if (!(group.id in dateGroupsByGroupId)) loadGroupItems(group, 0);
+      const next = new Set(expandedGroupIds).add(group.id);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 要等更多分组读到后才能展开，只能在读取结果到达后的 effect 里处理。
+      setExpandedGroupIds(next);
+      viewState.write({ expandedGroupIds: [...next] });
+    }
+    globalThis.requestAnimationFrame(() => {
+      listRef.current
+        ?.querySelector(`[data-group-key="${CSS.escape(group.key)}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }, [
+    dateGroupsByGroupId,
+    expandedGroupIds,
+    focusRequest,
+    groups,
+    loadGroupItems,
+    loadMoreGroups,
+    nextGroupOffset,
+    viewState,
+  ]);
+
   if (groups.length === 0) {
     return <EmptyState title="还没有记账记录。" />;
   }
@@ -322,9 +364,12 @@ function TransactionMonthListContent({
 
           return (
             <Box
+              data-group-key={group.key}
               key={group.id}
               sx={{
                 borderBottom: isLastGroup ? "none" : userThemeCardBorder,
+                // 滚到这一组时停在页面吸顶的一排下面。
+                scrollMarginTop: groupHeaderStickyTop,
               }}
             >
               <Box

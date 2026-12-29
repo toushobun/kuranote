@@ -12,13 +12,20 @@ import { createRequestContainer } from "internal/container";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import type {
   FrequentMerchant,
+  MerchantSpendingSummary,
+  MerchantSpendingTotal,
+  TransactionSearchMerchantHit,
   TransactionLinkCandidatePageInput,
   TransactionFilters,
   TransactionGroupBy,
   TransactionGroupPage,
   TransactionMonthPage,
 } from "internal/transaction";
-import { defaultTransactionFilters } from "internal/transaction";
+import {
+  defaultTransactionFilters,
+  normalizeTransactionSearchQuery,
+} from "internal/transaction";
+import { normalizeSearchText } from "utils/merchants";
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -187,4 +194,131 @@ export async function loadReimbursementPickerPage(
   input: TransactionLinkCandidatePageInput = {},
 ) {
   return loadLinkPickerPage("reimbursement", input);
+}
+
+/** 商家消费详情页（#1502）；切换年份时也用它重新读取。 */
+export async function loadMerchantSpendingSummary(
+  merchantId: string,
+  year?: number,
+): Promise<MerchantSpendingSummary> {
+  if (!uuidPattern.test(merchantId)) notFound();
+  const { currentLedger, service } = await getContext();
+  return service.getMerchantSpendingSummary(
+    currentLedger,
+    merchantId,
+    year !== undefined && Number.isInteger(year) ? year : undefined,
+  );
+}
+
+/** 明细筛选了某个商家时，筛选结果里这家商家的合计（#1502）。 */
+export async function loadTransactionMerchantTotal(
+  filters: TransactionFilters,
+): Promise<MerchantSpendingTotal | null> {
+  if (!filters.merchantId || !uuidPattern.test(filters.merchantId)) {
+    return null;
+  }
+  const { currentLedger, service } = await getContext();
+  const totals = await service.getMerchantSpendingTotals(
+    currentLedger,
+    filters,
+  );
+  return (
+    totals.find((total) => total.merchantId === filters.merchantId) ?? null
+  );
+}
+
+const searchMerchantHitLimit = 3;
+
+/** 搜索词命中商家名称 / 别名时，在结果上方显示的商家与合计（#1502）。 */
+export async function loadTransactionSearchMerchantHits(
+  rawQuery: string,
+): Promise<TransactionSearchMerchantHit[]> {
+  const query = normalizeTransactionSearchQuery(rawQuery);
+  const keyword = normalizeSearchText(query);
+  if (!keyword) return [];
+
+  const [currentLedger, dependencies] = await Promise.all([
+    getCurrentLedgerOrRedirect(),
+    createServerRequestDependencies(),
+  ]);
+  const container = createRequestContainer(dependencies);
+  const [{ merchants }, totals] = await Promise.all([
+    container.merchant.service.list({
+      keyword: "",
+      ledgerId: currentLedger.id,
+      tagId: null,
+    }),
+    container.transaction.service.getMerchantSpendingTotals(
+      currentLedger,
+      defaultTransactionFilters,
+      query,
+    ),
+  ]);
+  const totalByMerchantId = new Map(
+    totals.map((total) => [total.merchantId, total]),
+  );
+
+  return merchants
+    .filter((merchant) =>
+      [merchant.name, ...merchant.aliases.map((alias) => alias.alias)].some(
+        (text) => normalizeSearchText(text).includes(keyword),
+      ),
+    )
+    .flatMap((merchant) => {
+      const total = totalByMerchantId.get(merchant.id);
+      return total
+        ? [
+            {
+              iconUrl: merchant.icon_url,
+              id: merchant.id,
+              name: merchant.display_name,
+              total,
+            },
+          ]
+        : [];
+    })
+    .slice(0, searchMerchantHitLimit);
+}
+
+/** 商家消费详情页（#1502）的明细：按月分组，只看这家商家。 */
+function merchantFilters(merchantId: string): TransactionFilters {
+  if (!uuidPattern.test(merchantId)) notFound();
+  return { merchantId, recordType: "all" };
+}
+
+export async function loadMerchantTransactionGroupView(merchantId: string) {
+  const { currentLedger, service } = await getContext();
+  return service.getGroupView(
+    currentLedger,
+    "month",
+    merchantFilters(merchantId),
+  );
+}
+
+export async function loadMerchantTransactionGroupPage(
+  merchantId: string,
+  offset: number,
+): Promise<TransactionGroupPage> {
+  const { currentLedger, service } = await getContext();
+  return service.getGroupPage(
+    currentLedger,
+    "month",
+    offset,
+    merchantFilters(merchantId),
+  );
+}
+
+export async function loadMerchantTransactionGroupItems(
+  merchantId: string,
+  groupKey: string,
+  offset: number,
+): Promise<TransactionMonthPage> {
+  const { currentLedger, service } = await getContext();
+  return service.getGroupItems(
+    currentLedger,
+    "month",
+    groupKey,
+    offset,
+    merchantFilters(merchantId),
+  );
 }

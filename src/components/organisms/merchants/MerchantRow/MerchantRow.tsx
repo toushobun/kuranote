@@ -1,8 +1,12 @@
 "use client";
 
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import IconButton from "@mui/material/IconButton";
+import Link from "next/link";
+
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { merchantText } from "config/merchantText";
-import { merchantEditHref } from "config/paths";
+import { merchantDetailMessages, merchantText } from "config/merchantText";
+import { merchantDetailHref, merchantEditHref } from "config/paths";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { ManagedListRow } from "organisms/listSelection/ManagedListRow/ManagedListRow";
 import type { Merchant } from "types/merchants";
@@ -16,7 +20,10 @@ type MerchantRowProps = {
   merchant: Merchant;
 };
 
-/** 商家管理列表里的一行：头像、名称、小字；能管理时点整行进入编辑页。 */
+/**
+ * 商家管理列表里的一行：头像、名称、小字。点整行进入商家消费详情（#1502）；
+ * 能管理时右侧铅笔直接进编辑页。
+ */
 export function MerchantRow({
   canManageMerchants,
   caption,
@@ -25,10 +32,12 @@ export function MerchantRow({
 }: MerchantRowProps) {
   return (
     <ManagedListRow
-      actionLabel={merchantText.editMerchantLabel(merchant.display_name)}
+      actionLabel={merchantDetailMessages.summaryCardLabel(
+        merchant.display_name,
+      )}
       caption={caption}
       handleProps={canManageMerchants ? handleProps : undefined}
-      href={canManageMerchants ? merchantEditHref(merchant.id) : undefined}
+      href={merchantDetailHref(merchant.id)}
       id={merchant.id}
       leading={
         <EntityAvatar
@@ -42,6 +51,21 @@ export function MerchantRow({
       // 多选删除（#1327）只给能管理商家的人。
       selectable={canManageMerchants}
       title={merchant.display_name}
+      trailing={
+        canManageMerchants ? (
+          <IconButton
+            aria-label={merchantText.editMerchantLabel(merchant.display_name)}
+            component={Link}
+            href={merchantEditHref(merchant.id)}
+            size="small"
+            sx={editButtonSx}
+          >
+            <EditOutlinedIcon fontSize="small" />
+          </IconButton>
+        ) : undefined
+      }
     />
   );
 }
+
+const editButtonSx = { color: "var(--user-theme-secondary-text)" };

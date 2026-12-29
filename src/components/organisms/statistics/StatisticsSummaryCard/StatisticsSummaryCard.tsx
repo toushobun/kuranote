@@ -1,8 +1,6 @@
 "use client";
 
 import Box from "@mui/material/Box";
-import Divider from "@mui/material/Divider";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Image from "next/image";
 
@@ -13,6 +11,11 @@ import {
 import { transactionFlowLabels } from "config/transactionMessages";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { StatisticsMetricRow } from "organisms/statistics/StatisticsMetricRow/StatisticsMetricRow";
+import {
+  statisticsCardTitleSx,
+  statisticsTotalAmountSx,
+} from "organisms/statistics/statisticsStyles";
 import { designTokens } from "theme/theme";
 import { transactionFlowColors } from "theme/transactionColors";
 import { useUserTheme } from "theme/UserThemeProvider";
@@ -77,12 +80,12 @@ export function StatisticsSummaryCard({
   return (
     <SectionCard sx={cardSx}>
       <Box sx={{ minHeight: mascotSize, pr: `${mascotSize - 24}px` }}>
-        <Typography component="h2" sx={totalLabelSx}>
+        <Typography component="h2" sx={statisticsCardTitleSx}>
           {statisticsPageMessages.monthTotalLabels[flowType]}
         </Typography>
         <Typography
           component="p"
-          sx={{ ...totalAmountSx, color: amountColorByKey[flowType] }}
+          sx={{ ...statisticsTotalAmountSx, color: amountColorByKey[flowType] }}
         >
           {formatAmount(total, summary.currency)}
         </Typography>
@@ -102,29 +105,16 @@ export function StatisticsSummaryCard({
         />
       </Box>
 
-      <Divider sx={{ borderColor: "var(--user-theme-card-border)", my: 2 }} />
-
-      <Stack
-        direction="row"
-        divider={
-          <Divider
-            flexItem
-            orientation="vertical"
-            sx={{ borderColor: "var(--user-theme-card-border)" }}
-          />
-        }
-      >
-        {metrics.map((metric) => (
-          <Stack key={metric.label} spacing={0.5} sx={metricSx}>
-            <Typography sx={metricLabelSx}>{metric.label}</Typography>
-            <Typography sx={{ ...metricAmountSx, color: metric.color }}>
-              {metric.amount === null
-                ? "—"
-                : formatAmount(metric.amount, summary.currency)}
-            </Typography>
-          </Stack>
-        ))}
-      </Stack>
+      <StatisticsMetricRow
+        metrics={metrics.map((metric) => ({
+          color: metric.color,
+          label: metric.label,
+          value:
+            metric.amount === null
+              ? "—"
+              : formatAmount(metric.amount, summary.currency),
+        }))}
+      />
       <MissingExchangeRateNote
         marginTop={1.5}
         missingRateCount={summary.missingRateCount}
@@ -139,21 +129,6 @@ const cardSx = {
   borderRadius: `${designTokens.radius.xl}px`,
   overflow: "visible",
   position: "relative",
-};
-
-const totalLabelSx = {
-  color: "var(--user-theme-balance-text)",
-  fontSize: 17,
-  fontWeight: 900,
-};
-
-const totalAmountSx = {
-  fontSize: { xs: 34, sm: 40 },
-  fontWeight: 900,
-  letterSpacing: "-0.01em",
-  lineHeight: 1.2,
-  mt: 0.5,
-  overflowWrap: "anywhere",
 };
 
 const changeChipSx = {
@@ -175,25 +150,4 @@ const mascotSx = {
   right: 12,
   top: 12,
   width: mascotSize,
-};
-
-const metricSx = {
-  alignItems: "center",
-  flex: 1,
-  minWidth: 0,
-  px: 0.5,
-};
-
-const metricLabelSx = {
-  color: "var(--user-theme-secondary-text)",
-  fontSize: 13,
-  fontWeight: 700,
-};
-
-const metricAmountSx = {
-  fontSize: 16,
-  fontWeight: 900,
-  maxWidth: "100%",
-  overflowWrap: "anywhere",
-  textAlign: "center",
 };

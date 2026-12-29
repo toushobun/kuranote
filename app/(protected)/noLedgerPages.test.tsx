@@ -149,7 +149,11 @@ const pages = [
   ["merchantNew", () => MerchantCreatePage({ searchParams })],
   [
     "merchantEdit",
-    () => MerchantEditPage({ params: Promise.resolve({ merchantId: id }) }),
+    () =>
+      MerchantEditPage({
+        params: Promise.resolve({ merchantId: id }),
+        searchParams: Promise.resolve({}),
+      }),
   ],
   ["categories", CategoriesRoute],
   ["data", SettingsDataRoute],

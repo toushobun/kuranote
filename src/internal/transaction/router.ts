@@ -29,6 +29,7 @@ import {
 } from "internal/transaction/controller/transactionController";
 import {
   batchVoidTransactionsHandler,
+  getMerchantSpendingHandler,
   getTransactionDetailHandler,
   listTransactionGroupItemsHandler,
   listTransactionGroupsHandler,
@@ -36,6 +37,8 @@ import {
   searchTransactionGroupsHandler,
 } from "internal/transaction/controller/transactionQueryController";
 import {
+  merchantSpendingQuerySchema,
+  merchantSpendingResponseSchema,
   attachmentIdParamsSchema,
   transactionBatchVoidRequestSchema,
   transactionBatchVoidResponseSchema,
@@ -313,6 +316,17 @@ export const listTransactionGroupItemsRoute = createRoute({
   responses: transactionQueryResponse(transactionItemPageResponseSchema),
 });
 
+export const merchantSpendingRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "商家消费汇总",
+  description:
+    "某个商家的累计收支、笔数、最近一笔，以及 year 这一年每月的收支（不传 year 时为最近有记录的一年）。金额与明细分组合计同一口径。",
+  method: "get",
+  path: "/merchant-spending",
+  request: { query: merchantSpendingQuerySchema },
+  responses: transactionQueryResponse(merchantSpendingResponseSchema),
+});
+
 export const searchTransactionGroupsRoute = createRoute({
   tags: [openApiTags.transaction],
   summary: "搜索明细（按月份分组）",
@@ -423,6 +437,7 @@ transactionRouter.openapi(
   merchantEntrySuggestionsHandler,
 );
 transactionRouter.openapi(itemNoteCategoriesRoute, itemNoteCategoriesHandler);
+transactionRouter.openapi(merchantSpendingRoute, getMerchantSpendingHandler);
 // 放在最后：/{transactionRecordId} 会匹配任意单段路径。
 transactionRouter.openapi(
   getTransactionDetailRoute,

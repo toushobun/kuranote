@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import {
   loadTransactionSearchGroupItems,
   loadTransactionSearchGroupPage,
+  loadTransactionSearchMerchantHits,
   loadTransactionSearchView,
 } from "internal/transaction/adapter/next/loadTransactionViews";
 import {
@@ -12,7 +13,10 @@ import {
   normalizeTransactionSearchQuery,
 } from "internal/transaction";
 import { TransactionSearchTemplate } from "templates/transactions/TransactionSearch";
-import type { TransactionSearchView } from "types/transactions";
+import type {
+  TransactionSearchMerchantHit,
+  TransactionSearchView,
+} from "types/transactions";
 import { transactionSearchPageErrorMessages } from "utils/transactionMessages";
 
 export default async function TransactionSearchPage({
@@ -27,11 +31,16 @@ export default async function TransactionSearchPage({
   if (noLedgerPage) return noLedgerPage;
   const query = normalizeSearchParam(params.q);
   let searchView: TransactionSearchView = emptyTransactionSearchView;
+  let merchantHits: TransactionSearchMerchantHit[] = [];
   let errorMessage: string | null = null;
 
   if (query) {
     try {
-      searchView = await loadTransactionSearchView(query);
+      [searchView, merchantHits] = await Promise.all([
+        loadTransactionSearchView(query),
+        // 命中商家读不到时只是不显示商家卡，不影响搜索结果。
+        loadTransactionSearchMerchantHits(query).catch(() => []),
+      ]);
     } catch (error) {
       unstable_rethrow(error);
       errorMessage = transactionSearchPageErrorMessages.initialLoadFailed;
@@ -45,6 +54,7 @@ export default async function TransactionSearchPage({
       initialQuery={query}
       loadGroupItemsAction={loadTransactionSearchGroupItems}
       loadGroupPageAction={loadTransactionSearchGroupPage}
+      merchantHits={merchantHits}
       searchView={searchView}
     />
   );

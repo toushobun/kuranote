@@ -73,6 +73,14 @@ import {
   loadStep4TransactionGroupView,
 } from "internal/transaction/service/read/groupLoaders";
 import {
+  loadMerchantSpendingSummary,
+  loadMerchantSpendingTotals,
+} from "internal/transaction/service/read/merchantSpending";
+import type {
+  MerchantSpendingSummary,
+  MerchantSpendingTotal,
+} from "internal/transaction/entity/merchantSpending";
+import {
   loadTransactionSearchGroupItems,
   loadTransactionSearchGroupPage,
   loadTransactionSearchView,
@@ -162,6 +170,18 @@ export interface TransactionService {
     kind: "refund" | "reimbursement",
     input: TransactionLinkCandidatePageInput,
   ): Promise<TransactionLinkCandidatePage>;
+  /** 商家消费详情页（#1502）：累计与所选年份每月的收支。 */
+  getMerchantSpendingSummary(
+    currentLedger: CurrentLedger,
+    merchantId: string,
+    year?: number,
+  ): Promise<MerchantSpendingSummary>;
+  /** 明细筛选 / 搜索结果里各商家的合计（#1502）。 */
+  getMerchantSpendingTotals(
+    currentLedger: CurrentLedger,
+    filters: TransactionFilters,
+    query?: string,
+  ): Promise<MerchantSpendingTotal[]>;
   getNewView(currentLedger: CurrentLedger): Promise<NewTransactionView>;
   /** 明细搜索（#1275）：与明细列表一样按月份分组。 */
   getSearchView(
@@ -580,6 +600,24 @@ export function createTransactionService({
         await requireReadLedger(currentLedger),
         groupBy,
         filters,
+      );
+    },
+
+    async getMerchantSpendingSummary(currentLedger, merchantId, year) {
+      return loadMerchantSpendingSummary(
+        getReadDependencies(),
+        await requireReadLedger(currentLedger),
+        merchantId,
+        year,
+      );
+    },
+
+    async getMerchantSpendingTotals(currentLedger, filters, query) {
+      return loadMerchantSpendingTotals(
+        getReadDependencies(),
+        await requireReadLedger(currentLedger),
+        filters,
+        query,
       );
     },
 

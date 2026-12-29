@@ -87,6 +87,13 @@ export const noLedgerMessages = {
         label: merchantPageMessages.backToMerchants,
       },
     },
+    merchantDetail: {
+      title: merchantPageMessages.title,
+      back: {
+        href: routePaths.merchants,
+        label: merchantPageMessages.backToMerchants,
+      },
+    },
     merchantEdit: {
       title: merchantText.edit,
       back: {

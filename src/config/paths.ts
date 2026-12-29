@@ -238,9 +238,32 @@ export function merchantsResultHref(
   });
 }
 
-export function merchantEditHref(merchantId: string) {
-  return `${routePaths.merchants}/${encodeURIComponent(merchantId)}/edit`;
+function withReturnTo(href: string, returnTo?: string | null) {
+  return returnTo
+    ? `${href}?${new URLSearchParams({ returnTo }).toString()}`
+    : href;
 }
+
+export function merchantEditHref(merchantId: string, returnTo?: string | null) {
+  return withReturnTo(
+    `${routePaths.merchants}/${encodeURIComponent(merchantId)}/edit`,
+    returnTo,
+  );
+}
+
+/** 商家消费详情页（#1502）；从明细等页面进入时带上返回目标。 */
+export function merchantDetailHref(
+  merchantId: string,
+  returnTo?: string | null,
+) {
+  return withReturnTo(
+    `${routePaths.merchants}/${encodeURIComponent(merchantId)}`,
+    returnTo,
+  );
+}
+
+/** 商家消费详情页的路由模式，用于记录增删改后让各商家详情页重新读取。 */
+export const merchantDetailPagePath = `${routePaths.merchants}/[merchantId]`;
 
 export function recurringEditHref(recurringEntryId: string) {
   return `${routePaths.recurring}/${recurringEntryId}`;

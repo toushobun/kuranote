@@ -366,7 +366,7 @@ function getSqlGroupLabel(
   return row.group_label;
 }
 
-function normalizeRpcAmount(value: number | string | null | undefined) {
+export function normalizeRpcAmount(value: number | string | null | undefined) {
   const amount = Number(value ?? 0);
 
   return Number.isFinite(amount) ? String(amount) : "0";
