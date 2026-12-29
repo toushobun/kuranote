@@ -22,12 +22,13 @@ insert into public.account (id, ledger_id, name, type, currency, is_archived, ar
 insert into public.category (id, ledger_id, name, type, parent_id) values
 ('94300000-0000-4000-8000-000000000040', '94300000-0000-4000-8000-000000000010', '大分类', 'expense', null),
 ('94300000-0000-4000-8000-000000000041', '94300000-0000-4000-8000-000000000010', '小分类', 'expense', '94300000-0000-4000-8000-000000000040');
-insert into public.transaction_record (id, ledger_id, merchant_id, type, transaction_at, status, deleted_at)
+insert into public.transaction_record (id, ledger_id, merchant_id, type, transaction_at, status, deleted_at, created_by)
 select md5('943-record-' || n)::uuid, '94300000-0000-4000-8000-000000000010', '94300000-0000-4000-8000-000000000020',
 case when n = 24 then 'transfer' else 'normal' end,
 '2026-10-01'::timestamptz + n * interval '1 day',
 case when n = 25 then 'deleted' else 'active' end,
-case when n = 25 then now() else null end
+case when n = 25 then now() else null end,
+'94300000-0000-4000-8000-000000000001'
 from generate_series(1, 25) n;
 insert into public.transaction_record (ledger_id, merchant_id, type, transaction_at)
 values ('94300000-0000-4000-8000-000000000011', '94300000-0000-4000-8000-000000000021', 'normal', now());
