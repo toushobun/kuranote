@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import type { CSSProperties } from "react";
 
 import {
+  createDashboardRecentTransaction,
   createDashboardViewData,
   createNoLedgerDashboardViewData,
 } from "@/test/mocks/dashboard";
@@ -18,6 +19,17 @@ import type { LedgerSetupInProgressSummary } from "types/ledgers";
 import { DashboardTemplate } from "./Dashboard";
 
 const dashboardData = createDashboardViewData();
+const recentDashboardData = createDashboardViewData({
+  recentTransactions: [
+    createDashboardRecentTransaction({ id: "story-recent-1" }),
+    createDashboardRecentTransaction({
+      amount: "580",
+      id: "story-recent-2",
+      merchant_name: "咖啡店",
+      note: null,
+    }),
+  ],
+});
 const noLedgerDashboardData = createNoLedgerDashboardViewData();
 const setupProgress = createLedgerSetupProgressFixture({
   name: "我们家",
@@ -43,6 +55,7 @@ function renderWithTheme(
       >
         <DashboardTemplate
           data={data}
+          deleteTransactionsAction={storyDeleteTransactions}
           setupInProgress={continueSetup}
           setupWizardActions={
             continueSetup
@@ -52,6 +65,17 @@ function renderWithTheme(
         />
       </div>
     );
+  };
+}
+
+// 近期记录左滑删除（#1387）立即成功。
+async function storyDeleteTransactions(ids: string[]) {
+  return {
+    successKey: "story",
+    summary: {
+      deletedCount: ids.length,
+      skipped: { accountArchived: 0, forbidden: 0, linked: 0, notFound: 0 },
+    },
   };
 }
 
@@ -73,6 +97,11 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   name: "琥珀暖阳",
   render: renderWithTheme("amberWarmth"),
+};
+
+export const WithRecentTransactions: Story = {
+  name: "近期记录 / 可左滑复制、删除",
+  render: renderWithTheme("amberWarmth", recentDashboardData),
 };
 
 export const LavenderDream: Story = {

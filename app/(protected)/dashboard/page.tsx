@@ -1,6 +1,7 @@
 import { ledgerSetupWizardLauncherActions } from "internal/ledger/adapter/next/ledgerSetupWizardLauncherActions";
 import { loadLedgerSetupInProgressSummary } from "internal/ledger/adapter/next/loadLedgerSetupWizard";
 import { loadDashboardView } from "internal/statistics/adapter/next/loadStatisticsViews";
+import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import { loadHomeGreetingContext } from "internal/user/adapter/next/loadHomeGreetingContext";
 import { DashboardTemplate } from "templates/dashboard/Dashboard";
 
@@ -16,6 +17,7 @@ export default async function DashboardPage() {
   return (
     <DashboardTemplate
       data={data}
+      deleteTransactionsAction={voidTransactions}
       greeting={greeting}
       setupInProgress={setupInProgress}
       setupWizardActions={ledgerSetupWizardLauncherActions}

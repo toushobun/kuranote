@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   loadDashboardView: vi.fn(),
   loadHomeGreetingContext: vi.fn(),
   loadLedgerSetupInProgressSummary: vi.fn(),
+  voidTransactions: vi.fn(),
 }));
 
 vi.mock("internal/statistics/adapter/next/loadStatisticsViews", () => ({
@@ -24,6 +25,9 @@ vi.mock(
     ledgerSetupWizardLauncherActions: mocks.launcherActions,
   }),
 );
+vi.mock("internal/transaction/adapter/next/actions", () => ({
+  voidTransactions: mocks.voidTransactions,
+}));
 vi.mock("templates/dashboard/Dashboard", () => ({
   DashboardTemplate: mocks.DashboardTemplate,
 }));
@@ -60,6 +64,7 @@ describe("DashboardPage", () => {
     expect(mocks.loadLedgerSetupInProgressSummary).toHaveBeenCalledTimes(1);
     expect(element.props).toEqual({
       data,
+      deleteTransactionsAction: mocks.voidTransactions,
       greeting,
       setupInProgress: { name: "我们家", step: 2 },
       setupWizardActions: mocks.launcherActions,
