@@ -15,6 +15,7 @@ import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteSco
 import { MerchantMonthlySpendingChart } from "organisms/merchants/MerchantMonthlySpendingChart/MerchantMonthlySpendingChart";
 import { MerchantSpendingHeroCard } from "organisms/merchants/MerchantSpendingHeroCard/MerchantSpendingHeroCard";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
+import { usePendingTransactionOverlay } from "organisms/transactions/TransactionSaveQueue/usePendingTransactionOverlay";
 import { TransactionsStickyHeader } from "templates/transactions/TransactionsStickyHeader";
 import {
   transactionPageContentSx,
@@ -84,6 +85,10 @@ export function MerchantDetailTemplate({
     deleteAction: deleteTransactionsAction,
     onDeleted: () => router.refresh(),
   });
+  // 改过还没上传完的记录先显示改后的内容和上传状态（新增的记录等上传后由服务器读出）。
+  const pendingOverlay = usePendingTransactionOverlay({
+    includeAddedRows: false,
+  });
 
   const changeYear = useCallback(
     (year: number) => {
@@ -151,6 +156,7 @@ export function MerchantDetailTemplate({
             focusRequest={focusRequest}
             loadGroupItemsAction={loadGroupItemsAction}
             loadMoreGroupsAction={loadMoreGroupsAction}
+            pendingOverlay={pendingOverlay}
             timeGroupView={timeGroupView}
           />
         </ListBatchDeleteScope>

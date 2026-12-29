@@ -22,6 +22,7 @@ import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDelete
 import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { MerchantSpendingTotalCard } from "organisms/merchants/MerchantSpendingTotalCard/MerchantSpendingTotalCard";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
+import { usePendingTransactionOverlay } from "organisms/transactions/TransactionSaveQueue/usePendingTransactionOverlay";
 import { SearchIllustration } from "molecules/ui/SearchIllustration";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
@@ -82,6 +83,10 @@ export function TransactionSearchTemplate({
   const batchDelete = useTransactionBatchDelete({
     deleteAction: deleteTransactionsAction,
     onDeleted: () => router.refresh(),
+  });
+  // 改过还没上传完的记录先显示改后的内容和上传状态（不知道新增的记录是否命中，不加新增）。
+  const pendingOverlay = usePendingTransactionOverlay({
+    includeAddedRows: false,
   });
 
   return (
@@ -186,6 +191,7 @@ export function TransactionSearchTemplate({
                         loadGroupPageAction(initialQuery, offset),
                     }
                   : {})}
+                pendingOverlay={pendingOverlay}
                 timeGroupView={searchView.groupView}
               />
             </ListBatchDeleteScope>

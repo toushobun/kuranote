@@ -68,6 +68,16 @@ export function buildPendingTransactionOverlay(
   return { added, hiddenIds, replaced, statusById };
 }
 
+/**
+ * 只保留已有记录的改动（换内容、标上传状态、隐藏删掉的行），不加新增的行。
+ * 筛选、搜索结果等列表不知道新增的记录是否符合条件，只叠加列表里已有的行。
+ */
+export function withoutAddedPendingTransactions(
+  overlay: PendingTransactionOverlay,
+): PendingTransactionOverlay {
+  return overlay.added.length === 0 ? overlay : { ...overlay, added: [] };
+}
+
 function sortByTimeDesc(items: TransactionListItem[]) {
   return [...items].sort((a, b) =>
     b.transaction_at.localeCompare(a.transaction_at),
@@ -77,11 +87,12 @@ function sortByTimeDesc(items: TransactionListItem[]) {
 /**
  * 把叠加内容合进一个月的日期分组：改过的行换成新内容，删掉的行隐藏，
  * 新增的行放进对应日期（没有这一天就新建分组）。日期合计不变，上传后由服务器重算。
+ * 按月份分组时传 monthKey，只放进这个月的行；其他分组（分类、账户等）不按月份过滤。
  */
 export function applyPendingTransactionOverlay(
   groups: readonly TransactionDateGroup[],
   overlay: PendingTransactionOverlay,
-  { currency, monthKey }: { currency: string; monthKey: string },
+  { currency, monthKey }: { currency: string; monthKey?: string },
 ): TransactionDateGroup[] {
   const existingIds = new Set(
     groups.flatMap((group) => group.items.map((item) => item.id)),
@@ -106,7 +117,7 @@ export function applyPendingTransactionOverlay(
   const added = overlay.added.filter((item) => !existingIds.has(item.id));
   for (const item of [...moved, ...added]) {
     const date = formatDateKey(item.transaction_at);
-    if (!date.startsWith(monthKey)) continue;
+    if (monthKey !== undefined && !date.startsWith(monthKey)) continue;
     const group = byDate.get(date) ?? {
       date,
       items: [],

@@ -108,11 +108,17 @@ export function useTransactions({
   const hasActiveFilters = hasActiveTransactionFilters(appliedFilters);
   const hasCustomGroup = groupView.groupBy !== "month";
   const hasActiveDisplaySettings = hasActiveFilters || hasCustomGroup;
-  // 后台上传完成后服务器刷新出新的列表数据（#1270）：没有筛选、自定义分组时换成新数据。
+  // 后台上传完成后服务器刷新出新的列表数据（#1270）：按网址读出的筛选、分组与当前显示的
+  // 一致时换成新数据（筛选结果也跟着更新）；不一致的是改筛选前的旧数据，不用。
   const [syncedTimeGroupView, setSyncedTimeGroupView] = useState(timeGroupView);
   if (syncedTimeGroupView !== timeGroupView) {
     setSyncedTimeGroupView(timeGroupView);
-    if (!hasActiveDisplaySettings) setGroupView(timeGroupView);
+    if (
+      timeGroupView.groupBy === groupView.groupBy &&
+      serializeTransactionFilters(initialFilters) === appliedFilterKey
+    ) {
+      setGroupView(timeGroupView);
+    }
   }
   const activeFilterChips = useMemo(
     () =>
