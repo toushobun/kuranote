@@ -8,8 +8,9 @@ import {
 import type { MouseEvent, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { designTokens } from "theme/theme";
 import { embeddedPageAttribute } from "utils/embeddedPage";
+
+import { quickRecordPawBurstRemoveAfter } from "organisms/navigation/QuickRecordPawBurst/QuickRecordPawBurst";
 
 import { BottomNavigationBar } from "./BottomNavigationBar";
 
@@ -336,9 +337,7 @@ describe("BottomNavigationBar", () => {
         within(container).getByTestId("quick-record-paw-burst"),
       ).toBeInTheDocument();
       act(() => {
-        vi.advanceTimersByTime(
-          designTokens.motion.quickRecordPawBurst.duration,
-        );
+        vi.advanceTimersByTime(quickRecordPawBurstRemoveAfter);
       });
 
       expect(

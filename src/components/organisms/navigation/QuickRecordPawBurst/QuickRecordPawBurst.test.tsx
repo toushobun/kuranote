@@ -5,10 +5,11 @@ import { designTokens } from "theme/theme";
 
 import {
   QuickRecordPawBurst,
+  quickRecordPawBurstRemoveAfter,
   quickRecordPawOffset,
 } from "./QuickRecordPawBurst";
 
-const { count, duration } = designTokens.motion.quickRecordPawBurst;
+const { count } = designTokens.motion.quickRecordPawBurst;
 
 afterEach(() => {
   cleanup();
@@ -30,7 +31,7 @@ describe("QuickRecordPawBurst", () => {
     const onDone = vi.fn();
     render(<QuickRecordPawBurst onDone={onDone} />);
 
-    vi.advanceTimersByTime(duration - 1);
+    vi.advanceTimersByTime(quickRecordPawBurstRemoveAfter - 1);
     expect(onDone).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(onDone).toHaveBeenCalledTimes(1);
