@@ -5,6 +5,15 @@ import { createContext, useContext } from "react";
 import { listRowSwipeMessages } from "config/listSelectionMessages";
 import type { SwipeAction } from "molecules/ui/SwipeActionRow/SwipeActionRow";
 
+/** 已经删掉、等重新读取的行（明细）：列表马上不显示，不用等读取完。 */
+export const ListRemovedRowsContext = createContext<ReadonlySet<string>>(
+  new Set(),
+);
+
+export function useRemovedListRows() {
+  return useContext(ListRemovedRowsContext);
+}
+
 /** 列表左滑删除一项（#1387）：所在列表能删除时提供，确认后删除。 */
 export const ListRowDeleteContext = createContext<
   ((id: string) => void) | null

@@ -17,7 +17,13 @@ export type ListBatchDeleteFeedback = {
   title: string;
 };
 
-type BatchDeleteSummary = { deletedCount: number };
+type BatchDeleteSummary = {
+  deletedCount: number;
+  /** 已经不在了的项目（这次删掉的与之前已被删除的）；有时列表马上拿掉这些行，不等重新读取。 */
+  removedIds?: string[];
+};
+
+const noRemovedIds: ReadonlySet<string> = new Set();
 
 /**
  * 列表多选与批量删除（#1327）：确认后在弹窗内删除，删完退出多选、提示结果，
@@ -41,6 +47,7 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
   const [feedback, setFeedback] = useState<ListBatchDeleteFeedback | null>(
     null,
   );
+  const [removedIds, setRemovedIds] = useState(noRemovedIds);
 
   /**
    * 确认后删除。多选时删完退出多选并提示结果；左滑删一项（#1387）时删掉了只提示
@@ -61,19 +68,28 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
       tone: "delete",
     });
     if (!confirmed || !summary) return;
+    const removed = summary.removedIds ?? [];
+    // 之前已经被删除的也算删掉了：列表里还显示着，是因为还没重新读取。
+    const removedCount = summary.removedIds
+      ? removed.length
+      : summary.deletedCount;
+    if (removed.length > 0) {
+      setRemovedIds((previous) => new Set([...previous, ...removed]));
+    }
     if (!single) selection.exit();
     setFeedback(
-      single && summary.deletedCount > 0
+      single && removedCount > 0
         ? { description: null, title: listRowSwipeMessages.deleteSuccess }
         : toFeedback(summary),
     );
-    if (summary.deletedCount > 0) onDeleted?.();
+    if (removedCount > 0) onDeleted?.();
   }
 
   return {
     closeFeedback: () => setFeedback(null),
     enabled: Boolean(deleteAction),
     feedback,
+    removedIds,
     requestDelete: () => confirmAndDelete(selection.selectedIds, false),
     requestDeleteOne: (id: string) => confirmAndDelete([id], true),
     selection,

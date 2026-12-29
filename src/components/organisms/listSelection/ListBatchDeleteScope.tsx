@@ -2,7 +2,10 @@
 
 import type { ReactNode } from "react";
 
-import { ListRowDeleteContext } from "./useListRowDelete";
+import {
+  ListRemovedRowsContext,
+  ListRowDeleteContext,
+} from "./useListRowDelete";
 import type { ListBatchDelete } from "./useListBatchDelete";
 import { ListSelectionContext } from "./useListSelection";
 
@@ -27,7 +30,9 @@ export function ListBatchDeleteScope({
       <ListRowDeleteContext.Provider
         value={enabled ? (id) => void batchDelete.requestDeleteOne(id) : null}
       >
-        {children}
+        <ListRemovedRowsContext.Provider value={batchDelete.removedIds}>
+          {children}
+        </ListRemovedRowsContext.Provider>
       </ListRowDeleteContext.Provider>
     </ListSelectionContext.Provider>
   );

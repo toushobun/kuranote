@@ -986,6 +986,9 @@ export const transactionDetailResponseSchema = z.object({
 
 export const transactionBatchVoidResponseSchema = z.object({
   deletedCount: z.number().int(),
+  removedIds: z
+    .array(z.string().uuid())
+    .describe("这次删掉的与之前已经被删除的记录 id（不含没删的）。"),
   skipped: z.object({
     accountArchived: z.number().int(),
     forbidden: z.number().int(),

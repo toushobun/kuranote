@@ -31,6 +31,7 @@ describe("toTransactionBatchDeleteFeedback", () => {
     expect(
       toTransactionBatchDeleteFeedback({
         deletedCount: 3,
+        removedIds: ["a", "b", "c"],
         skipped: noneSkipped,
       }),
     ).toEqual({ description: null, title: "已删除 3 笔" });
@@ -40,13 +41,24 @@ describe("toTransactionBatchDeleteFeedback", () => {
     expect(
       toTransactionBatchDeleteFeedback({
         deletedCount: 0,
-        skipped: { accountArchived: 1, forbidden: 2, linked: 3, notFound: 4 },
+        removedIds: [],
+        skipped: { accountArchived: 1, forbidden: 2, linked: 3, notFound: 0 },
       }),
     ).toEqual({
       description:
-        "3 笔有退款或报销关联，没有删除；1 笔的账户已删除，没有删除；2 笔是别人记的，没有删除；4 笔已经被删除",
+        "3 笔有退款或报销关联，没有删除；1 笔的账户已删除，没有删除；2 笔是别人记的，没有删除",
       title: "没有删除任何记录",
     });
+  });
+
+  it("之前已经被删除的记录算作删掉了", () => {
+    expect(
+      toTransactionBatchDeleteFeedback({
+        deletedCount: 1,
+        removedIds: ["a", "b"],
+        skipped: { ...noneSkipped, notFound: 1 },
+      }),
+    ).toEqual({ description: null, title: "已删除 2 笔" });
   });
 });
 
@@ -65,7 +77,11 @@ describe("useTransactionBatchDelete", () => {
 
   it("确认后删除所选记录，退出多选并通知页面刷新", async () => {
     const deleteAction = vi.fn().mockResolvedValue({
-      summary: { deletedCount: 2, skipped: noneSkipped },
+      summary: {
+        deletedCount: 2,
+        removedIds: ["a", "b"],
+        skipped: noneSkipped,
+      },
     });
     const onDeleted = vi.fn();
     const { result } = renderHook(
@@ -84,6 +100,7 @@ describe("useTransactionBatchDelete", () => {
       expect(result.current.selection.active).toBe(false);
       expect(result.current.feedback?.title).toBe("已删除 2 笔");
     });
+    expect([...result.current.removedIds]).toEqual(["a", "b"]);
   });
 
   it("删除失败时留在确认弹窗显示错误，仍在多选中", async () => {
@@ -109,7 +126,11 @@ describe("useTransactionBatchDelete", () => {
 
   it("一笔都没删掉时不刷新列表", async () => {
     const deleteAction = vi.fn().mockResolvedValue({
-      summary: { deletedCount: 0, skipped: { ...noneSkipped, linked: 2 } },
+      summary: {
+        deletedCount: 0,
+        removedIds: [],
+        skipped: { ...noneSkipped, linked: 2 },
+      },
     });
     const onDeleted = vi.fn();
     const { result } = renderHook(
@@ -130,7 +151,7 @@ describe("useTransactionBatchDelete", () => {
   describe("左滑删除一笔", () => {
     it("确认后只删这一笔，删掉时提示删除成功", async () => {
       const deleteAction = vi.fn().mockResolvedValue({
-        summary: { deletedCount: 1, skipped: noneSkipped },
+        summary: { deletedCount: 1, removedIds: ["a"], skipped: noneSkipped },
       });
       const onDeleted = vi.fn();
       const { result } = renderHook(
@@ -150,9 +171,40 @@ describe("useTransactionBatchDelete", () => {
       });
     });
 
+    it("之前已经被删除时也提示删除成功，并马上从列表拿掉", async () => {
+      const deleteAction = vi.fn().mockResolvedValue({
+        summary: {
+          deletedCount: 0,
+          removedIds: ["a"],
+          skipped: { ...noneSkipped, notFound: 1 },
+        },
+      });
+      const onDeleted = vi.fn();
+      const { result } = renderHook(
+        () => useTransactionBatchDelete({ deleteAction, onDeleted }),
+        { wrapper },
+      );
+
+      act(() => void result.current.requestDeleteOne("a"));
+      fireEvent.click(await screen.findByRole("button", { name: "删除" }));
+
+      await waitFor(() =>
+        expect(result.current.feedback).toEqual({
+          description: null,
+          title: "删除成功",
+        }),
+      );
+      expect(result.current.removedIds.has("a")).toBe(true);
+      expect(onDeleted).toHaveBeenCalled();
+    });
+
     it("没删掉时说明原因", async () => {
       const deleteAction = vi.fn().mockResolvedValue({
-        summary: { deletedCount: 0, skipped: { ...noneSkipped, linked: 1 } },
+        summary: {
+          deletedCount: 0,
+          removedIds: [],
+          skipped: { ...noneSkipped, linked: 1 },
+        },
       });
       const { result } = renderHook(
         () => useTransactionBatchDelete({ deleteAction, onDeleted: vi.fn() }),
