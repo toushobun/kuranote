@@ -1,12 +1,10 @@
 "use client";
 
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { merchantDetailMessages } from "config/merchantText";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
@@ -66,14 +64,11 @@ export function MerchantSpendingHeroCard({
   return (
     <SectionCard sx={cardSx}>
       {editHref ? (
-        <IconButton
+        <EditIconButton
           aria-label={merchantDetailMessages.edit(merchant.display_name)}
-          component={Link}
           href={editHref}
           sx={editButtonSx}
-        >
-          <EditOutlinedIcon />
-        </IconButton>
+        />
       ) : null}
       <Stack
         direction="row"

@@ -1,9 +1,6 @@
 "use client";
 
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import IconButton from "@mui/material/IconButton";
-import Link from "next/link";
-
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { merchantDetailMessages, merchantText } from "config/merchantText";
 import { merchantDetailHref, merchantEditHref } from "config/paths";
@@ -53,15 +50,12 @@ export function MerchantRow({
       title={merchant.display_name}
       trailing={
         canManageMerchants ? (
-          <IconButton
+          <EditIconButton
             aria-label={merchantText.editMerchantLabel(merchant.display_name)}
-            component={Link}
             href={merchantEditHref(merchant.id)}
             size="small"
             sx={editButtonSx}
-          >
-            <EditOutlinedIcon fontSize="small" />
-          </IconButton>
+          />
         ) : undefined
       }
     />

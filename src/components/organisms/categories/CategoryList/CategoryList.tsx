@@ -12,13 +12,13 @@ import Box from "@mui/material/Box";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import {
   categoryArchiveConfirmMessages,
   categoryArchiveMessages,
@@ -102,14 +102,12 @@ function CategoryGroupActions({
   return (
     <>
       {!category.system_key ? (
-        <IconButton
+        <EditIconButton
           aria-label={categoryPageMessages.editLabel(category.name)}
+          icon={<EditRoundedIcon fontSize="small" />}
           onClick={() => onEdit(category)}
           size="small"
-          type="button"
-        >
-          <EditRoundedIcon fontSize="small" />
-        </IconButton>
+        />
       ) : null}
       <SortableDragHandle handleProps={handleProps} name={category.name} />
     </>
