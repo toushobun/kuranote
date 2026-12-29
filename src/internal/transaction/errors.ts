@@ -321,6 +321,16 @@ export const balanceAdjustmentErrorMessages = {
   updateFailed: "余额调整更新失败，请稍后重试。",
 } as const;
 
+/** 拍照记账 AI 识别（#1517）。 */
+export const receiptAiErrorCodes = {
+  unavailable: "receipt_ai_unavailable",
+  failed: "receipt_ai_failed",
+} as const;
+export const receiptAiErrorMessages = {
+  unavailable: "AI 识别暂时不能用。",
+  failed: "AI 识别失败。",
+} as const;
+
 export const merchantEntryErrorMessages = {
   invalid: "商家记账查询参数不正确。",
   loadFailed: "商家记账建议加载失败，请稍后重试。",
