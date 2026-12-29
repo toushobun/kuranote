@@ -13,6 +13,10 @@ create function pg_temp.act(n integer) returns text language sql as $$
   select set_config('request.jwt.claims',
     jsonb_build_object('sub', pg_temp.s(n), 'role', 'authenticated')::text, true)
 $$;
+create function pg_temp.act_uuid(p_user uuid) returns text language sql as $$
+  select set_config('request.jwt.claims',
+    jsonb_build_object('sub', p_user, 'role', 'authenticated')::text, true)
+$$;
 create function pg_temp.err(p_sql text) returns text language plpgsql as $$
 begin
   execute p_sql;
@@ -84,13 +88,13 @@ select is(pg_temp.err(format(
   'insert into public.transaction_record_import_source(transaction_record_id, ledger_id, source) values (%L, %L, %L)',
   pg_temp.u(101), pg_temp.u(1), 'excel')), '42501', '不能把亲手记的记录改成导入');
 
-select diag('所有者：先看自己的，再看对方的，导入的不算');
+select diag('所有者：常用商家只看自己的；商家历史自己没有再看对方的；导入的不算');
 select is(
   (select array_agg(merchant_id order by ord) from (
     select merchant_id, row_number() over () ord
     from public.load_frequent_transaction_merchants(pg_temp.u(1), 8)) f),
-  array[pg_temp.u(11), pg_temp.u(12)],
-  '常用商家：自己记过的在前，对方记过的补齐，只有导入记录的商家不出现');
+  array[pg_temp.u(11)],
+  '常用商家只列自己亲手记过的，不用对方的记录补齐，只有导入记录的商家不出现');
 select is(
   (select record_count from public.load_frequent_transaction_merchants(pg_temp.u(1), 8) where merchant_id = pg_temp.u(11)),
   1::bigint, '自己记过的商家只按自己的次数算');
@@ -111,6 +115,9 @@ select is(
   (select record_count from public.load_frequent_transaction_merchants(pg_temp.u(1), 8) where merchant_id = pg_temp.u(11)),
   3::bigint, '管理员按自己的次数');
 select is(
+  (select array_agg(merchant_id order by record_count desc) from public.load_frequent_transaction_merchants(pg_temp.u(1), 8)),
+  array[pg_temp.u(11), pg_temp.u(12)], '管理员的常用商家是自己记过的两个商家');
+select is(
   (select jsonb_agg(h->>'id' order by h->>'id') from jsonb_array_elements(
     public.load_merchant_entry_history(pg_temp.u(1), pg_temp.u(11), 20)) h),
   jsonb_build_array(pg_temp.u(101)::text, pg_temp.u(102)::text, pg_temp.u(103)::text),
@@ -118,6 +125,17 @@ select is(
 select is(
   (select count(*)::integer from public.transaction_record_import_source where ledger_id = pg_temp.u(1)),
   9, '同账本成员可以读取导入来源');
+
+select diag('还没亲手记过的成员');
+reset role;
+insert into auth.users (id, aud, role, email)
+values (pg_temp.u(40), 'authenticated', 'authenticated', 'habit-new-member@example.test');
+insert into public.ledger_member(ledger_id, user_id, role, status, joined_at, created_by, updated_by)
+values (pg_temp.u(1), pg_temp.u(40), 'member', 'active', now(), pg_temp.s(31), pg_temp.s(31));
+set local role authenticated;
+select pg_temp.act_uuid(pg_temp.u(40));
+select is((select count(*)::integer from public.load_frequent_transaction_merchants(pg_temp.u(1), 8)), 0,
+  '自己没记过任何商家时不显示常用商家');
 
 select pg_temp.act(9);
 select is(

@@ -2,6 +2,7 @@
 export const recommendedAccountLimit = 3;
 
 // 从商家记账的商家选择步骤按全期间交易次数展示最多 8 个常用商家（预定义）。
+// 只列自己亲手记过的商家，不用其他成员的记录补齐，不足 8 个就少显示；导入的记录不算。
 export const frequentMerchantLimit = 8;
 
 // 从商家记账时，小分类出现的记录数达到样本数（该商家最近的记录数，最多 20 笔）的一半（向上取整）

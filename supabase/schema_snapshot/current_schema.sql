@@ -6489,27 +6489,17 @@ ALTER FUNCTION "public"."load_filtered_transaction_page"("p_ledger_id" "uuid", "
 
 
 CREATE OR REPLACE FUNCTION "public"."load_frequent_transaction_merchants"("p_ledger_id" "uuid", "p_limit" integer) RETURNS TABLE("merchant_id" "uuid", "record_count" bigint)
-    LANGUAGE "sql" STABLE SECURITY DEFINER
+    LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    with counted as (
-        select r.merchant_id,
-            count(*) filter (where t.tier = 1) as own_count,
-            count(*) filter (where t.tier = 2) as other_count
-        from public.transaction_record r
-        join public.merchant m on m.id = r.merchant_id and m.ledger_id = r.ledger_id
-        cross join lateral (select public.entry_habit_tier(r.id, r.created_by) as tier) t
-        where r.ledger_id = p_ledger_id and r.status = 'active'
-          and not m.is_archived and public.current_user_is_active_ledger_member(p_ledger_id)
-          and t.tier is not null
-        group by r.merchant_id
-    )
-    select c.merchant_id,
-        case when c.own_count > 0 then c.own_count else c.other_count end as record_count
-    from counted c
-    order by (c.own_count > 0) desc,
-        case when c.own_count > 0 then c.own_count else c.other_count end desc,
-        c.merchant_id
+    select r.merchant_id, count(*) as record_count
+    from public.transaction_record r
+    join public.merchant m on m.id = r.merchant_id and m.ledger_id = r.ledger_id
+    where r.ledger_id = p_ledger_id and r.status = 'active'
+      and not m.is_archived and public.current_user_is_active_ledger_member(p_ledger_id)
+      and public.entry_habit_tier(r.id, r.created_by) = 1
+    group by r.merchant_id
+    order by record_count desc, r.merchant_id
     limit greatest(p_limit, 0);
 $$;
 
