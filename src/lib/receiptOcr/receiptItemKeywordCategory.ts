@@ -66,6 +66,7 @@ const normalizedRules = receiptItemKeywordRules.map((rule) => ({
     };
   }),
   names: rule.names.map(normalizeReceiptItemText),
+  fallbackNames: (rule.fallbackNames ?? []).map(normalizeReceiptItemText),
 }));
 
 type KeywordMatch = {
@@ -133,7 +134,11 @@ function compareMatches(a: KeywordMatch, b: KeywordMatch) {
 
 /** 规则对应到账本里的哪个分类：图标和名称都对上 > 只有图标（按规则顺序）> 只有名称；同档小分类优先。 */
 function findRuleCategory(
-  { rule, names }: { rule: ReceiptItemKeywordRule; names: string[] },
+  {
+    rule,
+    names,
+    fallbackNames,
+  }: { rule: ReceiptItemKeywordRule; names: string[]; fallbackNames: string[] },
   categories: readonly KeywordCategoryOption[],
 ) {
   let best: { id: string; score: number } | null = null;
@@ -144,7 +149,11 @@ function findRuleCategory(
     const fallbackIndex = icon ? (rule.fallbackIcons ?? []).indexOf(icon) : -1;
     const categoryName = normalizeReceiptItemText(category.name);
     const nameHit = names.some((name) => categoryName.includes(name));
-    if (iconIndex < 0 && !nameHit && fallbackIndex < 0) continue;
+    const fallbackNameHit = fallbackNames.some((name) =>
+      categoryName.includes(name),
+    );
+    if (iconIndex < 0 && !nameHit && !fallbackNameHit && fallbackIndex < 0)
+      continue;
     const tier =
       iconIndex >= 0 && nameHit
         ? 0
@@ -152,7 +161,9 @@ function findRuleCategory(
           ? 1 + iconIndex
           : nameHit
             ? 1 + rule.icons.length
-            : 2 + rule.icons.length + fallbackIndex;
+            : fallbackNameHit
+              ? 2 + rule.icons.length
+              : 3 + rule.icons.length + fallbackIndex;
     const score = tier * 2 + (category.parentId ? 0 : 1);
     if (!best || score < best.score) best = { id: category.id, score };
   }
