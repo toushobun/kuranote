@@ -41,6 +41,7 @@ type ManagedListRowProps = {
   /** 能否被多选选中。 */
   selectable: boolean;
   title: string;
+  trailing?: ReactNode;
 };
 
 /**
@@ -57,6 +58,7 @@ export function ManagedListRow({
   onClick,
   selectable: canSelect,
   title,
+  trailing,
 }: ManagedListRowProps) {
   const selectable = useSelectableItem(id, canSelect);
   // 多选时不能选的行（如系统分类）只显示，不能点也不能拖。
@@ -174,6 +176,7 @@ export function ManagedListRow({
         ]}
       >
         {main}
+        {selecting ? null : trailing}
         {handle}
       </Stack>
     </SwipeActionRow>

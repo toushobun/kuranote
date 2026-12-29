@@ -43,6 +43,7 @@ import { useTransactionBatchDelete } from "./useTransactionBatchDelete";
 import { useTransactionSearch } from "./useTransactionSearch";
 
 export type TransactionSearchTemplateProps = {
+  beforeResults?: import("react").ReactNode;
   /** 结果行左滑删除（#1387）。 */
   deleteTransactionsAction?: TransactionBatchVoidAction;
   errorMessage: string | null;
@@ -62,6 +63,7 @@ export type TransactionSearchTemplateProps = {
 
 /** 明细搜索页：结果与明细列表一样按月份分组（#1275）。 */
 export function TransactionSearchTemplate({
+  beforeResults,
   deleteTransactionsAction,
   errorMessage,
   initialQuery,
@@ -158,6 +160,7 @@ export function TransactionSearchTemplate({
             <Typography sx={resultCountSx}>
               {searchText.resultCount(searchView.totalCount)}
             </Typography>
+            {beforeResults}
             <ListBatchDeleteScope batchDelete={batchDelete} selectable={false}>
               <TransactionMonthList
                 {...(loadGroupItemsAction

@@ -1,5 +1,7 @@
 "use client";
 
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import IconButton from "@mui/material/IconButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { merchantText } from "config/merchantText";
 import { merchantEditHref } from "config/paths";
@@ -28,7 +30,7 @@ export function MerchantRow({
       actionLabel={merchantText.editMerchantLabel(merchant.display_name)}
       caption={caption}
       handleProps={canManageMerchants ? handleProps : undefined}
-      href={canManageMerchants ? merchantEditHref(merchant.id) : undefined}
+      href={`/merchants/${merchant.id}`}
       id={merchant.id}
       leading={
         <EntityAvatar
@@ -42,6 +44,11 @@ export function MerchantRow({
       // 多选删除（#1327）只给能管理商家的人。
       selectable={canManageMerchants}
       title={merchant.display_name}
+      trailing={canManageMerchants ? (
+        <IconButton aria-label={merchantText.editMerchantLabel(merchant.display_name)} size="small" sx={{ color: "var(--user-theme-secondary-text)" }}>
+          <EditOutlinedIcon fontSize="small" />
+        </IconButton>
+      ) : undefined}
     />
   );
 }
