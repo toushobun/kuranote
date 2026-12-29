@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{Y as t,l as n,q as r,u as i}from"./styled-DNsp2WvI.js";var a,o=e((()=>{r(),i(),a=t({themeId:n})}));export{a as n,o as t};
