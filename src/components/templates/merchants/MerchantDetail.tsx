@@ -7,7 +7,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { merchantDetailMessages } from "config/merchantText";
-import { merchantDetailHref, merchantEditHref } from "config/paths";
+import { merchantDetailHref, merchantEditHref, routePaths } from "config/paths";
 import { transactionBatchDeleteMessages } from "config/transactionMessages";
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
@@ -120,7 +120,14 @@ export function MerchantDetailTemplate({
         <MerchantSpendingHeroCard
           editHref={
             canManageMerchants
-              ? merchantEditHref(merchant.id, merchantDetailHref(merchant.id))
+              ? merchantEditHref(
+                  merchant.id,
+                  // 编辑页返回 / 保存后回到详情页，详情页的「返回」仍回原来的地方。
+                  merchantDetailHref(
+                    merchant.id,
+                    backHref === routePaths.merchants ? null : backHref,
+                  ),
+                )
               : undefined
           }
           flow={flow}

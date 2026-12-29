@@ -220,12 +220,47 @@ export function accountsNewHref(returnTo?: string | null) {
   return routeWithQuery(routePaths.accountsNew, { returnTo });
 }
 
-export function accountEditHref(accountId: string) {
-  return `${routePaths.accounts}/${encodeURIComponent(accountId)}/edit`;
+export function accountEditHref(accountId: string, returnTo?: string | null) {
+  return withReturnTo(
+    `${routePaths.accounts}/${encodeURIComponent(accountId)}/edit`,
+    returnTo,
+  );
 }
 
 export function accountsResultHref(result: AccountResultValue) {
   return routeWithQuery(routePaths.accounts, { result });
+}
+
+/** 管理列表页写进网址的搜索词 / 筛选（点进下一页再返回时恢复）。 */
+export const listViewParams = { query: "q", type: "type" } as const;
+
+/** 商家管理列表（带搜索词）。 */
+export function merchantsListHref(query?: string | null) {
+  return routeWithQuery(routePaths.merchants, {
+    [listViewParams.query]: query?.trim(),
+  });
+}
+
+/**
+ * 保存后回到的网址：带搜索词 / 筛选的列表页（returnTo）时在它后面加上保存结果，
+ * 照常显示「已保存」；没有 returnTo 时用 fallback。
+ */
+export function returnToWithResult(
+  returnTo: string | null,
+  listPath: AppRoutePath,
+  result: string,
+  fallback: string,
+) {
+  if (!returnTo) return fallback;
+  const url = new URL(returnTo, "https://kuranote.invalid");
+  if (url.pathname !== listPath) return returnTo;
+  url.searchParams.set("result", result);
+  return `${url.pathname}${url.search}`;
+}
+
+/** 账户管理列表（带账户类型筛选）。 */
+export function accountsListHref(type?: string | null) {
+  return routeWithQuery(routePaths.accounts, { [listViewParams.type]: type });
 }
 
 export function merchantsResultHref(

@@ -18,6 +18,8 @@ type MerchantRowProps = {
   /** 传入时右侧显示拖动排序把手，否则显示「›」。 */
   handleProps?: SortableHandleProps;
   merchant: Merchant;
+  /** 详情页 / 编辑页「返回」回到的网址；不传时回商家管理。 */
+  returnTo?: string;
 };
 
 /**
@@ -29,6 +31,7 @@ export function MerchantRow({
   caption,
   handleProps,
   merchant,
+  returnTo,
 }: MerchantRowProps) {
   return (
     <ManagedListRow
@@ -37,7 +40,7 @@ export function MerchantRow({
       )}
       caption={caption}
       handleProps={canManageMerchants ? handleProps : undefined}
-      href={merchantDetailHref(merchant.id)}
+      href={merchantDetailHref(merchant.id, returnTo)}
       id={merchant.id}
       leading={
         <EntityAvatar
@@ -56,7 +59,7 @@ export function MerchantRow({
           <IconButton
             aria-label={merchantText.editMerchantLabel(merchant.display_name)}
             component={Link}
-            href={merchantEditHref(merchant.id)}
+            href={merchantEditHref(merchant.id, returnTo)}
             size="small"
             sx={editButtonSx}
           >

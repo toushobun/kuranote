@@ -143,7 +143,11 @@ const pages = [
   ["accountNew", () => AccountCreatePage({ searchParams })],
   [
     "accountEdit",
-    () => AccountEditPage({ params: Promise.resolve({ accountId: id }) }),
+    () =>
+      AccountEditPage({
+        params: Promise.resolve({ accountId: id }),
+        searchParams: Promise.resolve({}),
+      }),
   ],
   ["merchants", () => MerchantsPage({ searchParams })],
   ["merchantNew", () => MerchantCreatePage({ searchParams })],

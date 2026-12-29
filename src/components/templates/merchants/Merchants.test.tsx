@@ -29,6 +29,7 @@ vi.mock("molecules/ui/OperationFeedbackDialogs", { spy: true });
 const replace = vi.fn();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
 afterEach(() => {
@@ -213,6 +214,73 @@ describe("MerchantsTemplate", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("搜索词写进网址，点进商家的链接带着回到搜索结果的返回目标", async () => {
+    const tag = createMerchantTagRow();
+    const merchant = createMerchantRow({ tags: [tag] });
+    render(
+      <MerchantsTemplate {...baseProps} merchants={[merchant]} tags={[tag]} />,
+    );
+
+    fireEvent.change(screen.getByLabelText("搜索商家"), {
+      target: { value: "LIFE" },
+    });
+
+    const results = await screen.findByTestId("merchant-search-results");
+    expect(window.location.search).toBe("?q=LIFE");
+    const returnTo = encodeURIComponent("/merchants?q=LIFE");
+    expect(
+      within(results).getByRole("link", { name: "LIFE超市的消费详情" }),
+    ).toHaveAttribute("href", `/merchants/${merchant.id}?returnTo=${returnTo}`);
+    expect(
+      within(results).getByRole("link", { name: "编辑LIFE超市" }),
+    ).toHaveAttribute(
+      "href",
+      `/merchants/${merchant.id}/edit?returnTo=${returnTo}`,
+    );
+  });
+
+  it("从商家返回时按网址里的搜索词显示刚才的搜索结果", () => {
+    window.history.replaceState(null, "", "/merchants?q=LIFE");
+    const tag = createMerchantTagRow();
+    render(
+      <MerchantsTemplate
+        {...baseProps}
+        merchants={[createMerchantRow({ tags: [tag] })]}
+        tags={[tag]}
+      />,
+    );
+
+    expect(screen.getByLabelText("搜索商家")).toHaveValue("LIFE");
+    expect(screen.getByTestId("merchant-search-results")).toBeInTheDocument();
+  });
+
+  it("往下滚过之后输入搜索词，回到顶部从第一条结果看起", async () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    vi.stubGlobal("scrollY", 600);
+    const tag = createMerchantTagRow();
+    render(
+      <MerchantsTemplate
+        {...baseProps}
+        merchants={[createMerchantRow({ tags: [tag] })]}
+        tags={[tag]}
+      />,
+    );
+    scrollTo.mockClear();
+
+    fireEvent.change(screen.getByLabelText("搜索商家"), {
+      target: { value: "LIFE" },
+    });
+
+    await screen.findByTestId("merchant-search-results");
+    expect(scrollTo).toHaveBeenCalledWith({
+      behavior: "instant",
+      left: 0,
+      top: 0,
+    });
+    vi.unstubAllGlobals();
+  });
+
   it("清空搜索词后回到分组列表", async () => {
     const tag = createMerchantTagRow();
     render(
@@ -295,7 +363,7 @@ describe("商家管理预设入口", () => {
     window.history.replaceState(
       null,
       "",
-      "/merchants?result=presets-added&count=2&q=brand",
+      "/merchants?result=presets-added&count=2&from=home",
     );
     render(
       <MerchantsTemplate
@@ -306,7 +374,7 @@ describe("商家管理预设入口", () => {
     );
     expect(screen.getByText("已添加 2 个商家")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
-    expect(replace).toHaveBeenCalledWith("/merchants?q=brand", {
+    expect(replace).toHaveBeenCalledWith("/merchants?from=home", {
       scroll: false,
     });
   });

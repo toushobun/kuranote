@@ -2,7 +2,12 @@
 
 import { redirect } from "next/navigation";
 
-import { accountResultValues, accountsResultHref } from "config/paths";
+import {
+  accountResultValues,
+  accountsResultHref,
+  returnToWithResult,
+  routePaths,
+} from "config/paths";
 import {
   parseArchiveAccountForm,
   parseCreateAccountForm,
@@ -117,9 +122,15 @@ export async function updateAccount(
   }
 
   revalidateAccountMutation();
+  // 从带筛选的账户列表进来时，保存后回到那个筛选。
   return redirectAfterGuardedSave(
     formData,
-    accountsResultHref(accountResultValues.updated),
+    returnToWithResult(
+      getSafeNextPath(formData.get("returnTo")),
+      routePaths.accounts,
+      accountResultValues.updated,
+      accountsResultHref(accountResultValues.updated),
+    ),
   );
 }
 

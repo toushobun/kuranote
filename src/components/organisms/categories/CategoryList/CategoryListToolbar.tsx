@@ -8,6 +8,7 @@ import {
   categorySearchMessages,
 } from "config/categoryMessages";
 import { transactionFlowLabels } from "config/transactionMessages";
+import { useScrollTopOnChange } from "lib/navigation/useScrollTopOnChange";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
 import { ListSelectionEnterButton } from "organisms/listSelection/ListSelectionEnterButton";
@@ -17,6 +18,8 @@ import type { TransactionType } from "types/transactions";
 export function useCategoryListFilters() {
   const [selectedType, setSelectedType] = useState<TransactionType>("expense");
   const [searchQuery, setSearchQuery] = useState("");
+  // 往下滚过之后再搜索 / 切换支出收入，结果从顶部看起，不被固定的顶部一排挡住。
+  useScrollTopOnChange(`${selectedType}\n${searchQuery}`);
   return { searchQuery, selectedType, setSearchQuery, setSelectedType };
 }
 

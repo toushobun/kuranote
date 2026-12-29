@@ -6,7 +6,9 @@ import { useMemo, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { accountPageMessages } from "config/accountMessages";
-import { routePaths } from "config/paths";
+import { accountsListHref, listViewParams, routePaths } from "config/paths";
+import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
+import { useUrlQueryParam } from "lib/navigation/useUrlQueryParam";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { AccountList } from "organisms/accounts/AccountList/AccountList";
 import { AccountSummaryCard } from "organisms/accounts/AccountSummaryCard/AccountSummaryCard";
@@ -33,13 +35,32 @@ type AccountsTemplateProps = {
 
 type AccountTypeFilter = AccountType | "all";
 
+const allAccountTypes = "all";
+
+// 网址参数来自用户，不认识的值当作「全部」。
+function parseAccountTypeFilter(value: string): AccountTypeFilter {
+  return accountTypeOptions.some((option) => option.value === value)
+    ? (value as AccountType)
+    : allAccountTypes;
+}
+
 export function AccountsTemplate({
   accounts,
   baseCurrency,
   canManageAccounts = true,
   saveResult = null,
 }: AccountsTemplateProps) {
-  const [selectedType, setSelectedType] = useState<AccountTypeFilter>("all");
+  // 类型筛选写进网址：点进账户再返回时保持刚才的筛选。
+  const [typeParam, setTypeParam] = useUrlQueryParam(
+    listViewParams.type,
+    allAccountTypes,
+  );
+  const selectedType = parseAccountTypeFilter(typeParam);
+  const listHref = accountsListHref(
+    selectedType === allAccountTypes ? null : selectedType,
+  );
+  const [initialListHref] = useState(listHref);
+  useReturnScrollRestore(initialListHref, listHref);
   const [activeSaveResult, setActiveSaveResult] = useState(saveResult);
   const [isSaveSuccessOpen, setIsSaveSuccessOpen] = useState(
     saveResult !== null,
@@ -87,11 +108,12 @@ export function AccountsTemplate({
       <Stack spacing={1.35}>
         <AccountSummaryCard accounts={accounts} baseCurrency={baseCurrency} />
 
-        <AccountTypeFilterRow onChange={setSelectedType} value={selectedType} />
+        <AccountTypeFilterRow onChange={setTypeParam} value={selectedType} />
 
         <AccountList
           accounts={filteredAccounts}
           canManageAccounts={canManageAccounts}
+          returnTo={listHref === routePaths.accounts ? undefined : listHref}
           emptyDescription={
             isFilteredEmpty
               ? "请切换其他账户类型。"

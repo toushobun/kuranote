@@ -39,6 +39,8 @@ export type ActivityLogDetailDrawerProps = {
   names: ActivityLogNames;
   now?: Date;
   onClose: () => void;
+  /** 点「查看记录」离开前调用（记下列表的浏览状态，返回时恢复）。 */
+  onOpenRecord?: () => void;
   onUndo: (activity: LedgerActivity) => void;
 };
 
@@ -50,6 +52,7 @@ export function ActivityLogDetailDrawer({
   names,
   now,
   onClose,
+  onOpenRecord,
   onUndo,
 }: ActivityLogDetailDrawerProps) {
   return (
@@ -62,6 +65,7 @@ export function ActivityLogDetailDrawer({
           names={names}
           now={now}
           onClose={onClose}
+          onOpenRecord={onOpenRecord}
           onUndo={onUndo}
         />
       ) : null}
@@ -76,6 +80,7 @@ function ActivityLogDetail({
   names,
   now,
   onClose,
+  onOpenRecord,
   onUndo,
 }: ActivityLogDetailDrawerProps & { activity: LedgerActivity }) {
   const verb = getActivityVerb(activity);
@@ -169,6 +174,7 @@ function ActivityLogDetail({
                 component={Link}
                 fullWidth
                 href={viewHref}
+                onClick={onOpenRecord}
                 variant="outlined"
               >
                 {m.viewRecord}
