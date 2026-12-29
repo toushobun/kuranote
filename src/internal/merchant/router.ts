@@ -4,8 +4,10 @@ import type { AppEnv } from "internal/appEnv";
 import {
   archiveMerchantHandler,
   batchArchiveMerchantsHandler,
+  createMerchantFromPresetHandler,
   createMerchantHandler,
   listMerchantOptionsHandler,
+  matchMerchantPresetHandler,
   listMerchantsHandler,
   updateMerchantHandler,
 } from "internal/merchant/controller/merchantController";
@@ -18,6 +20,10 @@ import {
   merchantListResponseSchema,
   merchantOptionsResponseSchema,
   merchantParamsSchema,
+  merchantPresetCreatedResponseSchema,
+  merchantPresetMatchQuerySchema,
+  merchantPresetMatchResponseSchema,
+  merchantPresetParamsSchema,
   okResponseSchema,
   updateMerchantRequestSchema,
 } from "internal/merchant/schema";
@@ -147,6 +153,47 @@ export const batchArchiveMerchantsRoute = createRoute({
   },
 });
 
+export const matchMerchantPresetRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "按名称查找预设商家",
+  description:
+    "名称与预设商家的正式名或别名一致（不区分大小写）、且账本里还没有这家商家时返回预设资料，否则 preset 为 null。",
+  method: "get",
+  path: "/{ledgerId}/merchant-presets/match",
+  request: {
+    params: merchantLedgerParamsSchema,
+    query: merchantPresetMatchQuerySchema,
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: merchantPresetMatchResponseSchema },
+      },
+      description: "读取成功",
+    },
+    ...errorResponses,
+  },
+});
+
+export const createMerchantFromPresetRoute = createRoute({
+  tags: [openApiTags.merchant],
+  summary: "按预设新增商家",
+  description:
+    "带预设的图标、官网、别名与商家分类一起添加；账本里已有时返回错误。",
+  method: "post",
+  path: "/{ledgerId}/merchant-presets/{presetKey}",
+  request: { params: merchantPresetParamsSchema },
+  responses: {
+    201: {
+      content: {
+        "application/json": { schema: merchantPresetCreatedResponseSchema },
+      },
+      description: "创建成功",
+    },
+    ...errorResponses,
+  },
+});
+
 export const merchantRouter = new OpenAPIHono<AppEnv>();
 
 merchantRouter.use("*", sameOriginMiddleware);
@@ -158,4 +205,9 @@ merchantRouter.openapi(archiveMerchantRoute, archiveMerchantHandler);
 merchantRouter.openapi(
   batchArchiveMerchantsRoute,
   batchArchiveMerchantsHandler,
+);
+merchantRouter.openapi(matchMerchantPresetRoute, matchMerchantPresetHandler);
+merchantRouter.openapi(
+  createMerchantFromPresetRoute,
+  createMerchantFromPresetHandler,
 );

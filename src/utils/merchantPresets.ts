@@ -1,4 +1,4 @@
-import type { LedgerSetupTemplate } from "internal/ledger";
+import type { LedgerSetupRegion, LedgerSetupTemplate } from "internal/ledger";
 import { normalizeSearchText } from "utils/merchants";
 import { buildStoredWebsiteIconUrl } from "utils/websiteIcons";
 
@@ -68,5 +68,32 @@ export function getMerchantPresetMatchNames(template: LedgerSetupTemplate) {
         (value) => owners.get(normalizeSearchText(value))?.size === 1,
       ),
     ]),
+  );
+}
+
+/**
+ * 名称（不区分大小写、忽略前后空白）唯一对上的预设商家 key。
+ * 同一个名称属于多家时不猜；中日拆成两条的同一品牌都对上时，优先账本所在地区的那条。
+ */
+export function findMerchantPresetKeyByName(
+  template: LedgerSetupTemplate,
+  region: LedgerSetupRegion | null,
+  name: string,
+) {
+  const normalized = normalizeSearchText(name);
+  if (!normalized) return null;
+  const keys = [...getMerchantPresetMatchNames(template)]
+    .filter(([, names]) =>
+      names.some((value) => normalizeSearchText(value) === normalized),
+    )
+    .map(([key]) => key);
+  return (
+    keys.find((key) =>
+      template.merchants
+        .find((merchant) => merchant.key === key)
+        ?.regions.includes(region ?? "jp"),
+    ) ??
+    keys[0] ??
+    null
   );
 }

@@ -14,6 +14,8 @@ import type { MerchantIconStateAction } from "types/merchants";
 
 type MerchantDetailsFieldsProps = {
   displayNameField?: ReactNode;
+  /** 名称下方的提示，例如对上预设商家的提醒卡片（#1505）。 */
+  nameHint?: ReactNode;
   fetchIconAction: MerchantIconStateAction;
   previewIconUrl: string;
   ledgerId: string;
@@ -29,6 +31,7 @@ type MerchantDetailsFieldsProps = {
 
 export function MerchantDetailsFields({
   displayNameField,
+  nameHint,
   fetchIconAction,
   previewIconUrl,
   ledgerId,
@@ -72,6 +75,8 @@ export function MerchantDetailsFields({
         slotProps={{ htmlInput: { maxLength: 100 } }}
         value={name}
       />
+
+      {nameHint}
 
       {displayNameField}
 

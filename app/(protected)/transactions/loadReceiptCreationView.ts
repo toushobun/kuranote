@@ -6,6 +6,7 @@ import { loadMerchantCreateView } from "internal/merchant/adapter/next/loadMerch
 import {
   createMerchant,
   fetchMerchantIcon,
+  matchMerchantPreset,
 } from "internal/merchant/adapter/next/actions";
 
 /** 小票只为管理成员加载新增表单；复用独立新增页的权限与读取入口。 */
@@ -21,6 +22,7 @@ export async function loadReceiptCreationView() {
       ...merchant,
       createMerchantAction: createMerchant,
       fetchIconAction: fetchMerchantIcon,
+      matchPresetAction: matchMerchantPreset,
     },
     account: { ...account, createAccountAction: createAccount },
   };

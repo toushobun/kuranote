@@ -7,6 +7,8 @@ import {
   merchantLedgerParamsSchema,
   merchantListQuerySchema,
   merchantParamsSchema,
+  merchantPresetMatchQuerySchema,
+  merchantPresetParamsSchema,
   updateMerchantRequestSchema,
 } from "internal/merchant/schema";
 import { requireAuthenticatedUserId } from "internal/shared/auth/authContext";
@@ -99,4 +101,32 @@ export const batchArchiveMerchantsHandler = async (
   });
   if (summary.deletedCount > 0) revalidateMerchantMutation();
   return c.json(summary, 200);
+};
+
+export const matchMerchantPresetHandler = async (
+  c: ControllerContext<{
+    param: MerchantLedgerParams;
+    query: z.infer<typeof merchantPresetMatchQuerySchema>;
+  }>,
+) => {
+  requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  const preset = await c
+    .get("container")
+    .merchant.presetService.matchByName(
+      c.req.valid("param").ledgerId,
+      c.req.valid("query").name,
+    );
+  return c.json({ preset }, 200);
+};
+
+export const createMerchantFromPresetHandler = async (
+  c: ControllerContext<{ param: z.infer<typeof merchantPresetParamsSchema> }>,
+) => {
+  requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  const { ledgerId, presetKey } = c.req.valid("param");
+  const merchantId = await c
+    .get("container")
+    .merchant.presetService.addByKey(ledgerId, presetKey);
+  revalidateMerchantMutation();
+  return c.json({ merchantId }, 201);
 };

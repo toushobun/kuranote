@@ -4,6 +4,7 @@ import { parseMerchantPresetForm } from "internal/merchant/schema/merchantPreset
 import type {
   MerchantMergeOptionsLoadAction,
   MerchantPresetLoadAction,
+  MerchantPresetMatchAction,
   MerchantPresetStateAction,
 } from "types/merchants";
 
@@ -34,6 +35,7 @@ import {
   validateReorderMerchantsForm,
   validateUpdateMerchantForm,
   validateUpdateMerchantTagForm,
+  parseMerchantPresetKey,
 } from "internal/merchant/schema";
 import {
   createErrorState,
@@ -87,16 +89,28 @@ function actionErrorState(
 export const createMerchant: MerchantStateAction =
   async function createMerchant(_previousState, formData) {
     const { currentLedger } = await requireCurrentUserAndLedger();
+    // 「直接添加」（#1505）：按预设添加，忽略表单里填的其他资料。
+    const presetKey = parseMerchantPresetKey(formData);
     const validation = validateCreateMerchantForm(formData);
-    if (!validation.ok) return validationErrorState(validation.error);
+    if (!presetKey && !validation.ok)
+      return validationErrorState(validation.error);
 
     let merchantId: string;
     try {
       const service = await getMerchantService();
-      merchantId = await service.createMerchant({
-        ledgerId: currentLedger.id,
-        ...validation.value,
-      });
+      if (presetKey) {
+        const dependencies = await createServerRequestDependencies();
+        merchantId = await createRequestContainer(
+          dependencies,
+        ).merchant.presetService.addByKey(currentLedger.id, presetKey);
+      } else if (validation.ok) {
+        merchantId = await service.createMerchant({
+          ledgerId: currentLedger.id,
+          ...validation.value,
+        });
+      } else {
+        return validationErrorState(validation.error);
+      }
       revalidateMerchantMutation();
       if (formData.get("presentation") === "dialog") {
         const merchant = await service.getMerchant({
@@ -451,5 +465,20 @@ export const loadMerchantPresets: MerchantPresetLoadAction =
         merchantErrorCodes.merchantPresetLoadFailed,
         "load presets",
       );
+    }
+  };
+
+/** 新增商家页：名称对上还没添加的预设商家时，返回提醒卡片用的资料（#1505）。 */
+export const matchMerchantPreset: MerchantPresetMatchAction =
+  async function matchMerchantPreset(name) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    try {
+      const dependencies = await createServerRequestDependencies();
+      return await createRequestContainer(
+        dependencies,
+      ).merchant.presetService.matchByName(currentLedger.id, name);
+    } catch {
+      // 只是提醒，读不到时不打扰填写。
+      return null;
     }
   };

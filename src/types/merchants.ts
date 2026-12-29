@@ -1,6 +1,7 @@
 import type {
   MerchantEntryOptions,
   MerchantMergeOptions,
+  MerchantPresetMatch,
   MerchantPresetOptions,
 } from "internal/merchant";
 import type { ActionState } from "types/actions";
@@ -74,6 +75,10 @@ export type MerchantPresetLoadState = MerchantActionState & {
   options?: MerchantPresetOptions;
 };
 export type MerchantPresetLoadAction = () => Promise<MerchantPresetLoadState>;
+
+export type MerchantPresetMatchAction = (
+  name: string,
+) => Promise<MerchantPresetMatch | null>;
 
 export type MerchantMergeOptionsLoadState = MerchantActionState & {
   mergeOptions?: MerchantMergeOptions;

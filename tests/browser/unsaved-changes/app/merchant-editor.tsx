@@ -21,6 +21,7 @@ export function MerchantEditor({ edit }: { edit: boolean }) {
       createMerchantAction={save}
       fetchIconAction={fetchMerchantIcon}
       ledgerId="ledger-1"
+      matchPresetAction={async () => null}
       tags={[]}
     />
   );
