@@ -219,7 +219,11 @@ export const receiptProductTerms: readonly ReceiptProductTerm[] = [
     "冰淇淋",
     "パルム PARM ハーゲンダッツ 明治エッセルスーパーカップ",
   ),
-  product("snack", "冷冻酸奶", "ブルガリアフローズン フローズンヨーグルト"),
+  product(
+    "snack",
+    "冷冻酸奶",
+    "ブルガリアフローズン フローズンヨーグルト フローズン",
+  ),
   product("snack", "冰棒", "ガリガリ君 あずきバー"),
   product("snack", "布丁", "プリン プッチンプリン 焼きプリン"),
   product("snack", "果冻", "ゼリー フルーツゼリー こんにゃくゼリー"),
@@ -283,7 +287,11 @@ export const receiptProductTerms: readonly ReceiptProductTerm[] = [
     "ほろよい ストロングゼロ 氷結 こだわり酒場 檸檬堂 角ハイボール",
   ),
   // ── 做饭食材（乳制品、蛋、调料、速食）
-  product("groceries", "希腊酸奶", "パルテノ ギリシャヨーグルト オイコス"),
+  product(
+    "groceries",
+    "希腊酸奶",
+    "パルテノ パルテノプレーン パルテノはちみつ ギリシャヨーグルト オイコス",
+  ),
   product(
     "groceries",
     "酸奶",
@@ -867,7 +875,7 @@ export const receiptProductTerms: readonly ReceiptProductTerm[] = [
     "ハンドソープ ミューズ キレイキレイ 薬用せっけん 石鹸 せっけん",
   ),
   product("daily", "漱口水", "マウスウォッシュ リステリン モンダミン"),
-  product("daily", "牙线", "デンタルフロス フロス 歯間ブラシ"),
+  product("daily", "牙线", "デンタルフロス フロスピック 歯間ブラシ"),
   product(
     "daily",
     "牙膏",

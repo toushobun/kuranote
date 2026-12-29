@@ -38,20 +38,27 @@ const FUZZY_MIN_LENGTH = 5;
 // 去掉头尾一个字容易变成别的词（「スプライト」→「フライト」），6 个字以上才允许。
 const FUZZY_EDGE_MIN_LENGTH = 6;
 
-/** 统一写法后的词去掉一个字的各种写法；短词不做（太容易误中）。 */
+// 8 个字以上的长词（「ブルガリアフローズン」）认丢两个字也算（「ルガリアフローン」）。
+const FUZZY_TWO_MIN_LENGTH = 8;
+
+/** 统一写法后的词去掉一个字（长词两个字）的各种写法；短词不做（太容易误中）。 */
 export function fuzzyVariants(normalized: string): string[] {
   const chars = [...normalized];
   if (chars.length < FUZZY_MIN_LENGTH) return [];
-  const edges = chars.length >= FUZZY_EDGE_MIN_LENGTH;
-  return [
-    ...new Set(
-      chars.flatMap((_, index) =>
-        !edges && (index === 0 || index === chars.length - 1)
-          ? []
-          : [[...chars.slice(0, index), ...chars.slice(index + 1)].join("")],
-      ),
-    ),
-  ];
+  const one = deleteOne(chars, chars.length >= FUZZY_EDGE_MIN_LENGTH);
+  const two =
+    chars.length >= FUZZY_TWO_MIN_LENGTH
+      ? one.flatMap((variant) => deleteOne(variant, true))
+      : [];
+  return [...new Set([...one, ...two].map((variant) => variant.join("")))];
+}
+
+function deleteOne(chars: readonly string[], edges: boolean): string[][] {
+  return chars.flatMap((_, index) =>
+    !edges && (index === 0 || index === chars.length - 1)
+      ? []
+      : [[...chars.slice(0, index), ...chars.slice(index + 1)]],
+  );
 }
 
 const normalizedRules = receiptItemKeywordRules.map((rule) => ({
