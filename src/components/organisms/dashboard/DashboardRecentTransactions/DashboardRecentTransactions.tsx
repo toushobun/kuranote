@@ -12,6 +12,7 @@ import { dashboardRecentTransactionCount } from "@/constants/recentUsage";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { transactionRowCopyHref } from "molecules/transactions/transactionRowCopyHref";
 import { SectionCard } from "molecules/ui/SectionCard";
+import { useRemovedListRows } from "organisms/listSelection/useListRowDelete";
 import { designTokens } from "theme/theme";
 import type { DashboardRecentTransaction } from "types/dashboard";
 
@@ -26,6 +27,12 @@ export function DashboardRecentTransactions({
   hasLedger = true,
   transactions,
 }: DashboardRecentTransactionsProps) {
+  // 刚删掉的记录马上不显示，不等重新读取。
+  const removedIds = useRemovedListRows();
+  const visibleTransactions = transactions
+    .filter((item) => !removedIds.has(item.id))
+    .slice(0, dashboardRecentTransactionCount);
+
   return (
     <Stack spacing={1}>
       <DashboardRecentTransactionsHeader hasLedger={hasLedger} />
@@ -42,18 +49,16 @@ export function DashboardRecentTransactions({
       >
         {!hasLedger ? (
           <DashboardNoLedgerRecentState />
-        ) : transactions.length > 0 ? (
+        ) : visibleTransactions.length > 0 ? (
           <Stack spacing={0}>
-            {transactions
-              .slice(0, dashboardRecentTransactionCount)
-              .map((item) => (
-                <TransactionRowLink
-                  copyHref={transactionRowCopyHref(item, routePaths.dashboard)}
-                  href={transactionEditHref(item.id, routePaths.dashboard)}
-                  item={item}
-                  key={item.id}
-                />
-              ))}
+            {visibleTransactions.map((item) => (
+              <TransactionRowLink
+                copyHref={transactionRowCopyHref(item, routePaths.dashboard)}
+                href={transactionEditHref(item.id, routePaths.dashboard)}
+                item={item}
+                key={item.id}
+              />
+            ))}
           </Stack>
         ) : (
           <Typography

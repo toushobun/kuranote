@@ -11,6 +11,7 @@ import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { transactionRowCopyHref } from "molecules/transactions/transactionRowCopyHref";
+import { useRemovedListRows } from "organisms/listSelection/useListRowDelete";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 import type { TransactionDateGroup } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
@@ -31,10 +32,11 @@ export function TransactionGroupList({
 }: TransactionGroupListProps) {
   useDateGroupLabelRefresh();
   const returnTo = useCurrentPageReturnTo();
+  const visibleGroups = withoutRemovedRows(groups, useRemovedListRows());
 
   return (
     <Stack sx={{ gap: 0 }}>
-      {groups.map((group, groupIndex) => (
+      {visibleGroups.map((group, groupIndex) => (
         <Stack key={group.date} spacing={0.55}>
           {groupIndex > 0 ? (
             <Box aria-hidden="true" sx={{ borderTop: userThemeCardBorder }} />
@@ -100,6 +102,20 @@ export function TransactionGroupList({
       ))}
     </Stack>
   );
+}
+
+/** 刚删掉的记录马上不显示（重新读取要等一会儿），删空的日期也不显示。 */
+function withoutRemovedRows(
+  groups: TransactionDateGroup[],
+  removedIds: ReadonlySet<string>,
+) {
+  if (removedIds.size === 0) return groups;
+  return groups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !removedIds.has(item.id)),
+    }))
+    .filter((group) => group.items.length > 0);
 }
 
 function useDateGroupLabelRefresh() {

@@ -74,6 +74,7 @@ async function storyDeleteTransactions(ids: string[]) {
     successKey: "story",
     summary: {
       deletedCount: ids.length,
+      removedIds: ids,
       skipped: { accountArchived: 0, forbidden: 0, linked: 0, notFound: 0 },
     },
   };

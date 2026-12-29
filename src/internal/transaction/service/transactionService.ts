@@ -862,8 +862,10 @@ export function createTransactionService({
           }),
         )
         .map((record) => record.id);
+      const activeIds = new Set(records.map((record) => record.id));
       const summary: TransactionBatchVoidSummary = {
         deletedCount: 0,
+        removedIds: transactionRecordIds.filter((id) => !activeIds.has(id)),
         skipped: {
           accountArchived: 0,
           forbidden: records.length - permittedIds.length,
@@ -879,12 +881,17 @@ export function createTransactionService({
       } catch (error) {
         operationError(error, transactionErrorCodes.voidFailed);
       }
-      for (const { outcome } of outcomes) {
-        if (outcome === "deleted") summary.deletedCount += 1;
-        else if (outcome === "linked") summary.skipped.linked += 1;
+      for (const { outcome, record_id } of outcomes) {
+        if (outcome === "deleted") {
+          summary.deletedCount += 1;
+          summary.removedIds.push(record_id);
+        } else if (outcome === "linked") summary.skipped.linked += 1;
         else if (outcome === "account_archived") {
           summary.skipped.accountArchived += 1;
-        } else summary.skipped.notFound += 1;
+        } else {
+          summary.skipped.notFound += 1;
+          summary.removedIds.push(record_id);
+        }
       }
       return summary;
     },

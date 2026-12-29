@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { createDashboardRecentTransaction } from "@/test/mocks/dashboard";
 import { dashboardRecentTransactionCount } from "@/constants/recentUsage";
+import { ListRemovedRowsContext } from "organisms/listSelection/useListRowDelete";
 
 import { DashboardRecentTransactions } from "./DashboardRecentTransactions";
 
@@ -27,6 +28,26 @@ describe("DashboardRecentTransactions", () => {
     expect(screen.getByText(/餐饮/)).toBeInTheDocument();
     expect(screen.queryByText(/饮食 > 餐饮/)).toBeNull();
     expect(screen.getByText(/测试备注/)).toBeInTheDocument();
+  });
+
+  it("刚删掉的记录马上不显示", () => {
+    render(
+      <ListRemovedRowsContext.Provider value={new Set(["removed-record"])}>
+        <DashboardRecentTransactions
+          hasLedger
+          transactions={[
+            createDashboardRecentTransaction({ id: "kept-record" }),
+            createDashboardRecentTransaction({
+              id: "removed-record",
+              merchant_name: "超市",
+            }),
+          ]}
+        />
+      </ListRemovedRowsContext.Provider>,
+    );
+
+    expect(screen.getByText("便利店")).toBeInTheDocument();
+    expect(screen.queryByText("超市")).toBeNull();
   });
 
   it("每条近期记录都链接到记录页（含他人创建的记录）", () => {

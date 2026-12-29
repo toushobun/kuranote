@@ -1,6 +1,8 @@
 /** 批量删除的结果：删了几笔，没删的按原因计数。 */
 export type TransactionBatchVoidSummary = {
   deletedCount: number;
+  /** 这次删掉的与之前已经被删除的记录 id：列表可以马上拿掉这些行。 */
+  removedIds: string[];
   skipped: {
     /** 账户已归档的余额调整。 */
     accountArchived: number;
