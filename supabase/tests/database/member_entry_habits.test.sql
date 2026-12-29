@@ -1,4 +1,4 @@
--- 记账习惯按记账人判断：先看自己亲手记的，没有再看其他成员亲手记的；导入的记录不算任何人的习惯。
+-- 记账习惯按记账人判断：只看自己亲手记的；其他成员的记录和导入的记录都不算。
 begin;
 set local search_path = public, extensions;
 select no_plan();
@@ -88,7 +88,7 @@ select is(pg_temp.err(format(
   'insert into public.transaction_record_import_source(transaction_record_id, ledger_id, source) values (%L, %L, %L)',
   pg_temp.u(101), pg_temp.u(1), 'excel')), '42501', '不能把亲手记的记录改成导入');
 
-select diag('所有者：常用商家只看自己的；商家历史自己没有再看对方的；导入的不算');
+select diag('所有者：只看自己亲手记的，对方的和导入的都不算');
 select is(
   (select array_agg(merchant_id order by ord) from (
     select merchant_id, row_number() over () ord
@@ -103,8 +103,8 @@ select is(
     public.load_merchant_entry_history(pg_temp.u(1), pg_temp.u(11), 20)) h),
   jsonb_build_array(pg_temp.u(104)::text), '自己记过的商家只看自己亲手记的');
 select is(
-  jsonb_array_length(public.load_merchant_entry_history(pg_temp.u(1), pg_temp.u(12), 20)), 2,
-  '自己没记过的商家看对方亲手记的');
+  public.load_merchant_entry_history(pg_temp.u(1), pg_temp.u(12), 20), '[]'::jsonb,
+  '自己没记过的商家不看对方的记录，什么都不带出');
 select is(
   public.load_merchant_entry_history(pg_temp.u(1), pg_temp.u(13), 20), '[]'::jsonb,
   '只有导入记录的商家不带出任何东西');
