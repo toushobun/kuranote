@@ -100,8 +100,8 @@ export const designTokens = {
     // 点「记一笔」时从按钮迸出的一圈主题色爪印（#1477）。
     quickRecordPawBurst: {
       count: 5,
-      distance: 38,
-      duration: 440,
+      distance: 52,
+      duration: 300,
     },
     // 底部导航选中项：浅色底块弹性滑到新标签，猫爪印沿弧线跳过去（#1477）。
     bottomNavigationIndicator: {
