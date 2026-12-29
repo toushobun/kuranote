@@ -254,6 +254,28 @@ describe("createMerchantService", () => {
     );
   });
 
+  it("商家详情：普通成员也能读取，并返回不能编辑", async () => {
+    const repository = createRepository({
+      findActiveMerchantData: vi.fn().mockResolvedValue(activeMerchant),
+    });
+    const service = createService(
+      repository,
+      createLedgerAccessService({
+        getActiveMemberRole: vi.fn().mockResolvedValue("member"),
+      }),
+    );
+
+    await expect(
+      service.getMerchantProfile({ ledgerId, merchantId }),
+    ).resolves.toEqual({ canManageMerchants: false, merchant: activeMerchant });
+  });
+
+  it("商家详情：商家不存在时报 NotFound", async () => {
+    await expect(
+      createService().getMerchantProfile({ ledgerId, merchantId }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it("网址变化时重新抓取图标并随商家更新落库", async () => {
     const repository = createRepository({
       findActiveMerchantData: vi.fn().mockResolvedValue({

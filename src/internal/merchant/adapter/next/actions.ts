@@ -169,10 +169,12 @@ export const updateMerchant: MerchantStateAction =
       revalidateMerchantMutation(validation.value.merchantId);
       return createSuccessState(merchantText.saveSuccess);
     }
-    revalidateMerchantMutation();
+    revalidateMerchantMutation(validation.value.merchantId);
+    // 从商家详情页进来时（#1502）保存后回到详情页。
     return redirectAfterGuardedSave(
       formData,
-      merchantsResultHref(merchantResultValues.updated),
+      getSafeNextPath(formData.get("returnTo")) ??
+        merchantsResultHref(merchantResultValues.updated),
     );
   };
 

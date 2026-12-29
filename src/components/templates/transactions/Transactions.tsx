@@ -17,6 +17,7 @@ import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDelete
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
+import { MerchantSpendingTotalCard } from "organisms/merchants/MerchantSpendingTotalCard/MerchantSpendingTotalCard";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import { useTransactionListViewState } from "organisms/transactions/TransactionMonthList/useTransactionListViewState";
 import { PendingUploadBanner } from "organisms/transactions/TransactionSaveQueue/PendingUploadBanner";
@@ -26,6 +27,7 @@ import { designTokens } from "theme/theme";
 import { openKeyboardBeforeNavigation } from "utils/keyboardProxy";
 import {
   emptyTransactionFilterOptions,
+  type MerchantSpendingTotal,
   type TransactionBatchVoidAction,
   type TransactionFilterOptions,
   type TransactionFilters,
@@ -46,6 +48,10 @@ import {
   transactionPageFrameSx,
 } from "./transactionsPageLayout";
 import { useTransactionBatchDelete } from "./useTransactionBatchDelete";
+import {
+  type MerchantFilterTotalAction,
+  useMerchantFilterTotal,
+} from "./useMerchantFilterTotal";
 import { useTransactions } from "./useTransactions";
 
 export type TransactionSaveResult = "created" | "deleted" | "updated";
@@ -57,6 +63,8 @@ type TransactionsTemplateProps = {
   filterOptions?: TransactionFilterOptions;
   /** 网址里带的筛选（#1279）。 */
   initialFilters?: TransactionFilters;
+  /** 网址里筛选了某个商家时，服务端读好的商家合计（#1502）。 */
+  initialMerchantTotal?: MerchantSpendingTotal | null;
   isLoading?: boolean;
   loadFilteredGroupItemsAction?: (
     groupBy: TransactionGroupBy,
@@ -77,6 +85,7 @@ type TransactionsTemplateProps = {
     groupBy: TransactionGroupBy,
     filters: TransactionFilters,
   ) => Promise<TransactionTimeGroupViewData>;
+  loadMerchantTotalAction?: MerchantFilterTotalAction;
   loadMoreGroupsAction?: (offset: number) => Promise<TransactionGroupPage>;
   /** 从统计页排行点进来时的返回目标（#1337）。 */
   returnTo?: string;
@@ -89,11 +98,13 @@ export function TransactionsTemplate({
   errorMessage,
   filterOptions = emptyTransactionFilterOptions,
   initialFilters,
+  initialMerchantTotal = null,
   isLoading = false,
   loadFilteredGroupItemsAction,
   loadFilteredGroupsAction,
   loadGroupItemsAction,
   loadGroupViewAction,
+  loadMerchantTotalAction,
   loadMoreGroupsAction,
   returnTo,
   saveResult = null,
@@ -110,6 +121,7 @@ export function TransactionsTemplate({
   const {
     activeFilterChips,
     appliedFilterKey,
+    appliedFilters,
     clearFilters,
     closeFilterDialog,
     displayLoading,
@@ -145,6 +157,18 @@ export function TransactionsTemplate({
     returnTo,
     timeGroupView,
   });
+
+  const merchantTotal = useMerchantFilterTotal({
+    filters: appliedFilters,
+    initialTotal: initialMerchantTotal,
+    loadAction: loadMerchantTotalAction,
+    reloadKey: `${appliedFilterKey}|${viewVersion}`,
+  });
+  const merchantTotalMerchant = merchantTotal
+    ? filterOptions.merchants.find(
+        (merchant) => merchant.id === merchantTotal.merchantId,
+      )
+    : undefined;
 
   const listViewState = useTransactionListViewState(groupView.groupBy);
   const batchDelete = useTransactionBatchDelete({
@@ -251,6 +275,16 @@ export function TransactionsTemplate({
                 chips={activeFilterChips}
                 onClear={clearFilters}
                 onRemove={removeFilter}
+              />
+            ) : null}
+            {merchantTotal && merchantTotalMerchant && !showFilterEmptyState ? (
+              <MerchantSpendingTotalCard
+                merchant={{
+                  iconUrl: merchantTotalMerchant.icon_url,
+                  id: merchantTotalMerchant.id,
+                  name: merchantTotalMerchant.name,
+                }}
+                total={merchantTotal}
               />
             ) : null}
             {showFilterEmptyState ? (

@@ -20,6 +20,7 @@ import {
 } from "config/transactionMessages";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
+import { MerchantSpendingTotalCard } from "organisms/merchants/MerchantSpendingTotalCard/MerchantSpendingTotalCard";
 import { TransactionMonthList } from "organisms/transactions/TransactionMonthList/TransactionMonthList";
 import { SearchIllustration } from "molecules/ui/SearchIllustration";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -30,6 +31,7 @@ import type {
   TransactionBatchVoidAction,
   TransactionGroupPage,
   TransactionMonthPage,
+  TransactionSearchMerchantHit,
   TransactionSearchView,
 } from "types/transactions";
 
@@ -57,6 +59,8 @@ export type TransactionSearchTemplateProps = {
     query: string,
     offset: number,
   ) => Promise<TransactionGroupPage>;
+  /** 搜索词命中商家名称 / 别名时，结果上方的商家合计（#1502）。 */
+  merchantHits?: TransactionSearchMerchantHit[];
   searchView: TransactionSearchView;
 };
 
@@ -68,6 +72,7 @@ export function TransactionSearchTemplate({
   isLoading = false,
   loadGroupItemsAction,
   loadGroupPageAction,
+  merchantHits = [],
   searchView,
 }: TransactionSearchTemplateProps) {
   const search = useTransactionSearch({ initialQuery });
@@ -158,6 +163,13 @@ export function TransactionSearchTemplate({
             <Typography sx={resultCountSx}>
               {searchText.resultCount(searchView.totalCount)}
             </Typography>
+            {merchantHits.map((hit) => (
+              <MerchantSpendingTotalCard
+                key={hit.id}
+                merchant={hit}
+                total={hit.total}
+              />
+            ))}
             <ListBatchDeleteScope batchDelete={batchDelete} selectable={false}>
               <TransactionMonthList
                 {...(loadGroupItemsAction

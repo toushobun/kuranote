@@ -37,6 +37,8 @@ type MerchantEditTemplateProps = {
   loadMergeOptionsAction: MerchantMergeOptionsLoadAction;
   merchant: Merchant;
   mergeMerchantsAction: MerchantStateAction;
+  /** 从商家详情页进来时（#1502）：返回与保存后都回到详情页。 */
+  returnTo?: string | null;
   tags: MerchantTag[];
   updateMerchantAction: MerchantStateAction;
 };
@@ -48,6 +50,7 @@ export function MerchantEditTemplate({
   loadMergeOptionsAction,
   merchant,
   mergeMerchantsAction,
+  returnTo = null,
   tags,
   updateMerchantAction,
 }: MerchantEditTemplateProps) {
@@ -92,10 +95,14 @@ export function MerchantEditTemplate({
             />
           </form>
         }
-        back={{
-          href: routePaths.merchants,
-          label: merchantPageMessages.backToMerchants,
-        }}
+        back={
+          returnTo
+            ? { href: returnTo, label: merchantPageMessages.back }
+            : {
+                href: routePaths.merchants,
+                label: merchantPageMessages.backToMerchants,
+              }
+        }
         title={merchantText.edit}
       >
         <SectionCard sx={{ p: { xs: 2, sm: 3 } }}>
@@ -108,6 +115,7 @@ export function MerchantEditTemplate({
             ledgerId={ledgerId}
             merchant={merchant}
             pending={update.pending}
+            returnTo={returnTo}
             tags={tags}
           />
         </SectionCard>

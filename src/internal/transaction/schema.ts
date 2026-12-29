@@ -907,6 +907,18 @@ export const transactionSearchMonthParamsSchema = z.object({
     .openapi({ example: "2026-12" }),
 });
 
+export const merchantSpendingQuerySchema = z.object({
+  ledgerId: z.string().uuid(),
+  merchantId: z.string().uuid(),
+  year: z.coerce
+    .number()
+    .int()
+    .min(1900)
+    .max(9999)
+    .optional()
+    .openapi({ example: 2026 }),
+});
+
 export const transactionBatchVoidRequestSchema = z.object({
   ledgerId: z.string().uuid(),
   transactionRecordIds: batchIdsSchema,
@@ -962,6 +974,35 @@ export const transactionItemPageResponseSchema = z.object({
     }),
   ),
   nextOffset: z.number().int().nullable(),
+});
+
+export const merchantSpendingResponseSchema = z.object({
+  currency: z.string(),
+  expense: z.string(),
+  firstMonthKey: z
+    .string()
+    .nullable()
+    .describe("第一笔记录所在的月份（YYYY-MM），没有记录时为 null。"),
+  income: z.string(),
+  latestTransactionAt: z.string().nullable(),
+  missingRateCount: z.number().int(),
+  monthSpan: z
+    .number()
+    .int()
+    .describe("从第一笔所在月到本月的月数（算月均用），没有记录时为 0。"),
+  months: z
+    .array(
+      z.object({
+        expense: z.string(),
+        income: z.string(),
+        key: z.string(),
+        transactionCount: z.number().int(),
+      }),
+    )
+    .describe("year 这一年 1～12 月的收支。"),
+  transactionCount: z.number().int(),
+  year: z.number().int(),
+  years: z.array(z.number().int()).describe("有记录的年份，从新到旧。"),
 });
 
 export const transactionDetailResponseSchema = z.object({

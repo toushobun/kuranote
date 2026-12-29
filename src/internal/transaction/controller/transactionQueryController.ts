@@ -9,6 +9,7 @@ import {
   transactionAccessErrorMessages,
 } from "internal/transaction/errors";
 import type {
+  merchantSpendingQuerySchema,
   transactionBatchVoidRequestSchema,
   transactionGroupKeyParamsSchema,
   transactionGroupListQuerySchema,
@@ -63,6 +64,21 @@ export const listTransactionGroupItemsHandler = async (
       filters,
     );
   return c.json(page, 200);
+};
+
+export const getMerchantSpendingHandler = async (
+  c: ControllerContext<{ query: z.infer<typeof merchantSpendingQuerySchema> }>,
+) => {
+  const { ledgerId, merchantId, year } = c.req.valid("query");
+  const { currentLedger } = await requireAccessibleLedger(c, ledgerId);
+  const summary = await c
+    .get("container")
+    .transaction.service.getMerchantSpendingSummary(
+      currentLedger,
+      merchantId,
+      year,
+    );
+  return c.json(summary, 200);
 };
 
 export const searchTransactionGroupsHandler = async (

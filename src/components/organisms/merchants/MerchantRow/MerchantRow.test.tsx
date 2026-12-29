@@ -15,7 +15,7 @@ import { MerchantRow } from "./MerchantRow";
 const merchant = createMerchantRow({ display_name: "麦当劳", id: "m-1" });
 
 describe("MerchantRow", () => {
-  it("能管理时整行链接到编辑页，显示小字与拖动把手", () => {
+  it("整行链接到商家详情，铅笔链接到编辑页，显示小字与拖动把手", () => {
     render(
       <MerchantRow
         canManageMerchants
@@ -25,6 +25,9 @@ describe("MerchantRow", () => {
       />,
     );
 
+    expect(
+      screen.getByRole("link", { name: "麦当劳的消费详情" }),
+    ).toHaveAttribute("href", "/merchants/m-1");
     expect(screen.getByRole("link", { name: "编辑麦当劳" })).toHaveAttribute(
       "href",
       "/merchants/m-1/edit",
@@ -35,20 +38,17 @@ describe("MerchantRow", () => {
     ).toBeInTheDocument();
   });
 
-  it("没有拖动把手时显示「›」", () => {
+  it("只读成员没有铅笔和拖动把手时显示「›」", () => {
     const { container } = render(
-      <MerchantRow canManageMerchants merchant={merchant} />,
+      <MerchantRow canManageMerchants={false} merchant={merchant} />,
     );
 
-    expect(
-      screen.queryByRole("button", { name: "调整麦当劳排序" }),
-    ).not.toBeInTheDocument();
     expect(
       container.querySelector('[data-testid="KeyboardArrowRightRoundedIcon"]'),
     ).toBeInTheDocument();
   });
 
-  it("只读成员不能点进编辑页，也没有拖动把手", () => {
+  it("只读成员也能进商家详情，但不能编辑、没有拖动把手", () => {
     render(
       <MerchantRow
         canManageMerchants={false}
@@ -57,9 +57,13 @@ describe("MerchantRow", () => {
       />,
     );
 
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "麦当劳的消费详情" }),
+    ).toHaveAttribute("href", "/merchants/m-1");
+    expect(
+      screen.queryByRole("link", { name: "编辑麦当劳" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-    expect(screen.getByText("麦当劳")).toBeInTheDocument();
   });
 });
 
@@ -115,7 +119,7 @@ describe("MerchantRow 左滑删除（#1387）", () => {
     swipeRow(screen.getByRole("button", { name: "调整麦当劳排序" }), 300, 200);
     expect(screen.queryByRole("button", { name: "删除" })).toBeNull();
 
-    swipeRow(screen.getByRole("link", { name: "编辑麦当劳" }), 300, 200);
+    swipeRow(screen.getByRole("link", { name: "麦当劳的消费详情" }), 300, 200);
     fireEvent.click(screen.getByRole("button", { name: "删除" }));
 
     expect(deleteOne).toHaveBeenCalledWith("m-1");

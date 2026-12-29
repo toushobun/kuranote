@@ -8,6 +8,7 @@ import {
   loadStep4TransactionGroupPage,
   loadStep4TransactionGroupView,
   loadTransactionFilterOptions,
+  loadTransactionMerchantTotal,
 } from "internal/transaction/adapter/next/loadTransactionViews";
 import {
   TransactionsTemplate,
@@ -16,6 +17,7 @@ import {
 import { parseTransactionListDisplaySettings } from "templates/transactions/transactionListUrl";
 import {
   emptyTransactionFilterOptions,
+  type MerchantSpendingTotal,
   type TransactionFilterOptions,
   type TransactionTimeGroupViewData,
 } from "types/transactions";
@@ -49,12 +51,15 @@ export default async function TransactionsPage({
     groupBy,
   };
   let filterOptions: TransactionFilterOptions = emptyTransactionFilterOptions;
+  let merchantTotal: MerchantSpendingTotal | null = null;
   let loadErrorMessage: string | null = null;
 
   try {
-    [timeGroupView, filterOptions] = await Promise.all([
+    [timeGroupView, filterOptions, merchantTotal] = await Promise.all([
       loadStep4TransactionGroupView(groupBy, filters),
       loadTransactionFilterOptions(),
+      // 商家合计读不到时只是不显示合计卡，不影响明细。
+      loadTransactionMerchantTotal(filters).catch(() => null),
     ]);
   } catch (error) {
     unstable_rethrow(error);
@@ -67,9 +72,11 @@ export default async function TransactionsPage({
       errorMessage={loadErrorMessage}
       filterOptions={filterOptions}
       initialFilters={filters}
+      initialMerchantTotal={merchantTotal}
       loadFilteredGroupItemsAction={loadStep4TransactionGroupItems}
       loadFilteredGroupsAction={loadStep4TransactionGroupPage}
       loadGroupViewAction={loadStep4TransactionGroupView}
+      loadMerchantTotalAction={loadTransactionMerchantTotal}
       returnTo={returnTo}
       saveResult={getTransactionSaveResult(
         typeof params.result === "string" ? params.result : undefined,

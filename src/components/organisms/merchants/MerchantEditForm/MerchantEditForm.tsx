@@ -29,6 +29,8 @@ type MerchantEditFormProps = {
   ledgerId: string;
   merchant: Merchant;
   pending?: boolean;
+  /** 保存后回到的页面（如商家详情页，#1502）。 */
+  returnTo?: string | null;
   tags?: MerchantTag[];
 };
 
@@ -41,6 +43,7 @@ export function MerchantEditForm({
   ledgerId,
   merchant,
   pending = false,
+  returnTo = null,
   tags = [],
 }: MerchantEditFormProps) {
   const details = useMerchantDetails({
@@ -64,6 +67,9 @@ export function MerchantEditForm({
   return (
     <Stack component="form" id={id} action={action} spacing={2.5} useFlexGap>
       <input name="merchantId" type="hidden" value={merchant.id} />
+      {returnTo ? (
+        <input name="returnTo" readOnly type="hidden" value={returnTo} />
+      ) : null}
       <Stack
         component="fieldset"
         spacing={2.5}

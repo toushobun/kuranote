@@ -41,6 +41,8 @@ type ManagedListRowProps = {
   /** 能否被多选选中。 */
   selectable: boolean;
   title: string;
+  /** 拖动把手左边的按钮（如商家行的编辑铅笔，#1502）；多选时不显示。 */
+  trailing?: ReactNode;
 };
 
 /**
@@ -57,6 +59,7 @@ export function ManagedListRow({
   onClick,
   selectable: canSelect,
   title,
+  trailing,
 }: ManagedListRowProps) {
   const selectable = useSelectableItem(id, canSelect);
   // 多选时不能选的行（如系统分类）只显示，不能点也不能拖。
@@ -121,7 +124,7 @@ export function ManagedListRow({
         sx={[rowSx, mainInsetSx, { "&::before": { display: "none" } }]}
       >
         {content}
-        {handle ? null : (
+        {handle || trailing ? null : (
           <KeyboardArrowRightRoundedIcon sx={{ color: "text.secondary" }} />
         )}
       </NavigationFeedbackLink>
@@ -174,6 +177,7 @@ export function ManagedListRow({
         ]}
       >
         {main}
+        {selecting ? null : trailing}
         {handle}
       </Stack>
     </SwipeActionRow>

@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import Box from "@mui/material/Box";
@@ -8,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { routePaths, transactionEditHref } from "config/paths";
-import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
+import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
 import { transactionRowCopyHref } from "molecules/transactions/transactionRowCopyHref";
@@ -32,7 +31,7 @@ export function TransactionGroupList({
   showSummary = true,
 }: TransactionGroupListProps) {
   useDateGroupLabelRefresh();
-  const returnTo = useTransactionListReturnTo();
+  const returnTo = useCurrentPageReturnTo();
   const visibleGroups = withoutRemovedRows(groups, useRemovedListRows());
 
   return (
@@ -117,15 +116,6 @@ function withoutRemovedRows(
       items: group.items.filter((item) => !removedIds.has(item.id)),
     }))
     .filter((group) => group.items.length > 0);
-}
-
-/** 记录页「返回」回到当前的明细 / 搜索结果（含筛选与搜索词，#1279）。 */
-function useTransactionListReturnTo() {
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  if (!pathname) return null;
-  const query = searchParams?.toString();
-  return getTransactionReturnTo(query ? `${pathname}?${query}` : pathname);
 }
 
 function useDateGroupLabelRefresh() {

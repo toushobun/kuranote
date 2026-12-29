@@ -114,6 +114,10 @@ export interface MerchantService extends MerchantQueryService {
   createTag(input: CreateMerchantTagServiceInput): Promise<string>;
   fetchMerchantIcon(input: MerchantIconInput): Promise<WebsiteIcon>;
   getMerchant(input: ArchiveMerchantServiceInput): Promise<MerchantData>;
+  /** 商家消费详情页（#1502）：成员都能看，另带能否编辑。 */
+  getMerchantProfile(
+    input: ArchiveMerchantServiceInput,
+  ): Promise<{ canManageMerchants: boolean; merchant: MerchantData }>;
   list(input: MerchantListInput): Promise<MerchantListResult>;
   /** 账本里的合并候选；预设商家候选由 MerchantPresetService 补上。 */
   listMergeOptions(
@@ -367,6 +371,21 @@ export function createMerchantService({
     async fetchMerchantIcon({ ledgerId, websiteUrl }) {
       await requireLedgerRole(ledgerId, true);
       return merchantIconService.fetchIcon(websiteUrl);
+    },
+
+    async getMerchantProfile({ ledgerId, merchantId }) {
+      const { role } = await requireLedgerRole(ledgerId, false);
+      const merchant = await merchantRepository.findActiveMerchantData(
+        ledgerId,
+        merchantId,
+      );
+      if (!merchant) {
+        throw new NotFoundError(
+          merchantErrorCodes.merchantInvalid,
+          getMerchantErrorMessage(merchantErrorCodes.merchantInvalid),
+        );
+      }
+      return { canManageMerchants: canManageMasterData(role), merchant };
     },
 
     async list(input) {

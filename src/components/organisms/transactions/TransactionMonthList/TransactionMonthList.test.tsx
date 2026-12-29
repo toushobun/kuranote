@@ -482,6 +482,71 @@ describe("TransactionMonthList", () => {
     expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-05", 0);
   });
 
+  describe("指定月份时展开并滚到该月", () => {
+    it("已读到的月份直接展开、读取内容并滚动", async () => {
+      const scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      const loadGroupItemsAction = vi.fn(
+        async (groupKey: string): Promise<TransactionMonthPage> => ({
+          groups: groupKey === "2026-05" ? mayDateGroups : [],
+          nextOffset: null,
+        }),
+      );
+
+      render(
+        <TransactionMonthList
+          focusRequest={{ groupKey: "2026-05", id: 1 }}
+          loadGroupItemsAction={loadGroupItemsAction}
+          loadMoreGroupsAction={async () => emptyGroupPage}
+          timeGroupView={createView()}
+        />,
+      );
+
+      expect(
+        await screen.findByText("超市", ignoreEntityAvatarText),
+      ).toBeInTheDocument();
+      expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-05", 0);
+      await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+    });
+
+    it("还没读到的月份先继续读取分组", async () => {
+      Element.prototype.scrollIntoView = vi.fn();
+      const aprilGroup = createGroup({
+        id: "month:2026-04",
+        key: "2026-04",
+        label: "2026年4月",
+      });
+      const loadMoreGroupsAction = vi.fn(
+        async (): Promise<TransactionGroupPage> => ({
+          groupBy: "month",
+          groups: [aprilGroup],
+          nextOffset: null,
+        }),
+      );
+      const loadGroupItemsAction = vi.fn(
+        async (): Promise<TransactionMonthPage> => ({
+          groups: [],
+          nextOffset: null,
+        }),
+      );
+
+      render(
+        <TransactionMonthList
+          focusRequest={{ groupKey: "2026-04", id: 1 }}
+          loadGroupItemsAction={loadGroupItemsAction}
+          loadMoreGroupsAction={loadMoreGroupsAction}
+          timeGroupView={createView({ nextOffset: 2 })}
+        />,
+      );
+
+      expect(await screen.findByText("2026年4月")).toBeInTheDocument();
+      expect(loadMoreGroupsAction).toHaveBeenCalledWith(2);
+      await vi.waitFor(() =>
+        expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-04", 0),
+      );
+    });
+  });
+
   it("sentinel 进入视口时调用 loadMoreGroupsAction 并追加新分组", async () => {
     const aprilGroup = createGroup({
       id: "month:2026-04",

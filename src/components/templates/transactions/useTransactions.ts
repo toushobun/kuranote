@@ -315,6 +315,7 @@ export function useTransactions({
   return {
     activeFilterChips,
     appliedFilterKey,
+    appliedFilters,
     clearFilters,
     closeFilterDialog,
     displayLoading,

@@ -53,6 +53,7 @@ function createService(
     findSummariesByIds: vi.fn().mockResolvedValue([]),
     fetchMerchantIcon: vi.fn(),
     getMerchant: vi.fn(),
+    getMerchantProfile: vi.fn(),
     list: vi.fn().mockResolvedValue({
       canManageMerchants: true,
       merchants: [],
