@@ -47,15 +47,18 @@ export function getAddedMerchantPresetKeys(
     .map(({ key }) => key);
 }
 
-/** 歧义别名继续用于搜索；判重只使用整个目录中唯一指向一家商家的名称。 */
+/**
+ * 歧义别名继续用于搜索；判重只使用整个目录中唯一指向一家商家的名称。
+ * 中日拆成两条的同一品牌（brandKey 相同）共用的名称不算歧义。
+ */
 export function getMerchantPresetMatchNames(template: LedgerSetupTemplate) {
   const owners = new Map<string, Set<string>>();
-  for (const { key, name, aliases } of template.merchants) {
+  for (const { brandKey, key, name, aliases } of template.merchants) {
     for (const value of [name, ...aliases.map((a) => a.alias)]) {
       const normalized = normalizeSearchText(value);
-      const keys = owners.get(normalized) ?? new Set<string>();
-      keys.add(key);
-      owners.set(normalized, keys);
+      const brands = owners.get(normalized) ?? new Set<string>();
+      brands.add(brandKey ?? key);
+      owners.set(normalized, brands);
     }
   }
   return new Map(

@@ -582,7 +582,7 @@ begin
             '{merchants}',
             (select jsonb_agg(jsonb_build_object(
                 'name', 'M' || i, 'websiteUrl', null, 'tagKeys', '[]'::jsonb, 'aliases', '[]'::jsonb
-            )) from generate_series(1, 301) i)
+            )) from generate_series(1, 601) i)
         )
     ]
     loop

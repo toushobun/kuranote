@@ -125,6 +125,12 @@ export const merchantTagIconOptions = [
     label: "订阅服务",
   },
   {
+    icon: "group-entertainment",
+    groupId: "service",
+    keywords: ["娱乐", "休闲", "游乐园", "卡拉OK", "健身"],
+    label: "娱乐休闲",
+  },
+  {
     icon: "electricity",
     groupId: "service",
     keywords: ["水电燃气", "电费", "燃气费"],

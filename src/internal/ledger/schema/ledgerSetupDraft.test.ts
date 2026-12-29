@@ -69,7 +69,7 @@ describe("validateLedgerSetupDraftInput", () => {
     },
   );
 
-  it("商家上限300条，301条拒绝", () => {
+  it("商家上限600条，601条拒绝", () => {
     const makeDraft = (count: number) => ({
       ...draft,
       merchants: {
@@ -81,10 +81,10 @@ describe("validateLedgerSetupDraftInput", () => {
       },
     });
     expect(
-      validateLedgerSetupDraftInput({ draft: makeDraft(300), step: 3 }).ok,
+      validateLedgerSetupDraftInput({ draft: makeDraft(600), step: 3 }).ok,
     ).toBe(true);
     expect(
-      validateLedgerSetupDraftInput({ draft: makeDraft(301), step: 3 }),
+      validateLedgerSetupDraftInput({ draft: makeDraft(601), step: 3 }),
     ).toMatchObject({ ok: false, error: ledgerSetupErrorCodes.draftInvalid });
   });
   it("步骤在范围内且草稿符合 v2 结构时通过", () => {

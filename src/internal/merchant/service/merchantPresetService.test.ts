@@ -201,7 +201,7 @@ describe("merchantPresetService", () => {
   it("历史地区未知时提供完整目录并要求先选择地区", async () => {
     const options = await setup(null).service.load("ledger");
     expect(options.region).toBeNull();
-    expect(options.items).toHaveLength(194);
+    expect(options.items).toHaveLength(428);
     expect(options.templateVersion).toBe(template.version);
   });
 
