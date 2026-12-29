@@ -2,11 +2,16 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CategoryIconField } from "./CategoryIconField";
+import { categoryIconGroups } from "config/categoryIcons";
 import { findKuraItemIcon } from "test/kuraItemIcon";
 
 afterEach(() => {
   cleanup();
 });
+
+const foodGroupIconCount = categoryIconGroups.find(
+  (group) => group.id === "food",
+)?.options.length;
 
 describe("CategoryIconField", () => {
   it("显示当前图标并提交隐藏字段", () => {
@@ -34,7 +39,9 @@ describe("CategoryIconField", () => {
     ).toBeVisible();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "餐饮 15个图标" }),
+      screen.getByRole("heading", {
+        name: `餐饮 ${foodGroupIconCount}个图标`,
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "选择咖啡图标" })).toBeVisible();
     expect(screen.getByRole("button", { name: "选择面条图标" })).toBeVisible();
