@@ -11,13 +11,10 @@ import type {
 } from "internal/ledger/schema/ledgerSetupDraft";
 import { getLedgerSetupTemplate } from "internal/ledger/entity/ledgerSetupTemplate/getLedgerSetupTemplate";
 
-/**
- * 功能开关默认值，与新建账本的 ledger.transaction_item_special_status_enabled、
- * ledger.multi_account_payment_enabled 默认值一致。
- */
+/** 创建向导里功能开关的默认值：默认打开，用户可在向导里关闭。 */
 const defaultLedgerSetupFeatures = {
-  multiAccountPaymentEnabled: false,
-  specialStatusEnabled: false,
+  multiAccountPaymentEnabled: true,
+  specialStatusEnabled: true,
 } as const;
 
 /** 草稿的模板版本：有模板时为模板版本，无模板时为 null。 */
@@ -53,7 +50,7 @@ function defaultCashAccounts(
 
 /**
  * 根据账本生活地区对应的模板生成默认草稿：账户只有生活地区的现金，
- * 商家为默认勾选标签下的全部商家，功能开关与现有账本设置的默认值一致。
+ * 商家为默认勾选标签下的全部商家，功能开关默认打开。
  */
 export function createDefaultLedgerSetupDraft(
   region: LedgerSetupRegion | null,
