@@ -29,7 +29,7 @@ describe("buildLedgerSetupCompletionPayload", () => {
       ]),
     );
     expect(apple.tagKeys).toEqual(["shopping"]);
-    expect(payload.merchants.find((m) => m.name === "乐天")?.tagKeys).toEqual([
+    expect(payload.merchants.find((m) => m.name === "楽天")?.tagKeys).toEqual([
       "shopping",
       "living_expenses",
     ]);
@@ -37,12 +37,12 @@ describe("buildLedgerSetupCompletionPayload", () => {
       "shopping",
       "living_expenses",
     ]);
-    expect(payload.merchants.find((m) => m.name === "自来水")).toMatchObject({
+    expect(payload.merchants.find((m) => m.name === "水道局")).toMatchObject({
       websiteUrl: null,
       iconUrl: null,
     });
   });
-  it("两地全选共194家，每家只写入一次，头像复用官网规则", () => {
+  it("两地全选共428家，每家只写入一次，头像复用官网规则", () => {
     const draft = createDefaultLedgerSetupDraft("jp");
     draft.merchants = {
       selectedKeys: template.merchants.map((m) => m.key),
@@ -50,8 +50,8 @@ describe("buildLedgerSetupCompletionPayload", () => {
       additionalRegions: ["cn"],
     };
     const payload = buildLedgerSetupCompletionPayload(draft, template);
-    expect(payload.merchants).toHaveLength(194);
-    expect(payload.merchantTags).toHaveLength(7);
+    expect(payload.merchants).toHaveLength(428);
+    expect(payload.merchantTags).toHaveLength(10);
     for (const merchant of payload.merchants) {
       expect(merchant.iconUrl).toBe(
         buildStoredWebsiteIconUrl(merchant.websiteUrl),

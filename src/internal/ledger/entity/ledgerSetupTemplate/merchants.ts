@@ -1,14 +1,15 @@
 import type { LedgerSetupMerchantTemplate } from "./ledgerSetupTemplate";
 
 // 商家只定义一次；regions 与 tagKeys 分别表示地区和分类。
+// 日本商家正式名用日文，中文名放别名；中日都有的日本品牌拆成日本版和中国版两条。
 export const ledgerSetupMerchants = [
   {
     key: "aeon",
-    name: "永旺",
+    name: "イオン",
     aliases: [
       {
-        alias: "イオン",
-        locale: "ja",
+        alias: "永旺",
+        locale: "zh",
       },
       {
         alias: "AEON",
@@ -26,11 +27,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "ito_yokado",
-    name: "伊藤洋华堂",
+    name: "イトーヨーカドー",
     aliases: [
       {
-        alias: "イトーヨーカドー",
-        locale: "ja",
+        alias: "伊藤洋华堂",
+        locale: "zh",
       },
       {
         alias: "Ito-Yokado",
@@ -80,11 +81,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "gyomu_super",
-    name: "业务超市",
+    name: "業務スーパー",
     aliases: [
       {
-        alias: "業務スーパー",
-        locale: "ja",
+        alias: "业务超市",
+        locale: "zh",
       },
       {
         alias: "業スー",
@@ -155,12 +156,394 @@ export const ledgerSetupMerchants = [
     generic: false,
   },
   {
-    key: "seven_eleven",
-    name: "711",
+    key: "hanamasa",
+    name: "肉のハナマサ",
     aliases: [
       {
-        alias: "セブン-イレブン",
+        alias: "花正",
+        locale: "zh",
+      },
+      {
+        alias: "ハナマサ",
         locale: "ja",
+      },
+      {
+        alias: "牛头店",
+        locale: "zh",
+      },
+      {
+        alias: "Hanamasa",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.hanamasa.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "kohyo",
+    name: "光洋",
+    aliases: [
+      {
+        alias: "KOHYO",
+        locale: "en",
+      },
+      {
+        alias: "コーヨー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.kohyo.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "konomiya",
+    name: "コノミヤ",
+    aliases: [
+      {
+        alias: "Konomiya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.konomiya.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "mandai",
+    name: "万代",
+    aliases: [
+      {
+        alias: "万代超市",
+        locale: "zh",
+      },
+      {
+        alias: "Mandai",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.mandai-net.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "tamade",
+    name: "スーパー玉出",
+    aliases: [
+      {
+        alias: "玉出",
+        locale: "ja",
+      },
+      {
+        alias: "玉出超市",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://supertamade.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "ok_store",
+    name: "オーケー",
+    aliases: [
+      {
+        alias: "OK超市",
+        locale: "zh",
+      },
+      {
+        alias: "OK",
+        locale: "en",
+      },
+      {
+        alias: "OKストア",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://ok-corporation.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "lopia",
+    name: "ロピア",
+    aliases: [
+      {
+        alias: "LOPIA",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://lopia.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "seijo_ishii",
+    name: "成城石井",
+    aliases: [
+      {
+        alias: "Seijo Ishii",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://corporate.seijoishii.com/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "trial",
+    name: "トライアル",
+    aliases: [
+      {
+        alias: "TRIAL",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.trial-net.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "daiei",
+    name: "ダイエー",
+    aliases: [
+      {
+        alias: "大荣",
+        locale: "zh",
+      },
+      {
+        alias: "DAIEI",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.daiei.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "hankyu_oasis",
+    name: "阪急オアシス",
+    aliases: [
+      {
+        alias: "阪急绿洲",
+        locale: "zh",
+      },
+      {
+        alias: "オアシス",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.hankyu-oasis.com/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "kansai_super",
+    name: "関西スーパー",
+    aliases: [
+      {
+        alias: "关西超市",
+        locale: "zh",
+      },
+      {
+        alias: "関スー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.kansaisuper.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "yaoko",
+    name: "ヤオコー",
+    aliases: [
+      {
+        alias: "YAOKO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.yaoko-net.com/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "summit",
+    name: "サミット",
+    aliases: [
+      {
+        alias: "SUMMIT",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.summitstore.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "maruetsu",
+    name: "マルエツ",
+    aliases: [
+      {
+        alias: "maruetsu",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.maruetsu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "inageya",
+    name: "いなげや",
+    aliases: [
+      {
+        alias: "INAGEYA",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.inageya.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "belc",
+    name: "ベルク",
+    aliases: [
+      {
+        alias: "BELC",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.belc.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "tokyu_store",
+    name: "東急ストア",
+    aliases: [
+      {
+        alias: "东急超市",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.tokyu-store.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "heiwado",
+    name: "平和堂",
+    aliases: [
+      {
+        alias: "HEIWADO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.heiwado.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "youme_town",
+    name: "ゆめタウン",
+    aliases: [
+      {
+        alias: "イズミ",
+        locale: "ja",
+      },
+      {
+        alias: "ゆめマート",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.izumi.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "valor",
+    name: "バロー",
+    aliases: [
+      {
+        alias: "Valor",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://valor.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "la_mu",
+    name: "ラ・ムー",
+    aliases: [
+      {
+        alias: "ラムー",
+        locale: "ja",
+      },
+      {
+        alias: "大黒天物産",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.e-dkt.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "kaldi",
+    name: "カルディ",
+    aliases: [
+      {
+        alias: "KALDI",
+        locale: "en",
+      },
+      {
+        alias: "カルディコーヒーファーム",
+        locale: "ja",
+      },
+      {
+        alias: "进口食品",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.kaldi.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["supermarket"],
+    generic: false,
+  },
+  {
+    key: "seven_eleven",
+    name: "セブン-イレブン",
+    aliases: [
+      {
+        alias: "711",
+        locale: "zh",
       },
       {
         alias: "7-Eleven",
@@ -176,17 +559,17 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.sej.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["convenience_store"],
     generic: false,
   },
   {
     key: "familymart",
-    name: "全家",
+    name: "ファミリーマート",
     aliases: [
       {
-        alias: "ファミリーマート",
-        locale: "ja",
+        alias: "全家",
+        locale: "zh",
       },
       {
         alias: "FamilyMart",
@@ -198,17 +581,17 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.family.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["convenience_store"],
     generic: false,
   },
   {
     key: "lawson",
-    name: "罗森",
+    name: "ローソン",
     aliases: [
       {
-        alias: "ローソン",
-        locale: "ja",
+        alias: "罗森",
+        locale: "zh",
       },
       {
         alias: "LAWSON",
@@ -216,7 +599,7 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.lawson.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["convenience_store"],
     generic: false,
   },
@@ -251,6 +634,108 @@ export const ledgerSetupMerchants = [
     regions: ["jp"],
     tagKeys: ["convenience_store"],
     generic: false,
+  },
+  {
+    key: "seicomart",
+    name: "セイコーマート",
+    aliases: [
+      {
+        alias: "Seicomart",
+        locale: "en",
+      },
+      {
+        alias: "セコマ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.seicomart.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+  },
+  {
+    key: "poplar",
+    name: "ポプラ",
+    aliases: [
+      {
+        alias: "Poplar",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.poplar-cvs.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+  },
+  {
+    key: "newdays",
+    name: "NewDays",
+    aliases: [
+      {
+        alias: "ニューデイズ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://retail.jr-cross.co.jp/newdays/",
+    regions: ["jp"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+  },
+  {
+    key: "lawson_store100",
+    name: "ローソンストア100",
+    aliases: [
+      {
+        alias: "LAWSON STORE100",
+        locale: "en",
+      },
+      {
+        alias: "罗森100",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://store100.lawson.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+  },
+  {
+    key: "vending_machine",
+    name: "自動販売機",
+    aliases: [
+      {
+        alias: "自动贩卖机",
+        locale: "zh",
+      },
+      {
+        alias: "自贩机",
+        locale: "zh",
+      },
+      {
+        alias: "自販機",
+        locale: "ja",
+      },
+      {
+        alias: "DyDo",
+        locale: "en",
+      },
+      {
+        alias: "サントリー",
+        locale: "ja",
+      },
+      {
+        alias: "伊藤園",
+        locale: "ja",
+      },
+      {
+        alias: "コカ・コーラ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: null,
+    regions: ["jp"],
+    tagKeys: ["convenience_store"],
+    generic: true,
   },
   {
     key: "mcdonalds",
@@ -322,11 +807,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "saizeriya",
-    name: "萨莉亚",
+    name: "サイゼリヤ",
     aliases: [
       {
-        alias: "サイゼリヤ",
-        locale: "ja",
+        alias: "萨莉亚",
+        locale: "zh",
       },
       {
         alias: "Saizeriya",
@@ -334,7 +819,7 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.saizeriya.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["restaurant"],
     generic: false,
   },
@@ -354,11 +839,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "sushiro",
-    name: "寿司郎",
+    name: "スシロー",
     aliases: [
       {
-        alias: "スシロー",
-        locale: "ja",
+        alias: "寿司郎",
+        locale: "zh",
       },
       {
         alias: "Sushiro",
@@ -366,17 +851,17 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.akindo-sushiro.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["restaurant"],
     generic: false,
   },
   {
     key: "kura_sushi",
-    name: "藏寿司",
+    name: "くら寿司",
     aliases: [
       {
-        alias: "くら寿司",
-        locale: "ja",
+        alias: "藏寿司",
+        locale: "zh",
       },
       {
         alias: "Kura Sushi",
@@ -390,11 +875,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "hama_sushi",
-    name: "滨寿司",
+    name: "はま寿司",
     aliases: [
       {
-        alias: "はま寿司",
-        locale: "ja",
+        alias: "滨寿司",
+        locale: "zh",
       },
       {
         alias: "Hama Sushi",
@@ -408,11 +893,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "marugame",
-    name: "丸龟制面",
+    name: "丸亀製麺",
     aliases: [
       {
-        alias: "丸亀製麺",
-        locale: "ja",
+        alias: "丸龟制面",
+        locale: "zh",
       },
       {
         alias: "Marugame",
@@ -426,11 +911,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "coco_ichibanya",
-    name: "CoCo壹番屋",
+    name: "CoCo壱番屋",
     aliases: [
       {
-        alias: "CoCo壱番屋",
-        locale: "ja",
+        alias: "CoCo壹番屋",
+        locale: "zh",
       },
       {
         alias: "ココイチ",
@@ -466,11 +951,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "mos_burger",
-    name: "摩斯汉堡",
+    name: "モスバーガー",
     aliases: [
       {
-        alias: "モスバーガー",
-        locale: "ja",
+        alias: "摩斯汉堡",
+        locale: "zh",
       },
       {
         alias: "MOS BURGER",
@@ -574,11 +1059,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "doutor",
-    name: "罗多伦",
+    name: "ドトールコーヒー",
     aliases: [
       {
-        alias: "ドトールコーヒー",
-        locale: "ja",
+        alias: "罗多伦",
+        locale: "zh",
       },
       {
         alias: "DOUTOR",
@@ -596,11 +1081,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "komeda",
-    name: "客美多",
+    name: "コメダ珈琲店",
     aliases: [
       {
-        alias: "コメダ珈琲店",
-        locale: "ja",
+        alias: "客美多",
+        locale: "zh",
       },
       {
         alias: "Komeda",
@@ -636,11 +1121,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "mister_donut",
-    name: "美仕唐纳滋",
+    name: "ミスタードーナツ",
     aliases: [
       {
-        alias: "ミスタードーナツ",
-        locale: "ja",
+        alias: "美仕唐纳滋",
+        locale: "zh",
       },
       {
         alias: "Mister Donut",
@@ -657,12 +1142,852 @@ export const ledgerSetupMerchants = [
     generic: false,
   },
   {
-    key: "matsumoto_kiyoshi",
-    name: "松本清",
+    key: "ohsho",
+    name: "餃子の王将",
     aliases: [
       {
-        alias: "マツモトキヨシ",
+        alias: "王将饺子",
+        locale: "zh",
+      },
+      {
+        alias: "王将",
         locale: "ja",
+      },
+      {
+        alias: "Gyoza no Ohsho",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.ohsho.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "zundouya",
+    name: "ずんどう屋",
+    aliases: [
+      {
+        alias: "ずんどう",
+        locale: "ja",
+      },
+      {
+        alias: "Zundouya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://zundouya.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "kinryu_ramen",
+    name: "金龍ラーメン",
+    aliases: [
+      {
+        alias: "金龙拉面",
+        locale: "zh",
+      },
+      {
+        alias: "金龍",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://kinryuramen.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "osaka_ohsho",
+    name: "大阪王将",
+    aliases: [
+      {
+        alias: "Osaka Ohsho",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.osaka-ohsho.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "nakau",
+    name: "なか卯",
+    aliases: [
+      {
+        alias: "Nakau",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.nakau.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "tenya",
+    name: "てんや",
+    aliases: [
+      {
+        alias: "天丼てんや",
+        locale: "ja",
+      },
+      {
+        alias: "天丼",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.tenya.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "hidakaya",
+    name: "日高屋",
+    aliases: [
+      {
+        alias: "Hidakaya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://hidakaya.hiday.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "kourakuen",
+    name: "幸楽苑",
+    aliases: [
+      {
+        alias: "幸乐苑",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.kourakuen.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "ichiran",
+    name: "一蘭",
+    aliases: [
+      {
+        alias: "一兰拉面",
+        locale: "zh",
+      },
+      {
+        alias: "一兰",
+        locale: "zh",
+      },
+      {
+        alias: "ICHIRAN",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://ichiran.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "tenkaippin",
+    name: "天下一品",
+    aliases: [
+      {
+        alias: "天一",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.tenkaippin.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "ippudo",
+    name: "一風堂",
+    aliases: [
+      {
+        alias: "一风堂",
+        locale: "zh",
+      },
+      {
+        alias: "IPPUDO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.ippudo.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "rairaitei",
+    name: "来来亭",
+    aliases: [
+      {
+        alias: "来来亭拉面",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.rairaitei.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "ootoya",
+    name: "大戸屋",
+    aliases: [
+      {
+        alias: "大户屋",
+        locale: "zh",
+      },
+      {
+        alias: "OOTOYA",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.ootoya.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "yayoiken",
+    name: "やよい軒",
+    aliases: [
+      {
+        alias: "弥生轩",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.yayoiken.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "gindaco",
+    name: "築地銀だこ",
+    aliases: [
+      {
+        alias: "銀だこ",
+        locale: "ja",
+      },
+      {
+        alias: "章鱼烧",
+        locale: "zh",
+      },
+      {
+        alias: "银章鱼",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.gindaco.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "hotto_motto",
+    name: "ほっともっと",
+    aliases: [
+      {
+        alias: "Hotto Motto",
+        locale: "en",
+      },
+      {
+        alias: "便当",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.hottomotto.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "origin_bento",
+    name: "オリジン弁当",
+    aliases: [
+      {
+        alias: "オリジン",
+        locale: "ja",
+      },
+      {
+        alias: "Origin",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.toshu.co.jp/origin_bento/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "ringer_hut",
+    name: "リンガーハット",
+    aliases: [
+      {
+        alias: "Ringer Hut",
+        locale: "en",
+      },
+      {
+        alias: "长崎强棒面",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.ringerhut.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "hanamaru_udon",
+    name: "はなまるうどん",
+    aliases: [
+      {
+        alias: "はなまる",
+        locale: "ja",
+      },
+      {
+        alias: "花丸乌冬",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.hanamaruudon.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "fuji_soba",
+    name: "名代 富士そば",
+    aliases: [
+      {
+        alias: "富士そば",
+        locale: "ja",
+      },
+      {
+        alias: "富士荞麦面",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://fujisoba.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "kappa_sushi",
+    name: "かっぱ寿司",
+    aliases: [
+      {
+        alias: "河童寿司",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.kappasushi.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "uobei",
+    name: "魚べい",
+    aliases: [
+      {
+        alias: "鱼べい",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.uobei.info/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "bamiyan",
+    name: "バーミヤン",
+    aliases: [
+      {
+        alias: "Bamiyan",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.skylark.co.jp/bamiyan/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "jonathan",
+    name: "ジョナサン",
+    aliases: [
+      {
+        alias: "Jonathan's",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.skylark.co.jp/jonathan/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "dennys",
+    name: "デニーズ",
+    aliases: [
+      {
+        alias: "Denny's",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.dennys.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "royal_host",
+    name: "ロイヤルホスト",
+    aliases: [
+      {
+        alias: "Royal Host",
+        locale: "en",
+      },
+      {
+        alias: "ロイホ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.royalhost.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "cocos",
+    name: "ココス",
+    aliases: [
+      {
+        alias: "COCO'S",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.cocos-jpn.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "joyfull",
+    name: "ジョイフル",
+    aliases: [
+      {
+        alias: "Joyfull",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.joyfull.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "bikkuri_donkey",
+    name: "びっくりドンキー",
+    aliases: [
+      {
+        alias: "びくドン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.bikkuri-donkey.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "torikizoku",
+    name: "鳥貴族",
+    aliases: [
+      {
+        alias: "鸟贵族",
+        locale: "zh",
+      },
+      {
+        alias: "トリキ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://torikizoku.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "gyukaku",
+    name: "牛角",
+    aliases: [
+      {
+        alias: "牛角烤肉",
+        locale: "zh",
+      },
+      {
+        alias: "Gyu-Kaku",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.gyukaku.ne.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "yakiniku_like",
+    name: "焼肉ライク",
+    aliases: [
+      {
+        alias: "烧肉LIKE",
+        locale: "zh",
+      },
+      {
+        alias: "Yakiniku Like",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.yakiniku-like.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "isomaru",
+    name: "磯丸水産",
+    aliases: [
+      {
+        alias: "矶丸水产",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://isomaru.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "lotteria",
+    name: "ロッテリア",
+    aliases: [
+      {
+        alias: "乐天利",
+        locale: "zh",
+      },
+      {
+        alias: "LOTTERIA",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.lotteria.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "burger_king",
+    name: "バーガーキング",
+    aliases: [
+      {
+        alias: "汉堡王",
+        locale: "zh",
+      },
+      {
+        alias: "Burger King",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.burgerkingjapan.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "freshness_burger",
+    name: "フレッシュネスバーガー",
+    aliases: [
+      {
+        alias: "フレッシュネス",
+        locale: "ja",
+      },
+      {
+        alias: "Freshness Burger",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.freshnessburger.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "subway",
+    name: "サブウェイ",
+    aliases: [
+      {
+        alias: "赛百味",
+        locale: "zh",
+      },
+      {
+        alias: "Subway",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.subway.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "dominos",
+    name: "ドミノ・ピザ",
+    aliases: [
+      {
+        alias: "达美乐",
+        locale: "zh",
+      },
+      {
+        alias: "Domino's",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.dominos.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "pizza_la",
+    name: "ピザーラ",
+    aliases: [
+      {
+        alias: "PIZZA-LA",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.pizza-la.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "pizza_hut_jp",
+    name: "ピザハット",
+    aliases: [
+      {
+        alias: "必胜客",
+        locale: "zh",
+      },
+      {
+        alias: "Pizza Hut",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.pizzahut.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "fujiya",
+    name: "不二家",
+    aliases: [
+      {
+        alias: "FUJIYA",
+        locale: "en",
+      },
+      {
+        alias: "ペコちゃん",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.fujiya-peko.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "saint_marc_cafe",
+    name: "サンマルクカフェ",
+    aliases: [
+      {
+        alias: "圣马克咖啡",
+        locale: "zh",
+      },
+      {
+        alias: "St.Marc Café",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.saint-marc-hd.com/saintmarccafe/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "excelsior_caffe",
+    name: "エクセルシオール カフェ",
+    aliases: [
+      {
+        alias: "エクセルシオール",
+        locale: "ja",
+      },
+      {
+        alias: "EXCELSIOR CAFFÉ",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.doutor.co.jp/exc/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "hoshino_coffee",
+    name: "星乃珈琲店",
+    aliases: [
+      {
+        alias: "星乃咖啡",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.hoshinocoffee.com/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "pronto",
+    name: "プロント",
+    aliases: [
+      {
+        alias: "PRONTO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.pronto.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "gongcha",
+    name: "ゴンチャ",
+    aliases: [
+      {
+        alias: "贡茶",
+        locale: "zh",
+      },
+      {
+        alias: "Gong cha",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.gongcha.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "cozy_corner",
+    name: "銀座コージーコーナー",
+    aliases: [
+      {
+        alias: "コージーコーナー",
+        locale: "ja",
+      },
+      {
+        alias: "Cozy Corner",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.cozycorner.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "baskin_robbins",
+    name: "サーティワン",
+    aliases: [
+      {
+        alias: "31冰淇淋",
+        locale: "zh",
+      },
+      {
+        alias: "サーティワンアイスクリーム",
+        locale: "ja",
+      },
+      {
+        alias: "Baskin-Robbins",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.31ice.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "chateraise",
+    name: "シャトレーゼ",
+    aliases: [
+      {
+        alias: "Chateraise",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.chateraise.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "horai_551",
+    name: "551蓬莱",
+    aliases: [
+      {
+        alias: "551",
+        locale: "en",
+      },
+      {
+        alias: "蓬莱肉包",
+        locale: "zh",
+      },
+      {
+        alias: "豚まん",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.551horai.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["restaurant"],
+    generic: false,
+  },
+  {
+    key: "matsumoto_kiyoshi",
+    name: "マツモトキヨシ",
+    aliases: [
+      {
+        alias: "松本清",
+        locale: "zh",
       },
       {
         alias: "マツキヨ",
@@ -690,11 +2015,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "welcia",
-    name: "威尔洗",
+    name: "ウエルシア",
     aliases: [
       {
-        alias: "ウエルシア",
-        locale: "ja",
+        alias: "威尔洗",
+        locale: "zh",
       },
       {
         alias: "Welcia",
@@ -708,11 +2033,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "tsuruha",
-    name: "鹤羽药妆",
+    name: "ツルハドラッグ",
     aliases: [
       {
-        alias: "ツルハドラッグ",
-        locale: "ja",
+        alias: "鹤羽药妆",
+        locale: "zh",
       },
       {
         alias: "ツルハ",
@@ -726,11 +2051,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "sugi",
-    name: "杉药局",
+    name: "スギ薬局",
     aliases: [
       {
-        alias: "スギ薬局",
-        locale: "ja",
+        alias: "杉药局",
+        locale: "zh",
       },
       {
         alias: "スギ",
@@ -772,11 +2097,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "daiso",
-    name: "大创",
+    name: "ダイソー",
     aliases: [
       {
-        alias: "ダイソー",
-        locale: "ja",
+        alias: "大创",
+        locale: "zh",
       },
       {
         alias: "DAISO",
@@ -784,7 +2109,7 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.daiso-sangyo.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["shopping"],
     generic: false,
   },
@@ -822,11 +2147,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "nitori",
-    name: "宜得利",
+    name: "ニトリ",
     aliases: [
       {
-        alias: "ニトリ",
-        locale: "ja",
+        alias: "宜得利",
+        locale: "zh",
       },
       {
         alias: "NITORI",
@@ -834,17 +2159,17 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.nitori.co.jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["shopping"],
     generic: false,
   },
   {
     key: "muji",
-    name: "无印良品",
+    name: "無印良品",
     aliases: [
       {
-        alias: "無印良品",
-        locale: "ja",
+        alias: "无印良品",
+        locale: "zh",
       },
       {
         alias: "MUJI",
@@ -852,17 +2177,17 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.muji.com/jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["shopping"],
     generic: false,
   },
   {
     key: "don_quijote",
-    name: "堂吉诃德",
+    name: "ドン・キホーテ",
     aliases: [
       {
-        alias: "ドン・キホーテ",
-        locale: "ja",
+        alias: "堂吉诃德",
+        locale: "zh",
       },
       {
         alias: "ドンキ",
@@ -894,11 +2219,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "hands",
-    name: "东急手创",
+    name: "ハンズ",
     aliases: [
       {
-        alias: "ハンズ",
-        locale: "ja",
+        alias: "东急手创",
+        locale: "zh",
       },
       {
         alias: "東急ハンズ",
@@ -934,11 +2259,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "uniqlo",
-    name: "优衣库",
+    name: "ユニクロ",
     aliases: [
       {
-        alias: "ユニクロ",
-        locale: "ja",
+        alias: "优衣库",
+        locale: "zh",
       },
       {
         alias: "UNIQLO",
@@ -946,7 +2271,7 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.uniqlo.com/jp/",
-    regions: ["jp", "cn"],
+    regions: ["jp"],
     tagKeys: ["shopping"],
     generic: false,
   },
@@ -966,11 +2291,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "shimamura",
-    name: "岛村",
+    name: "しまむら",
     aliases: [
       {
-        alias: "しまむら",
-        locale: "ja",
+        alias: "岛村",
+        locale: "zh",
       },
       {
         alias: "Shimamura",
@@ -1040,11 +2365,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "yodobashi",
-    name: "友都八喜",
+    name: "ヨドバシカメラ",
     aliases: [
       {
-        alias: "ヨドバシカメラ",
-        locale: "ja",
+        alias: "友都八喜",
+        locale: "zh",
       },
       {
         alias: "ヨドバシ",
@@ -1058,11 +2383,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "bic_camera",
-    name: "必酷",
+    name: "ビックカメラ",
     aliases: [
       {
-        alias: "ビックカメラ",
-        locale: "ja",
+        alias: "必酷",
+        locale: "zh",
       },
       {
         alias: "ビック",
@@ -1080,11 +2405,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "yamada_denki",
-    name: "山田电机",
+    name: "ヤマダデンキ",
     aliases: [
       {
-        alias: "ヤマダデンキ",
-        locale: "ja",
+        alias: "山田电机",
+        locale: "zh",
       },
       {
         alias: "ヤマダ",
@@ -1098,11 +2423,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "edion",
-    name: "爱电王",
+    name: "エディオン",
     aliases: [
       {
-        alias: "エディオン",
-        locale: "ja",
+        alias: "爱电王",
+        locale: "zh",
       },
       {
         alias: "EDION",
@@ -1190,11 +2515,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "rakuten",
-    name: "乐天",
+    name: "楽天",
     aliases: [
       {
-        alias: "楽天",
-        locale: "ja",
+        alias: "乐天",
+        locale: "zh",
       },
       {
         alias: "Rakuten",
@@ -1220,11 +2545,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "yahoo_shopping",
-    name: "雅虎购物",
+    name: "Yahoo!ショッピング",
     aliases: [
       {
-        alias: "Yahoo!ショッピング",
-        locale: "ja",
+        alias: "雅虎购物",
+        locale: "zh",
       },
       {
         alias: "ヤフショ",
@@ -1238,11 +2563,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "mercari",
-    name: "煤炉",
+    name: "メルカリ",
     aliases: [
       {
-        alias: "メルカリ",
-        locale: "ja",
+        alias: "煤炉",
+        locale: "zh",
       },
       {
         alias: "Mercari",
@@ -1367,6 +2692,836 @@ export const ledgerSetupMerchants = [
     generic: false,
   },
   {
+    key: "sakura_pharmacy",
+    name: "さくら薬局",
+    aliases: [
+      {
+        alias: "樱花药局",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.kraft-net.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "kusuri_aoki",
+    name: "クスリのアオキ",
+    aliases: [
+      {
+        alias: "アオキ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.kusuri-aoki.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "daikoku_drug",
+    name: "ダイコクドラッグ",
+    aliases: [
+      {
+        alias: "大国药妆",
+        locale: "zh",
+      },
+      {
+        alias: "ダイコク",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://daikokudrug.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "kirindo",
+    name: "キリン堂",
+    aliases: [
+      {
+        alias: "麒麟堂",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.kirindo.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "create_sd",
+    name: "クリエイトSD",
+    aliases: [
+      {
+        alias: "クリエイト",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.create-sd.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "tomods",
+    name: "トモズ",
+    aliases: [
+      {
+        alias: "Tomod's",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.tomods.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "three_coins",
+    name: "3COINS",
+    aliases: [
+      {
+        alias: "三枚硬币",
+        locale: "zh",
+      },
+      {
+        alias: "スリーコインズ",
+        locale: "ja",
+      },
+      {
+        alias: "スリコ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.palcloset.jp/3coins/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "watts",
+    name: "ワッツ",
+    aliases: [
+      {
+        alias: "Watts",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.watts-jp.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "royal_home_center",
+    name: "ロイヤルホームセンター",
+    aliases: [
+      {
+        alias: "HOMECENTER",
+        locale: "en",
+      },
+      {
+        alias: "ロイヤル",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.royal-hc.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "cainz",
+    name: "カインズ",
+    aliases: [
+      {
+        alias: "CAINZ",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.cainz.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "kohnan",
+    name: "コーナン",
+    aliases: [
+      {
+        alias: "Kohnan",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.hc-kohnan.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "dcm",
+    name: "DCM",
+    aliases: [
+      {
+        alias: "DCMホーマック",
+        locale: "ja",
+      },
+      {
+        alias: "DCMカーマ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.dcm-hc.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "komeri",
+    name: "コメリ",
+    aliases: [
+      {
+        alias: "KOMERI",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.komeri.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "viva_home",
+    name: "ビバホーム",
+    aliases: [
+      {
+        alias: "VIVA HOME",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.vivahome.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "joyful_honda",
+    name: "ジョイフル本田",
+    aliases: [
+      {
+        alias: "Joyful Honda",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.joyfulhonda.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "abc_mart",
+    name: "ABC-MART",
+    aliases: [
+      {
+        alias: "ABCマート",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.abc-mart.net/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "the_north_face",
+    name: "ザ・ノース・フェイス",
+    aliases: [
+      {
+        alias: "THE NORTH FACE",
+        locale: "en",
+      },
+      {
+        alias: "北面",
+        locale: "zh",
+      },
+      {
+        alias: "ノースフェイス",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.goldwin.co.jp/tnf/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "nike",
+    name: "ナイキ",
+    aliases: [
+      {
+        alias: "Nike",
+        locale: "en",
+      },
+      {
+        alias: "耐克",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.nike.com/jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "adidas",
+    name: "アディダス",
+    aliases: [
+      {
+        alias: "adidas",
+        locale: "en",
+      },
+      {
+        alias: "阿迪达斯",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.adidas.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "right_on",
+    name: "ライトオン",
+    aliases: [
+      {
+        alias: "Right-on",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://right-on.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "wego",
+    name: "WEGO",
+    aliases: [
+      {
+        alias: "ウィゴー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://wego.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "akachan_honpo",
+    name: "アカチャンホンポ",
+    aliases: [
+      {
+        alias: "阿卡将",
+        locale: "zh",
+      },
+      {
+        alias: "アカホン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.akachan.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "toysrus",
+    name: "トイザらス",
+    aliases: [
+      {
+        alias: "玩具反斗城",
+        locale: "zh",
+      },
+      {
+        alias: 'Toys"R"Us',
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.toysrus.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "joshin",
+    name: "ジョーシン",
+    aliases: [
+      {
+        alias: "上新电机",
+        locale: "zh",
+      },
+      {
+        alias: "Joshin",
+        locale: "en",
+      },
+      {
+        alias: "上新電機",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.joshin.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "nojima",
+    name: "ノジマ",
+    aliases: [
+      {
+        alias: "Nojima",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.nojima.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "kojima",
+    name: "コジマ",
+    aliases: [
+      {
+        alias: "Kojima",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.kojima.net/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "tackleberry",
+    name: "タックルベリー",
+    aliases: [
+      {
+        alias: "二手渔具",
+        locale: "zh",
+      },
+      {
+        alias: "Tackleberry",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.tackleberry.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "tsutaya",
+    name: "TSUTAYA",
+    aliases: [
+      {
+        alias: "茑屋",
+        locale: "zh",
+      },
+      {
+        alias: "ツタヤ",
+        locale: "ja",
+      },
+      {
+        alias: "蔦屋書店",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://store.tsite.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "kinokuniya",
+    name: "紀伊國屋書店",
+    aliases: [
+      {
+        alias: "纪伊国屋",
+        locale: "zh",
+      },
+      {
+        alias: "紀伊國屋",
+        locale: "ja",
+      },
+      {
+        alias: "Kinokuniya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://store.kinokuniya.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "bookoff",
+    name: "ブックオフ",
+    aliases: [
+      {
+        alias: "BOOKOFF",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.bookoff.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "animate",
+    name: "アニメイト",
+    aliases: [
+      {
+        alias: "animate",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.animate.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "geo",
+    name: "ゲオ",
+    aliases: [
+      {
+        alias: "GEO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://geo-online.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "second_street",
+    name: "セカンドストリート",
+    aliases: [
+      {
+        alias: "2nd STREET",
+        locale: "en",
+      },
+      {
+        alias: "セカスト",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.2ndstreet.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "hard_off",
+    name: "ハードオフ",
+    aliases: [
+      {
+        alias: "HARD OFF",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.hardoff.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "temu",
+    name: "Temu",
+    aliases: [
+      {
+        alias: "テム",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.temu.com/jp",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "shein",
+    name: "SHEIN",
+    aliases: [
+      {
+        alias: "希音",
+        locale: "zh",
+      },
+      {
+        alias: "シーイン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://jp.shein.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "qoo10",
+    name: "Qoo10",
+    aliases: [
+      {
+        alias: "キューテン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.qoo10.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "au_pay_market",
+    name: "au PAY マーケット",
+    aliases: [
+      {
+        alias: "au PAY",
+        locale: "en",
+      },
+      {
+        alias: "Wowma",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://wowma.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "chatgpt",
+    name: "ChatGPT",
+    aliases: [
+      {
+        alias: "OpenAI",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://chatgpt.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "claude",
+    name: "Claude",
+    aliases: [
+      {
+        alias: "Anthropic",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://claude.ai/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "nintendo",
+    name: "任天堂",
+    aliases: [
+      {
+        alias: "Nintendo",
+        locale: "en",
+      },
+      {
+        alias: "Switch",
+        locale: "en",
+      },
+      {
+        alias: "ニンテンドー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.nintendo.com/jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "tiktok",
+    name: "TikTok",
+    aliases: [
+      {
+        alias: "抖音国际版",
+        locale: "zh",
+      },
+      {
+        alias: "ティックトック",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.tiktok.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "microsoft_365",
+    name: "Microsoft 365",
+    aliases: [
+      {
+        alias: "微软",
+        locale: "zh",
+      },
+      {
+        alias: "Office",
+        locale: "en",
+      },
+      {
+        alias: "Microsoft",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.microsoft.com/ja-jp/microsoft-365",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "adobe",
+    name: "Adobe",
+    aliases: [
+      {
+        alias: "アドビ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.adobe.com/jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "line",
+    name: "LINE",
+    aliases: [
+      {
+        alias: "LINEスタンプ",
+        locale: "ja",
+      },
+      {
+        alias: "ライン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://line.me/ja/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "dazn",
+    name: "DAZN",
+    aliases: [
+      {
+        alias: "ダゾーン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.dazn.com/ja-JP/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "hulu",
+    name: "Hulu",
+    aliases: [
+      {
+        alias: "フールー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.hulu.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "abema",
+    name: "ABEMA",
+    aliases: [
+      {
+        alias: "アベマ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://abema.tv/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "d_anime_store",
+    name: "dアニメストア",
+    aliases: [
+      {
+        alias: "dアニメ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://animestore.docomo.ne.jp/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "playstation_store",
+    name: "PlayStation Store",
+    aliases: [
+      {
+        alias: "PS",
+        locale: "en",
+      },
+      {
+        alias: "PlayStation",
+        locale: "en",
+      },
+      {
+        alias: "索尼",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://store.playstation.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
+    key: "steam",
+    name: "Steam",
+    aliases: [
+      {
+        alias: "スチーム",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://store.steampowered.com/",
+    regions: ["jp"],
+    tagKeys: ["shopping"],
+    generic: false,
+  },
+  {
     key: "jr",
     name: "JR",
     aliases: [
@@ -1402,8 +3557,12 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "go_taxi",
-    name: "打车",
+    name: "タクシー",
     aliases: [
+      {
+        alias: "打车",
+        locale: "zh",
+      },
       {
         alias: "GO",
         locale: "en",
@@ -1420,11 +3579,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "eneos",
-    name: "加油站",
+    name: "ENEOS",
     aliases: [
       {
-        alias: "ENEOS",
-        locale: "en",
+        alias: "加油站",
+        locale: "zh",
       },
       {
         alias: "エネオス",
@@ -1450,6 +3609,620 @@ export const ledgerSetupMerchants = [
       },
     ],
     websiteUrl: "https://www.idemitsu.com/jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "tokyo_metro",
+    name: "東京メトロ",
+    aliases: [
+      {
+        alias: "东京地铁",
+        locale: "zh",
+      },
+      {
+        alias: "Tokyo Metro",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.tokyometro.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "toei",
+    name: "都営交通",
+    aliases: [
+      {
+        alias: "都营地铁",
+        locale: "zh",
+      },
+      {
+        alias: "都営地下鉄",
+        locale: "ja",
+      },
+      {
+        alias: "都バス",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.kotsu.metro.tokyo.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "osaka_metro",
+    name: "Osaka Metro",
+    aliases: [
+      {
+        alias: "大阪地铁",
+        locale: "zh",
+      },
+      {
+        alias: "大阪メトロ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://subway.osakametro.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "hankyu",
+    name: "阪急電鉄",
+    aliases: [
+      {
+        alias: "阪急",
+        locale: "ja",
+      },
+      {
+        alias: "阪急电铁",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.hankyu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "hanshin",
+    name: "阪神電車",
+    aliases: [
+      {
+        alias: "阪神",
+        locale: "ja",
+      },
+      {
+        alias: "阪神电车",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.hanshin.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "keihan",
+    name: "京阪電車",
+    aliases: [
+      {
+        alias: "京阪",
+        locale: "ja",
+      },
+      {
+        alias: "京阪电车",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.keihan.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "kintetsu",
+    name: "近鉄",
+    aliases: [
+      {
+        alias: "近铁",
+        locale: "zh",
+      },
+      {
+        alias: "近畿日本鉄道",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.kintetsu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "nankai",
+    name: "南海電鉄",
+    aliases: [
+      {
+        alias: "南海",
+        locale: "ja",
+      },
+      {
+        alias: "南海电铁",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.nankai.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "tokyu",
+    name: "東急電鉄",
+    aliases: [
+      {
+        alias: "东急",
+        locale: "zh",
+      },
+      {
+        alias: "東急",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.tokyu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "odakyu",
+    name: "小田急",
+    aliases: [
+      {
+        alias: "小田急电铁",
+        locale: "zh",
+      },
+      {
+        alias: "小田急電鉄",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.odakyu.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "keio",
+    name: "京王",
+    aliases: [
+      {
+        alias: "京王电铁",
+        locale: "zh",
+      },
+      {
+        alias: "京王電鉄",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.keio.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "seibu_railway",
+    name: "西武鉄道",
+    aliases: [
+      {
+        alias: "西武铁道",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.seiburailway.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "tobu",
+    name: "東武鉄道",
+    aliases: [
+      {
+        alias: "东武铁道",
+        locale: "zh",
+      },
+      {
+        alias: "東武",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.tobu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "keikyu",
+    name: "京急",
+    aliases: [
+      {
+        alias: "京急电铁",
+        locale: "zh",
+      },
+      {
+        alias: "京急電鉄",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.keikyu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "keisei",
+    name: "京成",
+    aliases: [
+      {
+        alias: "京成电铁",
+        locale: "zh",
+      },
+      {
+        alias: "京成電鉄",
+        locale: "ja",
+      },
+      {
+        alias: "スカイライナー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.keisei.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "meitetsu",
+    name: "名鉄",
+    aliases: [
+      {
+        alias: "名铁",
+        locale: "zh",
+      },
+      {
+        alias: "名古屋鉄道",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.meitetsu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "nishitetsu",
+    name: "西鉄",
+    aliases: [
+      {
+        alias: "西铁",
+        locale: "zh",
+      },
+      {
+        alias: "西日本鉄道",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.nishitetsu.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "kansai_airport",
+    name: "関西国際空港",
+    aliases: [
+      {
+        alias: "关西机场",
+        locale: "zh",
+      },
+      {
+        alias: "関空",
+        locale: "ja",
+      },
+      {
+        alias: "KIX",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.kansai-airport.or.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "ana",
+    name: "ANA",
+    aliases: [
+      {
+        alias: "全日空",
+        locale: "zh",
+      },
+      {
+        alias: "全日本空輸",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.ana.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "jal",
+    name: "JAL",
+    aliases: [
+      {
+        alias: "日本航空",
+        locale: "ja",
+      },
+      {
+        alias: "日航",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.jal.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "peach",
+    name: "Peach",
+    aliases: [
+      {
+        alias: "乐桃航空",
+        locale: "zh",
+      },
+      {
+        alias: "ピーチ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.flypeach.com/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "jetstar",
+    name: "ジェットスター",
+    aliases: [
+      {
+        alias: "捷星",
+        locale: "zh",
+      },
+      {
+        alias: "Jetstar",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.jetstar.com/jp/ja/home",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "skymark",
+    name: "スカイマーク",
+    aliases: [
+      {
+        alias: "天马航空",
+        locale: "zh",
+      },
+      {
+        alias: "Skymark",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.skymark.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "jaf",
+    name: "JAF",
+    aliases: [
+      {
+        alias: "日本自动车联盟",
+        locale: "zh",
+      },
+      {
+        alias: "日本自動車連盟",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://jaf.or.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "docomo_bike_share",
+    name: "ドコモ・バイクシェア",
+    aliases: [
+      {
+        alias: "BIKE SHARE",
+        locale: "en",
+      },
+      {
+        alias: "共享单车",
+        locale: "zh",
+      },
+      {
+        alias: "シェアサイクル",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://docomo-cycle.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "luup",
+    name: "LUUP",
+    aliases: [
+      {
+        alias: "电动滑板车",
+        locale: "zh",
+      },
+      {
+        alias: "ループ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://luup.sc/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "nexco",
+    name: "NEXCO",
+    aliases: [
+      {
+        alias: "高速费",
+        locale: "zh",
+      },
+      {
+        alias: "ETC",
+        locale: "en",
+      },
+      {
+        alias: "高速道路",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.driveplaza.com/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "times_parking",
+    name: "タイムズ",
+    aliases: [
+      {
+        alias: "Times",
+        locale: "en",
+      },
+      {
+        alias: "Times停车场",
+        locale: "zh",
+      },
+      {
+        alias: "駐車場",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://times-info.net/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "repark",
+    name: "三井のリパーク",
+    aliases: [
+      {
+        alias: "リパーク",
+        locale: "ja",
+      },
+      {
+        alias: "停车场",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.repark.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "cosmo_oil",
+    name: "コスモ石油",
+    aliases: [
+      {
+        alias: "Cosmo",
+        locale: "en",
+      },
+      {
+        alias: "コスモ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.cosmo-energy.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "times_car",
+    name: "タイムズカー",
+    aliases: [
+      {
+        alias: "Times Car",
+        locale: "en",
+      },
+      {
+        alias: "租车",
+        locale: "zh",
+      },
+      {
+        alias: "カーシェア",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://share.timescar.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "toyota_rent_a_car",
+    name: "トヨタレンタカー",
+    aliases: [
+      {
+        alias: "丰田租车",
+        locale: "zh",
+      },
+      {
+        alias: "トヨレン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://rent.toyota.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "nippon_rent_a_car",
+    name: "ニッポンレンタカー",
+    aliases: [
+      {
+        alias: "日本租车",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.nipponrentacar.co.jp/",
     regions: ["jp"],
     tagKeys: ["transport"],
     generic: false,
@@ -1512,15 +4285,15 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "softbank",
-    name: "软银",
+    name: "ソフトバンク",
     aliases: [
+      {
+        alias: "软银",
+        locale: "zh",
+      },
       {
         alias: "SoftBank",
         locale: "en",
-      },
-      {
-        alias: "ソフトバンク",
-        locale: "ja",
       },
       {
         alias: "Y!mobile",
@@ -1542,11 +4315,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "tepco",
-    name: "东京电力",
+    name: "東京電力",
     aliases: [
       {
-        alias: "東京電力",
-        locale: "ja",
+        alias: "东京电力",
+        locale: "zh",
       },
       {
         alias: "TEPCO",
@@ -1568,11 +4341,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "kepco",
-    name: "关西电力",
+    name: "関西電力",
     aliases: [
       {
-        alias: "関西電力",
-        locale: "ja",
+        alias: "关西电力",
+        locale: "zh",
       },
       {
         alias: "KEPCO",
@@ -1590,11 +4363,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "chuden",
-    name: "中部电力",
+    name: "中部電力",
     aliases: [
       {
-        alias: "中部電力",
-        locale: "ja",
+        alias: "中部电力",
+        locale: "zh",
       },
       {
         alias: "中部電力ミライズ",
@@ -1612,11 +4385,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "kyuden",
-    name: "九州电力",
+    name: "九州電力",
     aliases: [
       {
-        alias: "九州電力",
-        locale: "ja",
+        alias: "九州电力",
+        locale: "zh",
       },
       {
         alias: "九電",
@@ -1630,11 +4403,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "tohoku_epco",
-    name: "东北电力",
+    name: "東北電力",
     aliases: [
       {
-        alias: "東北電力",
-        locale: "ja",
+        alias: "东北电力",
+        locale: "zh",
       },
     ],
     websiteUrl: "https://www.tohoku-epco.co.jp/",
@@ -1644,11 +4417,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "tokyo_gas",
-    name: "东京燃气",
+    name: "東京ガス",
     aliases: [
       {
-        alias: "東京ガス",
-        locale: "ja",
+        alias: "东京燃气",
+        locale: "zh",
       },
       {
         alias: "Tokyo Gas",
@@ -1666,11 +4439,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "osaka_gas",
-    name: "大阪燃气",
+    name: "大阪ガス",
     aliases: [
       {
-        alias: "大阪ガス",
-        locale: "ja",
+        alias: "大阪燃气",
+        locale: "zh",
       },
       {
         alias: "Osaka Gas",
@@ -1688,11 +4461,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "toho_gas",
-    name: "东邦燃气",
+    name: "東邦ガス",
     aliases: [
       {
-        alias: "東邦ガス",
-        locale: "ja",
+        alias: "东邦燃气",
+        locale: "zh",
       },
     ],
     websiteUrl: "https://www.tohogas.co.jp/",
@@ -1702,11 +4475,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "water_bureau",
-    name: "自来水",
+    name: "水道局",
     aliases: [
       {
-        alias: "水道局",
-        locale: "ja",
+        alias: "自来水",
+        locale: "zh",
       },
       {
         alias: "水道代",
@@ -1724,11 +4497,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "nhk",
-    name: "日本放送协会",
+    name: "NHK",
     aliases: [
       {
-        alias: "NHK",
-        locale: "en",
+        alias: "日本放送协会",
+        locale: "zh",
       },
       {
         alias: "受信料",
@@ -1935,6 +4708,454 @@ export const ledgerSetupMerchants = [
     generic: true,
   },
   {
+    key: "hepco",
+    name: "北海道電力",
+    aliases: [
+      {
+        alias: "北海道电力",
+        locale: "zh",
+      },
+      {
+        alias: "ほくでん",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.hepco.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "rikuden",
+    name: "北陸電力",
+    aliases: [
+      {
+        alias: "北陆电力",
+        locale: "zh",
+      },
+      {
+        alias: "ほくりく",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.rikuden.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "energia",
+    name: "中国電力",
+    aliases: [
+      {
+        alias: "中国电力",
+        locale: "zh",
+      },
+      {
+        alias: "エネルギア",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.energia.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "yonden",
+    name: "四国電力",
+    aliases: [
+      {
+        alias: "四国电力",
+        locale: "zh",
+      },
+      {
+        alias: "よんでん",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.yonden.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "okiden",
+    name: "沖縄電力",
+    aliases: [
+      {
+        alias: "冲绳电力",
+        locale: "zh",
+      },
+      {
+        alias: "沖電",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.okiden.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "saibu_gas",
+    name: "西部ガス",
+    aliases: [
+      {
+        alias: "西部燃气",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.saibugas.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "hokkaido_gas",
+    name: "北海道ガス",
+    aliases: [
+      {
+        alias: "北海道燃气",
+        locale: "zh",
+      },
+      {
+        alias: "北ガス",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.hokkaido-gas.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "iijmio",
+    name: "IIJmio",
+    aliases: [
+      {
+        alias: "IIJ",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.iijmio.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "mineo",
+    name: "mineo",
+    aliases: [
+      {
+        alias: "マイネオ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://mineo.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "ntt_east",
+    name: "NTT東日本",
+    aliases: [
+      {
+        alias: "フレッツ光",
+        locale: "ja",
+      },
+      {
+        alias: "NTT东日本",
+        locale: "zh",
+      },
+      {
+        alias: "光回線",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://flets.com/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "ntt_west",
+    name: "NTT西日本",
+    aliases: [
+      {
+        alias: "NTT西日本フレッツ光",
+        locale: "ja",
+      },
+      {
+        alias: "NTT西日本光",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://flets-w.com/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "jcom",
+    name: "J:COM",
+    aliases: [
+      {
+        alias: "ジェイコム",
+        locale: "ja",
+      },
+      {
+        alias: "JCOM",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.jcom.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "ur_housing",
+    name: "UR賃貸住宅",
+    aliases: [
+      {
+        alias: "UR团地",
+        locale: "zh",
+      },
+      {
+        alias: "UR",
+        locale: "en",
+      },
+      {
+        alias: "UR都市機構",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.ur-net.go.jp/chintai/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "aflac",
+    name: "アフラック",
+    aliases: [
+      {
+        alias: "Aflac",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.aflac.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "sony_sonpo",
+    name: "ソニー損保",
+    aliases: [
+      {
+        alias: "索尼财险",
+        locale: "zh",
+      },
+      {
+        alias: "Sony Sonpo",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.sonysonpo.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "kampo_life",
+    name: "かんぽ生命",
+    aliases: [
+      {
+        alias: "かんぽ",
+        locale: "ja",
+      },
+      {
+        alias: "邮政保险",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.jp-life.japanpost.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "yamato",
+    name: "ヤマト運輸",
+    aliases: [
+      {
+        alias: "黑猫宅急便",
+        locale: "zh",
+      },
+      {
+        alias: "宅急便",
+        locale: "ja",
+      },
+      {
+        alias: "クロネコヤマト",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.kuronekoyamato.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "sagawa",
+    name: "佐川急便",
+    aliases: [
+      {
+        alias: "佐川",
+        locale: "ja",
+      },
+      {
+        alias: "Sagawa",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.sagawa-exp.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "qb_house",
+    name: "QBハウス",
+    aliases: [
+      {
+        alias: "QB HOUSE",
+        locale: "en",
+      },
+      {
+        alias: "快剪",
+        locale: "zh",
+      },
+      {
+        alias: "理发",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.qbhouse.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "hakuyosha",
+    name: "白洋舎",
+    aliases: [
+      {
+        alias: "干洗",
+        locale: "zh",
+      },
+      {
+        alias: "クリーニング",
+        locale: "ja",
+      },
+      {
+        alias: "白洋舍",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.hakuyosha.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "mufg_bank",
+    name: "三菱UFJ銀行",
+    aliases: [
+      {
+        alias: "MUFG",
+        locale: "en",
+      },
+      {
+        alias: "三菱",
+        locale: "zh",
+      },
+      {
+        alias: "三菱UFJ银行",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.bk.mufg.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "smbc",
+    name: "三井住友銀行",
+    aliases: [
+      {
+        alias: "SMBC",
+        locale: "en",
+      },
+      {
+        alias: "三井住友银行",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.smbc.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "mizuho_bank",
+    name: "みずほ銀行",
+    aliases: [
+      {
+        alias: "瑞穗",
+        locale: "zh",
+      },
+      {
+        alias: "瑞穗银行",
+        locale: "zh",
+      },
+      {
+        alias: "Mizuho",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.mizuhobank.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
+    key: "yucho_bank",
+    name: "ゆうちょ銀行",
+    aliases: [
+      {
+        alias: "邮储",
+        locale: "zh",
+      },
+      {
+        alias: "ゆうちょ",
+        locale: "ja",
+      },
+      {
+        alias: "邮储银行",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.jp-bank.japanpost.jp/",
+    regions: ["jp"],
+    tagKeys: ["living_expenses"],
+    generic: false,
+  },
+  {
     key: "hospital",
     name: "医院",
     aliases: [
@@ -1958,11 +5179,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "pharmacy",
-    name: "药局",
+    name: "薬局",
     aliases: [
       {
-        alias: "薬局",
-        locale: "ja",
+        alias: "药局",
+        locale: "zh",
       },
       {
         alias: "調剤薬局",
@@ -2056,14 +5277,14 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "city_office",
-    name: "市政府",
+    name: "市役所",
     aliases: [
       {
-        alias: "市区町村役所",
-        locale: "ja",
+        alias: "市政府",
+        locale: "zh",
       },
       {
-        alias: "市役所",
+        alias: "市区町村役所",
         locale: "ja",
       },
       {
@@ -2090,11 +5311,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "prefectural_tax_office",
-    name: "府政府",
+    name: "都道府県税事務所",
     aliases: [
       {
-        alias: "都道府県税事務所",
-        locale: "ja",
+        alias: "府政府",
+        locale: "zh",
       },
       {
         alias: "県税事務所",
@@ -2120,11 +5341,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "tax_office",
-    name: "确定申报",
+    name: "税務署",
     aliases: [
       {
-        alias: "税務署",
-        locale: "ja",
+        alias: "确定申报",
+        locale: "zh",
       },
       {
         alias: "国税庁",
@@ -2146,11 +5367,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "japan_pension_service",
-    name: "养老金",
+    name: "日本年金機構",
     aliases: [
       {
-        alias: "日本年金機構",
-        locale: "ja",
+        alias: "养老金",
+        locale: "zh",
       },
       {
         alias: "年金",
@@ -2172,11 +5393,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "immigration_services_agency",
-    name: "出入国管理局",
+    name: "出入国在留管理庁",
     aliases: [
       {
-        alias: "出入国在留管理庁",
-        locale: "ja",
+        alias: "出入国管理局",
+        locale: "zh",
       },
       {
         alias: "入管",
@@ -2198,11 +5419,11 @@ export const ledgerSetupMerchants = [
   },
   {
     key: "post_office",
-    name: "邮局",
+    name: "郵便局",
     aliases: [
       {
-        alias: "郵便局",
-        locale: "ja",
+        alias: "邮局",
+        locale: "zh",
       },
       {
         alias: "日本郵便",
@@ -2242,6 +5463,650 @@ export const ledgerSetupMerchants = [
     websiteUrl: "https://www.hellowork.mhlw.go.jp/",
     regions: ["jp"],
     tagKeys: ["public_service"],
+    generic: false,
+  },
+  {
+    key: "chinese_embassy_jp",
+    name: "中国大使館・総領事館",
+    aliases: [
+      {
+        alias: "中国驻日大使馆",
+        locale: "zh",
+      },
+      {
+        alias: "领事馆",
+        locale: "zh",
+      },
+      {
+        alias: "総領事館",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: null,
+    regions: ["jp"],
+    tagKeys: ["public_service"],
+    generic: true,
+  },
+  {
+    key: "dental_clinic",
+    name: "歯科",
+    aliases: [
+      {
+        alias: "牙科",
+        locale: "zh",
+      },
+      {
+        alias: "歯医者",
+        locale: "ja",
+      },
+      {
+        alias: "歯科医院",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: null,
+    regions: ["jp"],
+    tagKeys: ["public_service"],
+    generic: true,
+  },
+  {
+    key: "driving_license_center",
+    name: "運転免許センター",
+    aliases: [
+      {
+        alias: "驾照中心",
+        locale: "zh",
+      },
+      {
+        alias: "免許センター",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: null,
+    regions: ["jp"],
+    tagKeys: ["public_service"],
+    generic: true,
+  },
+  {
+    key: "daimaru",
+    name: "大丸",
+    aliases: [
+      {
+        alias: "大丸百货",
+        locale: "zh",
+      },
+      {
+        alias: "DAIMARU",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.daimaru.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "lucua",
+    name: "ルクア",
+    aliases: [
+      {
+        alias: "LUCUA",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.lucua.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "takashimaya",
+    name: "高島屋",
+    aliases: [
+      {
+        alias: "高岛屋",
+        locale: "zh",
+      },
+      {
+        alias: "Takashimaya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.takashimaya.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "hankyu_department_store",
+    name: "阪急百貨店",
+    aliases: [
+      {
+        alias: "阪急百货",
+        locale: "zh",
+      },
+      {
+        alias: "阪急うめだ本店",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.hankyu-dept.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "mitsukoshi_isetan",
+    name: "三越伊勢丹",
+    aliases: [
+      {
+        alias: "伊勢丹",
+        locale: "ja",
+      },
+      {
+        alias: "伊势丹",
+        locale: "zh",
+      },
+      {
+        alias: "三越",
+        locale: "ja",
+      },
+      {
+        alias: "ISETAN",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.mistore.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "sogo_seibu",
+    name: "西武・そごう",
+    aliases: [
+      {
+        alias: "西武",
+        locale: "ja",
+      },
+      {
+        alias: "そごう",
+        locale: "ja",
+      },
+      {
+        alias: "崇光",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.sogo-seibu.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "kintetsu_department_store",
+    name: "近鉄百貨店",
+    aliases: [
+      {
+        alias: "近铁百货",
+        locale: "zh",
+      },
+      {
+        alias: "あべのハルカス",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.d-kintetsu.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "matsuzakaya",
+    name: "松坂屋",
+    aliases: [
+      {
+        alias: "Matsuzakaya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.matsuzakaya.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "lalaport",
+    name: "ららぽーと",
+    aliases: [
+      {
+        alias: "LaLaport",
+        locale: "en",
+      },
+      {
+        alias: "三井ショッピングパーク",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://mitsui-shopping-park.com/lalaport/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "aeon_mall",
+    name: "イオンモール",
+    aliases: [
+      {
+        alias: "永旺梦乐城",
+        locale: "zh",
+      },
+      {
+        alias: "AEON MALL",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.aeonmall.com/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "parco",
+    name: "パルコ",
+    aliases: [
+      {
+        alias: "PARCO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://parco.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "lumine",
+    name: "ルミネ",
+    aliases: [
+      {
+        alias: "LUMINE",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.lumine.ne.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "atre",
+    name: "アトレ",
+    aliases: [
+      {
+        alias: "atré",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.atre.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "mitsui_outlet_park",
+    name: "三井アウトレットパーク",
+    aliases: [
+      {
+        alias: "奥特莱斯",
+        locale: "zh",
+      },
+      {
+        alias: "三井奥特莱斯",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://mitsui-shopping-park.com/mop/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "premium_outlets",
+    name: "プレミアム・アウトレット",
+    aliases: [
+      {
+        alias: "Premium Outlets",
+        locale: "en",
+      },
+      {
+        alias: "プレミアムアウトレット",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.premiumoutlets.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["department_store"],
+    generic: false,
+  },
+  {
+    key: "jalan",
+    name: "じゃらん",
+    aliases: [
+      {
+        alias: "jalan",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.jalan.net/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "booking_com",
+    name: "Booking.com",
+    aliases: [
+      {
+        alias: "ブッキングドットコム",
+        locale: "ja",
+      },
+      {
+        alias: "缤客",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.booking.com/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "agoda",
+    name: "Agoda",
+    aliases: [
+      {
+        alias: "アゴダ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.agoda.com/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "trip_com",
+    name: "Trip.com",
+    aliases: [
+      {
+        alias: "携程",
+        locale: "zh",
+      },
+      {
+        alias: "トリップドットコム",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.trip.com/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "airbnb",
+    name: "Airbnb",
+    aliases: [
+      {
+        alias: "爱彼迎",
+        locale: "zh",
+      },
+      {
+        alias: "エアビー",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.airbnb.jp/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "toyoko_inn",
+    name: "東横イン",
+    aliases: [
+      {
+        alias: "东横INN",
+        locale: "zh",
+      },
+      {
+        alias: "Toyoko Inn",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.toyoko-inn.com/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "apa_hotel",
+    name: "アパホテル",
+    aliases: [
+      {
+        alias: "APA",
+        locale: "en",
+      },
+      {
+        alias: "APA酒店",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.apahotel.com/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "hoshino_resorts",
+    name: "星野リゾート",
+    aliases: [
+      {
+        alias: "星野",
+        locale: "zh",
+      },
+      {
+        alias: "Hoshino Resorts",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://hoshinoresorts.com/",
+    regions: ["jp"],
+    tagKeys: ["travel"],
+    generic: false,
+  },
+  {
+    key: "usj",
+    name: "ユニバーサル・スタジオ・ジャパン",
+    aliases: [
+      {
+        alias: "USJ",
+        locale: "en",
+      },
+      {
+        alias: "环球影城",
+        locale: "zh",
+      },
+      {
+        alias: "ユニバ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.usj.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "tokyo_disney_resort",
+    name: "東京ディズニーリゾート",
+    aliases: [
+      {
+        alias: "迪士尼",
+        locale: "zh",
+      },
+      {
+        alias: "ディズニー",
+        locale: "ja",
+      },
+      {
+        alias: "TDR",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.tokyodisneyresort.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "toho_cinemas",
+    name: "TOHOシネマズ",
+    aliases: [
+      {
+        alias: "电影院",
+        locale: "zh",
+      },
+      {
+        alias: "TOHO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.tohotheater.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "aeon_cinema",
+    name: "イオンシネマ",
+    aliases: [
+      {
+        alias: "AEON CINEMA",
+        locale: "en",
+      },
+      {
+        alias: "永旺影城",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.aeoncinema.com/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "big_echo",
+    name: "ビッグエコー",
+    aliases: [
+      {
+        alias: "卡拉OK",
+        locale: "zh",
+      },
+      {
+        alias: "BIG ECHO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://big-echo.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "karaoke_manekineko",
+    name: "カラオケまねきねこ",
+    aliases: [
+      {
+        alias: "まねきねこ",
+        locale: "ja",
+      },
+      {
+        alias: "招财猫卡拉OK",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.karaokemanekineko.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "jankara",
+    name: "ジャンカラ",
+    aliases: [
+      {
+        alias: "ジャンボカラオケ広場",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://jankara.ne.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "round1",
+    name: "ラウンドワン",
+    aliases: [
+      {
+        alias: "Round1",
+        locale: "en",
+      },
+      {
+        alias: "ラウワン",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://www.round1.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "anytime_fitness",
+    name: "エニタイムフィットネス",
+    aliases: [
+      {
+        alias: "健身房",
+        locale: "zh",
+      },
+      {
+        alias: "エニタイム",
+        locale: "ja",
+      },
+      {
+        alias: "Anytime Fitness",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.anytimefitness.co.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
+    generic: false,
+  },
+  {
+    key: "chocozap",
+    name: "chocoZAP",
+    aliases: [
+      {
+        alias: "チョコザップ",
+        locale: "ja",
+      },
+    ],
+    websiteUrl: "https://chocozap.jp/",
+    regions: ["jp"],
+    tagKeys: ["entertainment"],
     generic: false,
   },
   {
@@ -2385,6 +6250,51 @@ export const ledgerSetupMerchants = [
     regions: ["cn"],
     tagKeys: ["convenience_store"],
     generic: false,
+  },
+  {
+    key: "seven_eleven_cn",
+    name: "711",
+    aliases: [
+      {
+        alias: "7-Eleven",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.sej.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+    brandKey: "seven_eleven",
+  },
+  {
+    key: "familymart_cn",
+    name: "全家",
+    aliases: [
+      {
+        alias: "FamilyMart",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.family.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+    brandKey: "familymart",
+  },
+  {
+    key: "lawson_cn",
+    name: "罗森",
+    aliases: [
+      {
+        alias: "LAWSON",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.lawson.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["convenience_store"],
+    generic: false,
+    brandKey: "lawson",
   },
   {
     key: "haidilao",
@@ -2587,6 +6497,36 @@ export const ledgerSetupMerchants = [
     regions: ["cn"],
     tagKeys: ["restaurant"],
     generic: false,
+  },
+  {
+    key: "saizeriya_cn",
+    name: "萨莉亚",
+    aliases: [
+      {
+        alias: "Saizeriya",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.saizeriya.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["restaurant"],
+    generic: false,
+    brandKey: "saizeriya",
+  },
+  {
+    key: "sushiro_cn",
+    name: "寿司郎",
+    aliases: [
+      {
+        alias: "Sushiro",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.akindo-sushiro.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["restaurant"],
+    generic: false,
+    brandKey: "sushiro",
   },
   {
     key: "watsons",
@@ -2930,6 +6870,66 @@ export const ledgerSetupMerchants = [
     generic: false,
   },
   {
+    key: "daiso_cn",
+    name: "大创",
+    aliases: [
+      {
+        alias: "DAISO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.daiso-sangyo.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["shopping"],
+    generic: false,
+    brandKey: "daiso",
+  },
+  {
+    key: "nitori_cn",
+    name: "宜得利",
+    aliases: [
+      {
+        alias: "NITORI",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.nitori.co.jp/",
+    regions: ["cn"],
+    tagKeys: ["shopping"],
+    generic: false,
+    brandKey: "nitori",
+  },
+  {
+    key: "muji_cn",
+    name: "无印良品",
+    aliases: [
+      {
+        alias: "MUJI",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.muji.com/jp/",
+    regions: ["cn"],
+    tagKeys: ["shopping"],
+    generic: false,
+    brandKey: "muji",
+  },
+  {
+    key: "uniqlo_cn",
+    name: "优衣库",
+    aliases: [
+      {
+        alias: "UNIQLO",
+        locale: "en",
+      },
+    ],
+    websiteUrl: "https://www.uniqlo.com/jp/",
+    regions: ["cn"],
+    tagKeys: ["shopping"],
+    generic: false,
+    brandKey: "uniqlo",
+  },
+  {
     key: "didi",
     name: "滴滴出行",
     aliases: [
@@ -3082,6 +7082,38 @@ export const ledgerSetupMerchants = [
     regions: ["cn"],
     tagKeys: ["transport"],
     generic: false,
+  },
+  {
+    key: "huaxiaozhu",
+    name: "花小猪打车",
+    aliases: [
+      {
+        alias: "花小猪",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://hxz.didichuxing.com/",
+    regions: ["cn"],
+    tagKeys: ["transport"],
+    generic: false,
+  },
+  {
+    key: "cn_highway_toll",
+    name: "高速公路通行费",
+    aliases: [
+      {
+        alias: "高速费",
+        locale: "zh",
+      },
+      {
+        alias: "ETC",
+        locale: "en",
+      },
+    ],
+    websiteUrl: null,
+    regions: ["cn"],
+    tagKeys: ["transport"],
+    generic: true,
   },
   {
     key: "china_mobile",
@@ -3378,6 +7410,24 @@ export const ledgerSetupMerchants = [
     websiteUrl: "https://www.chinapost.com.cn/",
     regions: ["cn"],
     tagKeys: ["public_service"],
+    generic: false,
+  },
+  {
+    key: "china_sports_lottery",
+    name: "中国体育彩票",
+    aliases: [
+      {
+        alias: "体彩",
+        locale: "zh",
+      },
+      {
+        alias: "彩票",
+        locale: "zh",
+      },
+    ],
+    websiteUrl: "https://www.lottery.gov.cn/",
+    regions: ["cn"],
+    tagKeys: ["entertainment"],
     generic: false,
   },
 ] as const satisfies readonly LedgerSetupMerchantTemplate[];
