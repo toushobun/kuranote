@@ -115,11 +115,11 @@ describe("BottomNavigationBar", () => {
         icon.getAttribute("src"),
       ),
     ).toEqual([
-      "/assets/kura-icons/home_amber_warmth.png",
-      "/assets/kura-icons/transactions_amber_warmth.png",
-      "/assets/kura-icons/quick-record_amber_warmth.png",
-      "/assets/kura-icons/statistics_amber_warmth.png",
-      "/assets/kura-icons/profile_amber_warmth.png",
+      "/assets/kura-icons/home_amber_warmth.webp",
+      "/assets/kura-icons/transactions_amber_warmth.webp",
+      "/assets/kura-icons/quick-record_amber_warmth.webp",
+      "/assets/kura-icons/statistics_amber_warmth.webp",
+      "/assets/kura-icons/profile_amber_warmth.webp",
     ]);
   });
 

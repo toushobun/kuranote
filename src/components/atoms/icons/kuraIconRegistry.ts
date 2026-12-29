@@ -1,5 +1,5 @@
 export type KuraIconEntry = {
-  /** themed 时不含主题后缀与扩展名，实际文件为 `${src}_${assetSuffix}.png` */
+  /** themed 时不含主题后缀与扩展名，实际文件为 `${src}_${assetSuffix}.webp` */
   src: string;
   /** 默认无障碍标签 */
   label: string;
@@ -70,5 +70,5 @@ export function resolveKuraIconSrc(
   entry: KuraIconEntry,
   themeAssetSuffix: string,
 ): string {
-  return entry.themed ? `${entry.src}_${themeAssetSuffix}.png` : entry.src;
+  return entry.themed ? `${entry.src}_${themeAssetSuffix}.webp` : entry.src;
 }

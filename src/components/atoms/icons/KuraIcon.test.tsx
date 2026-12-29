@@ -53,7 +53,7 @@ describe("KuraIcon", () => {
     );
     expect(screen.getByRole("img", { name: "记一笔" })).toHaveAttribute(
       "src",
-      "/assets/kura-icons/quick-record_lavender_dream.png",
+      "/assets/kura-icons/quick-record_lavender_dream.webp",
     );
   });
 
@@ -61,7 +61,7 @@ describe("KuraIcon", () => {
     render(<KuraIcon name="home" />);
     expect(screen.getByRole("img", { name: "首页" })).toHaveAttribute(
       "src",
-      "/assets/kura-icons/home_amber_warmth.png",
+      "/assets/kura-icons/home_amber_warmth.webp",
     );
   });
 
@@ -117,7 +117,7 @@ describe("kuraIconRegistry", () => {
     ]);
     for (const name of themedNames) {
       for (const key of userThemeKeys) {
-        const file = `public${kuraIconRegistry[name].src}_${userThemeTokens[key].illustration.assetSuffix}.png`;
+        const file = `public${kuraIconRegistry[name].src}_${userThemeTokens[key].illustration.assetSuffix}.webp`;
         expect(existsSync(file), file).toBe(true);
       }
     }
