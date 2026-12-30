@@ -318,7 +318,6 @@ function DashboardWelcomeHero({
               color: primaryText,
               fontFamily: typographyFontFamilies.greeting,
               fontSize: heroLayout.greetingFontSize,
-              textShadow: "0 1px 8px var(--user-theme-card-bg)",
             }}
           >
             {text.title}
@@ -345,7 +344,6 @@ function DashboardWelcomeHero({
             color: secondaryText,
             fontFamily: typographyFontFamilies.greeting,
             fontSize: heroLayout.subtitleFontSize,
-            textShadow: "0 1px 8px var(--user-theme-card-bg)",
           }}
         >
           {text.subtitle}
