@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
+import { rememberTransactionListHref } from "lib/navigation/lastTransactionListHref";
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
+import { useTransactionSaveQueue } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 
 import type {
   TransactionFilterOptions,
@@ -120,6 +122,21 @@ export function useTransactions({
       setGroupView(timeGroupView);
     }
   }
+  // 切到别的页面再点底部导航「明细」回来时，照旧显示现在的筛选与分组（#1279）。
+  // 从统计页带来的返回目标不记：从导航进来时不该再有回统计的返回键。
+  const ledgerId = useTransactionSaveQueue()?.ledgerId ?? null;
+  useEffect(() => {
+    if (!ledgerId) return;
+    rememberTransactionListHref(
+      ledgerId,
+      transactionsListHref({
+        filters: appliedFilters,
+        groupBy: groupView.groupBy,
+      }),
+    );
+    // appliedFilterKey 代表 appliedFilters 的内容。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedFilterKey, groupView.groupBy, ledgerId]);
   const activeFilterChips = useMemo(
     () =>
       buildActiveFilterChips(appliedFilters, filterOptions, groupView.groupBy),

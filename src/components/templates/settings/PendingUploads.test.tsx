@@ -111,6 +111,33 @@ describe("PendingUploadsTemplate", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("从列表点进来时返回原来的页面，打开记录后再回到本页", () => {
+    mocks.items = [
+      queueItem({
+        id: "request-edit",
+        operation: "saveEdit",
+        status: "rejected",
+        targetRecordId: "00000000-0000-4000-8000-000000009001",
+      }),
+    ];
+    render(<PendingUploadsTemplate returnTo="/transactions?type=expense" />);
+
+    expect(screen.getByRole("link", { name: "返回" })).toHaveAttribute(
+      "href",
+      "/transactions?type=expense",
+    );
+    const openRecordHref = screen
+      .getByRole("link", { name: "打开记录" })
+      .getAttribute("href")!;
+    expect(
+      new URL(openRecordHref, "https://kuranote.invalid").searchParams.get(
+        "returnTo",
+      ),
+    ).toBe(
+      "/settings/pending-uploads?returnTo=%2Ftransactions%3Ftype%3Dexpense",
+    );
+  });
+
   it("被拒绝的新增可带着原内容回到记一笔，转账打开账户周转", () => {
     mocks.items = [
       queueItem({ error: "数据有误", status: "rejected" }),

@@ -199,6 +199,11 @@ export function transactionEditHref(
   return `${editPath}?${searchParams.toString()}`;
 }
 
+/** 「待上传」页（#1270）；从列表点进来时带上返回目标（#1279）。 */
+export function pendingUploadsHref(returnTo?: string | null) {
+  return routeWithQuery(routePaths.settingsPendingUploads, { returnTo });
+}
+
 export function ledgersResultHref(result: LedgerSwitchResultValue) {
   return routeWithQuery(routePaths.ledgers, { result });
 }
