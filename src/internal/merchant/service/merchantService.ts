@@ -270,12 +270,12 @@ export function createMerchantService({
     return tag;
   }
 
-  async function fetchIconUrlOrNull(
+  async function fetchIconOrNull(
     ledgerId: string,
     websiteUrl: string,
-  ): Promise<string | null> {
+  ): Promise<WebsiteIcon | null> {
     try {
-      return (await merchantIconService.fetchIcon(websiteUrl)).url;
+      return await merchantIconService.fetchIcon(websiteUrl);
     } catch (error) {
       logger.warn("[merchant] failed to fetch icon while saving merchant", {
         errorName: error instanceof Error ? error.name : "unknown",
@@ -283,6 +283,14 @@ export function createMerchantService({
       });
       return null;
     }
+  }
+
+  /** 保存时自动获取图标；取到时官网改存实际取到图标的写法（能用时补 www.）。 */
+  async function fetchSiteIcon(ledgerId: string, siteUrl: string) {
+    const icon = await fetchIconOrNull(ledgerId, siteUrl);
+    return icon
+      ? { iconUrl: icon.url, siteUrl: icon.websiteUrl }
+      : { iconUrl: null, siteUrl };
   }
 
   return {
@@ -329,13 +337,13 @@ export function createMerchantService({
       const reusableIconUrl = input.siteUrl
         ? getReusableWebsiteIconUrl(input.siteUrl, previewIconUrl)
         : null;
-      const iconUrl = input.siteUrl
-        ? (reusableIconUrl ??
-          (await fetchIconUrlOrNull(input.ledgerId, input.siteUrl)))
-        : null;
+      const site =
+        input.siteUrl && !reusableIconUrl
+          ? await fetchSiteIcon(input.ledgerId, input.siteUrl)
+          : { iconUrl: reusableIconUrl, siteUrl: input.siteUrl };
       return merchantRepository.createMerchant({
         ...merchantInput,
-        iconUrl,
+        ...site,
         tagIds,
         userId,
       });
@@ -488,16 +496,16 @@ export function createMerchantService({
           !input.siteUrl ||
           getReusableWebsiteIconUrl(input.siteUrl, currentMerchant.icon_url) !==
             null);
-      const iconUrl = reusableIconUrl
-        ? reusableIconUrl
+      const site = reusableIconUrl
+        ? { iconUrl: reusableIconUrl, siteUrl: input.siteUrl }
         : keepsCurrentIcon
-          ? currentMerchant.icon_url
+          ? { iconUrl: currentMerchant.icon_url, siteUrl: input.siteUrl }
           : input.siteUrl
-            ? await fetchIconUrlOrNull(input.ledgerId, input.siteUrl)
-            : null;
+            ? await fetchSiteIcon(input.ledgerId, input.siteUrl)
+            : { iconUrl: null, siteUrl: input.siteUrl };
       const updated = await merchantRepository.updateMerchant({
         ...merchantInput,
-        iconUrl,
+        ...site,
         tagIds,
         userId,
       });

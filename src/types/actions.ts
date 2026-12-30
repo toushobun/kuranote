@@ -14,7 +14,11 @@ export type ActionState = BaseActionState & {
   successKey?: string;
 };
 
-export type WebsiteIconActionState = ActionState & { iconUrl?: string };
+export type WebsiteIconActionState = ActionState & {
+  iconUrl?: string;
+  /** 实际取到图标的官网写法（补全 https:// / www. 后），表单网址改成它。 */
+  websiteUrl?: string;
+};
 
 export type WebsiteIconStateAction = (
   previousState: WebsiteIconActionState,

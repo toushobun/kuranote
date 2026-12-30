@@ -157,7 +157,7 @@ export const fetchMerchantIcon: MerchantIconStateAction =
         ledgerId: currentLedger.id,
         websiteUrl: validation.value.websiteUrl,
       });
-      return { iconUrl: icon.url };
+      return { iconUrl: icon.url, websiteUrl: icon.websiteUrl };
     } catch (error) {
       return actionErrorState(
         error,

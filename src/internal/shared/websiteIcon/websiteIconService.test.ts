@@ -96,12 +96,15 @@ describe("createWebsiteIconService", () => {
 
     await expect(
       service.fetchIcon("https://example.com/path"),
-    ).resolves.toEqual({ url: storedIconUrl("example.com") });
+    ).resolves.toEqual({
+      url: storedIconUrl("example.com"),
+      websiteUrl: "https://example.com/path",
+    });
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(storage.upload).not.toHaveBeenCalled();
   });
 
-  it("未存过时只向固定 favicon 提供方请求一次并存进 Storage", async () => {
+  it("未存过时只向固定 favicon 提供方请求一次并存进 Storage，优先补成 www", async () => {
     const fetchImpl = vi.fn(async () =>
       pngResponse(),
     ) as unknown as typeof fetch;
@@ -110,40 +113,77 @@ describe("createWebsiteIconService", () => {
 
     await expect(
       service.fetchIcon("https://Example.com:8443/path"),
-    ).resolves.toEqual({ url: storedIconUrl("example.com_8443") });
+    ).resolves.toEqual({
+      url: storedIconUrl("www.example.com_8443"),
+      websiteUrl: "https://www.Example.com:8443/path",
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(String(vi.mocked(fetchImpl).mock.calls[0]?.[0])).toBe(
-      "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fexample.com%3A8443&sz=128",
+      "https://www.google.com/s2/favicons?domain_url=https%3A%2F%2Fwww.example.com%3A8443&sz=128",
     );
-    expect(objects.get("example.com_8443")).toEqual({
+    expect(objects.get("www.example.com_8443")).toEqual({
       bytes: new Uint8Array([1, 2, 3]),
       contentType: "image/png",
     });
   });
 
   it.each([
-    ["https://example.com/path", "example.com", "www.example.com"],
-    ["https://www.example.com", "www.example.com", "example.com"],
-  ])(
-    "%s 取不到图标时换成 %s ⇄ %s 再试一次，按输入的网址保存",
-    async (websiteUrl, objectKey, alternateHostname) => {
-      const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
-        String(input).includes(encodeURIComponent(`//${alternateHostname}`))
-          ? pngResponse()
-          : new Response(null, { status: 404 }),
-      ) as unknown as typeof fetch;
-      const { objects, storage } = createMemoryStorage();
-      const service = createService({ fetchImpl, storage });
-
-      await expect(service.fetchIcon(websiteUrl)).resolves.toEqual({
-        url: storedIconUrl(objectKey),
-      });
-      expect(fetchImpl).toHaveBeenCalledTimes(2);
-      expect(String(vi.mocked(fetchImpl).mock.calls[1]?.[0])).toContain(
-        encodeURIComponent(`https://${alternateHostname}`),
-      );
-      expect(objects.has(objectKey)).toBe(true);
+    {
+      name: "补了 www 取不到（如子域名）时保存原写法",
+      input: "https://pay.example.com/a",
+      iconHost: "pay.example.com",
+      expected: "https://pay.example.com/a",
     },
-  );
+    {
+      name: "带 www 取不到时改用不带 www 的写法",
+      input: "https://www.example.com",
+      iconHost: "example.com",
+      expected: "https://example.com",
+    },
+  ])("$name", async ({ input, iconHost, expected }) => {
+    const fetchImpl = vi.fn(async (request: RequestInfo | URL) =>
+      new URL(String(request)).searchParams.get("domain_url") ===
+      `https://${iconHost}`
+        ? pngResponse()
+        : new Response(null, { status: 404 }),
+    ) as unknown as typeof fetch;
+    const { objects, storage } = createMemoryStorage();
+    const service = createService({ fetchImpl, storage });
+
+    await expect(service.fetchIcon(input)).resolves.toEqual({
+      url: storedIconUrl(iconHost),
+      websiteUrl: expected,
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect([...objects.keys()]).toEqual([iconHost]);
+  });
+
+  it("没写 https:// 时补上", async () => {
+    const service = createService({
+      fetchImpl: vi.fn(async () => pngResponse()) as unknown as typeof fetch,
+    });
+
+    await expect(service.fetchIcon("boc.cn")).resolves.toEqual({
+      url: storedIconUrl("www.boc.cn"),
+      websiteUrl: "https://www.boc.cn",
+    });
+  });
+
+  it("补 www 的那次查不到域名时不报错，继续用原写法", async () => {
+    const lookup = vi.fn(async (hostname: string) => {
+      if (hostname === "www.pay.example.com") throw new Error("ENOTFOUND");
+      return [{ address: "142.250.196.36", family: 4 }];
+    });
+    const fetchImpl = vi.fn(async () =>
+      pngResponse(),
+    ) as unknown as typeof fetch;
+    const service = createService({ fetchImpl, lookup });
+
+    await expect(
+      service.fetchIcon("https://pay.example.com"),
+    ).resolves.toMatchObject({ websiteUrl: "https://pay.example.com" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
 
   it("加不加 www 都取不到时返回获取失败", async () => {
     const fetchImpl = vi.fn(
@@ -259,9 +299,12 @@ describe("createWebsiteIconService", () => {
       ) as unknown as typeof fetch;
     const service = createService({ fetchImpl });
 
-    await expect(service.fetchIcon("https://example.com")).resolves.toEqual({
-      url: storedIconUrl("example.com"),
-    });
+    await expect(service.fetchIcon("https://www.example.com")).resolves.toEqual(
+      {
+        url: storedIconUrl("www.example.com"),
+        websiteUrl: "https://www.example.com",
+      },
+    );
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
@@ -409,7 +452,7 @@ describe("createWebsiteIconService", () => {
     });
 
     await expect(
-      service.fetchIcon("https://example.com"),
+      service.fetchIcon("https://www.example.com"),
     ).rejects.toBeInstanceOf(RepositoryError);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });

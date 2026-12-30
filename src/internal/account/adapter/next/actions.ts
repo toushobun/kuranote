@@ -173,7 +173,7 @@ export async function fetchAccountIcon(
       userId,
       websiteUrl: getFormText(formData, "websiteUrl"),
     });
-    return { iconUrl: icon.url };
+    return { iconUrl: icon.url, websiteUrl: icon.websiteUrl };
   } catch (error) {
     if (error instanceof AppError) return createErrorState(error.message);
     console.error("[account] icon action failed unexpectedly", {

@@ -58,6 +58,7 @@ export function useAccountForm({
       if (nextIconUrl !== iconUrl) setIconTouched(true);
       setIconUrl(nextIconUrl);
     },
+    onWebsiteUrlChange: setWebsiteUrl,
     websiteUrl,
   });
 
