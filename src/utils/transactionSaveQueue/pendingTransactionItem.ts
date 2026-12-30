@@ -9,6 +9,7 @@ import type {
   TransactionMerchantOption,
 } from "types/transactions";
 import { transactionSharedPaymentMessages } from "utils/transactionMessages";
+import { formatTransferAccountName } from "utils/transactions";
 
 /** 预览待上传记录时查名字用的选项（记账页本来就有）。 */
 export type PendingTransactionLookups = {
@@ -57,7 +58,10 @@ export function buildPendingTransactionItem({
     return {
       ...base,
       account_currency: source?.currency ?? "",
-      account_name: source?.name ?? "",
+      account_name: formatTransferAccountName(
+        source?.name ?? "",
+        target?.name ?? "",
+      ),
       amount: String(values.transferAmount),
       categoryItems: [],
       merchant_icon_url: null,

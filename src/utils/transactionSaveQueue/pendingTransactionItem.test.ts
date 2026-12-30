@@ -71,7 +71,7 @@ describe("buildPendingTransactionItem", () => {
     ]);
   });
 
-  it("转账：带上转入金额币种与手续费", () => {
+  it("转账：显示「转出 → 转入」账户，带上转入金额币种与手续费", () => {
     const item = buildPendingTransactionItem({
       createdAt: 0,
       id: "request-2",
@@ -89,7 +89,7 @@ describe("buildPendingTransactionItem", () => {
     });
 
     expect(item).toMatchObject({
-      account_name: "现金",
+      account_name: "现金 → 美元账户",
       amount: "15000",
       transferFeeAmount: "110",
       transferTargetAmount: "100",
