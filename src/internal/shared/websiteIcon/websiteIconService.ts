@@ -138,6 +138,21 @@ function isBlockedHostname(hostname: string): boolean {
   );
 }
 
+/** example.com ⇄ www.example.com；IP 地址或去掉后不像域名时返回 null。 */
+function toggleWwwHostname(website: URL): URL | null {
+  const hostname = website.hostname;
+  if (isIP(hostname.replace(/^\[|\]$/g, ""))) return null;
+
+  const alternateHostname = hostname.startsWith("www.")
+    ? hostname.slice("www.".length)
+    : `www.${hostname}`;
+  if (!alternateHostname.includes(".")) return null;
+
+  const alternateWebsite = new URL(website);
+  alternateWebsite.hostname = alternateHostname;
+  return alternateWebsite;
+}
+
 export function createWebsiteIconService({
   fetchImpl = fetch,
   lookup = async (hostname) =>
@@ -195,7 +210,13 @@ export function createWebsiteIconService({
     return { objectKey, storedUrl, website };
   }
 
-  async function downloadIcon(website: URL): Promise<StoredIconBytes> {
+  /**
+   * 向 Google 请求一个官网的图标。Google 明确答复「没有图标」（404、类型不对、空内容等）时
+   * 返回 null，交给调用方换网址再试；网络失败、超时、跳转异常照常抛错。
+   */
+  async function downloadIconFrom(
+    website: URL,
+  ): Promise<StoredIconBytes | null> {
     await requirePublicHostname(website.hostname);
 
     let requestUrl = buildGoogleFaviconUrl(website.toString());
@@ -285,6 +306,25 @@ export function createWebsiteIconService({
         offset += chunk.byteLength;
       }
       return { bytes, contentType };
+    }
+
+    return null;
+  }
+
+  /**
+   * 有的网站 Google 只认带 www 的主机（或只认不带的），
+   * 用户输入的那个取不到时，再用加上 / 去掉「www.」的主机名试一次。
+   */
+  async function downloadIcon(website: URL): Promise<StoredIconBytes> {
+    const icon = await downloadIconFrom(website);
+    if (icon) return icon;
+
+    const alternateWebsite = toggleWwwHostname(website);
+    if (alternateWebsite) {
+      const alternateIcon = await downloadIconFrom(alternateWebsite).catch(
+        () => null,
+      );
+      if (alternateIcon) return alternateIcon;
     }
 
     throw new RepositoryError(
