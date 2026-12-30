@@ -439,6 +439,8 @@ const optionalWebsiteUrlSchema = z
   .refine((value) => typeof parseWebsiteUrl(value) === "string", {
     message: merchantErrorMessages[merchantErrorCodes.websiteUrlInvalid],
   })
+  // 没写 https:// 时补上。
+  .transform((value) => parseWebsiteUrl(value) ?? value)
   .nullable();
 
 export const merchantLedgerParamsSchema = z.object({

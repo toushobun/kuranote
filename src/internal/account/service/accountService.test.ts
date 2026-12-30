@@ -10,6 +10,7 @@ import {
 } from "internal/account/errors";
 import type { AccountRepository } from "internal/account/repository/accountRepository";
 import { createAccountService } from "internal/account/service/accountService";
+import type { WebsiteIcon } from "internal/shared/websiteIcon/websiteIconService";
 import type {
   LedgerAccessService,
   LedgerPlaceholderMemberQueryService,
@@ -120,7 +121,7 @@ function createService(
 }
 
 function createWebsiteIconServiceMock(
-  fetchIcon: () => Promise<{ url: string }> = () =>
+  fetchIcon: (websiteUrl: string) => Promise<WebsiteIcon> = () =>
     Promise.reject(new Error("测试中不访问网络")),
 ) {
   return { fetchIcon: vi.fn(fetchIcon) };
@@ -179,8 +180,9 @@ describe("AccountService", () => {
 
   it("新增账户填了网址但没点获取图标时，保存时自动获取", async () => {
     const repository = createRepository();
-    const iconService = createWebsiteIconServiceMock(async () => ({
+    const iconService = createWebsiteIconServiceMock(async (url) => ({
       url: previewIconUrl,
+      websiteUrl: url,
     }));
     await createService(repository, undefined, undefined, iconService).create({
       ...createInput(),
@@ -199,8 +201,9 @@ describe("AccountService", () => {
       icon_url: null,
       website_url: "https://example.net",
     });
-    const iconService = createWebsiteIconServiceMock(async () => ({
+    const iconService = createWebsiteIconServiceMock(async (url) => ({
       url: previewIconUrl,
+      websiteUrl: url,
     }));
     await createService(repository, undefined, undefined, iconService).update({
       ...createInput(),

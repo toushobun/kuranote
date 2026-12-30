@@ -48,6 +48,7 @@ export function MerchantDetailsFields({
     fetchIconAction,
     iconUrl: previewIconUrl,
     onIconUrlChange: onPreviewIconChange,
+    onWebsiteUrlChange,
     websiteUrl,
   });
 
