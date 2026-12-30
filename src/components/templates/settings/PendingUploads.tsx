@@ -13,6 +13,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import {
+  pendingUploadsHref,
   routePaths,
   transactionEditHref,
   transactionsNewEntryHref,
@@ -29,8 +30,15 @@ import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
 import type { TransactionSaveQueueItem } from "utils/transactionSaveQueue/types";
 
-/** 「待上传」页（#1270）：服务器拒绝的保存在上，等待自动上传的在下。 */
-export function PendingUploadsTemplate() {
+/**
+ * 「待上传」页（#1270）：服务器拒绝的保存在上，等待自动上传的在下。
+ * returnTo：从列表点进来时返回的页面（#1279），没有时回「我的」。
+ */
+export function PendingUploadsTemplate({
+  returnTo = null,
+}: {
+  returnTo?: string | null;
+}) {
   const queue = useTransactionSaveQueue()?.queue ?? null;
   const items = getUnsyncedQueueItems(useTransactionSaveQueueItems());
   const isOnline = useOnlineStatus();
@@ -43,6 +51,7 @@ export function PendingUploadsTemplate() {
       isOnline={isOnline}
       item={item}
       key={item.id}
+      pageHref={pendingUploadsHref(returnTo)}
       onDiscard={() => setDiscardTarget(item.id)}
       onRetry={() => void queue?.retryNow(item.id)}
     />
@@ -51,7 +60,11 @@ export function PendingUploadsTemplate() {
   return (
     <SettingsPageLayout
       stickyHeader
-      back={{ href: routePaths.settings, label: m.backToSettings }}
+      back={
+        returnTo
+          ? { href: returnTo, label: m.back }
+          : { href: routePaths.settings, label: m.backToSettings }
+      }
       title={m.pageTitle}
     >
       {items.length === 0 ? (
@@ -139,11 +152,14 @@ function PendingUploadCard({
   item,
   onDiscard,
   onRetry,
+  pageHref,
 }: {
   isOnline: boolean;
   item: TransactionSaveQueueItem;
   onDiscard: () => void;
   onRetry: () => void;
+  /** 本页网址（含返回目标），打开记录后返回这里。 */
+  pageHref: string;
 }) {
   const status = getStatus(item, isOnline);
   const StatusIcon = status.icon;
@@ -216,10 +232,7 @@ function PendingUploadCard({
             <Button
               component={Link}
               fullWidth
-              href={transactionEditHref(
-                item.targetRecordId,
-                routePaths.settingsPendingUploads,
-              )}
+              href={transactionEditHref(item.targetRecordId, pageHref)}
               variant="outlined"
             >
               {m.openRecord}

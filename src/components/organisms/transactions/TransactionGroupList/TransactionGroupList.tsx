@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { routePaths, transactionEditHref } from "config/paths";
+import { pendingUploadsHref, transactionEditHref } from "config/paths";
 import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { TransactionRowLink } from "molecules/transactions/TransactionRowLink";
@@ -89,7 +89,7 @@ export function TransactionGroupList({
                 copyHref={transactionRowCopyHref(item, returnTo)}
                 href={
                   item.uploadStatus
-                    ? routePaths.settingsPendingUploads
+                    ? pendingUploadsHref(returnTo)
                     : transactionEditHref(item.id, returnTo)
                 }
                 item={item}
