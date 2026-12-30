@@ -120,6 +120,57 @@ describe("createWebsiteIconService", () => {
     });
   });
 
+  it.each([
+    ["https://example.com/path", "example.com", "www.example.com"],
+    ["https://www.example.com", "www.example.com", "example.com"],
+  ])(
+    "%s 取不到图标时换成 %s ⇄ %s 再试一次，按输入的网址保存",
+    async (websiteUrl, objectKey, alternateHostname) => {
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
+        String(input).includes(encodeURIComponent(`//${alternateHostname}`))
+          ? pngResponse()
+          : new Response(null, { status: 404 }),
+      ) as unknown as typeof fetch;
+      const { objects, storage } = createMemoryStorage();
+      const service = createService({ fetchImpl, storage });
+
+      await expect(service.fetchIcon(websiteUrl)).resolves.toEqual({
+        url: storedIconUrl(objectKey),
+      });
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+      expect(String(vi.mocked(fetchImpl).mock.calls[1]?.[0])).toContain(
+        encodeURIComponent(`https://${alternateHostname}`),
+      );
+      expect(objects.has(objectKey)).toBe(true);
+    },
+  );
+
+  it("加不加 www 都取不到时返回获取失败", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response(null, { status: 404 }),
+    ) as unknown as typeof fetch;
+    const { storage } = createMemoryStorage();
+    const service = createService({ fetchImpl, storage });
+
+    await expect(
+      service.fetchIcon("https://example.com"),
+    ).rejects.toMatchObject({ code: "website_icon_fetch_failed" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(storage.upload).not.toHaveBeenCalled();
+  });
+
+  it("IP 地址网址不换 www 重试", async () => {
+    const fetchImpl = vi.fn(
+      async () => new Response(null, { status: 404 }),
+    ) as unknown as typeof fetch;
+    const service = createService({ fetchImpl });
+
+    await expect(
+      service.fetchIcon("https://142.250.196.36"),
+    ).rejects.toMatchObject({ code: "website_icon_fetch_failed" });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
   it("Supabase 地址不是 https（本地开发）时不抓取并返回安全错误", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
     const fetchImpl = vi.fn() as unknown as typeof fetch;
@@ -169,7 +220,8 @@ describe("createWebsiteIconService", () => {
         { concurrency: 2 },
       ),
     ).resolves.toEqual({ existing: 1, failed: 1, skipped: 0, stored: 1 });
-    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    // new.example 1 次；broken.example 与 www.broken.example 各 1 次。
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
     expect([...objects.keys()].sort()).toEqual([
       "new.example",
       "stored.example",
