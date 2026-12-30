@@ -357,4 +357,37 @@ describe("拍照记账（#1420）", () => {
       }
     },
   );
+
+  it("没记过支付方式时，非现金小票用这个商家用过的第一个非现金账户", async () => {
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: { items: [], tax: 0, matchesTotal: false },
+      text: "QUICPay支払 ¥1,650",
+    });
+    const { props, rerender } = renderTransactionFlow({
+      itemsOptions,
+      photoRequest,
+    });
+    await waitFor(() =>
+      expect(props.onMerchantSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "life" }),
+      ),
+    );
+    rerender(
+      <TransactionStepFlow
+        {...props}
+        suggestionsMerchantId="life"
+        suggestions={{
+          recommendedAccountIds: ["cash", "bank"],
+          automaticCategoryIds: [],
+          quickAmounts: [],
+        }}
+      />,
+    );
+    await waitFor(() =>
+      expect(props.onAccountSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "bank" }),
+      ),
+    );
+  });
 });

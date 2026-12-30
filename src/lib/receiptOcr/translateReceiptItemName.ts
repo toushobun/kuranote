@@ -8,6 +8,7 @@ import {
 } from "config/receiptProductTerms";
 
 import {
+  fixReceiptItemMisreads,
   fuzzyVariants,
   normalizeReceiptItemText,
 } from "./receiptItemKeywordCategory";
@@ -76,7 +77,9 @@ type Segment = { text: string; term: Term | null };
  */
 export function translateReceiptItemName(name: string) {
   const segments = splitTerms(
-    name.normalize("NFKC").replace(KANA_READING, "").replace(STRAY_MARKS, ""),
+    fixReceiptItemMisreads(name)
+      .replace(KANA_READING, "")
+      .replace(STRAY_MARKS, ""),
   );
   const complete = segments.every(
     (segment) => segment.term || !MEANINGFUL.test(segment.text),
