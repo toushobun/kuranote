@@ -84,12 +84,6 @@ function createContext(
   };
 }
 
-function createPagedListRecords(records: TransactionRecordDbRow[]) {
-  return vi.fn(async ({ limit, offset }: { limit: number; offset: number }) =>
-    records.slice(offset, offset + limit),
-  );
-}
-
 function createDependencies(listRecords: ReturnType<typeof vi.fn>) {
   return {
     transactionRepository: {
@@ -103,10 +97,6 @@ const accountFilters = {
   ...defaultTransactionFilters,
   accountId: "account-1",
 };
-
-function createMonthIso(offset: number) {
-  return new Date(Date.UTC(2026, 6 - offset, 15, 1)).toISOString();
-}
 
 describe("groupLoaders", () => {
   beforeEach(() => {
@@ -172,115 +162,34 @@ describe("groupLoaders", () => {
     expect(page.nextOffset).toBeNull();
   });
 
-  it("有账户筛选时扫描到足够的时间分组后停止，只为本页分组汇总", async () => {
-    const monthDates = Array.from({ length: 21 }, (_, index) =>
-      createMonthIso(index),
-    );
-    const records = Array.from({ length: 500 }, (_, index) =>
-      createRecord(`record-${index}`, monthDates[index % monthDates.length]),
-    );
-    const listRecords = createPagedListRecords(records);
-
-    const result = await loadStep4TransactionGroupPage(
-      createDependencies(listRecords),
-      currentLedger,
-      "month",
-      0,
-      accountFilters,
-    );
-
-    expect(listRecords).toHaveBeenCalledOnce();
-    expect(listRecords).toHaveBeenCalledWith(
-      expect.objectContaining({ limit: 500, offset: 0 }),
-    );
-    expect(result.groups).toHaveLength(20);
-    expect(result.nextOffset).toBe(20);
-    // 第 21 个分组只用来判断有下一页，不读取它的明细。
-    const [, , pageRecords] =
-      mocks.loadTransactionGroupLoaderContextForRecords.mock.calls.at(-1)!;
-    expect(pageRecords).toHaveLength(
-      records.filter((record) => record.transaction_at !== monthDates[20])
-        .length,
-    );
-  });
-
-  it("有账户筛选时完整窗口不足则继续扫描并在短窗口后停止", async () => {
-    const firstWindow = Array.from({ length: 500 }, (_, index) =>
-      createRecord(`record-${index}`, createMonthIso(0)),
-    );
-    const secondWindow = [createRecord("record-500", createMonthIso(1))];
-    const listRecords = vi
-      .fn()
-      .mockResolvedValueOnce(firstWindow)
-      .mockResolvedValueOnce(secondWindow);
-
-    const result = await loadStep4TransactionGroupPage(
-      createDependencies(listRecords),
-      currentLedger,
-      "month",
-      0,
-      accountFilters,
-    );
-
-    expect(listRecords).toHaveBeenCalledTimes(2);
-    expect(listRecords).toHaveBeenNthCalledWith(
-      2,
-      expect.objectContaining({ offset: 500 }),
-    );
-    expect(result.groups).toHaveLength(2);
-    expect(result.nextOffset).toBeNull();
-  });
-
-  it("有账户筛选时后续页只汇总本页的分组", async () => {
-    const records = Array.from({ length: 22 }, (_, index) =>
-      createRecord(`record-${index}`, createMonthIso(index)),
-    );
-    const listRecords = createPagedListRecords(records);
-
-    const result = await loadStep4TransactionGroupPage(
-      createDependencies(listRecords),
-      currentLedger,
-      "month",
-      20,
-      accountFilters,
-    );
-
-    expect(result.groups.map((group) => group.key)).toEqual([
-      "2024-11",
-      "2024-10",
-    ]);
-    expect(result.nextOffset).toBeNull();
-    expect(
-      mocks.loadTransactionGroupLoaderContextForRecords,
-    ).toHaveBeenLastCalledWith(expect.anything(), currentLedger, [
-      records[20],
-      records[21],
-    ]);
-  });
-
-  it("需要明细判断的筛选每批只读取这一批记录的明细", async () => {
-    const firstWindow = Array.from({ length: 500 }, (_, index) =>
-      createRecord(`record-${index}`, createMonthIso(0)),
-    );
-    const secondWindow = [createRecord("record-500", createMonthIso(1))];
-    const listRecords = vi
-      .fn()
-      .mockResolvedValueOnce(firstWindow)
-      .mockResolvedValueOnce(secondWindow);
+  it("有账户 / 持有人筛选的时间分组也由数据库分组函数汇总，不逐批读取记录", async () => {
+    const listRecords = vi.fn();
+    const dependencies = createDependencies(listRecords);
+    vi.mocked(
+      dependencies.transactionRepository.loadGroupSummaries,
+    ).mockResolvedValue([]);
 
     await loadStep4TransactionGroupPage(
-      createDependencies(listRecords),
+      dependencies,
       currentLedger,
       "month",
       0,
-      accountFilters,
+      { ...accountFilters, holderId: "user-1" },
     );
 
-    const loadedRecordSets =
-      mocks.loadTransactionGroupLoaderContextForRecords.mock.calls.map(
-        ([, , loadedRecords]) => loadedRecords,
-      );
-    expect(loadedRecordSets.slice(0, 2)).toEqual([firstWindow, secondWindow]);
+    expect(
+      dependencies.transactionRepository.loadGroupSummaries,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accountId: "account-1",
+        groupBy: "month",
+        holderId: "user-1",
+      }),
+    );
+    expect(listRecords).not.toHaveBeenCalled();
+    expect(
+      mocks.loadTransactionGroupLoaderContextForRecords,
+    ).not.toHaveBeenCalled();
   });
 
   it("按持有人分组由数据库分组函数汇总，并传入持有人筛选", async () => {
