@@ -96,4 +96,19 @@ describe("translateReceiptItemName（#1464）", () => {
     // 5 个字的词去掉头尾容易变成别的词，不算
     expect(translateReceiptItemName("フライドポテト")).toBe("薯条");
   });
+
+  it("7-Eleven 2026-12-30 小票：「丼」认成「井」、购物袋尺寸写法", () => {
+    expect(translateReceiptItemName("ロ一スかつ井")).toBe("里脊猪排盖饭");
+    expect(translateReceiptItemName("炙り鶏の親子井")).toBe("炙烤鸡亲子盖饭");
+    expect(translateReceiptItemName("バ30ジ袋 弁当1枚")).toBe("购物袋");
+    expect(translateReceiptItemName("ゴミ袋 大1枚")).toBe("垃圾袋");
+    expect(translateReceiptItemName("井村屋あずきバー")).toBe("冰棒");
+  });
+
+  it("各种盖饭", () => {
+    expect(translateReceiptItemName("豚丼")).toBe("猪肉盖饭");
+    expect(translateReceiptItemName("うな丼")).toBe("鳗鱼饭");
+    expect(translateReceiptItemName("鶏そぼろ丼")).toBe("鸡肉松盖饭");
+    expect(translateReceiptItemName("ローストビーフ丼")).toBe("烤牛肉盖饭");
+  });
 });

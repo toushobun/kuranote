@@ -261,7 +261,7 @@ export function useReceiptPhotoEntry({
   }
 
   // 小票上的支付方式没记过账户时，付款账户沿用这个商家平时的账户；
-  // 但小票不是现金付的，就不带出现金账户（让用户自己选，保存后记住）。
+  // 小票不是现金付的，跳过现金账户、用这个商家用过的第一个非现金账户（都没有就让用户自己选，保存后记住）。
   const applyAccount = useEffectEvent(() => {
     const merchantId = pendingAccountMerchantId.current;
     if (
@@ -271,13 +271,12 @@ export function useReceiptPhotoEntry({
     )
       return;
     pendingAccountMerchantId.current = null;
-    const account = props.accounts.find(
-      (item) => item.id === props.suggestions?.recommendedAccountIds[0],
-    );
-    if (!account) return;
     const method = paymentMethod.current;
-    if (method && method !== "cash" && account.type === "cash") return;
-    fillAccount(account);
+    const nonCash = !!method && method !== "cash";
+    const account = props.suggestions.recommendedAccountIds
+      .map((id) => props.accounts.find((item) => item.id === id))
+      .find((item) => item && !(nonCash && item.type === "cash"));
+    if (account) fillAccount(account);
   });
   useEffect(() => {
     applyAccount();

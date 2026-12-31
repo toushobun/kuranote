@@ -12,6 +12,8 @@ import { embeddedPageAttribute } from "utils/embeddedPage";
 
 import { quickRecordPawBurstRemoveAfter } from "organisms/navigation/QuickRecordPawBurst/QuickRecordPawBurst";
 
+import { rememberTransactionListHref } from "lib/navigation/lastTransactionListHref";
+
 import { BottomNavigationBar } from "./BottomNavigationBar";
 
 let mockedPathname = "/dashboard";
@@ -29,6 +31,11 @@ vi.mock(
     canAnimateNavigation: () => transition.canAnimate,
     useNavigationTransition: () => transition.start,
   }),
+);
+
+vi.mock(
+  "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider",
+  () => ({ useTransactionSaveQueue: () => ({ ledgerId: "ledger-1" }) }),
 );
 
 vi.mock("next/navigation", () => ({
@@ -70,6 +77,7 @@ afterEach(() => {
   transition.canAnimate = true;
   vi.useRealTimers();
   document.documentElement.removeAttribute(embeddedPageAttribute);
+  sessionStorage.clear();
 });
 
 function renderBottomNavigationBar() {
@@ -138,6 +146,23 @@ describe("BottomNavigationBar", () => {
 
     expect(
       within(container)
+        .getByRole("link", { name: "明细" })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+  });
+
+  it("明细导航回到当前账本上次的筛选，选中状态照旧", () => {
+    rememberTransactionListHref("ledger-1", "/transactions?type=expense");
+    mockedPathname = "/settings";
+    const { container } = renderBottomNavigationBar();
+    const link = within(container).getByRole("link", { name: "明细" });
+    expect(link).toHaveAttribute("href", "/transactions?type=expense");
+
+    mockedPathname = "/transactions";
+    cleanup();
+    const { container: selected } = renderBottomNavigationBar();
+    expect(
+      within(selected)
         .getByRole("link", { name: "明细" })
         .getAttribute("aria-current"),
     ).toBe("page");

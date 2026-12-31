@@ -6743,7 +6743,7 @@ with filter_flags as (
             or p_record_type = 'refundableExpense'
         ) as has_other_item_filters,
         (p_account_id is not null or p_holder_id is not null) as has_account_scope,
-        -- #1251：时间分组与商家 / 成员一样按记录级净额汇总（只在没有账户集合筛选时由 TS 调用）。
+        -- #1251：时间分组与商家 / 成员一样按记录级汇总；有账户集合筛选时也由这里汇总。
         p_group_by in ('year', 'quarter', 'month', 'week', 'day') as is_time_group
 ),
 account_holders as (
@@ -6937,7 +6937,7 @@ share_records as (
     select rp.record_id, rp.account_share_delta
     from record_payments rp
     cross join filter_flags ff
-    where p_group_by in ('merchant', 'member')
+    where (p_group_by in ('merchant', 'member') or ff.is_time_group)
       and not ff.has_other_item_filters
       and (
           rp.record_id in (select sr.record_id from shared_records sr)
@@ -7013,7 +7013,8 @@ group_rows as (
     select
         case p_group_by
             when 'merchant' then coalesce(mr.merchant_id::text, 'unknown')
-            else coalesce(mr.created_by::text, 'unknown')
+            when 'member' then coalesce(mr.created_by::text, 'unknown')
+            else public.transaction_time_group_key(p_group_by, mr.transaction_at)
         end,
         mr.record_id,
         null::uuid,
@@ -7037,8 +7038,8 @@ group_rows as (
         sum(mi.signed_amount)
     from matched_items mi
     cross join filter_flags ff
-    where (p_group_by in ('merchant', 'member') or ff.is_time_group)
-      and not ff.has_account_scope
+    -- 有账户集合筛选时，商家 / 成员沿用下面的逐明细统计；时间分组仍按记录净额（与 TS 汇总一致）。
+    where (ff.is_time_group or (p_group_by in ('merchant', 'member') and not ff.has_account_scope))
       and not exists (
           select 1 from share_records sr where sr.record_id = mi.record_id
       )

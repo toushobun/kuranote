@@ -7,7 +7,8 @@ import Typography from "@mui/material/Typography";
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { routePaths } from "config/paths";
+import { pendingUploadsHref } from "config/paths";
+import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
 import { transactionSaveQueueMessages as m } from "config/transactionSaveQueueMessages";
 import { needsUploadAttention } from "utils/transactionSaveQueue/queueSelectors";
 
@@ -16,12 +17,13 @@ import { useTransactionSaveQueueItems } from "./TransactionSaveQueueProvider";
 /** 有记录被服务器拒绝或多次没传上时，在明细列表顶部提醒（#1270）。 */
 export function PendingUploadBanner() {
   const items = useTransactionSaveQueueItems();
+  const returnTo = useCurrentPageReturnTo();
   const count = items.filter(needsUploadAttention).length;
   if (count === 0) return null;
   return (
     <DataItemCard disablePadding sx={{ overflow: "hidden" }}>
       <NavigationFeedbackLink
-        href={routePaths.settingsPendingUploads}
+        href={pendingUploadsHref(returnTo)}
         sx={{
           alignItems: "center",
           display: "flex",
