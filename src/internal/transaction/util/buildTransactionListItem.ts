@@ -19,6 +19,7 @@ import {
   formatRefundMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 import { transactionFallbackLabels } from "internal/transaction/util/transactionFallbackLabels";
+import { formatTransferAccountName } from "utils/transactions";
 import {
   resolveAccountScope,
   type HolderIdsByAccountId,
@@ -329,7 +330,7 @@ function buildTransferListItem({
   const toName = toAccount?.name ?? transactionFallbackLabels.account;
   const accountName =
     fromAccount || toAccount
-      ? `${fromName} → ${toName}`
+      ? formatTransferAccountName(fromName, toName)
       : transactionFallbackLabels.account;
   const accountColor = getTransferAccountColor({
     accountColorById,

@@ -102,6 +102,11 @@ export function formatTransactionRowAmount(
   return `${type === "expense" ? "-" : "+"} ${displayAmount}`;
 }
 
+/** 转账在列表行显示的账户：「转出 → 转入」（服务器读出与待上传预览共用）。 */
+export function formatTransferAccountName(fromName: string, toName: string) {
+  return `${fromName} → ${toName}`;
+}
+
 export function getCategoryLabel(items: CategorySummaryItem[]): string | null {
   if (items.length === 0) return null;
   const top = items.reduce((a, b) =>
