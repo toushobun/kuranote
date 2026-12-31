@@ -45,7 +45,7 @@ function Harness({ save = () => {} }: { save?: () => void }) {
           onChange={(event) => setValue(event.target.value)}
         />
       </form>
-      <a href="/accounts">取消</a>
+      <a href="/settings">取消</a>
       <a href="/dashboard">底部导航</a>
       <a href="/dashboard" target="_blank">
         新标签
