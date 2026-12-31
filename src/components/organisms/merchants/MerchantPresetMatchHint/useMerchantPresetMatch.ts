@@ -9,7 +9,12 @@ import { normalizeSearchText } from "utils/merchants";
 const matchDelayMs = 300;
 
 /** 名称输入框右侧/下方显示的检查结果。 */
-export type MerchantNameStatus = "available" | "checking" | "exists" | null;
+export type MerchantNameStatus =
+  | "available"
+  | "checking"
+  | "exists"
+  | "preset"
+  | null;
 
 /**
  * 新增商家时边输入边检查名称（#1505）：一输入就显示检查中，停止输入一会儿再查。
@@ -58,7 +63,7 @@ export function useMerchantPresetMatch(
           : current.check.exists
             ? "exists"
             : match
-              ? null
+              ? "preset"
               : "available";
 
   return {

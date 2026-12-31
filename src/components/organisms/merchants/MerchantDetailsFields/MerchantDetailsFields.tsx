@@ -1,6 +1,8 @@
 "use client";
 
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import ErrorRoundedIcon from "@mui/icons-material/ErrorRounded";
 import CircularProgress from "@mui/material/CircularProgress";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
@@ -132,15 +134,29 @@ function NameStatusAdornment({ status }: { status: MerchantNameStatus }) {
       </InputAdornment>
     );
   }
-  if (status === "available") {
-    return (
-      <InputAdornment position="end">
-        <CheckCircleRoundedIcon
-          titleAccess={merchantText.nameAvailable}
-          sx={{ color: "success.main", fontSize: 22 }}
-        />
-      </InputAdornment>
-    );
-  }
-  return null;
+  if (!status) return null;
+  const { Icon, color, label } = nameStatusIcons[status];
+  return (
+    <InputAdornment position="end">
+      <Icon titleAccess={label} sx={{ color, fontSize: 22 }} />
+    </InputAdornment>
+  );
 }
+
+const nameStatusIcons = {
+  available: {
+    Icon: CheckCircleRoundedIcon,
+    color: "success.main",
+    label: merchantText.nameAvailable,
+  },
+  exists: {
+    Icon: ErrorRoundedIcon,
+    color: "error.main",
+    label: merchantText.nameExists,
+  },
+  preset: {
+    Icon: AutoAwesomeRoundedIcon,
+    color: "warning.main",
+    label: merchantText.namePresetFound,
+  },
+} as const;

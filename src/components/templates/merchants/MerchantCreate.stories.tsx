@@ -56,3 +56,11 @@ export const NameAvailable: Story = {
   name: "名称可以新增（#1505）",
   args: { initialName: "街角的小店" },
 };
+
+export const NameChecking: Story = {
+  name: "名称检查中（#1505）",
+  args: {
+    initialName: "ドン",
+    matchPresetAction: () => new Promise<never>(() => {}),
+  },
+};

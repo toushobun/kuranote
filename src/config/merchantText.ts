@@ -16,6 +16,7 @@ export const merchantText = {
   nameAvailable: "可以新增",
   nameChecking: "检查中",
   nameExists: "该商家已存在",
+  namePresetFound: "有预设商家",
   aliasEmptyError: "请输入非空的别名。",
   aliasEmptyHint: "还没有别名。",
   archiveAliasConfirmTitleFor: (name: string) => `删除别名「${name}」？`,

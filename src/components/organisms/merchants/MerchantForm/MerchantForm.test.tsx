@@ -217,6 +217,7 @@ describe("MerchantForm 名称对上预设商家（#1505）", () => {
 
     const hint = await findHint();
     expect(hint).toHaveTextContent("罗森 · LAWSON · 便利店");
+    expect(screen.getByRole("img", { name: "有预设商家" })).toBeInTheDocument();
     expect(matchPresetAction).toHaveBeenCalledWith("罗森");
   });
 
@@ -313,7 +314,12 @@ describe("MerchantForm 名称对上预设商家（#1505）", () => {
     await waitFor(() => expect(matchPresetAction).toHaveBeenCalled());
     finish();
 
-    expect(await screen.findByText("该商家已存在")).toBeVisible();
+    expect(
+      await screen.findByRole("img", { name: "该商家已存在" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/商家名称/)).toHaveAccessibleDescription(
+      "该商家已存在",
+    );
     expect(screen.getByLabelText(/商家名称/)).toHaveAttribute(
       "aria-invalid",
       "true",
