@@ -1,6 +1,8 @@
 import { revalidatePath } from "next/cache";
 
 import {
+  accountDetailPagePath,
+  categoryDetailPagePath,
   merchantDetailPagePath,
   routePaths,
   transactionEditPagePath,
@@ -14,6 +16,8 @@ export function revalidateTransactionMutation() {
   // 从定期记账「待记账」保存的记录会让待记账消失（#1350）。
   revalidatePath(routePaths.recurring);
   revalidatePath(transactionEditPagePath, "page");
-  // 商家消费详情页的合计与明细（#1502）。
+  // 商家 / 分类 / 账户详情页的合计与明细（#1502、#1528）。
   revalidatePath(merchantDetailPagePath, "page");
+  revalidatePath(categoryDetailPagePath, "page");
+  revalidatePath(accountDetailPagePath, "page");
 }

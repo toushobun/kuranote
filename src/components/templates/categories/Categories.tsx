@@ -1,17 +1,22 @@
 "use client";
 
+import { useState } from "react";
+
 import {
   categoryBatchDeleteMessages,
   categoryPageMessages,
 } from "config/categoryMessages";
 import { routePaths } from "config/paths";
+import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 
 import { CategoryForm } from "organisms/categories/CategoryForm/CategoryForm";
 import { CategoryList } from "organisms/categories/CategoryList/CategoryList";
 import {
   CategoryListToolbar,
+  getCategoryListHref,
   useCategoryListFilters,
 } from "organisms/categories/CategoryList/CategoryListToolbar";
+import type { CategoryEditRequest } from "organisms/categories/CategoryList/useCategoryEditFromUrl";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListSelectionHeader } from "organisms/listSelection/ListSelectionHeader";
 import { useBatchArchiveDelete } from "organisms/listSelection/useListBatchDelete";
@@ -37,6 +42,8 @@ type CategoriesTemplateProps = {
   createState?: CategoryActionState;
   /** 多选删除小分类（#1327）。 */
   deleteCategoriesAction?: BatchArchiveAction;
+  /** 从分类详情页的铅笔进来时要打开的编辑（#1528）。 */
+  editRequest?: CategoryEditRequest;
   ledgerId: string;
   loadRecordCountsAction: CategoryRecordCountsLoadAction;
   mergeCategoryAction: CategoryAction;
@@ -62,6 +69,7 @@ export function CategoriesTemplate({
   createCategoryAction,
   createState,
   deleteCategoriesAction,
+  editRequest,
   ledgerId,
   loadRecordCountsAction,
   mergeCategoryAction,
@@ -83,6 +91,10 @@ export function CategoriesTemplate({
   });
   const { selection } = batchDelete;
   const filters = useCategoryListFilters();
+  // 从分类详情返回时回到刚才的滚动位置。
+  const listHref = getCategoryListHref(filters);
+  const [initialListHref] = useState(listHref);
+  useReturnScrollRestore(initialListHref, listHref);
 
   return (
     <>
@@ -131,6 +143,7 @@ export function CategoriesTemplate({
             archiveState={archiveState}
             canManageCategories={canManageCategories}
             categories={categories}
+            editRequest={editRequest}
             filters={filters}
             ledgerId={ledgerId}
             loadRecordCountsAction={loadRecordCountsAction}

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   loadAccountCreateView,
+  loadAccountDetailView,
   loadAccountEditView,
   loadAccountsView,
 } from "internal/account/adapter/next/loadAccountsView";
@@ -184,5 +185,32 @@ describe("loadAccountEditView", () => {
       "NEXT_NOT_FOUND",
     );
     expect(mocks.getView).not.toHaveBeenCalled();
+  });
+});
+
+describe("loadAccountDetailView", () => {
+  beforeEach(mockCurrentLedger);
+
+  it("返回该账户与是否能管理；只读成员也能看", async () => {
+    mocks.getView.mockResolvedValue({
+      ...manageableView,
+      canManageAccounts: false,
+    });
+
+    await expect(loadAccountDetailView(accountId)).resolves.toEqual({
+      account: manageableView.accounts[0],
+      canManageAccounts: false,
+    });
+  });
+
+  it("没有这个账户或 ID 不是 UUID 时显示 404", async () => {
+    mocks.getView.mockResolvedValue({ ...manageableView, accounts: [] });
+
+    await expect(loadAccountDetailView(accountId)).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
+    await expect(loadAccountDetailView("not-a-uuid")).rejects.toThrow(
+      "NEXT_NOT_FOUND",
+    );
   });
 });

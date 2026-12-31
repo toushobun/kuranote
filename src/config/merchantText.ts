@@ -133,17 +133,5 @@ export const merchantBatchDeleteMessages = {
 
 /** 商家消费详情页（#1502）。 */
 export const merchantDetailMessages = {
-  back: "返回",
-  countLabel: "笔数",
-  countValue: (count: number) => `${count} 笔`,
-  edit: (name: string) => `编辑${name}`,
-  latestLabel: "最近一次",
-  monthlyAverageLabel: "月均",
-  monthLabel: (month: number) => `${month}月`,
-  nextYear: "下一年",
-  previousYear: "上一年",
   summaryCardLabel: (name: string) => `${name}的消费详情`,
-  totalLabels: { expense: "累计支出", income: "累计收入" },
-  monthlyTitles: { expense: "每月支出", income: "每月收入" },
-  yearLabel: (year: number) => `${year}年`,
 } as const;

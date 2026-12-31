@@ -218,7 +218,7 @@ describe("Account Server Actions", () => {
       ledgerId,
       userId,
     });
-    expect(mocks.revalidatePath).toHaveBeenCalledTimes(3);
+    expect(mocks.revalidatePath).toHaveBeenCalledTimes(4);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/accounts");
   });
 

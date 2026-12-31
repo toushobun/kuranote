@@ -10,11 +10,15 @@ import type {
 import type { TransactionReadDependencies } from "internal/transaction/service/read/transactionContext";
 
 import {
-  loadMerchantSpendingSummary,
   loadMerchantSpendingTotals,
-} from "./merchantSpending";
+  loadSpendingRanking,
+  loadSpendingSummary,
+} from "./spending";
 
 const merchantId = "00000000-0000-4000-8000-000000000001";
+const accountId = "00000000-0000-4000-8000-000000000002";
+const parentCategoryId = "00000000-0000-4000-8000-000000000003";
+const merchant = { id: merchantId, kind: "merchant" } as const;
 const currentLedger: CurrentLedger = {
   baseCurrency: "JPY",
   currentUserId: "user-1",
@@ -71,7 +75,7 @@ function sampleRows(input: LoadInput) {
   return [row("2026-12", 7880, 3), row("2026-08", 12120, 2)];
 }
 
-describe("loadMerchantSpendingSummary", () => {
+describe("loadSpendingSummary", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     // 东京时间 2026-12-29。
@@ -82,10 +86,10 @@ describe("loadMerchantSpendingSummary", () => {
   it("返回累计、最近一笔、第一笔所在月份与最近一年的 12 个月", async () => {
     const { dependencies } = createDependencies(sampleRows);
 
-    const summary = await loadMerchantSpendingSummary(
+    const summary = await loadSpendingSummary(
       dependencies,
       currentLedger,
-      merchantId,
+      merchant,
     );
 
     expect(summary).toMatchObject({
@@ -111,16 +115,16 @@ describe("loadMerchantSpendingSummary", () => {
   it("指定有记录的年份时读这一年；没有记录的年份按最近一年", async () => {
     const { dependencies } = createDependencies(sampleRows);
 
-    const older = await loadMerchantSpendingSummary(
+    const older = await loadSpendingSummary(
       dependencies,
       currentLedger,
-      merchantId,
+      merchant,
       2025,
     );
-    const missing = await loadMerchantSpendingSummary(
+    const missing = await loadSpendingSummary(
       dependencies,
       currentLedger,
-      merchantId,
+      merchant,
       2019,
     );
 
@@ -133,10 +137,10 @@ describe("loadMerchantSpendingSummary", () => {
   it("没有记录时金额为 0、没有年份", async () => {
     const { dependencies } = createDependencies(() => []);
 
-    const summary = await loadMerchantSpendingSummary(
+    const summary = await loadSpendingSummary(
       dependencies,
       currentLedger,
-      merchantId,
+      merchant,
     );
 
     expect(summary).toMatchObject({
@@ -147,6 +151,110 @@ describe("loadMerchantSpendingSummary", () => {
       transactionCount: 0,
       years: [],
     });
+  });
+});
+
+describe("loadSpendingSummary 分类 / 账户", () => {
+  it("大分类按大分类筛选读取，累计取大分类那一组", async () => {
+    const { dependencies, loadGroupSummaries } = createDependencies((input) =>
+      input.groupBy === "parentCategory"
+        ? [row(parentCategoryId, 5000, 3)]
+        : input.groupBy === "year"
+          ? [row("2026", 5000, 3)]
+          : [row("2026-12", 5000, 3)],
+    );
+
+    const summary = await loadSpendingSummary(dependencies, currentLedger, {
+      id: parentCategoryId,
+      kind: "parentCategory",
+    });
+
+    expect(summary).toMatchObject({ expense: "5000", transactionCount: 3 });
+    for (const [input] of loadGroupSummaries.mock.calls) {
+      expect(input).toMatchObject({ parentCategoryId, recordType: "all" });
+      expect(input.merchantId).toBeUndefined();
+    }
+  });
+
+  it("账户的累计用各年（账本币种）合计相加，最近一笔取账户那一组", async () => {
+    const { dependencies } = createDependencies((input) => {
+      if (input.groupBy === "account") {
+        // 按账户分组是账户币种，不用它的金额。
+        return [
+          {
+            ...row(accountId, 99, 9, "2026-12-30T00:00:00.000Z"),
+            group_currency: "USD",
+          },
+        ];
+      }
+      if (input.groupBy === "year") {
+        return [
+          { ...row("2026", 1000.1, 3), income: "300" },
+          { ...row("2025", 2000.2, 2), missing_rate_count: 1 },
+        ];
+      }
+      return [row("2026-12", 1000.1, 3)];
+    });
+
+    const summary = await loadSpendingSummary(dependencies, currentLedger, {
+      id: accountId,
+      kind: "account",
+    });
+
+    expect(summary).toMatchObject({
+      currency: "JPY",
+      expense: "3000.3",
+      income: "300",
+      latestTransactionAt: "2026-12-30T00:00:00.000Z",
+      missingRateCount: 1,
+      transactionCount: 5,
+    });
+  });
+});
+
+describe("loadSpendingRanking", () => {
+  it("按小分类、按商家读出累计收支，去掉无商家", async () => {
+    const { dependencies, loadGroupSummaries } = createDependencies((input) =>
+      input.groupBy === "category"
+        ? [{ ...row("c1", 800, 2), group_label: "午餐" }]
+        : [
+            { ...row(merchantId, 600, 1), group_label: "吉野家" },
+            row("unknown", 50, 1),
+          ],
+    );
+
+    const ranking = await loadSpendingRanking(dependencies, currentLedger, {
+      id: accountId,
+      kind: "account",
+    });
+
+    expect(ranking).toEqual({
+      categories: [
+        {
+          expense: "800",
+          id: "c1",
+          income: "0",
+          name: "午餐",
+          transactionCount: 2,
+        },
+      ],
+      currency: "JPY",
+      merchants: [
+        {
+          expense: "600",
+          id: merchantId,
+          income: "0",
+          name: "吉野家",
+          transactionCount: 1,
+        },
+      ],
+    });
+    expect(loadGroupSummaries).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId, groupBy: "category", offset: 0 }),
+    );
+    expect(loadGroupSummaries).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId, groupBy: "merchant", offset: 0 }),
+    );
   });
 });
 

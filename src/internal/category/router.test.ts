@@ -273,7 +273,7 @@ describe("category router", () => {
       type: "expense",
       userId,
     });
-    expect(revalidatePath).toHaveBeenCalledTimes(3);
+    expect(revalidatePath).toHaveBeenCalledTimes(6);
   });
 
   it("Service 失败时返回统一应用错误且不触发缓存失效", async () => {

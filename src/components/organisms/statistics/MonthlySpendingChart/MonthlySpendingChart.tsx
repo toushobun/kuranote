@@ -7,37 +7,34 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { merchantDetailMessages } from "config/merchantText";
+import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { AmountBarChart } from "molecules/ui/AmountBarChart/AmountBarChart";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { statisticsCardTitleSx } from "organisms/statistics/statisticsStyles";
 import { designTokens } from "theme/theme";
-import type { MerchantSpendingSummary } from "types/transactions";
-import type { MerchantSpendingFlow } from "utils/merchantSpending";
+import type { SpendingSummary } from "types/transactions";
+import type { SpendingFlow } from "utils/spendingSummary";
 
-type MerchantMonthlySpendingChartProps = {
-  flow: MerchantSpendingFlow;
+type MonthlySpendingChartProps = {
+  flow: SpendingFlow;
   /** 切换年份读取中：柱子换成骨架。 */
   loading?: boolean;
   onChangeYear: (year: number) => void;
   onSelectMonth: (monthIndex: number) => void;
   selectedMonthIndex: number;
-  summary: Pick<
-    MerchantSpendingSummary,
-    "currency" | "months" | "year" | "years"
-  >;
+  summary: Pick<SpendingSummary, "currency" | "months" | "year" | "years">;
 };
 
-/** 商家每月收支柱状图：‹ 年份 › 切换，点有记录的月份加深并让下方明细跳到那个月。 */
-export function MerchantMonthlySpendingChart({
+/** 商家 / 分类 / 账户每月收支柱状图：‹ 年份 › 切换，点有记录的月份加深并让下方明细跳到那个月。 */
+export function MonthlySpendingChart({
   flow,
   loading = false,
   onChangeYear,
   onSelectMonth,
   selectedMonthIndex,
   summary,
-}: MerchantMonthlySpendingChartProps) {
-  const title = merchantDetailMessages.monthlyTitles[flow];
+}: MonthlySpendingChartProps) {
+  const title = spendingDetailMessages.monthlyTitles[flow];
   // years 从新到旧。
   const yearIndex = summary.years.indexOf(summary.year);
   const olderYear = yearIndex >= 0 ? summary.years[yearIndex + 1] : undefined;
@@ -54,7 +51,7 @@ export function MerchantMonthlySpendingChart({
         </Typography>
         <Stack direction="row" sx={{ alignItems: "center" }}>
           <IconButton
-            aria-label={merchantDetailMessages.previousYear}
+            aria-label={spendingDetailMessages.previousYear}
             disabled={loading || olderYear === undefined}
             onClick={() => olderYear !== undefined && onChangeYear(olderYear)}
             size="small"
@@ -62,10 +59,10 @@ export function MerchantMonthlySpendingChart({
             <ChevronLeftRoundedIcon />
           </IconButton>
           <Typography sx={yearSx}>
-            {merchantDetailMessages.yearLabel(summary.year)}
+            {spendingDetailMessages.yearLabel(summary.year)}
           </Typography>
           <IconButton
-            aria-label={merchantDetailMessages.nextYear}
+            aria-label={spendingDetailMessages.nextYear}
             disabled={loading || newerYear === undefined}
             onClick={() => newerYear !== undefined && onChangeYear(newerYear)}
             size="small"
@@ -83,13 +80,13 @@ export function MerchantMonthlySpendingChart({
         />
       ) : (
         <AmountBarChart
-          ariaLabel={`${merchantDetailMessages.yearLabel(summary.year)}${title}`}
+          ariaLabel={`${spendingDetailMessages.yearLabel(summary.year)}${title}`}
           barGap={6}
           barMaxWidth={16}
           bars={summary.months.map((month, index) => ({
             amount: Number(month[flow]),
             label: String(index + 1),
-            name: merchantDetailMessages.monthLabel(index + 1),
+            name: spendingDetailMessages.monthLabel(index + 1),
           }))}
           currency={summary.currency}
           height={chartHeight}

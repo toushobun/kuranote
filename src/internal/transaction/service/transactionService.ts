@@ -73,13 +73,16 @@ import {
   loadStep4TransactionGroupView,
 } from "internal/transaction/service/read/groupLoaders";
 import {
-  loadMerchantSpendingSummary,
   loadMerchantSpendingTotals,
-} from "internal/transaction/service/read/merchantSpending";
+  loadSpendingRanking,
+  loadSpendingSummary,
+} from "internal/transaction/service/read/spending";
 import type {
-  MerchantSpendingSummary,
   MerchantSpendingTotal,
-} from "internal/transaction/entity/merchantSpending";
+  SpendingRanking,
+  SpendingSubject,
+  SpendingSummary,
+} from "internal/transaction/entity/spending";
 import {
   loadTransactionSearchGroupItems,
   loadTransactionSearchGroupPage,
@@ -170,12 +173,17 @@ export interface TransactionService {
     kind: "refund" | "reimbursement",
     input: TransactionLinkCandidatePageInput,
   ): Promise<TransactionLinkCandidatePage>;
-  /** 商家消费详情页（#1502）：累计与所选年份每月的收支。 */
-  getMerchantSpendingSummary(
+  /** 消费详情页（#1502 商家、#1528 分类 / 账户）：累计与所选年份每月的收支。 */
+  getSpendingSummary(
     currentLedger: CurrentLedger,
-    merchantId: string,
+    subject: SpendingSubject,
     year?: number,
-  ): Promise<MerchantSpendingSummary>;
+  ): Promise<SpendingSummary>;
+  /** 消费详情页排行（#1528）：累计按小分类、按商家的收支。 */
+  getSpendingRanking(
+    currentLedger: CurrentLedger,
+    subject: SpendingSubject,
+  ): Promise<SpendingRanking>;
   /** 明细筛选 / 搜索结果里各商家的合计（#1502）。 */
   getMerchantSpendingTotals(
     currentLedger: CurrentLedger,
@@ -603,12 +611,20 @@ export function createTransactionService({
       );
     },
 
-    async getMerchantSpendingSummary(currentLedger, merchantId, year) {
-      return loadMerchantSpendingSummary(
+    async getSpendingSummary(currentLedger, subject, year) {
+      return loadSpendingSummary(
         getReadDependencies(),
         await requireReadLedger(currentLedger),
-        merchantId,
+        subject,
         year,
+      );
+    },
+
+    async getSpendingRanking(currentLedger, subject) {
+      return loadSpendingRanking(
+        getReadDependencies(),
+        await requireReadLedger(currentLedger),
+        subject,
       );
     },
 

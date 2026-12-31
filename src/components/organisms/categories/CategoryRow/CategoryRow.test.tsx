@@ -29,7 +29,7 @@ const systemChild: Category = {
 };
 
 describe("CategoryRow", () => {
-  it("点整行打开编辑，右侧拖动把手传递指针操作", () => {
+  it("点整行进分类详情，铅笔打开编辑，右侧拖动把手传递指针操作", () => {
     const onEdit = vi.fn();
     const onPointerDown = vi.fn();
     render(
@@ -37,6 +37,7 @@ describe("CategoryRow", () => {
         canManageCategories
         caption="餐饮"
         category={category}
+        detailHref="/categories/c-103"
         handleProps={{ onPointerDown }}
         onEdit={onEdit}
       />,
@@ -44,6 +45,10 @@ describe("CategoryRow", () => {
 
     expect(findKuraItemIcon(document.body, "noodles")).toBeInTheDocument();
     expect(screen.getByText("餐饮")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "外食的统计" })).toHaveAttribute(
+      "href",
+      "/categories/c-103",
+    );
     fireEvent.click(screen.getByRole("button", { name: "编辑外食" }));
     expect(onEdit).toHaveBeenCalledExactlyOnceWith(category);
 
@@ -52,11 +57,12 @@ describe("CategoryRow", () => {
     expect(onPointerDown).toHaveBeenCalledOnce();
   });
 
-  it("系统分类显示「系统」，不能点开编辑但能排序", () => {
+  it("系统分类显示「系统」，能看统计、不能编辑但能排序", () => {
     render(
       <CategoryRow
         canManageCategories
         category={systemChild}
+        detailHref="/categories/c-104"
         handleProps={{}}
         onEdit={vi.fn()}
       />,
@@ -65,21 +71,27 @@ describe("CategoryRow", () => {
     expect(screen.getByText("系统")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "编辑手续费" })).toBeNull();
     expect(
+      screen.getByRole("link", { name: "手续费的统计" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("button", { name: "调整手续费排序" }),
     ).toBeInTheDocument();
   });
 
-  it("只读时不能编辑也不能排序", () => {
+  it("只读时只能看统计，不能编辑也不能排序", () => {
     render(
       <CategoryRow
         canManageCategories={false}
         category={category}
+        detailHref="/categories/c-103"
         handleProps={{}}
         onEdit={vi.fn()}
       />,
     );
 
-    expect(screen.getByText("外食")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "外食的统计" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button")).toBeNull();
   });
 });
@@ -93,12 +105,14 @@ describe("CategoryRow 多选（#1327）", () => {
         <CategoryRow
           canManageCategories
           category={category}
+          detailHref="/categories/c-103"
           handleProps={{}}
           onEdit={onEdit}
         />
         <CategoryRow
           canManageCategories
           category={systemChild}
+          detailHref="/categories/c-104"
           handleProps={{}}
           onEdit={onEdit}
         />
@@ -124,7 +138,7 @@ describe("CategoryRow 多选（#1327）", () => {
     const onEdit = vi.fn();
     render(<SelectableRows onEdit={onEdit} />);
 
-    const row = screen.getByRole("button", { name: "编辑外食" });
+    const row = screen.getByRole("link", { name: "外食的统计" });
     touch(row, "down");
     act(() =>
       vi.advanceTimersByTime(designTokens.motion.navigationPush.longPressDelay),

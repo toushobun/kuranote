@@ -1,5 +1,5 @@
 import type {
-  MerchantSpendingSummary,
+  SpendingSummary,
   MerchantSpendingTotal,
 } from "types/transactions";
 
@@ -7,10 +7,10 @@ const monthlyExpense = [
   9820, 11240, 8650, 12980, 10310, 9470, 14820, 13260, 9940, 11780, 10620, 7880,
 ];
 
-/** 商家消费详情（#1502）的测试 / Storybook 数据：2025 年 3 月开始记，2026 年每月都有。 */
-export function createMerchantSpendingSummary(
-  overrides: Partial<MerchantSpendingSummary> = {},
-): MerchantSpendingSummary {
+/** 消费详情（#1502、#1528）的测试 / Storybook 数据：2025 年 3 月开始记，2026 年每月都有。 */
+export function createSpendingSummary(
+  overrides: Partial<SpendingSummary> = {},
+): SpendingSummary {
   return {
     currency: "JPY",
     expense: "340028",

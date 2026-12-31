@@ -24,7 +24,7 @@ import {
   createStoryQueueEntry,
   StoryTransactionSaveQueue,
 } from "organisms/transactions/TransactionSaveQueue/transactionSaveQueue.storyUtils";
-import { createMerchantSpendingTotal } from "test/mocks/merchantSpending";
+import { createMerchantSpendingTotal } from "test/mocks/spending";
 
 import { TransactionSearchTemplate } from "./TransactionSearch";
 import { transactionSearchDebounceMs } from "./useTransactionSearch";

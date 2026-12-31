@@ -75,26 +75,18 @@ describe("AccountList", () => {
     expect(within(container).getByText("PayPay")).toBeInTheDocument();
   });
 
-  it("能管理账户时点账户进入编辑账户页", () => {
-    const { container } = render(
-      <AccountList {...baseProps} accounts={[baseAccount]} />,
-    );
-
-    expect(within(container).getByRole("link")).toHaveAttribute(
-      "href",
-      `/accounts/${baseAccount.id}/edit`,
-    );
-  });
-
-  it("不能管理账户时账户卡片不是链接", () => {
+  it("点账户进入账户详情页，带上返回的网址", () => {
     const { container } = render(
       <AccountList
         {...baseProps}
         accounts={[baseAccount]}
-        canManageAccounts={false}
+        returnTo="/accounts?type=bank"
       />,
     );
 
-    expect(within(container).queryByRole("link")).toBeNull();
+    expect(within(container).getByRole("link")).toHaveAttribute(
+      "href",
+      `/accounts/${baseAccount.id}?returnTo=%2Faccounts%3Ftype%3Dbank`,
+    );
   });
 });

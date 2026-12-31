@@ -1,16 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createMerchantSpendingSummary } from "test/mocks/merchantSpending";
+import { createSpendingSummary } from "test/mocks/spending";
 
-import { MerchantMonthlySpendingChart } from "./MerchantMonthlySpendingChart";
+import { MonthlySpendingChart } from "./MonthlySpendingChart";
 
 function renderChart(
-  summary = createMerchantSpendingSummary(),
+  summary = createSpendingSummary(),
   handlers = { onChangeYear: vi.fn(), onSelectMonth: vi.fn() },
 ) {
   render(
-    <MerchantMonthlySpendingChart
+    <MonthlySpendingChart
       flow="expense"
       selectedMonthIndex={11}
       summary={summary}
@@ -20,14 +20,12 @@ function renderChart(
   return handlers;
 }
 
-describe("MerchantMonthlySpendingChart", () => {
+describe("MonthlySpendingChart", () => {
   it("点有记录的月份回传下标，没有记录的月份点了不动", () => {
-    const months = createMerchantSpendingSummary().months.map((month, index) =>
+    const months = createSpendingSummary().months.map((month, index) =>
       index === 2 ? { ...month, expense: "0", transactionCount: 0 } : month,
     );
-    const { onSelectMonth } = renderChart(
-      createMerchantSpendingSummary({ months }),
-    );
+    const { onSelectMonth } = renderChart(createSpendingSummary({ months }));
 
     expect(screen.getByRole("button", { name: "12月 ¥7,880" })).toHaveAttribute(
       "aria-pressed",

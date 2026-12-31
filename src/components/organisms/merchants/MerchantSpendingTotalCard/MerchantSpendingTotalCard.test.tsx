@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createMerchantSpendingTotal } from "test/mocks/merchantSpending";
+import { createMerchantSpendingTotal } from "test/mocks/spending";
 import { navigationLocationMock } from "test/mocks/navigation";
 
 vi.mock("next/navigation", () => import("test/mocks/navigation"));

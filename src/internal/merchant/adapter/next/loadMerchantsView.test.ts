@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   createServerRequestDependencies: vi.fn(),
   getCurrentLedgerOrRedirect: vi.fn(),
   list: vi.fn(),
+  listActiveOptions: vi.fn(),
 }));
 
 vi.mock("internal/container", () => ({
@@ -19,7 +20,7 @@ vi.mock("internal/shared/context/createServerRequestDependencies", () => ({
   createServerRequestDependencies: mocks.createServerRequestDependencies,
 }));
 
-import { loadMerchantsView } from "./loadMerchantsView";
+import { loadMerchantOptions, loadMerchantsView } from "./loadMerchantsView";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
 
@@ -35,7 +36,12 @@ describe("loadMerchantsView", () => {
       tags: [],
     });
     mocks.createRequestContainer.mockReturnValue({
-      merchant: { service: { list: mocks.list } },
+      merchant: {
+        service: {
+          list: mocks.list,
+          listActiveOptions: mocks.listActiveOptions,
+        },
+      },
     });
   });
 
@@ -47,5 +53,20 @@ describe("loadMerchantsView", () => {
       tagId: null,
     });
     expect(view.ledgerId).toBe(ledgerId);
+  });
+});
+
+describe("loadMerchantOptions", () => {
+  it("读取当前账本使用中商家的名称与头像", async () => {
+    const options = [{ icon_url: null, id: "m-1", name: "吉野家" }];
+    mocks.getCurrentLedgerOrRedirect.mockResolvedValue({ id: ledgerId });
+    mocks.createServerRequestDependencies.mockResolvedValue({});
+    mocks.createRequestContainer.mockReturnValue({
+      merchant: { service: { listActiveOptions: mocks.listActiveOptions } },
+    });
+    mocks.listActiveOptions.mockResolvedValue(options);
+
+    await expect(loadMerchantOptions()).resolves.toEqual(options);
+    expect(mocks.listActiveOptions).toHaveBeenCalledWith({ ledgerId });
   });
 });

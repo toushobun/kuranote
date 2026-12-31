@@ -13,3 +13,14 @@ export async function loadMerchantsView() {
   );
   return { ...view, ledgerId: currentLedger.id };
 }
+
+/** 使用中商家的名称与头像；分类 / 账户详情页的商家排行用它显示头像（#1528）。 */
+export async function loadMerchantOptions() {
+  const [currentLedger, dependencies] = await Promise.all([
+    getCurrentLedgerOrRedirect(),
+    createServerRequestDependencies(),
+  ]);
+  return createRequestContainer(
+    dependencies,
+  ).merchant.service.listActiveOptions({ ledgerId: currentLedger.id });
+}

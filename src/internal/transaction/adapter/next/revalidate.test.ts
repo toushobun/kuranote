@@ -3,6 +3,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  accountDetailPagePath,
+  categoryDetailPagePath,
   merchantDetailPagePath,
   routePaths,
   transactionEditPagePath,
@@ -28,9 +30,12 @@ describe("revalidateTransactionMutation", () => {
       transactionEditPagePath,
       "page",
     );
-    expect(mocks.revalidatePath).toHaveBeenCalledWith(
+    for (const detailPath of [
       merchantDetailPagePath,
-      "page",
-    );
+      categoryDetailPagePath,
+      accountDetailPagePath,
+    ]) {
+      expect(mocks.revalidatePath).toHaveBeenCalledWith(detailPath, "page");
+    }
   });
 });

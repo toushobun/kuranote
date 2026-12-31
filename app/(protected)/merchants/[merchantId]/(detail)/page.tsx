@@ -1,15 +1,16 @@
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
-import { routePaths } from "config/paths";
+import { merchantDetailHref, merchantEditHref, routePaths } from "config/paths";
 import { loadMerchantProfileView } from "internal/merchant/adapter/next/loadMerchantEditorViews";
 import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import {
-  loadMerchantSpendingSummary,
-  loadMerchantTransactionGroupItems,
-  loadMerchantTransactionGroupPage,
-  loadMerchantTransactionGroupView,
+  loadSpendingSummary,
+  loadSpendingTransactionGroupItems,
+  loadSpendingTransactionGroupPage,
+  loadSpendingTransactionGroupView,
 } from "internal/transaction/adapter/next/loadTransactionViews";
 import { getSafeNextPath } from "lib/navigation/safeNextPath";
-import { MerchantDetailTemplate } from "templates/merchants/MerchantDetail";
+import { MerchantSpendingHero } from "organisms/merchants/MerchantSpendingHero/MerchantSpendingHero";
+import { SpendingDetailTemplate } from "templates/statistics/SpendingDetail";
 
 export default async function MerchantDetailPage({
   params,
@@ -24,27 +25,45 @@ export default async function MerchantDetailPage({
     searchParams,
   ]);
   if (noLedgerPage) return noLedgerPage;
+  const subject = { id: merchantId, kind: "merchant" } as const;
   const [profile, summary, timeGroupView] = await Promise.all([
     loadMerchantProfileView(merchantId),
-    loadMerchantSpendingSummary(merchantId),
-    loadMerchantTransactionGroupView(merchantId),
+    loadSpendingSummary(subject),
+    loadSpendingTransactionGroupView(subject),
   ]);
+  const backHref = getSafeNextPath(returnTo) ?? routePaths.merchants;
 
   return (
-    <MerchantDetailTemplate
-      backHref={getSafeNextPath(returnTo) ?? routePaths.merchants}
-      canManageMerchants={profile.canManageMerchants}
+    <SpendingDetailTemplate
+      backHref={backHref}
       deleteTransactionsAction={voidTransactions}
-      loadGroupItemsAction={loadMerchantTransactionGroupItems.bind(
+      hero={
+        <MerchantSpendingHero
+          editHref={
+            profile.canManageMerchants
+              ? merchantEditHref(
+                  merchantId,
+                  // 编辑页返回 / 保存后回到详情页，详情页的「返回」仍回原来的地方。
+                  merchantDetailHref(
+                    merchantId,
+                    backHref === routePaths.merchants ? null : backHref,
+                  ),
+                )
+              : undefined
+          }
+          merchant={profile.merchant}
+          summary={summary}
+        />
+      }
+      loadGroupItemsAction={loadSpendingTransactionGroupItems.bind(
         null,
-        merchantId,
+        subject,
       )}
-      loadMoreGroupsAction={loadMerchantTransactionGroupPage.bind(
+      loadMoreGroupsAction={loadSpendingTransactionGroupPage.bind(
         null,
-        merchantId,
+        subject,
       )}
-      loadSummaryAction={loadMerchantSpendingSummary.bind(null, merchantId)}
-      merchant={profile.merchant}
+      loadSummaryAction={loadSpendingSummary.bind(null, subject)}
       summary={summary}
       timeGroupView={timeGroupView}
     />
