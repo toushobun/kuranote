@@ -301,6 +301,55 @@ export function merchantDetailHref(
 /** 商家消费详情页的路由模式，用于记录增删改后让各商家详情页重新读取。 */
 export const merchantDetailPagePath = `${routePaths.merchants}/[merchantId]`;
 
+/** 分类管理列表（带支出 / 收入与搜索词）。 */
+export function categoriesListHref(
+  type?: string | null,
+  query?: string | null,
+) {
+  return routeWithQuery(routePaths.categories, {
+    [listViewParams.type]: type,
+    [listViewParams.query]: query?.trim(),
+  });
+}
+
+/** 分类管理打开某个分类的编辑弹窗（#1528，从分类详情页的铅笔进入）。 */
+export const categoryEditParam = "edit";
+
+export function categoryEditHref(
+  categoryId: string,
+  type: string,
+  returnTo?: string | null,
+) {
+  return routeWithQuery(routePaths.categories, {
+    [categoryEditParam]: categoryId,
+    [listViewParams.type]: type,
+    returnTo,
+  });
+}
+
+/** 分类详情页（#1528）：大分类、小分类共用。 */
+export function categoryDetailHref(
+  categoryId: string,
+  returnTo?: string | null,
+) {
+  return withReturnTo(
+    `${routePaths.categories}/${encodeURIComponent(categoryId)}`,
+    returnTo,
+  );
+}
+
+export const categoryDetailPagePath = `${routePaths.categories}/[categoryId]`;
+
+/** 账户详情页（#1528）。 */
+export function accountDetailHref(accountId: string, returnTo?: string | null) {
+  return withReturnTo(
+    `${routePaths.accounts}/${encodeURIComponent(accountId)}`,
+    returnTo,
+  );
+}
+
+export const accountDetailPagePath = `${routePaths.accounts}/[accountId]`;
+
 export function recurringEditHref(recurringEntryId: string) {
   return `${routePaths.recurring}/${recurringEntryId}`;
 }

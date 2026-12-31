@@ -197,14 +197,14 @@ describe("AccountsTemplate", () => {
     ).toBeNull();
   });
 
-  it("点账户卡片进入编辑账户页", () => {
+  it("点账户卡片进入账户详情页", () => {
     const { container } = renderWithUserTheme(
       <AccountsTemplate {...baseProps} accounts={[bankAccount]} />,
     );
 
     expect(
       within(container).getByRole("link", { name: /三菱UFJ银行/ }),
-    ).toHaveAttribute("href", `/accounts/${bankAccount.id}/edit`);
+    ).toHaveAttribute("href", `/accounts/${bankAccount.id}`);
   });
 
   it("类型筛选写进网址，点进账户再返回时保持筛选", () => {
@@ -219,7 +219,7 @@ describe("AccountsTemplate", () => {
       within(container).getByRole("link", { name: /三菱UFJ银行/ }),
     ).toHaveAttribute(
       "href",
-      `/accounts/${bankAccount.id}/edit?returnTo=${encodeURIComponent("/accounts?type=bank")}`,
+      `/accounts/${bankAccount.id}?returnTo=${encodeURIComponent("/accounts?type=bank")}`,
     );
   });
 
@@ -239,6 +239,6 @@ describe("AccountsTemplate", () => {
     );
     expect(
       within(container).getByRole("link", { name: /三菱UFJ银行/ }),
-    ).toHaveAttribute("href", `/accounts/${bankAccount.id}/edit`);
+    ).toHaveAttribute("href", `/accounts/${bankAccount.id}`);
   });
 });

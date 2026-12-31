@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createMerchantSpendingSummary } from "test/mocks/merchantSpending";
+import { createSpendingSummary } from "test/mocks/spending";
 import type {
   TransactionGroupSummaryItem,
   TransactionMonthPage,
@@ -16,14 +16,7 @@ import type {
 
 vi.mock("next/navigation", () => import("test/mocks/navigation"));
 
-import { MerchantDetailTemplate } from "./MerchantDetail";
-
-const merchant = {
-  display_name: "7-Eleven",
-  icon_url: null,
-  id: "m-1",
-  tags: [],
-};
+import { SpendingDetailTemplate } from "./SpendingDetail";
 
 function createGroup(key: string, label: string): TransactionGroupSummaryItem {
   return {
@@ -53,11 +46,11 @@ const timeGroupView: TransactionTimeGroupViewData = {
 };
 
 function renderDetail(
-  overrides: Partial<Parameters<typeof MerchantDetailTemplate>[0]> = {},
+  overrides: Partial<Parameters<typeof SpendingDetailTemplate>[0]> = {},
 ) {
   const props = {
     backHref: "/merchants",
-    canManageMerchants: true,
+    hero: <h2>午餐</h2>,
     loadGroupItemsAction: vi.fn(
       async (): Promise<TransactionMonthPage> => ({
         groups: [],
@@ -70,18 +63,17 @@ function renderDetail(
       nextOffset: null,
     })),
     loadSummaryAction: vi.fn(async (year: number) =>
-      createMerchantSpendingSummary({ year }),
+      createSpendingSummary({ year }),
     ),
-    merchant,
-    summary: createMerchantSpendingSummary(),
+    summary: createSpendingSummary(),
     timeGroupView,
     ...overrides,
   };
-  render(<MerchantDetailTemplate {...props} />);
+  render(<SpendingDetailTemplate {...props} />);
   return props;
 }
 
-describe("MerchantDetailTemplate", () => {
+describe("SpendingDetailTemplate", () => {
   beforeEach(() => {
     vi.stubGlobal(
       "IntersectionObserver",
@@ -99,25 +91,18 @@ describe("MerchantDetailTemplate", () => {
     vi.unstubAllGlobals();
   });
 
-  it("能管理商家时首卡显示编辑铅笔，编辑后回到详情页", () => {
-    renderDetail();
+  it("显示返回按钮、首卡与排行", () => {
+    renderDetail({
+      backHref: "/categories/c-1",
+      ranking: <section aria-label="排行" />,
+    });
 
-    expect(screen.getByRole("link", { name: "编辑7-Eleven" })).toHaveAttribute(
-      "href",
-      "/merchants/m-1/edit?returnTo=%2Fmerchants%2Fm-1",
-    );
     expect(screen.getByRole("link", { name: "返回" })).toHaveAttribute(
       "href",
-      "/merchants",
+      "/categories/c-1",
     );
-  });
-
-  it("普通成员不显示编辑铅笔", () => {
-    renderDetail({ canManageMerchants: false });
-
-    expect(
-      screen.queryByRole("link", { name: "编辑7-Eleven" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "午餐" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "排行" })).toBeInTheDocument();
   });
 
   it("点柱子展开明细里的那个月", async () => {

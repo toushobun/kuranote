@@ -9,7 +9,8 @@ import {
   transactionAccessErrorMessages,
 } from "internal/transaction/errors";
 import type {
-  merchantSpendingQuerySchema,
+  spendingRankingQuerySchema,
+  spendingSummaryQuerySchema,
   transactionBatchVoidRequestSchema,
   transactionGroupKeyParamsSchema,
   transactionGroupListQuerySchema,
@@ -66,19 +67,33 @@ export const listTransactionGroupItemsHandler = async (
   return c.json(page, 200);
 };
 
-export const getMerchantSpendingHandler = async (
-  c: ControllerContext<{ query: z.infer<typeof merchantSpendingQuerySchema> }>,
+export const getSpendingSummaryHandler = async (
+  c: ControllerContext<{ query: z.infer<typeof spendingSummaryQuerySchema> }>,
 ) => {
-  const { ledgerId, merchantId, year } = c.req.valid("query");
+  const { ledgerId, subjectId, subjectType, year } = c.req.valid("query");
   const { currentLedger } = await requireAccessibleLedger(c, ledgerId);
   const summary = await c
     .get("container")
-    .transaction.service.getMerchantSpendingSummary(
+    .transaction.service.getSpendingSummary(
       currentLedger,
-      merchantId,
+      { id: subjectId, kind: subjectType },
       year,
     );
   return c.json(summary, 200);
+};
+
+export const getSpendingRankingHandler = async (
+  c: ControllerContext<{ query: z.infer<typeof spendingRankingQuerySchema> }>,
+) => {
+  const { ledgerId, subjectId, subjectType } = c.req.valid("query");
+  const { currentLedger } = await requireAccessibleLedger(c, ledgerId);
+  const ranking = await c
+    .get("container")
+    .transaction.service.getSpendingRanking(currentLedger, {
+      id: subjectId,
+      kind: subjectType,
+    });
+  return c.json(ranking, 200);
 };
 
 export const searchTransactionGroupsHandler = async (

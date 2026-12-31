@@ -112,7 +112,6 @@ export function AccountsTemplate({
 
         <AccountList
           accounts={filteredAccounts}
-          canManageAccounts={canManageAccounts}
           returnTo={listHref === routePaths.accounts ? undefined : listHref}
           emptyDescription={
             isFilteredEmpty

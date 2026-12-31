@@ -70,3 +70,14 @@ export async function loadAccountEditView(accountId: string) {
 
   return { ...pickAccountFormView(view), account };
 }
+
+/** 账户详情页（#1528）的账户资料；只读成员也能看。 */
+export async function loadAccountDetailView(accountId: string) {
+  if (!isUuid(accountId)) notFound();
+
+  const view = await loadAccountsView();
+  const account = view.accounts.find(({ id }) => id === accountId);
+  if (!account) notFound();
+
+  return { account, canManageAccounts: view.canManageAccounts };
+}

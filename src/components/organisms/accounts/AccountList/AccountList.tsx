@@ -1,22 +1,20 @@
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
-import { accountEditHref } from "config/paths";
+import { accountDetailHref } from "config/paths";
 import { AccountCard } from "molecules/accounts/AccountCard";
 import { EmptyState } from "molecules/ui/EmptyState";
 import type { Account } from "types/accounts";
 
 type AccountListProps = {
   accounts: Account[];
-  canManageAccounts?: boolean;
   emptyDescription?: string;
   emptyTitle?: string;
-  /** 编辑页「返回」/ 保存后回到的网址（带筛选的列表）；不传时回账户管理。 */
+  /** 详情页「返回」回到的网址（带筛选的列表）；不传时回账户管理。 */
   returnTo?: string;
 };
 
-/** 账户卡片列表：能管理账户时点卡片进入编辑账户页。 */
+/** 账户卡片列表：点卡片进入账户详情页（#1528）。 */
 export function AccountList({
   accounts,
-  canManageAccounts = true,
   emptyDescription = "请先新增一个账户。",
   emptyTitle = "还没有账户",
   returnTo,
@@ -37,11 +35,7 @@ export function AccountList({
           currency={account.currency}
           holders={account.holders}
           currentBalance={account.current_balance}
-          href={
-            canManageAccounts
-              ? accountEditHref(account.id, returnTo)
-              : undefined
-          }
+          href={accountDetailHref(account.id, returnTo)}
         />
       ))}
     </DataItemCardList>

@@ -30,7 +30,8 @@ import {
 } from "internal/transaction/controller/transactionController";
 import {
   batchVoidTransactionsHandler,
-  getMerchantSpendingHandler,
+  getSpendingRankingHandler,
+  getSpendingSummaryHandler,
   getTransactionDetailHandler,
   listTransactionGroupItemsHandler,
   listTransactionGroupsHandler,
@@ -38,8 +39,10 @@ import {
   searchTransactionGroupsHandler,
 } from "internal/transaction/controller/transactionQueryController";
 import {
-  merchantSpendingQuerySchema,
-  merchantSpendingResponseSchema,
+  spendingRankingQuerySchema,
+  spendingRankingResponseSchema,
+  spendingSummaryQuerySchema,
+  spendingSummaryResponseSchema,
   attachmentIdParamsSchema,
   transactionBatchVoidRequestSchema,
   transactionBatchVoidResponseSchema,
@@ -345,15 +348,26 @@ export const listTransactionGroupItemsRoute = createRoute({
   responses: transactionQueryResponse(transactionItemPageResponseSchema),
 });
 
-export const merchantSpendingRoute = createRoute({
+export const spendingSummaryRoute = createRoute({
   tags: [openApiTags.transaction],
-  summary: "商家消费汇总",
+  summary: "商家 / 分类 / 账户消费汇总",
   description:
-    "某个商家的累计收支、笔数、最近一笔，以及 year 这一年每月的收支（不传 year 时为最近有记录的一年）。金额与明细分组合计同一口径。",
+    "某个商家、大分类、小分类或账户的累计收支、笔数、最近一笔，以及 year 这一年每月的收支（不传 year 时为最近有记录的一年）。金额与明细分组合计同一口径（账本币种）。",
   method: "get",
-  path: "/merchant-spending",
-  request: { query: merchantSpendingQuerySchema },
-  responses: transactionQueryResponse(merchantSpendingResponseSchema),
+  path: "/spending-summary",
+  request: { query: spendingSummaryQuerySchema },
+  responses: transactionQueryResponse(spendingSummaryResponseSchema),
+});
+
+export const spendingRankingRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "商家 / 分类 / 账户消费排行",
+  description:
+    "某个商家、大分类、小分类或账户名下，累计按小分类、按商家的收支（不含无商家的记录）。",
+  method: "get",
+  path: "/spending-ranking",
+  request: { query: spendingRankingQuerySchema },
+  responses: transactionQueryResponse(spendingRankingResponseSchema),
 });
 
 export const searchTransactionGroupsRoute = createRoute({
@@ -471,7 +485,8 @@ transactionRouter.openapi(
   receiptAiRecognitionRoute,
   receiptAiRecognitionHandler,
 );
-transactionRouter.openapi(merchantSpendingRoute, getMerchantSpendingHandler);
+transactionRouter.openapi(spendingSummaryRoute, getSpendingSummaryHandler);
+transactionRouter.openapi(spendingRankingRoute, getSpendingRankingHandler);
 // 放在最后：/{transactionRecordId} 会匹配任意单段路径。
 transactionRouter.openapi(
   getTransactionDetailRoute,

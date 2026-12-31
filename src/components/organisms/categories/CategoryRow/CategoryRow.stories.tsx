@@ -31,6 +31,7 @@ const meta = {
   args: {
     canManageCategories: true,
     category,
+    detailHref: "/categories/00000000-0000-4000-8000-000000000103",
     handleProps: {},
     onEdit: () => {},
   },

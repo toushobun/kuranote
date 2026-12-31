@@ -31,6 +31,7 @@ import {
   transactionWritableSpecialStatuses,
   type TransactionSpecialStatus,
 } from "internal/transaction/entity/transactionSpecialStatus";
+import { spendingSubjectKinds } from "internal/transaction/entity/spending";
 import { getFormText } from "utils/formData";
 import { receiptAiLimits } from "config/receiptAi";
 import { receiptPaymentMethods } from "lib/receiptOcr/receiptPaymentMethod";
@@ -954,9 +955,20 @@ export const transactionSearchMonthParamsSchema = z.object({
     .openapi({ example: "2026-12" }),
 });
 
-export const merchantSpendingQuerySchema = z.object({
+const spendingSubjectQueryFields = {
   ledgerId: z.string().uuid(),
-  merchantId: z.string().uuid(),
+  subjectId: z.string().uuid().describe("商家 / 大分类 / 小分类 / 账户的 ID。"),
+  subjectType: z
+    .enum(spendingSubjectKinds)
+    .describe(
+      "merchant = 商家，parentCategory = 大分类，category = 小分类，account = 账户。",
+    ),
+};
+
+export const spendingRankingQuerySchema = z.object(spendingSubjectQueryFields);
+
+export const spendingSummaryQuerySchema = z.object({
+  ...spendingSubjectQueryFields,
   year: z.coerce
     .number()
     .int()
@@ -1023,7 +1035,23 @@ export const transactionItemPageResponseSchema = z.object({
   nextOffset: z.number().int().nullable(),
 });
 
-export const merchantSpendingResponseSchema = z.object({
+const spendingRankingEntrySchema = z.object({
+  expense: z.string(),
+  id: z.string(),
+  income: z.string(),
+  name: z.string(),
+  transactionCount: z.number().int(),
+});
+
+export const spendingRankingResponseSchema = z.object({
+  categories: z
+    .array(spendingRankingEntrySchema)
+    .describe("按小分类的累计收支。"),
+  currency: z.string(),
+  merchants: z.array(spendingRankingEntrySchema).describe("按商家的累计收支。"),
+});
+
+export const spendingSummaryResponseSchema = z.object({
   currency: z.string(),
   expense: z.string(),
   firstMonthKey: z

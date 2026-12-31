@@ -480,6 +480,55 @@ describe("transactionRouter 明细查询 API", () => {
     );
   });
 
+  it("消费汇总与排行按对象读取，确认账本成员资格", async () => {
+    const summary = { expense: "1200", years: [2026] };
+    const ranking = { categories: [], currency: "JPY", merchants: [] };
+    const getSpendingSummary = vi.fn().mockResolvedValue(summary);
+    const getSpendingRanking = vi.fn().mockResolvedValue(ranking);
+    const { app, getAccessibleLedger } = createApp({
+      getSpendingRanking,
+      getSpendingSummary,
+    });
+
+    const summaryResponse = await app.request(
+      `/transactions/spending-summary?ledgerId=${ledgerId}&subjectType=parentCategory&subjectId=${categoryId}&year=2025`,
+    );
+    const rankingResponse = await app.request(
+      `/transactions/spending-ranking?ledgerId=${ledgerId}&subjectType=account&subjectId=${accountId}`,
+    );
+
+    expect(summaryResponse.status).toBe(200);
+    await expect(summaryResponse.json()).resolves.toEqual(summary);
+    expect(rankingResponse.status).toBe(200);
+    await expect(rankingResponse.json()).resolves.toEqual(ranking);
+    expect(getAccessibleLedger).toHaveBeenCalledWith({ ledgerId, userId });
+    expect(getSpendingSummary).toHaveBeenCalledWith(
+      currentLedger,
+      { id: categoryId, kind: "parentCategory" },
+      2025,
+    );
+    expect(getSpendingRanking).toHaveBeenCalledWith(currentLedger, {
+      id: accountId,
+      kind: "account",
+    });
+  });
+
+  it.each([
+    `spending-summary?ledgerId=${ledgerId}&subjectType=tag&subjectId=${merchantId}`,
+    `spending-summary?ledgerId=${ledgerId}&subjectType=merchant&subjectId=bad`,
+    `spending-ranking?ledgerId=${ledgerId}&subjectType=account`,
+  ])("消费汇总 / 排行参数不合法时返回 400 且不读取：%s", async (path) => {
+    const getSpendingSummary = vi.fn();
+    const getSpendingRanking = vi.fn();
+    const { app } = createApp({ getSpendingRanking, getSpendingSummary });
+
+    const response = await app.request(`/transactions/${path}`);
+
+    expect(response.status).toBe(400);
+    expect(getSpendingSummary).not.toHaveBeenCalled();
+    expect(getSpendingRanking).not.toHaveBeenCalled();
+  });
+
   it("读取记录详情只返回修改需要的内容", async () => {
     const getEditView = vi.fn().mockResolvedValue({
       accountOptions: [],

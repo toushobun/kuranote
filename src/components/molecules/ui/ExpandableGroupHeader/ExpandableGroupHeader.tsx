@@ -119,7 +119,8 @@ const toggleSx = {
 } as const;
 
 /**
- * 圆角方块底色里的 KuraNote 图标。分组标题（38px）与分组里的分类行（36px）共用。
+ * 圆角方块底色里的 KuraNote 图标。分组标题（38px）、分组里的分类行（36px）
+ * 与分类详情页首卡（56px，#1528）共用。
  */
 export function ItemIconBadge({
   background = "var(--user-theme-icon-badge-bg)",
@@ -132,7 +133,7 @@ export function ItemIconBadge({
   "data-testid"?: string;
   fallback?: KuraItemIconName;
   icon: string | null;
-  size?: 36 | 38;
+  size?: 36 | 38 | 56;
 }) {
   return (
     <Box
@@ -141,10 +142,10 @@ export function ItemIconBadge({
       sx={{
         alignItems: "center",
         bgcolor: background,
-        borderRadius: `${designTokens.radius.sm}px`,
+        borderRadius: `${designTokens.radius[size === 56 ? "md" : "sm"]}px`,
         display: "flex",
         flexShrink: 0,
-        fontSize: size === 38 ? "1.35rem" : "1.25rem",
+        fontSize: itemIconFontSizes[size],
         height: size,
         justifyContent: "center",
         width: size,
@@ -154,6 +155,8 @@ export function ItemIconBadge({
     </Box>
   );
 }
+
+const itemIconFontSizes = { 36: "1.25rem", 38: "1.35rem", 56: "2rem" };
 
 // 箭头随展开状态旋转，时长与折叠动画一致。
 function arrowSx(expanded: boolean) {

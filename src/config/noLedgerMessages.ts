@@ -66,6 +66,13 @@ export const noLedgerMessages = {
         label: accountFormMessages.backToAccounts,
       },
     },
+    accountDetail: {
+      title: accountPageMessages.title,
+      back: {
+        href: routePaths.accounts,
+        label: accountFormMessages.backToAccounts,
+      },
+    },
     accountEdit: {
       title: accountFormMessages.editTitle,
       back: {
@@ -106,6 +113,13 @@ export const noLedgerMessages = {
       back: {
         href: routePaths.settings,
         label: categoryPageMessages.backToSettings,
+      },
+    },
+    categoryDetail: {
+      title: categoryPageMessages.title,
+      back: {
+        href: routePaths.categories,
+        label: categoryPageMessages.backToCategories,
       },
     },
     activity: {

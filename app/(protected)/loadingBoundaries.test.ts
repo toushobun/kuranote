@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 const protectedRoot = join(process.cwd(), "app", "(protected)");
 const isolatedPages = [
   "accounts",
+  "categories",
   "ledgers",
   "merchants",
   "recurring",

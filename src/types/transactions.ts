@@ -42,9 +42,13 @@ export const transactionTypeOptions = [
 
 export type { TransactionBusinessStatus };
 export type {
-  MerchantSpendingMonth,
-  MerchantSpendingSummary,
   MerchantSpendingTotal,
+  SpendingMonth,
+  SpendingRanking,
+  SpendingRankingEntry,
+  SpendingSubject,
+  SpendingSubjectKind,
+  SpendingSummary,
   TransactionSearchMerchantHit,
 } from "internal/transaction";
 export type { TransactionRecordStorageType, TransactionType };

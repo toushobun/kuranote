@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createMerchantRow } from "test/mocks/merchants";
-import { createMerchantSpendingSummary } from "test/mocks/merchantSpending";
+import { createSpendingSummary } from "test/mocks/spending";
 
-import { MerchantSpendingHeroCard } from "./MerchantSpendingHeroCard";
+import { MerchantSpendingHero } from "./MerchantSpendingHero";
 
 const merchant = createMerchantRow({
   display_name: "7-Eleven",
@@ -19,14 +19,13 @@ const merchant = createMerchantRow({
   ],
 });
 
-describe("MerchantSpendingHeroCard", () => {
+describe("MerchantSpendingHero", () => {
   it("显示名称、分类、累计支出与笔数 / 月均，能编辑时右上角有铅笔", () => {
     render(
-      <MerchantSpendingHeroCard
+      <MerchantSpendingHero
         editHref="/merchants/m-1/edit?returnTo=%2Fmerchants%2Fm-1"
-        flow="expense"
         merchant={merchant}
-        summary={createMerchantSpendingSummary()}
+        summary={createSpendingSummary()}
       />,
     );
 
@@ -45,21 +44,16 @@ describe("MerchantSpendingHeroCard", () => {
     );
   });
 
-  it("不能编辑时没有铅笔；没有记录时月均与最近一次显示 —", () => {
+  it("只有收入的商家显示累计收入", () => {
     render(
-      <MerchantSpendingHeroCard
-        flow="expense"
+      <MerchantSpendingHero
         merchant={merchant}
-        summary={createMerchantSpendingSummary({
-          expense: "0",
-          latestTransactionAt: null,
-          monthSpan: 0,
-          transactionCount: 0,
-        })}
+        summary={createSpendingSummary({ expense: "0", income: "300000" })}
       />,
     );
 
+    expect(screen.getByText("累计收入")).toBeInTheDocument();
+    expect(screen.getByText("¥300,000")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.getAllByText("—")).toHaveLength(2);
   });
 });

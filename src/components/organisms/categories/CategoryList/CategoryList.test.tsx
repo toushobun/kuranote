@@ -414,12 +414,19 @@ describe("CategoryList", () => {
     expect(screen.queryByText("已归档分类")).toBeNull();
   });
 
-  it("点小分类整行打开编辑，小分类上没有单独的铅笔", async () => {
+  it("点小分类整行进详情，铅笔打开编辑；大分类标题行有统计按钮", async () => {
     renderList();
 
-    const row = screen.getByRole("button", { name: "编辑外食" });
-    expect(row).not.toHaveClass("MuiIconButton-root");
-    fireEvent.click(row);
+    expect(
+      screen.getByRole("link", { name: "外食的统计" }).getAttribute("href"),
+    ).toMatch(/^\/categories\/[0-9a-f-]{36}(\?|$)/);
+    expect(
+      screen.getByRole("link", { name: "餐饮的统计" }).getAttribute("href"),
+    ).toMatch(/^\/categories\/[0-9a-f-]{36}(\?|$)/);
+
+    const pencil = screen.getByRole("button", { name: "编辑外食" });
+    expect(pencil).toHaveClass("MuiIconButton-root");
+    fireEvent.click(pencil);
     expect(
       await screen.findByRole("dialog", { name: "编辑分类" }),
     ).toBeInTheDocument();
