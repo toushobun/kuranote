@@ -292,10 +292,37 @@ describe("createSupabaseMerchantRepository", () => {
     );
   });
 
-  it("唯一约束冲突会转换为安全的 ConflictError", async () => {
+  it("正式名重复会返回「已有同名商家」的 ConflictError", async () => {
     const supabase = createSupabaseMock({
       rpcResponse: {
         error: { code: "23505", message: "merchant_active_name_unique" },
+      },
+    });
+    const repository = createSupabaseMerchantRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    const operation = repository.createMerchant({
+      iconUrl: null,
+      ledgerId,
+      name: "LIFE",
+      note: null,
+      siteUrl: null,
+      userId,
+    });
+
+    await expect(operation).rejects.toMatchObject({
+      code: merchantErrorCodes.nameDuplicate,
+      message: "账本里已经有同名的商家，请换个名称。",
+    });
+    await expect(operation).rejects.toBeInstanceOf(ConflictError);
+  });
+
+  it("其他唯一约束冲突仍返回新增失败", async () => {
+    const supabase = createSupabaseMock({
+      rpcResponse: {
+        error: { code: "23505", message: "some_other_unique" },
       },
     });
     const repository = createSupabaseMerchantRepository(
