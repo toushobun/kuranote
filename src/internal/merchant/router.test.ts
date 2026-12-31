@@ -83,7 +83,7 @@ function createPresetService(
     addByKey: vi.fn(),
     addByName: vi.fn(),
     loadMergeOptions: vi.fn(),
-    matchByName: vi.fn().mockResolvedValue(null),
+    matchByName: vi.fn().mockResolvedValue({ exists: false, preset: null }),
     mergeIntoPreset: vi.fn(),
     ...overrides,
   };
@@ -503,7 +503,7 @@ describe("merchantRouter 批量删除", () => {
     expect(archiveMerchants).not.toHaveBeenCalled();
   });
 
-  it("按名称查找预设商家返回 200，不触发缓存失效", async () => {
+  it("检查商家名称返回 200，不触发缓存失效", async () => {
     const preset = {
       aliases: ["罗森", "LAWSON"],
       iconUrl: null,
@@ -512,7 +512,7 @@ describe("merchantRouter 批量删除", () => {
       tagNames: ["便利店"],
       websiteUrl: "https://www.lawson.co.jp/",
     };
-    const matchByName = vi.fn().mockResolvedValue(preset);
+    const matchByName = vi.fn().mockResolvedValue({ exists: false, preset });
     const app = createApp(
       createService(),
       authenticated,
@@ -524,7 +524,7 @@ describe("merchantRouter 批量删除", () => {
     );
 
     expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ preset });
+    await expect(response.json()).resolves.toEqual({ exists: false, preset });
     expect(matchByName).toHaveBeenCalledWith(ledgerId, "罗森");
     expect(revalidatePath).not.toHaveBeenCalled();
   });

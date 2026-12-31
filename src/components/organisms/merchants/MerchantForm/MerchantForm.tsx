@@ -126,6 +126,7 @@ export function MerchantForm({
         onNoteChange={details.setNote}
         onWebsiteUrlChange={details.setWebsiteUrl}
         websiteUrl={details.websiteUrl}
+        nameStatus={presetMatch.status}
         nameHint={
           presetMatch.match ? (
             <MerchantPresetMatchHint
@@ -158,6 +159,7 @@ export function MerchantForm({
         cancelLabel={merchantText.cancel}
         pending={pending && !addingPresetKey}
         pendingLabel={actionPendingMessages.create}
+        submitDisabled={presetMatch.status === "exists"}
         submitLabel={merchantText.saveMerchant}
       />
     </Stack>

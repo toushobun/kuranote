@@ -575,6 +575,7 @@ export const merchantPresetParamsSchema = merchantLedgerParamsSchema.extend({
   presetKey: z.string().regex(presetKeyPattern),
 });
 export const merchantPresetMatchResponseSchema = z.object({
+  exists: z.boolean(),
   preset: z
     .object({
       aliases: z.array(z.string()),

@@ -417,10 +417,10 @@ describe("Merchant Server Actions", () => {
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it("名称对上预设时返回预设资料，读取失败时返回 null 不打扰", async () => {
-    const preset = { key: "lawson", name: "ローソン" };
-    mocks.matchPreset.mockResolvedValueOnce(preset);
-    await expect(matchMerchantPreset("罗森")).resolves.toBe(preset);
+  it("返回名称检查结果，读取失败时返回 null 不打扰", async () => {
+    const check = { exists: false, preset: { key: "lawson" } };
+    mocks.matchPreset.mockResolvedValueOnce(check);
+    await expect(matchMerchantPreset("罗森")).resolves.toBe(check);
     expect(mocks.matchPreset).toHaveBeenCalledWith(ledgerId, "罗森");
     mocks.matchPreset.mockRejectedValueOnce(new Error("boom"));
     await expect(matchMerchantPreset("罗森")).resolves.toBeNull();

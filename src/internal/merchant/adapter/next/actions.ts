@@ -477,7 +477,7 @@ export const loadMerchantPresets: MerchantPresetLoadAction =
     }
   };
 
-/** 新增商家页：名称对上还没添加的预设商家时，返回提醒卡片用的资料（#1505）。 */
+/** 新增商家页边输入边检查名称：是否已存在、是否对上还没添加的预设商家（#1505）。 */
 export const matchMerchantPreset: MerchantPresetMatchAction =
   async function matchMerchantPreset(name) {
     const { currentLedger } = await requireCurrentUserAndLedger();

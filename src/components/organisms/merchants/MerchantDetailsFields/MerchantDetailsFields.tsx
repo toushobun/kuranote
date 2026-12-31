@@ -1,5 +1,10 @@
 "use client";
 
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
+import ErrorRoundedIcon from "@mui/icons-material/ErrorRounded";
+import CircularProgress from "@mui/material/CircularProgress";
+import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import type { ReactNode } from "react";
@@ -10,12 +15,15 @@ import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField
 import { entityAvatarMessages } from "config/entityAvatarMessages";
 import { merchantNoteMaxLength } from "config/merchantLimits";
 import { merchantText } from "config/merchantText";
+import type { MerchantNameStatus } from "organisms/merchants/MerchantPresetMatchHint/useMerchantPresetMatch";
 import type { MerchantIconStateAction } from "types/merchants";
 
 type MerchantDetailsFieldsProps = {
   displayNameField?: ReactNode;
   /** 名称下方的提示，例如对上预设商家的提醒卡片（#1505）。 */
   nameHint?: ReactNode;
+  /** 新增商家时边输入边检查名称的结果（#1505）。 */
+  nameStatus?: MerchantNameStatus;
   fetchIconAction: MerchantIconStateAction;
   previewIconUrl: string;
   ledgerId: string;
@@ -32,6 +40,7 @@ type MerchantDetailsFieldsProps = {
 export function MerchantDetailsFields({
   displayNameField,
   nameHint,
+  nameStatus = null,
   fetchIconAction,
   previewIconUrl,
   ledgerId,
@@ -73,7 +82,14 @@ export function MerchantDetailsFields({
         placeholder={merchantText.namePlaceholder}
         required
         size="small"
-        slotProps={{ htmlInput: { maxLength: 100 } }}
+        error={nameStatus === "exists"}
+        helperText={
+          nameStatus === "exists" ? merchantText.nameExists : undefined
+        }
+        slotProps={{
+          htmlInput: { maxLength: 100 },
+          input: { endAdornment: <NameStatusAdornment status={nameStatus} /> },
+        }}
         value={name}
       />
 
@@ -109,3 +125,38 @@ export function MerchantDetailsFields({
     </Stack>
   );
 }
+
+function NameStatusAdornment({ status }: { status: MerchantNameStatus }) {
+  if (status === "checking") {
+    return (
+      <InputAdornment position="end">
+        <CircularProgress aria-label={merchantText.nameChecking} size={18} />
+      </InputAdornment>
+    );
+  }
+  if (!status) return null;
+  const { Icon, color, label } = nameStatusIcons[status];
+  return (
+    <InputAdornment position="end">
+      <Icon titleAccess={label} sx={{ color, fontSize: 22 }} />
+    </InputAdornment>
+  );
+}
+
+const nameStatusIcons = {
+  available: {
+    Icon: CheckCircleRoundedIcon,
+    color: "success.main",
+    label: merchantText.nameAvailable,
+  },
+  exists: {
+    Icon: ErrorRoundedIcon,
+    color: "error.main",
+    label: merchantText.nameExists,
+  },
+  preset: {
+    Icon: AutoAwesomeRoundedIcon,
+    color: "warning.main",
+    label: merchantText.namePresetFound,
+  },
+} as const;
