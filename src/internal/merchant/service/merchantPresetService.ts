@@ -3,7 +3,7 @@ import {
   type LedgerSetupService,
 } from "internal/ledger";
 import type { MerchantMergeOptions } from "internal/merchant/entity/merchantMergeOptions";
-import type { MerchantPresetMatch } from "internal/merchant/entity/merchantPresetMatch";
+import type { MerchantNameCheck } from "internal/merchant/entity/merchantPresetMatch";
 import type { MerchantPresetOptions } from "internal/merchant/entity/merchantPresetOptions";
 import {
   merchantErrorCodes,
@@ -46,11 +46,8 @@ export interface MerchantPresetService {
    * 账本里已有这家预设商家时不重复添加，同样返回名称，由调用方找到已有商家。
    */
   addByName(ledgerId: string, name: string): Promise<string[] | null>;
-  /** 新增商家时名称对上、且账本里还没有的预设商家（#1505）；没有时返回 null。 */
-  matchByName(
-    ledgerId: string,
-    name: string,
-  ): Promise<MerchantPresetMatch | null>;
+  /** 新增商家时检查名称（#1505）：账本里是否已有同名商家，没有时对上的还没添加的预设商家。 */
+  matchByName(ledgerId: string, name: string): Promise<MerchantNameCheck>;
   /** 新增商家页「直接添加」（#1505）：按预设添加一家还没添加的商家，返回新商家 ID。 */
   addByKey(ledgerId: string, key: string): Promise<string>;
   /** 合并商家抽屉的候选：账本里的商家 + 还没添加的预设商家（#1250）。 */
@@ -85,7 +82,7 @@ export function createMerchantPresetService({
           existing.names,
         )
       : [];
-    return { region, template, addedKeys };
+    return { region, template, addedKeys, existing };
   }
   function invalidPreset(): never {
     throw new ValidationError(
@@ -150,25 +147,35 @@ export function createMerchantPresetService({
       return getMerchantPresetMatchNames(template).get(key) ?? [];
     },
     async matchByName(ledgerId, name) {
-      const { region, template, addedKeys } = await loadContext(ledgerId);
-      if (!template) return null;
+      const { region, template, addedKeys, existing } =
+        await loadContext(ledgerId);
+      const normalized = normalizeSearchText(name);
+      const exists = [...existing.names, ...existing.aliases].some(
+        (value) => normalizeSearchText(value) === normalized,
+      );
+      if (exists || !template) return { exists, preset: null };
       const key = findMerchantPresetKeyByName(template, region, name);
       const preset = template.merchants.find(
         (merchant) => merchant.key === key,
       );
-      if (!preset || addedKeys.includes(preset.key)) return null;
+      if (!preset || addedKeys.includes(preset.key)) {
+        return { exists: false, preset: null };
+      }
       const tagNameByKey = new Map(
         template.merchantTags.map((tag) => [tag.key, tag.name]),
       );
       return {
-        aliases: preset.aliases.map(({ alias }) => alias),
-        iconUrl: buildStoredWebsiteIconUrl(preset.websiteUrl),
-        key: preset.key,
-        name: preset.name,
-        tagNames: preset.tagKeys.flatMap(
-          (tagKey) => tagNameByKey.get(tagKey) ?? [],
-        ),
-        websiteUrl: preset.websiteUrl,
+        exists: false,
+        preset: {
+          aliases: preset.aliases.map(({ alias }) => alias),
+          iconUrl: buildStoredWebsiteIconUrl(preset.websiteUrl),
+          key: preset.key,
+          name: preset.name,
+          tagNames: preset.tagKeys.flatMap(
+            (tagKey) => tagNameByKey.get(tagKey) ?? [],
+          ),
+          websiteUrl: preset.websiteUrl,
+        },
       };
     },
     async addByKey(ledgerId, key) {

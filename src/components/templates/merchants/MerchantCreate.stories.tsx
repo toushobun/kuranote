@@ -12,8 +12,9 @@ const meta = {
       success: "网站图标已获取，保存后会缓存",
     }),
     ledgerId: "ledger-1",
-    matchPresetAction: async (name) =>
-      ["罗森", "lawson", "ローソン"].includes(name.toLowerCase())
+    matchPresetAction: async (name) => ({
+      exists: ["711", "seven-eleven"].includes(name.toLowerCase()),
+      preset: ["罗森", "lawson", "ローソン"].includes(name.toLowerCase())
         ? {
             aliases: ["罗森", "LAWSON"],
             iconUrl: null,
@@ -23,6 +24,7 @@ const meta = {
             websiteUrl: "https://www.lawson.co.jp/",
           }
         : null,
+    }),
     tags: [
       {
         icon: "convenience-store",
@@ -43,4 +45,14 @@ export const Default: Story = { name: "新增商家页面" };
 export const PresetMatch: Story = {
   name: "名称对上预设商家（#1505）",
   args: { initialName: "罗森" },
+};
+
+export const NameExists: Story = {
+  name: "账本里已有同名商家（#1505）",
+  args: { initialName: "711" },
+};
+
+export const NameAvailable: Story = {
+  name: "名称可以新增（#1505）",
+  args: { initialName: "街角的小店" },
 };

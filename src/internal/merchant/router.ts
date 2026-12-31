@@ -155,9 +155,9 @@ export const batchArchiveMerchantsRoute = createRoute({
 
 export const matchMerchantPresetRoute = createRoute({
   tags: [openApiTags.merchant],
-  summary: "按名称查找预设商家",
+  summary: "检查商家名称（是否已存在、是否对上预设商家）",
   description:
-    "名称与预设商家的正式名或别名一致（不区分大小写）、且账本里还没有这家商家时返回预设资料，否则 preset 为 null。",
+    "exists：账本里已有正式名或别名相同（不区分大小写）的商家。不存在时，名称与预设商家的正式名或别名一致、且账本里还没有这家预设商家则在 preset 返回预设资料，否则 preset 为 null。",
   method: "get",
   path: "/{ledgerId}/merchant-presets/match",
   request: {

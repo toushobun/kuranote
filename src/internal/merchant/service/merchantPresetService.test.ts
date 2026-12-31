@@ -254,8 +254,10 @@ describe("merchantPresetService", () => {
 
   describe("新增商家时名称对上预设 #1505", () => {
     it("中文别名对上日本预设时返回日文正式名、别名、分类与图标", async () => {
-      const match = await setup().service.matchByName("ledger", " 罗森 ");
+      const check = await setup().service.matchByName("ledger", " 罗森 ");
+      const match = check.preset;
 
+      expect(check.exists).toBe(false);
       expect(match).toMatchObject({
         key: "lawson",
         name: "ローソン",
@@ -268,17 +270,34 @@ describe("merchantPresetService", () => {
 
     it("中国地区账本对上同一品牌时优先中国版", async () => {
       expect(
-        (await setup("cn").service.matchByName("ledger", "罗森"))?.key,
+        (await setup("cn").service.matchByName("ledger", "罗森")).preset?.key,
       ).toBe("lawson_cn");
     });
 
-    it("账本里已有这家预设商家、或没对上时返回 null", async () => {
+    it("账本里已有这家预设商家、或没对上时 preset 为 null", async () => {
       expect(
         await setup("jp", ["ローソン"]).service.matchByName("ledger", "罗森"),
-      ).toBeNull();
+      ).toEqual({ exists: false, preset: null });
       expect(
         await setup().service.matchByName("ledger", "街角的无名小店"),
-      ).toBeNull();
+      ).toEqual({ exists: false, preset: null });
+    });
+
+    it("账本里已有同名商家（正式名或别名，不区分大小写）时 exists 为 true", async () => {
+      const { service, repository } = setup();
+      repository.listExistingNames.mockResolvedValue({
+        names: ["罗森"],
+        aliases: ["LAWSON"],
+      });
+
+      expect(await service.matchByName("ledger", " 罗森 ")).toEqual({
+        exists: true,
+        preset: null,
+      });
+      expect(await service.matchByName("ledger", "lawson")).toEqual({
+        exists: true,
+        preset: null,
+      });
     });
 
     it("直接添加按预设写入并返回新商家 ID", async () => {

@@ -2,22 +2,26 @@
 
 import { useEffect, useState } from "react";
 
-import type { MerchantPresetMatch } from "internal/merchant";
+import type { MerchantNameCheck } from "internal/merchant";
 import type { MerchantPresetMatchAction } from "types/merchants";
 import { normalizeSearchText } from "utils/merchants";
 
 const matchDelayMs = 300;
 
+/** 名称输入框右侧/下方显示的检查结果。 */
+export type MerchantNameStatus = "available" | "checking" | "exists" | null;
+
 /**
- * 新增商家时名称对上还没添加的预设商家（#1505）。停止输入一会儿再查；
- * 点过 × 或已经填进表单的预设不再提醒。
+ * 新增商家时边输入边检查名称（#1505）：一输入就显示检查中，停止输入一会儿再查。
+ * 已有同名商家 → exists；对上还没添加的预设 → 返回 match 显示提醒卡片；
+ * 都没有 → available。点过 × 或已经填进表单的预设不再提醒，按可以新增显示。
  */
 export function useMerchantPresetMatch(
   name: string,
   matchAction: MerchantPresetMatchAction | undefined,
 ) {
   const [result, setResult] = useState<{
-    match: MerchantPresetMatch | null;
+    check: MerchantNameCheck | null;
     name: string;
   } | null>(null);
   const [hiddenKeys, setHiddenKeys] = useState<ReadonlySet<string>>(
@@ -29,8 +33,8 @@ export function useMerchantPresetMatch(
     if (!matchAction || !normalized) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
-      void matchAction(name.trim()).then((match) => {
-        if (!cancelled) setResult({ match, name: normalized });
+      void matchAction(name.trim()).then((check) => {
+        if (!cancelled) setResult({ check, name: normalized });
       });
     }, matchDelayMs);
     return () => {
@@ -41,17 +45,27 @@ export function useMerchantPresetMatch(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [matchAction, normalized]);
 
-  const match =
-    result?.name === normalized &&
-    result.match &&
-    !hiddenKeys.has(result.match.key)
-      ? result.match
-      : null;
+  const current = result?.name === normalized ? result : null;
+  const preset = current?.check?.preset ?? null;
+  const match = preset && !hiddenKeys.has(preset.key) ? preset : null;
+  const status: MerchantNameStatus =
+    !matchAction || !normalized
+      ? null
+      : !current
+        ? "checking"
+        : !current.check
+          ? null
+          : current.check.exists
+            ? "exists"
+            : match
+              ? null
+              : "available";
 
   return {
     match,
+    status,
     hide(key: string) {
-      setHiddenKeys((current) => new Set(current).add(key));
+      setHiddenKeys((keys) => new Set(keys).add(key));
     },
   };
 }

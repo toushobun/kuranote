@@ -110,13 +110,13 @@ export const matchMerchantPresetHandler = async (
   }>,
 ) => {
   requireAuthenticatedUserId(c.get("requestDependencies").auth);
-  const preset = await c
+  const check = await c
     .get("container")
     .merchant.presetService.matchByName(
       c.req.valid("param").ledgerId,
       c.req.valid("query").name,
     );
-  return c.json({ preset }, 200);
+  return c.json(check, 200);
 };
 
 export const createMerchantFromPresetHandler = async (

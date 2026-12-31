@@ -191,9 +191,10 @@ describe("MerchantForm 名称对上预设商家（#1505）", () => {
     },
   ];
   function renderWithPreset(action = vi.fn()) {
-    const matchPresetAction = vi.fn(async (name: string) =>
-      name === "罗森" ? lawson : null,
-    );
+    const matchPresetAction = vi.fn(async (name: string) => ({
+      exists: false,
+      preset: name === "罗森" ? lawson : null,
+    }));
     render(
       <ConfirmDialogTestProviders>
         <MerchantForm
@@ -254,7 +255,7 @@ describe("MerchantForm 名称对上预设商家（#1505）", () => {
     );
   });
 
-  it("点 × 后不再提醒这家预设", async () => {
+  it("点 × 后不再提醒这家预设，名称显示可以新增", async () => {
     renderWithPreset();
     fireEvent.click(
       within(await findHint()).getByRole("button", { name: "不用预设" }),
@@ -263,5 +264,60 @@ describe("MerchantForm 名称对上预设商家（#1505）", () => {
     expect(
       screen.queryByRole("group", { name: "预设里有「ローソン」" }),
     ).toBeNull();
+    expect(screen.getByRole("img", { name: "可以新增" })).toBeInTheDocument();
+  });
+
+  function renderNameCheck(exists: boolean) {
+    let resolve: (value: { exists: boolean; preset: null }) => void = () => {};
+    const matchPresetAction = vi.fn(
+      () =>
+        new Promise<{ exists: boolean; preset: null }>((done) => {
+          resolve = done;
+        }),
+    );
+    render(
+      <ConfirmDialogTestProviders>
+        <MerchantForm
+          action={vi.fn()}
+          fetchIconAction={vi.fn()}
+          ledgerId="ledger-1"
+          matchPresetAction={matchPresetAction}
+          tags={tags}
+        />
+      </ConfirmDialogTestProviders>,
+    );
+    fireEvent.change(screen.getByLabelText(/商家名称/), {
+      target: { value: "711" },
+    });
+    return {
+      finish: () => resolve({ exists, preset: null }),
+      matchPresetAction,
+    };
+  }
+
+  it("一输入名称就显示检查中，没有同名也没对上预设时显示绿色对号", async () => {
+    const { finish, matchPresetAction } = renderNameCheck(false);
+
+    expect(screen.getByRole("progressbar", { name: "检查中" })).toBeVisible();
+    await waitFor(() => expect(matchPresetAction).toHaveBeenCalledWith("711"));
+    finish();
+
+    expect(
+      await screen.findByRole("img", { name: "可以新增" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "保存商家" })).toBeEnabled();
+  });
+
+  it("账本里已有同名商家时直接提示，保存按钮不可点", async () => {
+    const { finish, matchPresetAction } = renderNameCheck(true);
+    await waitFor(() => expect(matchPresetAction).toHaveBeenCalled());
+    finish();
+
+    expect(await screen.findByText("该商家已存在")).toBeVisible();
+    expect(screen.getByLabelText(/商家名称/)).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "保存商家" })).toBeDisabled();
   });
 });
