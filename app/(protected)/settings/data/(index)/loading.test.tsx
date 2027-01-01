@@ -6,7 +6,7 @@ import {
   dataImportExportPageMessages,
 } from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
-import { settingsPageMessages } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 
 import SettingsDataLoading from "./loading";
 
@@ -18,7 +18,7 @@ describe("SettingsDataLoading", () => {
       screen.getByRole("heading", { name: dataImportExportPageMessages.title }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: settingsPageMessages.title }),
+      screen.queryByRole("heading", { name: translate("settings.page.title") }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", {

@@ -1,4 +1,4 @@
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import type { ComponentProps } from "react";
@@ -242,7 +242,7 @@ describe("DashboardTemplate", () => {
     expect(setupWizardActions.loadWizard).toHaveBeenCalledTimes(1);
     const dialog = await screen.findByRole("dialog", { name: "创建账本" });
     expect(
-      within(dialog).queryByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).queryByText(translate("ledgerSetup.entry.draftNotice")),
     ).not.toBeInTheDocument();
   });
 
@@ -263,7 +263,7 @@ describe("DashboardTemplate", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "创建账本" });
     expect(
-      within(dialog).getByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).getByText(translate("ledgerSetup.entry.draftNotice")),
     ).toBeInTheDocument();
   });
 

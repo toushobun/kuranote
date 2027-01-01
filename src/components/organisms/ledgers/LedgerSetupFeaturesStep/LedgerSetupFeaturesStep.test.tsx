@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import {
   clickNext,
   getCurrentStepItem,
@@ -15,7 +15,7 @@ describe("LedgerSetupFeaturesStep", () => {
     });
     const special = screen.getByRole("switch", { name: "启用特殊状态" });
     const multi = screen.getByRole("switch", {
-      name: ledgerFeatureSettingMessages.multiAccountPayment.switchLabel,
+      name: translate("ledger.featureSetting.multiAccountPayment.switchLabel"),
     });
     expect(special).not.toBeChecked();
     expect(multi).not.toBeChecked();

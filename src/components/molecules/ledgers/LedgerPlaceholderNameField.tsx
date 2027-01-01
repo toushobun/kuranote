@@ -1,6 +1,6 @@
 import TextField, { type TextFieldProps } from "@mui/material/TextField";
 
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import { ledgerPlaceholderMemberNameMaxLength } from "internal/ledger";
 
 /**
@@ -8,7 +8,7 @@ import { ledgerPlaceholderMemberNameMaxLength } from "internal/ledger";
  * 前后空白由服务端去除，这里只做浏览器侧长度限制。
  */
 export function LedgerPlaceholderNameField({
-  label = placeholderMemberText.nameLabel,
+  label = translate("placeholderMember.nameLabel"),
   ...props
 }: Pick<
   TextFieldProps,
@@ -20,7 +20,7 @@ export function LedgerPlaceholderNameField({
       fullWidth
       label={label}
       name="displayName"
-      placeholder={placeholderMemberText.namePlaceholder}
+      placeholder={translate("placeholderMember.namePlaceholder")}
       required
       slotProps={{
         htmlInput: { maxLength: ledgerPlaceholderMemberNameMaxLength },

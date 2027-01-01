@@ -1,4 +1,4 @@
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { fetchAccountIcon } from "internal/account/adapter/next/actions";
 import { createAccount } from "internal/account/adapter/next/actions";
@@ -16,7 +16,7 @@ export default async function AccountCreatePage({
   const noLedgerPage = await loadNoLedgerPage(
     "accountNew",
     returnTo
-      ? { back: { href: returnTo, label: accountFormMessages.back } }
+      ? { back: { href: returnTo, label: translate("account.form.back") } }
       : undefined,
   );
   if (noLedgerPage) return noLedgerPage;

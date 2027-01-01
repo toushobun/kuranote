@@ -8,7 +8,7 @@ import {
   useTransition,
 } from "react";
 
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import type {
@@ -26,8 +26,8 @@ const readOnlyAction: LedgerPlaceholderMemberStateAction = async (state) =>
   state;
 
 const successTitles: Record<LedgerPlaceholderMemberActionOperation, string> = {
-  delete: placeholderMemberText.deletedTitle,
-  rename: placeholderMemberText.renamedTitle,
+  delete: translate("placeholderMember.deletedTitle"),
+  rename: translate("placeholderMember.renamedTitle"),
 };
 
 /**
@@ -86,7 +86,7 @@ export function useLedgerPlaceholderMemberDialog({
         setFeedback({
           kind: "failure",
           message: state.error,
-          title: placeholderMemberText.renameFailureTitle,
+          title: translate("placeholderMember.renameFailureTitle"),
         });
       } else if (state.successKey) {
         if (handledKeysRef.current.has(state.successKey)) continue;
@@ -106,11 +106,11 @@ export function useLedgerPlaceholderMemberDialog({
     closeFeedback: () => setFeedback(null),
     deleteConfirmDialogProps: {
       ...deleteConfirmation.dialogProps,
-      confirmLabel: placeholderMemberText.deleteConfirmLabel,
-      description: placeholderMemberText.deleteConfirmDescription(
-        deleteTarget?.displayName ?? "",
-      ),
-      title: placeholderMemberText.deleteConfirmTitle,
+      confirmLabel: translate("placeholderMember.deleteConfirmLabel"),
+      description: translate("placeholderMember.deleteConfirmDescription", {
+        name: deleteTarget?.displayName ?? "",
+      }),
+      title: translate("placeholderMember.deleteConfirmTitle"),
     },
     deleting,
     feedback,

@@ -33,7 +33,6 @@ import {
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { translate } from "i18n/translate";
-import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
 import { LedgerSpecialStatusBadges } from "molecules/ledgers/LedgerSpecialStatusBadges/LedgerSpecialStatusBadges";
@@ -153,7 +152,7 @@ function useSettingsForm({
 export type LedgerSettingsSaveResult = "updated";
 
 const saveSuccessToast = {
-  description: ledgerSettingsPageMessages.saved,
+  description: translate("ledger.settingsPage.saved"),
   title: "保存成功",
 };
 
@@ -225,7 +224,7 @@ function LedgerSettingsContent({
 
     showFailure({
       description: errorMessage,
-      title: ledgerSettingsPageMessages.saveFailed,
+      title: translate("ledger.settingsPage.saveFailed"),
     });
   }, [errorMessage, errorKey, showFailure]);
 
@@ -242,15 +241,13 @@ function LedgerSettingsContent({
     // 另一个开关保存中时不变灰，只是不响应。
     if (settings.pendingField !== null) return;
     // 弹窗期间开关不动，点了确认才拨过去并保存。
-    const copy =
-      ledgerSettingsPageMessages.featureConfirm[field][
-        checked ? "enable" : "disable"
-      ];
     const confirmed = await confirm({
       confirmLabel: checked
-        ? ledgerSettingsPageMessages.enable
-        : ledgerSettingsPageMessages.disable,
-      title: copy.title,
+        ? translate("ledger.settingsPage.enable")
+        : translate("ledger.settingsPage.disable"),
+      title: translate(
+        `ledger.settingsPage.featureConfirm.${field}.${checked ? "enable" : "disable"}.title`,
+      ),
     });
     if (!confirmed) return;
     const saved = await settings.save({ [field]: checked }, field);
@@ -267,9 +264,9 @@ function LedgerSettingsContent({
     <SettingsPageLayout
       back={{
         href: routePaths.ledgers,
-        label: ledgerSettingsPageMessages.backToLedgers,
+        label: translate("ledger.settingsPage.backToLedgers"),
       }}
-      title={ledgerSettingsPageMessages.title}
+      title={translate("ledger.settingsPage.title")}
     >
       <Stack spacing={1.25} sx={pageSx}>
         <SectionCard
@@ -283,15 +280,15 @@ function LedgerSettingsContent({
                 {settings.values.ledgerName}
               </Typography>
               <Typography color="textSecondary" variant="body2">
-                {ledgerSettingsPageMessages.summary(
-                  members.length,
-                  settings.values.baseCurrency,
-                )}
+                {translate("ledger.settingsPage.summary", {
+                  memberCount: String(members.length),
+                  currency: settings.values.baseCurrency,
+                })}
               </Typography>
             </Stack>
             {ledger.isCurrent ? (
               <Chip
-                label={ledgerSettingsPageMessages.current}
+                label={translate("ledger.settingsPage.current")}
                 size="small"
                 sx={currentChipSx}
               />
@@ -299,9 +296,11 @@ function LedgerSettingsContent({
           </Stack>
         </SectionCard>
 
-        <SettingsEntryGroupCard label={ledgerSettingsPageMessages.basicInfo}>
+        <SettingsEntryGroupCard
+          label={translate("ledger.settingsPage.basicInfo")}
+        >
           {basicInfoFields.map(({ field, icon }, index) => {
-            const label = ledgerSettingsPageMessages[field];
+            const label = translate(`ledger.settingsPage.${field}`);
             const value =
               field === "baseCurrency"
                 ? getCurrencyLabel(settings.values.baseCurrency)
@@ -330,7 +329,7 @@ function LedgerSettingsContent({
         </SettingsEntryGroupCard>
 
         <SettingsEntryGroupCard
-          label={ledgerSettingsPageMessages.features}
+          label={translate("ledger.settingsPage.features")}
           showLabel
         >
           <SettingsSwitchEntry
@@ -338,7 +337,7 @@ function LedgerSettingsContent({
             disabled={!canEditLedger}
             icon={ReceiptLongOutlinedIcon}
             isLast={false}
-            label={ledgerSettingsPageMessages.specialStatus}
+            label={translate("ledger.settingsPage.specialStatus")}
             onChange={(checked) =>
               void toggleFeature("transactionItemSpecialStatusEnabled", checked)
             }
@@ -355,7 +354,7 @@ function LedgerSettingsContent({
             disabled={!canEditLedger}
             icon={PaymentsOutlinedIcon}
             isLast
-            label={ledgerSettingsPageMessages.multiAccountPayment}
+            label={translate("ledger.settingsPage.multiAccountPayment")}
             onChange={(checked) =>
               void toggleFeature("multiAccountPaymentEnabled", checked)
             }
@@ -364,7 +363,7 @@ function LedgerSettingsContent({
         </SettingsEntryGroupCard>
 
         <SettingsEntryGroupCard
-          label={ledgerSettingsPageMessages.members}
+          label={translate("ledger.settingsPage.members")}
           showLabel
         >
           {members.map((member, index) => (

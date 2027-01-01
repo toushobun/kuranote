@@ -3,7 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
-import { ledgerSettingsPageMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsEntryGroupSkeleton } from "organisms/settings/SettingsEntryList/SettingsEntryGroupSkeleton";
@@ -15,15 +15,15 @@ export default function LedgerSettingsLoadingPage() {
     <LoadingFade>
       <Box
         aria-busy="true"
-        aria-label={ledgerSettingsPageMessages.loading}
+        aria-label={translate("ledger.settingsPage.loading")}
         role="status"
       >
         <SettingsPageLayout
           back={{
             href: routePaths.ledgers,
-            label: ledgerSettingsPageMessages.backToLedgers,
+            label: translate("ledger.settingsPage.backToLedgers"),
           }}
-          title={ledgerSettingsPageMessages.title}
+          title={translate("ledger.settingsPage.title")}
         >
           <Stack spacing={1.25}>
             <SectionCard>

@@ -3,10 +3,7 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import {
-  ledgerSetupMerchantsMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { MerchantPresetSelector } from "organisms/merchants/MerchantPresetSelector/MerchantPresetSelector";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
@@ -30,12 +27,14 @@ export function LedgerSetupMerchantsStep(props: LedgerSetupWizardStepProps) {
           next={{
             label:
               step.selectedCount > 0
-                ? ledgerSetupMerchantsMessages.nextWithCount(step.selectedCount)
-                : ledgerSetupWizardMessages.next,
+                ? translate("ledgerSetup.merchants.nextWithCount", {
+                    count: String(step.selectedCount),
+                  })
+                : translate("ledgerSetup.wizard.next"),
             onClick: step.goNext,
           }}
           previous={{
-            label: ledgerSetupWizardMessages.previous,
+            label: translate("ledgerSetup.wizard.previous"),
             onClick: props.onPrevious,
           }}
         />
@@ -44,7 +43,7 @@ export function LedgerSetupMerchantsStep(props: LedgerSetupWizardStepProps) {
       <Stack spacing={1}>
         <Stack spacing={0.75}>
           <Typography component="h3" sx={titleSx}>
-            {ledgerSetupMerchantsMessages.title}
+            {translate("ledgerSetup.merchants.title")}
           </Typography>
         </Stack>
 
@@ -60,8 +59,10 @@ export function LedgerSetupMerchantsStep(props: LedgerSetupWizardStepProps) {
           />
         ) : (
           <EmptyState
-            description={ledgerSetupMerchantsMessages.noTemplate.description}
-            title={ledgerSetupMerchantsMessages.noTemplate.title}
+            description={translate(
+              "ledgerSetup.merchants.noTemplate.description",
+            )}
+            title={translate("ledgerSetup.merchants.noTemplate.title")}
           />
         )}
       </Stack>

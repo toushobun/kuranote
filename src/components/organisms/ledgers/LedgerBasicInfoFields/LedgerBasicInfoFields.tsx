@@ -15,7 +15,7 @@ import Typography from "@mui/material/Typography";
 import { useRef, type ReactNode } from "react";
 
 import { useSelectBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
-import { ledgerBasicInfoFieldMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import type { LedgerCreateDefaults } from "internal/ledger";
 import { themeColorTokens, type ThemeColorKey } from "theme/themeColorTokens";
 import { visuallyHiddenInputStyle } from "theme/visuallyHiddenInputStyle";
@@ -55,7 +55,7 @@ export function LedgerBasicInfoFields({
     <Stack spacing={2.1}>
       <BasicInfoField
         htmlFor="create-ledger-name"
-        label={ledgerBasicInfoFieldMessages.ledgerNameLabel}
+        label={translate("ledger.basicInfoField.ledgerNameLabel")}
       >
         <TextField
           autoComplete="off"
@@ -73,7 +73,9 @@ export function LedgerBasicInfoFields({
               endAdornment: (
                 <InputAdornment position="end">
                   <IconButton
-                    aria-label={ledgerBasicInfoFieldMessages.clearLedgerName}
+                    aria-label={translate(
+                      "ledger.basicInfoField.clearLedgerName",
+                    )}
                     edge="end"
                     onClick={clearLedgerName}
                     size="small"
@@ -95,7 +97,7 @@ export function LedgerBasicInfoFields({
       </BasicInfoField>
 
       <BasicInfoField
-        label={ledgerBasicInfoFieldMessages.currencyLabel}
+        label={translate("ledger.basicInfoField.currencyLabel")}
         labelId="create-ledger-currency-label"
       >
         <TextField
@@ -131,7 +133,7 @@ export function LedgerBasicInfoFields({
       {afterCurrency}
       <BasicInfoField
         htmlFor="create-ledger-display-name"
-        label={ledgerBasicInfoFieldMessages.displayNameLabel}
+        label={translate("ledger.basicInfoField.displayNameLabel")}
       >
         <TextField
           autoComplete="name"
@@ -158,7 +160,7 @@ export function LedgerBasicInfoFields({
 
       <Stack spacing={1.1}>
         <Typography component="p" sx={fieldLabelSx}>
-          {ledgerBasicInfoFieldMessages.colorLabel}
+          {translate("ledger.basicInfoField.colorLabel")}
         </Typography>
         <input
           name="memberDisplayColor"
@@ -166,7 +168,7 @@ export function LedgerBasicInfoFields({
           value={values.displayColor}
         />
         <Stack
-          aria-label={ledgerBasicInfoFieldMessages.colorLabel}
+          aria-label={translate("ledger.basicInfoField.colorLabel")}
           direction="row"
           role="radiogroup"
           sx={colorPickerSx}

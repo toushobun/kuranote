@@ -13,8 +13,7 @@ import { useId, type FormEvent } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 
-import { profilePasswordDialogMessages as text } from "config/settingsMessages";
-import { passwordMaxLength } from "lib/validators/auth";
+import { passwordMaxLength, passwordRuleText } from "lib/validators/auth";
 import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import type { ChangePasswordAction, PasswordChangeOtpAction } from "types/auth";
@@ -63,11 +62,16 @@ export function ProfilePasswordDialog({
         open={open}
       >
         <Box component="form" noValidate onSubmit={handleSubmit}>
-          <DialogTitle id={titleId}>{text.title}</DialogTitle>
+          <DialogTitle id={titleId}>
+            {translate("settings.profilePasswordDialog.title")}
+          </DialogTitle>
           <DialogContent>
             <Stack spacing={2}>
               <Typography color="textSecondary" variant="body2">
-                {text.description(email)}
+                {translate("settings.profilePasswordDialog.description", {
+                  email: email ?? "",
+                  hasEmail: String(Boolean(email)),
+                })}
               </Typography>
               <ActionButton
                 pending={dialog.isSending}
@@ -78,10 +82,12 @@ export function ProfilePasswordDialog({
                 variant="outlined"
               >
                 {dialog.cooldownSeconds > 0
-                  ? text.resendCooldown(dialog.cooldownSeconds)
+                  ? translate("settings.profilePasswordDialog.resendCooldown", {
+                      seconds: String(dialog.cooldownSeconds),
+                    })
                   : dialog.otpSent
-                    ? text.resendOtp
-                    : text.sendOtp}
+                    ? translate("settings.profilePasswordDialog.resendOtp")
+                    : translate("settings.profilePasswordDialog.sendOtp")}
               </ActionButton>
               {dialog.otpSent ? (
                 <>
@@ -91,7 +97,9 @@ export function ProfilePasswordDialog({
                   <TextField
                     autoComplete="one-time-code"
                     fullWidth
-                    label={text.tokenLabel}
+                    label={translate(
+                      "settings.profilePasswordDialog.tokenLabel",
+                    )}
                     name="token"
                     onChange={(event) => dialog.setToken(event.target.value)}
                     slotProps={{
@@ -102,8 +110,10 @@ export function ProfilePasswordDialog({
                   <TextField
                     autoComplete="new-password"
                     fullWidth
-                    helperText={text.passwordHelperText}
-                    label={text.passwordLabel}
+                    helperText={passwordRuleText}
+                    label={translate(
+                      "settings.profilePasswordDialog.passwordLabel",
+                    )}
                     name="password"
                     onChange={(event) => dialog.setPassword(event.target.value)}
                     slotProps={{ htmlInput: { maxLength: passwordMaxLength } }}
@@ -113,7 +123,9 @@ export function ProfilePasswordDialog({
                   <TextField
                     autoComplete="new-password"
                     fullWidth
-                    label={text.passwordConfirmLabel}
+                    label={translate(
+                      "settings.profilePasswordDialog.passwordConfirmLabel",
+                    )}
                     name="passwordConfirm"
                     onChange={(event) =>
                       dialog.setPasswordConfirm(event.target.value)
@@ -133,7 +145,7 @@ export function ProfilePasswordDialog({
               type="button"
               variant="outlined"
             >
-              {text.cancel}
+              {translate("settings.profilePasswordDialog.cancel")}
             </Button>
             <ActionButton
               pending={dialog.isSaving}
@@ -142,7 +154,7 @@ export function ProfilePasswordDialog({
               type="submit"
               variant="contained"
             >
-              {text.save}
+              {translate("settings.profilePasswordDialog.save")}
             </ActionButton>
           </DialogActions>
         </Box>

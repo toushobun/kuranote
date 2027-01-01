@@ -1,7 +1,7 @@
 import { cleanup, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { accountPageMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 
 import AccountsLoadingPage from "./loading";
@@ -24,12 +24,12 @@ describe("AccountsLoadingPage", () => {
 
     expect(
       within(container).getByRole("link", {
-        name: accountPageMessages.backToSettings,
+        name: translate("account.page.backToSettings"),
       }),
     ).toHaveAttribute("href", routePaths.settings);
     expect(
       within(container).getByRole("heading", {
-        name: accountPageMessages.title,
+        name: translate("account.page.title"),
       }),
     ).toBeInTheDocument();
   });

@@ -8,7 +8,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { SoftCard } from "atoms/ui/SoftCard";
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 export type LedgerFeatureSwitchCardProps = {
@@ -47,7 +47,7 @@ export function LedgerFeatureSwitchCard({
           <Stack aria-live="polite" direction="row" role="status" sx={stateSx}>
             <CircularProgress size={22} />
             <Typography color="textSecondary" variant="body2">
-              {ledgerFeatureSettingMessages.loading}
+              {translate("ledger.featureSetting.loading")}
             </Typography>
           </Stack>
         ) : null}
@@ -57,13 +57,13 @@ export function LedgerFeatureSwitchCard({
             action={
               onRetry ? (
                 <Button color="inherit" onClick={onRetry} size="small">
-                  {ledgerFeatureSettingMessages.retry}
+                  {translate("ledger.featureSetting.retry")}
                 </Button>
               ) : undefined
             }
             severity="error"
           >
-            {ledgerFeatureSettingMessages.loadFailed}
+            {translate("ledger.featureSetting.loadFailed")}
           </Alert>
         ) : null}
 

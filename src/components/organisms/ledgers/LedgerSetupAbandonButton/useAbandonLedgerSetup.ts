@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { translate } from "i18n/translate";
-import { ledgerSetupAbandonMessages as messages } from "config/ledgerSetupMessages";
 import { ledgerSetupWriteErrorMessages } from "internal/ledger";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import type { LedgerSetupAbandonAction } from "types/ledgers";
@@ -25,10 +24,10 @@ export function useAbandonLedgerSetup({
   async function abandon() {
     // 确认弹窗内等待放弃结果，失败留在弹窗显示。
     const abandoned = await confirm({
-      title: messages.title(ledgerName),
-      description: messages.description,
-      confirmLabel: messages.abandon,
-      cancelLabel: messages.cancel,
+      title: translate("ledgerSetup.abandon.title", { name: ledgerName }),
+      description: translate("ledgerSetup.abandon.description"),
+      confirmLabel: translate("ledgerSetup.abandon.abandon"),
+      cancelLabel: translate("ledgerSetup.abandon.cancel"),
       confirmColor: "error",
       pendingLabel: translate("actionPending.abandon"),
       tone: "delete",

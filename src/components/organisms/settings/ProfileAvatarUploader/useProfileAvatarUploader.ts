@@ -9,7 +9,7 @@ import {
   type RefObject,
 } from "react";
 
-import { profileAvatarUploaderMessages as text } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import { userErrorMessages } from "internal/user";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import type { AvatarAction, AvatarActionState } from "types/user";
@@ -37,10 +37,13 @@ export function useProfileAvatarUploader(
         setFeedback({
           kind: "failure",
           message: nextState.error,
-          title: text.failureTitle,
+          title: translate("settings.profileAvatarUploader.failureTitle"),
         });
       } else if (nextState.success) {
-        setFeedback({ kind: "success", title: text.successTitle });
+        setFeedback({
+          kind: "success",
+          title: translate("settings.profileAvatarUploader.successTitle"),
+        });
       }
 
       return nextState;
@@ -72,7 +75,7 @@ export function useProfileAvatarUploader(
       setFeedback({
         kind: "failure",
         message: userErrorMessages.avatarImageUnreadable,
-        title: text.failureTitle,
+        title: translate("settings.profileAvatarUploader.failureTitle"),
       });
       return;
     } finally {

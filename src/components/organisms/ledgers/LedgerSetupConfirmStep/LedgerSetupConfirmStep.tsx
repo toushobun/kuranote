@@ -12,10 +12,6 @@ import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
 import { translate } from "i18n/translate";
-import {
-  ledgerSetupConfirmMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
 import { WizardStepLayout } from "molecules/ui/WizardDialog/WizardStepLayout";
 import type { LedgerSetupWizardStepProps } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStepTypes";
@@ -27,8 +23,6 @@ import { LedgerSetupSummaryCard } from "./LedgerSetupSummaryCard";
 import { useLedgerSetupConfirmStep } from "./useLedgerSetupConfirmStep";
 import { KuraItemIcon, KuraItemLabel } from "atoms/icons";
 import type { LedgerDefaultRootCategory } from "types/ledgers";
-
-const messages = ledgerSetupConfirmMessages;
 
 /** 「修改」跳转的目标步骤。 */
 const editSteps = {
@@ -65,14 +59,14 @@ export function LedgerSetupConfirmStep({
       actions={
         <WizardActionBar
           next={{
-            label: messages.complete,
+            label: translate("ledgerSetup.confirm.complete"),
             loading: step.isCompleting,
             loadingLabel: translate("actionPending.createLedger"),
             onClick: step.complete,
           }}
           previous={{
             disabled: step.isCompleting,
-            label: ledgerSetupWizardMessages.previous,
+            label: translate("ledgerSetup.wizard.previous"),
             onClick: onPrevious,
           }}
         />
@@ -81,10 +75,12 @@ export function LedgerSetupConfirmStep({
       <Stack spacing={2}>
         <Stack spacing={0.75}>
           <Typography component="h3" sx={titleSx}>
-            {messages.title}
+            {translate("ledgerSetup.confirm.title")}
           </Typography>
           <Typography color="textSecondary" variant="body2">
-            {messages.description(basicInfo.ledgerName)}
+            {translate("ledgerSetup.confirm.description", {
+              ledgerName: basicInfo.ledgerName,
+            })}
           </Typography>
         </Stack>
 
@@ -92,7 +88,7 @@ export function LedgerSetupConfirmStep({
           editDisabled={step.isCompleting}
           icon={<MenuBookRoundedIcon />}
           onEdit={() => onGoToStep(editSteps.basicInfo)}
-          title={messages.basicInfo.title}
+          title={translate("ledgerSetup.confirm.basicInfo.title")}
         >
           <Stack direction="row" spacing={1} sx={basicInfoRowSx}>
             <Typography sx={bodyTextSx}>
@@ -103,7 +99,10 @@ export function LedgerSetupConfirmStep({
               ].join(" · ")}
             </Typography>
             <Box
-              aria-label={messages.basicInfo.colorLabel(colorToken.label)}
+              aria-label={translate(
+                "ledgerSetup.confirm.basicInfo.colorLabel",
+                { colorLabel: colorToken.label },
+              )}
               role="img"
               sx={colorDotSx(colorToken.accent)}
             />
@@ -112,7 +111,9 @@ export function LedgerSetupConfirmStep({
 
         <LedgerSetupSummaryCard
           description={
-            accounts.skipped ? messages.accounts.skippedDescription : undefined
+            accounts.skipped
+              ? translate("ledgerSetup.confirm.accounts.skippedDescription")
+              : undefined
           }
           editDisabled={step.isCompleting}
           icon={<AccountBalanceWalletRoundedIcon />}
@@ -120,8 +121,10 @@ export function LedgerSetupConfirmStep({
           skipped={accounts.skipped}
           title={
             accounts.skipped
-              ? messages.accounts.title
-              : messages.accounts.titleWithCount(accounts.names.length)
+              ? translate("ledgerSetup.confirm.accounts.title")
+              : translate("ledgerSetup.confirm.accounts.titleWithCount", {
+                  count: String(accounts.names.length),
+                })
           }
         >
           {accounts.skipped ? null : (
@@ -142,7 +145,7 @@ export function LedgerSetupConfirmStep({
         <LedgerSetupSummaryCard
           description={
             merchants.skipped
-              ? messages.merchants.skippedDescription
+              ? translate("ledgerSetup.confirm.merchants.skippedDescription")
               : undefined
           }
           editDisabled={step.isCompleting}
@@ -151,17 +154,19 @@ export function LedgerSetupConfirmStep({
           skipped={merchants.skipped}
           title={
             merchants.skipped
-              ? messages.merchants.title
-              : messages.merchants.titleWithCount(merchants.count)
+              ? translate("ledgerSetup.confirm.merchants.title")
+              : translate("ledgerSetup.confirm.merchants.titleWithCount", {
+                  count: String(merchants.count),
+                })
           }
         >
           {merchants.skipped ? null : (
             <ChipList>
               {merchants.tags.map((tag) => (
                 <Chip
-                  aria-label={messages.merchants.tagCountLabel(
-                    tag.name,
-                    tag.count,
+                  aria-label={translate(
+                    "ledgerSetup.confirm.merchants.tagCountLabel",
+                    { tagName: tag.name, count: String(tag.count) },
                   )}
                   key={tag.key}
                   label={
@@ -181,7 +186,7 @@ export function LedgerSetupConfirmStep({
 
         <LedgerSetupSummaryCard
           icon={<CategoryRoundedIcon />}
-          title={messages.categories.title}
+          title={translate("ledgerSetup.confirm.categories.title")}
         >
           <CategorySummary categories={defaultRootCategories} />
         </LedgerSetupSummaryCard>
@@ -190,18 +195,18 @@ export function LedgerSetupConfirmStep({
           editDisabled={step.isCompleting}
           icon={<TuneRoundedIcon />}
           onEdit={() => onGoToStep(editSteps.features)}
-          title={messages.features.title}
+          title={translate("ledgerSetup.confirm.features.title")}
         >
           <Stack spacing={0.5}>
             <Typography sx={bodyTextSx}>
               {formatFeatureLine(
-                messages.features.specialStatus,
+                translate("ledgerSetup.confirm.features.specialStatus"),
                 specialStatusEnabled,
               )}
             </Typography>
             <Typography sx={bodyTextSx}>
               {formatFeatureLine(
-                messages.features.multiAccountPayment,
+                translate("ledgerSetup.confirm.features.multiAccountPayment"),
                 multiAccountPaymentEnabled,
               )}
             </Typography>
@@ -214,7 +219,9 @@ export function LedgerSetupConfirmStep({
 
 function formatFeatureLine(label: string, enabled: boolean) {
   return `${label} · ${
-    enabled ? messages.features.enabled : messages.features.disabled
+    enabled
+      ? translate("ledgerSetup.confirm.features.enabled")
+      : translate("ledgerSetup.confirm.features.disabled")
   }`;
 }
 
@@ -252,9 +259,13 @@ function CategorySummary({
       ))}
       {collapsible && !expanded ? (
         <Chip
-          aria-label={messages.categories.showAllLabel(categories.length)}
+          aria-label={translate("ledgerSetup.confirm.categories.showAllLabel", {
+            count: String(categories.length),
+          })}
           clickable
-          label={messages.categories.more(categories.length)}
+          label={translate("ledgerSetup.confirm.categories.more", {
+            count: String(categories.length),
+          })}
           onClick={() => setExpanded(true)}
           size="small"
           sx={moreChipSx}

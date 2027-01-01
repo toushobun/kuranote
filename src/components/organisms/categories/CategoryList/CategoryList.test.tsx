@@ -14,7 +14,7 @@ import {
 import { ThemeProvider } from "@mui/material/styles";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { categoryMoveMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
 import {
   cancelSortable,
@@ -667,7 +667,9 @@ describe("CategoryList", () => {
       340,
     );
     expect(
-      await screen.findByText(categoryMoveMessages.dropHint("日常购物")),
+      await screen.findByText(
+        translate("category.move.dropHint", { parentName: "日常购物" }),
+      ),
     ).toBeInTheDocument();
     await dropSortable();
 
@@ -679,7 +681,10 @@ describe("CategoryList", () => {
     expect(reorderCategoryAction).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(onMoveFeedback).toHaveBeenCalledWith({
-        success: categoryMoveMessages.moved("外食", "日常购物"),
+        success: translate("category.move.moved", {
+          name: "外食",
+          parentName: "日常购物",
+        }),
       }),
     );
     expect(

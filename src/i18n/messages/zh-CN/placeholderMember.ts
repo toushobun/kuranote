@@ -1,6 +1,5 @@
 /** 待邀请成员（占位）相关的界面文案，成员管理页、邀请落地页与账户表单共用。 */
-export const placeholderMemberText = {
-  // 成员列表中的状态。只有管理者能看到链接状态，其他成员只看到「待邀请」。
+export const placeholderMember = {
   pendingLabel: "待邀请",
   statusLinkPending: "等待加入",
   statusNoLink: "未生成链接",
@@ -10,22 +9,21 @@ export const placeholderMemberText = {
   detailDialogTitle: "待邀请成员",
   renameLabel: "修改名字",
   renameSave: "保存名字",
-  rowAriaLabel: (name: string, status: string) => `${name}，${status}`,
+  rowAriaLabel: "{name}，{status}",
   readOnlyNote: "只有管理员或所有者可以管理待邀请成员。",
   notMemberNote: "还没加入的家人，可先作为账户持有人",
   generateInvite: "生成专属邀请链接",
   viewInvite: "查看邀请链接",
   inviteSectionTitle: "专属邀请",
-  draftTitle: (name: string) => `邀请「${name}」加入`,
+  draftTitle: "邀请「{name}」加入",
   deleteAction: "删除待邀请成员",
   deleteConfirmTitle: "删除待邀请成员？",
-  deleteConfirmDescription: (name: string) =>
-    `确定删除「${name}」吗？绑定的邀请链接也会同时失效，且无法恢复。若仍是账户持有人，请先把相关账户的持有人改为其他人或无持有人。`,
+  deleteConfirmDescription:
+    "确定删除「{name}」吗？绑定的邀请链接也会同时失效，且无法恢复。若仍是账户持有人，请先把相关账户的持有人改为其他人或无持有人。",
   deleteConfirmLabel: "删除",
   renamedTitle: "名字已更新",
   deletedTitle: "已删除待邀请成员",
   renameFailureTitle: "修改名字失败",
-  // 「邀请成员」入口与弹框（#809：邀请成员 = 待邀请成员 + 专属链接）。
   inviteEntryTitle: "邀请成员",
   inviteDialogTitle: "邀请成员",
   inviteDialogDescription: "生成链接邀请 TA",
@@ -38,16 +36,10 @@ export const placeholderMemberText = {
     invite: "邀请成员失败",
     revoke: "撤销邀请失败",
   },
-  /**
-   * 以某人身份加入的说明：复制区域与邀请落地页共用同一份文案。
-   * 名字必须实时读取；措辞不暗示一定存在历史账户。
-   */
-  identityNotice: (name: string) =>
-    `邀请你以「${name}」的身份加入账本。加入后，记在「${name}」名下的账户与记录会归到你名下。`,
-  /** 邀请人在邀请弹窗里看到的版本。 */
-  inviterIdentityNotice: (name: string) =>
-    `「${name}」加入后，名下的账户和记录归 TA 的账号`,
+  identityNotice:
+    "邀请你以「{name}」的身份加入账本。加入后，记在「{name}」名下的账户与记录会归到你名下。",
+  inviterIdentityNotice: "「{name}」加入后，名下的账户和记录归 TA 的账号",
   notGeneratedLabel: "待生成",
   accountHolderGroupLabel: "待邀请成员",
-  accountHolderOptionLabel: (name: string) => `${name}（待邀请）`,
+  accountHolderOptionLabel: "{name}（待邀请）",
 } as const;

@@ -3,7 +3,6 @@
 import { useActionState, useCallback, useState, useTransition } from "react";
 
 import { translate } from "i18n/translate";
-import { profileAccountLinkingMessages as text } from "config/settingsMessages";
 import { googleIdentityLinkResultParam } from "lib/auth/googleOAuth";
 import type { GoogleIdentityLinkFeedback } from "internal/auth";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
@@ -21,11 +20,14 @@ function toInitialFeedback(
 ): OperationFeedbackState | null {
   if (!linkFeedback) return null;
   return linkFeedback.kind === "success"
-    ? { kind: "success", title: text.linkSuccessTitle }
+    ? {
+        kind: "success",
+        title: translate("settings.profileAccountLinking.linkSuccessTitle"),
+      }
     : {
         kind: "failure",
         message: linkFeedback.message,
-        title: text.linkFailureTitle,
+        title: translate("settings.profileAccountLinking.linkFailureTitle"),
       };
 }
 
@@ -66,7 +68,7 @@ export function useProfileAccountLinking({
         setFeedback({
           kind: "failure",
           message: nextState.error,
-          title: text.linkFailureTitle,
+          title: translate("settings.profileAccountLinking.linkFailureTitle"),
         });
       }
 
@@ -85,7 +87,10 @@ export function useProfileAccountLinking({
 
       // 失败显示在确认弹窗内。
       if (nextState.success && !nextState.error) {
-        setFeedback({ kind: "success", title: text.unlinkSuccessTitle });
+        setFeedback({
+          kind: "success",
+          title: translate("settings.profileAccountLinking.unlinkSuccessTitle"),
+        });
       }
 
       return nextState;
@@ -129,10 +134,13 @@ export function useProfileAccountLinking({
     unlinkConfirmDialogProps: {
       ...unlinkConfirmation.dialogProps,
       confirmColor: "error" as const,
-      confirmLabel: text.unlink,
-      description: text.unlinkConfirmDescription(googleEmail),
+      confirmLabel: translate("settings.profileAccountLinking.unlink"),
+      description: translate(
+        "settings.profileAccountLinking.unlinkConfirmDescription",
+        { email: googleEmail ?? "", hasEmail: String(Boolean(googleEmail)) },
+      ),
       pendingLabel: translate("actionPending.unlink"),
-      title: text.unlinkConfirmTitle,
+      title: translate("settings.profileAccountLinking.unlinkConfirmTitle"),
     },
   };
 }

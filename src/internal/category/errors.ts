@@ -1,4 +1,4 @@
-import { categorySystemMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 
 export const categoryErrorCodes = {
   archiveFailed: "archive_failed",
@@ -58,10 +58,12 @@ export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
   [categoryErrorCodes.nameConflict]:
     "目标大分类下已有同名小分类，可以改用「合并到其他小分类」。",
   [categoryErrorCodes.nameRequired]: "请输入分类名称。",
-  [categoryErrorCodes.nameReserved]: categorySystemMessages.nameReserved,
-  [categoryErrorCodes.systemLocked]: categorySystemMessages.locked,
-  [categoryErrorCodes.systemParentLocked]: categorySystemMessages.parentLocked,
-  [categoryErrorCodes.systemInvalid]: categorySystemMessages.invalid,
+  [categoryErrorCodes.nameReserved]: translate("category.system.nameReserved"),
+  [categoryErrorCodes.systemLocked]: translate("category.system.locked"),
+  [categoryErrorCodes.systemParentLocked]: translate(
+    "category.system.parentLocked",
+  ),
+  [categoryErrorCodes.systemInvalid]: translate("category.system.invalid"),
   [categoryErrorCodes.nameTooLong]: "分类名称不能超过 100 个字符。",
   [categoryErrorCodes.orderInvalid]: "分类排序内容不正确。",
   [categoryErrorCodes.parentInvalid]: "大分类指定不正确。",

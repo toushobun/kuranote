@@ -18,10 +18,7 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
 
-import {
-  ledgerSetupEntryMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { StepProgress } from "molecules/ui/StepProgress/StepProgress";
 import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonButton/LedgerSetupAbandonButton";
 import type { LedgerBasicInfoValues } from "organisms/ledgers/LedgerBasicInfoFields/LedgerBasicInfoFields";
@@ -173,7 +170,7 @@ function LedgerSetupWizardContent({
     onClose,
     saveFormId: null,
     saveOnLeave: () => persist(false),
-    cleanDescription: ledgerSetupWizardMessages.cleanExitDescription,
+    cleanDescription: translate("ledgerSetup.wizard.cleanExitDescription"),
   });
   const { Component: StepComponent, key } = wizard.currentStep;
 
@@ -182,9 +179,11 @@ function LedgerSetupWizardContent({
       <WizardDialog
         titleId={titleId}
         title={
-          wizard.completeScreen ? undefined : ledgerSetupWizardMessages.title
+          wizard.completeScreen
+            ? undefined
+            : translate("ledgerSetup.wizard.title")
         }
-        closeLabel={ledgerSetupWizardMessages.close}
+        closeLabel={translate("ledgerSetup.wizard.close")}
         disabled={busy}
         onClose={guard.requestClose}
         open={open}
@@ -194,12 +193,12 @@ function LedgerSetupWizardContent({
             <>
               <StepProgress
                 currentStep={wizard.step}
-                label={ledgerSetupWizardMessages.progressLabel}
+                label={translate("ledgerSetup.wizard.progressLabel")}
                 steps={stepLabels}
               />
               {draft || wizard.notice === "templateUpdated" ? (
                 <Alert
-                  closeText={ledgerSetupWizardMessages.dismissNotice}
+                  closeText={translate("ledgerSetup.wizard.dismissNotice")}
                   onClose={wizard.dismissNotice}
                   slotProps={{ closeButton: { disabled: abandoning } }}
                   role="status"
@@ -210,7 +209,7 @@ function LedgerSetupWizardContent({
                     ? ledgerSetupErrorMessages[
                         ledgerSetupErrorCodes.templateOutdated
                       ]
-                    : ledgerSetupEntryMessages.draftNotice}
+                    : translate("ledgerSetup.entry.draftNotice")}
                   {draft ? (
                     <LedgerSetupAbandonButton
                       action={actions.abandonSetup}
@@ -265,7 +264,7 @@ function LedgerSetupWizardContent({
       <UnsavedChangesDialog {...guard.dialogProps} />
       <ActionFailureFeedback
         state={failureState}
-        title={ledgerSetupWizardMessages.saveErrorTitle}
+        title={translate("ledgerSetup.wizard.saveErrorTitle")}
       />
     </>
   );

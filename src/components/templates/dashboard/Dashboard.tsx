@@ -20,7 +20,7 @@ import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { transactionBatchDeleteMessages } from "config/transactionMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
@@ -359,8 +359,8 @@ function getNoLedgerWelcomeText(hasSetupInProgress: boolean) {
   if (hasSetupInProgress) {
     return {
       emoji: null,
-      subtitle: ledgerSetupEntryMessages.dashboardSubtitle,
-      title: ledgerSetupEntryMessages.dashboardTitle,
+      subtitle: translate("ledgerSetup.entry.dashboardSubtitle"),
+      title: translate("ledgerSetup.entry.dashboardTitle"),
     };
   }
 

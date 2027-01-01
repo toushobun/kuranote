@@ -8,7 +8,7 @@ import {
 } from "molecules/ui/SortableList/useOptimisticReorder";
 import { defaultCategoryIcon } from "config/categoryIcons";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
-import { categoryMoveMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import type {
   CategoryActionState,
   CategoryReorderAction,
@@ -174,7 +174,10 @@ export function useCategoryList({
         onError: onMoveFeedback,
         onSuccess: () =>
           onMoveFeedback({
-            success: categoryMoveMessages.moved(child.name, parent.name),
+            success: translate("category.move.moved", {
+              name: child.name,
+              parentName: parent.name,
+            }),
           }),
       },
     );

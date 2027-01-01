@@ -4,7 +4,7 @@ import ContentCopyRoundedIcon from "@mui/icons-material/ContentCopyRounded";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 
 /** 邀请链接只读输入框，「邀请成员」弹框与邀请详情共用。 */
 export function LedgerInviteLinkField({
@@ -36,7 +36,7 @@ export function LedgerInviteLinkField({
           ) : null,
         },
       }}
-      value={link || placeholderMemberText.notGeneratedLabel}
+      value={link || translate("placeholderMember.notGeneratedLabel")}
     />
   );
 }

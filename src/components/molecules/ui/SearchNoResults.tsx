@@ -2,7 +2,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
-import { searchNoResultsMessages } from "config/searchMessages";
+import { translate } from "i18n/translate";
 
 import { SearchIllustration } from "./SearchIllustration";
 
@@ -16,7 +16,9 @@ export function SearchNoResults({ action }: SearchNoResultsProps) {
   return (
     <Stack data-testid="search-no-results" spacing={1.2} sx={rootSx}>
       <SearchIllustration variant="empty" />
-      <Typography sx={titleSx}>{searchNoResultsMessages.title}</Typography>
+      <Typography sx={titleSx}>
+        {translate("search.noResults.title")}
+      </Typography>
       {action}
     </Stack>
   );

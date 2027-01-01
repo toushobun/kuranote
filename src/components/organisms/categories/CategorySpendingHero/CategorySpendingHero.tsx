@@ -1,4 +1,4 @@
-import { categoryPageMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { ItemIconBadge } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import {
@@ -38,7 +38,9 @@ export function CategorySpendingHero({
         ? [
             {
               id: "children",
-              label: categoryPageMessages.childCount(category.children.length),
+              label: translate("category.page.childCount", {
+                count: String(category.children.length),
+              }),
             },
           ]
         : [];

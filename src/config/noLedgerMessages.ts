@@ -1,11 +1,7 @@
 import { activityLogMessages } from "config/activityLogMessages";
 import { recurringMessages } from "config/recurringMessages";
 import { repeatEntryMessages } from "config/repeatEntryMessages";
-import {
-  accountFormMessages,
-  accountPageMessages,
-} from "config/accountMessages";
-import { categoryPageMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import {
   dataExportPageMessages,
   dataImportExportPageMessages,
@@ -61,31 +57,31 @@ export const noLedgerMessages = {
       },
     },
     accounts: {
-      title: accountPageMessages.title,
+      title: translate("account.page.title"),
       back: {
         href: routePaths.settings,
-        label: accountPageMessages.backToSettings,
+        label: translate("account.page.backToSettings"),
       },
     },
     accountNew: {
-      title: accountFormMessages.createTitle,
+      title: translate("account.form.createTitle"),
       back: {
         href: routePaths.accounts,
-        label: accountFormMessages.backToAccounts,
+        label: translate("account.form.backToAccounts"),
       },
     },
     accountDetail: {
-      title: accountPageMessages.title,
+      title: translate("account.page.title"),
       back: {
         href: routePaths.accounts,
-        label: accountFormMessages.backToAccounts,
+        label: translate("account.form.backToAccounts"),
       },
     },
     accountEdit: {
-      title: accountFormMessages.editTitle,
+      title: translate("account.form.editTitle"),
       back: {
         href: routePaths.accounts,
-        label: accountFormMessages.backToAccounts,
+        label: translate("account.form.backToAccounts"),
       },
     },
     merchants: {
@@ -117,17 +113,17 @@ export const noLedgerMessages = {
       },
     },
     categories: {
-      title: categoryPageMessages.title,
+      title: translate("category.page.title"),
       back: {
         href: routePaths.settings,
-        label: categoryPageMessages.backToSettings,
+        label: translate("category.page.backToSettings"),
       },
     },
     categoryDetail: {
-      title: categoryPageMessages.title,
+      title: translate("category.page.title"),
       back: {
         href: routePaths.categories,
-        label: categoryPageMessages.backToCategories,
+        label: translate("category.page.backToCategories"),
       },
     },
     activity: {

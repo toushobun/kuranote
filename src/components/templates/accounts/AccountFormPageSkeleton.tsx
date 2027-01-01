@@ -4,7 +4,6 @@ import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
 
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
-import { accountFormMessages } from "config/accountMessages";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { PageFormActions } from "molecules/ui/PageFormActions/PageFormActions";
@@ -39,7 +38,7 @@ export function AccountFormPageSkeleton({
         action={action ? <LoadingInert>{action}</LoadingInert> : undefined}
         back={{
           href: routePaths.accounts,
-          label: accountFormMessages.backToAccounts,
+          label: translate("account.form.backToAccounts"),
         }}
         title={title}
       >
@@ -85,7 +84,7 @@ export function AccountFormPageSkeleton({
           <LoadingInert>
             <PageFormActions
               cancelHref={routePaths.accounts}
-              cancelLabel={accountFormMessages.cancel}
+              cancelLabel={translate("account.form.cancel")}
               pendingLabel={translate("actionPending.save")}
               submitLabel={submitLabel}
             />

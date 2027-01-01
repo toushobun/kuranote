@@ -6,7 +6,7 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
-import { accountPageMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import {
   AccountCreateButton,
@@ -21,7 +21,7 @@ export default function AccountsLoadingPage() {
     <LoadingFade>
       <Box
         aria-busy="true"
-        aria-label={accountPageMessages.loading}
+        aria-label={translate("account.page.loading")}
         role="status"
       >
         <SettingsPageLayout
@@ -29,9 +29,9 @@ export default function AccountsLoadingPage() {
           action={<AccountCreateButton />}
           back={{
             href: routePaths.settings,
-            label: accountPageMessages.backToSettings,
+            label: translate("account.page.backToSettings"),
           }}
-          title={accountPageMessages.title}
+          title={translate("account.page.title")}
         >
           <Stack spacing={1.35}>
             <DataItemCard>

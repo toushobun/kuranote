@@ -9,7 +9,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { alpha, type Theme } from "@mui/material/styles";
 import { useRef } from "react";
 
-import { profileAvatarUploaderMessages as text } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import type { AvatarAction } from "types/user";
@@ -40,7 +40,11 @@ export function ProfileAvatarUploader({
     <>
       <ButtonBase
         aria-busy={uploader.pending}
-        aria-label={uploader.pending ? text.uploading : text.changeAvatar}
+        aria-label={
+          uploader.pending
+            ? translate("settings.profileAvatarUploader.uploading")
+            : translate("settings.profileAvatarUploader.changeAvatar")
+        }
         disabled={uploader.pending}
         onClick={uploader.openFilePicker}
         sx={buttonSx}

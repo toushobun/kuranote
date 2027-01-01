@@ -1,5 +1,5 @@
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { ArchiveAccountButton } from "molecules/accounts/ArchiveAccountButton";
 import { AccountFormPageSkeleton } from "templates/accounts/AccountFormPageSkeleton";
 import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
@@ -10,16 +10,16 @@ export default function AccountEditLoading() {
       <AccountFormPageSkeleton
         action={
           <ArchiveAccountButton
-            label={accountFormMessages.archive}
+            label={translate("account.form.archive")}
             pending={false}
             size="small"
             state={{}}
             sx={settingsPageActionButtonSx}
           />
         }
-        loadingLabel={accountFormMessages.editLoading}
-        submitLabel={accountFormMessages.saveChanges}
-        title={accountFormMessages.editTitle}
+        loadingLabel={translate("account.form.editLoading")}
+        submitLabel={translate("account.form.saveChanges")}
+        title={translate("account.form.editTitle")}
       />
     </LoadingFade>
   );

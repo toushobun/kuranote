@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import type { ImportHolderMappingCandidate } from "internal/dataImport";
 import { DataImportHolderMapping } from "./DataImportHolderMapping";
 
@@ -87,7 +87,9 @@ describe("DataImportHolderMapping", () => {
       screen.getAllByRole("option").map((option) => option.textContent),
     ).toEqual(["无持有人", "成员", "张三", "李四"]);
     expect(
-      screen.queryByText(placeholderMemberText.accountHolderGroupLabel),
+      screen.queryByText(
+        translate("placeholderMember.accountHolderGroupLabel"),
+      ),
     ).not.toBeInTheDocument();
   });
 
@@ -164,7 +166,7 @@ describe("DataImportHolderMapping", () => {
         "成员",
         "张三",
         "李四",
-        placeholderMemberText.accountHolderGroupLabel,
+        translate("placeholderMember.accountHolderGroupLabel"),
         "外婆（待邀请）",
         "奶奶（待邀请）",
       ]);
@@ -212,7 +214,7 @@ describe("DataImportHolderMapping", () => {
         "成员",
         "张三",
         "李四",
-        placeholderMemberText.accountHolderGroupLabel,
+        translate("placeholderMember.accountHolderGroupLabel"),
         "新建待邀请成员「小明」",
       ]);
       fireEvent.click(
@@ -289,7 +291,7 @@ describe("DataImportHolderMapping", () => {
         "成员",
         "张三",
         "李四",
-        placeholderMemberText.accountHolderGroupLabel,
+        translate("placeholderMember.accountHolderGroupLabel"),
         "奶奶（待邀请）",
         "外婆（待邀请）",
       ]);

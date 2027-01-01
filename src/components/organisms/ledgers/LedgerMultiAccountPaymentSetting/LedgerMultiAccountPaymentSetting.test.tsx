@@ -1,18 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 
 import { LedgerMultiAccountPaymentSetting } from "./LedgerMultiAccountPaymentSetting";
-
-const messages = ledgerFeatureSettingMessages.multiAccountPayment;
 
 describe("LedgerMultiAccountPaymentSetting", () => {
   it("开启状态允许关闭开关", () => {
     const onChange = vi.fn();
     render(<LedgerMultiAccountPaymentSetting enabled onChange={onChange} />);
 
-    const toggle = screen.getByRole("switch", { name: messages.switchLabel });
+    const toggle = screen.getByRole("switch", {
+      name: translate("ledger.featureSetting.multiAccountPayment.switchLabel"),
+    });
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
     expect(onChange).toHaveBeenCalledWith(false);
@@ -24,7 +24,13 @@ describe("LedgerMultiAccountPaymentSetting", () => {
       <LedgerMultiAccountPaymentSetting enabled={false} onChange={onChange} />,
     );
 
-    fireEvent.click(screen.getByRole("switch", { name: messages.switchLabel }));
+    fireEvent.click(
+      screen.getByRole("switch", {
+        name: translate(
+          "ledger.featureSetting.multiAccountPayment.switchLabel",
+        ),
+      }),
+    );
     expect(onChange).toHaveBeenCalledWith(true);
   });
 });

@@ -1,4 +1,4 @@
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import { accountTypeOptions, type AccountHolder } from "types/accounts";
 import { ledgerCurrencyOptions } from "types/ledgers";
 
@@ -24,7 +24,9 @@ export function getAccountHolderLabel({
 /** 账户卡片、账户详情里的持有人名称：占位成员带「（待邀请）」。 */
 export function formatAccountHolderChipLabel(holder: AccountHolder) {
   return holder.kind === "placeholder"
-    ? placeholderMemberText.accountHolderOptionLabel(holder.display_name)
+    ? translate("placeholderMember.accountHolderOptionLabel", {
+        name: holder.display_name,
+      })
     : getAccountHolderLabel(holder);
 }
 

@@ -8,10 +8,6 @@ import Typography from "@mui/material/Typography";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 
-import {
-  profileAccountLinkingMessages as text,
-  settingsProfileEntryMessages as entryText,
-} from "config/settingsMessages";
 import type {
   GoogleIdentityLinkFeedback,
   GoogleIdentityStatus,
@@ -29,7 +25,7 @@ import { useProfileAccountLinking } from "./useProfileAccountLinking";
 /** 「账号绑定」入口行的图标与文字；个人主页的加载画面也用同一行。 */
 export const profileAccountLinkingEntry = {
   icon: LinkRoundedIcon,
-  label: entryText.accountBinding,
+  label: translate("settings.profileEntry.accountBinding"),
 };
 
 type ProfileAccountLinkingProps = {
@@ -74,15 +70,20 @@ export function ProfileAccountLinking({
           <Stack direction="row" spacing={1.5} sx={providerRowSx}>
             <GoogleIcon color="action" fontSize="small" />
             <Box sx={providerTextSx}>
-              <Typography variant="body2">{text.google}</Typography>
+              <Typography variant="body2">
+                {translate("settings.profileAccountLinking.google")}
+              </Typography>
               <Typography
                 color="textSecondary"
                 sx={statusTextSx}
                 variant="caption"
               >
                 {googleIdentity.linked
-                  ? text.linkedStatus(googleEmail)
-                  : text.unlinkedStatus}
+                  ? translate("settings.profileAccountLinking.linkedStatus", {
+                      email: googleEmail ?? "",
+                      hasEmail: String(Boolean(googleEmail)),
+                    })
+                  : translate("settings.profileAccountLinking.unlinkedStatus")}
               </Typography>
             </Box>
             {googleIdentity.linked ? (
@@ -95,7 +96,7 @@ export function ProfileAccountLinking({
                 size="small"
                 variant="outlined"
               >
-                {text.unlink}
+                {translate("settings.profileAccountLinking.unlink")}
               </ActionButton>
             ) : (
               <ActionButton
@@ -106,7 +107,7 @@ export function ProfileAccountLinking({
                 size="small"
                 variant="contained"
               >
-                {text.link}
+                {translate("settings.profileAccountLinking.link")}
               </ActionButton>
             )}
           </Stack>
