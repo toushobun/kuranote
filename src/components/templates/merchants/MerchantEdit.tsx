@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import {
   BackLayerScope,
   transactionBackLayerLevels,
@@ -32,6 +33,7 @@ import { useMerchantsActionState } from "./useMerchantsActionState";
 type MerchantEditTemplateProps = {
   archiveMerchantAction: MerchantStateAction;
   fetchIconAction: MerchantIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   ledgerId: string;
   loadMergeOptionsAction: MerchantMergeOptionsLoadAction;
   merchant: Merchant;
@@ -45,6 +47,7 @@ type MerchantEditTemplateProps = {
 export function MerchantEditTemplate({
   archiveMerchantAction,
   fetchIconAction,
+  avatarImageActions,
   ledgerId,
   loadMergeOptionsAction,
   merchant,
@@ -111,6 +114,7 @@ export function MerchantEditTemplate({
             onDirtyChange={setDirty}
             savedKey={update.state.successKey}
             fetchIconAction={fetchIconAction}
+            avatarImageActions={avatarImageActions}
             ledgerId={ledgerId}
             merchant={merchant}
             pending={update.pending}

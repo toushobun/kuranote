@@ -97,7 +97,7 @@ export function useAccountForm({
     changeWebsiteUrl: (value: string) => {
       setWebsiteUrl(value);
       setIconTouched(true);
-      icon.clear();
+      icon.clearWebsiteIcon();
     },
     balance,
     balanceAdjustment: account

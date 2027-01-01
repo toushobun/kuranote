@@ -107,7 +107,6 @@ export function createMerchantImportService(
       merchantId,
       name: merchant.name,
       note: merchant.note,
-      previewIconUrl: null,
       siteUrl: merchant.website_url,
       tagIds: patch.tagIds ?? merchant.tags.map((tag) => tag.id),
     });

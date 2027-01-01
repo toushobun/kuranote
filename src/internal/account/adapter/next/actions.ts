@@ -27,7 +27,14 @@ import {
 } from "internal/shared/adapter/next/actionState";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import { websiteIconErrorMessages } from "internal/shared/websiteIcon/errors";
-import type { WebsiteIconActionState } from "types/actions";
+import {
+  downloadEntityAvatarImage,
+  uploadEntityAvatarImage,
+} from "internal/shared/adapter/next/entityAvatarActions";
+import type {
+  EntityAvatarImageStateAction,
+  WebsiteIconActionState,
+} from "types/actions";
 import { getFormText } from "utils/formData";
 import { AppError } from "internal/shared/errors/appError";
 import { getSafeNextPath } from "lib/navigation/safeNextPath";
@@ -182,3 +189,29 @@ export async function fetchAccountIcon(
     return createErrorState(websiteIconErrorMessages.fetchFailed);
   }
 }
+
+export const uploadAccountAvatarImage: EntityAvatarImageStateAction =
+  async function uploadAccountAvatarImage(_previousState, formData) {
+    const { currentLedger, userId } = await requireCurrentUserAndLedger();
+    const service = await getAccountService();
+    return uploadEntityAvatarImage(formData, "account", (image) =>
+      service.uploadAvatarImage({
+        ...image,
+        ledgerId: currentLedger.id,
+        userId,
+      }),
+    );
+  };
+
+export const downloadAccountAvatarImage: EntityAvatarImageStateAction =
+  async function downloadAccountAvatarImage(_previousState, formData) {
+    const { currentLedger, userId } = await requireCurrentUserAndLedger();
+    const service = await getAccountService();
+    return downloadEntityAvatarImage(formData, "account", (imageUrl) =>
+      service.downloadAvatarImage({
+        imageUrl,
+        ledgerId: currentLedger.id,
+        userId,
+      }),
+    );
+  };

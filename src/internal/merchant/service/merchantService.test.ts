@@ -360,6 +360,104 @@ describe("createMerchantService", () => {
     );
   });
 
+  it("编辑页选了预设图标时保存预设图标，不抓取网站图标", async () => {
+    const repository = createRepository({
+      findActiveMerchantData: vi.fn().mockResolvedValue({
+        ...activeMerchant,
+        icon_url: null,
+        website_url: "https://old.example.com",
+      }),
+    });
+    const fetchIcon = vi.fn();
+    const service = createService(
+      repository,
+      createLedgerAccessService(),
+      userId,
+      { fetchIcon },
+    );
+
+    await service.updateMerchant({
+      addedAliases: [],
+      archivedAliasIds: [],
+      preferredAlias: null,
+      ledgerId,
+      merchantId,
+      name: "面包店",
+      note: null,
+      previewIconUrl: "kura:bread",
+      siteUrl: "https://new.example.com",
+    });
+
+    expect(fetchIcon).not.toHaveBeenCalled();
+    expect(repository.updateMerchant).toHaveBeenCalledWith(
+      expect.objectContaining({ iconUrl: "kura:bread" }),
+    );
+  });
+
+  it("编辑页改用文字图标时网址没变也清除头像", async () => {
+    const repository = createRepository({
+      findActiveMerchantData: vi.fn().mockResolvedValue({
+        ...activeMerchant,
+        icon_url:
+          "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
+        website_url: "https://example.com",
+      }),
+    });
+    const fetchIcon = vi.fn();
+    const service = createService(
+      repository,
+      createLedgerAccessService(),
+      userId,
+      { fetchIcon },
+    );
+
+    await service.updateMerchant({
+      addedAliases: [],
+      archivedAliasIds: [],
+      preferredAlias: null,
+      ledgerId,
+      merchantId,
+      name: "LIFE",
+      note: null,
+      previewIconUrl: null,
+      siteUrl: "https://example.com",
+    });
+
+    expect(fetchIcon).not.toHaveBeenCalled();
+    expect(repository.updateMerchant).toHaveBeenCalledWith(
+      expect.objectContaining({ iconUrl: null }),
+    );
+  });
+
+  it("内部更新没传头像时沿用预设图标和本账本的图片", async () => {
+    const ownImage = `https://project.supabase.co/storage/v1/object/public/entity-avatars/${ledgerId}/0f8fad5b-d9cb-469f-a165-70867728950e.webp`;
+    for (const iconUrl of ["kura:coffee", ownImage]) {
+      const repository = createRepository({
+        findActiveMerchantData: vi.fn().mockResolvedValue({
+          ...activeMerchant,
+          icon_url: iconUrl,
+          website_url: null,
+        }),
+      });
+      const service = createService(repository);
+
+      await service.updateMerchant({
+        addedAliases: ["别名"],
+        archivedAliasIds: [],
+        preferredAlias: null,
+        ledgerId,
+        merchantId,
+        name: "LIFE",
+        note: null,
+        siteUrl: null,
+      });
+
+      expect(repository.updateMerchant).toHaveBeenCalledWith(
+        expect.objectContaining({ iconUrl }),
+      );
+    }
+  });
+
   it("网址未变化时沿用缓存且不重复抓取", async () => {
     const repository = createRepository({
       findActiveMerchantData: vi.fn().mockResolvedValue({

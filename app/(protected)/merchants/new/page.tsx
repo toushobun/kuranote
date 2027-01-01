@@ -2,7 +2,9 @@ import { translate } from "i18n/translate";
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   createMerchant,
+  downloadMerchantAvatarImage,
   fetchMerchantIcon,
+  uploadMerchantAvatarImage,
   matchMerchantPreset,
 } from "internal/merchant/adapter/next/actions";
 import { loadMerchantCreateView } from "internal/merchant/adapter/next/loadMerchantEditorViews";
@@ -28,6 +30,10 @@ export default async function MerchantCreatePage({
   return (
     <MerchantCreateTemplate
       createMerchantAction={createMerchant}
+      avatarImageActions={{
+        download: downloadMerchantAvatarImage,
+        upload: uploadMerchantAvatarImage,
+      }}
       fetchIconAction={fetchMerchantIcon}
       initialName={params.name?.trim() ?? ""}
       ledgerId={view.ledgerId}

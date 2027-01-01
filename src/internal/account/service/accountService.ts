@@ -1,9 +1,14 @@
 import {
   createWebsiteIconService,
-  getReusableWebsiteIconUrl,
   type WebsiteIcon,
   type WebsiteIconService,
 } from "internal/shared/websiteIcon/websiteIconService";
+import {
+  createEntityAvatarService,
+  resolveEntityAvatarIconUrl,
+  type EntityAvatarService,
+} from "internal/shared/entityAvatar/entityAvatarService";
+import type { FetchedImage } from "internal/shared/websiteIcon/safeImageFetch";
 import type { CurrentLedgerRole } from "internal/ledger";
 import {
   accountBalanceAdjustmentSchema,
@@ -133,6 +138,19 @@ export interface AccountService extends AccountQueryService {
     userId: string;
     websiteUrl: string;
   }): Promise<WebsiteIcon>;
+  /** 头像图片网址：下载原图交给浏览器压缩。 */
+  downloadAvatarImage(input: {
+    imageUrl: string;
+    ledgerId: string;
+    userId: string;
+  }): Promise<FetchedImage>;
+  /** 保存浏览器压缩好的头像图片，返回地址。 */
+  uploadAvatarImage(input: {
+    bytes: Uint8Array;
+    contentType: string;
+    ledgerId: string;
+    userId: string;
+  }): Promise<string>;
   archive(input: ArchiveAccountInput): Promise<void>;
   create(input: CreateAccountInput): Promise<{ accountId: string }>;
   getView(input: GetAccountsViewInput): Promise<AccountsView>;
@@ -150,6 +168,7 @@ export type AccountServiceDependencies = {
   ledgerPlaceholderMemberQueryService: LedgerPlaceholderMemberQueryService;
   now?: () => Date;
   websiteIconService?: Pick<WebsiteIconService, "fetchIcon">;
+  entityAvatarService?: EntityAvatarService;
 };
 
 const accountTypeValues = new Set<AccountType>(accountTypes);
@@ -215,6 +234,7 @@ export function createAccountService({
   ledgerAccessService,
   ledgerPlaceholderMemberQueryService,
   websiteIconService = createWebsiteIconService(),
+  entityAvatarService = createEntityAvatarService(),
   now = () => new Date(),
 }: AccountServiceDependencies): AccountService {
   async function requireActiveMemberRole(
@@ -357,13 +377,14 @@ export function createAccountService({
   }
 
   /**
-   * 网址与保存的图标：网址没写 https:// 时补上；预览里已获取的本网址图标直接沿用；
-   * 新增账户或改了网址却没点「获取图标」时，保存时自动获取（失败则用文字图标，不影响保存），
-   * 取到时保存实际取到图标的写法（能用时补 www.）。
-   * 网址没变且预览里没有图标（例如点了「改用文字图标」）时不再获取。
+   * 网址与保存的头像：网址没写 https:// 时补上；预览里的头像只认本账本的图片、预设图标、
+   * 本网址的网站图标（resolveEntityAvatarIconUrl）。
+   * 没有头像、新增账户或改了网址却没点「获取图标」时，保存时自动获取网站图标
+   * （失败则用文字图标，不影响保存），取到时保存实际取到图标的写法（能用时补 www.）。
+   * 网址没变且预览里没有头像（例如点了「改用文字图标」）时不再获取。
    */
   async function normalizeWebsiteFields(
-    input: { websiteUrl?: string; previewIconUrl?: string },
+    input: { ledgerId: string; websiteUrl?: string; previewIconUrl?: string },
     currentWebsiteUrl?: string | null,
   ) {
     if (input.websiteUrl === undefined) return {};
@@ -373,15 +394,14 @@ export function createAccountService({
       throw new ValidationError(code, accountErrorMessages[code]);
     }
     const websiteUrl = parseWebsiteUrl(input.websiteUrl) ?? "";
-    const reusableIconUrl = getReusableWebsiteIconUrl(
+    const iconUrl = resolveEntityAvatarIconUrl({
+      ledgerId: input.ledgerId,
+      previewIconUrl: input.previewIconUrl,
       websiteUrl,
-      input.previewIconUrl,
-    );
+    });
     const shouldFetch =
-      websiteUrl !== "" &&
-      reusableIconUrl === null &&
-      websiteUrl !== currentWebsiteUrl;
-    if (!shouldFetch) return { websiteUrl, iconUrl: reusableIconUrl };
+      websiteUrl !== "" && iconUrl === null && websiteUrl !== currentWebsiteUrl;
+    if (!shouldFetch) return { websiteUrl, iconUrl };
 
     const icon = await fetchIconOrNull(websiteUrl);
     return icon
@@ -402,6 +422,16 @@ export function createAccountService({
     async fetchIcon({ ledgerId, userId, websiteUrl }) {
       requireManagement(await requireActiveMemberRole(ledgerId, userId));
       return websiteIconService.fetchIcon(websiteUrl);
+    },
+
+    async downloadAvatarImage({ imageUrl, ledgerId, userId }) {
+      requireManagement(await requireActiveMemberRole(ledgerId, userId));
+      return entityAvatarService.downloadImage(imageUrl);
+    },
+
+    async uploadAvatarImage({ bytes, contentType, ledgerId, userId }) {
+      requireManagement(await requireActiveMemberRole(ledgerId, userId));
+      return entityAvatarService.uploadImage({ bytes, contentType, ledgerId });
     },
 
     async archive({ accountId, ledgerId, userId }) {

@@ -1,4 +1,4 @@
-// 商家 / 账户头像编辑区共用文案（#1149）。
+/** 商家 / 账户头像编辑区与更换头像抽屉（#1149）。 */
 export const entityAvatar = {
   clear: "改用文字图标",
   error: "没有获取到图标",
@@ -6,4 +6,22 @@ export const entityAvatar = {
   fetch: "获取图标",
   loading: "正在获取网站图标…",
   success: "已获取图标",
+  change: "更换头像",
+  close: "关闭更换头像",
+  tabsLabel: "头像来源",
+  tabIcon: "图标",
+  tabImage: "图片",
+  tabUrl: "网址",
+  searchPlaceholder: "搜索图标，如 银行、咖啡",
+  pickImage: "从相册选择",
+  pickImagePending: "处理中…",
+  pasteImage: "粘贴复制的图片",
+  pasteImagePending: "粘贴中…",
+  pasteEmpty: "剪贴板里没有图片。",
+  pasteUnavailable: "无法读取剪贴板，请改用从相册选择。",
+  imageUnreadable: "图片读取失败，请换一张图片。",
+  imageUrlLabel: "图片网址",
+  imageUrlPlaceholder: "https://…/logo.png",
+  useImageUrl: "使用这张图片",
+  useImageUrlPending: "读取中…",
 } as const;

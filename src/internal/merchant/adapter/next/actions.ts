@@ -1,4 +1,9 @@
 "use server";
+import {
+  downloadEntityAvatarImage,
+  uploadEntityAvatarImage,
+} from "internal/shared/adapter/next/entityAvatarActions";
+import type { EntityAvatarImageStateAction } from "types/actions";
 
 import { parseMerchantPresetForm } from "internal/merchant/schema/merchantPreset";
 import type {
@@ -164,6 +169,24 @@ export const fetchMerchantIcon: MerchantIconStateAction =
         "fetch icon",
       );
     }
+  };
+
+export const uploadMerchantAvatarImage: EntityAvatarImageStateAction =
+  async function uploadMerchantAvatarImage(_previousState, formData) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    const service = await getMerchantService();
+    return uploadEntityAvatarImage(formData, "merchant", (image) =>
+      service.uploadAvatarImage({ ...image, ledgerId: currentLedger.id }),
+    );
+  };
+
+export const downloadMerchantAvatarImage: EntityAvatarImageStateAction =
+  async function downloadMerchantAvatarImage(_previousState, formData) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    const service = await getMerchantService();
+    return downloadEntityAvatarImage(formData, "merchant", (imageUrl) =>
+      service.downloadAvatarImage({ imageUrl, ledgerId: currentLedger.id }),
+    );
   };
 
 export const updateMerchant: MerchantStateAction =

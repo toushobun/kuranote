@@ -605,7 +605,7 @@ CREATE TABLE IF NOT EXISTS "public"."account" (
     CONSTRAINT "account_closing_day_check" CHECK ((("closing_day" IS NULL) OR (("closing_day" >= 1) AND ("closing_day" <= 31)))),
     CONSTRAINT "account_credit_limit_check" CHECK ((("credit_limit" IS NULL) OR ("credit_limit" > (0)::numeric))),
     CONSTRAINT "account_currency_check" CHECK (("currency" ~ '^[A-Z]{3}$'::"text")),
-    CONSTRAINT "account_icon_url_check" CHECK ((("icon_url" IS NULL) OR ("icon_url" ~ '^https://'::"text"))),
+    CONSTRAINT "account_icon_url_check" CHECK ((("icon_url" IS NULL) OR ("icon_url" ~ '^https://'::"text") OR ("icon_url" ~ '^kura:[a-z0-9-]+$'::"text"))),
     CONSTRAINT "account_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
     CONSTRAINT "account_payment_due_day_check" CHECK ((("payment_due_day" IS NULL) OR (("payment_due_day" >= 1) AND ("payment_due_day" <= 31)))),
     CONSTRAINT "account_type_check" CHECK (("type" = ANY (ARRAY['cash'::"text", 'bank'::"text", 'credit_card'::"text", 'e_money'::"text", 'other'::"text"]))),
@@ -2241,7 +2241,7 @@ begin
         p_type,
         p_currency,
         nullif(p_website_url, ''),
-        case when nullif(p_website_url, '') is not null then p_icon_url end,
+        nullif(p_icon_url, ''),
         p_initial_balance,
         0,
         v_user_id,
@@ -10750,7 +10750,7 @@ begin
  perform public.update_account_with_holders(p_ledger_id,p_account_id,p_name,p_type,p_currency,p_holder_user_ids,p_placeholder_id);
  if p_website_url is not null then
   update public.account
-  set website_url = nullif(p_website_url, ''), icon_url = case when p_website_url <> '' then p_icon_url end
+  set website_url = nullif(p_website_url, ''), icon_url = nullif(p_icon_url, '')
   where id = p_account_id and ledger_id = p_ledger_id;
  end if;
  select current_balance into strict v_balance from public.account where id=p_account_id and ledger_id=p_ledger_id for update;
@@ -14733,7 +14733,7 @@ CREATE TABLE IF NOT EXISTS "public"."merchant" (
     CONSTRAINT "merchant_archive_check" CHECK (((("is_archived" = false) AND ("archived_at" IS NULL) AND ("archived_by" IS NULL)) OR (("is_archived" = true) AND ("archived_at" IS NOT NULL)))),
     CONSTRAINT "merchant_icon_fetch_error_check" CHECK ((("icon_fetch_error" IS NULL) OR ("length"("icon_fetch_error") <= 1000))),
     CONSTRAINT "merchant_icon_fetch_status_check" CHECK (("icon_fetch_status" = ANY (ARRAY['none'::"text", 'pending'::"text", 'success'::"text", 'failed'::"text"]))),
-    CONSTRAINT "merchant_icon_url_check" CHECK ((("icon_url" IS NULL) OR ("icon_url" ~ '^https://'::"text"))),
+    CONSTRAINT "merchant_icon_url_check" CHECK ((("icon_url" IS NULL) OR ("icon_url" ~ '^https://'::"text") OR ("icon_url" ~ '^kura:[a-z0-9-]+$'::"text"))),
     CONSTRAINT "merchant_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
     CONSTRAINT "merchant_note_check" CHECK ((("note" IS NULL) OR ("length"("note") <= 1000))),
     CONSTRAINT "merchant_website_url_check" CHECK ((("website_url" IS NULL) OR ("website_url" ~ '^https?://'::"text")))

@@ -5,8 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   archiveAccount,
   createAccount,
+  downloadAccountAvatarImage,
   fetchAccountIcon,
   updateAccount,
+  uploadAccountAvatarImage,
 } from "internal/account/adapter/next/actions";
 import {
   AuthorizationError,
@@ -23,6 +25,8 @@ const mocks = vi.hoisted(() => ({
   listTransactionOptionsWithHolders: vi.fn(),
   archive: vi.fn(),
   fetchIcon: vi.fn(),
+  downloadAvatarImage: vi.fn(),
+  uploadAvatarImage: vi.fn(),
   create: vi.fn(),
   createRequestContainer: vi.fn(),
   createServerRequestDependencies: vi.fn(),
@@ -80,6 +84,8 @@ beforeEach(() => {
           mocks.listTransactionOptionsWithHolders,
         archive: mocks.archive,
         fetchIcon: mocks.fetchIcon,
+        downloadAvatarImage: mocks.downloadAvatarImage,
+        uploadAvatarImage: mocks.uploadAvatarImage,
         create: mocks.create,
         getView: vi.fn(),
         update: mocks.update,
@@ -116,6 +122,33 @@ describe("Account Server Actions", () => {
     );
     await expect(fetchAccountIcon({}, new FormData())).resolves.toMatchObject({
       error: "没有获取到图标",
+    });
+  });
+
+  it("头像图片按当前账本和登录用户上传、下载", async () => {
+    mocks.uploadAvatarImage.mockResolvedValue("https://example.com/a.webp");
+    mocks.downloadAvatarImage.mockResolvedValue({
+      bytes: new Uint8Array([1]),
+      contentType: "image/png",
+    });
+    const upload = new FormData();
+    upload.set("image", new Blob(["x"], { type: "image/webp" }));
+    const download = new FormData();
+    download.set("imageUrl", "https://example.com/a.png");
+
+    await expect(uploadAccountAvatarImage({}, upload)).resolves.toEqual({
+      iconUrl: "https://example.com/a.webp",
+    });
+    expect(mocks.uploadAvatarImage).toHaveBeenCalledWith(
+      expect.objectContaining({ contentType: "image/webp", ledgerId, userId }),
+    );
+    await expect(downloadAccountAvatarImage({}, download)).resolves.toEqual({
+      imageDataUrl: "data:image/png;base64,AQ==",
+    });
+    expect(mocks.downloadAvatarImage).toHaveBeenCalledWith({
+      imageUrl: "https://example.com/a.png",
+      ledgerId,
+      userId,
     });
   });
 

@@ -53,6 +53,8 @@ function createService(
     createTag: vi.fn(),
     findSummariesByIds: vi.fn().mockResolvedValue([]),
     fetchMerchantIcon: vi.fn(),
+    downloadAvatarImage: vi.fn(),
+    uploadAvatarImage: vi.fn(),
     getMerchant: vi.fn(),
     getMerchantProfile: vi.fn(),
     list: vi.fn().mockResolvedValue({

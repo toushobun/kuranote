@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EntityAvatarEditor } from "./EntityAvatarEditor";
@@ -42,5 +48,31 @@ describe("EntityAvatarEditor", () => {
     expect(
       screen.queryByRole("button", { name: "改用文字图标" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("没传更换头像的动作时头像不能点", () => {
+    render(<EntityAvatarEditor {...baseProps} />);
+
+    expect(
+      screen.queryByRole("button", { name: "更换头像" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("点头像打开更换头像抽屉，选预设图标后换上", () => {
+    const onSelect = vi.fn();
+    render(
+      <EntityAvatarEditor
+        {...baseProps}
+        imageActions={{ download: vi.fn(), upload: vi.fn() }}
+        kind="account"
+        onSelect={onSelect}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "更换头像" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "现金" }));
+
+    expect(onSelect).toHaveBeenCalledWith("kura:cash");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ErrorRoundedIcon from "@mui/icons-material/ErrorRounded";
@@ -24,6 +25,7 @@ type MerchantDetailsFieldsProps = {
   /** 新增商家时边输入边检查名称的结果（#1505）。 */
   nameStatus?: MerchantNameStatus;
   fetchIconAction: MerchantIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   previewIconUrl: string;
   ledgerId: string;
   merchantId?: string;
@@ -41,6 +43,7 @@ export function MerchantDetailsFields({
   nameHint,
   nameStatus = null,
   fetchIconAction,
+  avatarImageActions,
   previewIconUrl,
   ledgerId,
   merchantId,
@@ -65,9 +68,11 @@ export function MerchantDetailsFields({
       <EntityAvatarEditor
         error={icon.error}
         iconUrl={previewIconUrl}
+        imageActions={avatarImageActions}
         kind="merchant"
         name={name}
         onClear={icon.clear}
+        onSelect={icon.replace}
         status={icon.status}
         toneKey={merchantId ?? `new-merchant:${ledgerId}`}
       />
@@ -104,7 +109,7 @@ export function MerchantDetailsFields({
         loading={icon.status === "loading"}
         onWebsiteUrlChange={(value) => {
           onWebsiteUrlChange(value);
-          icon.clear();
+          icon.clearWebsiteIcon();
         }}
         onClick={icon.fetchIcon}
       />

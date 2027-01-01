@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 import { useDirtySnapshot } from "molecules/ui/UnsavedChangesDialog/useDirtySnapshot";
@@ -25,6 +26,7 @@ type MerchantEditFormProps = {
   onDirtyChange?: (dirty: boolean) => void;
   savedKey?: string;
   fetchIconAction: MerchantIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   ledgerId: string;
   merchant: Merchant;
   pending?: boolean;
@@ -39,6 +41,7 @@ export function MerchantEditForm({
   onDirtyChange,
   savedKey,
   fetchIconAction,
+  avatarImageActions,
   ledgerId,
   merchant,
   pending = false,
@@ -77,6 +80,7 @@ export function MerchantEditForm({
       >
         <MerchantDetailsFields
           fetchIconAction={fetchIconAction}
+          avatarImageActions={avatarImageActions}
           previewIconUrl={details.previewIconUrl}
           ledgerId={ledgerId}
           merchantId={merchant.id}

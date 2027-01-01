@@ -50,6 +50,8 @@ function createContainer(
     account: {
       service: {
         fetchIcon: vi.fn(),
+        downloadAvatarImage: vi.fn(),
+        uploadAvatarImage: vi.fn(),
         archive: vi.fn(),
         create: vi.fn(),
         getTransactionContext: vi.fn(),

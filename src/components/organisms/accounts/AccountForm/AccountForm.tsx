@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
 import InputAdornment from "@mui/material/InputAdornment";
@@ -33,6 +34,7 @@ type AccountFormProps = {
   account?: Account | null;
   action: ServerAction;
   fetchIconAction?: WebsiteIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   defaultCurrency: string;
   holderOptions: AccountHolderOption[];
   /** 页面在离开确认里点「保存」时按这个 id 提交表单。 */
@@ -54,6 +56,7 @@ export function AccountForm({
   account = null,
   action,
   fetchIconAction,
+  avatarImageActions,
   defaultCurrency,
   holderOptions,
   id,
@@ -117,9 +120,11 @@ export function AccountForm({
           <EntityAvatarEditor
             error={form.icon.error}
             iconUrl={form.iconUrl}
+            imageActions={avatarImageActions}
             kind="account"
             name={form.name}
             onClear={form.icon.clear}
+            onSelect={form.icon.replace}
             status={form.icon.status}
             toneKey={account?.id ?? "new-account"}
           />

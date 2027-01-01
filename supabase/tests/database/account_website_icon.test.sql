@@ -61,5 +61,42 @@ select lives_ok($$
 $$, '清空网址仍可保存');
 select is((select website_url from public.account where name = '网站图标测试'), null::text, '空网址存为 NULL');
 
+-- #1149：预设图标 kura:<key> 与自己的图片不要求填网址。
+select lives_ok($$
+    select public.create_account_with_holders(
+        '00000000-0000-4000-8000-000000000032', '预设图标测试', 'cash', 'JPY', 0,
+        p_website_url := '', p_icon_url := 'kura:cash'
+    )
+$$, '没填网址也能保存预设图标');
+select is((select icon_url from public.account where name = '预设图标测试'), 'kura:cash', '创建保存预设图标');
+select lives_ok($$
+    select public.update_account_with_balance_adjustment(
+        ledger_id, id, name, type, currency, '{}',
+        p_website_url := '', p_icon_url := 'https://project.supabase.co/storage/v1/object/public/entity-avatars/00000000-0000-4000-8000-000000000032/0f8fad5b-d9cb-469f-a165-70867728950e.webp'
+    )
+    from public.account where name = '预设图标测试'
+$$, '没填网址也能换成自己的图片');
+select is((select icon_url from public.account where name = '预设图标测试'), 'https://project.supabase.co/storage/v1/object/public/entity-avatars/00000000-0000-4000-8000-000000000032/0f8fad5b-d9cb-469f-a165-70867728950e.webp', '更新保存自己的图片');
+select throws_ok($$
+    update public.account set icon_url = 'kura:Bad Key' where name = '预设图标测试'
+$$, '23514', 'new row for relation "account" violates check constraint "account_icon_url_check"', '预设图标 key 只允许小写字母、数字与连字符');
+
+reset role;
+select throws_ok($$
+    update public.merchant set icon_url = 'kura:Bad Key' where ledger_id = '00000000-0000-4000-8000-000000000032'
+$$, '23514', 'new row for relation "merchant" violates check constraint "merchant_icon_url_check"', '商家预设图标同样校验');
+select lives_ok($$
+    update public.merchant set icon_url = 'kura:coffee'
+    where id = (select id from public.merchant where ledger_id = '00000000-0000-4000-8000-000000000032' limit 1)
+$$, '商家可以保存预设图标');
+select ok(
+    exists (
+        select 1 from storage.buckets
+        where id = 'entity-avatars' and public and file_size_limit = 262144
+            and allowed_mime_types = array['image/webp', 'image/jpeg']
+    ),
+    '自己的图片存公开 bucket entity-avatars，只收 WebP / JPEG，256KB 以内'
+);
+
 select * from finish();
 rollback;
