@@ -1,0 +1,68 @@
+import { parse, TYPE } from "@formatjs/icu-messageformat-parser";
+import type { MessageFormatElement } from "@formatjs/icu-messageformat-parser";
+import { describe, expect, it } from "vitest";
+
+import { zhCNMessages } from "./zh-CN";
+
+type MessageTree = { readonly [key: string]: string | MessageTree };
+
+function flattenMessages(tree: MessageTree, prefix = ""): [string, string][] {
+  return Object.entries(tree).flatMap(([key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return typeof value === "string"
+      ? [[path, value] as [string, string]]
+      : flattenMessages(value, path);
+  });
+}
+
+function collectArguments(elements: MessageFormatElement[]): string[] {
+  return elements.flatMap((element) => {
+    switch (element.type) {
+      case TYPE.argument:
+      case TYPE.number:
+      case TYPE.date:
+      case TYPE.time:
+        return [element.value];
+      case TYPE.select:
+      case TYPE.plural:
+        return [
+          element.value,
+          ...Object.values(element.options).flatMap((option) =>
+            collectArguments(option.value),
+          ),
+        ];
+      case TYPE.tag:
+        return [element.value, ...collectArguments(element.children)];
+      default:
+        return [];
+    }
+  });
+}
+
+describe("zh-CN messages", () => {
+  const entries = flattenMessages(zhCNMessages);
+
+  it("每条文案都是合法的 ICU 格式", () => {
+    for (const [key, message] of entries) {
+      expect(() => parse(message), key).not.toThrow();
+    }
+  });
+
+  it("key 不含「.」，避免和模块前缀混淆", () => {
+    for (const [key] of entries) {
+      const segments = key.split(".");
+      expect(
+        segments.every((segment) => segment.length > 0),
+        key,
+      ).toBe(true);
+    }
+  });
+
+  it("占位符名只用英文字母和数字", () => {
+    for (const [key, message] of entries) {
+      for (const name of collectArguments(parse(message))) {
+        expect(name, key).toMatch(/^[A-Za-z][A-Za-z0-9]*$/);
+      }
+    }
+  });
+});

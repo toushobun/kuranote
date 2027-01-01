@@ -1,4 +1,4 @@
-import { apiTokenMessages as m } from "config/apiTokenMessages";
+import { translate } from "i18n/translate";
 import { serverFallbackTimeZone } from "config/dateTime";
 import type { ApiTokenSummary } from "internal/apiToken";
 
@@ -42,13 +42,22 @@ function parts(format: Intl.DateTimeFormat, value: string) {
 /** 例：2027年12月24日。 */
 export function formatApiTokenDate(value: string) {
   const p = parts(dateFormat, value);
-  return `${p.year}年${p.month}月${p.day}日`;
+  return translate("apiToken.date", {
+    day: p.day,
+    month: p.month,
+    year: p.year,
+  });
 }
 
 /** 例：12月24日 15:30。 */
 export function formatApiTokenDateTime(value: string) {
   const p = parts(dateTimeFormat, value);
-  return `${p.month}月${p.day}日 ${p.hour}:${p.minute}`;
+  return translate("apiToken.dateTime", {
+    day: p.day,
+    hour: p.hour,
+    minute: p.minute,
+    month: p.month,
+  });
 }
 
 /** 列表第二行：账本 · 权限 · 到期日（永久有效不写）。 */
@@ -58,8 +67,14 @@ export function describeApiToken(
 ) {
   return [
     ledgerName,
-    token.canWrite ? m.canWrite : m.readOnly,
-    token.expiresAt ? m.expiresAt(formatApiTokenDate(token.expiresAt)) : null,
+    token.canWrite
+      ? translate("apiToken.canWrite")
+      : translate("apiToken.readOnly"),
+    token.expiresAt
+      ? translate("apiToken.expiresAt", {
+          date: formatApiTokenDate(token.expiresAt),
+        })
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -70,7 +85,9 @@ export function describeApiTokenUsage(token: ApiTokenSummary) {
   return [
     `${token.tokenPrefix}…`,
     token.lastUsedAt
-      ? m.lastUsed(formatApiTokenDateTime(token.lastUsedAt))
-      : m.neverUsed,
+      ? translate("apiToken.lastUsed", {
+          time: formatApiTokenDateTime(token.lastUsedAt),
+        })
+      : translate("apiToken.neverUsed"),
   ].join(" · ");
 }

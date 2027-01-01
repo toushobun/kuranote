@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
-import { apiTokenMessages as m } from "config/apiTokenMessages";
+import { translate } from "i18n/translate";
 import type { ApiTokenSummary } from "internal/apiToken";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import type { ActionState } from "types/actions";
@@ -38,9 +38,9 @@ export function ApiTokenList({
   function revoke(token: ApiTokenSummary) {
     void confirm({
       action: async () => (await revokeAction(token.id)).error ?? null,
-      cancelLabel: m.cancel,
-      confirmLabel: m.revokeConfirm,
-      title: m.revokeTitle(token.name),
+      cancelLabel: translate("apiToken.cancel"),
+      confirmLabel: translate("apiToken.revokeConfirm"),
+      title: translate("apiToken.revokeTitle", { name: token.name }),
       tone: "delete",
     });
   }
@@ -74,11 +74,13 @@ export function ApiTokenList({
                   size="small"
                   sx={{ flexShrink: 0 }}
                 >
-                  {m.revoke}
+                  {translate("apiToken.revoke")}
                 </Button>
               ) : (
                 <Typography sx={[secondarySx, { flexShrink: 0 }]}>
-                  {status === "revoked" ? m.revoked : m.expired}
+                  {status === "revoked"
+                    ? translate("apiToken.revoked")
+                    : translate("apiToken.expired")}
                 </Typography>
               )}
             </Stack>

@@ -194,7 +194,10 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - `sx` 可以使用，但应优先引用 theme token（如 `spacing`、`palette`、`shape` 等）。
 - MUI 9 已移除 Typography 等组件的 system props，`<Typography color="text.secondary">` 这类点路径 `color` 不会生成任何颜色（#894）。Typography 的 `color` 只使用 `textPrimary` / `textSecondary` / `textDisabled` 或 palette 名称（`primary`、`error`、`success` 等）；其他颜色写进 `sx={{ color: "..." }}`。该规则由 ESLint `no-restricted-syntax` 校验。
 - 实现圆角时以 [docs/theme.md](theme.md) 的"圆角层级"一节为权威参照，必须从其中定义的 6 档 token 里选择，禁止裸数字或新增档位。
-- 面向用户显示的文案不得硬编码散落在多个组件中，至少集中到模块级常量文件统一管理。
+- 面向用户显示的文案不得硬编码散落在多个组件中（多语言 #1148 进行中）：
+  - 新文案写进 `src/i18n/messages/zh-CN/<模块>.ts` 的字典（简体中文为基准，模块文件在同目录 `index.ts` 登记），代码里用 `i18n/translate` 的 `translate("模块.key")` 取；服务端、客户端、普通函数都用同一个 `translate`。
+  - 带变量的文案用 ICU 占位符（`"作废「{name}」？"` + `translate("apiToken.revokeTitle", { name })`），不在代码里拼接字符串；数字按原样显示时传 `String(n)`。需要加粗、换行等富文本用 `translate.rich`。
+  - 已提取的范围由 ESLint 禁止直接写中文（`eslint.config.mjs` 的 `i18nExtractedFiles`，提取一批加一批）；还没提取的模块暂时沿用 `src/config/*Messages.ts`，改到哪个模块时顺手迁进字典。
 - 自定义 `sx` 中使用 `"&:hover"` 时必须包一层 `"@media (hover: hover)"`，避免触屏设备没有 `mouseleave` 事件，点击后 hover 样式卡住不消失；`:active`、`:focus-visible` 不受此问题影响，不需要同样处理。参考写法见 `src/components/molecules/transactions/TransactionDateTimePicker/DateTimeSettingRows.tsx` 的 `settingRowSx`：
   ```tsx
   "@media (hover: hover)": {

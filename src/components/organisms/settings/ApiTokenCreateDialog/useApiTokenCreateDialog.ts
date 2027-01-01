@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 
-import { apiTokenMessages as m } from "config/apiTokenMessages";
+import { translate } from "i18n/translate";
 import type { ApiTokenLifetime, CreatedApiToken } from "internal/apiToken";
 import type { CreateApiTokenActionState } from "internal/apiToken/adapter/next/actions";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
@@ -26,7 +26,7 @@ export function useApiTokenCreateDialog({
   defaultLedgerId,
   onClose,
 }: UseApiTokenCreateDialogOptions) {
-  const [name, setName] = useState<string>(m.defaultName);
+  const [name, setName] = useState<string>(translate("apiToken.defaultName"));
   const [ledgerId, setLedgerId] = useState(defaultLedgerId);
   const [canWrite, setCanWrite] = useState(true);
   const [lifetime, setLifetime] = useState<ApiTokenLifetime>("never");
@@ -36,7 +36,7 @@ export function useApiTokenCreateDialog({
   const [pending, startTransition] = useTransition();
 
   function reset() {
-    setName(m.defaultName);
+    setName(translate("apiToken.defaultName"));
     setLedgerId(defaultLedgerId);
     setCanWrite(true);
     setLifetime("never");
@@ -60,7 +60,7 @@ export function useApiTokenCreateDialog({
       setFeedback({
         kind: "failure",
         message: result.error ?? "",
-        title: m.createFailedTitle,
+        title: translate("apiToken.createFailedTitle"),
       });
     });
   }
@@ -71,7 +71,11 @@ export function useApiTokenCreateDialog({
       await navigator.clipboard.writeText(created.token);
       setCopied(true);
     } catch {
-      setFeedback({ kind: "failure", message: m.copyFailed, title: m.copy });
+      setFeedback({
+        kind: "failure",
+        message: translate("apiToken.copyFailed"),
+        title: translate("apiToken.copy"),
+      });
     }
   }
 

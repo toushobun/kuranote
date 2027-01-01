@@ -1,3 +1,4 @@
+import { translate } from "i18n/translate";
 import type {
   ApiTokenLifetime,
   ApiTokenSummary,
@@ -6,7 +7,6 @@ import type {
 import {
   apiTokenActiveLimit,
   apiTokenErrorCodes,
-  apiTokenErrorMessages,
 } from "internal/apiToken/errors";
 import type { ApiTokenRepository } from "internal/apiToken/repository/apiTokenRepository";
 import { generateApiTokenSecret } from "internal/apiToken/util/apiTokenSecret";
@@ -69,7 +69,9 @@ export function createApiTokenService({
       ) {
         throw new ConflictError(
           apiTokenErrorCodes.activeLimitReached,
-          apiTokenErrorMessages.activeLimitReached,
+          translate("apiToken.errors.activeLimitReached", {
+            limit: String(apiTokenActiveLimit),
+          }),
         );
       }
       const secret = generateApiTokenSecret();
@@ -89,7 +91,7 @@ export function createApiTokenService({
       if (!(await apiTokenRepository.revoke(userId, tokenId))) {
         throw new NotFoundError(
           apiTokenErrorCodes.notFound,
-          apiTokenErrorMessages.notFound,
+          translate("apiToken.errors.notFound"),
         );
       }
     },

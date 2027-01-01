@@ -13,7 +13,7 @@ import { useId, type FormEvent } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { actionPendingMessages } from "config/actionPendingMessages";
-import { apiTokenMessages as m } from "config/apiTokenMessages";
+import { translate } from "i18n/translate";
 import {
   apiTokenLifetimes,
   apiTokenNameMaxLength,
@@ -38,8 +38,8 @@ type ApiTokenCreateDialogProps = {
 };
 
 const permissionItems = [
-  { label: m.canWrite, value: "write" },
-  { label: m.readOnly, value: "read" },
+  { label: translate("apiToken.canWrite"), value: "write" },
+  { label: translate("apiToken.readOnly"), value: "read" },
 ] as const;
 
 export function ApiTokenCreateDialog({
@@ -68,33 +68,39 @@ export function ApiTokenCreateDialog({
       >
         {dialog.created ? (
           <>
-            <DialogTitle id={titleId}>{m.createdTitle}</DialogTitle>
+            <DialogTitle id={titleId}>
+              {translate("apiToken.createdTitle")}
+            </DialogTitle>
             <DialogContent>
               <Stack spacing={1.5}>
                 <Box sx={tokenBoxSx}>{dialog.created.token}</Box>
                 <Typography sx={{ color: "text.secondary" }} variant="body2">
-                  {m.createdNote}
+                  {translate("apiToken.createdNote")}
                 </Typography>
               </Stack>
             </DialogContent>
             <DialogActions sx={actionsSx}>
               <Button onClick={dialog.copy} type="button" variant="outlined">
-                {dialog.copied ? m.copied : m.copy}
+                {dialog.copied
+                  ? translate("apiToken.copied")
+                  : translate("apiToken.copy")}
               </Button>
               <Button onClick={dialog.close} type="button" variant="contained">
-                {m.done}
+                {translate("apiToken.done")}
               </Button>
             </DialogActions>
           </>
         ) : (
           <Box component="form" noValidate onSubmit={handleSubmit}>
-            <DialogTitle id={titleId}>{m.createTitle}</DialogTitle>
+            <DialogTitle id={titleId}>
+              {translate("apiToken.createTitle")}
+            </DialogTitle>
             <DialogContent>
               <Stack spacing={2} sx={{ pt: 1 }}>
                 <TextField
                   autoComplete="off"
                   fullWidth
-                  label={m.name}
+                  label={translate("apiToken.name")}
                   onChange={(event) => dialog.setName(event.target.value)}
                   slotProps={{
                     htmlInput: { maxLength: apiTokenNameMaxLength },
@@ -104,7 +110,7 @@ export function ApiTokenCreateDialog({
                 {ledgers.length > 1 ? (
                   <TextField
                     fullWidth
-                    label={m.ledger}
+                    label={translate("apiToken.ledger")}
                     onChange={(event) => dialog.setLedgerId(event.target.value)}
                     select
                     value={dialog.ledgerId}
@@ -117,7 +123,7 @@ export function ApiTokenCreateDialog({
                   </TextField>
                 ) : null}
                 <SegmentTabs
-                  ariaLabel={m.permission}
+                  ariaLabel={translate("apiToken.permission")}
                   fullWidth
                   items={permissionItems}
                   onChange={(value) => dialog.setCanWrite(value === "write")}
@@ -125,7 +131,7 @@ export function ApiTokenCreateDialog({
                 />
                 <TextField
                   fullWidth
-                  label={m.lifetime}
+                  label={translate("apiToken.lifetime")}
                   onChange={(event) =>
                     dialog.setLifetime(event.target.value as ApiTokenLifetime)
                   }
@@ -134,7 +140,7 @@ export function ApiTokenCreateDialog({
                 >
                   {apiTokenLifetimes.map((lifetime) => (
                     <MenuItem key={lifetime} value={lifetime}>
-                      {m.lifetimes[lifetime]}
+                      {translate(`apiToken.lifetimes.${lifetime}`)}
                     </MenuItem>
                   ))}
                 </TextField>
@@ -147,7 +153,7 @@ export function ApiTokenCreateDialog({
                 type="button"
                 variant="outlined"
               >
-                {m.cancel}
+                {translate("apiToken.cancel")}
               </Button>
               <ActionButton
                 disabled={!dialog.canSubmit && !dialog.pending}
@@ -156,7 +162,7 @@ export function ApiTokenCreateDialog({
                 type="submit"
                 variant="contained"
               >
-                {m.create}
+                {translate("apiToken.create")}
               </ActionButton>
             </DialogActions>
           </Box>

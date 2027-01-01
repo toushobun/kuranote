@@ -4,7 +4,7 @@ import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
-import { apiTokenMessages as m } from "config/apiTokenMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { ApiTokenCreateButton } from "templates/settings/SettingsApiTokens";
@@ -19,10 +19,17 @@ export default function SettingsApiTokensLoading() {
             <ApiTokenCreateButton />
           </LoadingInert>
         }
-        back={{ href: routePaths.settingsProfile, label: m.backToProfile }}
-        title={m.title}
+        back={{
+          href: routePaths.settingsProfile,
+          label: translate("apiToken.backToProfile"),
+        }}
+        title={translate("apiToken.title")}
       >
-        <Box role="status" aria-label={m.loading} aria-busy="true">
+        <Box
+          role="status"
+          aria-label={translate("apiToken.loading")}
+          aria-busy="true"
+        >
           <DataItemCardList>
             {[0, 1].map((index) => (
               <Skeleton height={84} key={index} variant="rounded" />

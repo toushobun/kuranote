@@ -1,10 +1,8 @@
+import { translate } from "i18n/translate";
 import type { MiddlewareHandler } from "hono";
 import { matchedRoutes } from "hono/route";
 
-import {
-  apiTokenErrorCodes,
-  apiTokenErrorMessages,
-} from "internal/apiToken/errors";
+import { apiTokenErrorCodes } from "internal/apiToken/errors";
 import {
   findApiTokenRouteScope,
   readLedgerIdFromPath,
@@ -54,7 +52,7 @@ async function readRequestLedgerId(
 function forbid(key: "ledgerForbidden" | "readOnly" | "routeForbidden"): never {
   throw new AuthorizationError(
     apiTokenErrorCodes[key],
-    apiTokenErrorMessages[key],
+    translate(`apiToken.errors.${key}`),
   );
 }
 

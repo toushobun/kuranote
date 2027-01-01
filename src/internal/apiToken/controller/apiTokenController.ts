@@ -1,10 +1,8 @@
+import { translate } from "i18n/translate";
 import type { z } from "@hono/zod-openapi";
 
 import { revalidateApiTokenMutation } from "internal/apiToken/adapter/next/revalidate";
-import {
-  apiTokenErrorCodes,
-  apiTokenErrorMessages,
-} from "internal/apiToken/errors";
+import { apiTokenErrorCodes } from "internal/apiToken/errors";
 import type {
   apiTokenIdParamsSchema,
   createApiTokenRequestSchema,
@@ -48,7 +46,7 @@ export const getCurrentApiTokenHandler = async (c: ControllerContext) => {
   if (!auth.isAuthenticated || !auth.apiToken) {
     throw new AuthenticationError(
       apiTokenErrorCodes.tokenRequired,
-      apiTokenErrorMessages.tokenRequired,
+      translate("apiToken.errors.tokenRequired"),
     );
   }
   const { currentLedger } = await requireAccessibleLedger(

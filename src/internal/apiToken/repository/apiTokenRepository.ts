@@ -1,12 +1,10 @@
+import { translate } from "i18n/translate";
 import "server-only";
 
 import { z } from "zod";
 
 import type { ApiTokenSummary } from "internal/apiToken/entity/apiToken";
-import {
-  apiTokenErrorCodes,
-  apiTokenErrorMessages,
-} from "internal/apiToken/errors";
+import { apiTokenErrorCodes } from "internal/apiToken/errors";
 import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
@@ -79,7 +77,7 @@ export function createSupabaseApiTokenRepository(
         throw fail(
           "list",
           apiTokenErrorCodes.loadFailed,
-          apiTokenErrorMessages.loadFailed,
+          translate("apiToken.errors.loadFailed"),
         );
       }
       return parsed.data.map(toSummary);
@@ -104,7 +102,7 @@ export function createSupabaseApiTokenRepository(
         throw fail(
           "insert",
           apiTokenErrorCodes.createFailed,
-          apiTokenErrorMessages.createFailed,
+          translate("apiToken.errors.createFailed"),
         );
       }
       return toSummary(parsed.data);
@@ -122,7 +120,7 @@ export function createSupabaseApiTokenRepository(
         throw fail(
           "revoke",
           apiTokenErrorCodes.revokeFailed,
-          apiTokenErrorMessages.revokeFailed,
+          translate("apiToken.errors.revokeFailed"),
         );
       }
       return data.length > 0;
