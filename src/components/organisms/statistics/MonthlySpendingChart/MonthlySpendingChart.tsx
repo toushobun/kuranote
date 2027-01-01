@@ -6,6 +6,7 @@ import IconButton from "@mui/material/IconButton";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useState } from "react";
 
 import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { AmountBarChart } from "molecules/ui/AmountBarChart/AmountBarChart";
@@ -20,16 +21,23 @@ type MonthlySpendingChartProps = {
   /** 切换年份读取中：柱子换成骨架。 */
   loading?: boolean;
   onChangeYear: (year: number) => void;
+  /** 再点一次同一个月：让下方明细跳到那个月。 */
+  onOpenMonth: (monthIndex: number) => void;
+  /** 点一个月：选中并显示金额。 */
   onSelectMonth: (monthIndex: number) => void;
   selectedMonthIndex: number;
   summary: Pick<SpendingSummary, "currency" | "months" | "year" | "years">;
 };
 
-/** 商家 / 分类 / 账户每月收支柱状图：‹ 年份 › 切换，点有记录的月份加深并让下方明细跳到那个月。 */
+/**
+ * 商家 / 分类 / 账户每月收支柱状图：‹ 年份 › 切换。点有记录的月份加深并显示金额，
+ * 提示再点一次；再点同一个月让下方明细跳到那个月。
+ */
 export function MonthlySpendingChart({
   flow,
   loading = false,
   onChangeYear,
+  onOpenMonth,
   onSelectMonth,
   selectedMonthIndex,
   summary,
@@ -39,6 +47,25 @@ export function MonthlySpendingChart({
   const yearIndex = summary.years.indexOf(summary.year);
   const olderYear = yearIndex >= 0 ? summary.years[yearIndex + 1] : undefined;
   const newerYear = yearIndex > 0 ? summary.years[yearIndex - 1] : undefined;
+  // 点过一下、等第二下的月份（换年份后失效）。
+  const [tapped, setTapped] = useState<{ index: number; year: number } | null>(
+    null,
+  );
+  const tappedIndex =
+    tapped?.year === summary.year && tapped.index === selectedMonthIndex
+      ? tapped.index
+      : null;
+
+  const tapMonth = (index: number) => {
+    if (!(summary.months[index]?.transactionCount > 0)) return;
+    if (index === tappedIndex) {
+      setTapped(null);
+      onOpenMonth(index);
+      return;
+    }
+    setTapped({ index, year: summary.year });
+    onSelectMonth(index);
+  };
 
   return (
     <SectionCard sx={{ borderRadius: `${designTokens.radius.xl}px` }}>
@@ -91,18 +118,29 @@ export function MonthlySpendingChart({
           currency={summary.currency}
           height={chartHeight}
           highlightIndex={selectedMonthIndex}
-          onSelectBar={(index) => {
-            if (summary.months[index]?.transactionCount > 0) {
-              onSelectMonth(index);
-            }
-          }}
+          onSelectBar={tapMonth}
         />
       )}
+      <Typography aria-live="polite" sx={hintSx}>
+        {tappedIndex === null || loading
+          ? null
+          : spendingDetailMessages.monthDetailHint}
+      </Typography>
     </SectionCard>
   );
 }
 
 const chartHeight = 150;
+
+// 提示行一直占位，出现 / 消失时下面的内容不跳动。
+const hintSx = {
+  color: "text.secondary",
+  fontSize: 12,
+  lineHeight: "18px",
+  minHeight: 18,
+  mt: 0.75,
+  textAlign: "center",
+} as const;
 
 const yearSx = {
   fontSize: 15,

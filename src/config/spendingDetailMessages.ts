@@ -10,6 +10,7 @@ export const spendingDetailMessages = {
   monthlyAverageLabel: "月均",
   monthLabel: (month: number) => `${month}月`,
   monthlyTitles: { expense: "每月支出", income: "每月收入" },
+  monthDetailHint: "再点一次查看明细",
   nextYear: "下一年",
   previousYear: "上一年",
   rankingEmpty: "还没有记录。",
