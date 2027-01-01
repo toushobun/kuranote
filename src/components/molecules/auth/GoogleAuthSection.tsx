@@ -55,7 +55,7 @@ function GoogleSubmitButton() {
         textTransform: "none",
       }}
     >
-      使用 Google 账号继续
+      {translate("authUi.GoogleAuthSection.continueWithGoogle")}
     </ActionButton>
   );
 }
@@ -76,7 +76,7 @@ export function GoogleAuthSection({
 
           <Divider>
             <Typography color="textSecondary" variant="body2">
-              或
+              {translate("authUi.GoogleAuthSection.divider")}
             </Typography>
           </Divider>
         </>

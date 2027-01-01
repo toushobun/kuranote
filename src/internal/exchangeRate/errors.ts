@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const exchangeRateErrorCodes = {
   invalidResponse: "exchange_rate_invalid_response",
   providerFailed: "exchange_rate_provider_failed",

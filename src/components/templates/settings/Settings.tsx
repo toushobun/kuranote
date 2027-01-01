@@ -48,7 +48,7 @@ function createSettingsEntryGroups(
 ): readonly SettingsEntryGroup[] {
   return [
     {
-      label: "个人",
+      label: translate("settingsUi.Settings.personal"),
       entries: [
         {
           href: routePaths.settingsProfile,
@@ -70,7 +70,7 @@ function createSettingsEntryGroups(
       ],
     },
     {
-      label: "管理",
+      label: translate("settingsUi.Settings.manage"),
       entries: [
         {
           href: routePaths.accounts,
@@ -117,7 +117,7 @@ function createSettingsEntryGroups(
       ],
     },
     {
-      label: "应用 / 支持",
+      label: translate("settingsUi.Settings.appSupport"),
       entries: [
         {
           href: routePaths.settingsPreferences,
@@ -128,9 +128,13 @@ function createSettingsEntryGroups(
         {
           icon: HelpOutlineOutlinedIcon,
           kind: "comingSoon",
-          label: "帮助与反馈",
+          label: translate("settingsUi.Settings.helpFeedback"),
         },
-        { icon: InfoOutlinedIcon, kind: "comingSoon", label: `关于${appName}` },
+        {
+          icon: InfoOutlinedIcon,
+          kind: "comingSoon",
+          label: translate("settingsUi.Settings.about", { appName }),
+        },
       ],
     },
   ];

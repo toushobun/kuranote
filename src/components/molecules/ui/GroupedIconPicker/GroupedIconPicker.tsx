@@ -26,6 +26,7 @@ import {
   type ItemIconOption,
 } from "../ItemIconField/ItemIconField";
 import { KuraItemIcon } from "atoms/icons";
+import { translate } from "i18n/translate";
 
 export type GroupedIconPickerProps = {
   fieldLabel: string;
@@ -78,7 +79,10 @@ export function GroupedIconPicker({
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
           <Box
-            aria-label={`当前${fieldLabel}：${getItemIconLabel(options, value)}`}
+            aria-label={translate("sharedUi.GroupedIconPicker.currentIcon", {
+              fieldLabel,
+              iconLabel: getItemIconLabel(options, value),
+            })}
             sx={{
               bgcolor: "primary.light",
               borderRadius: `${designTokens.radius.sm}px`,
@@ -96,7 +100,7 @@ export function GroupedIconPicker({
             variant="outlined"
             sx={{ flexShrink: 0 }}
           >
-            选择图标
+            {translate("sharedUi.GroupedIconPicker.title")}
           </Button>
         </Stack>
       </Stack>
@@ -108,11 +112,13 @@ export function GroupedIconPicker({
         onClose={closePicker}
         aria-labelledby={`${id}-title`}
       >
-        <DialogTitle id={`${id}-title`}>选择图标</DialogTitle>
+        <DialogTitle id={`${id}-title`}>
+          {translate("sharedUi.GroupedIconPicker.title")}
+        </DialogTitle>
         <Box sx={{ px: 3, pb: 2 }}>
           <TextField
             fullWidth
-            label="搜索图标"
+            label={translate("sharedUi.GroupedIconPicker.searchLabel")}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={searchPlaceholder}
             size="small"
@@ -156,7 +162,9 @@ export function GroupedIconPicker({
                   )}
                   {group.label}{" "}
                   <Box component="span" sx={{ ml: "auto" }}>
-                    {group.options.length}个图标
+                    {translate("sharedUi.GroupedIconPicker.iconCount", {
+                      count: String(group.options.length),
+                    })}
                   </Box>
                 </Typography>
                 <Box
@@ -170,7 +178,10 @@ export function GroupedIconPicker({
                     <ButtonBase
                       key={option.icon}
                       type="button"
-                      aria-label={`选择${option.label}图标`}
+                      aria-label={translate(
+                        "sharedUi.GroupedIconPicker.selectIcon",
+                        { label: option.label },
+                      )}
                       aria-pressed={draftValue === option.icon}
                       onClick={() => setDraftValue(option.icon)}
                       sx={{
@@ -217,7 +228,7 @@ export function GroupedIconPicker({
               onClick={closePicker}
               variant="outlined"
             >
-              取消
+              {translate("sharedUi.GroupedIconPicker.cancel")}
             </Button>
             <PrimaryActionButton
               fullWidth
@@ -228,7 +239,7 @@ export function GroupedIconPicker({
                 closePicker();
               }}
             >
-              确定
+              {translate("sharedUi.GroupedIconPicker.confirm")}
             </PrimaryActionButton>
           </Stack>
         </DialogActions>

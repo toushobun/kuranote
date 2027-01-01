@@ -66,7 +66,7 @@ export function TransactionRow({
   const merchantName = isAdjustment
     ? translate("balanceAdjustment.title")
     : isTransfer
-      ? "账户周转"
+      ? translate("transactionUi.TransactionRow.accountTransfer")
       : // 商家名为空即没有商家的记录（#1143）。
         (item.merchant_name ?? noMerchantLabel);
   const amountColor = isAdjustment

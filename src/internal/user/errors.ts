@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const displayNameMaxLength = 100;
 
 /** 头像文件上限，与 avatars bucket 的 file_size_limit 一致。 */

@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const statisticsErrorCodes = {
   dashboardLoadFailed: "statistics_dashboard_load_failed",
   ledgerInvalid: "statistics_ledger_invalid",

@@ -292,7 +292,9 @@ export function CategoryList({
   useCategoryActionSuccess(mergeState, editFromUrl.closeAndStay);
 
   if (categories.length === 0) {
-    return <EmptyState title="还没有分类" />;
+    return (
+      <EmptyState title={translate("categoryUi.CategoryList.emptyTitle")} />
+    );
   }
 
   return (
@@ -320,7 +322,9 @@ export function CategoryList({
         )
       ) : visibleCategories.length === 0 ? (
         <EmptyState
-          title={`还没有${translate(`transaction.flowLabels.${selectedType}`)}分类`}
+          title={translate("categoryUi.CategoryList.emptyTypeTitle", {
+            type: translate(`transaction.flowLabels.${selectedType}`),
+          })}
         />
       ) : (
         <CategoryTreeDnd
@@ -454,7 +458,9 @@ export function CategoryList({
         open={isEditorOpen}
         slotProps={{ transition: { onExited: resetEditor } }}
       >
-        <DialogTitle>编辑分类</DialogTitle>
+        <DialogTitle>
+          {translate("categoryUi.CategoryList.editTitle")}
+        </DialogTitle>
         <DialogContent dividers>
           {editingCategory ? (
             <Stack
@@ -472,7 +478,7 @@ export function CategoryList({
               <TextField
                 autoComplete="off"
                 fullWidth
-                label="分类名称"
+                label={translate("categoryUi.CategoryList.nameLabel")}
                 name="name"
                 onChange={(event) => setEditingName(event.target.value)}
                 required
@@ -504,7 +510,7 @@ export function CategoryList({
           pendingLabel={translate("actionPending.save")}
           form="category-edit-form"
           onCancel={requestCloseEditor}
-          submitLabel="保存"
+          submitLabel={translate("categoryUi.CategoryList.save")}
         >
           {editingCategory && canManageCategories ? (
             <Stack component="form" action={archiveCategoryAction}>

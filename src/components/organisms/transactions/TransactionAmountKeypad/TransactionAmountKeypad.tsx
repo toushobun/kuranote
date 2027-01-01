@@ -24,6 +24,7 @@ import {
 import { transactionFormValidationMessages } from "utils/transactionMessages";
 
 import { getCurrencySymbol } from "../TransactionForm/TransactionForm.utils";
+import { translate } from "i18n/translate";
 
 type TransactionAmountKeypadProps = {
   /** 允许确认负数（账户初始金额的信用卡欠款等），默认只接受非负金额。 */
@@ -73,19 +74,19 @@ const keyLabels: Record<AmountKeypadKey, string> = {
   "8": "8",
   "9": "9",
   backspace: "⌫",
-  clear: "清空",
+  clear: translate("transactionUi.TransactionAmountKeypad.clear"),
 };
 
 const keyAriaLabels: Record<string, string | undefined> = {
-  "+": "加",
-  "-": "减",
-  backspace: "退格",
+  "+": translate("transactionUi.TransactionAmountKeypad.plus"),
+  "-": translate("transactionUi.TransactionAmountKeypad.minus"),
+  backspace: translate("transactionUi.TransactionAmountKeypad.backspace"),
 };
 
 export function TransactionAmountKeypad({
   allowNegative = false,
   currency,
-  confirmLabel = "确认",
+  confirmLabel = translate("transactionUi.TransactionAmountKeypad.confirm"),
   onChange,
   onConfirm,
   value,
@@ -170,7 +171,7 @@ export function TransactionAmountKeypad({
 
   return (
     <Paper
-      aria-label="金额计算器"
+      aria-label={translate("transactionUi.TransactionAmountKeypad.keypad")}
       variant="outlined"
       sx={{
         borderColor: "divider",
@@ -187,7 +188,9 @@ export function TransactionAmountKeypad({
             sx={{ alignItems: "center", display: "flex", gap: 1 }}
           >
             <Typography
-              aria-label="计算器显示金额"
+              aria-label={translate(
+                "transactionUi.TransactionAmountKeypad.display",
+              )}
               sx={{ flex: 1, fontSize: "1.75rem", fontWeight: 800 }}
             >
               {currencySymbol ? `${currencySymbol} ` : ""}
@@ -200,7 +203,7 @@ export function TransactionAmountKeypad({
               variant="text"
               sx={{ color: "text.secondary", minWidth: 56 }}
             >
-              清空
+              {translate("transactionUi.TransactionAmountKeypad.clear")}
             </Button>
           </Box>
           {expressionText ? (

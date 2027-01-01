@@ -20,6 +20,7 @@ import {
   formatNumber,
   getDateLabelRefreshDelayMs,
 } from "utils/transactions";
+import { translate } from "i18n/translate";
 
 type TransactionGroupListProps = {
   groups: TransactionDateGroup[];
@@ -145,21 +146,31 @@ function getGroupSummaryText(group: TransactionDateGroup) {
   const currencySymbol = getCurrencySymbol(group.summary.currency);
 
   if (income > 0 && expense > 0) {
-    return `收入 ${currencySymbol}${formatNumber(group.summary.income, group.summary.currency)} / 支出 ${currencySymbol}${formatNumber(
-      group.summary.expense,
-      group.summary.currency,
-    )} / 合计 ${formatSignedAmount(group.summary.balance, group.summary.currency)}`;
+    return translate("transactionUi.TransactionGroupList.incomeExpenseTotal", {
+      currencySymbol,
+      expense: formatNumber(group.summary.expense, group.summary.currency),
+      income: formatNumber(group.summary.income, group.summary.currency),
+      total: formatSignedAmount(group.summary.balance, group.summary.currency),
+    });
   }
 
   if (expense > 0) {
-    return `支出 ${currencySymbol}${formatNumber(group.summary.expense, group.summary.currency)}`;
+    return translate("transactionUi.TransactionGroupList.expense", {
+      currencySymbol,
+      amount: formatNumber(group.summary.expense, group.summary.currency),
+    });
   }
 
   if (income > 0) {
-    return `收入 ${currencySymbol}${formatNumber(group.summary.income, group.summary.currency)}`;
+    return translate("transactionUi.TransactionGroupList.income", {
+      currencySymbol,
+      amount: formatNumber(group.summary.income, group.summary.currency),
+    });
   }
 
-  return `合计 ${formatSignedAmount(group.summary.balance, group.summary.currency)}`;
+  return translate("transactionUi.TransactionGroupList.total", {
+    amount: formatSignedAmount(group.summary.balance, group.summary.currency),
+  });
 }
 
 function formatSignedAmount(amount: string, currency: string) {

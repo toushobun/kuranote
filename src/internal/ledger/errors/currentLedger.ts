@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const currentLedgerErrorCodes = {
   ledgerInvalid: "ledger_invalid",
   updateFailed: "update_failed",

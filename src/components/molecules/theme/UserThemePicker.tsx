@@ -13,6 +13,7 @@ import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLay
 import { useUserTheme } from "theme/UserThemeProvider";
 import { designTokens } from "theme/theme";
 import type { ThemeKeyAction } from "types/user";
+import { translate } from "i18n/translate";
 
 type UserThemePickerProps = {
   action: ThemeKeyAction;
@@ -36,7 +37,7 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
     <>
       <Stack
         aria-busy={theme.pending}
-        aria-label="个人主题"
+        aria-label={translate("themeUi.UserThemePicker.title")}
         direction="row"
         role="listbox"
         sx={{
@@ -57,7 +58,9 @@ export function UserThemePicker({ action }: UserThemePickerProps) {
           return (
             <Tooltip key={key} title={option.name}>
               <ButtonBase
-                aria-label={`切换到${option.name}`}
+                aria-label={translate("themeUi.UserThemePicker.switchTo", {
+                  name: option.name,
+                })}
                 aria-selected={selected}
                 onClick={() => void theme.change(key)}
                 role="option"

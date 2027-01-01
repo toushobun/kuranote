@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const ledgerCreateErrorCodes = {
   authRequired: "auth_required",
   createFailed: "create_failed",

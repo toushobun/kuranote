@@ -13,13 +13,14 @@ import {
 } from "templates/dashboard/dashboardLayout";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
+import { translate } from "i18n/translate";
 
 export default function DashboardLoadingPage() {
   return (
     <LoadingFade>
       <SectionCard
         role="status"
-        aria-label="页面数据加载中"
+        aria-label={translate("appUi.dashboardLoading.loading")}
         aria-busy="true"
         sx={dashboardContentFrameSx}
       >

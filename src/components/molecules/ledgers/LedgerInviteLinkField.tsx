@@ -17,14 +17,14 @@ export function LedgerInviteLinkField({
   return (
     <TextField
       fullWidth
-      label="邀请链接"
+      label={translate("ledgerUi.LedgerInviteLinkField.label")}
       slotProps={{
         htmlInput: { readOnly: true },
         input: {
           endAdornment: link ? (
             <InputAdornment position="end">
               <IconButton
-                aria-label="复制"
+                aria-label={translate("ledgerUi.LedgerInviteLinkField.copy")}
                 edge="end"
                 onClick={() => onCopy(link)}
                 size="small"

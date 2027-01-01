@@ -7,6 +7,7 @@ import Link from "next/link";
 import { routePaths } from "config/paths";
 import { ErrorState } from "molecules/ui/ErrorState";
 import { PageShell } from "templates/layout/PageShell";
+import { translate } from "i18n/translate";
 
 type LedgerInviteErrorProps = {
   error: Error & { digest?: string };
@@ -32,15 +33,15 @@ export default function LedgerInviteError({ reset }: LedgerInviteErrorProps) {
                 href={routePaths.home}
                 variant="outlined"
               >
-                返回首页
+                {translate("appUi.tokenError.backToHome")}
               </Button>
               <Button fullWidth onClick={reset} variant="contained">
-                重新加载
+                {translate("appUi.tokenError.reload")}
               </Button>
             </Stack>
           }
-          description="请稍后重试，或联系账本管理员重新发送邀请。"
-          title="邀请页面暂时无法加载"
+          description={translate("appUi.tokenError.description")}
+          title={translate("appUi.tokenError.title")}
         />
       </Stack>
     </PageShell>

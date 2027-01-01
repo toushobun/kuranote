@@ -1,4 +1,6 @@
+import { translate } from "i18n/translate";
+
 export const notFoundMessages = {
-  title: "找不到这个页面",
-  backToTransactions: "返回记录列表",
+  title: translate("appUi.notFoundMessages.title"),
+  backToTransactions: translate("appUi.notFoundMessages.backToTransactions"),
 } as const;

@@ -5,6 +5,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { SectionCard } from "molecules/ui/SectionCard";
+import { translate } from "i18n/translate";
 
 type ErrorStateProps = {
   action?: ReactNode;
@@ -14,8 +15,8 @@ type ErrorStateProps = {
 
 export function ErrorState({
   action,
-  description = "请稍后再试，或返回上一页重新操作。",
-  title = "发生错误",
+  description = translate("sharedUi.ErrorState.description"),
+  title = translate("sharedUi.ErrorState.title"),
 }: ErrorStateProps) {
   return (
     <SectionCard role="alert" sx={{ borderColor: "error.light" }}>
@@ -33,7 +34,7 @@ export function ErrorState({
 }
 
 export function ErrorRetryButton({
-  children = "重试",
+  children = translate("sharedUi.ErrorState.retry"),
 }: {
   children?: ReactNode;
 }) {

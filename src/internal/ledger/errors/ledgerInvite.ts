@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const ledgerInviteErrorCodes = {
   acceptFailed: "accept_failed",
   authRequired: "auth_required",

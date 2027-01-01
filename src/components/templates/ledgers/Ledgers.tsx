@@ -99,7 +99,10 @@ export function LedgersTemplate({
     if (enqueuedErrorKeysRef.current.has(errorKey)) return;
     enqueuedErrorKeysRef.current.add(errorKey);
 
-    showFailure({ description: errorMessage, title: "账本切换失败" });
+    showFailure({
+      description: errorMessage,
+      title: translate("ledgerUi.Ledgers.switchFailed"),
+    });
   }, [errorMessage, errorKey, showFailure]);
 
   if (switchResult !== previousSwitchResult) {
@@ -151,7 +154,7 @@ export function LedgersTemplate({
 
         <Stack spacing={1}>
           <Typography component="h2" sx={sectionTitleSx}>
-            我的账本列表
+            {translate("ledgerUi.Ledgers.listTitle")}
           </Typography>
 
           <DataItemCardList>
@@ -185,12 +188,14 @@ export function LedgersTemplate({
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         description={
           currentLedger
-            ? `已切换至「${currentLedger.name}」。`
-            : "当前账本已切换。"
+            ? translate("ledgerUi.Ledgers.switchedTo", {
+                name: currentLedger.name,
+              })
+            : translate("ledgerUi.Ledgers.switched")
         }
         onClose={closeSwitchSuccessDialog}
         open={isSwitchSuccessOpen}
-        title="切换成功"
+        title={translate("ledgerUi.Ledgers.switchSucceeded")}
       />
       <LedgerSetupWizardLauncher
         completeHref={routePaths.dashboard}
@@ -204,10 +209,13 @@ function CurrentLedgerCard({ ledger }: { ledger: LedgerWithMemberCount }) {
   const Icon = getLedgerIcon(ledger.name, 0);
 
   return (
-    <DataItemCard component="section" aria-label="当前账本">
+    <DataItemCard
+      component="section"
+      aria-label={translate("ledgerUi.Ledgers.currentLedger")}
+    >
       <Stack spacing={1.5}>
         <Typography component="p" sx={currentCardLabelSx}>
-          当前账本
+          {translate("ledgerUi.Ledgers.currentLedger")}
         </Typography>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
           <Box sx={featuredIconBoxSx}>
@@ -218,23 +226,29 @@ function CurrentLedgerCard({ ledger }: { ledger: LedgerWithMemberCount }) {
               {ledger.name}
             </Typography>
           </Box>
-          <Chip color="success" label="使用中" sx={statusChipSx} />
+          <Chip
+            color="success"
+            label={translate("ledgerUi.Ledgers.inUse")}
+            sx={statusChipSx}
+          />
         </Stack>
 
         <Stack direction="row" spacing={0} sx={ledgerMetaRowSx}>
           <LedgerMetaItem
             icon={PeopleAltRoundedIcon}
-            label="成员"
-            value={`${ledger.memberCount} 人`}
+            label={translate("ledgerUi.Ledgers.members")}
+            value={translate("ledgerUi.Ledgers.memberCount", {
+              memberCount: String(ledger.memberCount),
+            })}
           />
           <LedgerMetaItem
             icon={WalletRoundedIcon}
-            label="默认货币"
+            label={translate("ledgerUi.Ledgers.baseCurrency")}
             value={ledger.baseCurrency}
           />
           <LedgerMetaItem
             icon={ShieldOutlinedIcon}
-            label="我的角色"
+            label={translate("ledgerUi.Ledgers.myRole")}
             value={roleLabelMap[ledger.currentUserRole]}
           />
         </Stack>
@@ -260,7 +274,9 @@ function LedgerListItem({
   return (
     <DataItemCard disablePadding sx={ledgerItemCardSx(isCurrent)}>
       <NavigationFeedbackLink
-        aria-label={`进入${ledger.name}设置`}
+        aria-label={translate("ledgerUi.Ledgers.openSettings", {
+          name: ledger.name,
+        })}
         href={href}
         sx={ledgerItemButtonSx}
       >
@@ -274,7 +290,10 @@ function LedgerListItem({
           </Typography>
 
           <Typography color="textSecondary" variant="body2">
-            成员 {ledger.memberCount} 人 · {ledger.baseCurrency} ·{" "}
+            {translate("ledgerUi.Ledgers.listMeta", {
+              memberCount: String(ledger.memberCount),
+              baseCurrency: ledger.baseCurrency,
+            })}{" "}
             {roleLabelMap[ledger.currentUserRole]}
           </Typography>
         </Stack>
@@ -285,7 +304,12 @@ function LedgerListItem({
 
       <Box sx={ledgerItemActionOverlaySx(isCurrent)}>
         {isCurrent ? (
-          <Chip color="success" label="使用中" size="small" sx={statusChipSx} />
+          <Chip
+            color="success"
+            label={translate("ledgerUi.Ledgers.inUse")}
+            size="small"
+            sx={statusChipSx}
+          />
         ) : (
           <Box
             component="form"
@@ -385,14 +409,14 @@ function SwitchLedgerButton({ ledgerName }: { ledgerName: string }) {
 
   return (
     <PrimaryActionButton
-      aria-label={`切换到${ledgerName}`}
+      aria-label={translate("ledgerUi.Ledgers.switchTo", { ledgerName })}
       pending={pending}
       pendingLabel={translate("actionPending.switchLedger")}
       size="small"
       sx={switchButtonSx}
       type="submit"
     >
-      切换使用
+      {translate("ledgerUi.Ledgers.switchButton")}
     </PrimaryActionButton>
   );
 }
@@ -424,10 +448,10 @@ function LedgerMetaItem({
 }
 
 const roleLabelMap: Record<CurrentLedgerRole, string> = {
-  admin: "管理员",
-  member: "用户",
-  owner: "所有者",
-  viewer: "只读",
+  admin: translate("ledgerUi.Ledgers.admin"),
+  member: translate("ledgerUi.Ledgers.member"),
+  owner: translate("ledgerUi.Ledgers.owner"),
+  viewer: translate("ledgerUi.Ledgers.viewer"),
 };
 
 const featuredIconBoxSx = {

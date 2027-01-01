@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { SectionCard } from "molecules/ui/SectionCard";
+import { translate } from "i18n/translate";
 
 type LoadingStateProps = {
   description?: ReactNode;
@@ -11,8 +12,8 @@ type LoadingStateProps = {
 };
 
 export function LoadingState({
-  description = "数据读取中，请稍等。",
-  title = "读取中",
+  description = translate("sharedUi.LoadingState.description"),
+  title = translate("sharedUi.LoadingState.title"),
 }: LoadingStateProps) {
   return (
     <SectionCard role="status">

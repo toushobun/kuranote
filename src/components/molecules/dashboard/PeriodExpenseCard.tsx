@@ -3,6 +3,7 @@ import Typography from "@mui/material/Typography";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import { formatNumber } from "utils/transactions";
+import { translate } from "i18n/translate";
 
 type PeriodExpenseCardProps = {
   expense: string;
@@ -38,7 +39,9 @@ export function PeriodExpenseCard({
       </Typography>
       {recordCount > 0 ? (
         <Typography sx={{ color: "text.secondary", fontSize: 11, mt: 0.4 }}>
-          共 {recordCount} 笔记录
+          {translate("dashboardUi.PeriodExpenseCard.recordCount", {
+            recordCount: String(recordCount),
+          })}
         </Typography>
       ) : null}
     </SectionCard>

@@ -34,14 +34,14 @@ import { defaultUserThemeKey } from "theme/userThemeTokens";
 import type { LedgerInviteRole } from "types/ledgers";
 
 const joinedIllustration = {
-  alt: "已经加入账本插图",
+  alt: translate("ledgerUi.LedgerInvite.joinedAlt"),
   src: "/assets/ledger-invite/invite-joined.png",
 };
 
 const inviteRoleDescriptions: Record<LedgerInviteRole, string> = {
-  admin: "加入后可管理账本、成员与基础设置，并共同记录数据。",
-  member: "加入后可共同查看和记录该账本的数据。",
-  viewer: "加入后可查看该账本的数据，但不能新增或修改记录。",
+  admin: translate("ledgerUi.LedgerInvite.roleAdmin"),
+  member: translate("ledgerUi.LedgerInvite.roleMember"),
+  viewer: translate("ledgerUi.LedgerInvite.roleViewer"),
 };
 
 type LedgerInviteTemplateProps = {
@@ -77,13 +77,13 @@ export function LedgerInviteTemplate({
       : null;
   const illustration = isInvalid
     ? {
-        alt: "邀请已失效插图",
+        alt: translate("ledgerUi.LedgerInvite.expiredAlt"),
         src: "/assets/ledger-invite/invite-invalid.png",
       }
     : isAlreadyMember
       ? joinedIllustration
       : {
-          alt: "邀请加入账本插图",
+          alt: translate("ledgerUi.LedgerInvite.inviteAlt"),
           src: "/assets/kura-invite/invite_illustration.png",
         };
 
@@ -102,7 +102,9 @@ export function LedgerInviteTemplate({
         headers: { "Content-Type": "application/json" },
         method: "POST",
       },
-      networkErrorMessage: "加入账本失败，请检查网络后重试。",
+      networkErrorMessage: translate(
+        "ledgerUi.LedgerInvite.networkErrorMessage",
+      ),
       onSuccess: celebrateAndEnterDashboard,
       url: "/api/ledger-invites/accept",
     });
@@ -158,7 +160,7 @@ export function LedgerInviteTemplate({
               </Box>
             ) : null}
             <IconButton
-              aria-label="返回"
+              aria-label={translate("ledgerUi.LedgerInvite.back")}
               component={Link}
               href={exitHref}
               sx={backButtonSx}
@@ -170,17 +172,21 @@ export function LedgerInviteTemplate({
           <Stack spacing={1} sx={{ textAlign: "center" }}>
             <Typography component="h1" variant="h4" sx={{ fontWeight: 800 }}>
               {isInvalid
-                ? "邀请已失效"
+                ? translate("ledgerUi.LedgerInvite.expiredTitle")
                 : isAlreadyMember
-                  ? "你已经加入该账本"
-                  : "邀请你加入账本"}
+                  ? translate("ledgerUi.LedgerInvite.joinedTitle")
+                  : translate("ledgerUi.LedgerInvite.inviteTitle")}
             </Typography>
             <Typography color="textSecondary">
               {isInvalid
-                ? "该邀请链接已经失效，请联系管理员重新发送邀请。"
+                ? translate("ledgerUi.LedgerInvite.expiredDescription")
                 : isAlreadyMember
-                  ? "当前账号已经是该账本成员，无需再次加入。"
-                  : `${preview.inviterName ?? "账本管理员"} 邀请你共同记录生活。`}
+                  ? translate("ledgerUi.LedgerInvite.joinedDescription")
+                  : translate("ledgerUi.LedgerInvite.invitedBy", {
+                      inviterName:
+                        preview.inviterName ??
+                        translate("ledgerUi.LedgerInvite.defaultInviter"),
+                    })}
             </Typography>
           </Stack>
 
@@ -213,7 +219,7 @@ export function LedgerInviteTemplate({
           <Stack spacing={1.25} sx={{ mt: "auto" }}>
             {isInvalid ? (
               <Button component={Link} href={exitHref} variant="contained">
-                返回首页
+                {translate("ledgerUi.LedgerInvite.backToHome")}
               </Button>
             ) : isAlreadyMember ? (
               <Button
@@ -221,7 +227,7 @@ export function LedgerInviteTemplate({
                 href={routePaths.dashboard}
                 variant="contained"
               >
-                进入账本
+                {translate("ledgerUi.LedgerInvite.openLedger")}
               </Button>
             ) : (
               <Stack direction="row" spacing={1.25}>
@@ -231,7 +237,7 @@ export function LedgerInviteTemplate({
                   sx={{ flex: 1 }}
                   variant="outlined"
                 >
-                  取消
+                  {translate("ledgerUi.LedgerInvite.cancel")}
                 </Button>
                 <Box component="form" onSubmit={acceptInvite} sx={{ flex: 1 }}>
                   <ActionButton
@@ -241,7 +247,7 @@ export function LedgerInviteTemplate({
                     type="submit"
                     variant="contained"
                   >
-                    加入账本
+                    {translate("ledgerUi.LedgerInvite.join")}
                   </ActionButton>
                 </Box>
               </Stack>
@@ -254,7 +260,7 @@ export function LedgerInviteTemplate({
         description={errorMessage ?? undefined}
         onClose={() => setErrorMessage(null)}
         open={errorMessage !== null}
-        title="加入账本失败"
+        title={translate("ledgerUi.LedgerInvite.joinFailed")}
       />
     </>
   );

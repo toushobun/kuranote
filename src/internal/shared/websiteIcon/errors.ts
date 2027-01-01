@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const websiteIconErrorCodes = {
   fetchFailed: "website_icon_fetch_failed",
   redirectInvalid: "website_icon_redirect_invalid",

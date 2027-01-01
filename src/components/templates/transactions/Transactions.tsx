@@ -259,11 +259,11 @@ export function TransactionsTemplate({
                 }}
                 variant="contained"
               >
-                重新读取
+                {translate("transactionUi.Transactions.retry")}
               </Button>
             }
             description={errorMessage}
-            title="明细读取失败"
+            title={translate("transactionUi.Transactions.loadFailed")}
           />
         ) : (
           <>

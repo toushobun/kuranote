@@ -5,6 +5,7 @@ import {
   LedgerFeatureSwitchCard,
   type LedgerFeatureSwitchCardProps,
 } from "organisms/ledgers/LedgerFeatureSwitchCard/LedgerFeatureSwitchCard";
+import { translate } from "i18n/translate";
 
 type LedgerSpecialStatusSettingProps = Pick<
   LedgerFeatureSwitchCardProps,
@@ -20,8 +21,10 @@ export function LedgerSpecialStatusSetting({
       {...props}
       enabled={enabled}
       icon={<ReceiptLongRoundedIcon />}
-      sectionTitle="明细特殊状态"
-      switchLabel="启用特殊状态"
+      sectionTitle={translate(
+        "ledgerUi.LedgerSpecialStatusSetting.sectionTitle",
+      )}
+      switchLabel={translate("ledgerUi.LedgerSpecialStatusSetting.switchLabel")}
     >
       {enabled ? <LedgerSpecialStatusBadges sx={{ pl: 7.5 }} /> : null}
     </LedgerFeatureSwitchCard>

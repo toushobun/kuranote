@@ -4,6 +4,7 @@ import type { SxProps, Theme } from "@mui/material/styles";
 
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
 import { transactionSpecialStatuses } from "internal/transaction";
+import { translate } from "i18n/translate";
 
 // 退款不是 transaction_item.special_status 里的一个状态（它通过金额关联表
 // transaction_item_refund_link 表达，明细上展示的是"已退款 ¥X"这种带金额的
@@ -13,12 +14,12 @@ const refundPreviewChips = [
   {
     backgroundColor: "var(--user-theme-business-refund-bg)",
     color: "var(--user-theme-business-refund-text)",
-    label: "待退款",
+    label: translate("ledgerUi.LedgerSpecialStatusBadges.pendingRefund"),
   },
   {
     backgroundColor: "var(--user-theme-business-completed-bg)",
     color: "var(--user-theme-business-completed-text)",
-    label: "已退款",
+    label: translate("ledgerUi.LedgerSpecialStatusBadges.refunded"),
   },
 ] as const;
 

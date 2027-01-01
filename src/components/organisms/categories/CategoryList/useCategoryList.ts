@@ -106,7 +106,7 @@ export function useCategoryList({
     items: categories,
     action: reorderCategoryAction,
     onError: onReorderError,
-    fallbackMessage: "分类排序保存失败，请稍后重试。",
+    fallbackMessage: translate("categoryUi.useCategoryList.sortFailedMessage"),
   });
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [editingName, setEditingName] = useState("");

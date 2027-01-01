@@ -6,8 +6,11 @@ import { useEffect } from "react";
 import { ErrorState } from "molecules/ui/ErrorState";
 import { PageHeader } from "templates/layout/PageHeader";
 import { PageShell } from "templates/layout/PageShell";
+import { translate } from "i18n/translate";
 
-const editTransactionLoadErrorDescription = "请稍后再试。";
+const editTransactionLoadErrorDescription = translate(
+  "appUi.editError.retryLater",
+);
 
 type TransactionEditErrorPageProps = {
   error: Error & { digest?: string };
@@ -23,18 +26,24 @@ export default function TransactionEditErrorPage({
   }, [error]);
 
   const description = error.digest
-    ? `${editTransactionLoadErrorDescription}错误编号：${error.digest}`
+    ? translate("appUi.editError.descriptionWithDigest", {
+        description: editTransactionLoadErrorDescription,
+        digest: error.digest,
+      })
     : editTransactionLoadErrorDescription;
 
   return (
     <PageShell>
-      <PageHeader title="编辑记账" subtitle="读取编辑数据时发生错误。" />
+      <PageHeader
+        title={translate("appUi.editError.pageTitle")}
+        subtitle={translate("appUi.editError.subtitle")}
+      />
       <ErrorState
-        title="编辑记账读取失败"
+        title={translate("appUi.editError.title")}
         description={description}
         action={
           <Button variant="outlined" onClick={reset}>
-            重新读取编辑数据
+            {translate("appUi.editError.retry")}
           </Button>
         }
       />

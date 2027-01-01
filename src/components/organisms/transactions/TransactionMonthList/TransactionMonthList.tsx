@@ -51,6 +51,7 @@ import {
   readStickyTop,
   useStuckGroupHeaders,
 } from "lib/react/useStuckGroupHeaders";
+import { translate } from "i18n/translate";
 
 const monthContentPaddingX = 0.75;
 
@@ -167,7 +168,9 @@ function TransactionMonthListContent({
         } catch {
           setItemLoadErrorByGroupId((prev) => ({
             ...prev,
-            [group.id]: "分组内流水读取失败。",
+            [group.id]: translate(
+              "transactionUi.TransactionMonthList.itemsLoadFailed",
+            ),
           }));
         } finally {
           loadingItemGroupIdsRef.current.delete(group.id);
@@ -287,7 +290,9 @@ function TransactionMonthListContent({
         setGroups((prev) => mergeUniqueById(prev, page.groups));
         setNextGroupOffset(page.nextOffset);
       } catch {
-        setGroupLoadError("更多分组读取失败。");
+        setGroupLoadError(
+          translate("transactionUi.TransactionMonthList.groupsLoadFailed"),
+        );
       } finally {
         loadingGroupsRef.current = false;
       }
@@ -331,7 +336,11 @@ function TransactionMonthListContent({
   ]);
 
   if (groups.length === 0) {
-    return <EmptyState title="还没有记账记录。" />;
+    return (
+      <EmptyState
+        title={translate("transactionUi.TransactionMonthList.empty")}
+      />
+    );
   }
 
   return (
@@ -429,7 +438,12 @@ function TransactionMonthListContent({
                         fontWeight: 700,
                       }}
                     >
-                      {group.transactionCount} 条
+                      {translate(
+                        "transactionUi.TransactionMonthList.transactionCount",
+                        {
+                          transactionCount: String(group.transactionCount),
+                        },
+                      )}
                     </Typography>
                   ) : null}
 
@@ -443,7 +457,9 @@ function TransactionMonthListContent({
                   >
                     <>
                       <SummaryLine
-                        label="结余"
+                        label={translate(
+                          "transactionUi.TransactionMonthList.balance",
+                        )}
                         labelColor="text.secondary"
                         labelFontWeight={400}
                         value={formatSignedSummaryAmount(
@@ -453,7 +469,9 @@ function TransactionMonthListContent({
                       />
                       <Stack direction="row" spacing={0.8} sx={{ minWidth: 0 }}>
                         <SummaryLine
-                          label="收入"
+                          label={translate(
+                            "transactionUi.TransactionMonthList.income",
+                          )}
                           labelColor="var(--user-theme-income-amount)"
                           value={formatUnsignedCurrencyAmount(
                             group.summary.income,
@@ -461,7 +479,9 @@ function TransactionMonthListContent({
                           )}
                         />
                         <SummaryLine
-                          label="支出"
+                          label={translate(
+                            "transactionUi.TransactionMonthList.expense",
+                          )}
                           labelColor="var(--user-theme-negative-amount)"
                           value={formatUnsignedCurrencyAmount(
                             group.summary.expense,
@@ -537,7 +557,11 @@ function TransactionMonthListContent({
                         showSummary={false}
                       />
                     ) : (
-                      <EmptyState title="这个分组下还没有流水。" />
+                      <EmptyState
+                        title={translate(
+                          "transactionUi.TransactionMonthList.groupEmpty",
+                        )}
+                      />
                     )
                   ) : null}
 
@@ -700,7 +724,7 @@ function InlineLoadError({
           fontWeight: 900,
         }}
       >
-        重试
+        {translate("transactionUi.TransactionMonthList.retry")}
       </Button>
     </Stack>
   );
