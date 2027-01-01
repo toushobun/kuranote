@@ -39,6 +39,22 @@ export function getItemIconLabel(
   return options.find((option) => option.icon === icon)?.label ?? icon;
 }
 
+/** 按名称和关键词搜索图标选项（不区分大小写）；空关键词返回全部。 */
+export function filterItemIconOptionsByQuery<T extends ItemIconOption>(
+  options: readonly T[],
+  query: string,
+): T[] {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  if (normalizedQuery.length === 0) return [...options];
+  return options.filter(
+    (option) =>
+      option.label.toLocaleLowerCase().includes(normalizedQuery) ||
+      option.keywords.some((keyword) =>
+        keyword.toLocaleLowerCase().includes(normalizedQuery),
+      ),
+  );
+}
+
 type ItemIconFieldProps = {
   fieldLabel: string;
   groups: readonly ItemIconGroup[];
@@ -70,18 +86,9 @@ export function ItemIconField({
     setOpen(true);
   }
 
-  const normalizedQuery = query.trim().toLocaleLowerCase();
-  const visibleOptions = options.filter((option) => {
-    const matchesGroup =
-      groupFilter === "all" || option.groupId === groupFilter;
-    const matchesQuery =
-      normalizedQuery.length === 0 ||
-      option.label.toLocaleLowerCase().includes(normalizedQuery) ||
-      option.keywords.some((keyword) =>
-        keyword.toLocaleLowerCase().includes(normalizedQuery),
-      );
-    return matchesGroup && matchesQuery;
-  });
+  const visibleOptions = filterItemIconOptionsByQuery(options, query).filter(
+    (option) => groupFilter === "all" || option.groupId === groupFilter,
+  );
 
   return (
     <>
