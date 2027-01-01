@@ -24,8 +24,6 @@ import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { translate } from "i18n/translate";
 import { categoryDetailHref } from "config/paths";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
-import { transactionFlowLabels } from "config/transactionMessages";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -117,7 +115,9 @@ function CategoryGroupActions({
   return (
     <>
       <IconButton
-        aria-label={spendingDetailMessages.statisticsLabel(category.name)}
+        aria-label={translate("spendingDetail.statisticsLabel", {
+          name: category.name,
+        })}
         component={Link}
         href={detailHref}
         size="small"
@@ -320,7 +320,7 @@ export function CategoryList({
         )
       ) : visibleCategories.length === 0 ? (
         <EmptyState
-          title={`还没有${transactionFlowLabels[selectedType]}分类`}
+          title={`还没有${translate(`transaction.flowLabels.${selectedType}`)}分类`}
         />
       ) : (
         <CategoryTreeDnd

@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRef } from "react";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import {
   activityFilterTypes,
@@ -68,7 +68,11 @@ export function ActivityTargetTypeFilterRow({
         <Chip
           color={type === value ? "primary" : "default"}
           key={type ?? "all"}
-          label={type ? m.targetLabels[type] : m.allTypes}
+          label={
+            type
+              ? translate(`activityLog.targetLabels.${type}`)
+              : translate("activityLog.allTypes")
+          }
           onClick={() => {
             if (type !== value) onChange?.(type);
           }}
@@ -111,7 +115,10 @@ export function ActivityLogTemplate({
   return (
     <SettingsPageLayout
       stickyHeader
-      back={{ href: routePaths.settings, label: m.backToSettings }}
+      back={{
+        href: routePaths.settings,
+        label: translate("activityLog.backToSettings"),
+      }}
       action={
         members.length > 1 ? (
           <ActivityMemberFilter
@@ -121,7 +128,7 @@ export function ActivityLogTemplate({
           />
         ) : undefined
       }
-      title={m.title}
+      title={translate("activityLog.title")}
       toolbar={
         <ActivityTargetTypeFilterRow
           onChange={(type) => log.changeFilters({ targetType: type })}
@@ -140,7 +147,7 @@ export function ActivityLogTemplate({
             sx={{ py: 4, textAlign: "center" }}
             variant="body2"
           >
-            {m.empty}
+            {translate("activityLog.empty")}
           </Typography>
         ) : null}
         {log.sections.map((section, index) => (
@@ -151,7 +158,7 @@ export function ActivityLogTemplate({
                 sx={{ color: "text.secondary", fontWeight: 700, pt: 1, px: 1 }}
                 variant="body2"
               >
-                {m.olderSection}
+                {translate("activityLog.olderSection")}
               </Typography>
             ) : null}
             <ActivityLogSectionCard
@@ -197,7 +204,7 @@ export function ActivityLogTemplate({
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={log.closeUndoSuccess}
         open={log.undoSucceeded}
-        title={m.undoSuccess}
+        title={translate("activityLog.undoSuccess")}
       />
     </SettingsPageLayout>
   );

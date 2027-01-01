@@ -16,12 +16,9 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useMemo, useState, type ElementType } from "react";
 
 import { translate } from "i18n/translate";
-import { activityLogMessages } from "config/activityLogMessages";
 import { dataImportExportPageMessages } from "config/dataImportExportMessages";
-import { merchantPageMessages } from "config/merchantText";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths, type AppRoutePath } from "config/paths";
-import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
 import {
   SettingsComingSoonToast,
   SettingsEntryButton,
@@ -92,7 +89,7 @@ function createSettingsEntryGroups(
           href: routePaths.merchants,
           icon: StorefrontOutlinedIcon,
           kind: "link",
-          label: merchantPageMessages.title,
+          label: translate("merchant.page.title"),
         },
         {
           href: routePaths.settingsData,
@@ -104,16 +101,18 @@ function createSettingsEntryGroups(
           href: routePaths.settingsActivity,
           icon: HistoryRoundedIcon,
           kind: "link",
-          label: activityLogMessages.title,
+          label: translate("activityLog.title"),
         },
         {
           href: routePaths.settingsPendingUploads,
           icon: CloudUploadOutlinedIcon,
           kind: "link",
-          label: transactionSaveQueueMessages.settingsMenuLabel,
+          label: translate("transactionSaveQueue.settingsMenuLabel"),
           trailing:
             unsyncedCount > 0
-              ? transactionSaveQueueMessages.settingsMenuTrailing(unsyncedCount)
+              ? translate("transactionSaveQueue.settingsMenuTrailing", {
+                  count: String(unsyncedCount),
+                })
               : undefined,
         },
       ],

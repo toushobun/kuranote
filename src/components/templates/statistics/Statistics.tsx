@@ -11,10 +11,8 @@ import { useSearchParams } from "next/navigation";
 import { type MouseEvent, type ReactNode, useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
-import {
-  statisticsPageMessages,
-  type StatisticsRankingKind,
-} from "config/statisticsMessages";
+import { type StatisticsRankingKind } from "config/statisticsMessages";
+import { translate } from "i18n/translate";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { getTransactionListReturnTo } from "lib/navigation/transactionReturnTo";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
@@ -90,7 +88,7 @@ export function StatisticsTemplate({
   const total = summary[flowType];
   const slices = buildShareSlices(
     flow.categoryRanking,
-    statisticsPageMessages.shareOtherLabel,
+    translate("statistics.page.shareOtherLabel"),
   );
   const hasRanking =
     flow.categoryRanking.length > 0 || flow.merchantRanking.length > 0;
@@ -108,7 +106,7 @@ export function StatisticsTemplate({
       />
 
       <FlowTypeTabs
-        ariaLabel={statisticsPageMessages.flowTabsLabel}
+        ariaLabel={translate("statistics.page.flowTabsLabel")}
         onChange={setFlowType}
         value={flowType}
       />
@@ -124,14 +122,16 @@ export function StatisticsTemplate({
         currency={summary.currency}
         dailyAmounts={flow.dailyAmounts}
         elapsedDayCount={elapsedDayCount}
-        title={statisticsPageMessages.dailyTrendTitles[flowType]}
+        title={translate(`statistics.page.dailyTrendTitles.${flowType}`)}
       />
 
       {hasRanking ? (
         <>
           {slices.length > 0 ? (
             <StatisticsShareChart
-              centerLabel={statisticsPageMessages.shareCenterLabels[flowType]}
+              centerLabel={translate(
+                `statistics.page.shareCenterLabels.${flowType}`,
+              )}
               currency={summary.currency}
               sliceHref={(slice) => itemHref("category", slice.id)}
               slices={slices}
@@ -141,9 +141,9 @@ export function StatisticsTemplate({
           <StatisticsRankingCard
             categoryRanking={flow.categoryRanking}
             currency={summary.currency}
-            emptyDescription={
-              statisticsPageMessages.emptyRankingDescriptions[flowType]
-            }
+            emptyDescription={translate(
+              `statistics.page.emptyRankingDescriptions.${flowType}`,
+            )}
             itemHref={itemHref}
             kind={rankingKind}
             merchantRanking={flow.merchantRanking}
@@ -153,10 +153,10 @@ export function StatisticsTemplate({
         </>
       ) : (
         <EmptyState
-          description={
-            statisticsPageMessages.emptyRankingDescriptions[flowType]
-          }
-          title={statisticsPageMessages.emptyRankingTitle}
+          description={translate(
+            `statistics.page.emptyRankingDescriptions.${flowType}`,
+          )}
+          title={translate("statistics.page.emptyRankingTitle")}
         />
       )}
     </Stack>
@@ -182,12 +182,12 @@ export function StatisticsPageHeader({
       sx={{ alignItems: "center", justifyContent: "space-between" }}
     >
       <Typography component="h1" sx={statisticsTitleSx}>
-        {statisticsPageMessages.title}
+        {translate("statistics.page.title")}
       </Typography>
       <Stack direction="row" sx={monthSwitcherSx}>
         <MonthSwitchButton
           href={previousHref}
-          label={statisticsPageMessages.monthSwitcher.previous}
+          label={translate("statistics.page.monthSwitcher.previous")}
         >
           <ChevronLeftRoundedIcon />
         </MonthSwitchButton>
@@ -200,7 +200,7 @@ export function StatisticsPageHeader({
         )}
         <MonthSwitchButton
           href={nextHref}
-          label={statisticsPageMessages.monthSwitcher.next}
+          label={translate("statistics.page.monthSwitcher.next")}
         >
           <ChevronRightRoundedIcon />
         </MonthSwitchButton>
@@ -244,7 +244,7 @@ export function StatisticsLoadingFlowTabs() {
   );
   return (
     <FlowTypeTabs
-      ariaLabel={statisticsPageMessages.flowTabsLabel}
+      ariaLabel={translate("statistics.page.flowTabsLabel")}
       disabled
       value={flow}
     />

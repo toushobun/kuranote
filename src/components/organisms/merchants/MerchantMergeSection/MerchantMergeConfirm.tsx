@@ -3,7 +3,7 @@
 import Chip from "@mui/material/Chip";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { merchantMergeText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import {
   MergeConfirmLayout,
   type MergeConfirmSide,
@@ -38,7 +38,9 @@ function toConfirmSide(side: MerchantMergeSide): MergeConfirmSide {
         toneKey={side.id}
       />
     ),
-    caption: merchantMergeText.sideCount(side.recordCount),
+    caption: translate("merchant.merge.sideCount", {
+      count: String(side.recordCount),
+    }),
     name: side.displayName,
   };
 }
@@ -59,27 +61,27 @@ export function MerchantMergeConfirm({
         intoPreset ? (
           <Chip
             color="primary"
-            label={merchantMergeText.presetBadge}
+            label={translate("merchant.merge.presetBadge")}
             size="small"
             sx={{ alignSelf: "flex-end" }}
             variant="outlined"
           />
         ) : null
       }
-      choiceTitle={merchantMergeText.nameTitle}
+      choiceTitle={translate("merchant.merge.nameTitle")}
       choices={[target.name, source.name].map((option) => ({
         label: option,
         value: option,
       }))}
       notes={[
-        merchantMergeText.recordsMoved(
-          source.displayName,
-          target.displayName,
-          source.recordCount,
-          source.recordCount + target.recordCount,
-        ),
-        merchantMergeText.aliasKept(keptAlias),
-        merchantMergeText.irreversible,
+        translate("merchant.merge.recordsMoved", {
+          source: source.displayName,
+          count: String(source.recordCount),
+          target: target.displayName,
+          total: String(source.recordCount + target.recordCount),
+        }),
+        translate("merchant.merge.aliasKept", { name: keptAlias }),
+        translate("merchant.merge.irreversible"),
       ]}
       onChoiceChange={onNameChange}
       source={toConfirmSide(source)}

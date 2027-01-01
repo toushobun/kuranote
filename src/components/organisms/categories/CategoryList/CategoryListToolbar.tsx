@@ -4,7 +4,6 @@ import Stack from "@mui/material/Stack";
 
 import { translate } from "i18n/translate";
 import { categoriesListHref, listViewParams } from "config/paths";
-import { transactionFlowLabels } from "config/transactionMessages";
 import { useScrollTopOnChange } from "lib/navigation/useScrollTopOnChange";
 import { useUrlQueryParam } from "lib/navigation/useUrlQueryParam";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
@@ -55,7 +54,7 @@ export function CategoryListToolbar({
   onEnterSelection?: () => void;
 }) {
   const searchPlaceholder = translate("category.search.placeholder", {
-    typeLabel: transactionFlowLabels[filters.selectedType],
+    typeLabel: translate(`transaction.flowLabels.${filters.selectedType}`),
   });
   return (
     <Stack spacing={{ xs: 2, sm: 2.5 }}>

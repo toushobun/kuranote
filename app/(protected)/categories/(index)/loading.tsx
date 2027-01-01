@@ -6,7 +6,6 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
-import { transactionFlowLabels } from "config/transactionMessages";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { ExpandableGroupCardListSkeleton } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCardSkeleton";
 import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
@@ -16,7 +15,7 @@ import {
 } from "templates/layout/SettingsPageLayout";
 
 const searchPlaceholder = translate("category.search.placeholder", {
-  typeLabel: transactionFlowLabels.expense,
+  typeLabel: translate("transaction.flowLabels.expense"),
 });
 
 export default function CategoriesLoadingPage() {

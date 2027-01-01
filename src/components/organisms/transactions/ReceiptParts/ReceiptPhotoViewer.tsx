@@ -12,7 +12,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { fullScreenHeaderPaddingTop } from "molecules/ui/WizardDialog/wizardDialogStyles";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
@@ -118,7 +118,8 @@ export function ReceiptPhotoViewer({
     if (!photo) return;
     try {
       const response = await fetch(photo.fullUrl);
-      if (!response.ok) throw new Error(m.loadFailed);
+      if (!response.ok)
+        throw new Error(translate("transactionAttachment.loadFailed"));
       const blob = await response.blob();
       const file = new File([blob], `receipt-${index + 1}.jpg`, {
         type: "image/jpeg",
@@ -127,7 +128,10 @@ export function ReceiptPhotoViewer({
         navigator.share &&
         (!navigator.canShare || navigator.canShare({ files: [file] }))
       ) {
-        await navigator.share({ files: [file], title: m.photoShareTitle });
+        await navigator.share({
+          files: [file],
+          title: translate("transactionAttachment.photoShareTitle"),
+        });
         return;
       }
       const downloadUrl = URL.createObjectURL(file);
@@ -140,7 +144,7 @@ export function ReceiptPhotoViewer({
       // 用户取消系统分享不视为文件损坏。
       if (caught instanceof DOMException && caught.name === "AbortError")
         return;
-      setError(m.loadFailed);
+      setError(translate("transactionAttachment.loadFailed"));
     }
   };
 
@@ -168,7 +172,7 @@ export function ReceiptPhotoViewer({
         >
           <IconButton
             color="inherit"
-            aria-label={m.photoClose}
+            aria-label={translate("transactionAttachment.photoClose")}
             onClick={onClose}
           >
             <CloseRoundedIcon />
@@ -203,14 +207,14 @@ export function ReceiptPhotoViewer({
             <Stack spacing={1} sx={{ alignItems: "center" }}>
               <CircularProgress color="inherit" size={26} />
               <Typography variant="caption" sx={{ color: "#fff" }}>
-                {m.photoLoading}
+                {translate("transactionAttachment.photoLoading")}
               </Typography>
             </Stack>
           ) : photo ? (
             <>
               <Box
                 component="img"
-                alt={m.photoPreview}
+                alt={translate("transactionAttachment.photoPreview")}
                 src={photo.fullUrl}
                 onDoubleClick={() => setScale((value) => (value === 1 ? 2 : 1))}
                 sx={{
@@ -225,7 +229,9 @@ export function ReceiptPhotoViewer({
               {photos.length > 1 && scale === 1 ? (
                 <>
                   <IconButton
-                    aria-label={m.previousPhoto}
+                    aria-label={translate(
+                      "transactionAttachment.previousPhoto",
+                    )}
                     disabled={index === 0}
                     onClick={() => move(-1)}
                     sx={{ position: "absolute", left: 4, color: "#fff" }}
@@ -233,7 +239,7 @@ export function ReceiptPhotoViewer({
                     <ArrowBackIosNewRoundedIcon />
                   </IconButton>
                   <IconButton
-                    aria-label={m.nextPhoto}
+                    aria-label={translate("transactionAttachment.nextPhoto")}
                     disabled={index === photos.length - 1}
                     onClick={() => move(1)}
                     sx={{ position: "absolute", right: 4, color: "#fff" }}
@@ -245,7 +251,7 @@ export function ReceiptPhotoViewer({
             </>
           ) : (
             <Typography sx={{ color: "#fff" }}>
-              {loadError ?? m.loadFailed}
+              {loadError ?? translate("transactionAttachment.loadFailed")}
             </Typography>
           )}
         </Box>
@@ -263,7 +269,7 @@ export function ReceiptPhotoViewer({
             startIcon={<DownloadRoundedIcon />}
             sx={{ color: "#fff", textTransform: "none" }}
           >
-            {m.photoSaveAlbum}
+            {translate("transactionAttachment.photoSaveAlbum")}
           </Button>
           {error && (
             <Typography variant="caption" sx={{ color: "#ffc6bd" }}>

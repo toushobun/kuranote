@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import {
   activityLogNow,
   activityNames,
@@ -63,7 +63,7 @@ describe("操作记录显示", () => {
       ),
     ).toMatchObject({
       avatarUrl: "/icons/icon-192.png",
-      name: m.recurringActor,
+      name: translate("activityLog.recurringActor"),
     });
   });
 
@@ -85,13 +85,17 @@ describe("操作记录显示", () => {
     expect(
       sections.map(({ count, key, label }) => ({ count, key, label })),
     ).toEqual([
-      { count: 10, key: recentActivitySectionKey, label: m.recentSection },
+      {
+        count: 10,
+        key: recentActivitySectionKey,
+        label: translate("activityLog.recentSection"),
+      },
       { count: 11, key: "2026-12", label: "2026年12月" },
       { count: 7, key: "2026-11", label: "2026年11月" },
     ]);
     expect(sections[0].days.map((day) => day.label)).toEqual([
-      m.today,
-      m.yesterday,
+      translate("activityLog.today"),
+      translate("activityLog.yesterday"),
       "12月20日 周日",
       "12月16日 周三",
     ]);
@@ -110,7 +114,9 @@ describe("操作记录显示", () => {
   });
 
   it("动作文案区分单笔、批量与撤回", () => {
-    expect(getActivityVerb(ledgerActivity())).toBe(m.verbs.create);
+    expect(getActivityVerb(ledgerActivity())).toBe(
+      translate("activityLog.verbs.create"),
+    );
     expect(
       getActivityVerb(
         ledgerActivity({
@@ -120,7 +126,7 @@ describe("操作记录显示", () => {
           ],
         }),
       ),
-    ).toBe(m.verbs.batchDelete(2));
+    ).toBe(translate("activityLog.verbs.batchDelete", { count: String(2) }));
     expect(
       getActivityVerb(
         ledgerActivity({
@@ -130,10 +136,12 @@ describe("操作记录显示", () => {
           ],
         }),
       ),
-    ).toBe(m.verbs.batch(2));
-    expect(getActivityVerb(ledgerActivity({ undoOf: "x" }))).toBe(m.verbs.undo);
+    ).toBe(translate("activityLog.verbs.batch", { count: String(2) }));
+    expect(getActivityVerb(ledgerActivity({ undoOf: "x" }))).toBe(
+      translate("activityLog.verbs.undo"),
+    );
     expect(getActivityUndoLabel(ledgerActivity())).toBe(
-      m.undoActionLabels.create,
+      translate("activityLog.undoActionLabels.create"),
     );
   });
 
@@ -151,7 +159,7 @@ describe("操作记录显示", () => {
         }),
         activityNames,
       ),
-    ).toBe(m.recordCount(2));
+    ).toBe(translate("activityLog.recordCount", { count: String(2) }));
     expect(getSingleTargetText(activityTarget(), activityNames)).toBe(
       "全家 · ¥1,280",
     );
@@ -178,7 +186,7 @@ describe("操作记录显示", () => {
     expect(blocked.kind).toBe("blocked");
     if (blocked.kind === "blocked")
       expect(getActivityBlockedReason(blocked.target)).toBe(
-        m.undoUnavailable.linked,
+        translate("activityLog.undoUnavailable.linked"),
       );
 
     expect(
@@ -200,8 +208,16 @@ describe("操作记录显示", () => {
     const rows = buildTargetDiffRows(updateTarget, activityNames);
 
     expect(rows).toEqual([
-      { after: "¥1,580", before: "¥1,280", label: m.diffLabels.amount },
-      { after: "信用卡", before: "现金", label: m.diffLabels.account },
+      {
+        after: "¥1,580",
+        before: "¥1,280",
+        label: translate("activityLog.diffLabels.amount"),
+      },
+      {
+        after: "信用卡",
+        before: "现金",
+        label: translate("activityLog.diffLabels.account"),
+      },
     ]);
   });
 
@@ -225,23 +241,39 @@ describe("操作记录显示", () => {
     );
 
     expect(rows.map((row) => [row.label, row.before, row.after])).toEqual([
-      [m.diffLabels.category, "餐饮", "日用品"],
-      [m.diffLabels.note, m.emptyValue, "牛奶"],
-      [m.diffLabels.photos, m.photoCount(0), m.photoCount(1)],
+      [translate("activityLog.diffLabels.category"), "餐饮", "日用品"],
+      [
+        translate("activityLog.diffLabels.note"),
+        translate("activityLog.emptyValue"),
+        "牛奶",
+      ],
+      [
+        translate("activityLog.diffLabels.photos"),
+        translate("activityLog.photoCount", { count: String(0) }),
+        translate("activityLog.photoCount", { count: String(1) }),
+      ],
     ]);
   });
 
   it("商家改名：动作、对象与改前改后", () => {
     const activity = ledgerActivity({ targets: [entityTarget()] });
 
-    expect(getActivityVerb(activity)).toBe(m.verbs.entity.update("商家"));
+    expect(getActivityVerb(activity)).toBe(
+      translate("activityLog.verbs.entity.update", { label: "商家" }),
+    );
     expect(getActivityTargetText(activity, activityNames)).toBe(
       "FamilyMart → 全家",
     );
-    expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.update);
+    expect(getActivityUndoLabel(activity)).toBe(
+      translate("activityLog.undoActionLabels.update"),
+    );
     expect(activityTouchesRecords(activity)).toBe(false);
     expect(buildTargetDiffRows(entityTarget(), activityNames)).toEqual([
-      { after: "全家", before: "FamilyMart", label: m.diffLabels.name },
+      {
+        after: "全家",
+        before: "FamilyMart",
+        label: translate("activityLog.diffLabels.name"),
+      },
     ]);
     expect(getActivityTargetHeading(entityTarget(), activityNames)).toBe(
       "商家 · 全家",
@@ -251,18 +283,18 @@ describe("操作记录显示", () => {
   it("合并商家：显示被合并方 → 保留方与影响的记录数", () => {
     expect(getActivityShape(merchantMergeActivity).kind).toBe("merge");
     expect(getActivityVerb(merchantMergeActivity)).toBe(
-      m.verbs.entity.merge("商家"),
+      translate("activityLog.verbs.entity.merge", { label: "商家" }),
     );
     expect(getActivityTargetText(merchantMergeActivity, activityNames)).toBe(
-      `全家 → 7-Eleven · ${m.recordCount(2)}`,
+      `全家 → 7-Eleven · ${translate("activityLog.recordCount", { count: String(2) })}`,
     );
     expect(getActivityUndoLabel(merchantMergeActivity)).toBe(
-      m.undoActionLabels.merge,
+      translate("activityLog.undoActionLabels.merge"),
     );
     expect(activityTouchesRecords(merchantMergeActivity)).toBe(true);
     expect(
       getSingleTargetText(merchantMergeActivity.targets[0], activityNames),
-    ).toBe(`商家 · 全家${m.archivedSuffix}`);
+    ).toBe(`商家 · 全家${translate("activityLog.archivedSuffix")}`);
   });
 
   it("移动分类：显示原大分类 → 新大分类", () => {
@@ -286,7 +318,9 @@ describe("操作记录显示", () => {
       ],
     });
 
-    expect(getActivityVerb(activity)).toBe(m.verbs.entity.move);
+    expect(getActivityVerb(activity)).toBe(
+      translate("activityLog.verbs.entity.move"),
+    );
     expect(getActivityTargetText(activity, activityNames)).toBe(
       "咖啡 · 饮食 → 生活",
     );
@@ -306,10 +340,16 @@ describe("操作记录显示", () => {
     });
 
     expect(getActivityVerb(activity)).toBe(
-      m.verbs.entity.many(m.entityChangeVerbs.delete, 2, "分类"),
+      translate("activityLog.verbs.entity.many", {
+        verb: translate("activityLog.entityChangeVerbs.delete"),
+        count: String(2),
+        label: "分类",
+      }),
     );
     expect(getActivityTargetText(activity, activityNames)).toBe("饮食、早餐");
-    expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.batch);
+    expect(getActivityUndoLabel(activity)).toBe(
+      translate("activityLog.undoActionLabels.batch"),
+    );
   });
 
   it("删除商家分类时只显示商家分类，不显示去掉关联的商家", () => {
@@ -340,16 +380,18 @@ describe("操作记录显示", () => {
 
     expect(getActivityVerb(activity)).toBe("删除了商家分类");
     expect(getActivityTargetText(activity, activityNames)).toBe("便利店");
-    expect(getActivityUndoLabel(activity)).toBe(m.undoActionLabels.delete);
+    expect(getActivityUndoLabel(activity)).toBe(
+      translate("activityLog.undoActionLabels.delete"),
+    );
   });
 
   it("商家等不能撤回的原因", () => {
     expect(
       getActivityBlockedReason(entityTarget({ undoStatus: "forbidden" })),
-    ).toBe(m.undoUnavailable.entityForbidden);
+    ).toBe(translate("activityLog.undoUnavailable.entityForbidden"));
     expect(
       getActivityBlockedReason(entityTarget({ undoStatus: "changed" })),
-    ).toBe(m.undoUnavailable.entityChanged);
+    ).toBe(translate("activityLog.undoUnavailable.entityChanged"));
   });
 
   it("分类与账户的改前改后", () => {
@@ -373,7 +415,13 @@ describe("操作记录显示", () => {
         }),
         activityNames,
       ),
-    ).toEqual([{ after: "生活", before: "饮食", label: m.diffLabels.parent }]);
+    ).toEqual([
+      {
+        after: "生活",
+        before: "饮食",
+        label: translate("activityLog.diffLabels.parent"),
+      },
+    ]);
 
     const account = (overrides: Parameters<typeof entitySnapshot>[0]) =>
       entitySnapshot({
@@ -397,14 +445,14 @@ describe("操作记录显示", () => {
       ),
     ).toEqual([
       {
-        after: m.dayOfMonth(15),
-        before: m.emptyValue,
-        label: m.diffLabels.closingDay,
+        after: translate("activityLog.dayOfMonth", { day: String(15) }),
+        before: translate("activityLog.emptyValue"),
+        label: translate("activityLog.diffLabels.closingDay"),
       },
       {
         after: "¥300,000",
-        before: m.emptyValue,
-        label: m.diffLabels.creditLimit,
+        before: translate("activityLog.emptyValue"),
+        label: translate("activityLog.diffLabels.creditLimit"),
       },
     ]);
   });
@@ -412,13 +460,19 @@ describe("操作记录显示", () => {
   it("账本设置：动作、对象、改前改后，不能撤回也不显示原因", () => {
     const activity = ledgerActivity({ targets: [settingTarget()] });
     expect(getActivityShape(activity).kind).toBe("settings");
-    expect(getActivityVerb(activity)).toBe(m.verbs.setting.ledgerUpdate);
+    expect(getActivityVerb(activity)).toBe(
+      translate("activityLog.verbs.setting.ledgerUpdate"),
+    );
     expect(getActivityTargetText(activity, activityNames)).toBe(
       "家庭账本 → 我们的账本",
     );
     expect(getActivityUndoView(activity)).toEqual({ kind: "none" });
     expect(buildTargetDiffRows(settingTarget(), activityNames)).toEqual([
-      { after: "我们的账本", before: "家庭账本", label: m.diffLabels.name },
+      {
+        after: "我们的账本",
+        before: "家庭账本",
+        label: translate("activityLog.diffLabels.name"),
+      },
     ]);
     expect(
       buildTargetDiffRows(
@@ -440,9 +494,9 @@ describe("操作记录显示", () => {
       ),
     ).toEqual([
       {
-        after: m.switchValues.on,
-        before: m.switchValues.off,
-        label: m.diffLabels.multiAccountPayment,
+        after: translate("activityLog.switchValues.on"),
+        before: translate("activityLog.switchValues.off"),
+        label: translate("activityLog.diffLabels.multiAccountPayment"),
       },
     ]);
   });
@@ -524,23 +578,29 @@ describe("操作记录显示", () => {
         ...overrides,
       });
     const roleChange = ledgerActivity({ targets: [member({})] });
-    expect(getActivityVerb(roleChange)).toBe(m.verbs.setting.memberRole);
+    expect(getActivityVerb(roleChange)).toBe(
+      translate("activityLog.verbs.setting.memberRole"),
+    );
     expect(getActivityTargetText(roleChange, activityNames)).toBe(
       "小美 · 成员 → 管理员",
     );
     expect(buildTargetDiffRows(member({}), activityNames)).toEqual([
-      { after: "管理员", before: "成员", label: m.diffLabels.role },
+      {
+        after: "管理员",
+        before: "成员",
+        label: translate("activityLog.diffLabels.role"),
+      },
     ]);
     expect(
       getActivityVerb(
         ledgerActivity({ targets: [member({ change: "create" })] }),
       ),
-    ).toBe(m.verbs.setting.memberJoin);
+    ).toBe(translate("activityLog.verbs.setting.memberJoin"));
     expect(
       getActivityVerb(
         ledgerActivity({ targets: [member({ change: "delete" })] }),
       ),
-    ).toBe(m.verbs.setting.memberRemove);
+    ).toBe(translate("activityLog.verbs.setting.memberRemove"));
     expect(
       getActivityVerb(
         ledgerActivity({
@@ -548,7 +608,7 @@ describe("操作记录显示", () => {
           targets: [member({ change: "delete" })],
         }),
       ),
-    ).toBe(m.verbs.setting.memberLeave);
+    ).toBe(translate("activityLog.verbs.setting.memberLeave"));
   });
 
   it("邀请与导入", () => {
@@ -566,7 +626,9 @@ describe("操作记录显示", () => {
       targetType: "invite",
     });
     const inviteActivity = ledgerActivity({ targets: [invite] });
-    expect(getActivityVerb(inviteActivity)).toBe(m.verbs.setting.inviteCreate);
+    expect(getActivityVerb(inviteActivity)).toBe(
+      translate("activityLog.verbs.setting.inviteCreate"),
+    );
     expect(getActivityTargetText(inviteActivity, activityNames)).toBe(
       "小明 · 成员",
     );
@@ -574,13 +636,17 @@ describe("操作记录显示", () => {
       getActivityVerb(
         ledgerActivity({ targets: [{ ...invite, change: "delete" }] }),
       ),
-    ).toBe(m.verbs.setting.inviteRevoke);
+    ).toBe(translate("activityLog.verbs.setting.inviteRevoke"));
 
-    expect(getActivityVerb(importActivity)).toBe(m.verbs.setting.importCreate);
-    expect(getActivityTargetText(importActivity, activityNames)).toBe(
-      `随手记.xlsx · ${m.importCounts(120, 3)}`,
+    expect(getActivityVerb(importActivity)).toBe(
+      translate("activityLog.verbs.setting.importCreate"),
     );
-    expect(m.importCounts(5, 0)).toBe("成功 5 笔");
+    expect(getActivityTargetText(importActivity, activityNames)).toBe(
+      `随手记.xlsx · ${translate("activityLog.importCountsWithFailure", { success: String(120), failure: String(3) })}`,
+    );
+    expect(translate("activityLog.importCounts", { success: String(5) })).toBe(
+      "成功 5 笔",
+    );
     expect(getSingleTargetText(importActivity.targets[0], activityNames)).toBe(
       "导入 · 随手记.xlsx",
     );
@@ -636,17 +702,19 @@ describe("操作记录显示", () => {
       getActivityVerb(
         ledgerActivity({ targets: [recurring({ change: "create" })] }),
       ),
-    ).toBe(m.verbs.setting.recurringCreate);
+    ).toBe(translate("activityLog.verbs.setting.recurringCreate"));
     expect(
       getActivityVerb(
         ledgerActivity({ targets: [recurring({ change: "delete" })] }),
       ),
-    ).toBe(m.verbs.setting.recurringDelete);
+    ).toBe(translate("activityLog.verbs.setting.recurringDelete"));
 
     const disabled = ledgerActivity({
       targets: [recurring({ afterSnapshot: { ...snapshot, enabled: false } })],
     });
-    expect(getActivityVerb(disabled)).toBe(m.verbs.setting.recurringDisable);
+    expect(getActivityVerb(disabled)).toBe(
+      translate("activityLog.verbs.setting.recurringDisable"),
+    );
     expect(getActivityTargetText(disabled, activityNames)).toBe("房租");
 
     const edited = ledgerActivity({
@@ -664,7 +732,9 @@ describe("操作记录显示", () => {
         }),
       ],
     });
-    expect(getActivityVerb(edited)).toBe(m.verbs.setting.recurringUpdate);
+    expect(getActivityVerb(edited)).toBe(
+      translate("activityLog.verbs.setting.recurringUpdate"),
+    );
     expect(getActivityTargetText(edited, activityNames)).toBe(
       "日期 每月 25 日 · 遇休息日顺延 → 每月最后一个工作日、记什么 全家 · ¥80,000 → 全家 · ¥85,000",
     );
@@ -684,7 +754,7 @@ describe("操作记录显示", () => {
       change: "create",
     });
     expect(getSingleTargetText(unnamed, activityNames)).toBe(
-      `定期记账 · ${m.unnamed}`,
+      `定期记账 · ${translate("activityLog.unnamed")}`,
     );
   });
 });

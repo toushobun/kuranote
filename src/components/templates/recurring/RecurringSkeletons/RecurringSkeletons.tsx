@@ -5,7 +5,7 @@ import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { routePaths } from "config/paths";
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { RecurringCreateButton } from "templates/recurring/RecurringEntries/RecurringEntries";
 import { RecurringEditorActions } from "templates/recurring/RecurringEntryEditor/RecurringScheduleForm";
@@ -21,8 +21,11 @@ export function RecurringEntriesSkeleton() {
       <SettingsPageLayout
         stickyHeader
         action={<RecurringCreateButton />}
-        back={{ href: routePaths.dashboard, label: m.backToHome }}
-        title={m.title}
+        back={{
+          href: routePaths.dashboard,
+          label: translate("recurring.backToHome"),
+        }}
+        title={translate("recurring.title")}
       >
         <Stack role="status" spacing={1}>
           <Skeleton width={56} />
@@ -46,8 +49,15 @@ export function RecurringEditorSkeleton({
   return (
     <LoadingFade>
       <SettingsPageLayout
-        back={{ href: routePaths.recurring, label: m.backToList }}
-        title={create ? m.createTitle : m.editTitle}
+        back={{
+          href: routePaths.recurring,
+          label: translate("recurring.backToList"),
+        }}
+        title={
+          create
+            ? translate("recurring.createTitle")
+            : translate("recurring.editTitle")
+        }
       >
         <Stack role="status" spacing={2.5}>
           <Stack spacing={1}>

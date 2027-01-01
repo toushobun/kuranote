@@ -1,5 +1,5 @@
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
-import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { createClient } from "lib/supabase/client";
 import { compressImage } from "utils/imageCompression";
 import {
@@ -23,10 +23,10 @@ export async function prepareReceiptPhoto(file: Blob) {
     full.blob.size > transactionAttachmentLimits.maxBytes ||
     thumbnail.blob.size > transactionAttachmentLimits.maxBytes
   ) {
-    throw new Error(transactionAttachmentMessages.sizeExceeded);
+    throw new Error(translate("transactionAttachment.sizeExceeded"));
   }
   if (!full.blob.size || !thumbnail.blob.size) {
-    throw new Error(transactionAttachmentMessages.imageDecodeFailed);
+    throw new Error(translate("transactionAttachment.imageDecodeFailed"));
   }
   return { full, thumbnail };
 }
@@ -78,7 +78,7 @@ async function uploadSignedPhotos(
       if (error) throw error;
     }
   } catch {
-    throw new Error(transactionAttachmentMessages.uploadFailed);
+    throw new Error(translate("transactionAttachment.uploadFailed"));
   }
 }
 
@@ -95,6 +95,6 @@ async function compressReceiptPhoto(
       quality,
     });
   } catch {
-    throw new Error(transactionAttachmentMessages.imageDecodeFailed);
+    throw new Error(translate("transactionAttachment.imageDecodeFailed"));
   }
 }

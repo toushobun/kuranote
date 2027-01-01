@@ -3,7 +3,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { translate } from "i18n/translate";
-import { merchantPageMessages } from "config/merchantText";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths } from "config/paths";
 import { flowMessages } from "config/transactionStepFlowMessages";
@@ -197,7 +196,7 @@ describe("无账本页面入口", () => {
 
   const createPages = [
     ["accountNew", AccountCreatePage, translate("account.form.back")],
-    ["merchantNew", MerchantCreatePage, merchantPageMessages.back],
+    ["merchantNew", MerchantCreatePage, translate("merchant.page.back")],
   ] as const;
 
   it.each(createPages)(

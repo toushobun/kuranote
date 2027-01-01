@@ -1,12 +1,5 @@
-import type {
-  RecurringDueAction,
-  RecurringFrequency,
-  RecurringHolidayCountry,
-  RecurringHolidayShift,
-} from "internal/recurring";
-
 /** 定期记账（#1350）的界面文案。 */
-export const recurringMessages = {
+export const recurring = {
   title: "定期记账",
   createTitle: "新增定期记账",
   editTitle: "编辑定期记账",
@@ -15,7 +8,6 @@ export const recurringMessages = {
   backToList: "返回定期记账",
   loading: "定期记账读取中",
   pendingSection: "待记账",
-
   empty: "还没有定期记账",
   record: "记一笔",
   skip: "跳过",
@@ -58,31 +50,27 @@ export const recurringMessages = {
   noMerchant: "未选择商家",
   previousYear: "上一年",
   nextYear: "下一年",
-  yearLabel: (year: number) => `${year}年`,
-  monthLabel: (month: number) => `${month}月`,
-  yearMonth: (year: number, month: number) => `${year}年${month}月`,
-  hourLabel: (hour: number) => `${hour}:00`,
-  categoryList: (names: readonly string[]) =>
-    names.length > 2
-      ? `${names.slice(0, 2).join("、")}等${names.length}项`
-      : names.join("、"),
+  yearLabel: "{year}年",
+  monthLabel: "{month}月",
+  yearMonth: "{year}年{month}月",
+  hourLabel: "{hour}:00",
+  categoryListMore: "{firstNames}等{count}项",
   frequencies: {
     monthly: "每月",
     weekly: "每周",
     yearly: "每年",
-  } satisfies Record<RecurringFrequency, string>,
+  },
   holidayShifts: {
     next: "顺延",
     previous: "提前",
     none: "不调整",
-  } satisfies Record<RecurringHolidayShift, string>,
+  },
   holidayCountries: {
     cn: "中国",
     jp: "日本",
-  } satisfies Record<RecurringHolidayCountry, string>,
+  },
   dueActions: {
     auto: "自动记下",
     remind: "提醒我记账",
-  } satisfies Record<RecurringDueAction, string>,
-  weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+  },
 } as const;

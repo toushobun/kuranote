@@ -2,7 +2,6 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
 import { translate } from "i18n/translate";
 import type { ActivityDayCount, ActivityLogPage } from "internal/activityLog";
 import {
@@ -67,16 +66,20 @@ describe("ActivityLogTemplate", () => {
   it("7 天内一组、更早按月；默认只展开今天，可撤回的行有撤回按钮", () => {
     renderTemplate();
 
-    expect(screen.getByRole("heading", { name: m.title })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: translate("activityLog.title") }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
-          name: m.recentSection,
+          name: translate("activityLog.recentSection"),
           expanded: String(true),
         }),
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(m.olderSection)).toBeInTheDocument();
+    expect(
+      screen.getByText(translate("activityLog.olderSection")),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
@@ -88,7 +91,7 @@ describe("ActivityLogTemplate", () => {
     expect(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
-          name: m.today,
+          name: translate("activityLog.today"),
           expanded: String(true),
         }),
       }),
@@ -96,7 +99,7 @@ describe("ActivityLogTemplate", () => {
     expect(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
-          name: m.yesterday,
+          name: translate("activityLog.yesterday"),
           expanded: String(false),
         }),
       }),
@@ -109,10 +112,16 @@ describe("ActivityLogTemplate", () => {
         }),
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(m.groupCount(4))).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        translate("activityLog.groupCount", { count: String(4) }),
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText("全家 · ¥1,280 → ¥1,580")).toBeInTheDocument();
     // 今天的修改、批量删除都可撤回。
-    expect(screen.getAllByRole("button", { name: m.undo })).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { name: translate("activityLog.undo") }),
+    ).toHaveLength(2);
   });
 
   it("点开别的日子才读那天的记录", async () => {
@@ -129,7 +138,7 @@ describe("ActivityLogTemplate", () => {
     await user.click(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
-          name: m.yesterday,
+          name: translate("activityLog.yesterday"),
           expanded: String(false),
         }),
       }),
@@ -141,7 +150,9 @@ describe("ActivityLogTemplate", () => {
       day: "2026-12-22",
       targetType: null,
     });
-    expect(await screen.findByText(m.undone)).toBeInTheDocument();
+    expect(
+      await screen.findByText(translate("activityLog.undone")),
+    ).toBeInTheDocument();
   });
 
   it("收起分组后不显示里面的日子", async () => {
@@ -151,7 +162,7 @@ describe("ActivityLogTemplate", () => {
     await user.click(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
-          name: m.recentSection,
+          name: translate("activityLog.recentSection"),
           expanded: String(true),
         }),
       }),
@@ -161,7 +172,7 @@ describe("ActivityLogTemplate", () => {
       expect(
         screen.queryByRole("button", {
           name: translate("expandableGroup.toggleLabel", {
-            name: m.yesterday,
+            name: translate("activityLog.yesterday"),
             expanded: String(false),
           }),
         }),
@@ -174,17 +185,25 @@ describe("ActivityLogTemplate", () => {
     const { loadDayCountsAction, loadPageAction, undoAction } =
       renderTemplate();
 
-    await user.click(screen.getAllByRole("button", { name: m.undo })[0]);
+    await user.click(
+      screen.getAllByRole("button", { name: translate("activityLog.undo") })[0],
+    );
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(m.confirm.title(m.undoActionLabels.update)),
+      within(dialog).getByText(
+        translate("activityLog.confirm.title", {
+          verb: translate("activityLog.undoActionLabels.update"),
+        }),
+      ),
     ).toBeInTheDocument();
     expect(
-      within(dialog).getByText(m.confirm.balanceChanges),
+      within(dialog).getByText(translate("activityLog.confirm.balanceChanges")),
     ).toBeInTheDocument();
 
     await user.click(
-      within(dialog).getByRole("button", { name: m.confirm.confirm }),
+      within(dialog).getByRole("button", {
+        name: translate("activityLog.confirm.confirm"),
+      }),
     );
 
     await waitFor(() =>
@@ -200,18 +219,30 @@ describe("ActivityLogTemplate", () => {
       day: "2026-12-23",
       targetType: null,
     });
-    expect(await screen.findByText(m.undoSuccess)).toBeInTheDocument();
+    expect(
+      await screen.findByText(translate("activityLog.undoSuccess")),
+    ).toBeInTheDocument();
   });
 
   it("批量里有改过的记录时，确认弹窗写明并只撤能撤的", async () => {
     const user = userEvent.setup();
     renderTemplate();
 
-    await user.click(screen.getAllByRole("button", { name: m.undo })[1]);
+    await user.click(
+      screen.getAllByRole("button", { name: translate("activityLog.undo") })[1],
+    );
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(m.confirm.partial(1))).toBeInTheDocument();
     expect(
-      within(dialog).getByRole("button", { name: m.confirm.confirmCount(1) }),
+      within(dialog).getByText(
+        translate("activityLog.confirm.partial", { count: String(1) }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", {
+        name: translate("activityLog.confirm.confirmCount", {
+          count: String(1),
+        }),
+      }),
     ).toBeInTheDocument();
   });
 
@@ -223,16 +254,22 @@ describe("ActivityLogTemplate", () => {
       })),
     });
 
-    await user.click(screen.getAllByRole("button", { name: m.undo })[0]);
+    await user.click(
+      screen.getAllByRole("button", { name: translate("activityLog.undo") })[0],
+    );
     const dialog = await screen.findByRole("dialog");
     await user.click(
-      within(dialog).getByRole("button", { name: m.confirm.confirm }),
+      within(dialog).getByRole("button", {
+        name: translate("activityLog.confirm.confirm"),
+      }),
     );
 
     expect(
       await within(dialog).findByText("这次操作已经不能撤回了"),
     ).toBeInTheDocument();
-    expect(screen.queryByText(m.undoSuccess)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(translate("activityLog.undoSuccess")),
+    ).not.toBeInTheDocument();
   });
 
   it("按成员筛选时重新读取条数和最新那天", async () => {
@@ -243,7 +280,9 @@ describe("ActivityLogTemplate", () => {
       })),
     });
 
-    await user.click(screen.getByRole("button", { name: m.allMembers }));
+    await user.click(
+      screen.getByRole("button", { name: translate("activityLog.allMembers") }),
+    );
     await user.click(await screen.findByRole("menuitem", { name: "小美" }));
 
     await waitFor(() =>
@@ -278,7 +317,9 @@ describe("ActivityLogTemplate", () => {
     );
 
     expect(
-      await screen.findByRole("link", { name: m.viewRecord }),
+      await screen.findByRole("link", {
+        name: translate("activityLog.viewRecord"),
+      }),
     ).toBeInTheDocument();
   });
 
@@ -288,7 +329,7 @@ describe("ActivityLogTemplate", () => {
     await user.click(
       screen.getByRole("button", {
         name: translate("expandableGroup.toggleLabel", {
-          name: m.yesterday,
+          name: translate("activityLog.yesterday"),
           expanded: String(false),
         }),
       }),
@@ -296,7 +337,9 @@ describe("ActivityLogTemplate", () => {
     await user.click(
       screen.getAllByRole("button", { name: /鄧 修改了记录 全家/ })[0],
     );
-    const link = await screen.findByRole("link", { name: m.viewRecord });
+    const link = await screen.findByRole("link", {
+      name: translate("activityLog.viewRecord"),
+    });
     link.addEventListener("click", (event) => event.preventDefault());
     await user.click(link);
 
@@ -336,7 +379,7 @@ describe("ActivityLogTemplate", () => {
     renderTemplate({ canUndo: false });
 
     expect(
-      screen.queryByRole("button", { name: m.undo }),
+      screen.queryByRole("button", { name: translate("activityLog.undo") }),
     ).not.toBeInTheDocument();
   });
 
@@ -345,7 +388,9 @@ describe("ActivityLogTemplate", () => {
     const { loadDayCountsAction } = renderTemplate();
 
     await user.click(
-      screen.getByRole("button", { name: m.targetLabels.merchant }),
+      screen.getByRole("button", {
+        name: translate("activityLog.targetLabels.merchant"),
+      }),
     );
 
     await waitFor(() =>
@@ -359,7 +404,9 @@ describe("ActivityLogTemplate", () => {
   it("没有操作记录时显示空状态", () => {
     renderTemplate({ dayCounts: [], dayPage: null });
 
-    expect(screen.getByText(m.empty)).toBeInTheDocument();
+    expect(
+      screen.getByText(translate("activityLog.empty")),
+    ).toBeInTheDocument();
   });
 
   it("撤回合并：确认弹窗标题为「撤回这次合并？」", async () => {
@@ -367,11 +414,21 @@ describe("ActivityLogTemplate", () => {
     const { dayCounts, page } = singleActivityDay(merchantMergeActivity);
     renderTemplate({ dayCounts, dayPage: page });
 
-    expect(screen.getByText(m.verbs.entity.merge("商家"))).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: m.undo }));
+    expect(
+      screen.getByText(
+        translate("activityLog.verbs.entity.merge", { label: "商家" }),
+      ),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: translate("activityLog.undo") }),
+    );
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(m.confirm.title(m.undoActionLabels.merge)),
+      within(dialog).getByText(
+        translate("activityLog.confirm.title", {
+          verb: translate("activityLog.undoActionLabels.merge"),
+        }),
+      ),
     ).toBeInTheDocument();
   });
 
@@ -383,13 +440,17 @@ describe("ActivityLogTemplate", () => {
       dayPage: page,
     });
 
-    expect(screen.getByText(m.verbs.setting.importCreate)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: m.undo }),
+      screen.getByText(translate("activityLog.verbs.setting.importCreate")),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: translate("activityLog.undo") }),
     ).not.toBeInTheDocument();
 
     await user.click(
-      screen.getByRole("button", { name: m.targetLabels.ledger }),
+      screen.getByRole("button", {
+        name: translate("activityLog.targetLabels.ledger"),
+      }),
     );
     await waitFor(() =>
       expect(loadDayCountsAction).toHaveBeenCalledWith({

@@ -6,7 +6,6 @@ import { useDirtySnapshot } from "molecules/ui/UnsavedChangesDialog/useDirtySnap
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
-import { merchantText } from "config/merchantText";
 import { MerchantDisplayNameField } from "organisms/merchants/MerchantDisplayNameField/MerchantDisplayNameField";
 import { useMerchantAliasDraft } from "organisms/merchants/MerchantDisplayNameField/useMerchantAliasDraft";
 import { MerchantDetailsFields } from "organisms/merchants/MerchantDetailsFields/MerchantDetailsFields";
@@ -118,7 +117,7 @@ export function MerchantSaveButton({ pending = false }: { pending?: boolean }) {
       type="submit"
       variant="contained"
     >
-      {merchantText.save}
+      {translate("merchant.save")}
     </ActionButton>
   );
 }

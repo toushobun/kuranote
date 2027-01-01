@@ -1,6 +1,6 @@
 import "server-only";
 
-import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import type { RequestContainer } from "internal/container";
 import type { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
@@ -91,7 +91,8 @@ export async function performCreateTransaction(
 
   const values = validation.value;
   const attachments = parseTransactionAttachmentIds(formData);
-  if (!attachments.ok) return rejected(transactionAttachmentMessages.invalid);
+  if (!attachments.ok)
+    return rejected(translate("transactionAttachment.invalid"));
   const { currentLedger, transaction } = await loadContext();
   let transactionRecordId: string | void;
   try {
@@ -132,7 +133,8 @@ async function performUpdateTransaction(
     return rejected(updateTransactionValidationErrorMessages[validation.error]);
   }
   const attachments = parseTransactionAttachmentIds(formData);
-  if (!attachments.ok) return rejected(transactionAttachmentMessages.invalid);
+  if (!attachments.ok)
+    return rejected(translate("transactionAttachment.invalid"));
   const linkedEditInput = parseLinkedEditActionInput(
     formData,
     validation.value.items.map((item) => item.id),

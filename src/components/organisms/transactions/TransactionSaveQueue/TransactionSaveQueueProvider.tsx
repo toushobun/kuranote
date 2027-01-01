@@ -15,8 +15,7 @@ import {
   createIndexedDbQueueStorage,
   createMemoryQueueStorage,
 } from "utils/transactionSaveQueue/queueStorage";
-import { transactionSaveResultMessages } from "config/transactionMessages";
-import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
+import { translate } from "i18n/translate";
 import type { QueuedTransactionOperation } from "internal/transaction/adapter/next/queuedTransactionOperation";
 import { ProgressFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -155,10 +154,12 @@ const successMessagesByOperation: Record<
   QueuedTransactionOperation,
   { description?: string; title: string }
 > = {
-  create: transactionSaveResultMessages.created,
-  saveEdit: transactionSaveResultMessages.updated,
-  updateBalanceAdjustment: transactionSaveResultMessages.updated,
-  void: transactionSaveResultMessages.deleted,
+  create: { title: translate("transaction.saveResult.created.title") },
+  saveEdit: { title: translate("transaction.saveResult.updated.title") },
+  updateBalanceAdjustment: {
+    title: translate("transaction.saveResult.updated.title"),
+  },
+  void: { title: translate("transaction.saveResult.deleted.title") },
 };
 
 function SavedNoticeFeedback({
@@ -190,11 +191,11 @@ function SavedNoticeFeedback({
       : tone === "error"
         ? {
             description: item?.error ?? "",
-            title: transactionSaveQueueMessages.saveFailedTitle,
+            title: translate("transactionSaveQueue.saveFailedTitle"),
           }
         : {
-            description: transactionSaveQueueMessages.savingDescription,
-            title: transactionSaveQueueMessages.savingTitle,
+            description: translate("transactionSaveQueue.savingDescription"),
+            title: translate("transactionSaveQueue.savingTitle"),
           };
   return (
     <ProgressFeedbackDialog

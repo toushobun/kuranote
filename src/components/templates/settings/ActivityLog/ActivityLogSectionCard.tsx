@@ -13,7 +13,6 @@ import { Fragment } from "react";
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
-import { activityLogMessages as m } from "config/activityLogMessages";
 import { translate } from "i18n/translate";
 import type {
   ActivityLogNames,
@@ -157,7 +156,7 @@ function DayGroup({
               {state.error}
             </Typography>
             <Button onClick={() => onRetry(day.day)} size="small">
-              {m.retry}
+              {translate("activityLog.retry")}
             </Button>
           </Stack>
         ) : null}
@@ -244,7 +243,7 @@ function GroupHeader({
         <Typography
           sx={{ color: "text.secondary", fontSize: 13, fontWeight: 700 }}
         >
-          {m.groupCount(count)}
+          {translate("activityLog.groupCount", { count: String(count) })}
         </Typography>
         <KeyboardArrowDownRoundedIcon
           aria-hidden="true"

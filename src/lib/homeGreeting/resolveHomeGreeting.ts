@@ -3,15 +3,13 @@ import {
   formatHolidayCountdownSubtitles,
   formatHolidayCountdownTitle,
   holidayGreetingCopy,
-  homeGreetingDefault,
   homeGreetingTimeSlotCount,
   longAbsenceGreetings,
-  monthEndGreeting,
-  monthStartGreeting,
   timeSlotGreetings,
   type HolidayCountdownDays,
   type HomeGreetingText,
 } from "config/homeGreetingMessages";
+import { translate } from "i18n/translate";
 import type { HolidayOccurrence } from "lib/homeGreeting/holidayCalendar";
 import { getDateKeyInTimeZone, shiftDateKey } from "utils/transactions";
 
@@ -66,7 +64,12 @@ export function resolveHomeGreeting(
   now: Date,
   timeZone: string,
 ): HomeGreetingCandidate {
-  if (!context.enabled) return single(homeGreetingDefault);
+  if (!context.enabled)
+    return single({
+      emoji: translate("homeGreeting.default.emoji"),
+      subtitle: translate("homeGreeting.default.subtitle"),
+      title: translate("homeGreeting.default.title"),
+    });
 
   const todayKey = getDateKeyInTimeZone(now.toISOString(), timeZone);
   const slot = Math.min(
@@ -131,9 +134,18 @@ export function resolveHomeGreeting(
     };
   }
 
-  if (todayKey.endsWith("-01")) return single(monthStartGreeting);
+  if (todayKey.endsWith("-01"))
+    return single({
+      emoji: translate("homeGreeting.monthStartGreeting.emoji"),
+      subtitle: translate("homeGreeting.monthStartGreeting.subtitle"),
+      title: translate("homeGreeting.monthStartGreeting.title"),
+    });
   if (shiftDateKey(todayKey, 1).endsWith("-01")) {
-    return single(monthEndGreeting);
+    return single({
+      emoji: translate("homeGreeting.monthEndGreeting.emoji"),
+      subtitle: translate("homeGreeting.monthEndGreeting.subtitle"),
+      title: translate("homeGreeting.monthEndGreeting.title"),
+    });
   }
 
   return timeSlotGreetings[slot];

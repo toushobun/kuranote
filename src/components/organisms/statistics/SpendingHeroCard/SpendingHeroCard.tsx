@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { SectionCard } from "molecules/ui/SectionCard";
 import {
@@ -61,7 +61,7 @@ export function SpendingHeroCard({
     <SectionCard sx={cardSx}>
       {editHref ? (
         <EditIconButton
-          aria-label={spendingDetailMessages.edit(name)}
+          aria-label={translate("spendingDetail.edit", { name })}
           href={editHref}
           replace={editReplace}
           sx={editButtonSx}

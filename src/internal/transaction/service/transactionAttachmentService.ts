@@ -1,5 +1,5 @@
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
-import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import {
   canViewLedger,
   canWriteTransaction,
@@ -78,7 +78,7 @@ export function createTransactionAttachmentService({
     if (!canWriteTransaction(role)) {
       throw new AuthorizationError(
         "transaction_attachment_forbidden",
-        transactionAttachmentMessages.noPermission,
+        translate("transactionAttachment.noPermission"),
       );
     }
   }
@@ -101,7 +101,7 @@ export function createTransactionAttachmentService({
     ) {
       throw new ValidationError(
         "transaction_attachment_invalid",
-        transactionAttachmentMessages.invalid,
+        translate("transactionAttachment.invalid"),
       );
     }
     return attachmentStorageRepository.requestUpload(input);
@@ -143,7 +143,7 @@ export function createTransactionAttachmentService({
         if (thumbnail.byteLength > transactionAttachmentLimits.maxBytes) {
           throw new ValidationError(
             "transaction_attachment_invalid",
-            transactionAttachmentMessages.invalid,
+            translate("transactionAttachment.invalid"),
           );
         }
         await attachmentStorageRepository.uploadSigned({
@@ -170,7 +170,7 @@ export function createTransactionAttachmentService({
       if (!canViewLedger(role)) {
         throw new AuthorizationError(
           "transaction_attachment_forbidden",
-          transactionAttachmentMessages.noPermission,
+          translate("transactionAttachment.noPermission"),
         );
       }
       const record = await transactionRepository.findActiveRecord(
@@ -180,7 +180,7 @@ export function createTransactionAttachmentService({
       if (!record) {
         throw new NotFoundError(
           "transaction_attachment_record_not_found",
-          transactionAttachmentMessages.recordUnavailable,
+          translate("transactionAttachment.recordUnavailable"),
         );
       }
       const attachments = await attachmentStorageRepository.listByRecord(

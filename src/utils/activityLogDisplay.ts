@@ -1,4 +1,3 @@
-import { activityLogMessages as m } from "config/activityLogMessages";
 import { appMascotAvatarSrc } from "config/appName";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
@@ -22,14 +21,14 @@ import {
   type LedgerActivity,
 } from "internal/activityLog";
 import { accountTypeOptions } from "internal/account";
-import { transactionFlowLabels } from "config/transactionMessages";
-import { recurringMessages } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import {
   formatSchedule,
   formatYearMonth,
 } from "utils/recurring/recurringFormat";
 import { ledgerRoleLabels } from "types/ledgers";
-import { getDateKeyInTimeZone, weekDayLabels } from "utils/transactions";
+import { getDateKeyInTimeZone } from "utils/transactions";
+import { weekdayLabel } from "utils/weekday";
 import { formatAmount } from "utils/accounts";
 
 const partsFormat = new Intl.DateTimeFormat("zh-CN", {
@@ -60,9 +59,9 @@ export function formatActivityTime(value: string) {
 }
 
 function formatDayLabel(value: Date, now: Date) {
-  if (dayKey(value) === dayKey(now)) return m.today;
+  if (dayKey(value) === dayKey(now)) return translate("activityLog.today");
   if (dayKey(value) === dayKey(new Date(now.getTime() - 86_400_000)))
-    return m.yesterday;
+    return translate("activityLog.yesterday");
   const parts = timeParts(value);
   return `${parts.month}月${parts.day}日`;
 }
@@ -74,18 +73,20 @@ export function formatActivityDateTime(value: string, now: Date = new Date()) {
 
 function entityName(target: ActivityEntityTarget | ActivitySettingTarget) {
   const name = (target.after ?? target.before)?.name ?? "";
-  return !name && target.targetType === "recurring" ? m.unnamed : name;
+  return !name && target.targetType === "recurring"
+    ? translate("activityLog.unnamed")
+    : name;
 }
 
 function recurringLabel(
   labels: Record<string, string>,
   key: string | undefined,
 ) {
-  return key ? (labels[key] ?? key) : m.emptyValue;
+  return key ? (labels[key] ?? key) : translate("activityLog.emptyValue");
 }
 
 function roleLabel(role: string | null | undefined) {
-  if (!role) return m.emptyValue;
+  if (!role) return translate("activityLog.emptyValue");
   return ledgerRoleLabels[role as keyof typeof ledgerRoleLabels] ?? role;
 }
 
@@ -95,7 +96,7 @@ export function getActivityTargetHeading(
   names: ActivityLogNames,
 ) {
   if (!isRecordTarget(target)) {
-    return `${m.targetLabels[target.targetType]} · ${entityName(target)}`;
+    return `${translate(`activityLog.targetLabels.${target.targetType}`)} · ${entityName(target)}`;
   }
   const summary = target.after ?? target.before;
   if (!summary) return "";
@@ -109,14 +110,14 @@ export function getSingleTargetText(
   names: ActivityLogNames,
 ) {
   if (isSettingTarget(target)) {
-    return `${m.targetLabels[target.targetType]} · ${entityName(target)}`;
+    return `${translate(`activityLog.targetLabels.${target.targetType}`)} · ${entityName(target)}`;
   }
   if (!isRecordTarget(target)) {
     const archived =
       target.change === "delete" ||
       (target.change === "update" && target.after?.archived);
-    return `${m.targetLabels[target.targetType]} · ${entityName(target)}${
-      archived ? m.archivedSuffix : ""
+    return `${translate(`activityLog.targetLabels.${target.targetType}`)} · ${entityName(target)}${
+      archived ? translate("activityLog.archivedSuffix") : ""
     }`;
   }
   const summary = target.after ?? target.before;
@@ -216,15 +217,19 @@ export type ActivitySection = {
 
 function dayGroupLabel(day: string, now: Date) {
   const today = getDateKeyInTimeZone(now.toISOString(), serverFallbackTimeZone);
-  if (day === today) return m.today;
+  if (day === today) return translate("activityLog.today");
   const yesterday = getDateKeyInTimeZone(
     new Date(now.getTime() - 86_400_000).toISOString(),
     serverFallbackTimeZone,
   );
-  if (day === yesterday) return m.yesterday;
+  if (day === yesterday) return translate("activityLog.yesterday");
   const [year, month, date] = day.split("-").map(Number);
   const weekday = new Date(Date.UTC(year, month - 1, date)).getUTCDay();
-  return m.dayLabel(month, date, weekDayLabels[weekday]);
+  return translate("activityLog.dayLabel", {
+    month: String(month),
+    day: String(date),
+    weekday: weekdayLabel(weekday),
+  });
 }
 
 /**
@@ -250,7 +255,12 @@ export function groupActivityDays(
         count: 0,
         days: [],
         key,
-        label: recent ? m.recentSection : m.monthLabel(year, month),
+        label: recent
+          ? translate("activityLog.recentSection")
+          : translate("activityLog.monthLabel", {
+              year: String(year),
+              month: String(month),
+            }),
       };
       sections.push(section);
     }
@@ -272,7 +282,7 @@ export function getActivityActor(
     return {
       avatarUrl: appMascotAvatarSrc,
       color: null,
-      name: m.recurringActor,
+      name: translate("activityLog.recurringActor"),
       userId: recurringActorSeed,
     };
   }
@@ -280,7 +290,10 @@ export function getActivityActor(
     ? (members[activity.actorUserId] ?? null)
     : null;
   return member && activity.viaApiToken
-    ? { ...member, name: m.apiTokenActor(member.name) }
+    ? {
+        ...member,
+        name: translate("activityLog.apiTokenActor", { name: member.name }),
+      }
     : member;
 }
 
@@ -297,90 +310,115 @@ function settingVerb(
   target: ActivitySettingTarget,
   actorUserId: string | null,
 ) {
-  const verbs = m.verbs.setting;
   switch (target.targetType) {
     case "ledger":
-      return verbs.ledgerUpdate;
+      return translate("activityLog.verbs.setting.ledgerUpdate");
     case "member":
-      if (target.change === "update") return verbs.memberRole;
+      if (target.change === "update")
+        return translate("activityLog.verbs.setting.memberRole");
       if (target.change === "delete") {
         const userId = target.beforeSnapshot?.userId;
         return userId && userId === actorUserId
-          ? verbs.memberLeave
-          : verbs.memberRemove;
+          ? translate("activityLog.verbs.setting.memberLeave")
+          : translate("activityLog.verbs.setting.memberRemove");
       }
-      return verbs.memberJoin;
+      return translate("activityLog.verbs.setting.memberJoin");
     case "invite":
       return target.change === "delete"
-        ? verbs.inviteRevoke
-        : verbs.inviteCreate;
+        ? translate("activityLog.verbs.setting.inviteRevoke")
+        : translate("activityLog.verbs.setting.inviteCreate");
     case "import":
-      return target.change === "delete" ? verbs.importUndo : verbs.importCreate;
+      return target.change === "delete"
+        ? translate("activityLog.verbs.setting.importUndo")
+        : translate("activityLog.verbs.setting.importCreate");
     case "recurring": {
-      if (target.change === "create") return verbs.recurringCreate;
-      if (target.change === "delete") return verbs.recurringDelete;
+      if (target.change === "create")
+        return translate("activityLog.verbs.setting.recurringCreate");
+      if (target.change === "delete")
+        return translate("activityLog.verbs.setting.recurringDelete");
       const before = target.beforeSnapshot;
       const after = target.afterSnapshot;
       if (before && after && before.enabled !== after.enabled) {
         const others = buildSettingDiffRows(before, after, emptyNames).filter(
-          (row) => row.label !== m.diffLabels.enabled,
+          (row) => row.label !== translate("activityLog.diffLabels.enabled"),
         );
         if (others.length === 0) {
-          return after.enabled ? verbs.recurringEnable : verbs.recurringDisable;
+          return after.enabled
+            ? translate("activityLog.verbs.setting.recurringEnable")
+            : translate("activityLog.verbs.setting.recurringDisable");
         }
       }
-      return verbs.recurringUpdate;
+      return translate("activityLog.verbs.setting.recurringUpdate");
     }
   }
 }
 
 /** 「修改了记录」「删除了 12 笔记录」「合并了商家」等动作文案。 */
 export function getActivityVerb(activity: LedgerActivity) {
-  if (activity.undoOf) return m.verbs.undo;
+  if (activity.undoOf) return translate("activityLog.verbs.undo");
   const shape = getActivityShape(activity);
   if (shape.kind === "settings")
     return settingVerb(shape.target, activity.actorUserId);
   if (shape.kind === "merge")
-    return m.verbs.entity.merge(m.targetLabels[shape.entityType]);
-  if (shape.kind === "move") return m.verbs.entity.move;
+    return translate("activityLog.verbs.entity.merge", {
+      label: translate(`activityLog.targetLabels.${shape.entityType}`),
+    });
+  if (shape.kind === "move") return translate("activityLog.verbs.entity.move");
   if (shape.kind === "entities") {
-    const label = m.targetLabels[shape.entityType];
+    const label = translate(`activityLog.targetLabels.${shape.entityType}`);
     const changes = new Set(shape.targets.map((target) => target.change));
     const [change] = changes;
     if (shape.targets.length === 1 || changes.size !== 1) {
-      return m.verbs.entity[shape.targets[0].change](label);
+      return translate(`activityLog.verbs.entity.${shape.targets[0].change}`, {
+        label,
+      });
     }
-    return m.verbs.entity.many(
-      m.entityChangeVerbs[change],
-      shape.targets.length,
+    return translate("activityLog.verbs.entity.many", {
+      verb: translate(`activityLog.entityChangeVerbs.${change}`),
+      count: String(shape.targets.length),
       label,
-    );
+    });
   }
   const changes = new Set(activity.targets.map((target) => target.change));
-  if (activity.targetCount === 1) return m.verbs[activity.targets[0].change];
+  if (activity.targetCount === 1)
+    return translate(`activityLog.verbs.${activity.targets[0].change}`);
   if (changes.size === 1) {
     const [change] = changes;
-    if (change === "create") return m.verbs.batchCreate(activity.targetCount);
-    if (change === "update") return m.verbs.batchUpdate(activity.targetCount);
-    if (change === "delete") return m.verbs.batchDelete(activity.targetCount);
+    if (change === "create")
+      return translate("activityLog.verbs.batchCreate", {
+        count: String(activity.targetCount),
+      });
+    if (change === "update")
+      return translate("activityLog.verbs.batchUpdate", {
+        count: String(activity.targetCount),
+      });
+    if (change === "delete")
+      return translate("activityLog.verbs.batchDelete", {
+        count: String(activity.targetCount),
+      });
   }
-  return m.verbs.batch(activity.targetCount);
+  return translate("activityLog.verbs.batch", {
+    count: String(activity.targetCount),
+  });
 }
 
 /** 撤回确认弹窗标题里的「修改」「删除」「合并」等。 */
 export function getActivityUndoLabel(activity: LedgerActivity) {
   const shape = getActivityShape(activity);
-  if (shape.kind === "settings") return m.undoActionLabels.update;
-  if (shape.kind === "merge") return m.undoActionLabels.merge;
-  if (shape.kind === "move") return m.undoActionLabels.move;
+  if (shape.kind === "settings")
+    return translate("activityLog.undoActionLabels.update");
+  if (shape.kind === "merge")
+    return translate("activityLog.undoActionLabels.merge");
+  if (shape.kind === "move")
+    return translate("activityLog.undoActionLabels.move");
   if (shape.kind === "entities") {
     return shape.targets.length > 1
-      ? m.undoActionLabels.batch
-      : m.undoActionLabels[shape.targets[0].change];
+      ? translate("activityLog.undoActionLabels.batch")
+      : translate(`activityLog.undoActionLabels.${shape.targets[0].change}`);
   }
   return activity.targetCount === 1
-    ? m.undoActionLabels[activity.targets[0].change]
-    : m.undoActionLabels.batch;
+    ? translate(`activityLog.undoActionLabels.${activity.targets[0].change}`)
+    : translate("activityLog.undoActionLabels.batch");
 }
 
 /** 撤回会不会动到记录（决定确认弹窗是否提醒余额变化）。 */
@@ -392,10 +430,10 @@ function summaryTitle(summary: ActivityRecordSummary, names: ActivityLogNames) {
   if (summary.type === "normal") {
     return (
       (summary.merchantId ? names.merchants[summary.merchantId] : null) ??
-      m.recordTypes.noMerchant
+      translate("activityLog.recordTypes.noMerchant")
     );
   }
-  return m.recordTypes[summary.type];
+  return translate(`activityLog.recordTypes.${summary.type}`);
 }
 
 function summaryAmount(
@@ -417,7 +455,7 @@ function settingTargetText(
   if (target.targetType === "import") {
     const summary = target.after ?? target.before;
     return summary
-      ? `${name} · ${m.importCounts(summary.successCount ?? 0, summary.failureCount ?? 0)}`
+      ? `${name} · ${importCountsText(summary.successCount ?? 0, summary.failureCount ?? 0)}`
       : name;
   }
   if (target.targetType === "ledger" || target.targetType === "recurring") {
@@ -433,10 +471,19 @@ function settingTargetText(
         : [];
     const others = rows.filter(
       (row) =>
-        row.label !== m.diffLabels.name && row.label !== m.diffLabels.enabled,
+        row.label !== translate("activityLog.diffLabels.name") &&
+        row.label !== translate("activityLog.diffLabels.enabled"),
     );
     if (others.length > 0) {
-      return others.map(m.settingChangeText).join("、");
+      return others
+        .map((row) =>
+          translate("activityLog.settingChangeText", {
+            label: row.label,
+            before: row.before,
+            after: row.after,
+          }),
+        )
+        .join("、");
     }
     return before && after && before !== after ? `${before} → ${after}` : name;
   }
@@ -461,12 +508,12 @@ export function getActivityTargetText(
     const to = shape.kept ? entityName(shape.kept) : null;
     const text = to ? `${from} → ${to}` : from;
     return shape.recordCount > 0
-      ? `${text} · ${m.recordCount(shape.recordCount)}`
+      ? `${text} · ${translate("activityLog.recordCount", { count: String(shape.recordCount) })}`
       : text;
   }
   if (shape.kind === "move") {
     const parent = (id: string | null) =>
-      (id ? names.categories[id] : null) ?? m.emptyValue;
+      (id ? names.categories[id] : null) ?? translate("activityLog.emptyValue");
     return `${entityName(shape.target)} · ${parent(
       shape.target.before?.parentId ?? null,
     )} → ${parent(shape.target.after?.parentId ?? null)}`;
@@ -482,7 +529,10 @@ export function getActivityTargetText(
     }
     return shape.targets.map(entityName).join("、");
   }
-  if (activity.targetCount !== 1) return m.recordCount(activity.targetCount);
+  if (activity.targetCount !== 1)
+    return translate("activityLog.recordCount", {
+      count: String(activity.targetCount),
+    });
   const target = shape.targets[0];
   const summary = target.after ?? target.before;
   if (!summary) return "";
@@ -534,16 +584,16 @@ export function getActivityBlockedReason(target: ActivityTarget) {
   switch (target.undoStatus) {
     case "changed":
       return entity
-        ? m.undoUnavailable.entityChanged
-        : m.undoUnavailable.changed;
+        ? translate("activityLog.undoUnavailable.entityChanged")
+        : translate("activityLog.undoUnavailable.changed");
     case "linked":
-      return m.undoUnavailable.linked;
+      return translate("activityLog.undoUnavailable.linked");
     case "forbidden":
       return entity
-        ? m.undoUnavailable.entityForbidden
-        : m.undoUnavailable.forbidden;
+        ? translate("activityLog.undoUnavailable.entityForbidden")
+        : translate("activityLog.undoUnavailable.forbidden");
     case "expired":
-      return m.undoUnavailable.expired;
+      return translate("activityLog.undoUnavailable.expired");
     default:
       return null;
   }
@@ -591,19 +641,20 @@ export function buildActivityDiffRows(
     const accountId = snapshotAccountIds(snapshot)[0];
     return (accountId ? names.accounts[accountId]?.currency : null) ?? "JPY";
   };
-  const value = (text: string | null | undefined) => text || m.emptyValue;
+  const value = (text: string | null | undefined) =>
+    text || translate("activityLog.emptyValue");
   const rows: ActivityDiffRow[] = [
     {
       after: formatAmount(snapshotAmount(after), currency(after)),
       before: formatAmount(snapshotAmount(before), currency(before)),
-      label: m.diffLabels.amount,
+      label: translate("activityLog.diffLabels.amount"),
     },
     {
       after: value(after.merchantId ? names.merchants[after.merchantId] : null),
       before: value(
         before.merchantId ? names.merchants[before.merchantId] : null,
       ),
-      label: m.diffLabels.merchant,
+      label: translate("activityLog.diffLabels.merchant"),
     },
     {
       after: value(
@@ -622,7 +673,7 @@ export function buildActivityDiffRows(
           .filter(Boolean)
           .join("、"),
       ),
-      label: m.diffLabels.category,
+      label: translate("activityLog.diffLabels.category"),
     },
     {
       after: value(
@@ -635,22 +686,26 @@ export function buildActivityDiffRows(
           .map((id) => names.accounts[id]?.name)
           .join(" → "),
       ),
-      label: m.diffLabels.account,
+      label: translate("activityLog.diffLabels.account"),
     },
     {
       after: formatDate(after.transactionAt),
       before: formatDate(before.transactionAt),
-      label: m.diffLabels.date,
+      label: translate("activityLog.diffLabels.date"),
     },
     {
       after: value(after.note),
       before: value(before.note),
-      label: m.diffLabels.note,
+      label: translate("activityLog.diffLabels.note"),
     },
     {
-      after: m.photoCount(after.attachments.length),
-      before: m.photoCount(before.attachments.length),
-      label: m.diffLabels.photos,
+      after: translate("activityLog.photoCount", {
+        count: String(after.attachments.length),
+      }),
+      before: translate("activityLog.photoCount", {
+        count: String(before.attachments.length),
+      }),
+      label: translate("activityLog.diffLabels.photos"),
     },
   ];
   return rows.filter((row) => row.before !== row.after);
@@ -668,10 +723,12 @@ export function buildEntityDiffRows(
 ): ActivityDiffRow[] {
   const value = (text: string | number | null | undefined) =>
     text === null || text === undefined || text === ""
-      ? m.emptyValue
+      ? translate("activityLog.emptyValue")
       : String(text);
   const day = (dayOfMonth: number | null | undefined) =>
-    dayOfMonth ? m.dayOfMonth(dayOfMonth) : m.emptyValue;
+    dayOfMonth
+      ? translate("activityLog.dayOfMonth", { day: String(dayOfMonth) })
+      : translate("activityLog.emptyValue");
   const aliases = (snapshot: ActivityEntitySnapshot) =>
     value(snapshot.aliases?.map((alias) => alias.alias).join("、"));
   const parent = (id: string | null | undefined) =>
@@ -679,89 +736,91 @@ export function buildEntityDiffRows(
   const flow = (type: string | undefined) =>
     value(
       type === "expense" || type === "income"
-        ? transactionFlowLabels[type]
+        ? translate(`transaction.flowLabels.${type}`)
         : type,
     );
   const accountType = (type: string | undefined) =>
     value(type ? (accountTypeLabels[type] ?? type) : null);
   const creditLimit = (snapshot: ActivityEntitySnapshot) =>
     snapshot.creditLimit === null || snapshot.creditLimit === undefined
-      ? m.emptyValue
+      ? translate("activityLog.emptyValue")
       : formatAmount(snapshot.creditLimit, snapshot.currency ?? "JPY");
   const holders = (snapshot: ActivityEntitySnapshot) =>
-    m.holderCount(snapshot.holders?.length ?? 0);
+    translate("activityLog.holderCount", {
+      count: String(snapshot.holders?.length ?? 0),
+    });
 
   const rows: (ActivityDiffRow & { present: boolean })[] = [
     {
       after: value(after.name),
       before: value(before.name),
-      label: m.diffLabels.name,
+      label: translate("activityLog.diffLabels.name"),
       present: true,
     },
     {
       after: aliases(after),
       before: aliases(before),
-      label: m.diffLabels.aliases,
+      label: translate("activityLog.diffLabels.aliases"),
       present: after.aliases !== undefined,
     },
     {
       after: parent(after.parentId),
       before: parent(before.parentId),
-      label: m.diffLabels.parent,
+      label: translate("activityLog.diffLabels.parent"),
       present: after.parentId !== undefined,
     },
     {
       after: flow(after.type),
       before: flow(before.type),
-      label: m.diffLabels.flow,
+      label: translate("activityLog.diffLabels.flow"),
       present: after.parentId !== undefined,
     },
     {
       after: accountType(after.type),
       before: accountType(before.type),
-      label: m.diffLabels.accountType,
+      label: translate("activityLog.diffLabels.accountType"),
       present: after.currency !== undefined,
     },
     {
       after: value(after.currency),
       before: value(before.currency),
-      label: m.diffLabels.currency,
+      label: translate("activityLog.diffLabels.currency"),
       present: after.currency !== undefined,
     },
     {
       after: day(after.closingDay),
       before: day(before.closingDay),
-      label: m.diffLabels.closingDay,
+      label: translate("activityLog.diffLabels.closingDay"),
       present: after.closingDay !== undefined,
     },
     {
       after: day(after.paymentDueDay),
       before: day(before.paymentDueDay),
-      label: m.diffLabels.paymentDueDay,
+      label: translate("activityLog.diffLabels.paymentDueDay"),
       present: after.paymentDueDay !== undefined,
     },
     {
       after: creditLimit(after),
       before: creditLimit(before),
-      label: m.diffLabels.creditLimit,
+      label: translate("activityLog.diffLabels.creditLimit"),
       present: after.creditLimit !== undefined,
     },
     {
       after: holders(after),
       before: holders(before),
-      label: m.diffLabels.holders,
+      label: translate("activityLog.diffLabels.holders"),
       present: after.holders !== undefined,
     },
     {
       after: value(after.note),
       before: value(before.note),
-      label: m.diffLabels.note,
+      label: translate("activityLog.diffLabels.note"),
       present: after.note !== undefined,
     },
     {
       after: value(after.websiteUrl),
       before: value(before.websiteUrl),
-      label: m.diffLabels.website,
+      label: translate("activityLog.diffLabels.website"),
       present: after.websiteUrl !== undefined,
     },
   ];
@@ -779,12 +838,13 @@ function recurringContentText(
   names: ActivityLogNames,
 ) {
   const account = (id: string | null) =>
-    (id ? names.accounts[id]?.name : null) ?? m.emptyValue;
+    (id ? names.accounts[id]?.name : null) ??
+    translate("activityLog.emptyValue");
   const title =
     content.type === "transfer"
       ? `${account(content.accountId)} → ${account(content.targetAccountId)}`
       : ((content.merchantId ? names.merchants[content.merchantId] : null) ??
-        recurringMessages.noMerchant);
+        translate("recurring.noMerchant"));
   if (content.amount === null) return title;
   const currency =
     (content.accountId ? names.accounts[content.accountId]?.currency : null) ??
@@ -798,14 +858,29 @@ function recurringDiffRows(
   after: ActivitySettingSnapshot,
   names: ActivityLogNames,
 ): (ActivityDiffRow & { present: boolean })[] {
-  const value = (text: string | null | undefined) => text || m.emptyValue;
+  const value = (text: string | null | undefined) =>
+    text || translate("activityLog.emptyValue");
   const month = (date: string | null | undefined) =>
-    date ? formatYearMonth(date) : recurringMessages.noEnd;
+    date ? formatYearMonth(date) : translate("recurring.noEnd");
   const rows: (ActivityDiffRow & { present: boolean })[] = [
     {
-      after: recurringLabel(recurringMessages.frequencies, after.frequency),
-      before: recurringLabel(recurringMessages.frequencies, before.frequency),
-      label: m.diffLabels.frequency,
+      after: recurringLabel(
+        {
+          monthly: translate("recurring.frequencies.monthly"),
+          weekly: translate("recurring.frequencies.weekly"),
+          yearly: translate("recurring.frequencies.yearly"),
+        },
+        after.frequency,
+      ),
+      before: recurringLabel(
+        {
+          monthly: translate("recurring.frequencies.monthly"),
+          weekly: translate("recurring.frequencies.weekly"),
+          yearly: translate("recurring.frequencies.yearly"),
+        },
+        before.frequency,
+      ),
+      label: translate("activityLog.diffLabels.frequency"),
       present: after.frequency !== undefined,
     },
   ];
@@ -816,19 +891,21 @@ function recurringDiffRows(
       {
         after: formatSchedule(next),
         before: formatSchedule(previous),
-        label: m.diffLabels.schedule,
+        label: translate("activityLog.diffLabels.schedule"),
         present: true,
       },
       {
-        after: recurringMessages.holidayCountries[next.holidayCountry],
-        before: recurringMessages.holidayCountries[previous.holidayCountry],
-        label: m.diffLabels.holidayCountry,
+        after: translate(`recurring.holidayCountries.${next.holidayCountry}`),
+        before: translate(
+          `recurring.holidayCountries.${previous.holidayCountry}`,
+        ),
+        label: translate("activityLog.diffLabels.holidayCountry"),
         present: true,
       },
       {
         after: month(next.startDate),
         before: month(previous.startDate),
-        label: m.diffLabels.startDate,
+        label: translate("activityLog.diffLabels.startDate"),
         present: true,
       },
     );
@@ -836,7 +913,7 @@ function recurringDiffRows(
   rows.push({
     after: month(after.endDate),
     before: month(before.endDate),
-    label: m.diffLabels.endDate,
+    label: translate("activityLog.diffLabels.endDate"),
     present: after.endDate !== undefined,
   });
   const contents = [before.content, after.content];
@@ -853,19 +930,19 @@ function recurringDiffRows(
       {
         after: recurringContentText(next, names),
         before: recurringContentText(previous, names),
-        label: m.diffLabels.content,
+        label: translate("activityLog.diffLabels.content"),
         present: true,
       },
       {
         after: categories(next),
         before: categories(previous),
-        label: m.diffLabels.category,
+        label: translate("activityLog.diffLabels.category"),
         present: next.type !== "transfer" || previous.type !== "transfer",
       },
       {
         after: value(next.note),
         before: value(previous.note),
-        label: m.diffLabels.note,
+        label: translate("activityLog.diffLabels.note"),
         present: true,
       },
     );
@@ -879,63 +956,92 @@ export function buildSettingDiffRows(
   after: ActivitySettingSnapshot,
   names: ActivityLogNames,
 ): ActivityDiffRow[] {
-  const value = (text: string | null | undefined) => text || m.emptyValue;
+  const value = (text: string | null | undefined) =>
+    text || translate("activityLog.emptyValue");
   const toggle = (enabled: boolean | undefined) =>
-    enabled ? m.switchValues.on : m.switchValues.off;
+    enabled
+      ? translate("activityLog.switchValues.on")
+      : translate("activityLog.switchValues.off");
   const rows: (ActivityDiffRow & { present: boolean })[] = [
     {
       after: value(after.name),
       before: value(before.name),
-      label: m.diffLabels.name,
+      label: translate("activityLog.diffLabels.name"),
       present:
         after.baseCurrency !== undefined || after.dueAction !== undefined,
     },
     {
       after: value(after.baseCurrency),
       before: value(before.baseCurrency),
-      label: m.diffLabels.baseCurrency,
+      label: translate("activityLog.diffLabels.baseCurrency"),
       present: after.baseCurrency !== undefined,
     },
     {
       after: toggle(after.specialStatusEnabled),
       before: toggle(before.specialStatusEnabled),
-      label: m.diffLabels.specialStatus,
+      label: translate("activityLog.diffLabels.specialStatus"),
       present: after.specialStatusEnabled !== undefined,
     },
     {
       after: toggle(after.multiAccountPaymentEnabled),
       before: toggle(before.multiAccountPaymentEnabled),
-      label: m.diffLabels.multiAccountPayment,
+      label: translate("activityLog.diffLabels.multiAccountPayment"),
       present: after.multiAccountPaymentEnabled !== undefined,
     },
     {
       after: roleLabel(after.role),
       before: roleLabel(before.role),
-      label: m.diffLabels.role,
+      label: translate("activityLog.diffLabels.role"),
       present: after.role !== undefined && after.status !== undefined,
     },
     {
       after: toggle(after.enabled),
       before: toggle(before.enabled),
-      label: m.diffLabels.enabled,
+      label: translate("activityLog.diffLabels.enabled"),
       present: after.enabled !== undefined,
     },
     {
-      after: recurringLabel(recurringMessages.frequencies, after.frequency),
-      before: recurringLabel(recurringMessages.frequencies, before.frequency),
-      label: m.diffLabels.frequency,
+      after: recurringLabel(
+        {
+          monthly: translate("recurring.frequencies.monthly"),
+          weekly: translate("recurring.frequencies.weekly"),
+          yearly: translate("recurring.frequencies.yearly"),
+        },
+        after.frequency,
+      ),
+      before: recurringLabel(
+        {
+          monthly: translate("recurring.frequencies.monthly"),
+          weekly: translate("recurring.frequencies.weekly"),
+          yearly: translate("recurring.frequencies.yearly"),
+        },
+        before.frequency,
+      ),
+      label: translate("activityLog.diffLabels.frequency"),
       present: after.frequency !== undefined,
     },
     {
-      after: recurringLabel(recurringMessages.dueActions, after.dueAction),
-      before: recurringLabel(recurringMessages.dueActions, before.dueAction),
-      label: m.diffLabels.dueAction,
+      after: recurringLabel(
+        {
+          auto: translate("recurring.dueActions.auto"),
+          remind: translate("recurring.dueActions.remind"),
+        },
+        after.dueAction,
+      ),
+      before: recurringLabel(
+        {
+          auto: translate("recurring.dueActions.auto"),
+          remind: translate("recurring.dueActions.remind"),
+        },
+        before.dueAction,
+      ),
+      label: translate("activityLog.diffLabels.dueAction"),
       present: after.dueAction !== undefined,
     },
     {
       after: value(after.autoTime),
       before: value(before.autoTime),
-      label: m.diffLabels.autoTime,
+      label: translate("activityLog.diffLabels.autoTime"),
       present: after.autoTime !== undefined,
     },
     ...recurringDiffRows(before, after, names),
@@ -972,4 +1078,13 @@ export function buildTargetDiffRows(
   return target.beforeSnapshot && target.afterSnapshot
     ? buildEntityDiffRows(target.beforeSnapshot, target.afterSnapshot, names)
     : [];
+}
+
+function importCountsText(success: number, failure: number) {
+  return failure > 0
+    ? translate("activityLog.importCountsWithFailure", {
+        success: String(success),
+        failure: String(failure),
+      })
+    : translate("activityLog.importCounts", { success: String(success) });
 }

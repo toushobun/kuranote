@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import type {
   ActivityDayCount,
   ActivityFilterType,
@@ -171,7 +171,7 @@ export function useActivityLog({
             ...current,
             [day]: {
               activities: previous?.activities ?? [],
-              error: state.error ?? m.loadMoreFailed,
+              error: state.error ?? translate("activityLog.loadMoreFailed"),
               loading: false,
               nextCursor: previous?.nextCursor ?? null,
             },
@@ -201,7 +201,7 @@ export function useActivityLog({
       if (generation !== generationRef.current) return;
       setCountsLoading(false);
       if (!state.dayCounts) {
-        setCountsError(state.error ?? m.loadMoreFailed);
+        setCountsError(state.error ?? translate("activityLog.loadMoreFailed"));
         return;
       }
       setCountsError(null);
@@ -250,7 +250,9 @@ export function useActivityLog({
         if (cancelled || generation !== generationRef.current) return;
         setCountsLoading(false);
         if (!state.dayCounts) {
-          setCountsError(state.error ?? m.loadMoreFailed);
+          setCountsError(
+            state.error ?? translate("activityLog.loadMoreFailed"),
+          );
           return;
         }
         setDayCounts(state.dayCounts);
@@ -338,21 +340,28 @@ export function useActivityLog({
       const accepted = await confirm({
         action: async () => {
           const state = await undoAction(activity.id);
-          if (!state.result) return state.error ?? m.loadMoreFailed;
+          if (!state.result)
+            return state.error ?? translate("activityLog.loadMoreFailed");
           await reload(filters, true);
           return null;
         },
         confirmLabel: batch
-          ? m.confirm.confirmCount(view.undoableCount)
-          : m.confirm.confirm,
+          ? translate("activityLog.confirm.confirmCount", {
+              count: String(view.undoableCount),
+            })
+          : translate("activityLog.confirm.confirm"),
         description:
           view.blockedCount > 0
-            ? m.confirm.partial(view.blockedCount)
+            ? translate("activityLog.confirm.partial", {
+                count: String(view.blockedCount),
+              })
             : activityTouchesRecords(activity)
-              ? m.confirm.balanceChanges
+              ? translate("activityLog.confirm.balanceChanges")
               : undefined,
-        pendingLabel: m.confirm.pending,
-        title: m.confirm.title(getActivityUndoLabel(activity)),
+        pendingLabel: translate("activityLog.confirm.pending"),
+        title: translate("activityLog.confirm.title", {
+          verb: getActivityUndoLabel(activity),
+        }),
       });
       if (!accepted) return;
       setSelectedId(null);

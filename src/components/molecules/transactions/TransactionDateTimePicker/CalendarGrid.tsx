@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 
 import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
 import { designTokens } from "theme/theme";
+import { weekdayLabels } from "utils/weekday";
 
 import type { CalendarDay } from "./dateTimePickerUtils";
 import { formatAccessibleDate } from "./dateTimePickerUtils";
@@ -30,7 +31,7 @@ export function CalendarGrid({
         height: "100%",
       }}
     >
-      {messages.weekdays.map((weekday) => (
+      {weekdayLabels().map((weekday) => (
         <Typography
           key={weekday}
           color="textSecondary"

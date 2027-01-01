@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { ReceiptPhotoViewer } from "./ReceiptPhotoViewer";
 
 afterEach(() => {
@@ -35,12 +35,26 @@ describe("ReceiptPhotoViewer", () => {
       <ReceiptPhotoViewer photos={photos} open onClose={onClose} />,
     );
 
-    fireEvent.doubleClick(screen.getByRole("img", { name: m.photoPreview }));
-    expect(screen.getByRole("img", { name: m.photoPreview })).toHaveStyle({
+    fireEvent.doubleClick(
+      screen.getByRole("img", {
+        name: translate("transactionAttachment.photoPreview"),
+      }),
+    );
+    expect(
+      screen.getByRole("img", {
+        name: translate("transactionAttachment.photoPreview"),
+      }),
+    ).toHaveStyle({
       transform: "scale(2)",
     });
-    fireEvent.click(screen.getByRole("button", { name: m.photoSaveAlbum }));
-    expect(await screen.findByText(m.loadFailed)).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: translate("transactionAttachment.photoSaveAlbum"),
+      }),
+    );
+    expect(
+      await screen.findByText(translate("transactionAttachment.loadFailed")),
+    ).toBeInTheDocument();
 
     rerender(
       <ReceiptPhotoViewer photos={photos} open={false} onClose={onClose} />,
@@ -48,8 +62,14 @@ describe("ReceiptPhotoViewer", () => {
     rerender(<ReceiptPhotoViewer photos={photos} open onClose={onClose} />);
 
     await waitFor(() => {
-      expect(screen.queryByText(m.loadFailed)).not.toBeInTheDocument();
-      expect(screen.getByRole("img", { name: m.photoPreview })).toHaveStyle({
+      expect(
+        screen.queryByText(translate("transactionAttachment.loadFailed")),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("img", {
+          name: translate("transactionAttachment.photoPreview"),
+        }),
+      ).toHaveStyle({
         transform: "scale(1)",
       });
     });

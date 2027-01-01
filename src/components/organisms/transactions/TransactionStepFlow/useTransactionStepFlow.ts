@@ -12,7 +12,7 @@ import { recommendedAccountPrefillLimit } from "internal/transaction";
 import { useTransactionReceiptForm } from "organisms/transactions/TransactionConfirmStep/useTransactionReceiptForm";
 import { useReceiptPhotos } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
 import { useReceiptPhotoEntry } from "./useReceiptPhotoEntry";
-import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import type { TransactionFormInitialValues } from "organisms/transactions/TransactionForm/TransactionForm.types";
 import { useReceiptMerchantPicker } from "organisms/transactions/ReceiptMerchantDrawer/useReceiptMerchantPicker";
 import { useEntryReceiptGuard } from "../useEntryReceiptGuard";
@@ -141,7 +141,7 @@ export function useTransactionStepFlow(props: TransactionStepFlowProps) {
         photoEntry.rememberChoices();
         return (await photos.prepareForSave(values))
           ? props.action(state, values)
-          : { error: transactionAttachmentMessages.photoUploadBlock };
+          : { error: translate("transactionAttachment.photoUploadBlock") };
       }),
     {},
   );

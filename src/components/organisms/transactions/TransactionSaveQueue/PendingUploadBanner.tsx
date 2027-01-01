@@ -9,7 +9,7 @@ import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { pendingUploadsHref } from "config/paths";
 import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
-import { transactionSaveQueueMessages as m } from "config/transactionSaveQueueMessages";
+import { translate } from "i18n/translate";
 import { needsUploadAttention } from "utils/transactionSaveQueue/queueSelectors";
 
 import { useTransactionSaveQueueItems } from "./TransactionSaveQueueProvider";
@@ -50,10 +50,12 @@ export function PendingUploadBanner() {
         </Stack>
         <Stack spacing={0.25} sx={{ flex: 1, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 700 }}>
-            {m.bannerTitle(count)}
+            {translate("transactionSaveQueue.bannerTitle", {
+              count: String(count),
+            })}
           </Typography>
           <Typography color="textSecondary" variant="body2">
-            {m.bannerDescription}
+            {translate("transactionSaveQueue.bannerDescription")}
           </Typography>
         </Stack>
         <ChevronRightRoundedIcon sx={{ color: "text.secondary" }} />

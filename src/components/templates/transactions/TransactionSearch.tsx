@@ -14,10 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { routePaths } from "config/paths";
-import {
-  transactionBatchDeleteMessages,
-  transactionPageMessages,
-} from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { MerchantSpendingTotalCard } from "organisms/merchants/MerchantSpendingTotalCard/MerchantSpendingTotalCard";
@@ -95,7 +92,7 @@ export function TransactionSearchTemplate({
         <TransactionsStickyHeader>
           <Stack direction="row" sx={searchHeaderSx}>
             <IconButton
-              aria-label={transactionPageMessages.backToTransactions}
+              aria-label={translate("transaction.page.backToTransactions")}
               component={Link}
               href={routePaths.transactions}
               sx={headerActionSx}
@@ -200,7 +197,7 @@ export function TransactionSearchTemplate({
       </Stack>
       <ListBatchDeleteControls
         batchDelete={batchDelete}
-        unit={transactionBatchDeleteMessages.unit}
+        unit={translate("transaction.batchDelete.unit")}
       />
     </Box>
   );

@@ -3,7 +3,7 @@
 import Box from "@mui/material/Box";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
-import { transactionSaveQueueMessages as m } from "config/transactionSaveQueueMessages";
+import { translate } from "i18n/translate";
 import { ConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
 import type { ServerAction } from "types/actions";
 import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
@@ -61,14 +61,16 @@ export function LogoutWithPendingUploadsForm({
       <ConfirmationDialog
         confirmColor="error"
         confirmLabel={confirmLabel}
-        description={m.logoutWarning(unsyncedCount)}
+        description={translate("transactionSaveQueue.logoutWarning", {
+          count: String(unsyncedCount),
+        })}
         onCancel={() => setIsConfirmOpen(false)}
         onConfirm={() => {
           setIsConfirmOpen(false);
           void clearAndSubmit();
         }}
         open={isConfirmOpen}
-        title={m.logoutDialogTitle}
+        title={translate("transactionSaveQueue.logoutDialogTitle")}
       />
     </>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { transactionFlowLabels } from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import { SegmentTabs } from "molecules/ui/SegmentTabs";
 import { pillSegmentTabsSx } from "molecules/ui/segmentTabsStyles";
 import { transactionFlowColors } from "theme/transactionColors";
@@ -20,7 +20,7 @@ const flowTypes = [
 ] as const satisfies readonly TransactionType[];
 
 const flowTabItems = flowTypes.map((flowType) => ({
-  label: transactionFlowLabels[flowType],
+  label: translate(`transaction.flowLabels.${flowType}`),
   value: flowType,
 }));
 

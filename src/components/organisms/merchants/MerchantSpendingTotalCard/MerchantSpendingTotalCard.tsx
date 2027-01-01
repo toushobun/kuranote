@@ -7,8 +7,7 @@ import Typography from "@mui/material/Typography";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { merchantDetailMessages } from "config/merchantText";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { merchantDetailHref } from "config/paths";
 import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
 import { designTokens } from "theme/theme";
@@ -33,7 +32,9 @@ export function MerchantSpendingTotalCard({
   return (
     <DataItemCard disablePadding sx={cardSx}>
       <NavigationFeedbackLink
-        aria-label={merchantDetailMessages.summaryCardLabel(merchant.name)}
+        aria-label={translate("merchant.detail.summaryCardLabel", {
+          name: merchant.name,
+        })}
         href={merchantDetailHref(merchant.id, returnTo)}
         sx={linkSx}
       >
@@ -49,7 +50,9 @@ export function MerchantSpendingTotalCard({
             {merchant.name}
           </Typography>
           <Typography sx={countSx}>
-            {spendingDetailMessages.countValue(total.transactionCount)}
+            {translate("spendingDetail.countValue", {
+              count: String(total.transactionCount),
+            })}
           </Typography>
         </Stack>
         <Typography

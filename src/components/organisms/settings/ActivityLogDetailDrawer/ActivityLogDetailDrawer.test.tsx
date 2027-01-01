@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { routePaths, transactionEditHref } from "config/paths";
 import type { LedgerActivity } from "internal/activityLog";
 import {
@@ -45,12 +45,16 @@ describe("ActivityLogDetailDrawer", () => {
     expect(screen.getByText("¥1,580")).toBeInTheDocument();
     expect(screen.getByText("现金")).toBeInTheDocument();
     expect(screen.getByText("信用卡")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: m.viewRecord })).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: translate("activityLog.viewRecord") }),
+    ).toHaveAttribute(
       "href",
       transactionEditHref("record-1", routePaths.settingsActivity),
     );
 
-    await user.click(screen.getByRole("button", { name: m.undo }));
+    await user.click(
+      screen.getByRole("button", { name: translate("activityLog.undo") }),
+    );
     expect(onUndo).toHaveBeenCalledWith(activity);
   });
 
@@ -61,9 +65,11 @@ describe("ActivityLogDetailDrawer", () => {
       }),
     );
 
-    expect(screen.getByText(m.undoUnavailable.changed)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: m.undo }),
+      screen.getByText(translate("activityLog.undoUnavailable.changed")),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: translate("activityLog.undo") }),
     ).not.toBeInTheDocument();
   });
 
@@ -79,7 +85,7 @@ describe("ActivityLogDetailDrawer", () => {
 
     expect(screen.getAllByText("全家 · ¥1,280")).toHaveLength(2);
     expect(
-      screen.queryByRole("link", { name: m.viewRecord }),
+      screen.queryByRole("link", { name: translate("activityLog.viewRecord") }),
     ).not.toBeInTheDocument();
   });
 
@@ -87,7 +93,7 @@ describe("ActivityLogDetailDrawer", () => {
     renderDrawer(ledgerActivity({ targets: [updateTarget] }), false);
 
     expect(
-      screen.queryByRole("button", { name: m.undo }),
+      screen.queryByRole("button", { name: translate("activityLog.undo") }),
     ).not.toBeInTheDocument();
   });
 
@@ -97,7 +103,7 @@ describe("ActivityLogDetailDrawer", () => {
     expect(screen.getByText("商家 · 全家")).toBeInTheDocument();
     expect(screen.getByText("FamilyMart")).toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: m.viewRecord }),
+      screen.queryByRole("link", { name: translate("activityLog.viewRecord") }),
     ).not.toBeInTheDocument();
   });
 
@@ -105,7 +111,7 @@ describe("ActivityLogDetailDrawer", () => {
     renderDrawer(merchantMergeActivity);
 
     expect(
-      screen.getByText(`商家 · 全家${m.archivedSuffix}`),
+      screen.getByText(`商家 · 全家${translate("activityLog.archivedSuffix")}`),
     ).toBeInTheDocument();
     expect(screen.getByText("商家 · 7-Eleven")).toBeInTheDocument();
     expect(screen.getAllByText("全家 · ¥1,280")).toHaveLength(2);

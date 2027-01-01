@@ -1,5 +1,5 @@
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { SpendingHeroCard } from "organisms/statistics/SpendingHeroCard/SpendingHeroCard";
 import type { Account } from "types/accounts";
 import type { SpendingSummary } from "types/transactions";
@@ -57,7 +57,7 @@ export function AccountSpendingHero({
           label: formatAccountHolderChipLabel(holder),
         })),
       ]}
-      totalLabel={spendingDetailMessages.balanceLabel}
+      totalLabel={translate("spendingDetail.balanceLabel")}
     />
   );
 }

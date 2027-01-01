@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import { useState } from "react";
 
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import { recurringNameMaxLength } from "internal/recurring";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { designTokens } from "theme/theme";
@@ -33,7 +33,7 @@ export function RecurringNameDrawer({
 
   return (
     <BottomEditorDrawer
-      closeLabel={m.close}
+      closeLabel={translate("recurring.close")}
       footer={
         <Button
           fullWidth
@@ -41,12 +41,12 @@ export function RecurringNameDrawer({
           sx={{ borderRadius: `${designTokens.radius.full}px` }}
           variant="contained"
         >
-          {m.confirm}
+          {translate("recurring.confirm")}
         </Button>
       }
       onClose={onClose}
       open={open}
-      title={m.name}
+      title={translate("recurring.name")}
     >
       <TextField
         autoComplete="off"
@@ -60,7 +60,7 @@ export function RecurringNameDrawer({
         placeholder={placeholder}
         slotProps={{
           htmlInput: {
-            "aria-label": m.name,
+            "aria-label": translate("recurring.name"),
             enterKeyHint: "done",
             maxLength: recurringNameMaxLength,
           },

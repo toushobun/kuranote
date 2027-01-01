@@ -6,7 +6,7 @@ import type { PickerDrawerSettings } from "molecules/transactions/PickerDrawerHe
 import { pickerDrawerDoneButtonSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import { type ReactNode } from "react";
 
-import { transactionBottomEditorDrawerMessages as m } from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { amountKeypadZIndex } from "theme/zIndex";
 
@@ -30,7 +30,7 @@ export function TransactionBottomEditorDrawer({
 }) {
   return (
     <BottomEditorDrawer
-      closeLabel={m.close(title)}
+      closeLabel={translate("transaction.bottomEditorDrawer.close", { title })}
       height={height}
       pickerSettings={pickerSettings}
       footer={
@@ -40,11 +40,11 @@ export function TransactionBottomEditorDrawer({
             onClick={onClose}
             sx={pickerDrawerDoneButtonSx}
           >
-            {m.done}
+            {translate("transaction.bottomEditorDrawer.done")}
           </PrimaryActionButton>
         ) : (
           <Button variant="contained" fullWidth onClick={onClose}>
-            {m.done}
+            {translate("transaction.bottomEditorDrawer.done")}
           </Button>
         )
       }

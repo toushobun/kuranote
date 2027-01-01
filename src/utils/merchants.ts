@@ -1,4 +1,4 @@
-import { merchantSearchMatchText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import type { MerchantSearchText } from "internal/merchant";
 import type { Merchant } from "types/merchants";
 
@@ -60,7 +60,11 @@ export function matchMerchantKeyword(
   if (!match) return undefined;
   return match.text === displayName
     ? {}
-    : { caption: merchantSearchMatchText[match.kind](match.text) };
+    : {
+        caption: translate(`merchant.searchMatch.${match.kind}`, {
+          text: match.text,
+        }),
+      };
 }
 
 export function matchesMerchantKeyword(

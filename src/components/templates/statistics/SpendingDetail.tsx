@@ -8,8 +8,7 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
-import { transactionBatchDeleteMessages } from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
@@ -155,7 +154,7 @@ export function SpendingDetailTemplate({
       </Stack>
       <ListBatchDeleteControls
         batchDelete={batchDelete}
-        unit={transactionBatchDeleteMessages.unit}
+        unit={translate("transaction.batchDelete.unit")}
       />
     </Box>
   );
@@ -167,7 +166,7 @@ export function SpendingDetailHeader({ backHref }: { backHref: string }) {
     <TransactionsStickyHeader>
       <Stack direction="row" sx={{ alignItems: "center", minHeight: 40 }}>
         <PageBackButton
-          aria-label={spendingDetailMessages.back}
+          aria-label={translate("spendingDetail.back")}
           href={backHref}
         />
       </Stack>
