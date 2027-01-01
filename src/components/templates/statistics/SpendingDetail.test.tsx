@@ -105,10 +105,16 @@ describe("SpendingDetailTemplate", () => {
     expect(screen.getByRole("region", { name: "排行" })).toBeInTheDocument();
   });
 
-  it("点柱子展开明细里的那个月", async () => {
+  it("点柱子先显示金额与提示，再点一次才展开明细里的那个月", async () => {
     const { loadGroupItemsAction } = renderDetail();
 
-    fireEvent.click(screen.getByRole("button", { name: "8月 ¥13,260" }));
+    const august = screen.getByRole("button", { name: "8月 ¥13,260" });
+    fireEvent.click(august);
+    expect(august).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("再点一次查看明细")).toBeInTheDocument();
+    expect(loadGroupItemsAction).not.toHaveBeenCalled();
+
+    fireEvent.click(august);
 
     await vi.waitFor(() =>
       expect(loadGroupItemsAction).toHaveBeenCalledWith("2026-08", 0),

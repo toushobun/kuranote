@@ -1,22 +1,33 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createSpendingSummary } from "test/mocks/spending";
 
 import { MonthlySpendingChart } from "./MonthlySpendingChart";
 
-function renderChart(
-  summary = createSpendingSummary(),
-  handlers = { onChangeYear: vi.fn(), onSelectMonth: vi.fn() },
-) {
-  render(
-    <MonthlySpendingChart
-      flow="expense"
-      selectedMonthIndex={11}
-      summary={summary}
-      {...handlers}
-    />,
-  );
+function renderChart(summary = createSpendingSummary()) {
+  const handlers = {
+    onChangeYear: vi.fn(),
+    onOpenMonth: vi.fn(),
+    onSelectMonth: vi.fn(),
+  };
+  function Chart() {
+    const [selectedMonthIndex, setSelectedMonthIndex] = useState(11);
+    return (
+      <MonthlySpendingChart
+        flow="expense"
+        selectedMonthIndex={selectedMonthIndex}
+        summary={summary}
+        {...handlers}
+        onSelectMonth={(index) => {
+          handlers.onSelectMonth(index);
+          setSelectedMonthIndex(index);
+        }}
+      />
+    );
+  }
+  render(<Chart />);
   return handlers;
 }
 
@@ -35,6 +46,23 @@ describe("MonthlySpendingChart", () => {
     fireEvent.click(screen.getByRole("button", { name: "3月 ¥0" }));
     expect(onSelectMonth).toHaveBeenCalledTimes(1);
     expect(onSelectMonth).toHaveBeenCalledWith(7);
+  });
+
+  it("点一下选中并提示再点一次，再点同一个月才打开明细；点别的月重新计", () => {
+    const { onOpenMonth } = renderChart();
+
+    expect(screen.queryByText("再点一次查看明细")).toBeNull();
+    // 默认选中的 12 月也要先点一下。
+    fireEvent.click(screen.getByRole("button", { name: "12月 ¥7,880" }));
+    expect(screen.getByText("再点一次查看明细")).toBeInTheDocument();
+    expect(onOpenMonth).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "8月 ¥13,260" }));
+    expect(onOpenMonth).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "8月 ¥13,260" }));
+    expect(onOpenMonth).toHaveBeenCalledExactlyOnceWith(7);
+    expect(screen.queryByText("再点一次查看明细")).toBeNull();
   });
 
   it("只能切到有记录的年份", () => {

@@ -111,9 +111,8 @@ export function SpendingDetailTemplate({
     [loadSummaryAction, runYearTask],
   );
 
-  const selectMonth = useCallback(
+  const openMonth = useCallback(
     (monthIndex: number) => {
-      setSelectedMonthIndex(monthIndex);
       focusIdRef.current += 1;
       setFocusRequest({
         groupKey: summary.months[monthIndex].key,
@@ -135,7 +134,8 @@ export function SpendingDetailTemplate({
             flow={flow}
             loading={isYearLoading}
             onChangeYear={changeYear}
-            onSelectMonth={selectMonth}
+            onOpenMonth={openMonth}
+            onSelectMonth={setSelectedMonthIndex}
             selectedMonthIndex={selectedMonthIndex}
             summary={summary}
           />
