@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { StatisticsRankingKind } from "config/statisticsMessages";
+import type { StatisticsRankingKind } from "types/statistics";
 
 import { StatisticsRankingCard } from "./StatisticsRankingCard";
 

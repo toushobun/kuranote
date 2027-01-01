@@ -1,8 +1,7 @@
 "use client";
 
 import { KuraItemIcon } from "atoms/icons";
-import { merchantPresetMessages } from "config/merchantPresetMessages";
-import { regionPresetMessages } from "config/regionPresetMessages";
+import { translate } from "i18n/translate";
 import type { LedgerSetupRegion } from "internal/ledger";
 import { RegionPresetSelector } from "molecules/ui/RegionPresetSelector/RegionPresetSelector";
 import type { buildMerchantChecklist } from "utils/merchantPresets";
@@ -20,10 +19,28 @@ export type MerchantPresetSelectorProps = ReturnType<
 };
 
 const messages = {
-  checklist: merchantPresetMessages.checklist,
-  selectedCount: regionPresetMessages.merchantSelectedCount,
-  sharedHint: regionPresetMessages.sharedMerchants,
-  title: regionPresetMessages.merchantGroup,
+  checklist: {
+    alsoIn: (groups: readonly string[]) =>
+      translate("regionPreset.alsoIn", { groups: groups.join("、") }),
+    added: translate("merchantPreset.checklist.added"),
+    groupCheckboxLabel: (name: string) =>
+      translate("merchantPreset.checklist.groupCheckboxLabel", { name }),
+    groupSelectedCount: (selected: number, total: number, added: number) =>
+      translate("merchantPreset.checklist.groupSelectedCount", {
+        selected: String(selected),
+        total: String(total),
+        addedPresent: String(Boolean(added)),
+        added: String(added),
+      }),
+  },
+  selectedCount: (selected: number) =>
+    translate("regionPreset.merchantSelectedCount", {
+      selected: String(selected),
+    }),
+  sharedHint: (region: LedgerSetupRegion) =>
+    translate("regionPreset.sharedMerchants", { region }),
+  title: (region: LedgerSetupRegion) =>
+    translate("regionPreset.merchantGroup", { region }),
 };
 
 /** 商家预设：在第二地区首次勾选时登记追加地区（决定保存时的商家范围）。 */

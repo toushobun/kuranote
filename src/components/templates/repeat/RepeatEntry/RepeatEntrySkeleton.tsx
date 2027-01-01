@@ -4,7 +4,7 @@ import Stack from "@mui/material/Stack";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { routePaths } from "config/paths";
-import { repeatEntryMessages as m } from "config/repeatEntryMessages";
+import { translate } from "i18n/translate";
 import { defaultMerchantRepeatPeriod } from "internal/transaction";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { designTokens } from "theme/theme";
@@ -17,8 +17,11 @@ export function RepeatEntrySkeleton() {
     <LoadingFade>
       <SettingsPageLayout
         stickyHeader
-        back={{ href: routePaths.dashboard, label: m.backToHome }}
-        title={m.title}
+        back={{
+          href: routePaths.dashboard,
+          label: translate("repeatEntry.backToHome"),
+        }}
+        title={translate("repeatEntry.title")}
       >
         <Stack spacing={1.5}>
           <Skeleton

@@ -5,8 +5,11 @@ import Typography from "@mui/material/Typography";
 
 import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
 import { translate } from "i18n/translate";
-import { regionPresetMessages } from "config/regionPresetMessages";
-import { ledgerSetupAccountTypes, ledgerSetupLimits } from "internal/ledger";
+import {
+  ledgerSetupAccountTypes,
+  ledgerSetupLimits,
+  type LedgerSetupRegion,
+} from "internal/ledger";
 import { RegionPresetSelector } from "molecules/ui/RegionPresetSelector/RegionPresetSelector";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
 import { WizardStepLayout } from "molecules/ui/WizardDialog/WizardStepLayout";
@@ -26,8 +29,12 @@ const selectorMessages = {
         total: String(total),
       }),
   },
-  selectedCount: regionPresetMessages.accountSelectedCount,
-  title: regionPresetMessages.accountGroup,
+  selectedCount: (selected: number) =>
+    translate("regionPreset.accountSelectedCount", {
+      selected: String(selected),
+    }),
+  title: (region: LedgerSetupRegion) =>
+    translate("regionPreset.accountGroup", { region }),
 };
 
 /**

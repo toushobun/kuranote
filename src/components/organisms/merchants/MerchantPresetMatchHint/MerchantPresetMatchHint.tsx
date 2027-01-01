@@ -10,11 +10,8 @@ import Typography from "@mui/material/Typography";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { translate } from "i18n/translate";
-import { merchantPresetMessages } from "config/merchantPresetMessages";
 import type { MerchantPresetMatch } from "internal/merchant";
 import { designTokens } from "theme/theme";
-
-const messages = merchantPresetMessages.nameMatch;
 
 /**
  * 新增商家时名称对上预设商家的提醒卡片（#1505）。
@@ -39,7 +36,9 @@ export function MerchantPresetMatchHint({
   return (
     <Box
       role="group"
-      aria-label={messages.title(match.name)}
+      aria-label={translate("merchantPreset.nameMatch.title", {
+        name: match.name,
+      })}
       sx={{
         bgcolor: "var(--user-theme-icon-badge-bg)",
         border: "1px solid",
@@ -58,7 +57,7 @@ export function MerchantPresetMatchHint({
         />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography noWrap sx={{ fontWeight: 700 }} variant="body2">
-            {messages.title(match.name)}
+            {translate("merchantPreset.nameMatch.title", { name: match.name })}
           </Typography>
           {secondary ? (
             <Typography
@@ -72,7 +71,7 @@ export function MerchantPresetMatchHint({
           ) : null}
         </Box>
         <IconButton
-          aria-label={messages.dismiss}
+          aria-label={translate("merchantPreset.nameMatch.dismiss")}
           disabled={pending}
           onClick={onDismiss}
           size="small"
@@ -88,7 +87,7 @@ export function MerchantPresetMatchHint({
           size="small"
           variant="outlined"
         >
-          {messages.fill}
+          {translate("merchantPreset.nameMatch.fill")}
         </Button>
         <ActionButton
           disabled={pending && !adding}
@@ -101,7 +100,7 @@ export function MerchantPresetMatchHint({
           value={match.key}
           variant="contained"
         >
-          {messages.add}
+          {translate("merchantPreset.nameMatch.add")}
         </ActionButton>
       </Stack>
     </Box>

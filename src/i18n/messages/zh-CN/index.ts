@@ -15,8 +15,12 @@ import { ledgerDeletion } from "./ledgerDeletion";
 import { ledgerSetup } from "./ledgerSetup";
 import { listSelection } from "./listSelection";
 import { merchant } from "./merchant";
+import { merchantPreset } from "./merchantPreset";
+import { noLedger } from "./noLedger";
 import { placeholderMember } from "./placeholderMember";
 import { recurring } from "./recurring";
+import { regionPreset } from "./regionPreset";
+import { repeatEntry } from "./repeatEntry";
 import { search } from "./search";
 import { settings } from "./settings";
 import { sortable } from "./sortable";
@@ -50,8 +54,12 @@ export const zhCNMessages = {
   ledgerSetup,
   listSelection,
   merchant,
+  merchantPreset,
+  noLedger,
   placeholderMember,
   recurring,
+  regionPreset,
+  repeatEntry,
   search,
   settings,
   sortable,

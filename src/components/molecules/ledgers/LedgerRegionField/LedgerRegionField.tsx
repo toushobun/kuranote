@@ -10,7 +10,7 @@ import {
   isLedgerSetupRegion,
   type LedgerSetupRegion,
 } from "internal/ledger";
-import { regionPresetMessages as messages } from "config/regionPresetMessages";
+import { translate } from "i18n/translate";
 import { useId } from "react";
 
 export function LedgerRegionField({
@@ -25,7 +25,7 @@ export function LedgerRegionField({
   const id = useId();
   return (
     <FormControl disabled={disabled} required>
-      <FormLabel id={id}>{messages.label}</FormLabel>
+      <FormLabel id={id}>{translate("regionPreset.label")}</FormLabel>
       <RadioGroup
         row
         aria-labelledby={id}
@@ -40,7 +40,7 @@ export function LedgerRegionField({
             key={region}
             value={region}
             control={<Radio required />}
-            label={messages.names[region]}
+            label={translate(`regionPreset.names.${region}`)}
           />
         ))}
       </RadioGroup>

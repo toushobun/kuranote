@@ -4,7 +4,6 @@ import { useDeferredValue, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
-import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { listViewParams, merchantsListHref, routePaths } from "config/paths";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 import { useScrollTopOnChange } from "lib/navigation/useScrollTopOnChange";
@@ -214,7 +213,9 @@ export function MerchantsTemplate({
         open={isSaveSuccessOpen}
         title={
           saveResult === "presets-added"
-            ? merchantPresetMessages.success(presetAddedCount)
+            ? translate("merchantPreset.success", {
+                count: String(presetAddedCount),
+              })
             : saveResult === "archived"
               ? translate("merchant.archiveSuccess")
               : saveResult === "merged"

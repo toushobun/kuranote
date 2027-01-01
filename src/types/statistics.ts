@@ -5,3 +5,5 @@ export type {
   StatisticsRankItem,
   StatisticsViewData,
 } from "internal/statistics";
+
+export type StatisticsRankingKind = "category" | "merchant";

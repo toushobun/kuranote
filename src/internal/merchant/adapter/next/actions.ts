@@ -17,7 +17,6 @@ import {
   routePaths,
 } from "config/paths";
 import { translate } from "i18n/translate";
-import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { revalidateMerchantMutation } from "internal/merchant/adapter/next/revalidate";
@@ -453,7 +452,9 @@ export const addMerchantPresets: MerchantPresetStateAction =
     revalidateMerchantMutation();
     // 同页弹层不依赖 redirect 重新挂载；由客户端关闭并刷新商家选项。
     if (formData.get("presentation") === "dialog")
-      return { success: merchantPresetMessages.success(count) };
+      return {
+        success: translate("merchantPreset.success", { count: String(count) }),
+      };
     // 商家管理页保留原有的结果页跳转。
     redirect(merchantsResultHref(merchantResultValues.presetsAdded, count));
   };

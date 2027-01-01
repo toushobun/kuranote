@@ -1,7 +1,7 @@
 "use server";
 
 import type { ActionState } from "../../../../src/types/actions";
-import { merchantPresetMessages } from "../../../../src/config/merchantPresetMessages";
+import { translate } from "../../../../src/i18n/translate";
 import { getMerchantSearchTexts } from "../../../../src/utils/merchants";
 
 import { redirect } from "next/navigation";
@@ -81,7 +81,9 @@ export async function addPresets(
   data: FormData,
 ): Promise<import("../../../../src/types/merchants").MerchantActionState> {
   return {
-    success: merchantPresetMessages.success(data.getAll("selectedKeys").length),
+    success: translate("merchantPreset.success", {
+      count: String(data.getAll("selectedKeys").length),
+    }),
   };
 }
 
