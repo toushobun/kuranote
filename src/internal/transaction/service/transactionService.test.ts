@@ -1097,7 +1097,7 @@ describe("TransactionService", () => {
       expect(repository.loadGroupSummaries).not.toHaveBeenCalled();
     });
 
-    it("月份分组只汇总命中记录，第一个月默认展开并读取该月流水", async () => {
+    it("月份分组只汇总命中记录，第一个月默认展开并显示该月流水", async () => {
       const repository = createRepository({
         listItems: vi.fn().mockResolvedValue([
           {
@@ -1151,13 +1151,8 @@ describe("TransactionService", () => {
         query: "A".repeat(80),
         scope: "records",
       });
-      expect(repository.loadFilteredPage).toHaveBeenCalledWith({
-        ledgerId,
-        month: "2026-08",
-        offset: 0,
-        query: "A".repeat(80),
-        scope: "records",
-      });
+      // 最新月份的开头几笔直接取自不分月的第一页，不再单独读该月。
+      expect(repository.loadFilteredPage).toHaveBeenCalledTimes(1);
       expect(view.totalCount).toBe(3);
       expect(view.groupView).toMatchObject({
         groupBy: "month",
@@ -1173,6 +1168,77 @@ describe("TransactionService", () => {
         view.groupView.initialDateGroupsByGroupId["month:2026-08"]?.[0]
           ?.items[0],
       ).toMatchObject({ amount: "7930", id: transactionRecordId });
+    });
+
+    it("第一页全在最新月份时，该月下一页从同一位置继续", async () => {
+      const repository = createRepository({
+        listItems: vi.fn().mockResolvedValue([
+          {
+            account_id: "00000000-0000-4000-8000-000000000045",
+            amount: "100",
+            category_id: normalInput.items[0].categoryId,
+            transaction_record_id: transactionRecordId,
+          },
+        ]),
+        listRecords: vi.fn().mockResolvedValue([
+          {
+            created_at: "2026-08-31T14:00:00.000Z",
+            created_by: userId,
+            id: transactionRecordId,
+            merchant_id: null,
+            note: null,
+            // 东京时间 2026-08-31 23:00，仍属 8 月
+            transaction_at: "2026-08-31T14:00:00.000Z",
+            type: "normal",
+          },
+        ]),
+        loadFilteredPage: vi.fn().mockResolvedValue({
+          entries: [{ recordId: transactionRecordId, itemId: null }],
+          nextOffset: 20,
+          settledCount: 0,
+          totalCount: 30,
+        }),
+        loadGroupSummaries: vi
+          .fn()
+          .mockResolvedValue([
+            monthSummaryRow("2026-08", "2026-08-31T14:00:00.000Z"),
+          ]),
+      });
+      const { service } = createService("member", repository, "expense");
+
+      const view = await service.getSearchView(ledger, "咖啡");
+
+      expect(repository.loadFilteredPage).toHaveBeenCalledTimes(1);
+      expect(view.groupView.initialNextItemOffsetByGroupId).toEqual({
+        "month:2026-08": 20,
+      });
+    });
+
+    it("第一页没有最新月份的记录时，改为按月读取", async () => {
+      const repository = createRepository({
+        loadFilteredPage: vi.fn().mockResolvedValue({
+          entries: [],
+          nextOffset: null,
+          settledCount: 0,
+          totalCount: 1,
+        }),
+        loadGroupSummaries: vi
+          .fn()
+          .mockResolvedValue([
+            monthSummaryRow("2026-08", "2026-08-01T10:00:00.000Z"),
+          ]),
+      });
+      const { service } = createService("member", repository);
+
+      await service.getSearchView(ledger, "咖啡");
+
+      expect(repository.loadFilteredPage).toHaveBeenCalledWith({
+        ledgerId,
+        month: "2026-08",
+        offset: 0,
+        query: "咖啡",
+        scope: "records",
+      });
     });
 
     it("没有命中时不读取分组内流水", async () => {

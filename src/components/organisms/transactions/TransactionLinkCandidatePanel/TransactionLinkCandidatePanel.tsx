@@ -31,7 +31,8 @@ import {
   type LinkCandidateGroupKey,
 } from "./transactionLinkCandidateUtils";
 import { CandidateMonthSelector } from "./CandidateMonthSelector";
-import { candidateInMonth, toTokyoCandidateMonth } from "./candidateMonth";
+import { toTokyoMonth } from "utils/tokyoMonth";
+import { candidateInMonth } from "./candidateMonth";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
 
 type TransactionLinkCandidatePanelProps = {
@@ -63,7 +64,7 @@ export function TransactionLinkCandidatePanel(
     props.pinInitialSelection === false ? null : value,
   );
   const [localMonth, setLocalMonth] = useState(() =>
-    toTokyoCandidateMonth(
+    toTokyoMonth(
       value?.transactionAt ?? sourceCandidates[0]?.transactionAt ?? new Date(),
     ),
   );
