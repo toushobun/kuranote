@@ -30,7 +30,6 @@ export const merchantText = {
   archive: "删除商家",
   archiveCategory: "删除分类",
   archiveConfirmTitle: "删除商家？",
-  archiveDescription: "删除后不会出现在新的记账选项中，既有记录仍会保留。",
   archiveSuccess: "删除成功",
   categoryCreateSuccess: "新增成功",
   categoryArchiveErrorTitle: "分类删除失败",
@@ -127,7 +126,6 @@ export const merchantMergeText = {
 
 /** 商家管理多选删除（#1327）。 */
 export const merchantBatchDeleteMessages = {
-  confirmDescription: "删除后不会出现在新的记账选项中，既有记录仍会保留。",
   confirmTitle: (count: number) => `删除 ${count} 个商家？`,
   deleted: (count: number) => `已删除 ${count} 个商家`,
   nothingDeleted: "没有删除任何商家",

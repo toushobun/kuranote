@@ -30,13 +30,11 @@ const noRemovedIds: ReadonlySet<string> = new Set();
  * 有删掉的项目时通知页面。明细、商家、分类共用。
  */
 export function useListBatchDelete<S extends BatchDeleteSummary>({
-  confirmDescription,
   confirmTitle,
   deleteAction,
   onDeleted,
   toFeedback,
 }: {
-  confirmDescription?: string;
   confirmTitle: (count: number) => string;
   deleteAction?: (ids: string[]) => Promise<ActionState & { summary?: S }>;
   onDeleted?: () => void;
@@ -63,7 +61,6 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
         summary = state.summary;
         return null;
       },
-      description: confirmDescription,
       title: confirmTitle(ids.length),
       tone: "delete",
     });
@@ -99,7 +96,6 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
 export type ListBatchDelete = ReturnType<typeof useListBatchDelete>;
 
 type BatchArchiveMessages = {
-  confirmDescription: string;
   confirmTitle: (count: number) => string;
   deleted: (count: number) => string;
   nothingDeleted: string;
@@ -115,7 +111,6 @@ export function useBatchArchiveDelete({
   messages: BatchArchiveMessages;
 }) {
   return useListBatchDelete({
-    confirmDescription: messages.confirmDescription,
     confirmTitle: messages.confirmTitle,
     deleteAction,
     toFeedback: (summary: BatchArchiveSummary) => ({

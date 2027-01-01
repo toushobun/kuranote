@@ -514,7 +514,6 @@ export function CategoryList({
               />
               <DestructiveSubmitButton
                 confirmLabel={categoryArchiveConfirmMessages.confirm}
-                description={categoryArchiveConfirmMessages.description}
                 fullWidth
                 label={categoryArchiveMessages.action}
                 pending={archivePending}

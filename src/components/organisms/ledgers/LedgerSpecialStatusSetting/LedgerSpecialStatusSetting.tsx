@@ -18,7 +18,6 @@ export function LedgerSpecialStatusSetting({
   return (
     <LedgerFeatureSwitchCard
       {...props}
-      description="可标记待报销的支出"
       enabled={enabled}
       icon={<ReceiptLongRoundedIcon />}
       sectionTitle="明细特殊状态"
