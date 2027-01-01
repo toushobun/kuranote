@@ -1,3 +1,4 @@
+import { translate } from "i18n/translate";
 export const ledgerInviteErrorCodes = {
   acceptFailed: "accept_failed",
   authRequired: "auth_required",
@@ -31,45 +32,85 @@ export type LedgerInviteErrorCode =
  * 带名字时让用户知道这一行已经在列表中，可以直接重新生成链接。
  */
 export function getInviteMemberLinkFailedMessage(displayName?: string): string {
-  const target = displayName ? `「${displayName}」` : "待邀请成员";
-  return `已添加${target}，但邀请链接生成失败，请在列表中重新生成。`;
+  return translate("ledgerInviteErrors.inviteMemberLinkFailed", {
+    displayName: displayName ?? "",
+    displayNamePresent: String(Boolean(displayName)),
+  });
 }
 
 export const ledgerInviteErrorMessages: Record<LedgerInviteErrorCode, string> =
   {
-    accept_failed: "加入账本失败，请稍后重试。",
-    auth_required: "请先登录后再继续。",
-    create_failed: "邀请链接生成失败，请稍后重试。",
-    invite_already_revoked: "该邀请已经撤销。",
-    invite_already_used: "该邀请链接已经被使用。",
-    invite_invalid: "该邀请链接无效或已失效。",
+    accept_failed: translate(
+      "ledgerInviteErrors.ledgerInviteError.accept_failed",
+    ),
+    auth_required: translate(
+      "ledgerInviteErrors.ledgerInviteError.auth_required",
+    ),
+    create_failed: translate(
+      "ledgerInviteErrors.ledgerInviteError.create_failed",
+    ),
+    invite_already_revoked: translate(
+      "ledgerInviteErrors.ledgerInviteError.invite_already_revoked",
+    ),
+    invite_already_used: translate(
+      "ledgerInviteErrors.ledgerInviteError.invite_already_used",
+    ),
+    invite_invalid: translate(
+      "ledgerInviteErrors.ledgerInviteError.invite_invalid",
+    ),
     invite_member_link_failed: getInviteMemberLinkFailedMessage(),
-    invite_member_name_conflict:
-      "已有同名待邀请成员，请在列表中为 TA 生成邀请链接。",
-    invite_role_invalid: "请选择有效的邀请权限。",
-    ledger_not_found: "账本不存在或已删除。",
-    ledger_required: "未指定账本，请刷新页面后重试。",
-    load_failed: "待接受邀请加载失败，请稍后重试。",
-    permission_denied: "只有账本所有者或管理员可以管理邀请。",
-    placeholder_already_claimed: "该待邀请成员已被认领。",
-    placeholder_claim_account_name_conflict:
-      "要接管的账户与您名下已有账户同名（相同账户类型和货币），请联系账本管理员修改其中一个账户名称后再接受邀请。",
-    placeholder_claim_existing_member:
-      "您已经是该账本的成员，不能通过此邀请接管待邀请成员的账户。",
-    placeholder_invite_pending:
-      "该待邀请成员已有一条有效邀请，请先撤销后再重新生成。",
-    placeholder_not_found: "待邀请成员不存在或已删除。",
-    placeholder_required: "邀请必须指定一名待邀请成员。",
-    revoke_failed: "邀请撤销失败，请稍后重试。",
-    user_inactive: "当前账号已停用，无法加入账本。",
+    invite_member_name_conflict: translate(
+      "ledgerInviteErrors.ledgerInviteError.invite_member_name_conflict",
+    ),
+    invite_role_invalid: translate(
+      "ledgerInviteErrors.ledgerInviteError.invite_role_invalid",
+    ),
+    ledger_not_found: translate(
+      "ledgerInviteErrors.ledgerInviteError.ledger_not_found",
+    ),
+    ledger_required: translate(
+      "ledgerInviteErrors.ledgerInviteError.ledger_required",
+    ),
+    load_failed: translate("ledgerInviteErrors.ledgerInviteError.load_failed"),
+    permission_denied: translate(
+      "ledgerInviteErrors.ledgerInviteError.permission_denied",
+    ),
+    placeholder_already_claimed: translate(
+      "ledgerInviteErrors.ledgerInviteError.placeholder_already_claimed",
+    ),
+    placeholder_claim_account_name_conflict: translate(
+      "ledgerInviteErrors.ledgerInviteError.placeholder_claim_account_name_conflict",
+    ),
+    placeholder_claim_existing_member: translate(
+      "ledgerInviteErrors.ledgerInviteError.placeholder_claim_existing_member",
+    ),
+    placeholder_invite_pending: translate(
+      "ledgerInviteErrors.ledgerInviteError.placeholder_invite_pending",
+    ),
+    placeholder_not_found: translate(
+      "ledgerInviteErrors.ledgerInviteError.placeholder_not_found",
+    ),
+    placeholder_required: translate(
+      "ledgerInviteErrors.ledgerInviteError.placeholder_required",
+    ),
+    revoke_failed: translate(
+      "ledgerInviteErrors.ledgerInviteError.revoke_failed",
+    ),
+    user_inactive: translate(
+      "ledgerInviteErrors.ledgerInviteError.user_inactive",
+    ),
   };
 
 /** 邀请预览读取查询失败时的文案。 */
 export const ledgerInvitePreviewErrorMessages = {
-  loadFailed: "邀请信息加载失败，请稍后重试。",
+  loadFailed: translate(
+    "ledgerInviteErrors.ledgerInvitePreviewError.loadFailed",
+  ),
 } as const;
 
 /** 接受邀请请求 Schema 校验不通过时的文案。 */
 export const ledgerInviteSchemaErrorMessages = {
-  tokenInvalid: "邀请 token 格式无效。",
+  tokenInvalid: translate(
+    "ledgerInviteErrors.ledgerInviteSchemaError.tokenInvalid",
+  ),
 } as const;

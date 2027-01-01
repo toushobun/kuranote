@@ -1,5 +1,6 @@
 import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
+import { translate } from "i18n/translate";
 
 export const transactionErrorCodes = {
   balanceAdjustmentAccountArchived: "balance_adjustment_account_archived",
@@ -88,39 +89,69 @@ export type TransactionServiceErrorCode =
  * 共同引用，不重复书写字面量。
  */
 export const transactionPaymentMessages = {
-  [transactionErrorCodes.paymentAccountDuplicate]:
-    "同一笔记录不能重复选择相同账户。",
-  [transactionErrorCodes.paymentAmountRequired]:
-    "选择多个账户时，每个账户的金额都必须填写。",
-  [transactionErrorCodes.paymentCurrencyMismatch]: "多个账户的币种必须一致。",
-  [transactionErrorCodes.paymentMultiAccountDisabled]:
-    "本账本未开启多账户付款，请在账本设置中开启后再选择多个账户。",
-  [transactionErrorCodes.paymentMultiAccountNotAllowed]:
-    "多个账户时，收入和支出不能混在一起，账户收付方向须与明细一致。",
-  [transactionErrorCodes.paymentTotalMismatch]:
-    "账户金额合计必须等于明细合计。",
+  [transactionErrorCodes.paymentAccountDuplicate]: translate(
+    "transactionErrors.transactionPayment.paymentAccountDuplicate",
+  ),
+  [transactionErrorCodes.paymentAmountRequired]: translate(
+    "transactionErrors.transactionPayment.paymentAmountRequired",
+  ),
+  [transactionErrorCodes.paymentCurrencyMismatch]: translate(
+    "transactionErrors.transactionPayment.paymentCurrencyMismatch",
+  ),
+  [transactionErrorCodes.paymentMultiAccountDisabled]: translate(
+    "transactionErrors.transactionPayment.paymentMultiAccountDisabled",
+  ),
+  [transactionErrorCodes.paymentMultiAccountNotAllowed]: translate(
+    "transactionErrors.transactionPayment.paymentMultiAccountNotAllowed",
+  ),
+  [transactionErrorCodes.paymentTotalMismatch]: translate(
+    "transactionErrors.transactionPayment.paymentTotalMismatch",
+  ),
 } as const;
 
 export const transactionValidationErrorMessages: Record<
   TransactionValidationErrorCode,
   string
 > = {
-  [transactionErrorCodes.accountInvalid]: "账户指定不正确。",
-  [transactionErrorCodes.amountInvalid]: "金额不能为负数，且最多两位小数。",
-  [transactionErrorCodes.transferFeeAmountInvalid]:
-    "手续费金额无效，请按转出账户币种重新输入。",
-  [transactionErrorCodes.categoryInvalid]: "分类指定不正确。",
-  [transactionErrorCodes.dateInvalid]: "发生时间不正确。",
-  [transactionErrorCodes.merchantInvalid]: "商家指定不正确。",
-  [transactionErrorCodes.noteTooLong]: "备注不能超过 2000 个字符。",
-  [transactionErrorCodes.itemNoteTooLong]: `明细备注不能超过 ${transactionItemNoteMaxLength} 个字符。`,
+  [transactionErrorCodes.accountInvalid]: translate(
+    "transactionErrors.transactionValidationError.accountInvalid",
+  ),
+  [transactionErrorCodes.amountInvalid]: translate(
+    "transactionErrors.transactionValidationError.amountInvalid",
+  ),
+  [transactionErrorCodes.transferFeeAmountInvalid]: translate(
+    "transactionErrors.transactionValidationError.transferFeeAmountInvalid",
+  ),
+  [transactionErrorCodes.categoryInvalid]: translate(
+    "transactionErrors.transactionValidationError.categoryInvalid",
+  ),
+  [transactionErrorCodes.dateInvalid]: translate(
+    "transactionErrors.transactionValidationError.dateInvalid",
+  ),
+  [transactionErrorCodes.merchantInvalid]: translate(
+    "transactionErrors.transactionValidationError.merchantInvalid",
+  ),
+  [transactionErrorCodes.noteTooLong]: translate(
+    "transactionErrors.transactionValidationError.noteTooLong",
+  ),
+  [transactionErrorCodes.itemNoteTooLong]: translate(
+    "transactionErrors.transactionValidationError.itemNoteTooLong",
+    { transactionItemNoteMaxLength: String(transactionItemNoteMaxLength) },
+  ),
   [transactionErrorCodes.paymentAmountRequired]:
     transactionPaymentMessages[transactionErrorCodes.paymentAmountRequired],
-  [transactionErrorCodes.refundLinkInvalid]: "退款关联的支出明细不正确。",
-  [transactionErrorCodes.reimbursementLinkInvalid]: "报销目标明细不正确。",
-  [transactionErrorCodes.specialStatusInvalid]:
-    "特殊状态不正确；待报销只能用于支出明细，结清状态只能由有效退款或报销核销自动派生。",
-  [transactionErrorCodes.typeInvalid]: "记账类型不正确。",
+  [transactionErrorCodes.refundLinkInvalid]: translate(
+    "transactionErrors.transactionValidationError.refundLinkInvalid",
+  ),
+  [transactionErrorCodes.reimbursementLinkInvalid]: translate(
+    "transactionErrors.transactionValidationError.reimbursementLinkInvalid",
+  ),
+  [transactionErrorCodes.specialStatusInvalid]: translate(
+    "transactionErrors.transactionValidationError.specialStatusInvalid",
+  ),
+  [transactionErrorCodes.typeInvalid]: translate(
+    "transactionErrors.transactionValidationError.typeInvalid",
+  ),
 };
 
 /** `validateTransactionPayments` 校验失败时的文案，供 Service 抛出 ValidationError 使用。 */
@@ -152,8 +183,12 @@ export const transactionPaymentValidationErrorMessages: Record<
 
 /** 编辑 / 删除对象本身不正确时的文案。 */
 export const transactionTargetErrorMessages = {
-  updateInvalid: "编辑对象不正确。",
-  voidInvalid: "删除对象不正确。",
+  updateInvalid: translate(
+    "transactionErrors.transactionTargetError.updateInvalid",
+  ),
+  voidInvalid: translate(
+    "transactionErrors.transactionTargetError.voidInvalid",
+  ),
 } as const;
 
 /** 编辑交易表单解析可能返回的错误码与文案。只按码组合引用，不复制文案。 */
@@ -178,26 +213,56 @@ export const voidTransactionValidationErrorMessages: Record<
 /** 交易模块各层共用的登录、权限、对象存在性与未知失败兜底文案。 */
 export const transactionAccessErrorMessages = {
   authRequired: sharedErrorMessages.authRequired,
-  itemNotFound: "交易明细不存在或已删除。",
-  operationFailed: "交易操作失败，请稍后重试。",
-  permissionDenied: "没有权限执行此交易操作。",
-  recordNotFound: "交易记录不存在或已删除。",
+  itemNotFound: translate(
+    "transactionErrors.transactionAccessError.itemNotFound",
+  ),
+  operationFailed: translate(
+    "transactionErrors.transactionAccessError.operationFailed",
+  ),
+  permissionDenied: translate(
+    "transactionErrors.transactionAccessError.permissionDenied",
+  ),
+  recordNotFound: translate(
+    "transactionErrors.transactionAccessError.recordNotFound",
+  ),
 } as const;
 
 /** 交易写入 RPC 返回业务错误时转换出的文案。 */
 export const transactionWriteErrorMessages = {
-  accountInvalid: "账户信息不正确，请确认后重试。",
-  amountInvalid: "金额格式不正确，请确认后重试。",
-  transferFeeAmountInvalid: "手续费金额无效，请按转出账户币种重新输入。",
-  categoryInvalid: "分类信息不正确，请确认后重试。",
-  dateInvalid: "交易时间不正确，请确认后重试。",
-  incomeLinkCategoryInvalid: "只有收入明细才能关联报销或退款。",
-  incomeLinkConflict: "同一个收入明细不能同时作为退款来源和报销来源。",
-  incomeLinksCreateOnly: "报销关联只能在新建收入交易时设置。",
-  inputInvalid: "交易内容不正确，请确认后重试。",
-  itemsInvalid: "交易明细不正确，请确认后重试。",
-  linkedEditForbidden: "已有关联报销或退款的交易暂不能修改或作废。",
-  merchantInvalid: "商家信息不正确，请确认后重试。",
+  accountInvalid: translate(
+    "transactionErrors.transactionWriteError.accountInvalid",
+  ),
+  amountInvalid: translate(
+    "transactionErrors.transactionWriteError.amountInvalid",
+  ),
+  transferFeeAmountInvalid: translate(
+    "transactionErrors.transactionWriteError.transferFeeAmountInvalid",
+  ),
+  categoryInvalid: translate(
+    "transactionErrors.transactionWriteError.categoryInvalid",
+  ),
+  dateInvalid: translate("transactionErrors.transactionWriteError.dateInvalid"),
+  incomeLinkCategoryInvalid: translate(
+    "transactionErrors.transactionWriteError.incomeLinkCategoryInvalid",
+  ),
+  incomeLinkConflict: translate(
+    "transactionErrors.transactionWriteError.incomeLinkConflict",
+  ),
+  incomeLinksCreateOnly: translate(
+    "transactionErrors.transactionWriteError.incomeLinksCreateOnly",
+  ),
+  inputInvalid: translate(
+    "transactionErrors.transactionWriteError.inputInvalid",
+  ),
+  itemsInvalid: translate(
+    "transactionErrors.transactionWriteError.itemsInvalid",
+  ),
+  linkedEditForbidden: translate(
+    "transactionErrors.transactionWriteError.linkedEditForbidden",
+  ),
+  merchantInvalid: translate(
+    "transactionErrors.transactionWriteError.merchantInvalid",
+  ),
   paymentAccountDuplicate:
     transactionPaymentMessages[transactionErrorCodes.paymentAccountDuplicate],
   paymentAmountRequired:
@@ -214,26 +279,50 @@ export const transactionWriteErrorMessages = {
     ],
   paymentTotalMismatch:
     transactionPaymentMessages[transactionErrorCodes.paymentTotalMismatch],
-  linkExchangeRateMissing: "暂无汇率，无法关联不同币种的原支出。",
-  refundAllocationInvalid: "退款金额不正确，请重新选择退款明细。",
-  refundedItemInvalid: "退款关联的支出明细无效，请重新选择。",
-  refundLinkConstraintInvalid: "退款关联的金额或明细不正确，请确认后重试。",
-  refundLinkDuplicate: "同一退款收入最多只能关联一条支出明细，请刷新后重试。",
-  reimbursementItemUnavailable:
-    "待报销明细已被处理或不属于当前账本，请刷新后重试。",
-  reimbursementLinkExists: "该支出仍有关联的报销收入，请先解除关联。",
-  typeInvalid: "交易类型不正确，请确认后重试。",
+  linkExchangeRateMissing: translate(
+    "transactionErrors.transactionWriteError.linkExchangeRateMissing",
+  ),
+  refundAllocationInvalid: translate(
+    "transactionErrors.transactionWriteError.refundAllocationInvalid",
+  ),
+  refundedItemInvalid: translate(
+    "transactionErrors.transactionWriteError.refundedItemInvalid",
+  ),
+  refundLinkConstraintInvalid: translate(
+    "transactionErrors.transactionWriteError.refundLinkConstraintInvalid",
+  ),
+  refundLinkDuplicate: translate(
+    "transactionErrors.transactionWriteError.refundLinkDuplicate",
+  ),
+  reimbursementItemUnavailable: translate(
+    "transactionErrors.transactionWriteError.reimbursementItemUnavailable",
+  ),
+  reimbursementLinkExists: translate(
+    "transactionErrors.transactionWriteError.reimbursementLinkExists",
+  ),
+  typeInvalid: translate("transactionErrors.transactionWriteError.typeInvalid"),
 } as const;
 
 /** 新增 / 编辑交易时特殊状态与收入关联的业务校验文案。 */
 export const transactionSpecialStatusErrorMessages = {
-  derivedStatusForbidden: "结算派生状态只能由有效退款或报销核销自动判定。",
-  disabled: "当前账本未启用特殊状态功能。",
-  incomeLinkConflict: "同一条收入明细不能同时作为报销和退款。",
-  incomeLinkIncomeOnly: "报销或退款关联只能设置在收入明细上。",
-  incomeLinkSystemCategoryRequired:
-    "退款必须使用系统分类「退款」、报销必须使用系统分类「报销」；普通收入不能使用系统分类。",
-  pendingReimbursementExpenseOnly: "待报销只能用于支出明细。",
+  derivedStatusForbidden: translate(
+    "transactionErrors.transactionSpecialStatusError.derivedStatusForbidden",
+  ),
+  disabled: translate(
+    "transactionErrors.transactionSpecialStatusError.disabled",
+  ),
+  incomeLinkConflict: translate(
+    "transactionErrors.transactionSpecialStatusError.incomeLinkConflict",
+  ),
+  incomeLinkIncomeOnly: translate(
+    "transactionErrors.transactionSpecialStatusError.incomeLinkIncomeOnly",
+  ),
+  incomeLinkSystemCategoryRequired: translate(
+    "transactionErrors.transactionSpecialStatusError.incomeLinkSystemCategoryRequired",
+  ),
+  pendingReimbursementExpenseOnly: translate(
+    "transactionErrors.transactionSpecialStatusError.pendingReimbursementExpenseOnly",
+  ),
 } as const;
 
 /** 交易读取查询专用的稳定错误码，避免仓储里散落字面量。 */
@@ -243,49 +332,105 @@ export const transactionLoadErrorCodes = {
 
 /** 交易读取查询失败时的文案。 */
 export const transactionLoadErrorMessages = {
-  dashboardSummaryLoadFailed: "本月收支汇总加载失败，请稍后重试。",
-  groupSummariesLoadFailed: "交易分组加载失败，请稍后重试。",
-  incomeLinksLoadFailed: "收入关联信息加载失败，请稍后重试。",
-  itemsLoadFailed: "交易明细加载失败，请稍后重试。",
-  linkedItemLoadFailed: "交易明细读取失败，请稍后重试。",
-  membersLoadFailed: "账本成员加载失败，请稍后重试。",
-  multiAccountPaymentSettingLoadFailed:
-    "账本多账户付款设置读取失败，请稍后重试。",
-  paymentsLoadFailed: "付款明细加载失败，请稍后重试。",
-  recordersLoadFailed: "交易记录人信息加载失败，请稍后重试。",
-  recordLoadFailed: "交易记录读取失败，请稍后重试。",
-  recordsLoadFailed: "交易记录加载失败，请稍后重试。",
-  specialStatusSettingLoadFailed: "账本特殊状态设置读取失败，请稍后重试。",
+  dashboardSummaryLoadFailed: translate(
+    "transactionErrors.transactionLoadError.dashboardSummaryLoadFailed",
+  ),
+  groupSummariesLoadFailed: translate(
+    "transactionErrors.transactionLoadError.groupSummariesLoadFailed",
+  ),
+  incomeLinksLoadFailed: translate(
+    "transactionErrors.transactionLoadError.incomeLinksLoadFailed",
+  ),
+  itemsLoadFailed: translate(
+    "transactionErrors.transactionLoadError.itemsLoadFailed",
+  ),
+  linkedItemLoadFailed: translate(
+    "transactionErrors.transactionLoadError.linkedItemLoadFailed",
+  ),
+  membersLoadFailed: translate(
+    "transactionErrors.transactionLoadError.membersLoadFailed",
+  ),
+  multiAccountPaymentSettingLoadFailed: translate(
+    "transactionErrors.transactionLoadError.multiAccountPaymentSettingLoadFailed",
+  ),
+  paymentsLoadFailed: translate(
+    "transactionErrors.transactionLoadError.paymentsLoadFailed",
+  ),
+  recordersLoadFailed: translate(
+    "transactionErrors.transactionLoadError.recordersLoadFailed",
+  ),
+  recordLoadFailed: translate(
+    "transactionErrors.transactionLoadError.recordLoadFailed",
+  ),
+  recordsLoadFailed: translate(
+    "transactionErrors.transactionLoadError.recordsLoadFailed",
+  ),
+  specialStatusSettingLoadFailed: translate(
+    "transactionErrors.transactionLoadError.specialStatusSettingLoadFailed",
+  ),
 } as const;
 
 export const transactionLinkedEditErrorMessages = {
-  targetInvalid: "这笔原支出已不能关联，请重新选择。",
-  deleteForbidden: "该交易包含已关联的退款 / 报销明细，请先解除关联后再删除。",
-  inputInvalid: "关联编辑确认信息不正确，请刷新页面后重试。",
-  itemNotEditable: "该明细当前不属于可受控编辑的退款 / 报销关联。",
-  itemsInvalid: "交易明细不正确，请刷新页面后重试。",
-  itemVersionConflict: "交易明细已被其他操作更新，请刷新后重试。",
-  linkBroken: "分类或收支类型会破坏现有退款 / 报销关联。",
-  specialStatusLocked:
-    "待报销及已结算状态不能直接修改；如需改变业务关系，请先解除关联。",
-  unlinkRequired: "该修改会破坏现有退款 / 报销关联，请先解除关联后再修改。",
-  versionInvalid: "关联明细版本信息缺失或已过期，请刷新页面后重试。",
+  targetInvalid: translate(
+    "transactionErrors.transactionLinkedEditError.targetInvalid",
+  ),
+  deleteForbidden: translate(
+    "transactionErrors.transactionLinkedEditError.deleteForbidden",
+  ),
+  inputInvalid: translate(
+    "transactionErrors.transactionLinkedEditError.inputInvalid",
+  ),
+  itemNotEditable: translate(
+    "transactionErrors.transactionLinkedEditError.itemNotEditable",
+  ),
+  itemsInvalid: translate(
+    "transactionErrors.transactionLinkedEditError.itemsInvalid",
+  ),
+  itemVersionConflict: translate(
+    "transactionErrors.transactionLinkedEditError.itemVersionConflict",
+  ),
+  linkBroken: translate(
+    "transactionErrors.transactionLinkedEditError.linkBroken",
+  ),
+  specialStatusLocked: translate(
+    "transactionErrors.transactionLinkedEditError.specialStatusLocked",
+  ),
+  unlinkRequired: translate(
+    "transactionErrors.transactionLinkedEditError.unlinkRequired",
+  ),
+  versionInvalid: translate(
+    "transactionErrors.transactionLinkedEditError.versionInvalid",
+  ),
 } as const;
 
 /** 交易 Server Action 的未知异常兜底与类型指定错误文案。 */
 export const transactionActionErrorMessages = {
-  createFailed: "交易新增失败，请稍后重试。",
-  transferUpdateFailed: "转账更新失败，请稍后重试。",
-  typeInvalid: "交易类型指定不正确，请刷新页面后重试。",
-  updateFailed: "交易更新失败，请稍后重试。",
-  voidFailed: "交易删除失败，请稍后重试。",
+  createFailed: translate(
+    "transactionErrors.transactionActionError.createFailed",
+  ),
+  transferUpdateFailed: translate(
+    "transactionErrors.transactionActionError.transferUpdateFailed",
+  ),
+  typeInvalid: translate(
+    "transactionErrors.transactionActionError.typeInvalid",
+  ),
+  updateFailed: translate(
+    "transactionErrors.transactionActionError.updateFailed",
+  ),
+  voidFailed: translate("transactionErrors.transactionActionError.voidFailed"),
 } as const;
 
 /** 记账后台上传（#1270）的错误文案。 */
 export const queuedTransactionErrorMessages = {
-  inputInvalid: "上传内容不完整，请放弃这笔后重新记账。",
-  ledgerChanged: "这笔记录属于其他账本，请切换回原来的账本后重试。",
-  lookupFailed: "确认上传结果失败，请稍后重试。",
+  inputInvalid: translate(
+    "transactionErrors.queuedTransactionError.inputInvalid",
+  ),
+  ledgerChanged: translate(
+    "transactionErrors.queuedTransactionError.ledgerChanged",
+  ),
+  lookupFailed: translate(
+    "transactionErrors.queuedTransactionError.lookupFailed",
+  ),
 } as const;
 
 /**
@@ -306,19 +451,29 @@ export function toTransactionActionErrorCode(
 }
 
 export const transactionLinkedEditErrorTitles = {
-  deleteForbidden: "无法删除已关联明细",
+  deleteForbidden: translate(
+    "transactionErrors.transactionLinkedEditErrorTitles.deleteForbidden",
+  ),
 } as const;
 
 export const balanceAdjustmentErrorMessages = {
-  archivedAccount: "该账户已删除，无法撤销余额调整",
-  archivedCreate: "该账户已删除，无法导入余额变更。",
-  amountInvalid: "余额变更金额必须非零、绝对值小于 1 万亿且最多两位小数。",
-  invalid: "余额调整记录不正确，请刷新页面后重试。",
+  archivedAccount: translate(
+    "transactionErrors.balanceAdjustmentError.archivedAccount",
+  ),
+  archivedCreate: translate(
+    "transactionErrors.balanceAdjustmentError.archivedCreate",
+  ),
+  amountInvalid: translate(
+    "transactionErrors.balanceAdjustmentError.amountInvalid",
+  ),
+  invalid: translate("transactionErrors.balanceAdjustmentError.invalid"),
   dateInvalid:
     transactionValidationErrorMessages[transactionErrorCodes.dateInvalid],
   noteTooLong:
     transactionValidationErrorMessages[transactionErrorCodes.noteTooLong],
-  updateFailed: "余额调整更新失败，请稍后重试。",
+  updateFailed: translate(
+    "transactionErrors.balanceAdjustmentError.updateFailed",
+  ),
 } as const;
 
 /** 拍照记账 AI 识别（#1517）。 */
@@ -327,11 +482,11 @@ export const receiptAiErrorCodes = {
   failed: "receipt_ai_failed",
 } as const;
 export const receiptAiErrorMessages = {
-  unavailable: "AI 识别暂时不能用。",
-  failed: "AI 识别失败。",
+  unavailable: translate("transactionErrors.receiptAiError.unavailable"),
+  failed: translate("transactionErrors.receiptAiError.failed"),
 } as const;
 
 export const merchantEntryErrorMessages = {
-  invalid: "商家记账查询参数不正确。",
-  loadFailed: "商家记账建议加载失败，请稍后重试。",
+  invalid: translate("transactionErrors.merchantEntryError.invalid"),
+  loadFailed: translate("transactionErrors.merchantEntryError.loadFailed"),
 } as const;

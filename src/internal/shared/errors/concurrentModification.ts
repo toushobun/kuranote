@@ -1,4 +1,5 @@
 import { ConflictError } from "internal/shared/errors/appError";
+import { translate } from "i18n/translate";
 
 /**
  * 并发修改冲突（死锁、序列化失败）的唯一权威定义。
@@ -6,8 +7,9 @@ import { ConflictError } from "internal/shared/errors/appError";
  */
 export const concurrentModificationErrorCode = "concurrent_modification";
 
-export const concurrentModificationErrorMessage =
-  "数据正在被其他操作修改，请稍后重试。";
+export const concurrentModificationErrorMessage = translate(
+  "concurrentModificationErrors.concurrentModificationErrorMessage",
+);
 
 export function createConcurrentModificationError(): ConflictError {
   return new ConflictError(

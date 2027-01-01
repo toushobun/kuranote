@@ -6,6 +6,7 @@ import {
   ledgerPlaceholderMemberErrorCodes,
   ledgerPlaceholderMemberErrorMessages,
 } from "internal/ledger/errors/ledgerPlaceholderMember";
+import { translate } from "i18n/translate";
 
 export const ledgerSettingsErrorCodes = {
   deleteForbidden: "ledger_delete_forbidden",
@@ -37,55 +38,93 @@ export const ledgerSettingsErrorMessages: Record<
   LedgerSettingsErrorCode,
   string
 > = {
-  [ledgerSettingsErrorCodes.deleteForbidden]: "只有账本所有者可以删除此账本。",
-  [ledgerSettingsErrorCodes.deleteNotCompleted]: "创建中的账本请使用放弃创建。",
-  [ledgerSettingsErrorCodes.deleteNameMismatch]:
-    "输入的账本名不一致，请重新确认。",
-  [ledgerSettingsErrorCodes.deleteFailed]: "账本删除失败，请稍后重试。",
-  [ledgerSettingsErrorCodes.deleteImpactFailed]:
-    "删除影响读取失败，请稍后重试。",
+  [ledgerSettingsErrorCodes.deleteForbidden]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.deleteForbidden",
+  ),
+  [ledgerSettingsErrorCodes.deleteNotCompleted]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.deleteNotCompleted",
+  ),
+  [ledgerSettingsErrorCodes.deleteNameMismatch]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.deleteNameMismatch",
+  ),
+  [ledgerSettingsErrorCodes.deleteFailed]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.deleteFailed",
+  ),
+  [ledgerSettingsErrorCodes.deleteImpactFailed]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.deleteImpactFailed",
+  ),
   [ledgerSettingsErrorCodes.authRequired]:
     ledgerCreateErrorMessages[ledgerCreateErrorCodes.authRequired],
-  [ledgerSettingsErrorCodes.currencyInvalid]:
-    "默认货币必须是 3 位大写字母，例如 JPY。",
+  [ledgerSettingsErrorCodes.currencyInvalid]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.currencyInvalid",
+  ),
   [ledgerSettingsErrorCodes.displayColorInvalid]:
     ledgerCreateErrorMessages[ledgerCreateErrorCodes.displayColorInvalid],
   [ledgerSettingsErrorCodes.displayNamePlaceholderConflict]:
     ledgerPlaceholderMemberErrorMessages[
       ledgerPlaceholderMemberErrorCodes.placeholderNameConflict
     ],
-  [ledgerSettingsErrorCodes.displayNameRequired]: "请输入当前账本昵称。",
-  [ledgerSettingsErrorCodes.displayNameTooLong]:
-    "当前账本昵称不能超过 100 个字符。",
-  [ledgerSettingsErrorCodes.ledgerInvalid]: "账本指定不正确。",
-  [ledgerSettingsErrorCodes.memberInvalid]: "成员指定不正确。",
-  [ledgerSettingsErrorCodes.multiAccountPaymentHasRecords]:
-    "账本内仍有使用多个账户的记录，请先把这些记录改为单个账户后再关闭该功能。",
+  [ledgerSettingsErrorCodes.displayNameRequired]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.displayNameRequired",
+  ),
+  [ledgerSettingsErrorCodes.displayNameTooLong]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.displayNameTooLong",
+  ),
+  [ledgerSettingsErrorCodes.ledgerInvalid]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.ledgerInvalid",
+  ),
+  [ledgerSettingsErrorCodes.memberInvalid]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.memberInvalid",
+  ),
+  [ledgerSettingsErrorCodes.multiAccountPaymentHasRecords]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.multiAccountPaymentHasRecords",
+  ),
   [ledgerSettingsErrorCodes.nameRequired]:
     ledgerCreateErrorMessages[ledgerCreateErrorCodes.nameRequired],
   [ledgerSettingsErrorCodes.nameTooLong]:
     ledgerCreateErrorMessages[ledgerCreateErrorCodes.nameTooLong],
-  [ledgerSettingsErrorCodes.permissionDenied]:
-    "你没有权限修改该账本或成员设置。",
-  [ledgerSettingsErrorCodes.roleInvalid]: "成员权限指定不正确。",
-  [ledgerSettingsErrorCodes.specialStatusHasActiveItems]:
-    "账本内仍有退款/报销关联或处于报销流程的明细，请先处理完成后再关闭该功能。",
-  [ledgerSettingsErrorCodes.updateFailed]:
-    "账本设置保存失败。请确认内容后稍后重试。",
+  [ledgerSettingsErrorCodes.permissionDenied]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.permissionDenied",
+  ),
+  [ledgerSettingsErrorCodes.roleInvalid]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.roleInvalid",
+  ),
+  [ledgerSettingsErrorCodes.specialStatusHasActiveItems]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.specialStatusHasActiveItems",
+  ),
+  [ledgerSettingsErrorCodes.updateFailed]: translate(
+    "ledgerSettingsErrors.ledgerSettingsError.updateFailed",
+  ),
 };
 
 /** 账本设置与成员读取查询失败时的文案。 */
 export const ledgerSettingsLoadErrorMessages = {
-  ledgerLoadFailed: "账本信息读取失败，请稍后重试。",
-  memberDisplaySettingsLoadFailed: "账本成员显示设置加载失败，请稍后重试。",
-  memberProfilesLoadFailed: "账本成员资料加载失败，请稍后重试。",
-  memberRoleInvalid: "账本成员资料格式异常，请稍后重试。",
-  memberRoleLoadFailed: "账本成员权限读取失败，请稍后重试。",
-  membersLoadFailed: "账本成员加载失败，请稍后重试。",
+  ledgerLoadFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsLoadError.ledgerLoadFailed",
+  ),
+  memberDisplaySettingsLoadFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsLoadError.memberDisplaySettingsLoadFailed",
+  ),
+  memberProfilesLoadFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsLoadError.memberProfilesLoadFailed",
+  ),
+  memberRoleInvalid: translate(
+    "ledgerSettingsErrors.ledgerSettingsLoadError.memberRoleInvalid",
+  ),
+  memberRoleLoadFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsLoadError.memberRoleLoadFailed",
+  ),
+  membersLoadFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsLoadError.membersLoadFailed",
+  ),
 } as const;
 
 /** 账本设置写入查询失败时的文案。 */
 export const ledgerSettingsWriteErrorMessages = {
-  baseSettingsUpdateFailed: "账本设置保存失败，请稍后重试。",
-  memberSettingsUpdateFailed: "账本成员设置保存失败，请稍后重试。",
+  baseSettingsUpdateFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsWriteError.baseSettingsUpdateFailed",
+  ),
+  memberSettingsUpdateFailed: translate(
+    "ledgerSettingsErrors.ledgerSettingsWriteError.memberSettingsUpdateFailed",
+  ),
 } as const;
