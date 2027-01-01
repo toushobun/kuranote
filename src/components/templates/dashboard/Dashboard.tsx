@@ -15,7 +15,6 @@ import type { MouseEvent, ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
-import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
@@ -523,7 +522,7 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
       href: routePaths.repeatEntry,
       icon: <ReplayRoundedIcon fontSize="small" />,
       id: "repeat-entry",
-      label: repeatEntryMessages.title,
+      label: translate("repeatEntry.title"),
       requiresLedger: true,
     },
     {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
-import { merchantPresetMessages as messages } from "config/merchantPresetMessages";
+import { translate } from "i18n/translate";
 import { LoadingState } from "molecules/ui/LoadingState";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
@@ -43,17 +43,23 @@ export function MerchantPresetLauncher({
     <>
       {!state.error ? (
         <WizardDialog
-          closeLabel={messages.close}
-          title={messages.title}
+          closeLabel={translate("merchantPreset.close")}
+          title={translate("merchantPreset.title")}
           onClose={onClose}
           open
         >
           <WizardStepLayout actions={null}>
-            <LoadingState description={null} title={messages.loading} />
+            <LoadingState
+              description={null}
+              title={translate("merchantPreset.loading")}
+            />
           </WizardStepLayout>
         </WizardDialog>
       ) : null}
-      <ActionFailureFeedback state={state} title={messages.loadFailureTitle} />
+      <ActionFailureFeedback
+        state={state}
+        title={translate("merchantPreset.loadFailureTitle")}
+      />
     </>
   );
 }

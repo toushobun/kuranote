@@ -11,7 +11,6 @@ import { useSearchParams } from "next/navigation";
 import { type MouseEvent, type ReactNode, useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
-import { type StatisticsRankingKind } from "config/statisticsMessages";
 import { translate } from "i18n/translate";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { getTransactionListReturnTo } from "lib/navigation/transactionReturnTo";
@@ -23,7 +22,11 @@ import { StatisticsShareChart } from "organisms/statistics/StatisticsShareChart/
 import { StatisticsSummaryCard } from "organisms/statistics/StatisticsSummaryCard/StatisticsSummaryCard";
 import { statisticsTitleSx } from "organisms/statistics/statisticsStyles";
 import { designTokens } from "theme/theme";
-import type { StatisticsFlowType, StatisticsViewData } from "types/statistics";
+import type {
+  StatisticsFlowType,
+  StatisticsRankingKind,
+  StatisticsViewData,
+} from "types/statistics";
 import { buildShareSlices } from "utils/statistics";
 
 import {

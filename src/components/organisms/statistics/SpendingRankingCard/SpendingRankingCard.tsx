@@ -4,9 +4,11 @@ import { useState } from "react";
 
 import { categoryDetailHref, merchantDetailHref } from "config/paths";
 import { translate } from "i18n/translate";
-import type { StatisticsRankingKind } from "config/statisticsMessages";
 import { StatisticsRankingCard } from "organisms/statistics/StatisticsRankingCard/StatisticsRankingCard";
-import type { StatisticsRankItem } from "types/statistics";
+import type {
+  StatisticsRankingKind,
+  StatisticsRankItem,
+} from "types/statistics";
 
 type SpendingRankingCardProps = {
   categoryRanking: readonly StatisticsRankItem[];

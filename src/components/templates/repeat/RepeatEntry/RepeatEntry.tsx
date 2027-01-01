@@ -13,7 +13,7 @@ import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { repeatEntryHref, routePaths, transactionCopyHref } from "config/paths";
-import { repeatEntryMessages as m } from "config/repeatEntryMessages";
+import { translate } from "i18n/translate";
 import type { FrequentMerchant } from "internal/transaction";
 import {
   merchantRepeatPeriods,
@@ -77,8 +77,11 @@ export function RepeatEntryTemplate({
   return (
     <SettingsPageLayout
       stickyHeader
-      back={{ href: routePaths.dashboard, label: m.backToHome }}
-      title={m.title}
+      back={{
+        href: routePaths.dashboard,
+        label: translate("repeatEntry.backToHome"),
+      }}
+      title={translate("repeatEntry.title")}
     >
       <Stack spacing={1.5}>
         <RepeatMerchantCard
@@ -97,7 +100,10 @@ export function RepeatEntryTemplate({
             {pending ? (
               <RepeatPatternListSkeleton />
             ) : patterns.length > 0 ? (
-              <DataItemCardList aria-label={m.patterns} component="section">
+              <DataItemCardList
+                aria-label={translate("repeatEntry.patterns")}
+                component="section"
+              >
                 {patterns.map((pattern) => (
                   <RepeatPatternRow
                     href={transactionCopyHref({
@@ -122,11 +128,11 @@ export function RepeatEntryTemplate({
                         show({ merchant: shown.merchant, period: "1y" })
                       }
                     >
-                      {m.showYear}
+                      {translate("repeatEntry.showYear")}
                     </Button>
                   )
                 }
-                title={m.empty(shown.period)}
+                title={translate("repeatEntry.empty", { period: shown.period })}
               />
             )}
           </>
@@ -179,10 +185,12 @@ export function RepeatMerchantCard({
           />
         ) : null}
         <Typography noWrap sx={merchantNameSx}>
-          {merchant ? merchant.name : m.pickMerchant}
+          {merchant ? merchant.name : translate("repeatEntry.pickMerchant")}
         </Typography>
         {merchant ? (
-          <Typography sx={changeMerchantSx}>{m.changeMerchant}</Typography>
+          <Typography sx={changeMerchantSx}>
+            {translate("repeatEntry.changeMerchant")}
+          </Typography>
         ) : null}
         <ChevronRightRoundedIcon sx={{ color: "text.secondary" }} />
       </ButtonBase>
@@ -200,9 +208,9 @@ export function RepeatPeriodTabs({
 }) {
   return (
     <SegmentTabs
-      ariaLabel={m.periodTabs}
+      ariaLabel={translate("repeatEntry.periodTabs")}
       items={merchantRepeatPeriods.map((period) => ({
-        label: m.periodLabels[period],
+        label: translate(`repeatEntry.periodLabels.${period}`),
         value: period,
       }))}
       value={value}
@@ -217,7 +225,10 @@ const skeletonRows = ["a", "b", "c", "d"];
 
 export function RepeatPatternListSkeleton() {
   return (
-    <DataItemCardList aria-label={m.loading} role="status">
+    <DataItemCardList
+      aria-label={translate("repeatEntry.loading")}
+      role="status"
+    >
       {skeletonRows.map((key) => (
         <Skeleton
           height={70}

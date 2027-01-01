@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Image from "next/image";
 
-import { formatMonthOverMonthLabel } from "config/statisticsMessages";
+import { formatMonthOverMonthLabel } from "utils/statisticsLabels";
 import { translate } from "i18n/translate";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { SectionCard } from "molecules/ui/SectionCard";

@@ -8,7 +8,6 @@ import { useState } from "react";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { translate } from "i18n/translate";
-import { regionPresetMessages } from "config/regionPresetMessages";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { ListRowButton } from "molecules/ui/ListRowButton";
 import type {
@@ -53,7 +52,7 @@ export function MerchantMergePickList({
         caption: [
           preset.tagNames.join("、"),
           preset.regions
-            .map((region) => regionPresetMessages.names[region])
+            .map((region) => translate(`regionPreset.names.${region}`))
             .join("、"),
         ]
           .filter(Boolean)

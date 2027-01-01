@@ -1,4 +1,3 @@
-import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 
@@ -8,14 +7,14 @@ const transactionBack = {
 };
 
 export const noLedgerMessages = {
-  title: "还没有账本",
-  notCreated: "未创建",
+  title: translate("noLedger.title"),
+  notCreated: translate("noLedger.notCreated"),
   pages: {
     transactions: {
       title: translate("transaction.page.title"),
     },
     transactionSearch: {
-      title: "搜索记录",
+      title: translate("noLedger.transactionSearchTitle"),
       back: transactionBack,
     },
     transactionNew: {
@@ -37,10 +36,10 @@ export const noLedgerMessages = {
       },
     },
     repeatEntry: {
-      title: repeatEntryMessages.title,
+      title: translate("repeatEntry.title"),
       back: {
         href: routePaths.dashboard,
-        label: repeatEntryMessages.backToHome,
+        label: translate("repeatEntry.backToHome"),
       },
     },
     accounts: {

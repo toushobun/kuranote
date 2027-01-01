@@ -1,4 +1,11 @@
 export const statistics = {
+  labels: {
+    monthOverMonth: "比上月 {direction, select, down {↓} other {↑}}{percent}%",
+    monthOverMonthFlat: "比上月 持平",
+    transactionCount: "{count} 笔",
+    dayLabel: "{day}日",
+    dailyTrendAria: "{title}，最多的是 {day} 日 {amount}",
+  },
   page: {
     title: "统计",
     monthSwitcher: {
