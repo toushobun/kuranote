@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n=e((()=>{t=`min(32px, env(safe-area-inset-top, 0px))`}));export{t as n,n as t};
