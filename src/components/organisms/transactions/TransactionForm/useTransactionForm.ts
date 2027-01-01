@@ -1,4 +1,5 @@
 "use client";
+import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import {
   adjustLinkCandidate,
@@ -77,6 +78,7 @@ import {
   getFirstEnabledCategoryId,
   getMissingIncomeLinkKind,
   isValidMoneyText,
+  isValidTemplateFormItem,
   isValidTransactionFormItem,
 } from "./TransactionForm.utils";
 
@@ -95,6 +97,7 @@ export function useTransactionForm({
   merchantOptions,
   onPickerItemCommit,
 }: UseTransactionFormOptions) {
+  const templateMode = useReceiptTemplateMode();
   const offsetEntry = useTransactionOffsetEntry();
   const initialOffsetCandidates = offsetEntry
     ? offsetEntryCandidates(offsetEntry)
@@ -497,7 +500,9 @@ export function useTransactionForm({
     allDisplayItems.length > 0 &&
     allDisplayItems.every(
       (item) =>
-        isValidTransactionFormItem(item, selectedAccount?.currency) &&
+        (templateMode
+          ? isValidTemplateFormItem(item, selectedAccount?.currency)
+          : isValidTransactionFormItem(item, selectedAccount?.currency)) &&
         !getMissingIncomeLinkKind({
           ...item,
           category: categoryById.get(item.categoryId),

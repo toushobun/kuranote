@@ -63,9 +63,25 @@ describe("templateFromForm", () => {
     });
   });
 
-  it("金额没填时不能保存", () => {
-    expect(templateFromForm(normalForm([""])).ok).toBe(false);
-    expect(templateFromForm(transferForm("")).ok).toBe(false);
+  it("分类、金额空着时存成待输入（null），转账金额空着存成 0", () => {
+    const form = normalForm([]);
+    form.append("itemCategoryId", "");
+    form.append("itemAmount", "");
+    form.append("itemCategoryId", id(3));
+    form.append("itemAmount", "500");
+    expect(templateFromForm(form)).toMatchObject({
+      ok: true,
+      template: {
+        items: [
+          { amount: null, categoryId: null },
+          { amount: 500, categoryId: id(3) },
+        ],
+      },
+    });
+    expect(templateFromForm(transferForm(""))).toMatchObject({
+      ok: true,
+      template: { transferAmount: 0 },
+    });
   });
 });
 
@@ -118,6 +134,24 @@ describe("templateToDraft / templateAmount", () => {
     ).toMatchObject({
       kind: "normal",
       values: { items: [{ amount: "" }, { amount: "50" }] },
+    });
+  });
+
+  it("待输入的明细带回小票时分类、金额都空着", () => {
+    expect(
+      templateToDraft(
+        {
+          items: [{ amount: null, categoryId: null, specialStatus: null }],
+          merchantId: null,
+          note: null,
+          payments: [{ accountId: id(1), amount: null }],
+          type: "expense",
+        },
+        "2026-12-28T00:00:00+09:00",
+      ),
+    ).toMatchObject({
+      kind: "normal",
+      values: { items: [{ amount: "", categoryId: "" }] },
     });
   });
 

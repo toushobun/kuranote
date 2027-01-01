@@ -8,6 +8,7 @@ import {
   recurringHolidayShifts,
 } from "internal/recurring/entity/recurringSchedule";
 import {
+  isCompleteRecurringTemplate,
   recurringNameMaxLength,
   type RecurringEntryInput,
   type RecurringTemplate,
@@ -55,8 +56,8 @@ export const recurringTemplateSchema = z.discriminatedUnion("type", [
     items: z
       .array(
         z.object({
-          categoryId: z.uuid(),
-          amount,
+          categoryId: z.uuid().nullable(),
+          amount: amount.nullable(),
           specialStatus: z.enum(["pendingReimbursement"]).nullable(),
         }),
       )
@@ -92,12 +93,10 @@ export const recurringEntryInputSchema = z
     schedule: recurringScheduleSchema,
     template: recurringTemplateSchema,
   })
-  // 转账 0 只能「提醒我记账」时再填，不能自动记下。
+  // 内容没填完整（待输入、转账 0）只能「提醒我记账」时再填，不能自动记下。
   .refine(
     (input) =>
-      input.dueAction !== "auto" ||
-      input.template.type !== "transfer" ||
-      input.template.transferAmount > 0,
+      input.dueAction !== "auto" || isCompleteRecurringTemplate(input.template),
     { path: ["dueAction"] },
   ) satisfies z.ZodType<RecurringEntryInput>;
 

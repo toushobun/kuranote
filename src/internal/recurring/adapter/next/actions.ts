@@ -47,7 +47,7 @@ export async function saveRecurringEntry(
     !parsed.success &&
     parsed.error.issues.every((issue) => issue.path[0] === "dueAction")
   ) {
-    return createErrorState(recurringErrorMessages.autoZeroTransfer);
+    return createErrorState(recurringErrorMessages.autoIncomplete);
   }
   if (!parsed.success || (id !== null && !idSchema.safeParse(id).success)) {
     return createErrorState(recurringErrorMessages.inputInvalid);

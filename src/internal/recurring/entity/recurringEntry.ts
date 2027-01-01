@@ -5,20 +5,23 @@ import type {
   RecurringSchedule,
 } from "./recurringSchedule";
 
-/** 普通记录的内容（不含日期）。金额可以是 0（每次不一样，提醒记账时再填）。 */
+/**
+ * 普通记录的内容（不含日期）。
+ * 「提醒我记账」时明细的分类、金额可以先空着（null = 待输入），记账时再填；「自动记下」必须填好。
+ */
 export type RecurringNormalTemplate = {
   type: "expense" | "income";
   merchantId: string | null;
   note: string | null;
   items: {
-    categoryId: string;
-    amount: number;
+    categoryId: string | null;
+    amount: number | null;
     specialStatus: "pendingReimbursement" | null;
   }[];
   payments: TransactionPayment[];
 };
 
-/** 账户周转（信用卡还款等）的内容（不含日期）。 */
+/** 账户周转（信用卡还款等）的内容（不含日期）。金额 0 = 待输入。 */
 export type RecurringTransferTemplate = {
   type: "transfer";
   accountId: string;
@@ -32,6 +35,14 @@ export type RecurringTransferTemplate = {
 export type RecurringTemplate =
   | RecurringNormalTemplate
   | RecurringTransferTemplate;
+
+/** 内容都填好了（「自动记下」的条件）：明细都有分类和金额，转账金额大于 0。 */
+export function isCompleteRecurringTemplate(template: RecurringTemplate) {
+  if (template.type === "transfer") return template.transferAmount > 0;
+  return template.items.every(
+    (item) => item.categoryId !== null && item.amount !== null,
+  );
+}
 
 /** 自动记下的时间（当地时间 HH:MM）。 */
 export const recurringDefaultAutoTime = "12:00";

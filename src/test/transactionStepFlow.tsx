@@ -45,9 +45,13 @@ export async function addEntryPaymentAccount(name = "PayPay JPY") {
 
 export function renderTransactionFlow(
   overrides: Partial<TransactionStepFlowProps> = {},
+  wrap: (ui: ReactElement) => ReactElement = (ui) => ui,
 ) {
   const props = { ...flowFixture, ...createFlowCallbacks(), ...overrides };
-  return { ...renderEntryComponent(<TransactionStepFlow {...props} />), props };
+  return {
+    ...renderEntryComponent(wrap(<TransactionStepFlow {...props} />)),
+    props,
+  };
 }
 
 export async function selectEntryMerchant(

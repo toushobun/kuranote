@@ -9,6 +9,8 @@ import {
   isPaymentAccountSelectable,
 } from "../TransactionPaymentFields/useTransactionPaymentFields";
 import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { isValidMoneyText } from "utils/transactionAmountInput";
+import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { useReceiptIssueCheck } from "organisms/transactions/ReceiptParts/useReceiptIssueCheck";
 import { exceedsCurrencyDecimalPlaces } from "utils/transactionAmountInput";
 import type { TransactionAccountOption } from "types/transactions";
@@ -30,11 +32,16 @@ export function useTransactionConfirmStep(
   const missingLinkedItems = form.itemSummaries.filter((item) =>
     getMissingIncomeLinkKind(item),
   );
-  const invalidItems = form.itemSummaries.filter(
-    (item) =>
-      !item.category ||
-      !isValidTransactionFormItem(item, currency) ||
-      !!getMissingIncomeLinkKind(item),
+  // 定期记账的内容：明细的分类、金额可以先空着（待输入），填了的才检查。
+  const templateMode = useReceiptTemplateMode();
+  const invalidItems = form.itemSummaries.filter((item) =>
+    templateMode
+      ? (item.amount.trim() !== "" &&
+          !isValidMoneyText(item.amount, { currency })) ||
+        !!getMissingIncomeLinkKind(item)
+      : !item.category ||
+        !isValidTransactionFormItem(item, currency) ||
+        !!getMissingIncomeLinkKind(item),
   );
   // 换币种后小数位超出的金额单独提示，点一下重新输入。
   const excessDecimalItems = invalidItems.filter((item) =>

@@ -3,6 +3,7 @@ setupGuardHistoryMock();
 
 import Button from "@mui/material/Button";
 import { saveAndLeaveField } from "config/unsavedChanges";
+import { ReceiptTemplateModeProvider } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { themeColorTokens } from "theme/themeColorTokens";
@@ -454,6 +455,25 @@ describe("TransactionConfirmStep", () => {
     expect(line("编辑明细 1")).not.toHaveAttribute("data-invalid");
     click("保存记账");
     expect(line("编辑明细 1")).toHaveAttribute("data-invalid", "true");
+  });
+
+  it("定期记账的内容：明细分类、金额空着也能保存", async () => {
+    const action = vi.fn(async () => ({}));
+    await renderConfirmFlow(
+      {
+        action,
+        itemsOptions: {
+          ...receiptItemsOptions,
+          initialItems: [{ categoryId: "", amount: "" }],
+        },
+      },
+      (ui) => <ReceiptTemplateModeProvider>{ui}</ReceiptTemplateModeProvider>,
+    );
+    const submitted = vi.fn((event: Event) => event.defaultPrevented);
+    transactionForm().addEventListener("submit", (event) => submitted(event));
+    click("保存记账");
+    expect(line("编辑明细 1")).not.toHaveAttribute("data-invalid");
+    expect(submitted).toHaveReturnedWith(false);
   });
 
   it("只读小票也按大分类显示小计", () => {
