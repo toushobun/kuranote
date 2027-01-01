@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { expect } from "vitest";
 import { fireEvent, screen, within } from "@testing-library/react";
 import {
@@ -14,6 +15,7 @@ import type {
 
 export async function renderConfirmFlow(
   overrides: Partial<TransactionStepFlowProps> = {},
+  wrap?: (ui: ReactElement) => ReactElement,
 ) {
   const itemsOptions = {
     ...(overrides.itemsOptions ?? receiptFlowFixture.itemsOptions),
@@ -25,14 +27,17 @@ export async function renderConfirmFlow(
       receiptFlowFixture.itemsOptions?.categoryOptions ??
       [],
   };
-  const view = renderTransactionFlow({
-    ...receiptFlowFixture,
-    ...overrides,
-    itemsOptions,
-    suggestionsMerchantId:
-      overrides.suggestionsMerchantId ??
-      (itemsOptions.initialItems?.length ? undefined : "seven"),
-  });
+  const view = renderTransactionFlow(
+    {
+      ...receiptFlowFixture,
+      ...overrides,
+      itemsOptions,
+      suggestionsMerchantId:
+        overrides.suggestionsMerchantId ??
+        (itemsOptions.initialItems?.length ? undefined : "seven"),
+    },
+    wrap,
+  );
   await selectEntryMerchant("7-Eleven");
   return view;
 }

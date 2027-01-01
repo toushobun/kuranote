@@ -7,6 +7,7 @@ export type {
   RecurringTransferTemplate,
 } from "internal/recurring/entity/recurringEntry";
 export {
+  isCompleteRecurringTemplate,
   recurringDefaultAutoTime,
   recurringNameMaxLength,
 } from "internal/recurring/entity/recurringEntry";

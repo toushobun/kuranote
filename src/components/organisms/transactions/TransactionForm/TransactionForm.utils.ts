@@ -131,3 +131,11 @@ export function isValidTransactionFormItem(
 ) {
   return item.categoryId.length > 0 && isValidMoneyText(item.amount, currency);
 }
+
+/** 定期记账的内容：分类、金额可以先空着（待输入），填了的金额要有效。 */
+export function isValidTemplateFormItem(
+  item: TransactionFormItem,
+  currency?: string,
+) {
+  return !item.amount.trim() || isValidMoneyText(item.amount, currency);
+}

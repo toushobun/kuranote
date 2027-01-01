@@ -34,6 +34,26 @@ describe("recurringEntryInputSchema", () => {
     expect(recurringEntryInputSchema.safeParse(input).success).toBe(true);
   });
 
+  it("明细待输入时只能提醒我记账", () => {
+    const normal = {
+      ...input,
+      template: {
+        items: [{ amount: null, categoryId: null, specialStatus: null }],
+        merchantId: null,
+        note: null,
+        payments: [
+          { accountId: "00000000-0000-4000-8000-000000000001", amount: null },
+        ],
+        type: "expense",
+      },
+    };
+    expect(recurringEntryInputSchema.safeParse(normal).success).toBe(true);
+    expect(
+      recurringEntryInputSchema.safeParse({ ...normal, dueAction: "auto" })
+        .success,
+    ).toBe(false);
+  });
+
   it("金额 0 的转账不能自动记下", () => {
     const result = recurringEntryInputSchema.safeParse({
       ...input,

@@ -145,6 +145,24 @@ describe("RecurringScheduleForm", () => {
     expect(screen.queryByText("尚未保存")).toBeNull();
   });
 
+  it("自动记下时内容要填完整", async () => {
+    const { saveAction } = renderForm({
+      initial: {
+        ...draftOf(cardEntry),
+        dueAction: "auto",
+        template:
+          cardEntry.template.type === "transfer"
+            ? { ...cardEntry.template, transferAmount: 0 }
+            : cardEntry.template,
+      },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+    expect(
+      await screen.findByText("自动记下要把金额和明细都填好。"),
+    ).toBeVisible();
+    expect(saveAction).not.toHaveBeenCalled();
+  });
+
   it("新增时没设内容不能保存", async () => {
     const { saveAction } = renderForm({
       initial: { ...draftOf(cardEntry), template: null },

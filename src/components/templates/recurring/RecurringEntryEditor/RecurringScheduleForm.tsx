@@ -25,6 +25,7 @@ import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionB
 import { recurringListDoneHref, routePaths } from "config/paths";
 import { recurringMessages as m } from "config/recurringMessages";
 import {
+  isCompleteRecurringTemplate,
   recurringDueActions,
   recurringFrequencies,
   recurringHolidayCountries,
@@ -143,6 +144,10 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
     const template = draft.template;
     if (!template) {
       setError(m.contentRequired);
+      return false;
+    }
+    if (draft.dueAction === "auto" && !isCompleteRecurringTemplate(template)) {
+      setError(m.autoIncomplete);
       return false;
     }
     setSaving(true);

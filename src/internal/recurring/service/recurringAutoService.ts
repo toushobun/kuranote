@@ -62,11 +62,22 @@ export async function runRecurringAutoEntries({
       entry.generateFrom,
       lastDue,
     ).filter((date) => !handled.has(`${entry.id}:${date}`));
+    const payload = toRecurringRpcPayload(entry.template);
+    if (payload === null) {
+      // 内容没填完整的留在待记账里（保存时已挡住，这里只是保险）。
+      if (dueDates.length > 0) {
+        summary.failed += dueDates.length;
+        logger.error("[recurring] auto entry incomplete", {
+          recurringEntryId: entry.id,
+        });
+      }
+      continue;
+    }
     for (const dueDate of dueDates) {
       try {
         const recordId = await repository.createTransaction({
           dueDate,
-          payload: toRecurringRpcPayload(entry.template),
+          payload,
           recurringEntryId: entry.id,
           transactionAt: dueDateTransactionAt(country, dueDate, entry.autoTime),
         });

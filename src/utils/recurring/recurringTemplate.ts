@@ -12,27 +12,56 @@ type TemplateResult =
   | { ok: true; template: RecurringTemplate }
   | { ok: false; error: string };
 
-const zeroTransferFields = ["transferAmount", "transferTargetAmount"] as const;
+/** 待输入（空着）的明细分类、金额在校验时先用的占位值，校验后还原成 null。 */
+const placeholderCategoryId = "00000000-0000-4000-8000-000000000000";
+const placeholderAmount = "1";
 
-function isZeroAmount(value: FormDataEntryValue | null) {
-  return (
-    typeof value === "string" && value.trim() !== "" && Number(value) === 0
-  );
+function isBlank(value: FormDataEntryValue) {
+  return typeof value === "string" && value.trim() === "";
+}
+
+function isZeroAmount(value: FormDataEntryValue) {
+  return typeof value === "string" && !isBlank(value) && Number(value) === 0;
 }
 
 /**
  * 记一笔小票保存的内容转为定期记账的「记什么」（不含日期、照片、退款报销关联）。
- * 定期记账允许转账金额为 0（每次记账时再填），校验时先用占位金额通过。
+ * 可以先不填完整：明细的分类、金额空着为 null（待输入），转账金额空着或 0 记为 0，
+ * 校验时先用占位值通过。要不要填完整由「到期时」决定（自动记下必须填好）。
  */
 export function templateFromForm(formData: FormData): TemplateResult {
-  const zeroFields = new Set<string>();
+  const blankCategories = new Set<number>();
+  const blankAmounts = new Set<number>();
+  let categoryIndex = 0;
+  let amountIndex = 0;
+  let zeroTransfer = false;
+  let zeroTarget = false;
   const checked = new FormData();
   for (const [key, value] of formData.entries()) {
-    const zero =
-      (zeroTransferFields as readonly string[]).includes(key) &&
-      isZeroAmount(value);
-    if (zero) zeroFields.add(key);
-    checked.append(key, zero ? "1" : value);
+    let next = value;
+    if (key === "itemCategoryId") {
+      if (isBlank(value)) {
+        blankCategories.add(categoryIndex);
+        next = placeholderCategoryId;
+      }
+      categoryIndex += 1;
+    } else if (key === "itemAmount") {
+      if (isBlank(value)) {
+        blankAmounts.add(amountIndex);
+        next = placeholderAmount;
+      }
+      amountIndex += 1;
+    } else if (
+      key === "transferAmount" &&
+      (isBlank(value) || isZeroAmount(value))
+    ) {
+      zeroTransfer = true;
+      next = placeholderAmount;
+    } else if (key === "transferTargetAmount" && isZeroAmount(value)) {
+      zeroTarget = true;
+      next = placeholderAmount;
+    }
+    checked.append(key, next);
   }
   const preview = previewQueuedTransactionSave("create", checked);
   if (!preview.ok) return { error: preview.error, ok: false };
@@ -44,14 +73,10 @@ export function templateFromForm(formData: FormData): TemplateResult {
       template: {
         accountId: values.accountId,
         note: values.note,
-        transferAmount: zeroFields.has("transferAmount")
-          ? 0
-          : values.transferAmount,
+        transferAmount: zeroTransfer ? 0 : values.transferAmount,
         transferFeeAmount: values.transferFeeAmount,
         transferTargetAccountId: values.transferTargetAccountId,
-        transferTargetAmount: zeroFields.has("transferTargetAmount")
-          ? 0
-          : values.transferTargetAmount,
+        transferTargetAmount: zeroTarget ? 0 : values.transferTargetAmount,
         type: "transfer",
       },
     };
@@ -59,9 +84,9 @@ export function templateFromForm(formData: FormData): TemplateResult {
   return {
     ok: true,
     template: {
-      items: values.items.map((item) => ({
-        amount: item.amount,
-        categoryId: item.categoryId,
+      items: values.items.map((item, index) => ({
+        amount: blankAmounts.has(index) ? null : item.amount,
+        categoryId: blankCategories.has(index) ? null : item.categoryId,
         specialStatus:
           item.specialStatus === "pendingReimbursement"
             ? "pendingReimbursement"
@@ -86,7 +111,25 @@ export function templateToDraft(
   transactionAt: string,
   { zeroAsEmpty = false }: { zeroAsEmpty?: boolean } = {},
 ): TransactionRetryDraft {
-  const draft = buildTransactionRetryDraft({ ...template, transactionAt });
+  const draft = buildTransactionRetryDraft(
+    template.type === "transfer"
+      ? { ...template, transactionAt }
+      : {
+          ...template,
+          // 待输入的明细先放 0 / 空分类，下面再把金额清空。
+          items: template.items.map((item) => ({
+            ...item,
+            amount: item.amount ?? 0,
+            categoryId: item.categoryId ?? "",
+          })),
+          transactionAt,
+        },
+  );
+  if (draft.kind === "normal" && template.type !== "transfer") {
+    draft.values.items = draft.values.items?.map((item, index) =>
+      template.items[index]?.amount === null ? { ...item, amount: "" } : item,
+    );
+  }
   if (!zeroAsEmpty) return draft;
   if (draft.kind === "transfer") {
     const values = draft.values;
@@ -114,5 +157,5 @@ export function templateToDraft(
 /** 金额合计。 */
 export function templateAmount(template: RecurringTemplate) {
   if (template.type === "transfer") return template.transferAmount;
-  return template.items.reduce((total, item) => total + item.amount, 0);
+  return template.items.reduce((total, item) => total + (item.amount ?? 0), 0);
 }
