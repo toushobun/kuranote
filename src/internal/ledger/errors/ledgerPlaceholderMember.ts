@@ -33,41 +33,70 @@ export const ledgerPlaceholderMemberErrorMessages: Record<
   LedgerPlaceholderMemberErrorCode,
   string
 > = {
-  auth_required: ledgerInviteErrorMessages[ledgerInviteErrorCodes.authRequired],
-  ledger_not_found:
-    ledgerInviteErrorMessages[ledgerInviteErrorCodes.ledgerNotFound],
-  permission_denied: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.permission_denied",
-  ),
-  placeholder_already_claimed:
-    ledgerInviteErrorMessages[ledgerInviteErrorCodes.placeholderAlreadyClaimed],
-  placeholder_create_failed: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_create_failed",
-  ),
-  placeholder_delete_failed: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_delete_failed",
-  ),
-  placeholder_in_use: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_in_use",
-  ),
-  placeholder_load_failed: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_load_failed",
-  ),
-  placeholder_name_conflict: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_conflict",
-  ),
-  placeholder_name_invalid: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_invalid",
-  ),
-  placeholder_name_member_conflict: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_member_conflict",
-  ),
-  placeholder_name_too_long: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_too_long",
-  ),
-  placeholder_not_found:
-    ledgerInviteErrorMessages[ledgerInviteErrorCodes.placeholderNotFound],
-  placeholder_rename_failed: translate(
-    "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_rename_failed",
-  ),
+  get auth_required() {
+    return ledgerInviteErrorMessages[ledgerInviteErrorCodes.authRequired];
+  },
+  get ledger_not_found() {
+    return ledgerInviteErrorMessages[ledgerInviteErrorCodes.ledgerNotFound];
+  },
+  get permission_denied() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.permission_denied",
+    );
+  },
+  get placeholder_already_claimed() {
+    return ledgerInviteErrorMessages[
+      ledgerInviteErrorCodes.placeholderAlreadyClaimed
+    ];
+  },
+  get placeholder_create_failed() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_create_failed",
+    );
+  },
+  get placeholder_delete_failed() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_delete_failed",
+    );
+  },
+  get placeholder_in_use() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_in_use",
+    );
+  },
+  get placeholder_load_failed() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_load_failed",
+    );
+  },
+  get placeholder_name_conflict() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_conflict",
+    );
+  },
+  get placeholder_name_invalid() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_invalid",
+    );
+  },
+  get placeholder_name_member_conflict() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_member_conflict",
+    );
+  },
+  get placeholder_name_too_long() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_name_too_long",
+    );
+  },
+  get placeholder_not_found() {
+    return ledgerInviteErrorMessages[
+      ledgerInviteErrorCodes.placeholderNotFound
+    ];
+  },
+  get placeholder_rename_failed() {
+    return translate(
+      "ledgerPlaceholderMemberErrors.ledgerPlaceholderMemberError.placeholder_rename_failed",
+    );
+  },
 };

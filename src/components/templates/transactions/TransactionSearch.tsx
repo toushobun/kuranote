@@ -244,16 +244,28 @@ function SearchErrorState({ errorMessage }: { errorMessage: string }) {
 }
 
 const searchText = {
-  cancel: translate("transactionUi.TransactionSearch.cancel"),
-  clearLabel: translate("transactionUi.TransactionSearch.clearLabel"),
-  guideTitle: translate("transactionUi.TransactionSearch.guideTitle"),
-  inputLabel: translate("transactionUi.TransactionSearch.inputLabel"),
-  placeholder: translate("transactionUi.TransactionSearch.placeholder"),
+  get cancel() {
+    return translate("transactionUi.TransactionSearch.cancel");
+  },
+  get clearLabel() {
+    return translate("transactionUi.TransactionSearch.clearLabel");
+  },
+  get guideTitle() {
+    return translate("transactionUi.TransactionSearch.guideTitle");
+  },
+  get inputLabel() {
+    return translate("transactionUi.TransactionSearch.inputLabel");
+  },
+  get placeholder() {
+    return translate("transactionUi.TransactionSearch.placeholder");
+  },
   resultCount: (count: number) =>
     translate("transactionUi.TransactionSearch.resultCount", {
       count: String(count),
     }),
-  searchingLabel: translate("transactionUi.TransactionSearch.searchingLabel"),
+  get searchingLabel() {
+    return translate("transactionUi.TransactionSearch.searchingLabel");
+  },
 } as const;
 
 const searchHeaderSx = {

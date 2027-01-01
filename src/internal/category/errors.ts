@@ -1,4 +1,4 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const categoryErrorCodes = {
   archiveFailed: "archive_failed",
@@ -44,94 +44,64 @@ export type CategoryValidationErrorCode =
   | typeof categoryErrorCodes.parentInvalid
   | typeof categoryErrorCodes.typeInvalid;
 
-export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
-  [categoryErrorCodes.archiveFailed]: translate(
-    "categoryErrors.categoryError.archiveFailed",
-  ),
-  [categoryErrorCodes.categoryInvalid]: translate(
-    "categoryErrors.categoryError.categoryInvalid",
-  ),
-  [categoryErrorCodes.createFailed]: translate(
-    "categoryErrors.categoryError.createFailed",
-  ),
-  [categoryErrorCodes.iconInvalid]: translate(
-    "categoryErrors.categoryError.iconInvalid",
-  ),
-  [categoryErrorCodes.ledgerInvalid]: translate(
-    "categoryErrors.categoryError.ledgerInvalid",
-  ),
-  [categoryErrorCodes.mergeConflict]: translate(
-    "categoryErrors.categoryError.mergeConflict",
-  ),
-  [categoryErrorCodes.mergeFailed]: translate(
-    "categoryErrors.categoryError.mergeFailed",
-  ),
-  [categoryErrorCodes.mergeInvalid]: translate(
-    "categoryErrors.categoryError.mergeInvalid",
-  ),
-  [categoryErrorCodes.moveFailed]: translate(
-    "categoryErrors.categoryError.moveFailed",
-  ),
-  [categoryErrorCodes.nameConflict]: translate(
-    "categoryErrors.categoryError.nameConflict",
-  ),
-  [categoryErrorCodes.nameRequired]: translate(
-    "categoryErrors.categoryError.nameRequired",
-  ),
-  [categoryErrorCodes.nameReserved]: translate("category.system.nameReserved"),
-  [categoryErrorCodes.systemLocked]: translate("category.system.locked"),
-  [categoryErrorCodes.systemParentLocked]: translate(
-    "category.system.parentLocked",
-  ),
-  [categoryErrorCodes.systemInvalid]: translate("category.system.invalid"),
-  [categoryErrorCodes.nameTooLong]: translate(
-    "categoryErrors.categoryError.nameTooLong",
-  ),
-  [categoryErrorCodes.orderInvalid]: translate(
-    "categoryErrors.categoryError.orderInvalid",
-  ),
-  [categoryErrorCodes.parentInvalid]: translate(
-    "categoryErrors.categoryError.parentInvalid",
-  ),
-  [categoryErrorCodes.permissionDenied]: translate(
-    "categoryErrors.categoryError.permissionDenied",
-  ),
-  [categoryErrorCodes.reorderConflict]: translate(
-    "categoryErrors.categoryError.reorderConflict",
-  ),
-  [categoryErrorCodes.reorderFailed]: translate(
-    "categoryErrors.categoryError.reorderFailed",
-  ),
-  [categoryErrorCodes.recordCountsLoadFailed]: translate(
-    "categoryErrors.categoryError.recordCountsLoadFailed",
-  ),
-  [categoryErrorCodes.typeInvalid]: translate(
-    "categoryErrors.categoryError.typeInvalid",
-  ),
-  [categoryErrorCodes.updateFailed]: translate(
-    "categoryErrors.categoryError.updateFailed",
-  ),
-};
+export const categoryErrorMessages: Record<CategoryErrorCode, string> =
+  translatedMessages({
+    [categoryErrorCodes.archiveFailed]:
+      "categoryErrors.categoryError.archiveFailed",
+    [categoryErrorCodes.categoryInvalid]:
+      "categoryErrors.categoryError.categoryInvalid",
+    [categoryErrorCodes.createFailed]:
+      "categoryErrors.categoryError.createFailed",
+    [categoryErrorCodes.iconInvalid]:
+      "categoryErrors.categoryError.iconInvalid",
+    [categoryErrorCodes.ledgerInvalid]:
+      "categoryErrors.categoryError.ledgerInvalid",
+    [categoryErrorCodes.mergeConflict]:
+      "categoryErrors.categoryError.mergeConflict",
+    [categoryErrorCodes.mergeFailed]:
+      "categoryErrors.categoryError.mergeFailed",
+    [categoryErrorCodes.mergeInvalid]:
+      "categoryErrors.categoryError.mergeInvalid",
+    [categoryErrorCodes.moveFailed]: "categoryErrors.categoryError.moveFailed",
+    [categoryErrorCodes.nameConflict]:
+      "categoryErrors.categoryError.nameConflict",
+    [categoryErrorCodes.nameRequired]:
+      "categoryErrors.categoryError.nameRequired",
+    [categoryErrorCodes.nameReserved]: "category.system.nameReserved",
+    [categoryErrorCodes.systemLocked]: "category.system.locked",
+    [categoryErrorCodes.systemParentLocked]: "category.system.parentLocked",
+    [categoryErrorCodes.systemInvalid]: "category.system.invalid",
+    [categoryErrorCodes.nameTooLong]:
+      "categoryErrors.categoryError.nameTooLong",
+    [categoryErrorCodes.orderInvalid]:
+      "categoryErrors.categoryError.orderInvalid",
+    [categoryErrorCodes.parentInvalid]:
+      "categoryErrors.categoryError.parentInvalid",
+    [categoryErrorCodes.permissionDenied]:
+      "categoryErrors.categoryError.permissionDenied",
+    [categoryErrorCodes.reorderConflict]:
+      "categoryErrors.categoryError.reorderConflict",
+    [categoryErrorCodes.reorderFailed]:
+      "categoryErrors.categoryError.reorderFailed",
+    [categoryErrorCodes.recordCountsLoadFailed]:
+      "categoryErrors.categoryError.recordCountsLoadFailed",
+    [categoryErrorCodes.typeInvalid]:
+      "categoryErrors.categoryError.typeInvalid",
+    [categoryErrorCodes.updateFailed]:
+      "categoryErrors.categoryError.updateFailed",
+  });
 
 /** 分类读取查询失败时的文案。 */
-export const categoryLoadErrorMessages = {
-  categoriesLoadFailed: translate(
-    "categoryErrors.categoryLoadError.categoriesLoadFailed",
-  ),
-  parentLoadFailed: translate(
-    "categoryErrors.categoryLoadError.parentLoadFailed",
-  ),
-  siblingsLoadFailed: translate(
-    "categoryErrors.categoryLoadError.siblingsLoadFailed",
-  ),
-  summariesLoadFailed: translate(
-    "categoryErrors.categoryLoadError.summariesLoadFailed",
-  ),
-} as const;
+export const categoryLoadErrorMessages = translatedMessages({
+  categoriesLoadFailed: "categoryErrors.categoryLoadError.categoriesLoadFailed",
+  parentLoadFailed: "categoryErrors.categoryLoadError.parentLoadFailed",
+  siblingsLoadFailed: "categoryErrors.categoryLoadError.siblingsLoadFailed",
+  summariesLoadFailed: "categoryErrors.categoryLoadError.summariesLoadFailed",
+});
 
 /** 分类写入查询失败时的文案。 */
-export const categoryWriteErrorMessages = {
-  archiveFailed: translate("categoryErrors.categoryWriteError.archiveFailed"),
-  createFailed: translate("categoryErrors.categoryWriteError.createFailed"),
-  updateFailed: translate("categoryErrors.categoryWriteError.updateFailed"),
-} as const;
+export const categoryWriteErrorMessages = translatedMessages({
+  archiveFailed: "categoryErrors.categoryWriteError.archiveFailed",
+  createFailed: "categoryErrors.categoryWriteError.createFailed",
+  updateFailed: "categoryErrors.categoryWriteError.updateFailed",
+});

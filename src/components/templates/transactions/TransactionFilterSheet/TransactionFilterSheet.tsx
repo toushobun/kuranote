@@ -36,8 +36,8 @@ import {
 } from "./TransactionFilterPickers";
 import {
   datePresetOptions,
-  holderFilterLabel,
-  memberFilterLabel,
+  getHolderFilterLabel,
+  getMemberFilterLabel,
   otherGroupOptions,
   recordTypeOptions,
   specialStatusFilterOptions,
@@ -277,9 +277,9 @@ function FilterSheetContent({
         />
       </Box>
 
-      <FilterSection title={holderFilterLabel}>
+      <FilterSection title={getHolderFilterLabel()}>
         <FilterChipRow
-          label={holderFilterLabel}
+          label={getHolderFilterLabel()}
           options={withAllOption(filterOptions.holders)}
           isSelected={(value) => value === (draftFilters.holderId ?? "")}
           onSelect={(value) => change({ holderId: value || undefined })}
@@ -287,9 +287,9 @@ function FilterSheetContent({
       </FilterSection>
 
       {filterOptions.members.length > 1 ? (
-        <FilterSection title={memberFilterLabel}>
+        <FilterSection title={getMemberFilterLabel()}>
           <FilterChipRow
-            label={memberFilterLabel}
+            label={getMemberFilterLabel()}
             options={withAllOption(filterOptions.members)}
             isSelected={(value) => value === (draftFilters.memberId ?? "")}
             onSelect={(value) => change({ memberId: value || undefined })}

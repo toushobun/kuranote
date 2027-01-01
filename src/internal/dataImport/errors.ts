@@ -3,6 +3,7 @@ import {
   transferTypeValue,
 } from "internal/dataImport/schema";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const dataImportErrorCodes = {
   executionFailed: "execution_failed",
@@ -17,95 +18,92 @@ export const dataImportErrorCodes = {
 export type DataImportErrorCode =
   (typeof dataImportErrorCodes)[keyof typeof dataImportErrorCodes];
 
-export const dataImportErrorMessages: Record<DataImportErrorCode, string> = {
-  [dataImportErrorCodes.executionFailed]: translate(
-    "dataImportErrors.dataImportError.executionFailed",
-  ),
-  [dataImportErrorCodes.executionInvalid]: translate(
-    "dataImportErrors.dataImportError.executionInvalid",
-  ),
-  [dataImportErrorCodes.fileTooLarge]: translate(
-    "dataImportErrors.dataImportError.fileTooLarge",
-  ),
-  [dataImportErrorCodes.holderMappingConflict]: translate(
-    "dataImportErrors.dataImportError.holderMappingConflict",
-  ),
-  [dataImportErrorCodes.ledgerInvalid]: translate(
-    "dataImportErrors.dataImportError.ledgerInvalid",
-  ),
-  [dataImportErrorCodes.referenceInvalid]: translate(
-    "dataImportErrors.dataImportError.referenceInvalid",
-  ),
-  [dataImportErrorCodes.validationFailed]: translate(
-    "dataImportErrors.dataImportError.validationFailed",
-  ),
-};
+export const dataImportErrorMessages: Record<DataImportErrorCode, string> =
+  translatedMessages({
+    [dataImportErrorCodes.executionFailed]:
+      "dataImportErrors.dataImportError.executionFailed",
+    [dataImportErrorCodes.executionInvalid]:
+      "dataImportErrors.dataImportError.executionInvalid",
+    [dataImportErrorCodes.fileTooLarge]:
+      "dataImportErrors.dataImportError.fileTooLarge",
+    [dataImportErrorCodes.holderMappingConflict]:
+      "dataImportErrors.dataImportError.holderMappingConflict",
+    [dataImportErrorCodes.ledgerInvalid]:
+      "dataImportErrors.dataImportError.ledgerInvalid",
+    [dataImportErrorCodes.referenceInvalid]:
+      "dataImportErrors.dataImportError.referenceInvalid",
+    [dataImportErrorCodes.validationFailed]:
+      "dataImportErrors.dataImportError.validationFailed",
+  });
 
 /** 导入文件本身或表结构不正确时的结构性错误。 */
 export const importStructuralErrorMessages = {
-  fileTypeUnsupported: translate(
-    "dataImportErrors.importStructuralError.fileTypeUnsupported",
-  ),
-  fileUnreadable: translate(
-    "dataImportErrors.importStructuralError.fileUnreadable",
-  ),
+  get fileTypeUnsupported() {
+    return translate(
+      "dataImportErrors.importStructuralError.fileTypeUnsupported",
+    );
+  },
+  get fileUnreadable() {
+    return translate("dataImportErrors.importStructuralError.fileUnreadable");
+  },
   missingRequiredColumns: (sheetLabel: string, columns: string[]) =>
     translate("dataImportErrors.importStructuralError.missingRequiredColumns", {
       sheetLabel,
       columns: columns.join("、"),
     }),
-  sheetNotFound: translate(
-    "dataImportErrors.importStructuralError.sheetNotFound",
-  ),
+  get sheetNotFound() {
+    return translate("dataImportErrors.importStructuralError.sheetNotFound");
+  },
   unknownColumns: (sheetLabel: string, columns: string[]) =>
     translate("dataImportErrors.importStructuralError.unknownColumns", {
       sheetLabel,
       columns: columns.join("、"),
     }),
-  workbookEmpty: translate(
-    "dataImportErrors.importStructuralError.workbookEmpty",
-  ),
+  get workbookEmpty() {
+    return translate("dataImportErrors.importStructuralError.workbookEmpty");
+  },
 } as const;
 
-export const importPhotoValidationMessages = {
-  invalidPosition: translate(
-    "dataImportErrors.importPhotoValidation.invalidPosition",
-  ),
-  duplicate: translate("dataImportErrors.importPhotoValidation.duplicate"),
-  unreadable: translate("dataImportErrors.importPhotoValidation.unreadable"),
-  notFirstRow: translate("dataImportErrors.importPhotoValidation.notFirstRow"),
-  multipleIncomeExpenseSheets: translate(
+export const importPhotoValidationMessages = translatedMessages({
+  invalidPosition: "dataImportErrors.importPhotoValidation.invalidPosition",
+  duplicate: "dataImportErrors.importPhotoValidation.duplicate",
+  unreadable: "dataImportErrors.importPhotoValidation.unreadable",
+  notFirstRow: "dataImportErrors.importPhotoValidation.notFirstRow",
+  multipleIncomeExpenseSheets:
     "dataImportErrors.importPhotoValidation.multipleIncomeExpenseSheets",
-  ),
-  unsupportedSheet: translate(
-    "dataImportErrors.importPhotoValidation.unsupportedSheet",
-  ),
-} as const;
+  unsupportedSheet: "dataImportErrors.importPhotoValidation.unsupportedSheet",
+});
 
 /** 「收支」「转账」「余额变更」表中两种以上共用的行校验错误。 */
 export const importRowErrorMessages = {
-  accountRequired: translate("dataImportErrors.importRowError.accountRequired"),
-  currencyInvalid: translate("dataImportErrors.importRowError.currencyInvalid"),
-  dateInvalid: translate("dataImportErrors.importRowError.dateInvalid"),
-  holderInvalid: translate("dataImportErrors.importRowError.holderInvalid"),
-  noteTooLong: translate("dataImportErrors.importRowError.noteTooLong", {
-    importNoteMaxLength: String(importNoteMaxLength),
-  }),
+  get accountRequired() {
+    return translate("dataImportErrors.importRowError.accountRequired");
+  },
+  get currencyInvalid() {
+    return translate("dataImportErrors.importRowError.currencyInvalid");
+  },
+  get dateInvalid() {
+    return translate("dataImportErrors.importRowError.dateInvalid");
+  },
+  get holderInvalid() {
+    return translate("dataImportErrors.importRowError.holderInvalid");
+  },
+  get noteTooLong() {
+    return translate("dataImportErrors.importRowError.noteTooLong", {
+      importNoteMaxLength: String(importNoteMaxLength),
+    });
+  },
 } as const;
 
-export const balanceAdjustmentImportErrorMessages = {
-  amountInvalid: translate(
-    "dataImportErrors.balanceAdjustmentImportError.amountInvalid",
-  ),
-  typeInvalid: translate(
-    "dataImportErrors.balanceAdjustmentImportError.typeInvalid",
-  ),
-} as const;
+export const balanceAdjustmentImportErrorMessages = translatedMessages({
+  amountInvalid: "dataImportErrors.balanceAdjustmentImportError.amountInvalid",
+  typeInvalid: "dataImportErrors.balanceAdjustmentImportError.typeInvalid",
+});
 
 export const incomeExpenseImportErrorMessages = {
-  amountInvalid: translate(
-    "dataImportErrors.incomeExpenseImportError.amountInvalid",
-  ),
+  get amountInvalid() {
+    return translate("dataImportErrors.incomeExpenseImportError.amountInvalid");
+  },
   billRefFirstRowPlaceholder: (
     billRef: string,
     rowNumber: number,
@@ -130,98 +128,93 @@ export const incomeExpenseImportErrorMessages = {
         columns: columns.join("、"),
       },
     ),
-  paymentCountMismatch: translate(
-    "dataImportErrors.incomeExpenseImportError.paymentCountMismatch",
-  ),
-  singlePaymentAmount: translate(
-    "dataImportErrors.incomeExpenseImportError.singlePaymentAmount",
-  ),
-  parentCategoryRequired: translate(
-    "dataImportErrors.incomeExpenseImportError.parentCategoryRequired",
-  ),
-  typeInvalid: translate(
-    "dataImportErrors.incomeExpenseImportError.typeInvalid",
-  ),
+  get paymentCountMismatch() {
+    return translate(
+      "dataImportErrors.incomeExpenseImportError.paymentCountMismatch",
+    );
+  },
+  get singlePaymentAmount() {
+    return translate(
+      "dataImportErrors.incomeExpenseImportError.singlePaymentAmount",
+    );
+  },
+  get parentCategoryRequired() {
+    return translate(
+      "dataImportErrors.incomeExpenseImportError.parentCategoryRequired",
+    );
+  },
+  get typeInvalid() {
+    return translate("dataImportErrors.incomeExpenseImportError.typeInvalid");
+  },
 } as const;
 
-export const importIncomeLinkErrorMessages = {
-  featureDisabled: translate(
-    "dataImportErrors.importIncomeLinkError.featureDisabled",
-  ),
-  invalidCategory: translate(
-    "dataImportErrors.importIncomeLinkError.invalidCategory",
-  ),
-  pendingInvalid: translate(
-    "dataImportErrors.importIncomeLinkError.pendingInvalid",
-  ),
-  targetRequired: translate(
-    "dataImportErrors.importIncomeLinkError.targetRequired",
-  ),
-  targetInvalid: translate(
-    "dataImportErrors.importIncomeLinkError.targetInvalid",
-  ),
-  targetNotExpense: translate(
-    "dataImportErrors.importIncomeLinkError.targetNotExpense",
-  ),
-  targetUnexpected: translate(
-    "dataImportErrors.importIncomeLinkError.targetUnexpected",
-  ),
-  targetNotPending: translate(
-    "dataImportErrors.importIncomeLinkError.targetNotPending",
-  ),
-  targetSameGroup: translate(
-    "dataImportErrors.importIncomeLinkError.targetSameGroup",
-  ),
-  dependencyCycle: translate(
-    "dataImportErrors.importIncomeLinkError.dependencyCycle",
-  ),
-  multipleSheets: translate(
-    "dataImportErrors.importIncomeLinkError.multipleSheets",
-  ),
-  targetNotImported: translate(
-    "dataImportErrors.importIncomeLinkError.targetNotImported",
-  ),
-  systemCategoryMissing: translate(
+export const importIncomeLinkErrorMessages = translatedMessages({
+  featureDisabled: "dataImportErrors.importIncomeLinkError.featureDisabled",
+  invalidCategory: "dataImportErrors.importIncomeLinkError.invalidCategory",
+  pendingInvalid: "dataImportErrors.importIncomeLinkError.pendingInvalid",
+  targetRequired: "dataImportErrors.importIncomeLinkError.targetRequired",
+  targetInvalid: "dataImportErrors.importIncomeLinkError.targetInvalid",
+  targetNotExpense: "dataImportErrors.importIncomeLinkError.targetNotExpense",
+  targetUnexpected: "dataImportErrors.importIncomeLinkError.targetUnexpected",
+  targetNotPending: "dataImportErrors.importIncomeLinkError.targetNotPending",
+  targetSameGroup: "dataImportErrors.importIncomeLinkError.targetSameGroup",
+  dependencyCycle: "dataImportErrors.importIncomeLinkError.dependencyCycle",
+  multipleSheets: "dataImportErrors.importIncomeLinkError.multipleSheets",
+  targetNotImported: "dataImportErrors.importIncomeLinkError.targetNotImported",
+  systemCategoryMissing:
     "dataImportErrors.importIncomeLinkError.systemCategoryMissing",
-  ),
-  currencyInvalid: translate(
-    "dataImportErrors.importIncomeLinkError.currencyInvalid",
-  ),
-  rateMissing: translate("dataImportErrors.importIncomeLinkError.rateMissing"),
-} as const;
+  currencyInvalid: "dataImportErrors.importIncomeLinkError.currencyInvalid",
+  rateMissing: "dataImportErrors.importIncomeLinkError.rateMissing",
+});
 
 export const transferImportErrorMessages = {
-  amountInvalid: translate(
-    "dataImportErrors.transferImportError.amountInvalid",
-  ),
-  targetAmountRequired: translate(
-    "dataImportErrors.transferImportError.targetAmountRequired",
-  ),
-  targetAmountInvalid: translate(
-    "dataImportErrors.transferImportError.targetAmountInvalid",
-  ),
-  targetAmountMismatch: translate(
-    "dataImportErrors.transferImportError.targetAmountMismatch",
-  ),
-  feeAmountInvalid: translate(
-    "dataImportErrors.transferImportError.feeAmountInvalid",
-  ),
-  fromAccountCurrencyInvalid: translate(
-    "dataImportErrors.transferImportError.fromAccountCurrencyInvalid",
-  ),
-  fromAccountRequired: translate(
-    "dataImportErrors.transferImportError.fromAccountRequired",
-  ),
-  sameAccount: translate("dataImportErrors.transferImportError.sameAccount"),
-  toAccountCurrencyInvalid: translate(
-    "dataImportErrors.transferImportError.toAccountCurrencyInvalid",
-  ),
-  toAccountRequired: translate(
-    "dataImportErrors.transferImportError.toAccountRequired",
-  ),
-  typeInvalid: translate("dataImportErrors.transferImportError.typeInvalid", {
-    transferTypeValue: String(transferTypeValue),
-  }),
+  get amountInvalid() {
+    return translate("dataImportErrors.transferImportError.amountInvalid");
+  },
+  get targetAmountRequired() {
+    return translate(
+      "dataImportErrors.transferImportError.targetAmountRequired",
+    );
+  },
+  get targetAmountInvalid() {
+    return translate(
+      "dataImportErrors.transferImportError.targetAmountInvalid",
+    );
+  },
+  get targetAmountMismatch() {
+    return translate(
+      "dataImportErrors.transferImportError.targetAmountMismatch",
+    );
+  },
+  get feeAmountInvalid() {
+    return translate("dataImportErrors.transferImportError.feeAmountInvalid");
+  },
+  get fromAccountCurrencyInvalid() {
+    return translate(
+      "dataImportErrors.transferImportError.fromAccountCurrencyInvalid",
+    );
+  },
+  get fromAccountRequired() {
+    return translate(
+      "dataImportErrors.transferImportError.fromAccountRequired",
+    );
+  },
+  get sameAccount() {
+    return translate("dataImportErrors.transferImportError.sameAccount");
+  },
+  get toAccountCurrencyInvalid() {
+    return translate(
+      "dataImportErrors.transferImportError.toAccountCurrencyInvalid",
+    );
+  },
+  get toAccountRequired() {
+    return translate("dataImportErrors.transferImportError.toAccountRequired");
+  },
+  get typeInvalid() {
+    return translate("dataImportErrors.transferImportError.typeInvalid", {
+      transferTypeValue: String(transferTypeValue),
+    });
+  },
 } as const;
 
 export const dataImportExecutionErrorMessages = {
@@ -238,9 +231,11 @@ export const dataImportExecutionErrorMessages = {
     translate("dataImportErrors.dataImportExecutionError.holderAmbiguous", {
       name,
     }),
-  holderMappingInvalid: translate(
-    "dataImportErrors.dataImportExecutionError.holderMappingInvalid",
-  ),
+  get holderMappingInvalid() {
+    return translate(
+      "dataImportErrors.dataImportExecutionError.holderMappingInvalid",
+    );
+  },
   holderMissingWarning: (name: string) =>
     translate(
       "dataImportErrors.dataImportExecutionError.holderMissingWarning",
@@ -258,20 +253,26 @@ export const dataImportExecutionErrorMessages = {
         namesPresent: String(names.length > 0),
       },
     ),
-  newPlaceholderNameConflict: translate(
-    "dataImportErrors.dataImportExecutionError.newPlaceholderNameConflict",
-  ),
-  rowFailed: translate("dataImportErrors.dataImportExecutionError.rowFailed"),
-  photoUploadFailed: translate(
-    "dataImportErrors.dataImportExecutionError.photoUploadFailed",
-  ),
+  get newPlaceholderNameConflict() {
+    return translate(
+      "dataImportErrors.dataImportExecutionError.newPlaceholderNameConflict",
+    );
+  },
+  get rowFailed() {
+    return translate("dataImportErrors.dataImportExecutionError.rowFailed");
+  },
+  get photoUploadFailed() {
+    return translate(
+      "dataImportErrors.dataImportExecutionError.photoUploadFailed",
+    );
+  },
 } as const;
 
 /** 随手记导入（#876）文件层面的问题。 */
 export const suishoujiFileErrorMessages = {
-  fileUnreadable: translate(
-    "dataImportErrors.suishoujiFileError.fileUnreadable",
-  ),
+  get fileUnreadable() {
+    return translate("dataImportErrors.suishoujiFileError.fileUnreadable");
+  },
   missingColumns: (sheet: string, columns: string[]) =>
     translate("dataImportErrors.suishoujiFileError.missingColumns", {
       sheet,
@@ -279,26 +280,24 @@ export const suishoujiFileErrorMessages = {
     }),
   renamedCategory: (name: string) =>
     translate("dataImportErrors.suishoujiFileError.renamedCategory", { name }),
-  notSuishoujiFile: translate(
-    "dataImportErrors.suishoujiFileError.notSuishoujiFile",
-  ),
+  get notSuishoujiFile() {
+    return translate("dataImportErrors.suishoujiFileError.notSuishoujiFile");
+  },
 } as const;
 
 /** 后台导入（#1242）任务本身的问题。 */
-export const importJobMessages = {
-  alreadyRunning: translate("dataImportErrors.importJob.alreadyRunning"),
-  loadFailed: translate("dataImportErrors.importJob.loadFailed"),
-  notFound: translate("dataImportErrors.importJob.notFound"),
-  retryFailed: translate("dataImportErrors.importJob.retryFailed"),
-  failedRowsFailed: translate("dataImportErrors.importJob.failedRowsFailed"),
-  startFailed: translate("dataImportErrors.importJob.startFailed"),
-  stopFailed: translate("dataImportErrors.importJob.stopFailed"),
-  listFailed: translate("dataImportErrors.importJob.listFailed"),
-  undoFailed: translate("dataImportErrors.importJob.undoFailed"),
-  undoNotFinished: translate("dataImportErrors.importJob.undoNotFinished"),
-  undoExpired: translate("dataImportErrors.importJob.undoExpired"),
-  undoAccountArchived: translate(
-    "dataImportErrors.importJob.undoAccountArchived",
-  ),
-  uploadFailed: translate("dataImportErrors.importJob.uploadFailed"),
-} as const;
+export const importJobMessages = translatedMessages({
+  alreadyRunning: "dataImportErrors.importJob.alreadyRunning",
+  loadFailed: "dataImportErrors.importJob.loadFailed",
+  notFound: "dataImportErrors.importJob.notFound",
+  retryFailed: "dataImportErrors.importJob.retryFailed",
+  failedRowsFailed: "dataImportErrors.importJob.failedRowsFailed",
+  startFailed: "dataImportErrors.importJob.startFailed",
+  stopFailed: "dataImportErrors.importJob.stopFailed",
+  listFailed: "dataImportErrors.importJob.listFailed",
+  undoFailed: "dataImportErrors.importJob.undoFailed",
+  undoNotFinished: "dataImportErrors.importJob.undoNotFinished",
+  undoExpired: "dataImportErrors.importJob.undoExpired",
+  undoAccountArchived: "dataImportErrors.importJob.undoAccountArchived",
+  uploadFailed: "dataImportErrors.importJob.uploadFailed",
+});

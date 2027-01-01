@@ -1,4 +1,4 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const ledgerCreateErrorCodes = {
   authRequired: "auth_required",
@@ -16,46 +16,34 @@ export type LedgerCreateErrorCode =
   (typeof ledgerCreateErrorCodes)[keyof typeof ledgerCreateErrorCodes];
 
 export const ledgerCreateErrorMessages: Record<LedgerCreateErrorCode, string> =
-  {
-    [ledgerCreateErrorCodes.authRequired]: translate(
+  translatedMessages({
+    [ledgerCreateErrorCodes.authRequired]:
       "ledgerCreateErrors.ledgerCreateError.authRequired",
-    ),
-    [ledgerCreateErrorCodes.createFailed]: translate(
+    [ledgerCreateErrorCodes.createFailed]:
       "ledgerCreateErrors.ledgerCreateError.createFailed",
-    ),
-    [ledgerCreateErrorCodes.currencyInvalid]: translate(
+    [ledgerCreateErrorCodes.currencyInvalid]:
       "ledgerCreateErrors.ledgerCreateError.currencyInvalid",
-    ),
-    [ledgerCreateErrorCodes.displayColorInvalid]: translate(
+    [ledgerCreateErrorCodes.displayColorInvalid]:
       "ledgerCreateErrors.ledgerCreateError.displayColorInvalid",
-    ),
-    [ledgerCreateErrorCodes.displayNameRequired]: translate(
+    [ledgerCreateErrorCodes.displayNameRequired]:
       "ledgerCreateErrors.ledgerCreateError.displayNameRequired",
-    ),
-    [ledgerCreateErrorCodes.displayNameTooLong]: translate(
+    [ledgerCreateErrorCodes.displayNameTooLong]:
       "ledgerCreateErrors.ledgerCreateError.displayNameTooLong",
-    ),
-    [ledgerCreateErrorCodes.nameRequired]: translate(
+    [ledgerCreateErrorCodes.nameRequired]:
       "ledgerCreateErrors.ledgerCreateError.nameRequired",
-    ),
-    [ledgerCreateErrorCodes.nameTooLong]: translate(
+    [ledgerCreateErrorCodes.nameTooLong]:
       "ledgerCreateErrors.ledgerCreateError.nameTooLong",
-    ),
-    [ledgerCreateErrorCodes.userInactive]: translate(
+    [ledgerCreateErrorCodes.userInactive]:
       "ledgerCreateErrors.ledgerCreateError.userInactive",
-    ),
-  };
+  });
 
 /** 账本创建默认值读取查询失败时的文案。 */
-export const ledgerCreateLoadErrorMessages = {
-  userProfileLoadFailed: translate(
+export const ledgerCreateLoadErrorMessages = translatedMessages({
+  userProfileLoadFailed:
     "ledgerCreateErrors.ledgerCreateLoadError.userProfileLoadFailed",
-  ),
-} as const;
+});
 
 /** 账本创建写入查询失败时的文案。 */
-export const ledgerCreateWriteErrorMessages = {
-  createFailed: translate(
-    "ledgerCreateErrors.ledgerCreateWriteError.createFailed",
-  ),
-} as const;
+export const ledgerCreateWriteErrorMessages = translatedMessages({
+  createFailed: "ledgerCreateErrors.ledgerCreateWriteError.createFailed",
+});

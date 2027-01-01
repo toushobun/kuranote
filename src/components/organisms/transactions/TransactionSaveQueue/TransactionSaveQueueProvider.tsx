@@ -16,6 +16,7 @@ import {
   createMemoryQueueStorage,
 } from "utils/transactionSaveQueue/queueStorage";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import type { QueuedTransactionOperation } from "internal/transaction/adapter/next/queuedTransactionOperation";
 import { ProgressFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
@@ -154,12 +155,18 @@ const successMessagesByOperation: Record<
   QueuedTransactionOperation,
   { description?: string; title: string }
 > = {
-  create: { title: translate("transaction.saveResult.created.title") },
-  saveEdit: { title: translate("transaction.saveResult.updated.title") },
-  updateBalanceAdjustment: {
-    title: translate("transaction.saveResult.updated.title"),
-  },
-  void: { title: translate("transaction.saveResult.deleted.title") },
+  create: translatedMessages({
+    title: "transaction.saveResult.created.title",
+  }),
+  saveEdit: translatedMessages({
+    title: "transaction.saveResult.updated.title",
+  }),
+  updateBalanceAdjustment: translatedMessages({
+    title: "transaction.saveResult.updated.title",
+  }),
+  void: translatedMessages({
+    title: "transaction.saveResult.deleted.title",
+  }),
 };
 
 function SavedNoticeFeedback({

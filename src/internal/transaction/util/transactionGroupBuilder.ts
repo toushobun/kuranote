@@ -51,7 +51,7 @@ import {
   normalizeSummary,
 } from "./transactionAmountHelpers";
 import {
-  noMerchantLabel,
+  getNoMerchantLabel,
   transactionFallbackLabels,
 } from "./transactionFallbackLabels";
 import { convertLedgerAmount } from "utils/exchangeRate";
@@ -299,7 +299,7 @@ function getMerchantGroup({
     label: record.merchant_id
       ? (merchantById.get(record.merchant_id)?.name ??
         transactionFallbackLabels.merchant)
-      : noMerchantLabel,
+      : getNoMerchantLabel(),
     transactionAt: record.transaction_at,
   });
 }

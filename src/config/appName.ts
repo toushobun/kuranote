@@ -1,12 +1,16 @@
 import { translate } from "i18n/translate";
 
 /** 中文界面显示的 App 名称（英文名 KuraNote 只在英文界面使用）。 */
-export const appName = translate("appName.appName");
+export function getAppName(): string {
+  return translate("appName.appName");
+}
 
 /** App 简介（浏览器 / 桌面 App 元数据）。 */
-export const appDescription = translate("appName.appDescription", {
-  appName,
-});
+export function getAppDescription(): string {
+  return translate("appName.appDescription", {
+    appName: getAppName(),
+  });
+}
 
 /** 首页「暮记」字标：单色透明 PNG，作遮罩按主题填渐变色。 */
 export const appWordmarkSrc = "/assets/kura-brand/wordmark.png";

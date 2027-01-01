@@ -2,10 +2,10 @@ import {
   entryAnniversaryGreeting,
   formatHolidayCountdownSubtitles,
   formatHolidayCountdownTitle,
-  holidayGreetingCopy,
+  getHolidayGreetingCopy,
   homeGreetingTimeSlotCount,
-  longAbsenceGreetings,
-  timeSlotGreetings,
+  getLongAbsenceGreetings,
+  getTimeSlotGreetings,
   type HolidayCountdownDays,
   type HomeGreetingText,
 } from "lib/homeGreeting/greetingCopy";
@@ -82,7 +82,7 @@ export function resolveHomeGreeting(
     return offset >= 0 && offset < holiday.days;
   });
   if (holidayToday) {
-    const copy = holidayGreetingCopy[holidayToday.key];
+    const copy = getHolidayGreetingCopy()[holidayToday.key];
     return {
       emoji: copy.emoji,
       subtitles: copy.subtitles[slot],
@@ -105,9 +105,8 @@ export function resolveHomeGreeting(
   if (context.lastEntryAt) {
     const lastKey = getDateKeyInTimeZone(context.lastEntryAt, timeZone);
     if (daysBetween(lastKey, todayKey) >= longAbsenceDays) {
-      return single(
-        longAbsenceGreetings[byDate(todayKey, longAbsenceGreetings.length)],
-      );
+      const greetings = getLongAbsenceGreetings();
+      return single(greetings[byDate(todayKey, greetings.length)]);
     }
   }
 
@@ -126,7 +125,7 @@ export function resolveHomeGreeting(
       null,
     );
   if (countdown) {
-    const copy = holidayGreetingCopy[countdown.holiday.key];
+    const copy = getHolidayGreetingCopy()[countdown.holiday.key];
     return {
       emoji: copy.emoji,
       subtitles: formatHolidayCountdownSubtitles(copy.name)[slot],
@@ -148,5 +147,5 @@ export function resolveHomeGreeting(
     });
   }
 
-  return timeSlotGreetings[slot];
+  return getTimeSlotGreetings()[slot];
 }

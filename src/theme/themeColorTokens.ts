@@ -37,7 +37,9 @@ type ThemeColorToken = {
 
 export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
   jade: {
-    label: translate("themeColor.themeColorTokens.jade.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.jade.label");
+    },
     accent: "#22a878",
     accentSoft: "#dff8eb",
     backgroundGradient: {
@@ -55,7 +57,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#1b805e",
   },
   aqua: {
-    label: translate("themeColor.themeColorTokens.aqua.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.aqua.label");
+    },
     accent: "#20a9b1",
     accentSoft: "#dff8f8",
     backgroundGradient: {
@@ -73,7 +77,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#1b8086",
   },
   sky: {
-    label: translate("themeColor.themeColorTokens.sky.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.sky.label");
+    },
     accent: "#3f9ff4",
     accentSoft: "#e4f2ff",
     backgroundGradient: {
@@ -91,7 +97,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#2c79c0",
   },
   indigo: {
-    label: translate("themeColor.themeColorTokens.indigo.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.indigo.label");
+    },
     accent: "#6977d8",
     accentSoft: "#eceeff",
     backgroundGradient: {
@@ -109,7 +117,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#505db3",
   },
   lavender: {
-    label: translate("themeColor.themeColorTokens.lavender.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.lavender.label");
+    },
     accent: "#9a78df",
     accentSoft: "#f1ebff",
     backgroundGradient: {
@@ -127,7 +137,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#7a57b8",
   },
   magenta: {
-    label: translate("themeColor.themeColorTokens.magenta.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.magenta.label");
+    },
     accent: "#c86ac5",
     accentSoft: "#fae9f8",
     backgroundGradient: {
@@ -145,7 +157,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#a04b9c",
   },
   sakura: {
-    label: translate("themeColor.themeColorTokens.sakura.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.sakura.label");
+    },
     accent: "#f27fa6",
     accentSoft: "#ffeaf1",
     backgroundGradient: {
@@ -163,7 +177,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#be577b",
   },
   rose: {
-    label: translate("themeColor.themeColorTokens.rose.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.rose.label");
+    },
     accent: "#e5576c",
     accentSoft: "#ffe8ec",
     backgroundGradient: {
@@ -181,7 +197,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#b13e51",
   },
   amber: {
-    label: translate("themeColor.themeColorTokens.amber.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.amber.label");
+    },
     accent: "#e9a13a",
     accentSoft: "#fff1d9",
     backgroundGradient: {
@@ -199,7 +217,9 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#a6732a",
   },
   lime: {
-    label: translate("themeColor.themeColorTokens.lime.label"),
+    get label() {
+      return translate("themeColor.themeColorTokens.lime.label");
+    },
     accent: "#9bcf3e",
     accentSoft: "#eff9d6",
     backgroundGradient: {

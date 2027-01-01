@@ -19,7 +19,7 @@ import {
 } from "internal/shared/errors/appError";
 import {
   concurrentModificationErrorCode,
-  concurrentModificationErrorMessage,
+  getConcurrentModificationErrorMessage,
   createConcurrentModificationError,
 } from "internal/shared/errors/concurrentModification";
 import { errorHandlingMiddleware } from "internal/shared/http/errorResponse";
@@ -241,7 +241,7 @@ describe("ledger invite router", () => {
     expect(JSON.parse(text)).toEqual({
       error: {
         code: concurrentModificationErrorCode,
-        message: concurrentModificationErrorMessage,
+        message: getConcurrentModificationErrorMessage(),
         requestId: "test-request-id",
         status: 409,
       },

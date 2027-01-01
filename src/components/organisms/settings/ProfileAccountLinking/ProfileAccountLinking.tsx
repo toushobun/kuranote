@@ -25,7 +25,9 @@ import { useProfileAccountLinking } from "./useProfileAccountLinking";
 /** 「账号绑定」入口行的图标与文字；个人主页的加载画面也用同一行。 */
 export const profileAccountLinkingEntry = {
   icon: LinkRoundedIcon,
-  label: translate("settings.profileEntry.accountBinding"),
+  get label() {
+    return translate("settings.profileEntry.accountBinding");
+  },
 };
 
 type ProfileAccountLinkingProps = {

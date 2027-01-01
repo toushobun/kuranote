@@ -8,7 +8,10 @@ import { alpha, type Theme } from "@mui/material/styles";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { designTokens } from "theme/theme";
 import { translate } from "i18n/translate";
-import { isLinkCandidateSettled, noMerchantLabel } from "internal/transaction";
+import {
+  isLinkCandidateSettled,
+  getNoMerchantLabel,
+} from "internal/transaction";
 import type { TransactionRefundCandidate } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import {
@@ -59,7 +62,7 @@ export function TransactionLinkCandidateCards({
         const currencySymbol = getCurrencySymbol(candidate.accountCurrency);
         const subtitle = [
           ...(showMerchantName
-            ? [candidate.merchantName || noMerchantLabel]
+            ? [candidate.merchantName || getNoMerchantLabel()]
             : []),
           formatTransactionMonthDay(candidate.transactionAt),
           candidate.accountName,

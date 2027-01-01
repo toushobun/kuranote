@@ -1,5 +1,5 @@
 import {
-  currentLedgerAccessErrorMessage,
+  getCurrentLedgerAccessErrorMessage,
   currentLedgerErrorCodes,
   currentLedgerErrorMessages,
   type CurrentLedgerErrorCode,
@@ -69,7 +69,7 @@ export function createCurrentLedgerService({
       if (!ledger) {
         throw new NotFoundError(
           currentLedgerErrorCodes.ledgerInvalid,
-          currentLedgerAccessErrorMessage,
+          getCurrentLedgerAccessErrorMessage(),
         );
       }
       return ledger;

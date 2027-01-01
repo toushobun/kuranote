@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { noMerchantLabel } from "internal/transaction";
+import { getNoMerchantLabel } from "internal/transaction";
 import { type TransactionRowItem } from "types/transactions";
 import { TransactionRow } from "./TransactionRow";
 import {
@@ -86,7 +86,7 @@ describe("TransactionRow", () => {
     expect(screen.getByText(expected)).toBeInTheDocument();
     expect(screen.getByText("日元现金")).toBeInTheDocument();
     expect(screen.getByText("盘点")).toBeInTheDocument();
-    expect(screen.queryByText(noMerchantLabel)).not.toBeInTheDocument();
+    expect(screen.queryByText(getNoMerchantLabel())).not.toBeInTheDocument();
   });
   it("显示商家名称", () => {
     render(<TransactionRow item={createItem()} />);
@@ -134,7 +134,7 @@ describe("TransactionRow", () => {
       />,
     );
     expect(screen.getByText("账户周转")).toBeInTheDocument();
-    expect(screen.queryByText(noMerchantLabel)).toBeNull();
+    expect(screen.queryByText(getNoMerchantLabel())).toBeNull();
     expect(screen.queryByText("转账")).toBeNull();
     expect(screen.getByTestId("transaction-row-movement-icon")).toHaveAttribute(
       "src",
@@ -383,7 +383,7 @@ describe("TransactionRow", () => {
   });
   it("merchant_name 为 null 时显示无商家和问号头像", () => {
     render(<TransactionRow item={createItem({ merchant_name: null })} />);
-    expect(screen.getByText(noMerchantLabel)).toBeInTheDocument();
+    expect(screen.getByText(getNoMerchantLabel())).toBeInTheDocument();
     expect(screen.getByText("?")).toBeInTheDocument();
   });
   it("两项小分类摘要显示全部小分类名", () => {

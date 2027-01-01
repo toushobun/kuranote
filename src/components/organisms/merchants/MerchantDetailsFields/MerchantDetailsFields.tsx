@@ -154,16 +154,22 @@ const nameStatusIcons = {
   available: {
     Icon: CheckCircleRoundedIcon,
     color: "success.main",
-    label: translate("merchant.nameAvailable"),
+    get label() {
+      return translate("merchant.nameAvailable");
+    },
   },
   exists: {
     Icon: ErrorRoundedIcon,
     color: "error.main",
-    label: translate("merchant.nameExists"),
+    get label() {
+      return translate("merchant.nameExists");
+    },
   },
   preset: {
     Icon: AutoAwesomeRoundedIcon,
     color: "warning.main",
-    label: translate("merchant.namePresetFound"),
+    get label() {
+      return translate("merchant.namePresetFound");
+    },
   },
 } as const;
