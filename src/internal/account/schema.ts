@@ -63,7 +63,8 @@ export const accountWebsiteFieldsSchema = z.object({
         "官网网址，可省略 https:// 与 www.（如 boc.cn）；空字符串表示清除。新增或改了网址且 previewIconUrl 不是本网址图标时，保存时自动获取图标，并保存实际取到图标的写法（能用时补 www.）",
     }),
   previewIconUrl: z.string().optional().openapi({
-    description: "已获取的本网址图标地址；网址没变时传空表示改用文字图标",
+    description:
+      "头像：已获取的本网址图标地址、预设图标 kura:<图标 key>（如 kura:bank），或网页上传到本账本的图片地址；网址没变时传空表示改用文字图标",
   }),
 });
 

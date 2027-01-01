@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import ErrorRoundedIcon from "@mui/icons-material/ErrorRounded";
@@ -12,7 +13,7 @@ import type { ReactNode } from "react";
 import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
 import { useWebsiteIconFetch } from "molecules/ui/EntityAvatarEditor/useWebsiteIconFetch";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
-import { entityAvatarMessages } from "config/entityAvatarMessages";
+import { translate } from "i18n/translate";
 import { merchantNoteMaxLength } from "config/merchantLimits";
 import { merchantText } from "config/merchantText";
 import type { MerchantNameStatus } from "organisms/merchants/MerchantPresetMatchHint/useMerchantPresetMatch";
@@ -25,6 +26,7 @@ type MerchantDetailsFieldsProps = {
   /** 新增商家时边输入边检查名称的结果（#1505）。 */
   nameStatus?: MerchantNameStatus;
   fetchIconAction: MerchantIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   previewIconUrl: string;
   ledgerId: string;
   merchantId?: string;
@@ -42,6 +44,7 @@ export function MerchantDetailsFields({
   nameHint,
   nameStatus = null,
   fetchIconAction,
+  avatarImageActions,
   previewIconUrl,
   ledgerId,
   merchantId,
@@ -66,9 +69,11 @@ export function MerchantDetailsFields({
       <EntityAvatarEditor
         error={icon.error}
         iconUrl={previewIconUrl}
+        imageActions={avatarImageActions}
         kind="merchant"
         name={name}
         onClear={icon.clear}
+        onSelect={icon.replace}
         status={icon.status}
         toneKey={merchantId ?? `new-merchant:${ledgerId}`}
       />
@@ -100,12 +105,12 @@ export function MerchantDetailsFields({
       <WebsiteIconField
         label={merchantText.websiteLabel}
         placeholder={merchantText.websitePlaceholder}
-        buttonLabel={entityAvatarMessages.fetch}
+        buttonLabel={translate("entityAvatar.fetch")}
         websiteUrl={websiteUrl}
         loading={icon.status === "loading"}
         onWebsiteUrlChange={(value) => {
           onWebsiteUrlChange(value);
-          icon.clear();
+          icon.clearWebsiteIcon();
         }}
         onClick={icon.fetchIcon}
       />

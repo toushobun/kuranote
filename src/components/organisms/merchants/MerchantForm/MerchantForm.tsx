@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import { useState, type FormEvent } from "react";
 
 import { newMerchantAliasIdPrefix } from "organisms/merchants/MerchantDisplayNameDrawer/MerchantDisplayNameDrawer";
@@ -29,6 +30,7 @@ import { normalizeSearchText } from "utils/merchants";
 type MerchantFormProps = {
   action: ServerAction;
   fetchIconAction: MerchantIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   initialName?: string;
   initialTagIds?: string[];
   ledgerId: string;
@@ -46,6 +48,7 @@ type MerchantFormProps = {
 export function MerchantForm({
   action,
   fetchIconAction,
+  avatarImageActions,
   initialName,
   initialTagIds,
   ledgerId,
@@ -118,6 +121,7 @@ export function MerchantForm({
       <MerchantDetailsFields
         previewIconUrl={details.previewIconUrl}
         fetchIconAction={fetchIconAction}
+        avatarImageActions={avatarImageActions}
         ledgerId={ledgerId}
         name={details.name}
         note={details.note}

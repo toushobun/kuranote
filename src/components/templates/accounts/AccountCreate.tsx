@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import type { WebsiteIconStateAction } from "types/actions";
 import {
   BackLayerScope,
@@ -34,6 +35,7 @@ export type AccountCreateTemplateProps = {
   baseCurrency: string;
   canWriteTransactions?: boolean;
   fetchIconAction?: WebsiteIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   createAccountAction: AccountStateAction;
   holderOptions: AccountHolderOption[];
   placeholderHolderOptions?: AccountPlaceholderHolderOption[];
@@ -71,6 +73,7 @@ export function AccountCreateBody({
   baseCurrency,
   canWriteTransactions = true,
   fetchIconAction,
+  avatarImageActions,
   createAccountAction,
   holderOptions,
   placeholderHolderOptions = [],
@@ -91,6 +94,7 @@ export function AccountCreateBody({
     <>
       <AccountForm
         fetchIconAction={fetchIconAction}
+        avatarImageActions={avatarImageActions}
         id={formId}
         onDirtyChange={onDirtyChange}
         action={formAction}

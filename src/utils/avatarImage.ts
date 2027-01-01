@@ -11,11 +11,14 @@ export function getAvatarScaledSize(
   return getScaledImageSize(width, height, maxDimension);
 }
 
-/** 头像优先采用 WebP，不支持时回退 JPEG。 */
-export async function compressAvatarImage(file: Blob): Promise<Blob> {
+/** 头像优先采用 WebP，不支持时回退 JPEG。商家 / 账户头像传更小的最长边。 */
+export async function compressAvatarImage(
+  file: Blob,
+  maxDimension = avatarMaxDimension,
+): Promise<Blob> {
   const { blob } = await compressImage(file, {
     fallbackMimeType: "image/jpeg",
-    maxDimension: avatarMaxDimension,
+    maxDimension,
     mimeType: "image/webp",
     quality: 0.85,
   });

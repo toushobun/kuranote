@@ -26,6 +26,24 @@ describe("EntityAvatar", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
+  it("预设图标显示对应的 KuraNote 图标，居中不铺满", () => {
+    const { container } = render(
+      <EntityAvatar
+        iconUrl="kura:bank"
+        kind="account"
+        name="三井住友银行"
+        size={48}
+        toneKey="account-1"
+      />,
+    );
+    const image = container.querySelector(".EntityAvatar-image")!;
+    expect(image).toHaveAttribute("data-preset-icon", "bank");
+    expect(image.getAttribute("src")).toContain(
+      "/assets/kura-icons/items/bank.webp",
+    );
+    expect(image).toHaveStyle({ objectFit: "contain" });
+  });
+
   it("没有图片时显示名称文字", () => {
     render(
       <EntityAvatar

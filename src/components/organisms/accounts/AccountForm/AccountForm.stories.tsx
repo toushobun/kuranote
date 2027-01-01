@@ -91,3 +91,18 @@ export const IconError: Story = {
   },
   play: fetchIcon,
 };
+
+export const AvatarPreset: Story = {
+  name: "头像：预设图标（点头像可更换）",
+  args: {
+    account: {
+      ...bankAccountFixture,
+      icon_url: "kura:bank",
+      website_url: null,
+    },
+    avatarImageActions: {
+      download: async () => ({ error: "Storybook 中不下载图片" }),
+      upload: async () => ({ error: "Storybook 中不上传图片" }),
+    },
+  },
+};

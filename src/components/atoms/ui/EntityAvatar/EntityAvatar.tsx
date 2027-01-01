@@ -5,7 +5,9 @@ import CircularProgress from "@mui/material/CircularProgress";
 import { alpha } from "@mui/material/styles";
 import { useState } from "react";
 
+import { getKuraItemIconSrc } from "atoms/icons/kuraItemIconRegistry";
 import { avatarToneFor } from "theme/avatarTones";
+import { getPresetAvatarIconName } from "utils/entityAvatarIcon";
 import { entityAvatarText } from "utils/entityAvatarText";
 
 export type EntityAvatarKind = "account" | "merchant";
@@ -28,6 +30,7 @@ type EntityAvatarProps = {
 /**
  * 商家 / 账户共用头像（#1149）：
  * - 有图片：图片铺满整个头像（白底 + 细边框，透明图标也能看清）；
+ * - 预设图标（kura:图标 key）：白底 + 细边框，图标居中；
  * - 没有图片或加载失败：名称文字 + 按 toneKey 固定的配色。
  */
 export function EntityAvatar({
@@ -40,7 +43,9 @@ export function EntityAvatar({
   toneKey,
 }: EntityAvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string>();
-  const showIcon = Boolean(iconUrl) && iconUrl !== failedUrl;
+  const presetIcon = getPresetAvatarIconName(iconUrl);
+  const imageUrl = presetIcon ? getKuraItemIconSrc(presetIcon) : iconUrl;
+  const showIcon = Boolean(imageUrl) && iconUrl !== failedUrl;
   const tone = avatarToneFor(toneKey);
   const text = entityAvatarText(name);
   const textScale = Array.from(text).length > 1 ? 0.34 : 0.44;
@@ -71,15 +76,20 @@ export function EntityAvatar({
         width: size,
       }}
     >
-      {showIcon && iconUrl ? (
+      {showIcon && imageUrl ? (
         <Box
-          key={iconUrl}
+          key={imageUrl}
           alt=""
           className="EntityAvatar-image"
           component="img"
-          onError={() => setFailedUrl(iconUrl)}
-          src={iconUrl}
-          sx={{ height: "100%", objectFit: "cover", width: "100%" }}
+          data-preset-icon={presetIcon ?? undefined}
+          onError={() => setFailedUrl(iconUrl ?? undefined)}
+          src={imageUrl}
+          sx={
+            presetIcon
+              ? { height: "76%", objectFit: "contain", width: "76%" }
+              : { height: "100%", objectFit: "cover", width: "100%" }
+          }
         />
       ) : (
         text

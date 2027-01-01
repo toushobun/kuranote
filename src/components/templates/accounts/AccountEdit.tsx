@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityAvatarImageActions } from "types/actions";
 import type { WebsiteIconStateAction } from "types/actions";
 import {
   BackLayerScope,
@@ -39,6 +40,7 @@ type AccountEditTemplateProps = {
   baseCurrency: string;
   canWriteTransactions?: boolean;
   fetchIconAction?: WebsiteIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   holderOptions: AccountHolderOption[];
   placeholderHolderOptions?: AccountPlaceholderHolderOption[];
   /** 「返回」/ 保存后回到的网址（带筛选的账户列表）。 */
@@ -55,6 +57,7 @@ export function AccountEditTemplate({
   baseCurrency,
   canWriteTransactions = true,
   fetchIconAction,
+  avatarImageActions,
   holderOptions,
   placeholderHolderOptions = [],
   returnTo = null,
@@ -101,6 +104,7 @@ export function AccountEditTemplate({
       >
         <AccountForm
           fetchIconAction={fetchIconAction}
+          avatarImageActions={avatarImageActions}
           account={account}
           action={updateFormAction}
           defaultCurrency={baseCurrency}

@@ -11,10 +11,15 @@ import type {
 } from "internal/merchant/entity/merchantSummary";
 import {
   createWebsiteIconService,
-  getReusableWebsiteIconUrl,
   type WebsiteIcon,
   type WebsiteIconService,
 } from "internal/shared/websiteIcon/websiteIconService";
+import {
+  createEntityAvatarService,
+  resolveEntityAvatarIconUrl,
+  type EntityAvatarService,
+} from "internal/shared/entityAvatar/entityAvatarService";
+import type { FetchedImage } from "internal/shared/websiteIcon/safeImageFetch";
 import {
   getMerchantErrorMessage,
   merchantErrorCodes,
@@ -113,6 +118,14 @@ export interface MerchantService extends MerchantQueryService {
   createMerchant(input: CreateMerchantServiceInput): Promise<string>;
   createTag(input: CreateMerchantTagServiceInput): Promise<string>;
   fetchMerchantIcon(input: MerchantIconInput): Promise<WebsiteIcon>;
+  /** 头像图片网址：下载原图交给浏览器压缩。 */
+  downloadAvatarImage(
+    input: MerchantLedgerInput & { imageUrl: string },
+  ): Promise<FetchedImage>;
+  /** 保存浏览器压缩好的头像图片，返回地址。 */
+  uploadAvatarImage(
+    input: MerchantLedgerInput & { bytes: Uint8Array; contentType: string },
+  ): Promise<string>;
   getMerchant(input: ArchiveMerchantServiceInput): Promise<MerchantData>;
   /** 商家消费详情页（#1502）：成员都能看，另带能否编辑。 */
   getMerchantProfile(
@@ -138,6 +151,7 @@ type MerchantServiceDependencies = {
   ledgerAccessService: LedgerAccessService;
   merchantRepository: MerchantRepository;
   merchantIconService?: Pick<WebsiteIconService, "fetchIcon">;
+  entityAvatarService?: EntityAvatarService;
   logger: Logger;
 };
 
@@ -168,6 +182,7 @@ export function createMerchantService({
   ledgerAccessService,
   logger,
   merchantIconService = createWebsiteIconService(),
+  entityAvatarService = createEntityAvatarService(),
   merchantRepository,
 }: MerchantServiceDependencies): MerchantService {
   function requireUserId(): string {
@@ -334,13 +349,15 @@ export function createMerchantService({
       const tagIds = input.tagIds ?? [];
       await requireActiveTags(input.ledgerId, tagIds);
       const { previewIconUrl, ...merchantInput } = input;
-      const reusableIconUrl = input.siteUrl
-        ? getReusableWebsiteIconUrl(input.siteUrl, previewIconUrl)
-        : null;
+      const previewIcon = resolveEntityAvatarIconUrl({
+        ledgerId: input.ledgerId,
+        previewIconUrl,
+        websiteUrl: input.siteUrl,
+      });
       const site =
-        input.siteUrl && !reusableIconUrl
+        input.siteUrl && !previewIcon
           ? await fetchSiteIcon(input.ledgerId, input.siteUrl)
-          : { iconUrl: reusableIconUrl, siteUrl: input.siteUrl };
+          : { iconUrl: previewIcon, siteUrl: input.siteUrl };
       return merchantRepository.createMerchant({
         ...merchantInput,
         ...site,
@@ -379,6 +396,16 @@ export function createMerchantService({
     async fetchMerchantIcon({ ledgerId, websiteUrl }) {
       await requireLedgerRole(ledgerId, true);
       return merchantIconService.fetchIcon(websiteUrl);
+    },
+
+    async downloadAvatarImage({ imageUrl, ledgerId }) {
+      await requireLedgerRole(ledgerId, true);
+      return entityAvatarService.downloadImage(imageUrl);
+    },
+
+    async uploadAvatarImage({ bytes, contentType, ledgerId }) {
+      await requireLedgerRole(ledgerId, true);
+      return entityAvatarService.uploadImage({ bytes, contentType, ledgerId });
     },
 
     async getMerchantProfile({ ledgerId, merchantId }) {
@@ -486,23 +513,31 @@ export function createMerchantService({
       const tagIds = input.tagIds ?? [];
       await requireActiveTags(input.ledgerId, tagIds);
       const { previewIconUrl, ...merchantInput } = input;
-      const reusableIconUrl = input.siteUrl
-        ? getReusableWebsiteIconUrl(input.siteUrl, previewIconUrl)
-        : null;
-      // 网址未变时沿用当前头像；旧版直接指向 Google 的地址在保存时换成 Storage 地址。
-      const keepsCurrentIcon =
-        currentMerchant.website_url === input.siteUrl &&
-        (currentMerchant.icon_url === null ||
-          !input.siteUrl ||
-          getReusableWebsiteIconUrl(input.siteUrl, currentMerchant.icon_url) !==
-            null);
-      const site = reusableIconUrl
-        ? { iconUrl: reusableIconUrl, siteUrl: input.siteUrl }
-        : keepsCurrentIcon
-          ? { iconUrl: currentMerchant.icon_url, siteUrl: input.siteUrl }
-          : input.siteUrl
-            ? await fetchSiteIcon(input.ledgerId, input.siteUrl)
-            : { iconUrl: null, siteUrl: input.siteUrl };
+      const previewIcon = resolveEntityAvatarIconUrl({
+        ledgerId: input.ledgerId,
+        previewIconUrl,
+        websiteUrl: input.siteUrl,
+      });
+      // 编辑页总会带回头像：传空值表示改用文字图标，网址改了才自动获取网站图标。
+      // 没传头像（导入补别名等内部更新、API 省略）时沿用当前仍有效的头像；
+      // 网址改了，或当前头像已失效（如旧版 Google 地址）时自动获取网址图标。
+      const currentIcon = resolveEntityAvatarIconUrl({
+        ledgerId: input.ledgerId,
+        previewIconUrl: currentMerchant.icon_url,
+        websiteUrl: input.siteUrl,
+      });
+      const siteChanged = input.siteUrl !== currentMerchant.website_url;
+      const keptIcon = previewIconUrl === undefined ? currentIcon : null;
+      const shouldFetch =
+        previewIconUrl === undefined
+          ? siteChanged || currentMerchant.icon_url !== null
+          : siteChanged;
+      const icon = previewIcon ?? keptIcon;
+      const site = icon
+        ? { iconUrl: icon, siteUrl: input.siteUrl }
+        : input.siteUrl && shouldFetch
+          ? await fetchSiteIcon(input.ledgerId, input.siteUrl)
+          : { iconUrl: null, siteUrl: input.siteUrl };
       const updated = await merchantRepository.updateMerchant({
         ...merchantInput,
         ...site,

@@ -36,6 +36,36 @@ describe("useWebsiteIconFetch", () => {
     expect(result.current.status).toBe("success");
   });
 
+  it("预设图标或自己的图片不显示获取状态，改网址时保留", () => {
+    const { onIconUrlChange, result } = setup(vi.fn(), "kura:bank");
+
+    expect(result.current.status).toBe("idle");
+    act(() => result.current.clearWebsiteIcon());
+    expect(onIconUrlChange).not.toHaveBeenCalled();
+  });
+
+  it("改网址时网站图标跟着清除", () => {
+    const { onIconUrlChange, result } = setup(
+      vi.fn(),
+      "https://example.com/icon.png",
+    );
+
+    act(() => result.current.clearWebsiteIcon());
+    expect(onIconUrlChange).toHaveBeenCalledWith("");
+    expect(result.current.status).toBe("idle");
+  });
+
+  it("换成抽屉里选的头像时回到无状态", () => {
+    const { onIconUrlChange, result } = setup(
+      vi.fn(),
+      "https://example.com/icon.png",
+    );
+
+    act(() => result.current.replace("kura:coffee"));
+    expect(onIconUrlChange).toHaveBeenCalledWith("kura:coffee");
+    expect(result.current.status).toBe("idle");
+  });
+
   it("获取成功后通知图标地址并带上网址", async () => {
     const fetchIconAction = vi.fn<WebsiteIconStateAction>(async () => ({
       iconUrl: "/icon.png",

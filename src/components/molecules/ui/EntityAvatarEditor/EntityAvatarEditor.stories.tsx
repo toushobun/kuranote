@@ -44,3 +44,31 @@ export const Account: Story = {
     toneKey: "account-1",
   },
 };
+
+const imageActions = {
+  download: async () => ({ error: "Storybook 中不下载图片" }),
+  upload: async () => ({ error: "Storybook 中不上传图片" }),
+};
+
+export const Changeable: Story = {
+  name: "可更换头像（点头像打开抽屉）",
+  args: {
+    imageActions,
+    kind: "account",
+    name: "日元现金",
+    onSelect: () => {},
+    toneKey: "account-1",
+  },
+};
+
+export const Preset: Story = {
+  name: "预设图标",
+  args: {
+    iconUrl: "kura:bank",
+    imageActions,
+    kind: "account",
+    name: "三井住友银行",
+    onSelect: () => {},
+    toneKey: "account-1",
+  },
+};

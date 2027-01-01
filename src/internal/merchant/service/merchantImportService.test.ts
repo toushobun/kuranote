@@ -166,7 +166,6 @@ describe("MerchantImportService", () => {
       merchantId: "merchant-1",
       name: "业务超市",
       note: null,
-      previewIconUrl: null,
       siteUrl: null,
       tagIds: ["tag-1", "tag-2"],
       addedAliases: [],

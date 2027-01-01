@@ -1,5 +1,4 @@
 import { isIP } from "node:net";
-import { lookup as nodeLookup } from "node:dns/promises";
 
 import { websiteIconErrorCodes, websiteIconErrorMessages } from "./errors";
 import {
@@ -11,6 +10,10 @@ import {
   getWebsiteIconObjectKey,
   parseWebsiteUrl,
 } from "utils/websiteIcons";
+import {
+  createSafeImageFetcher,
+  type SafeImageFetchDependencies,
+} from "./safeImageFetch";
 import {
   createWebsiteIconStorage,
   type StoredIconBytes,
@@ -37,8 +40,6 @@ const storableIconContentTypes = new Set([
   "image/vnd.microsoft.icon",
 ]);
 
-type LookupAddress = { address: string; family: number };
-
 export type WebsiteIcon = {
   /** 本项目 Storage 中的头像公开地址。 */
   url: string;
@@ -64,82 +65,10 @@ export function getReusableWebsiteIconUrl(
   return storedUrl && candidateUrl === storedUrl ? storedUrl : null;
 }
 
-type WebsiteIconServiceDependencies = {
-  fetchImpl?: typeof fetch;
-  lookup?: (hostname: string) => Promise<LookupAddress[]>;
+type WebsiteIconServiceDependencies = SafeImageFetchDependencies & {
   timeoutMs?: number;
   storage?: WebsiteIconStorage;
 };
-
-function isPublicIpv4(address: string): boolean {
-  const octets = address.split(".").map(Number);
-  if (octets.length !== 4 || octets.some((octet) => !Number.isInteger(octet))) {
-    return false;
-  }
-
-  const [a, b, c] = octets as [number, number, number, number];
-  if (octets.some((octet) => octet < 0 || octet > 255)) return false;
-
-  return !(
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 0 && c === 0) ||
-    (a === 192 && b === 0 && c === 2) ||
-    (a === 192 && b === 168) ||
-    (a === 198 && (b === 18 || b === 19)) ||
-    (a === 198 && b === 51 && c === 100) ||
-    (a === 203 && b === 0 && c === 113) ||
-    a >= 224
-  );
-}
-
-function embeddedIpv4FromIpv6(address: string): string | null {
-  const normalized = new URL(`http://[${address}]/`).hostname.slice(1, -1);
-  const groups = normalized.match(
-    /^::(?:ffff:)?([\da-f]{1,4}):([\da-f]{1,4})$/,
-  );
-  if (!groups) return null;
-
-  const high = Number.parseInt(groups[1]!, 16);
-  const low = Number.parseInt(groups[2]!, 16);
-  return `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
-}
-
-function isPublicIp(address: string): boolean {
-  const normalized = address.toLowerCase();
-  const family = isIP(normalized);
-  if (family === 4) return isPublicIpv4(normalized);
-  if (family !== 6) return false;
-
-  const embeddedIpv4 = embeddedIpv4FromIpv6(normalized);
-  if (embeddedIpv4) return isPublicIpv4(embeddedIpv4);
-
-  return !(
-    normalized === "::" ||
-    normalized === "::1" ||
-    normalized.startsWith("fc") ||
-    normalized.startsWith("fd") ||
-    /^fe[89ab]/.test(normalized) ||
-    normalized.startsWith("ff") ||
-    normalized.startsWith("2001:db8:")
-  );
-}
-
-function isBlockedHostname(hostname: string): boolean {
-  const normalized = hostname.toLowerCase().replace(/\.$/, "");
-  return (
-    normalized === "localhost" ||
-    normalized === "metadata.google.internal" ||
-    normalized.endsWith(".localhost") ||
-    normalized.endsWith(".local") ||
-    normalized.endsWith(".internal") ||
-    normalized.endsWith(".lan")
-  );
-}
 
 const wwwPrefix = /^www\./i;
 
@@ -167,35 +96,12 @@ function toggleWwwWebsiteUrl(websiteUrl: string): string | null {
 }
 
 export function createWebsiteIconService({
-  fetchImpl = fetch,
-  lookup = async (hostname) =>
-    nodeLookup(hostname, { all: true, verbatim: true }),
+  fetchImpl,
+  lookup,
   timeoutMs = iconFetchTimeoutMs,
   storage = createWebsiteIconStorage(),
 }: WebsiteIconServiceDependencies = {}) {
-  async function requirePublicHostname(hostname: string): Promise<void> {
-    const normalizedHostname = hostname.replace(/^\[|\]$/g, "");
-    if (isBlockedHostname(normalizedHostname)) {
-      throw new ValidationError(
-        websiteIconErrorCodes.websiteInvalid,
-        websiteIconErrorMessages.internalNetwork,
-      );
-    }
-
-    const literalFamily = isIP(normalizedHostname);
-    const addresses = literalFamily
-      ? [{ address: normalizedHostname, family: literalFamily }]
-      : await lookup(normalizedHostname);
-    if (
-      addresses.length === 0 ||
-      addresses.some(({ address }) => !isPublicIp(address))
-    ) {
-      throw new ValidationError(
-        websiteIconErrorCodes.websiteInvalid,
-        websiteIconErrorMessages.notPublic,
-      );
-    }
-  }
+  const imageFetcher = createSafeImageFetcher({ fetchImpl, lookup });
 
   function requireStorableWebsite(websiteUrl: string) {
     const parsedWebsiteUrl = parseWebsiteUrl(websiteUrl);
@@ -231,98 +137,30 @@ export function createWebsiteIconService({
     website: URL,
     signal: AbortSignal,
   ): Promise<StoredIconBytes | null> {
-    await requirePublicHostname(website.hostname);
+    await imageFetcher.requirePublicHostname(website.hostname);
 
-    let requestUrl = buildGoogleFaviconUrl(website.toString());
-
-    for (
-      let redirectCount = 0;
-      redirectCount <= maxRedirects;
-      redirectCount += 1
-    ) {
-      const isAllowedProviderHostname =
-        requestUrl.hostname === faviconProviderHostname ||
-        faviconRedirectHostnames.has(requestUrl.hostname);
-      if (requestUrl.protocol !== "https:" || !isAllowedProviderHostname) {
-        throw new RepositoryError(
-          websiteIconErrorCodes.redirectInvalid,
-          websiteIconErrorMessages.redirectInvalid,
-        );
-      }
-      await requirePublicHostname(requestUrl.hostname);
-
-      let response: Response;
-      try {
-        signal.throwIfAborted();
-        response = await fetchImpl(requestUrl, {
-          headers: { Accept: "image/*" },
-          redirect: "manual",
-          signal,
-        });
-      } catch {
-        throw new RepositoryError(
+    return imageFetcher.fetchImage(buildGoogleFaviconUrl(website.toString()), {
+      contentTypes: storableIconContentTypes,
+      maxBytes: maxIconBytes,
+      maxRedirects,
+      networkError: () =>
+        new RepositoryError(
           websiteIconErrorCodes.fetchFailed,
           websiteIconErrorMessages.fetchFailed,
-        );
-      }
-      if (response.status >= 300 && response.status < 400) {
-        const location = response.headers.get("location");
-        if (!location || redirectCount === maxRedirects) break;
-        requestUrl = new URL(location, requestUrl);
-        continue;
-      }
-
-      const contentType = response.headers
-        .get("content-type")
-        ?.split(";")[0]
-        ?.trim()
-        .toLowerCase();
-      const contentLength = Number(response.headers.get("content-length") ?? 0);
-      if (
-        !response.ok ||
-        !contentType ||
-        !storableIconContentTypes.has(contentType) ||
-        contentLength > maxIconBytes
-      ) {
-        break;
-      }
-
-      const reader = response.body?.getReader();
-      if (!reader) break;
-
-      const chunks: Uint8Array[] = [];
-      let byteLength = 0;
-      try {
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          byteLength += value.byteLength;
-          if (byteLength > maxIconBytes) {
-            await reader.cancel();
-            break;
-          }
-          chunks.push(value);
+        ),
+      requireAllowedUrl: (requestUrl) => {
+        const isAllowedProviderHostname =
+          requestUrl.hostname === faviconProviderHostname ||
+          faviconRedirectHostnames.has(requestUrl.hostname);
+        if (requestUrl.protocol !== "https:" || !isAllowedProviderHostname) {
+          throw new RepositoryError(
+            websiteIconErrorCodes.redirectInvalid,
+            websiteIconErrorMessages.redirectInvalid,
+          );
         }
-      } catch {
-        throw new RepositoryError(
-          websiteIconErrorCodes.fetchFailed,
-          websiteIconErrorMessages.fetchFailed,
-        );
-      } finally {
-        reader.releaseLock();
-      }
-      if (byteLength === 0 || byteLength > maxIconBytes) break;
-
-      const bytes = new Uint8Array(byteLength);
-      let offset = 0;
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-      return { bytes, contentType };
-    }
-
-    return null;
+      },
+      signal,
+    });
   }
 
   /**

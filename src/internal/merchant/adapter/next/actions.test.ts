@@ -30,6 +30,8 @@ const mocks = vi.hoisted(() => ({
   createMerchant: vi.fn(),
   createTag: vi.fn(),
   fetchMerchantIcon: vi.fn(),
+  downloadAvatarImage: vi.fn(),
+  uploadAvatarImage: vi.fn(),
   createRequestContainer: vi.fn(),
   createServerRequestDependencies: vi.fn(),
   redirect: vi.fn(),
@@ -65,6 +67,7 @@ import {
   archiveMerchants,
   createMerchant,
   createMerchantTag,
+  downloadMerchantAvatarImage,
   fetchMerchantIcon,
   loadMerchantMergeOptions,
   matchMerchantPreset,
@@ -73,6 +76,7 @@ import {
   reorderMerchants,
   updateMerchant,
   updateMerchantTag,
+  uploadMerchantAvatarImage,
 } from "internal/merchant/adapter/next/actions";
 
 const ledgerId = "00000000-0000-4000-8000-000000000032";
@@ -144,6 +148,8 @@ beforeEach(() => {
         createMerchant: mocks.createMerchant,
         createTag: mocks.createTag,
         fetchMerchantIcon: mocks.fetchMerchantIcon,
+        downloadAvatarImage: mocks.downloadAvatarImage,
+        uploadAvatarImage: mocks.uploadAvatarImage,
         findSummariesByIds: vi.fn(),
         listActiveOptions: vi.fn(),
         reorderTags: mocks.reorderTags,
@@ -167,6 +173,33 @@ describe("Merchant Server Actions", () => {
       websiteUrl: "https://example.com",
     });
     expect(mocks.revalidateMerchantMutation).not.toHaveBeenCalled();
+  });
+
+  it("头像图片按当前账本上传、下载，不写商家", async () => {
+    mocks.uploadAvatarImage.mockResolvedValue("https://example.com/a.webp");
+    mocks.downloadAvatarImage.mockResolvedValue({
+      bytes: new Uint8Array([1]),
+      contentType: "image/png",
+    });
+    const upload = new FormData();
+    upload.set("image", new Blob(["x"], { type: "image/webp" }));
+    const download = new FormData();
+    download.set("imageUrl", "https://example.com/a.png");
+
+    await expect(uploadMerchantAvatarImage({}, upload)).resolves.toEqual({
+      iconUrl: "https://example.com/a.webp",
+    });
+    expect(mocks.uploadAvatarImage).toHaveBeenCalledWith(
+      expect.objectContaining({ contentType: "image/webp", ledgerId }),
+    );
+    await expect(downloadMerchantAvatarImage({}, download)).resolves.toEqual({
+      imageDataUrl: "data:image/png;base64,AQ==",
+    });
+    expect(mocks.downloadAvatarImage).toHaveBeenCalledWith({
+      imageUrl: "https://example.com/a.png",
+      ledgerId,
+    });
+    expect(mocks.updateMerchant).not.toHaveBeenCalled();
   });
 
   it("新增页手动获取只返回预览，保存商家时再落库", async () => {

@@ -1,5 +1,9 @@
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
-import { fetchAccountIcon } from "internal/account/adapter/next/actions";
+import {
+  downloadAccountAvatarImage,
+  fetchAccountIcon,
+  uploadAccountAvatarImage,
+} from "internal/account/adapter/next/actions";
 import {
   archiveAccount,
   updateAccount,
@@ -25,6 +29,10 @@ export default async function AccountEditPage({
 
   return (
     <AccountEditTemplate
+      avatarImageActions={{
+        download: downloadAccountAvatarImage,
+        upload: uploadAccountAvatarImage,
+      }}
       fetchIconAction={fetchAccountIcon}
       {...view}
       archiveAccountAction={archiveAccount}

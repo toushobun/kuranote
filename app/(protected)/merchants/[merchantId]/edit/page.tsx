@@ -1,7 +1,9 @@
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   archiveMerchant,
+  downloadMerchantAvatarImage,
   fetchMerchantIcon,
+  uploadMerchantAvatarImage,
   loadMerchantMergeOptions,
   mergeMerchants,
   updateMerchant,
@@ -28,6 +30,10 @@ export default async function MerchantEditPage({
   return (
     <MerchantEditTemplate
       archiveMerchantAction={archiveMerchant}
+      avatarImageActions={{
+        download: downloadMerchantAvatarImage,
+        upload: uploadMerchantAvatarImage,
+      }}
       fetchIconAction={fetchMerchantIcon}
       ledgerId={view.ledgerId}
       loadMergeOptionsAction={loadMerchantMergeOptions}

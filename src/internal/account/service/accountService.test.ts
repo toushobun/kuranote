@@ -247,6 +247,102 @@ describe("AccountService", () => {
     );
   });
 
+  it.each([
+    ["预设图标", "kura:bank"],
+    [
+      "本账本的图片",
+      `https://project.supabase.co/storage/v1/object/public/entity-avatars/${ledgerId}/0f8fad5b-d9cb-469f-a165-70867728950e.webp`,
+    ],
+  ])("没填网址也保存%s，不获取网站图标", async (_label, candidate) => {
+    const repository = createRepository();
+    const iconService = createWebsiteIconServiceMock();
+    await createService(repository, undefined, undefined, iconService).create({
+      ...createInput(),
+      websiteUrl: "",
+      previewIconUrl: candidate,
+    });
+    expect(iconService.fetchIcon).not.toHaveBeenCalled();
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ websiteUrl: "", iconUrl: candidate }),
+    );
+  });
+
+  it.each([
+    [
+      "别的账本的图片",
+      "https://project.supabase.co/storage/v1/object/public/entity-avatars/other-ledger/0f8fad5b-d9cb-469f-a165-70867728950e.webp",
+    ],
+    ["不在清单里的预设图标", "kura:not-an-icon"],
+  ])("不保存%s", async (_label, candidate) => {
+    const repository = createRepository();
+    await createService(repository).create({
+      ...createInput(),
+      websiteUrl: "",
+      previewIconUrl: candidate,
+    });
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ iconUrl: null }),
+    );
+  });
+
+  it("改了网址时预设图标保留，不自动获取网站图标", async () => {
+    const repository = createRepository();
+    vi.mocked(repository.findActiveAccount).mockResolvedValue({
+      icon_url: "kura:bank",
+      website_url: "https://example.net",
+    });
+    const iconService = createWebsiteIconServiceMock();
+    await createService(repository, undefined, undefined, iconService).update({
+      ...createInput(),
+      accountId,
+      websiteUrl,
+      previewIconUrl: "kura:bank",
+    });
+    expect(iconService.fetchIcon).not.toHaveBeenCalled();
+    expect(repository.update).toHaveBeenCalledWith(
+      expect.objectContaining({ websiteUrl, iconUrl: "kura:bank" }),
+    );
+  });
+
+  it("上传头像图片前确认管理权限，并交给头像服务保存", async () => {
+    const entityAvatarService = {
+      downloadImage: vi.fn(),
+      uploadImage: vi.fn(async () => "https://example.com/avatar.webp"),
+    };
+    const image = { bytes: new Uint8Array([1]), contentType: "image/webp" };
+    const service = createAccountService({
+      accountRepository: createRepository(),
+      entityAvatarService,
+      ledgerAccessService: createLedgerAccessService(),
+      ledgerPlaceholderMemberQueryService: createPlaceholderQueryService(),
+      websiteIconService: createWebsiteIconServiceMock(),
+    });
+    await expect(
+      service.uploadAvatarImage({ ...image, ledgerId, userId }),
+    ).resolves.toBe("https://example.com/avatar.webp");
+    expect(entityAvatarService.uploadImage).toHaveBeenCalledWith({
+      ...image,
+      ledgerId,
+    });
+
+    const viewerService = createAccountService({
+      accountRepository: createRepository(),
+      entityAvatarService,
+      ledgerAccessService: createLedgerAccessService("viewer"),
+      ledgerPlaceholderMemberQueryService: createPlaceholderQueryService(),
+    });
+    await expect(
+      viewerService.uploadAvatarImage({ ...image, ledgerId, userId }),
+    ).rejects.toMatchObject({ code: accountErrorCodes.permissionDenied });
+    await expect(
+      viewerService.downloadAvatarImage({
+        imageUrl: "https://example.com/a.png",
+        ledgerId,
+        userId,
+      }),
+    ).rejects.toMatchObject({ code: accountErrorCodes.permissionDenied });
+  });
+
   it("没有管理权限时不获取网站图标", async () => {
     const service = createService(
       createRepository(),

@@ -1,4 +1,5 @@
 "use client";
+import type { EntityAvatarImageActions } from "types/actions";
 import { useUnsavedChangesForm } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesForm";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useCreateAction } from "molecules/ui/useCreateAction/useCreateAction";
@@ -27,6 +28,7 @@ export type MerchantCreateTemplateProps = {
   ) => void;
   createMerchantAction: MerchantStateAction;
   fetchIconAction: MerchantIconStateAction;
+  avatarImageActions?: EntityAvatarImageActions;
   /** 从记一笔搜索不到时带来的关键词，预填到商家名称。 */
   initialName?: string;
   ledgerId: string;
@@ -63,6 +65,7 @@ export function MerchantCreateTemplate(props: MerchantCreateTemplateProps) {
 export function MerchantCreateBody({
   createMerchantAction,
   fetchIconAction,
+  avatarImageActions,
   initialName,
   ledgerId,
   matchPresetAction,
@@ -89,6 +92,7 @@ export function MerchantCreateBody({
           onDirtyChange={onDirtyChange}
           action={formAction}
           fetchIconAction={fetchIconAction}
+          avatarImageActions={avatarImageActions}
           initialName={initialName}
           ledgerId={ledgerId}
           matchPresetAction={matchPresetAction}
