@@ -1,4 +1,4 @@
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { getLinkedIncomeDisplayAmounts } from "./transactionLinkedIncomeDisplay";
 import type { TransactionItemSummary } from "organisms/transactions/TransactionForm/TransactionForm.types";
 import type {
@@ -103,7 +103,7 @@ export function summarizeStepReceiptTotals(items: readonly ReceiptTotalItem[]) {
 export function formatStepItemCategory(category?: TransactionCategoryOption) {
   return category
     ? [category.parentName, category.name].filter(Boolean).join(" · ")
-    : m.missingCategory;
+    : translate("transactionStepFlow.flow.missingCategory");
 }
 
 /** 分步流程中明细的金额：收入带「+ 」，未填写时显示「待输入」。 */
@@ -111,7 +111,8 @@ export function formatStepItemAmount(
   item: Pick<TransactionItemSummary, "amount" | "category">,
   currency: string,
 ) {
-  if (!item.amount.trim()) return m.pendingAmount;
+  if (!item.amount.trim())
+    return translate("transactionStepFlow.flow.pendingAmount");
   if (isDiscountSystemKey(item.category?.systemKey))
     return `− ${formatStepCurrencyAmount(item.amount, currency)}`;
   return `${item.category?.type === "income" ? "+ " : ""}${formatStepCurrencyAmount(item.amount, currency)}`;

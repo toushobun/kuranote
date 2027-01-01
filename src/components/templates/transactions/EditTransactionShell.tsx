@@ -10,7 +10,6 @@ import Stack from "@mui/material/Stack";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 
-import { flowMessages } from "config/transactionStepFlowMessages";
 import { translate } from "i18n/translate";
 import {
   transactionErrorCodes,
@@ -113,7 +112,7 @@ export function EditTransactionShell({
           title={
             readOnly
               ? transactionEditRestrictionMessages.pageTitle
-              : flowMessages.editTitle
+              : translate("transactionStepFlow.flow.editTitle")
           }
         />
         {editRestriction ? (
@@ -203,7 +202,7 @@ export function EditTransactionDeleteButton({
       variant="outlined"
       sx={{ mt: 1.5 }}
     >
-      {flowMessages.delete}
+      {translate("transactionStepFlow.flow.delete")}
     </EditTransactionActionButton>
   );
 }

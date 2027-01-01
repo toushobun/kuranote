@@ -13,7 +13,7 @@ import {
 } from "molecules/transactions/SectionGridPicker/PickerGridCell";
 import { KuraItemIcon } from "atoms/icons";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { useMerchantStep } from "./useMerchantStep";
 import type { FlowMerchant, MerchantStepProps } from "./MerchantStep.types";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -44,7 +44,7 @@ export function MerchantStep(props: MerchantStepProps) {
   }
   return props.merchants.length === 0 ? (
     <EmptyState
-      title={m.noMerchants}
+      title={translate("transactionStepFlow.flow.noMerchants")}
       illustration={
         <ThemedIllustration
           alt=""
@@ -57,7 +57,7 @@ export function MerchantStep(props: MerchantStepProps) {
           <Stack spacing={2}>
             {props.onAddPresets && (
               <Button variant="contained" onClick={props.onAddPresets}>
-                {m.presets}
+                {translate("transactionStepFlow.flow.presets")}
               </Button>
             )}
             {props.onAddMerchant && (
@@ -65,7 +65,7 @@ export function MerchantStep(props: MerchantStepProps) {
                 variant="outlined"
                 onClick={() => props.onAddMerchant?.()}
               >
-                {m.addMerchant}
+                {translate("transactionStepFlow.flow.addMerchant")}
               </Button>
             )}
           </Stack>
@@ -75,7 +75,7 @@ export function MerchantStep(props: MerchantStepProps) {
   ) : (
     <Stack spacing={1.5} sx={{ height: "100%", minHeight: 0 }}>
       <PickerSearchField
-        placeholder={m.search}
+        placeholder={translate("transactionStepFlow.flow.search")}
         value={w.search}
         onChange={w.setSearch}
       />
@@ -88,8 +88,12 @@ export function MerchantStep(props: MerchantStepProps) {
             sections={[
               {
                 key: "search",
-                label: m.searchResultCount(w.filtered.length),
-                title: m.searchResultCount(w.filtered.length),
+                label: translate("transactionStepFlow.flow.searchResultCount", {
+                  count: String(w.filtered.length),
+                }),
+                title: translate("transactionStepFlow.flow.searchResultCount", {
+                  count: String(w.filtered.length),
+                }),
                 content: w.filtered.map(({ merchant, subtitle }) =>
                   merchantCell(merchant, subtitle),
                 ),
@@ -105,7 +109,9 @@ export function MerchantStep(props: MerchantStepProps) {
                   variant="outlined"
                   onClick={() => props.onAddMerchant?.(w.keyword)}
                 >
-                  {m.addSearch(w.keyword)}
+                  {translate("transactionStepFlow.flow.addSearch", {
+                    keyword: w.keyword,
+                  })}
                 </Button>
               ) : null
             }

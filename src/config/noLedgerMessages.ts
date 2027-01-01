@@ -1,14 +1,6 @@
 import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { translate } from "i18n/translate";
-import {
-  dataExportPageMessages,
-  dataImportExportPageMessages,
-  dataImportPageMessages,
-  dataTransferBackMessages,
-  suishoujiImportMessages,
-} from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
-import { flowMessages } from "config/transactionStepFlowMessages";
 
 const transactionBack = {
   href: routePaths.transactions,
@@ -27,11 +19,11 @@ export const noLedgerMessages = {
       back: transactionBack,
     },
     transactionNew: {
-      title: flowMessages.title,
+      title: translate("transactionStepFlow.flow.title"),
       back: transactionBack,
     },
     transactionEdit: {
-      title: flowMessages.editTitle,
+      title: translate("transactionStepFlow.flow.editTitle"),
       back: transactionBack,
     },
     statistics: {
@@ -129,31 +121,31 @@ export const noLedgerMessages = {
       },
     },
     data: {
-      title: dataImportExportPageMessages.title,
+      title: translate("dataImportExport.page.title"),
       back: {
         href: routePaths.settings,
-        label: dataImportExportPageMessages.backToSettings,
+        label: translate("dataImportExport.page.backToSettings"),
       },
     },
     dataImport: {
-      title: dataImportPageMessages.title,
+      title: translate("dataImportExport.dataImportPage.title"),
       back: {
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       },
     },
     dataImportSuishouji: {
-      title: suishoujiImportMessages.title,
+      title: translate("dataImportExport.suishoujiImport.title"),
       back: {
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       },
     },
     dataExport: {
-      title: dataExportPageMessages.title,
+      title: translate("dataImportExport.dataExportPage.title"),
       back: {
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       },
     },
   },

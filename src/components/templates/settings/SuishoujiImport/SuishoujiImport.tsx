@@ -12,12 +12,7 @@ import Typography from "@mui/material/Typography";
 import { useId, useState } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import {
-  dataImportExecutionMessages as executionMessages,
-  dataImportResultMessages as resultMessages,
-  dataTransferBackMessages,
-  suishoujiImportMessages as m,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import type { LoadDailyTransferRate } from "lib/api/dailyExchangeRate";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -88,13 +83,15 @@ export function SuishoujiImportTemplate({
     <SettingsPageLayout
       back={{
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       }}
-      title={m.title}
+      title={translate("dataImportExport.suishoujiImport.title")}
     >
       <Stack spacing={2.5}>
         <DataImportFileCard
-          description={m.fileDescription}
+          description={translate(
+            "dataImportExport.suishoujiImport.fileDescription",
+          )}
           disabled={importStart.isStarting}
           error={state.fileError}
           fileName={state.fileName}
@@ -107,7 +104,9 @@ export function SuishoujiImportTemplate({
             <Stack spacing={1.5}>
               <Alert severity="error">
                 <Typography sx={{ fontWeight: 700 }}>
-                  {resultMessages.failureTitle(groupedIssues.length)}
+                  {translate("dataImportExport.dataImportResult.failureTitle", {
+                    count: String(groupedIssues.length),
+                  })}
                 </Typography>
               </Alert>
               <DataImportIssueList issues={groupedIssues} />
@@ -178,12 +177,16 @@ export function SuishoujiImportTemplate({
                 fullWidth
                 onClick={state.handleStartImport}
                 pending={importing}
-                pendingLabel={executionMessages.importingButton}
+                pendingLabel={translate(
+                  "dataImportExport.dataImportExecution.importingButton",
+                )}
                 variant="contained"
               >
                 {state.blockedByFix
-                  ? m.fixFileButton
-                  : executionMessages.startButton}
+                  ? translate("dataImportExport.suishoujiImport.fixFileButton")
+                  : translate(
+                      "dataImportExport.dataImportExecution.startButton",
+                    )}
               </ActionButton>
               <ImportJobStartHint phase={importStart.phase} />
             </Stack>
@@ -228,9 +231,13 @@ export function SuishoujiImportTemplate({
 function summaryHints(summary: SuishoujiImportSummary) {
   return [
     summary.transferPhotoCount > 0 &&
-      m.transferPhotosHint(summary.transferPhotoCount),
+      translate("dataImportExport.suishoujiImport.transferPhotosHint", {
+        count: String(summary.transferPhotoCount),
+      }),
     summary.renamedCategories.length > 0 &&
-      m.renamedCategoriesHint(summary.renamedCategories),
+      translate("dataImportExport.suishoujiImport.renamedCategoriesHint", {
+        names: summary.renamedCategories.join("」「"),
+      }),
   ].filter((hint): hint is string => Boolean(hint));
 }
 
@@ -238,14 +245,27 @@ function SummaryCard({ summary }: { summary: SuishoujiImportSummary }) {
   const { balanceAdjustment, expense, income, transfer } = summary.counts;
   const countText =
     [
-      expense && m.sheetCounts.expense(expense),
-      income && m.sheetCounts.income(income),
-      transfer && resultMessages.transferCountLabel(transfer),
+      expense &&
+        translate("dataImportExport.suishoujiImport.sheetCounts.expense", {
+          count: String(expense),
+        }),
+      income &&
+        translate("dataImportExport.suishoujiImport.sheetCounts.income", {
+          count: String(income),
+        }),
+      transfer &&
+        translate("dataImportExport.dataImportResult.transferCountLabel", {
+          count: String(transfer),
+        }),
       balanceAdjustment &&
-        resultMessages.balanceAdjustmentCountLabel(balanceAdjustment),
+        translate(
+          "dataImportExport.dataImportResult.balanceAdjustmentCountLabel",
+          { count: String(balanceAdjustment) },
+        ),
     ]
       .filter(Boolean)
-      .join(" · ") || resultMessages.emptySummary;
+      .join(" · ") ||
+    translate("dataImportExport.dataImportResult.emptySummary");
 
   return (
     <SectionCard>
@@ -253,7 +273,7 @@ function SummaryCard({ summary }: { summary: SuishoujiImportSummary }) {
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <CheckCircleRoundedIcon color="success" />
           <Typography sx={{ fontWeight: 700 }}>
-            {resultMessages.successTitle}
+            {translate("dataImportExport.dataImportResult.successTitle")}
           </Typography>
         </Stack>
         <Typography variant="body2" color="textSecondary">
@@ -295,7 +315,9 @@ function ProjectCard({
     <SectionCard>
       <Stack spacing={0.5}>
         <Typography id={titleId} sx={{ fontWeight: 700 }}>
-          {m.project.title(count)}
+          {translate("dataImportExport.suishoujiImport.project.title", {
+            count: String(count),
+          })}
         </Typography>
         <RadioGroup
           aria-labelledby={titleId}
@@ -305,13 +327,15 @@ function ProjectCard({
           <FormControlLabel
             control={<Radio />}
             disabled={disabled}
-            label={m.project.toNote}
+            label={translate("dataImportExport.suishoujiImport.project.toNote")}
             value="note"
           />
           <FormControlLabel
             control={<Radio />}
             disabled={disabled}
-            label={m.project.discard}
+            label={translate(
+              "dataImportExport.suishoujiImport.project.discard",
+            )}
             value="discard"
           />
         </RadioGroup>
@@ -337,10 +361,12 @@ function PhotoCard({
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <Stack sx={{ flex: 1 }}>
           <Typography id={titleId} sx={{ fontWeight: 700 }}>
-            {m.photos.title}
+            {translate("dataImportExport.suishoujiImport.photos.title")}
           </Typography>
           <Typography variant="body2" color="textSecondary">
-            {m.photos.hint(count)}
+            {translate("dataImportExport.suishoujiImport.photos.hint", {
+              count: String(count),
+            })}
           </Typography>
         </Stack>
         <Switch

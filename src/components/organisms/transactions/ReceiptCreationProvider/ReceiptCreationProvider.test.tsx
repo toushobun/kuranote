@@ -3,7 +3,7 @@ setupGuardHistoryMock();
 import Dialog from "@mui/material/Dialog";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { expectInBodyPortal } from "test/bodyPortal";
 import {
   ReceiptCreationTestProviders,
@@ -16,10 +16,10 @@ function CreationLauncher() {
   return (
     <Dialog fullScreen open>
       <button onClick={() => creation?.addMerchant?.(vi.fn())}>
-        {m.addMerchant}
+        {translate("transactionStepFlow.flow.addMerchant")}
       </button>
       <button onClick={() => creation?.addAccount?.(vi.fn())}>
-        {m.addAccount}
+        {translate("transactionStepFlow.flow.addAccount")}
       </button>
     </Dialog>
   );
@@ -39,7 +39,10 @@ describe("ReceiptCreationProvider", () => {
         .closest<HTMLElement>(".MuiDialog-root")!;
       fireEvent.click(
         screen.getByRole("button", {
-          name: kind === "merchant" ? m.addMerchant : m.addAccount,
+          name:
+            kind === "merchant"
+              ? translate("transactionStepFlow.flow.addMerchant")
+              : translate("transactionStepFlow.flow.addAccount"),
         }),
       );
       await submitReceiptCreation(kind, "测试新增");
@@ -47,8 +50,12 @@ describe("ReceiptCreationProvider", () => {
       const feedback = screen.getByRole("status");
       expect(feedback).toHaveTextContent(
         kind === "merchant"
-          ? m.merchantCreated("测试新增")
-          : m.accountCreated("测试新增"),
+          ? translate("transactionStepFlow.flow.merchantCreated", {
+              name: "测试新增",
+            })
+          : translate("transactionStepFlow.flow.accountCreated", {
+              name: "测试新增",
+            }),
       );
       expectInBodyPortal(feedback, ".MuiSnackbar-root", container, flowDialog);
       expect(flowDialog).toBeInTheDocument();

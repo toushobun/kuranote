@@ -2,7 +2,7 @@
 
 import Button from "@mui/material/Button";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 
 /** 记一笔标题栏右边的「切换方式」；加载画面里也直接显示。 */
 export function EntryMethodSwitchButton({
@@ -14,7 +14,7 @@ export function EntryMethodSwitchButton({
 }) {
   return (
     <Button disabled={disabled} onClick={onClick} size="small">
-      {m.switchMethod}
+      {translate("transactionStepFlow.flow.switchMethod")}
     </Button>
   );
 }

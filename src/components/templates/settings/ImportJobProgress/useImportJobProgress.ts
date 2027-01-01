@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 
-import { importJobPageMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { importJobRunApiPath } from "config/paths";
 import { importJobMessages, type ImportJobView } from "internal/dataImport";
 import type {
@@ -133,7 +133,10 @@ export function useImportJobProgress({
     try {
       const state = await loadFailedRowsAction(job.id);
       if (!state.rows || !state.fileName) {
-        setResultError(state.error ?? importJobPageMessages.downloadFailed);
+        setResultError(
+          state.error ??
+            translate("dataImportExport.importJobPage.downloadFailed"),
+        );
         return;
       }
       const { buildFailedImportRowsWorkbook } =
@@ -141,10 +144,14 @@ export function useImportJobProgress({
       const buffer = await buildFailedImportRowsWorkbook(state.rows);
       saveFile(
         new Blob([buffer], { type: xlsxMimeType }),
-        importJobPageMessages.failedRowsFileName(state.fileName),
+        translate("dataImportExport.importJobPage.failedRowsFileName", {
+          baseName: state.fileName.replace(/\.xlsx$/i, ""),
+        }),
       );
     } catch {
-      setResultError(importJobPageMessages.downloadFailed);
+      setResultError(
+        translate("dataImportExport.importJobPage.downloadFailed"),
+      );
     } finally {
       setDownloading(false);
     }

@@ -11,7 +11,7 @@ import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { pickerDrawerMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import {
   pickerColumnOptions,
   pickerFrequentCountRange,
@@ -86,7 +86,9 @@ export function PickerDrawerHeader({
         <Stack direction="row">
           {settings && (
             <IconButton
-              aria-label={m.settings}
+              aria-label={translate(
+                "transactionStepFlow.pickerDrawer.settings",
+              )}
               aria-haspopup="menu"
               aria-expanded={Boolean(anchor)}
               onClick={(event) => setAnchor(event.currentTarget)}
@@ -147,7 +149,7 @@ export function PickerDrawerHeader({
           ))}
           {!!settings.actions?.length && <Divider />}
           <PickerSettingSlider
-            label={m.columns}
+            label={translate("transactionStepFlow.pickerDrawer.columns")}
             value={settings.columns}
             min={pickerColumnOptions[0]}
             max={pickerColumnOptions[pickerColumnOptions.length - 1]}

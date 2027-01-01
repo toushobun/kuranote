@@ -2,8 +2,9 @@ import type { TransactionRefundCandidate } from "types/transactions";
 import {
   isLinkCandidatePartiallySettled,
   isLinkCandidateSettled,
+  noMerchantLabel,
 } from "internal/transaction";
-import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { formatTransactionMonthDay } from "utils/transactions";
 
 export function matchesLinkCandidateScope(
@@ -145,14 +146,29 @@ export function groupLinkCandidates(
   })) {
     buckets[getLinkCandidateGroupKey(candidate, options)].push(candidate);
   }
-  const name = options.merchantName ?? m.unassignedMerchant;
+  const name = options.merchantName ?? noMerchantLabel;
   const titles: Record<LinkCandidateGroupKey, string> = {
-    locked: m.lockedGroup,
-    source: m.sourceGroup,
-    history: m.historyGroup(options.kind),
-    sameMerchant: m.sameMerchantGroup(name),
-    other: m.otherGroup(options.kind),
-    partial: m.partialGroup,
+    locked: translate(
+      "transactionStepFlow.transactionLinkCandidate.lockedGroup",
+    ),
+    source: translate(
+      "transactionStepFlow.transactionLinkCandidate.sourceGroup",
+    ),
+    history: translate(
+      "transactionStepFlow.transactionLinkCandidate.historyGroup",
+      { kind: options.kind },
+    ),
+    sameMerchant: translate(
+      "transactionStepFlow.transactionLinkCandidate.sameMerchantGroup",
+      { merchant: name },
+    ),
+    other: translate(
+      "transactionStepFlow.transactionLinkCandidate.otherGroup",
+      { kind: options.kind },
+    ),
+    partial: translate(
+      "transactionStepFlow.transactionLinkCandidate.partialGroup",
+    ),
   };
   const source = options.sourceCandidate;
   const hints: Partial<Record<LinkCandidateGroupKey, string>> = {
@@ -169,9 +185,7 @@ export function groupLinkCandidates(
     history: [
       ...new Set([
         ...(options.historyMerchantNames ?? []),
-        ...buckets.history.map(
-          (item) => item.merchantName ?? m.unassignedMerchant,
-        ),
+        ...buckets.history.map((item) => item.merchantName ?? noMerchantLabel),
       ]),
     ].join("、"),
   };

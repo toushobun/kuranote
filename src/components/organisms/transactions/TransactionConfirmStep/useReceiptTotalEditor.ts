@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type { TransactionCategoryOption } from "types/transactions";
 import { formatMoneyTextForCurrency } from "utils/transactionAmountInput";
 import type { useTransactionForm } from "../TransactionForm/useTransactionForm";
@@ -56,9 +56,9 @@ export function useReceiptTotalEditor({
     });
     if (change.kind === "tooSmall") {
       setError(
-        m.receiptTotalTooSmall(
-          formatStepCurrencyAmount(String(change.minimum), currency),
-        ),
+        translate("transactionStepFlow.flow.receiptTotalTooSmall", {
+          minimum: formatStepCurrencyAmount(String(change.minimum), currency),
+        }),
       );
       return;
     }

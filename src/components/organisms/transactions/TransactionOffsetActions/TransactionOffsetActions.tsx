@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import UndoRounded from "@mui/icons-material/UndoRounded";
 import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import { routePaths } from "config/paths";
-import { offsetEntryMessages } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { receiptSectionSx } from "../ReceiptParts/receiptStyles";
 import type { TransactionFormInitialValues } from "../TransactionForm/TransactionForm.types";
 
@@ -46,7 +46,7 @@ export function TransactionOffsetActions({
         startIcon={<UndoRounded />}
         fullWidth
       >
-        {offsetEntryMessages.refund}
+        {translate("transactionStepFlow.offsetEntry.refund")}
       </Button>
       {pending && (
         <Button
@@ -55,7 +55,7 @@ export function TransactionOffsetActions({
           startIcon={<ReceiptLongRounded />}
           fullWidth
         >
-          {offsetEntryMessages.reimbursement}
+          {translate("transactionStepFlow.offsetEntry.reimbursement")}
         </Button>
       )}
     </Stack>

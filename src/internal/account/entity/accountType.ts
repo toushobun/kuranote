@@ -16,3 +16,8 @@ export const accountTypeOptions = [
   { label: "电子钱包", value: "e_money" },
   { label: "其他", value: "other" },
 ] as const satisfies readonly { label: string; value: AccountType }[];
+
+/** 导入说明与校验错误里列出的全部账户类型名称。 */
+export const accountTypeLabelsText = accountTypeOptions
+  .map((option) => option.label)
+  .join("、");

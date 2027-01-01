@@ -8,7 +8,7 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { useLockDocumentScroll } from "molecules/ui/DocumentScrollLock/useLockDocumentScroll";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
 import { WizardDialogSwitch } from "molecules/ui/WizardDialog/WizardDialogSwitch";
@@ -45,7 +45,7 @@ function CreationLauncher() {
   const creation = useReceiptCreation();
   return (
     <button onClick={() => creation?.addMerchant?.(vi.fn())}>
-      {m.addMerchant}
+      {translate("transactionStepFlow.flow.addMerchant")}
     </button>
   );
 }
@@ -69,7 +69,11 @@ const layers = [
       const view = render(<CreationLauncher />, {
         wrapper: ReceiptCreationTestProviders,
       });
-      fireEvent.click(screen.getByRole("button", { name: m.addMerchant }));
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: translate("transactionStepFlow.flow.addMerchant"),
+        }),
+      );
       return view;
     },
   },

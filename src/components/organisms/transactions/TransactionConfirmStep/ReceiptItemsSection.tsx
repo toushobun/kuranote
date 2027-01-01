@@ -9,11 +9,7 @@ import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
 import { resolveTransactionBusinessStatus } from "internal/transaction";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
-import {
-  flowMessages as m,
-  offsetEntryMessages,
-  transactionLinkCandidateMessages as linkMessages,
-} from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { transactionAccentColor } from "theme/transactionColors";
 import {
   getMissingIncomeLinkKind,
@@ -174,10 +170,20 @@ export function ReceiptItemsSection({
       <ReceiptAmountButton
         label={
           missingLinkKind
-            ? m.selectOriginalExpenseAria(missingLinkKind, index + 1)
-            : m.editAmount(index + 1, amount)
+            ? translate("transactionStepFlow.flow.selectOriginalExpenseAria", {
+                index: String(index + 1),
+                kind: missingLinkKind,
+              })
+            : translate("transactionStepFlow.flow.editAmount", {
+                index: String(index + 1),
+                amount,
+              })
         }
-        amount={missingLinkKind ? m.selectOriginalExpense : amount}
+        amount={
+          missingLinkKind
+            ? translate("transactionStepFlow.flow.selectOriginalExpense")
+            : amount
+        }
         pending={
           !missingLinkKind && invalid && (!item.amount.trim() || excessDecimals)
         }
@@ -191,7 +197,10 @@ export function ReceiptItemsSection({
     return (
       <ReceiptLine
         key={item.id}
-        label={item.category?.name ?? m.missingCategory}
+        label={
+          item.category?.name ??
+          translate("transactionStepFlow.flow.missingCategory")
+        }
         icon={
           item.category ? (
             <KuraItemIcon name={item.category.iconName} />
@@ -240,30 +249,50 @@ export function ReceiptItemsSection({
                   variant="caption"
                   sx={{ color: invalid ? "error.main" : "text.secondary" }}
                 >
-                  {m.originalExpenseNotSelected}
+                  {translate(
+                    "transactionStepFlow.flow.originalExpenseNotSelected",
+                  )}
                 </Typography>
               )}
               {isLinkedIncome &&
                 (item.linkRateLoading || Number(item.amount) > 0) &&
                 (item.linkRateLoading ? (
                   <Typography variant="caption" color="textSecondary">
-                    {linkMessages.exchangeRateLoading}
+                    {translate(
+                      "transactionStepFlow.transactionLinkCandidate.exchangeRateLoading",
+                    )}
                   </Typography>
                 ) : item.linkPreview ? (
                   <>
                     <Typography variant="caption" color="textSecondary">
-                      {m.receiptCrossCurrencyOffset(
-                        formatStepCurrencyAmount(
-                          item.linkPreview.actualTargetAmount,
-                          item.linkPreview.targetCurrency,
-                        ),
-                        Number(item.linkPreview.foldedBackAmount) ===
-                          Number(item.amount)
-                          ? undefined
-                          : formatStepCurrencyAmount(
-                              item.linkPreview.foldedBackAmount,
-                              item.linkPreview.incomeCurrency,
+                      {translate(
+                        "transactionStepFlow.flow.receiptCrossCurrencyOffset",
+                        {
+                          targetAmount: formatStepCurrencyAmount(
+                            item.linkPreview.actualTargetAmount,
+                            item.linkPreview.targetCurrency,
+                          ),
+                          incomeAmountPresent: String(
+                            Boolean(
+                              Number(item.linkPreview.foldedBackAmount) ===
+                                Number(item.amount)
+                                ? undefined
+                                : formatStepCurrencyAmount(
+                                    item.linkPreview.foldedBackAmount,
+                                    item.linkPreview.incomeCurrency,
+                                  ),
                             ),
+                          ),
+                          incomeAmount: String(
+                            Number(item.linkPreview.foldedBackAmount) ===
+                              Number(item.amount)
+                              ? undefined
+                              : formatStepCurrencyAmount(
+                                  item.linkPreview.foldedBackAmount,
+                                  item.linkPreview.incomeCurrency,
+                                ),
+                          ),
+                        },
                       )}
                     </Typography>
                     {(() => {
@@ -277,11 +306,14 @@ export function ReceiptItemsSection({
                       );
                       return rate ? (
                         <Typography variant="caption" color="textSecondary">
-                          {m.receiptCrossCurrencyRate(
-                            rate.date,
-                            rate.base,
-                            rate.value,
-                            rate.quote,
+                          {translate(
+                            "transactionStepFlow.flow.receiptCrossCurrencyRate",
+                            {
+                              date: rate.date,
+                              base: rate.base,
+                              rate: rate.value,
+                              quote: rate.quote,
+                            },
                           )}
                         </Typography>
                       ) : null;
@@ -290,34 +322,37 @@ export function ReceiptItemsSection({
                 ) : (
                   <Typography variant="caption" color="textSecondary">
                     {offsetAmount > 0
-                      ? m.receiptOffset(
-                          formatStepCurrencyAmount(
+                      ? translate("transactionStepFlow.flow.receiptOffset", {
+                          amount: formatStepCurrencyAmount(
                             String(offsetAmount),
                             currency,
                           ),
-                        )
-                      : m.receiptSettled}
+                        })
+                      : translate("transactionStepFlow.flow.receiptSettled")}
                   </Typography>
                 ))}
               {item.category?.type === "expense" &&
                 item.crossCurrencyOffsets?.map((offset, i) => (
                   <Typography variant="caption" color="textSecondary" key={i}>
-                    {m.receiptCrossCurrencyExpense(
-                      offset.kind,
-                      formatStepCurrencyAmount(
-                        offset.incomeAmount,
-                        offset.incomeCurrency,
-                      ),
-                      formatStepCurrencyAmount(
-                        offset.convertedAmount,
-                        offset.targetCurrency,
-                      ),
+                    {translate(
+                      "transactionStepFlow.flow.receiptCrossCurrencyExpense",
+                      {
+                        kind: offset.kind,
+                        incomeAmount: formatStepCurrencyAmount(
+                          offset.incomeAmount,
+                          offset.incomeCurrency,
+                        ),
+                        targetAmount: formatStepCurrencyAmount(
+                          offset.convertedAmount,
+                          offset.targetCurrency,
+                        ),
+                      },
                     )}
                   </Typography>
                 ))}
               {invalid && excessDecimals && (
                 <Typography variant="caption" sx={{ color: "error.main" }}>
-                  {m.excessDecimalsHint}
+                  {translate("transactionStepFlow.flow.excessDecimalsHint")}
                 </Typography>
               )}
             </>
@@ -341,9 +376,13 @@ export function ReceiptItemsSection({
         }
         amount={amountNode}
         {...(!readOnly && {
-          editLabel: m.editItem(index + 1),
+          editLabel: translate("transactionStepFlow.flow.editItem", {
+            index: String(index + 1),
+          }),
           onEdit: () => form.openItemSheet(item.id),
-          removeLabel: m.removeItem(index + 1),
+          removeLabel: translate("transactionStepFlow.flow.removeItem", {
+            index: String(index + 1),
+          }),
           onRemove: () => form.removeItem(item.id),
         })}
         footer={
@@ -351,7 +390,7 @@ export function ReceiptItemsSection({
             <FormControlLabel
               label={
                 <Typography variant="caption" color="textSecondary">
-                  {offsetEntryMessages.manualSettle}
+                  {translate("transactionStepFlow.offsetEntry.manualSettle")}
                 </Typography>
               }
               labelPlacement="start"
@@ -376,12 +415,12 @@ export function ReceiptItemsSection({
     <>
       {!readOnly && photoEntryStatus === "failed" && (
         <Alert severity="warning" sx={photoFailedSx}>
-          {m.photoUnrecognized}
+          {translate("transactionStepFlow.flow.photoUnrecognized")}
         </Alert>
       )}
       {!readOnly && showAutomaticNotice && (
         <Typography variant="caption" sx={automaticNoticeSx}>
-          {m.automaticNotice}
+          {translate("transactionStepFlow.flow.automaticNotice")}
         </Typography>
       )}
       {normalGroups.map(renderGroup)}
@@ -390,12 +429,16 @@ export function ReceiptItemsSection({
       {systemGroups.map(renderGroup)}
       {!readOnly &&
         (photoEntryStatus === "recognizing" ? (
-          <ReceiptLoadingRow label={m.photoRecognizing} />
+          <ReceiptLoadingRow
+            label={translate("transactionStepFlow.flow.photoRecognizing")}
+          />
         ) : itemsLoading ? (
-          <ReceiptLoadingRow label={m.loadingItems} />
+          <ReceiptLoadingRow
+            label={translate("transactionStepFlow.flow.loadingItems")}
+          />
         ) : (
           <ReceiptAddButton
-            label={m.addItem}
+            label={translate("transactionStepFlow.flow.addItem")}
             onClick={form.openSheet}
             disabled={!canAddItem}
           />

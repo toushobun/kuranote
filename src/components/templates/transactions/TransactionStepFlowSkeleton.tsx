@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 
 import { loadingFadeSx } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import {
   wizardDialogHeaderSx,
   wizardDialogPaperSx,
@@ -61,10 +61,12 @@ export function TransactionStepFlowSkeleton() {
             ]}
           >
             <LoadingInert>
-              <WizardDialogCloseButton label={m.close} />
+              <WizardDialogCloseButton
+                label={translate("transactionStepFlow.flow.close")}
+              />
             </LoadingInert>
             <Typography component="h2" sx={wizardDialogTitleSx}>
-              {m.title}
+              {translate("transactionStepFlow.flow.title")}
             </Typography>
             <LoadingInert>
               <EntryMethodSwitchButton />

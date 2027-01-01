@@ -5,7 +5,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { importJobPageMessages as m } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import type { ImportJobSummary } from "internal/dataImport";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
@@ -52,15 +52,19 @@ export function ImportJobProgressCard({ job }: { job: ImportJobSummary }) {
               {job.fileName}
             </Typography>
             <Typography color="textSecondary" variant="body2">
-              {m.startedAt(
-                m.sourceLabels[job.source],
-                formatImportJobTime(job.createdAt),
-              )}
+              {translate("dataImportExport.importJobPage.startedAt", {
+                source: translate(
+                  `dataImportExport.importJobPage.sourceLabels.${job.source}`,
+                ),
+                time: formatImportJobTime(job.createdAt),
+              })}
             </Typography>
           </Stack>
           <Chip
             color={importJobStatusChipColors[status]}
-            label={m.statusLabels[status]}
+            label={translate(
+              `dataImportExport.importJobPage.statusLabels.${status}`,
+            )}
             size="small"
             variant={importJobStatusChipVariant(status)}
           />
@@ -73,20 +77,30 @@ export function ImportJobProgressCard({ job }: { job: ImportJobSummary }) {
         />
         <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
           <Typography variant="body2">
-            {m.progress(processed, job.totalCount)}
+            {translate("dataImportExport.importJobPage.progress", {
+              done: String(processed),
+              total: String(job.totalCount),
+            })}
           </Typography>
           <Typography sx={{ color: "success.main" }} variant="body2">
-            {m.successCount(job.successCount)}
+            {translate("dataImportExport.importJobPage.successCount", {
+              count: String(job.successCount),
+            })}
           </Typography>
           {job.failureCount > 0 ? (
             <Typography sx={{ color: "error.main" }} variant="body2">
-              {m.failureCount(job.failureCount)}
+              {translate("dataImportExport.importJobPage.failureCount", {
+                count: String(job.failureCount),
+              })}
             </Typography>
           ) : null}
         </Stack>
         {active && job.photoTotal > 0 ? (
           <Typography color="textSecondary" variant="body2">
-            {m.photoProgress(job.photoDoneCount, job.photoTotal)}
+            {translate("dataImportExport.importJobPage.photoProgress", {
+              done: String(job.photoDoneCount),
+              total: String(job.photoTotal),
+            })}
           </Typography>
         ) : null}
       </Stack>
@@ -117,7 +131,10 @@ export function ImportJobProgressBar({
   });
   return (
     <LinearProgress
-      aria-label={m.progress(processed, job.totalCount)}
+      aria-label={translate("dataImportExport.importJobPage.progress", {
+        done: String(processed),
+        total: String(job.totalCount),
+      })}
       // 读屏读真实进度，补间只影响进度条的显示。
       aria-valuenow={Math.round(toPercent(processed, job.totalCount))}
       color={color}

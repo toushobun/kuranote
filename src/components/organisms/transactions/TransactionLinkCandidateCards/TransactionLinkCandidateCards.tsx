@@ -7,8 +7,8 @@ import Typography from "@mui/material/Typography";
 import { alpha, type Theme } from "@mui/material/styles";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { designTokens } from "theme/theme";
-import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
-import { isLinkCandidateSettled } from "internal/transaction";
+import { translate } from "i18n/translate";
+import { isLinkCandidateSettled, noMerchantLabel } from "internal/transaction";
 import type { TransactionRefundCandidate } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import {
@@ -59,7 +59,7 @@ export function TransactionLinkCandidateCards({
         const currencySymbol = getCurrencySymbol(candidate.accountCurrency);
         const subtitle = [
           ...(showMerchantName
-            ? [candidate.merchantName || m.unassignedMerchant]
+            ? [candidate.merchantName || noMerchantLabel]
             : []),
           formatTransactionMonthDay(candidate.transactionAt),
           candidate.accountName,
@@ -68,9 +68,9 @@ export function TransactionLinkCandidateCards({
           .join(" · ");
         return (
           <ButtonBase
-            aria-label={m.selectCandidate(
-              selectionKind,
-              candidate.categoryName,
+            aria-label={translate(
+              "transactionStepFlow.transactionLinkCandidate.selectCandidate",
+              { kind: selectionKind, name: candidate.categoryName },
             )}
             aria-pressed={selected || locked}
             disabled={locked}
@@ -119,11 +119,14 @@ export function TransactionLinkCandidateCards({
               ) : null}
               {locked ? (
                 <Typography color="textSecondary" variant="caption">
-                  {m.onReceipt(
-                    formatUnsignedCurrencyAmount(
-                      lockedAmount,
-                      candidate.accountCurrency,
-                    ),
+                  {translate(
+                    "transactionStepFlow.transactionLinkCandidate.onReceipt",
+                    {
+                      amount: formatUnsignedCurrencyAmount(
+                        lockedAmount,
+                        candidate.accountCurrency,
+                      ),
+                    },
                   )}
                 </Typography>
               ) : null}
@@ -142,23 +145,31 @@ export function TransactionLinkCandidateCards({
               </Typography>
               {settled ? (
                 <Typography variant="caption" sx={settledCandidateBadgeSx}>
-                  {m.settledLabel}
+                  {translate(
+                    "transactionStepFlow.transactionLinkCandidate.settledLabel",
+                  )}
                 </Typography>
               ) : (
                 <>
                   {refunded > 0 ? (
                     <Typography variant="caption" sx={partialCandidateBadgeSx}>
-                      {m.offsetLabel(
-                        "refund",
-                        `${currencySymbol}${formattedRefundedAmount}`,
+                      {translate(
+                        "transactionStepFlow.transactionLinkCandidate.offsetLabel",
+                        {
+                          kind: "refund",
+                          amount: `${currencySymbol}${formattedRefundedAmount}`,
+                        },
                       )}
                     </Typography>
                   ) : null}
                   {reimbursed > 0 ? (
                     <Typography variant="caption" sx={partialCandidateBadgeSx}>
-                      {m.offsetLabel(
-                        "reimbursement",
-                        `${currencySymbol}${formattedReimbursedAmount}`,
+                      {translate(
+                        "transactionStepFlow.transactionLinkCandidate.offsetLabel",
+                        {
+                          kind: "reimbursement",
+                          amount: `${currencySymbol}${formattedReimbursedAmount}`,
+                        },
                       )}
                     </Typography>
                   ) : null}

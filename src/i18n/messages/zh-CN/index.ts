@@ -4,6 +4,7 @@ import { activityLog } from "./activityLog";
 import { apiToken } from "./apiToken";
 import { balanceAdjustment } from "./balanceAdjustment";
 import { category } from "./category";
+import { dataImportExport } from "./dataImportExport";
 import { dateTime } from "./dateTime";
 import { entityAvatar } from "./entityAvatar";
 import { exchangeRate } from "./exchangeRate";
@@ -24,6 +25,7 @@ import { statistics } from "./statistics";
 import { transaction } from "./transaction";
 import { transactionAttachment } from "./transactionAttachment";
 import { transactionSaveQueue } from "./transactionSaveQueue";
+import { transactionStepFlow } from "./transactionStepFlow";
 import { unsavedChanges } from "./unsavedChanges";
 
 /**
@@ -37,6 +39,7 @@ export const zhCNMessages = {
   apiToken,
   balanceAdjustment,
   category,
+  dataImportExport,
   dateTime,
   entityAvatar,
   exchangeRate,
@@ -57,6 +60,7 @@ export const zhCNMessages = {
   transaction,
   transactionAttachment,
   transactionSaveQueue,
+  transactionStepFlow,
   unsavedChanges,
 } as const;
 

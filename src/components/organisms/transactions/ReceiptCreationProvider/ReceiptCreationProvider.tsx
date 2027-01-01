@@ -31,7 +31,7 @@ import {
   AccountCreateBody,
   type AccountCreateTemplateProps,
 } from "templates/accounts/AccountCreate";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { useReceiptCreationState } from "./useReceiptCreationState";
 
 export type ReceiptCreationData = {
@@ -109,13 +109,15 @@ function ReceiptCreationEditor({
             }}
           >
             <IconButton
-              aria-label={m.creationClose}
+              aria-label={translate("transactionStepFlow.flow.creationClose")}
               disabled={w.pending}
               onClick={close}
             >
               <CloseRoundedIcon />
             </IconButton>
-            {w.editor?.type === "merchant" ? m.addMerchant : m.addAccount}
+            {w.editor?.type === "merchant"
+              ? translate("transactionStepFlow.flow.addMerchant")
+              : translate("transactionStepFlow.flow.addAccount")}
           </DialogTitle>
           <DialogContent sx={{ bgcolor: "background.default", p: 2.5 }}>
             {data && w.editor?.type === "merchant" && (

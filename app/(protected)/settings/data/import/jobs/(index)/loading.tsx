@@ -4,10 +4,7 @@ import Stack from "@mui/material/Stack";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
-import {
-  dataTransferBackMessages,
-  importJobHistoryMessages as m,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
@@ -18,14 +15,14 @@ export default function ImportJobHistoryLoading() {
         stickyHeader
         back={{
           href: routePaths.settingsData,
-          label: dataTransferBackMessages.backToEntry,
+          label: translate("dataImportExport.dataTransferBack.backToEntry"),
         }}
-        title={m.title}
+        title={translate("dataImportExport.importJobHistory.title")}
       >
         <DataItemCard>
           <Stack
             aria-busy="true"
-            aria-label={m.loading}
+            aria-label={translate("dataImportExport.importJobHistory.loading")}
             divider={<Divider />}
             role="status"
             spacing={1.5}

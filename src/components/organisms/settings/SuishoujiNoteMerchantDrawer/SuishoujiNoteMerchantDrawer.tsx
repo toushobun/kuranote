@@ -14,15 +14,13 @@ import { useId, useState, type FormEvent } from "react";
 
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { suishoujiImportMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { merchantNameMaxLength } from "config/merchantLimits";
 import type { SuishoujiNoteMerchantGroup } from "internal/dataImport";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import { designTokens } from "theme/theme";
 import { appZIndex } from "theme/zIndex";
-
-const m = suishoujiImportMessages.noteMerchantDrawer;
 
 type SuishoujiNoteMerchantDrawerProps = {
   /** 已采用的分组：分组键 → 商家名。 */
@@ -88,7 +86,10 @@ function GroupRow({
             color="textSecondary"
             sx={{ ml: 1 }}
           >
-            {m.count(group.rowCount)}
+            {translate(
+              "dataImportExport.suishoujiImport.noteMerchantDrawer.count",
+              { count: String(group.rowCount) },
+            )}
           </Typography>
         </Typography>
         <Typography
@@ -96,12 +97,22 @@ function GroupRow({
           color="textSecondary"
           sx={{ overflowWrap: "anywhere" }}
         >
-          {m.example(group.example.note, group.example.restNote)}
+          {translate(
+            "dataImportExport.suishoujiImport.noteMerchantDrawer.example",
+            {
+              note: group.example.note,
+              restNotePresent: String(Boolean(group.example.restNote)),
+              restNote: group.example.restNote,
+            },
+          )}
         </Typography>
       </Stack>
       {onEdit ? (
         <EditIconButton
-          aria-label={m.editName(name)}
+          aria-label={translate(
+            "dataImportExport.suishoujiImport.noteMerchantDrawer.editName",
+            { name },
+          )}
           onClick={onEdit}
           size="small"
         />
@@ -109,7 +120,14 @@ function GroupRow({
       <Checkbox
         checked={checked}
         onChange={onToggle}
-        slotProps={{ input: { "aria-label": m.checkboxLabel(name) } }}
+        slotProps={{
+          input: {
+            "aria-label": translate(
+              "dataImportExport.suishoujiImport.noteMerchantDrawer.checkboxLabel",
+              { name },
+            ),
+          },
+        }}
       />
     </Stack>
   );
@@ -183,7 +201,11 @@ export function SuishoujiNoteMerchantDrawer({
     if (!editingKey) return;
     const name = editingName.trim();
     if (!name) {
-      setEditError(m.nameRequired);
+      setEditError(
+        translate(
+          "dataImportExport.suishoujiImport.noteMerchantDrawer.nameRequired",
+        ),
+      );
       return;
     }
     const key = editingKey;
@@ -229,7 +251,9 @@ export function SuishoujiNoteMerchantDrawer({
     <>
       <BottomEditorDrawer
         zIndex={appZIndex.bottomSheet}
-        closeLabel={m.close}
+        closeLabel={translate(
+          "dataImportExport.suishoujiImport.noteMerchantDrawer.close",
+        )}
         footer={
           <Button
             fullWidth
@@ -237,18 +261,24 @@ export function SuishoujiNoteMerchantDrawer({
             sx={{ borderRadius: `${designTokens.radius.full}px` }}
             variant="contained"
           >
-            {m.confirm}
+            {translate(
+              "dataImportExport.suishoujiImport.noteMerchantDrawer.confirm",
+            )}
           </Button>
         }
         onClose={onClose}
         open={open}
-        title={m.title}
+        title={translate(
+          "dataImportExport.suishoujiImport.noteMerchantDrawer.title",
+        )}
       >
         <Stack spacing={2}>
           {knownGroups.length > 0 ? (
             <Stack spacing={0.5}>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                {m.knownTitle}
+                {translate(
+                  "dataImportExport.suishoujiImport.noteMerchantDrawer.knownTitle",
+                )}
               </Typography>
               {renderRows(knownGroups, false)}
             </Stack>
@@ -260,10 +290,19 @@ export function SuishoujiNoteMerchantDrawer({
             <Stack spacing={0.5}>
               <Stack direction="row" sx={{ alignItems: "center" }}>
                 <Typography variant="body2" sx={{ flex: 1, fontWeight: 700 }}>
-                  {m.candidateTitle(candidateRowCount)}
+                  {translate(
+                    "dataImportExport.suishoujiImport.noteMerchantDrawer.candidateTitle",
+                    { count: String(candidateRowCount) },
+                  )}
                 </Typography>
                 <Button size="small" onClick={toggleAllCandidates}>
-                  {allCandidatesChecked ? m.selectNone : m.selectAll}
+                  {allCandidatesChecked
+                    ? translate(
+                        "dataImportExport.suishoujiImport.noteMerchantDrawer.selectNone",
+                      )
+                    : translate(
+                        "dataImportExport.suishoujiImport.noteMerchantDrawer.selectAll",
+                      )}
                 </Button>
               </Stack>
               {renderRows(candidateGroups, true)}
@@ -280,7 +319,11 @@ export function SuishoujiNoteMerchantDrawer({
         open={editingKey !== null}
       >
         <Box component="form" noValidate onSubmit={saveEdit}>
-          <DialogTitle id={editTitleId}>{m.editTitle}</DialogTitle>
+          <DialogTitle id={editTitleId}>
+            {translate(
+              "dataImportExport.suishoujiImport.noteMerchantDrawer.editTitle",
+            )}
+          </DialogTitle>
           <DialogContent>
             <TextField
               autoComplete="off"
@@ -288,7 +331,9 @@ export function SuishoujiNoteMerchantDrawer({
               error={Boolean(editError)}
               fullWidth
               helperText={editError ?? undefined}
-              label={m.nameLabel}
+              label={translate(
+                "dataImportExport.suishoujiImport.noteMerchantDrawer.nameLabel",
+              )}
               margin="dense"
               onChange={(event) => {
                 setEditingName(event.target.value);
@@ -304,10 +349,14 @@ export function SuishoujiNoteMerchantDrawer({
               type="button"
               variant="outlined"
             >
-              {m.cancel}
+              {translate(
+                "dataImportExport.suishoujiImport.noteMerchantDrawer.cancel",
+              )}
             </Button>
             <Button type="submit" variant="contained">
-              {m.confirm}
+              {translate(
+                "dataImportExport.suishoujiImport.noteMerchantDrawer.confirm",
+              )}
             </Button>
           </DialogActions>
         </Box>

@@ -15,7 +15,7 @@ import {
 import { SectionGridPicker } from "molecules/transactions/SectionGridPicker/SectionGridPicker";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { accountColorTextSx } from "theme/accountColorTextSx";
 import { accountTypeOptions } from "types/accounts";
 import type { TransactionAccountOption } from "types/transactions";
@@ -52,7 +52,7 @@ export function AccountStep(props: AccountStepProps) {
   if (props.accounts.length === 0) {
     return (
       <EmptyState
-        title={m.noAccounts}
+        title={translate("transactionStepFlow.flow.noAccounts")}
         illustration={
           <ThemedIllustration
             alt=""
@@ -63,7 +63,7 @@ export function AccountStep(props: AccountStepProps) {
         action={
           props.onAddAccount && (
             <Button variant="contained" onClick={addAccount}>
-              {m.addAccount}
+              {translate("transactionStepFlow.flow.addAccount")}
             </Button>
           )
         }
@@ -115,7 +115,7 @@ export function AccountStep(props: AccountStepProps) {
   return (
     <Box
       role="radiogroup"
-      aria-label={m.accounts}
+      aria-label={translate("transactionStepFlow.flow.accounts")}
       sx={{ display: "flex", flex: 1, height: "100%", minHeight: 0 }}
     >
       <SectionGridPicker
@@ -126,10 +126,13 @@ export function AccountStep(props: AccountStepProps) {
             ? [
                 {
                   key: recommendedSectionKey,
-                  label: m.recommended,
-                  title: m.recommended,
+                  label: translate("transactionStepFlow.flow.recommended"),
+                  title: translate("transactionStepFlow.flow.recommended"),
                   content: recommended.map((account) =>
-                    accountCell(account, m.recommended),
+                    accountCell(
+                      account,
+                      translate("transactionStepFlow.flow.recommended"),
+                    ),
                   ),
                 },
               ]

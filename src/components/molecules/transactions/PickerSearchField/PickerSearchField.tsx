@@ -6,7 +6,7 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
 import type { KeyboardEvent } from "react";
-import { pickerSearchMessages } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 export function PickerSearchField({
@@ -44,7 +44,9 @@ export function PickerSearchField({
           endAdornment: value ? (
             <InputAdornment position="end">
               <IconButton
-                aria-label={pickerSearchMessages.clearSearch}
+                aria-label={translate(
+                  "transactionStepFlow.pickerSearch.clearSearch",
+                )}
                 edge="end"
                 onClick={() => onChange("")}
                 size="small"

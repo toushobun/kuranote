@@ -1,10 +1,7 @@
 "use client";
 import { useEffect, useState, type ChangeEvent } from "react";
 
-import {
-  flowMessages as m,
-  transferReceiptMessages as t,
-} from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import {
   fetchDailyTransferRate,
   type DailyTransferRate,
@@ -191,7 +188,9 @@ export function useTransferReceipt({
       ? [
           {
             id: "source",
-            message: t.missingSource,
+            message: translate(
+              "transactionStepFlow.transferReceipt.missingSource",
+            ),
             onClick: () => setPicker("source"),
           },
         ]
@@ -200,7 +199,9 @@ export function useTransferReceipt({
       ? [
           {
             id: "target",
-            message: t.missingTarget,
+            message: translate(
+              "transactionStepFlow.transferReceipt.missingTarget",
+            ),
             onClick: () => setPicker("target"),
           },
         ]
@@ -211,11 +212,17 @@ export function useTransferReceipt({
             id: "amount",
             message: amount.trim()
               ? crossCurrency
-                ? t.invalidSourceAmount
-                : t.invalidAmount
+                ? translate(
+                    "transactionStepFlow.transferReceipt.invalidSourceAmount",
+                  )
+                : translate("transactionStepFlow.transferReceipt.invalidAmount")
               : crossCurrency
-                ? t.missingSourceAmount
-                : t.missingAmount,
+                ? translate(
+                    "transactionStepFlow.transferReceipt.missingSourceAmount",
+                  )
+                : translate(
+                    "transactionStepFlow.transferReceipt.missingAmount",
+                  ),
             onClick: () => setAmountSide("source"),
           },
         ]
@@ -228,20 +235,32 @@ export function useTransferReceipt({
           {
             id: "targetAmount",
             message: effectiveTargetAmount.trim()
-              ? t.invalidTargetAmount
-              : t.missingTargetAmount,
+              ? translate(
+                  "transactionStepFlow.transferReceipt.invalidTargetAmount",
+                )
+              : translate(
+                  "transactionStepFlow.transferReceipt.missingTargetAmount",
+                ),
             onClick: () => setAmountSide("target"),
           },
         ]
       : []),
     ...(feeAmount.trim() && !isValidPositiveMoneyText(feeAmount, { currency })
-      ? [{ id: "fee", message: t.feeInvalid, onClick: () => setFeeOpen(true) }]
+      ? [
+          {
+            id: "fee",
+            message: translate(
+              "transactionStepFlow.transferReceipt.feeInvalid",
+            ),
+            onClick: () => setFeeOpen(true),
+          },
+        ]
       : []),
     ...(!dateTime.transactionAtValue
       ? [
           {
             id: "time",
-            message: m.invalidTime,
+            message: translate("transactionStepFlow.flow.invalidTime"),
             onClick: () => setTimeOpen(true),
           },
         ]

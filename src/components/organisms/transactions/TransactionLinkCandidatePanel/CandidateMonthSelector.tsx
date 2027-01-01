@@ -14,7 +14,7 @@ import {
   type MonthPickerSelection,
 } from "molecules/transactions/TransactionDateTimePicker/MonthPicker";
 import { scrollPickerOptionIntoView } from "molecules/transactions/TransactionDateTimePicker/PickerColumn";
-import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import {
   changeCandidateMonth,
   currentTokyoCandidateMonth,
@@ -91,7 +91,9 @@ export function CandidateMonthSelector({
       >
         {month !== null ? (
           <IconButton
-            aria-label={m.monthPrevious}
+            aria-label={translate(
+              "transactionStepFlow.transactionLinkCandidate.monthPrevious",
+            )}
             onClick={() => onChange(changeCandidateMonth(month, -1))}
             size="small"
           >
@@ -99,7 +101,9 @@ export function CandidateMonthSelector({
           </IconButton>
         ) : null}
         <Button
-          aria-label={m.monthSelect}
+          aria-label={translate(
+            "transactionStepFlow.transactionLinkCandidate.monthSelect",
+          )}
           onClick={openPicker}
           sx={{
             color: "text.primary",
@@ -109,16 +113,21 @@ export function CandidateMonthSelector({
           }}
         >
           {month === null
-            ? m.monthAll
-            : m.monthLabel(
-                Number(month.slice(0, 4)),
-                Number(month.slice(5)),
+            ? translate("transactionStepFlow.transactionLinkCandidate.monthAll")
+            : translate(
+                "transactionStepFlow.transactionLinkCandidate.monthLabel",
+                {
+                  year: String(Number(month.slice(0, 4))),
+                  month: String(Number(month.slice(5))),
+                },
               )}{" "}
           ▾
         </Button>
         {month !== null ? (
           <IconButton
-            aria-label={m.monthNext}
+            aria-label={translate(
+              "transactionStepFlow.transactionLinkCandidate.monthNext",
+            )}
             disabled={month >= today}
             onClick={() => onChange(changeCandidateMonth(month, 1))}
             size="small"
@@ -128,7 +137,9 @@ export function CandidateMonthSelector({
         ) : null}
         {searching && month !== null ? (
           <IconButton
-            aria-label={m.monthClearSearch}
+            aria-label={translate(
+              "transactionStepFlow.transactionLinkCandidate.monthClearSearch",
+            )}
             onClick={() => onChange(null)}
             size="small"
           >
@@ -150,7 +161,9 @@ export function CandidateMonthSelector({
           allMonthsOption={
             searching
               ? {
-                  label: m.monthAll,
+                  label: translate(
+                    "transactionStepFlow.transactionLinkCandidate.monthAll",
+                  ),
                   selected: pickerAll,
                   onSelect: () => setPickerAll(true),
                   ref: allMonthsRef,
@@ -170,7 +183,9 @@ export function CandidateMonthSelector({
             setPickerAll(false);
           }}
           selectionScrollBehavior="instant"
-          submitLabel={m.monthConfirm}
+          submitLabel={translate(
+            "transactionStepFlow.transactionLinkCandidate.monthConfirm",
+          )}
           year={pickerYear}
           yearOptions={yearOptions}
           yearRef={yearRef}
