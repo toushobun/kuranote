@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";function t(e,t){let n=URL.createObjectURL(e),r=document.createElement(`a`);try{r.href=n,r.download=t,document.body.appendChild(r),r.click()}finally{r.remove(),setTimeout(()=>URL.revokeObjectURL(n),1e3)}}var n,r=e((()=>{n=`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`}));export{t as n,n as r,r as t};
