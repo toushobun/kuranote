@@ -12,6 +12,8 @@ env:
     startsWith(github.head_ref, 'docs/') == false
   # DB 检查只需要 Postgres、Auth、Storage 等表结构来源，不启动与测试无关的服务以缩短 supabase start。
   SUPABASE_START_EXCLUDE: studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+  # 文案字典类型变大后，tsc / next build 的类型检查超过 Node 默认堆上限（约 2GB）。与 deploy.yml 相同。
+  NODE_OPTIONS: --max-old-space-size=4096
 
 # 同一 PR 推送新提交时取消仍在运行的旧 CI，只保留最新一次的结果。
 concurrency:
