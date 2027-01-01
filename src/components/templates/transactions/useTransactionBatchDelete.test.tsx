@@ -165,10 +165,13 @@ describe("useTransactionBatchDelete", () => {
 
       await waitFor(() => expect(onDeleted).toHaveBeenCalled());
       expect(deleteAction).toHaveBeenCalledWith(["a"]);
-      expect(result.current.feedback).toEqual({
-        description: null,
-        title: "删除成功",
-      });
+      // onDeleted 与提示的状态更新不在同一次提交里，等提示出现再断言。
+      await waitFor(() =>
+        expect(result.current.feedback).toEqual({
+          description: null,
+          title: "删除成功",
+        }),
+      );
     });
 
     it("之前已经被删除时也提示删除成功，并马上从列表拿掉", async () => {
