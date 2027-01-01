@@ -33,6 +33,8 @@ export type NavigationOrigin = { x: number; y: number };
 export type NavigationOptions = {
   /** 圆形展开 / 收回时连底部导航一起盖住（记一笔这类盖住整屏的层）。 */
   coverNavigation?: boolean;
+  /** 替换当前历史而不是新增一条（同 Link 的 replace）。 */
+  replace?: boolean;
 };
 
 export type StartNavigation = (
@@ -342,7 +344,8 @@ export function NavigationTransitionProvider({
           committed();
         }
         finish.current = done;
-        router.push(href);
+        if (options?.replace) router.replace(href);
+        else router.push(href);
       });
       return true;
     },
@@ -417,6 +420,7 @@ export function isPlainLeftClick(event: MouseEvent) {
 export function useNavigationTransitionClick(
   href: string,
   direction: NavigationDirection,
+  replace = false,
 ) {
   const start = useNavigationTransition();
   return useCallback(
@@ -426,11 +430,12 @@ export function useNavigationTransitionClick(
         direction === "expand" && event.currentTarget instanceof Element
           ? elementCenter(event.currentTarget)
           : undefined;
-      if (!start(href, direction, origin)) return false;
+      if (!start(href, direction, origin, replace ? { replace } : undefined))
+        return false;
       event.preventDefault();
       return true;
     },
-    [direction, href, start],
+    [direction, href, replace, start],
   );
 }
 

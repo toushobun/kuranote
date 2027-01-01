@@ -1,8 +1,6 @@
 "use client";
 
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import IconButton from "@mui/material/IconButton";
-
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import {
   categoryPageMessages,
   categorySystemMessages,
@@ -64,14 +62,12 @@ export function CategoryRow({
       title={category.name}
       trailing={
         canManageCategories && !isSystem ? (
-          <IconButton
+          <EditIconButton
             aria-label={categoryPageMessages.editLabel(category.name)}
             onClick={() => onEdit(category)}
             size="small"
             sx={editButtonSx}
-          >
-            <EditOutlinedIcon fontSize="small" />
-          </IconButton>
+          />
         ) : undefined
       }
     />

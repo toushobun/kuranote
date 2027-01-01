@@ -1,6 +1,5 @@
 "use client";
 
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -8,12 +7,12 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useId, useState, type FormEvent } from "react";
 
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { suishoujiImportMessages } from "config/dataImportExportMessages";
 import { merchantNameMaxLength } from "config/merchantLimits";
@@ -101,9 +100,11 @@ function GroupRow({
         </Typography>
       </Stack>
       {onEdit ? (
-        <IconButton aria-label={m.editName(name)} onClick={onEdit} size="small">
-          <EditOutlinedIcon fontSize="small" />
-        </IconButton>
+        <EditIconButton
+          aria-label={m.editName(name)}
+          onClick={onEdit}
+          size="small"
+        />
       ) : null}
       <Checkbox
         checked={checked}
