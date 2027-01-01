@@ -78,11 +78,12 @@ describe("模块加载时不取文案", () => {
   const eagerMessages: string[] = [];
 
   beforeAll(async () => {
-    const loaded = await Promise.all(
-      Object.entries(modules).map(
-        async ([file, load]) => [file, await load()] as const,
-      ),
-    );
+    // 逐个加载：并行加载时多个模块会同时触发 translate 的 mock，
+    // 后到的会拿到还没初始化完的 translate。
+    const loaded: [string, Record<string, unknown>][] = [];
+    for (const [file, load] of Object.entries(modules)) {
+      loaded.push([file, await load()]);
+    }
     phase.loading = false;
 
     const seen = new Set<unknown>();

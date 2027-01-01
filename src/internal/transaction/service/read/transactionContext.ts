@@ -52,6 +52,8 @@ export async function loadTransactionGroupLoaderContextForRecords(
   dependencies: TransactionReadDependencies,
   currentLedger: CurrentLedger,
   records: TransactionRecordDbRow[],
+  /** 列表要显示照片标记时传入：照片张数与明细同一轮读取，不再先等记录再等照片。 */
+  { includeAttachmentCount = false }: { includeAttachmentCount?: boolean } = {},
 ): Promise<TransactionGroupLoaderContext> {
   const recordIds = records.map((record) => record.id);
 
@@ -71,10 +73,32 @@ export async function loadTransactionGroupLoaderContextForRecords(
     };
   }
 
+  const merchantIds = [
+    ...new Set(
+      records
+        .map((record) => record.merchant_id)
+        .filter((merchantId): merchantId is string => merchantId !== null),
+    ),
+  ];
+  const recorderIds = [
+    ...new Set(
+      records
+        .map((record) => record.created_by)
+        .filter((id): id is string => typeof id === "string"),
+    ),
+  ];
   const normalRecordIds = records
     .filter((record) => record.type === "normal")
     .map((record) => record.id);
-  const [items, payments, normalRateRows] = await Promise.all([
+  // 商家名与记录人只看记录本身，和明细在同一轮读取。
+  const [
+    items,
+    payments,
+    normalRateRows,
+    attachmentCounts,
+    merchants,
+    recorders,
+  ] = await Promise.all([
     dependencies.transactionRepository.listItems(currentLedger.id, recordIds),
     normalRecordIds.length > 0
       ? dependencies.transactionRepository.listPayments(
@@ -85,6 +109,20 @@ export async function loadTransactionGroupLoaderContextForRecords(
     dependencies.transactionRepository.loadRecordRates(
       currentLedger.id,
       normalRecordIds,
+    ),
+    includeAttachmentCount && normalRecordIds.length > 0
+      ? dependencies.transactionRepository.loadAttachmentCounts(
+          currentLedger.id,
+          normalRecordIds,
+        )
+      : Promise.resolve(null),
+    dependencies.merchantQueryService.findSummariesByIds({
+      ledgerId: currentLedger.id,
+      merchantIds,
+    }),
+    dependencies.transactionRepository.findUserSummaries(
+      currentLedger.id,
+      recorderIds,
     ),
   ]);
   const itemsByRecordId = groupByKey(
@@ -101,27 +139,6 @@ export async function loadTransactionGroupLoaderContextForRecords(
         ),
     )
     .map((record) => record.id);
-  const feeRateRows =
-    feeTransferRecordIds.length > 0
-      ? await dependencies.transactionRepository.loadRecordRates(
-          currentLedger.id,
-          feeTransferRecordIds,
-        )
-      : [];
-  const rateByRecordId = new Map(
-    [...normalRateRows, ...feeRateRows].map((rate) => [rate.record_id, rate]),
-  );
-  const recordsWithRates = records.map((record) => {
-    const rate = rateByRecordId.get(record.id);
-    return {
-      ...record,
-      record_currency: rate?.record_currency ?? null,
-      ledger_rate:
-        record.type === "normal" || feeTransferRecordIds.includes(record.id)
-          ? (rate?.ledger_rate ?? null)
-          : 1,
-    };
-  });
   const paymentsByRecordId = groupByKey(
     payments,
     (payment) => payment.transaction_record_id,
@@ -144,22 +161,15 @@ export async function loadTransactionGroupLoaderContextForRecords(
         .filter((categoryId): categoryId is string => categoryId !== null),
     ),
   ];
-  const merchantIds = [
-    ...new Set(
-      records
-        .map((record) => record.merchant_id)
-        .filter((merchantId): merchantId is string => merchantId !== null),
-    ),
-  ];
-  const recorderIds = [
-    ...new Set(
-      records
-        .map((record) => record.created_by)
-        .filter((id): id is string => typeof id === "string"),
-    ),
-  ];
 
-  const [accountContext, categories, merchants, recorders] = await Promise.all([
+  // 手续费转账的汇率与账户、分类等名字同一轮读取。
+  const [feeRateRows, accountContext, categories] = await Promise.all([
+    feeTransferRecordIds.length > 0
+      ? dependencies.transactionRepository.loadRecordRates(
+          currentLedger.id,
+          feeTransferRecordIds,
+        )
+      : Promise.resolve([]),
     dependencies.accountQueryService.getTransactionContext({
       accountIds,
       ledgerId: currentLedger.id,
@@ -170,15 +180,24 @@ export async function loadTransactionGroupLoaderContextForRecords(
       ledgerId: currentLedger.id,
       userId: dependencies.currentUserId,
     }),
-    dependencies.merchantQueryService.findSummariesByIds({
-      ledgerId: currentLedger.id,
-      merchantIds,
-    }),
-    dependencies.transactionRepository.findUserSummaries(
-      currentLedger.id,
-      recorderIds,
-    ),
   ]);
+  const rateByRecordId = new Map(
+    [...normalRateRows, ...feeRateRows].map((rate) => [rate.record_id, rate]),
+  );
+  const recordsWithRates = records.map((record) => {
+    const rate = rateByRecordId.get(record.id);
+    return {
+      ...record,
+      ...(attachmentCounts && record.type === "normal"
+        ? { attachment_count: attachmentCounts.get(record.id) ?? 0 }
+        : {}),
+      record_currency: rate?.record_currency ?? null,
+      ledger_rate:
+        record.type === "normal" || feeTransferRecordIds.includes(record.id)
+          ? (rate?.ledger_rate ?? null)
+          : 1,
+    };
+  });
   return {
     accountColorById: accountContext.accountColorById,
     accounts: accountContext.accounts,

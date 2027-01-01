@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 
-import { TransactionsPageHeader } from "templates/transactions/TransactionsPageHeader/TransactionsPageHeader";
+import { TransactionsLoadingHeader } from "templates/transactions/TransactionsPageHeader/TransactionsLoadingHeader";
 import { TransactionsSkeleton } from "templates/transactions/TransactionsSkeleton";
 import { TransactionsStickyHeader } from "templates/transactions/TransactionsStickyHeader";
 import {
@@ -23,7 +23,7 @@ export default function TransactionsLoadingPage() {
       >
         <Stack spacing={2.2} sx={transactionPageContentSx}>
           <TransactionsStickyHeader>
-            <TransactionsPageHeader />
+            <TransactionsLoadingHeader />
           </TransactionsStickyHeader>
 
           <TransactionsSkeleton />

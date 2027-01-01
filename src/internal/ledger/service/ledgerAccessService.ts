@@ -8,6 +8,10 @@ export type GetActiveLedgerMemberRoleInput = {
   userId: string;
 };
 
+export type VerifiedLedgerMember = GetActiveLedgerMemberRoleInput & {
+  role: CurrentLedgerRole;
+};
+
 /** 供其他业务模块使用的账本访问窄接口。 */
 export interface LedgerAccessService {
   getActiveMemberRole(
@@ -38,8 +42,22 @@ export async function requireActiveLedgerMemberRole(
  */
 export function createLedgerAccessService(
   ledgerSettingsRepository: LedgerSettingsRepository,
+  /**
+   * 本次请求已经确认过的成员身份（当前账本读取时已核对「有效成员 + 账本有效」），
+   * 各业务模块的权限检查直接用它，不再每个模块各查一轮数据库。
+   */
+  verifiedMember?: VerifiedLedgerMember,
 ): LedgerAccessService {
-  const activeRoleByLedgerAndUser = new Map<string, CurrentLedgerRole>();
+  const activeRoleByLedgerAndUser = new Map<string, CurrentLedgerRole>(
+    verifiedMember
+      ? [
+          [
+            `${verifiedMember.ledgerId}:${verifiedMember.userId}`,
+            verifiedMember.role,
+          ],
+        ]
+      : [],
+  );
 
   return {
     async getActiveMemberRole({ ledgerId, userId }) {
