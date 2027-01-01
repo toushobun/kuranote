@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r=e((()=>{t={"1m":`近 1 个月`,"3m":`近 3 个月`,"1y":`近 1 年`},n={title:`再记一笔`,backToHome:`返回首页`,periodTabs:`参考范围`,periodLabels:t,pickMerchant:`选择商家`,changeMerchant:`换商家`,patterns:`订单`,loading:`读取中`,empty:e=>`${t[e]}没有记录`,showYear:`看${t[`1y`]}`,count:e=>`${e} 次`,itemCount:e=>`${e} 项`,lastAmount:e=>`上次 ${e}`}}));export{n,r as t};
