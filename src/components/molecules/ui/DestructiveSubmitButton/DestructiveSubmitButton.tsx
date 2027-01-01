@@ -8,7 +8,7 @@ import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useA
 
 type DestructiveSubmitButtonProps = {
   confirmLabel?: ReactNode;
-  description: ReactNode;
+  description?: ReactNode;
   disabled?: boolean;
   formId?: string;
   fullWidth?: boolean;

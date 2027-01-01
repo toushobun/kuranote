@@ -19,7 +19,6 @@ export const ledgerSettingsPageMessages = {
   baseCurrency: "默认货币",
   features: "记账功能",
   specialStatus: "明细特殊状态",
-  specialStatusDescription: "可标记待报销的支出",
   multiAccountPayment: "多账户付款",
   members: "成员",
   cancel: "取消",
@@ -29,24 +28,12 @@ export const ledgerSettingsPageMessages = {
   /** 拨动记账功能开关后的确认弹窗。 */
   featureConfirm: {
     transactionItemSpecialStatusEnabled: {
-      enable: {
-        title: "开启明细特殊状态？",
-        description: "成员记账时可标记待报销等状态。",
-      },
-      disable: {
-        title: "关闭明细特殊状态？",
-        description: "成员记账时不能再标记这些状态。",
-      },
+      enable: { title: "开启明细特殊状态？" },
+      disable: { title: "关闭明细特殊状态？" },
     },
     multiAccountPaymentEnabled: {
-      enable: {
-        title: "开启多账户付款？",
-        description: "一笔支出可以用多个账户付款。",
-      },
-      disable: {
-        title: "关闭多账户付款？",
-        description: "一笔支出只能用一个账户付款。",
-      },
+      enable: { title: "开启多账户付款？" },
+      disable: { title: "关闭多账户付款？" },
     },
   },
 } as const;

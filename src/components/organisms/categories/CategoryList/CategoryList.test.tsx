@@ -529,11 +529,7 @@ describe("CategoryList", () => {
 
     const firstConfirm = await openArchiveConfirm(archive);
     expect(archiveCategoryAction).not.toHaveBeenCalled();
-    expect(
-      within(firstConfirm).getByText(
-        "删除后该分类不会在记账选择中显示，确定要删除吗？",
-      ),
-    ).toBeInTheDocument();
+    expect(firstConfirm).toHaveAccessibleName("删除该分类？");
     fireEvent.click(within(firstConfirm).getByRole("button", { name: "取消" }));
     await waitFor(() =>
       expect(

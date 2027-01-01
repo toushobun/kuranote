@@ -250,7 +250,6 @@ function LedgerSettingsContent({
       confirmLabel: checked
         ? ledgerSettingsPageMessages.enable
         : ledgerSettingsPageMessages.disable,
-      description: copy.description,
       title: copy.title,
     });
     if (!confirmed) return;
@@ -336,7 +335,6 @@ function LedgerSettingsContent({
         >
           <SettingsSwitchEntry
             checked={settings.values.transactionItemSpecialStatusEnabled}
-            description={ledgerSettingsPageMessages.specialStatusDescription}
             disabled={!canEditLedger}
             icon={ReceiptLongOutlinedIcon}
             isLast={false}
