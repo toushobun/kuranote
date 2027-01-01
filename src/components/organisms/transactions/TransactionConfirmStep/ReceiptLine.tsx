@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import type { Theme } from "@mui/material/styles";
+import type { SxProps, Theme } from "@mui/material/styles";
 import type { ReactNode } from "react";
 import { designTokens } from "theme/theme";
 
@@ -19,6 +19,7 @@ export function ReceiptLine({
   icon,
   label,
   truncateLabel = false,
+  labelSx,
   compact = false,
   tags,
   subline,
@@ -35,6 +36,8 @@ export function ReceiptLine({
   icon?: ReactNode;
   label: string;
   truncateLabel?: boolean;
+  /** 名称的额外样式（如账户名的持有人个性色）；标红时以红色为准。 */
+  labelSx?: SxProps<Theme>;
   /**
    * 分组明细用：行高收紧到操作按钮高度，次排下方补上与首排文字相同的留白，
    * 让上下文字边缘之间的空隙由外层统一控制（#1022 样式 ④）。
@@ -66,7 +69,11 @@ export function ReceiptLine({
           <Typography
             variant="body2"
             noWrap={truncateLabel || !!icon}
-            sx={[{ minWidth: 0 }, errorLabel && errorTextSx]}
+            sx={[
+              { minWidth: 0 },
+              ...(Array.isArray(labelSx) ? labelSx : [labelSx]),
+              errorLabel && errorTextSx,
+            ]}
           >
             {label}
           </Typography>

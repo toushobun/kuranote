@@ -5,6 +5,7 @@ import Button from "@mui/material/Button";
 import { saveAndLeaveField } from "config/unsavedChanges";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { themeColorTokens } from "theme/themeColorTokens";
 import type { TransactionStepFlowProps } from "../TransactionStepFlow/TransactionStepFlow.types";
 import {
   expectAutomaticNotice,
@@ -599,6 +600,16 @@ describe("TransactionConfirmStep", () => {
     expect(
       screen.getByRole("button", { name: "收纳", pressed: true }),
     ).toBeInTheDocument();
+  });
+
+  it("付款行的账户名按持有人个性色显示", async () => {
+    await renderConfirmFlow();
+    expect(
+      within(line("更换支付账户 1")).getByText("PayPay", { selector: "p" }),
+    ).toHaveStyle({
+      color: themeColorTokens.jade.accountText,
+      fontWeight: "700",
+    });
   });
 
   it("点击付款账户行打开账户选择抽屉并换账户，图标显示账户名的文字", async () => {

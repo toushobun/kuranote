@@ -1,5 +1,6 @@
 "use client";
 import AccountBalanceWalletRoundedIcon from "@mui/icons-material/AccountBalanceWalletRounded";
+import { accountColorTextSx } from "theme/accountColorTextSx";
 import { ReceiptAddButton } from "./ReceiptAddButton";
 import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
@@ -84,6 +85,7 @@ export function ReceiptPaymentSection({
               )
             }
             label={account?.name ?? m.archivedAccount}
+            labelSx={account && accountColorTextSx(account.color)}
             error={invalid && !account}
             tags={
               account && (
