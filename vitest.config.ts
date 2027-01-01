@@ -6,6 +6,7 @@ export default defineConfig({
       "@": new URL("./src", import.meta.url).pathname,
       atoms: new URL("./src/components/atoms", import.meta.url).pathname,
       config: new URL("./src/config", import.meta.url).pathname,
+      i18n: new URL("./src/i18n", import.meta.url).pathname,
       internal: new URL("./src/internal", import.meta.url).pathname,
       lib: new URL("./src/lib", import.meta.url).pathname,
       molecules: new URL("./src/components/molecules", import.meta.url)

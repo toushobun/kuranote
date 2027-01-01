@@ -26,6 +26,7 @@
       "templates/*": ["./src/components/templates/*"],
       "providers/*": ["./src/components/providers/*"],
       "config/*": ["./src/config/*"],
+      "i18n/*": ["./src/i18n/*"],
       "internal/*": ["./src/internal/*"],
       "theme/*": ["./src/theme/*"],
       "types/*": ["./src/types/*"],

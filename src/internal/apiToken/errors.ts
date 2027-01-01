@@ -16,18 +16,3 @@ export const apiTokenErrorCodes = {
   routeForbidden: "api_token_route_forbidden",
   tokenRequired: "api_token_required",
 } as const;
-
-export const apiTokenErrorMessages = {
-  activeLimitReached: `最多同时保留 ${apiTokenActiveLimit} 个令牌，请先作废不用的令牌。`,
-  createFailed: "令牌生成失败，请稍后重试。",
-  invalid: "API 令牌无效、已作废或已过期。",
-  ledgerForbidden: "这个令牌不能操作该账本。",
-  loadFailed: "令牌读取失败，请稍后重试。",
-  nameInvalid: `请输入 1～${apiTokenNameMaxLength} 个字的名称。`,
-  notConfigured: "服务器尚未启用 API 令牌。",
-  notFound: "找不到这个令牌，可能已经作废。",
-  readOnly: "这个令牌是只读的，不能记账。",
-  revokeFailed: "令牌作废失败，请稍后重试。",
-  routeForbidden: "API 令牌不能使用这个接口。",
-  tokenRequired: "这个接口需要使用 API 令牌访问。",
-} as const satisfies Record<keyof typeof apiTokenErrorCodes, string>;

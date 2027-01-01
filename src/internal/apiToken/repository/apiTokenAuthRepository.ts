@@ -1,12 +1,10 @@
+import { translate } from "i18n/translate";
 import "server-only";
 
 import { z } from "zod";
 
 import type { AuthenticatedApiToken } from "internal/apiToken/entity/apiToken";
-import {
-  apiTokenErrorCodes,
-  apiTokenErrorMessages,
-} from "internal/apiToken/errors";
+import { apiTokenErrorCodes } from "internal/apiToken/errors";
 import type { Logger } from "internal/shared/logging/logger";
 import { createServiceRoleSupabaseClient } from "internal/shared/supabase/serviceRoleClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
@@ -44,7 +42,7 @@ export function createSupabaseApiTokenAuthRepository(
         });
         throw toRepositoryError(
           apiTokenErrorCodes.loadFailed,
-          apiTokenErrorMessages.loadFailed,
+          translate("apiToken.errors.loadFailed"),
         );
       }
       const [row] = parsed.data;

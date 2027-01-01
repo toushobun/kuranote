@@ -8,6 +8,5 @@ export {
 export {
   apiTokenActiveLimit,
   apiTokenErrorCodes,
-  apiTokenErrorMessages,
   apiTokenNameMaxLength,
 } from "internal/apiToken/errors";

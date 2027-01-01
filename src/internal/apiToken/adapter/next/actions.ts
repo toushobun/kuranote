@@ -2,9 +2,10 @@
 
 import { z } from "zod";
 
+import { translate } from "i18n/translate";
 import { revalidateApiTokenMutation } from "internal/apiToken/adapter/next/revalidate";
 import type { CreatedApiToken } from "internal/apiToken/entity/apiToken";
-import { apiTokenErrorMessages } from "internal/apiToken/errors";
+import { apiTokenNameMaxLength } from "internal/apiToken/errors";
 import { createApiTokenRequestSchema } from "internal/apiToken/schema";
 import { createRequestContainer } from "internal/container";
 import { createErrorState } from "internal/shared/adapter/next/actionState";
@@ -39,8 +40,10 @@ export async function createApiToken(
   if (!parsed.success) {
     return createErrorState(
       parsed.error.issues.some((issue) => issue.path[0] === "name")
-        ? apiTokenErrorMessages.nameInvalid
-        : apiTokenErrorMessages.createFailed,
+        ? translate("apiToken.errors.nameInvalid", {
+            max: String(apiTokenNameMaxLength),
+          })
+        : translate("apiToken.errors.createFailed"),
     );
   }
   try {
@@ -48,18 +51,18 @@ export async function createApiToken(
     revalidateApiTokenMutation();
     return { token };
   } catch (error) {
-    return failure("create", error, apiTokenErrorMessages.createFailed);
+    return failure("create", error, translate("apiToken.errors.createFailed"));
   }
 }
 
 export async function revokeApiToken(tokenId: string): Promise<ActionState> {
   if (!z.string().uuid().safeParse(tokenId).success) {
-    return createErrorState(apiTokenErrorMessages.notFound);
+    return createErrorState(translate("apiToken.errors.notFound"));
   }
   try {
     await (await getApiTokenService()).revoke(tokenId);
   } catch (error) {
-    return failure("revoke", error, apiTokenErrorMessages.revokeFailed);
+    return failure("revoke", error, translate("apiToken.errors.revokeFailed"));
   }
   revalidateApiTokenMutation();
   return { success: "ok" };

@@ -1,7 +1,5 @@
-import {
-  apiTokenErrorCodes,
-  apiTokenErrorMessages,
-} from "internal/apiToken/errors";
+import { translate } from "i18n/translate";
+import { apiTokenErrorCodes } from "internal/apiToken/errors";
 import { createSupabaseApiTokenAuthRepository } from "internal/apiToken/repository/apiTokenAuthRepository";
 import {
   createApiTokenAuthService,
@@ -30,14 +28,14 @@ export function createApiTokenBearerAuthenticator({
     if (!isSigningConfigured()) {
       throw new AuthenticationError(
         apiTokenErrorCodes.notConfigured,
-        apiTokenErrorMessages.notConfigured,
+        translate("apiToken.errors.notConfigured"),
       );
     }
     const authenticated = await createAuthService(logger).authenticate(token);
     if (!authenticated) {
       throw new AuthenticationError(
         apiTokenErrorCodes.invalid,
-        apiTokenErrorMessages.invalid,
+        translate("apiToken.errors.invalid"),
       );
     }
     const { userId, ...apiToken } = authenticated;

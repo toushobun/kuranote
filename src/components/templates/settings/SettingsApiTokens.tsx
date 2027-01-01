@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
-import { apiTokenMessages as m } from "config/apiTokenMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import type { ApiTokensView } from "internal/apiToken/adapter/next/loadApiTokensView";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -41,11 +41,14 @@ export function SettingsApiTokensTemplate({
           <ApiTokenCreateButton onClick={() => setCreateOpen(true)} />
         ) : null
       }
-      back={{ href: routePaths.settingsProfile, label: m.backToProfile }}
-      title={m.title}
+      back={{
+        href: routePaths.settingsProfile,
+        label: translate("apiToken.backToProfile"),
+      }}
+      title={translate("apiToken.title")}
     >
       {view.tokens.length === 0 ? (
-        <EmptyState title={m.empty} />
+        <EmptyState title={translate("apiToken.empty")} />
       ) : (
         <ApiTokenList
           ledgers={view.ledgers}
@@ -74,7 +77,7 @@ export function ApiTokenCreateButton({ onClick }: { onClick?: () => void }) {
       size="small"
       sx={settingsPageActionButtonSx}
     >
-      {m.create}
+      {translate("apiToken.create")}
     </CreateButton>
   );
 }
