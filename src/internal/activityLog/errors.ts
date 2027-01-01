@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const activityLogErrorCodes = {
   loadFailed: "activity_log_load_failed",
   notFound: "activity_not_found",

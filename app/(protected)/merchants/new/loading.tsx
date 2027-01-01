@@ -14,7 +14,7 @@ export default function MerchantCreateLoading() {
         }}
         title={translate("merchant.create")}
       >
-        <LoadingState description="新增商家页面准备中，请稍等。" />
+        <LoadingState description={translate("appUi.newLoading.loading")} />
       </SettingsPageLayout>
     </LoadingFade>
   );

@@ -12,7 +12,7 @@ type CategoryIconFieldProps = {
 export function CategoryIconField({ onChange, value }: CategoryIconFieldProps) {
   return (
     <GroupedIconPicker
-      fieldLabel="分类图标"
+      fieldLabel={translate("categoryUi.CategoryIconField.fieldLabel")}
       groups={categoryIconGroups}
       inputName="iconName"
       onChange={onChange}

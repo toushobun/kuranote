@@ -1,3 +1,5 @@
+import { translate } from "i18n/translate";
+
 export type KuraIconEntry = {
   /** themed 时不含主题后缀与扩展名，实际文件为 `${src}_${assetSuffix}.webp` */
   src: string;
@@ -23,43 +25,43 @@ export type KuraIconName = (typeof KURA_ICON_NAMES)[number];
 
 export const kuraIconRegistry: Record<KuraIconName, KuraIconEntry> = {
   account: {
-    label: "账户",
+    label: translate("kuraIcon.kuraIconRegistry.account.label"),
     src: "/assets/kura-icons/account.png",
   },
   category: {
-    label: "分类",
+    label: translate("kuraIcon.kuraIconRegistry.category.label"),
     src: "/assets/kura-icons/category.png",
   },
   home: {
-    label: "首页",
+    label: translate("kuraIcon.kuraIconRegistry.home.label"),
     src: "/assets/kura-icons/home",
     themed: true,
   },
   merchant: {
-    label: "商家",
+    label: translate("kuraIcon.kuraIconRegistry.merchant.label"),
     src: "/assets/kura-icons/merchant.png",
   },
   profile: {
-    label: "我的",
+    label: translate("kuraIcon.kuraIconRegistry.profile.label"),
     src: "/assets/kura-icons/profile",
     themed: true,
   },
   quickRecord: {
-    label: "记一笔",
+    label: translate("kuraIcon.kuraIconRegistry.quickRecord.label"),
     src: "/assets/kura-icons/quick-record",
     themed: true,
   },
   settings: {
-    label: "设置",
+    label: translate("kuraIcon.kuraIconRegistry.settings.label"),
     src: "/assets/kura-icons/settings.png",
   },
   statistics: {
-    label: "统计",
+    label: translate("kuraIcon.kuraIconRegistry.statistics.label"),
     src: "/assets/kura-icons/statistics",
     themed: true,
   },
   transactions: {
-    label: "明细",
+    label: translate("kuraIcon.kuraIconRegistry.transactions.label"),
     src: "/assets/kura-icons/transactions",
     themed: true,
   },

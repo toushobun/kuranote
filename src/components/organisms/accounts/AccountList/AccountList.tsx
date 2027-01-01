@@ -3,6 +3,7 @@ import { accountDetailHref } from "config/paths";
 import { AccountCard } from "molecules/accounts/AccountCard";
 import { EmptyState } from "molecules/ui/EmptyState";
 import type { Account } from "types/accounts";
+import { translate } from "i18n/translate";
 
 type AccountListProps = {
   accounts: Account[];
@@ -15,8 +16,8 @@ type AccountListProps = {
 /** 账户卡片列表：点卡片进入账户详情页（#1528）。 */
 export function AccountList({
   accounts,
-  emptyDescription = "请先新增一个账户。",
-  emptyTitle = "还没有账户",
+  emptyDescription = translate("accountUi.AccountList.emptyDescription"),
+  emptyTitle = translate("accountUi.AccountList.emptyTitle"),
   returnTo,
 }: AccountListProps) {
   if (accounts.length === 0) {

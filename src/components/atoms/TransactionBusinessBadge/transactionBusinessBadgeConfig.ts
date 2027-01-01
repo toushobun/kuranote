@@ -1,4 +1,5 @@
 import type { TransactionIncomeLinkRole } from "internal/transaction";
+import { translate } from "i18n/translate";
 
 export type TransactionBusinessBadgeKind =
   | "pendingReimbursement"
@@ -22,56 +23,92 @@ export const transactionBusinessBadgeConfig = {
   pendingReimbursement: {
     backgroundColor: "var(--user-theme-business-pending-bg)",
     color: "var(--user-theme-business-pending-text)",
-    description: "这笔支出已进入报销流程，尚有未核销余额",
-    label: "待报销",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.pendingReimbursement.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.pendingReimbursement.label",
+    ),
   },
   reimbursed: {
     backgroundColor: "var(--user-theme-business-completed-bg)",
     color: "var(--user-theme-business-completed-text)",
-    description: "这笔支出已由报销收入完成核销",
-    label: "已报销",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.reimbursed.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.reimbursed.label",
+    ),
   },
   surplus: {
     backgroundColor: "var(--user-theme-business-surplus-bg)",
     color: "var(--user-theme-business-surplus-text)",
-    description: "这笔退款或报销超过了原支出可抵消金额，超出部分计入收入",
-    label: "倒赚",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.surplus.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.surplus.label",
+    ),
   },
   refunded: {
     backgroundColor: "var(--user-theme-income-bg)",
     color: "var(--user-theme-income-amount)",
-    description: "这笔支出已由退款收入完成核销",
-    label: "已退款",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.refunded.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.refunded.label",
+    ),
   },
   settled: {
     backgroundColor: "var(--user-theme-business-completed-bg)",
     color: "var(--user-theme-business-completed-text)",
-    description: "这笔支出已由退款和报销收入共同完成核销",
-    label: "已结清",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.settled.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.settled.label",
+    ),
   },
   refundOffset: {
     backgroundColor: "var(--user-theme-income-bg)",
     color: "var(--user-theme-income-amount)",
-    description: "这笔支出中由退款收入核销的金额",
-    label: "退款核销",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.refundOffset.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.refundOffset.label",
+    ),
   },
   reimbursementOffset: {
     backgroundColor: "var(--user-theme-business-completed-bg)",
     color: "var(--user-theme-business-completed-text)",
-    description: "这笔支出中由报销收入核销的金额",
-    label: "报销核销",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.reimbursementOffset.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.reimbursementOffset.label",
+    ),
   },
   refundIncome: {
     backgroundColor: "var(--user-theme-income-bg)",
     color: "var(--user-theme-income-amount)",
-    description: "这笔收入是退款核销来源",
-    label: "退款收入",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.refundIncome.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.refundIncome.label",
+    ),
   },
   reimbursementIncome: {
     backgroundColor: "var(--user-theme-business-completed-bg)",
     color: "var(--user-theme-business-completed-text)",
-    description: "这笔收入是报销核销来源",
-    label: "报销收入",
+    description: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.reimbursementIncome.description",
+    ),
+    label: translate(
+      "transactionBusinessBadge.transactionBusinessBadgeConfig.reimbursementIncome.label",
+    ),
   },
 } as const satisfies Record<
   TransactionBusinessBadgeKind,

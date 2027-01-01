@@ -15,6 +15,7 @@ import {
   formatAmount,
   getAccountTypeLabel,
 } from "utils/accounts";
+import { translate } from "i18n/translate";
 
 type AccountCardProps = {
   id: string;
@@ -90,7 +91,7 @@ export function AccountCard({
                 ))
               ) : (
                 <Typography color="textSecondary" variant="body2">
-                  未设置持有人
+                  {translate("accountUi.AccountCard.noHolder")}
                 </Typography>
               )}
             </Stack>
@@ -102,7 +103,7 @@ export function AccountCard({
             </Typography>
             <Chip
               color="success"
-              label="使用中"
+              label={translate("accountUi.AccountCard.inUse")}
               size="small"
               sx={accountStatusChipSx}
             />

@@ -24,7 +24,13 @@ const itemRowSkeletonCount = 2;
 export function EditTransactionSkeleton() {
   return (
     <NewTransactionVisualFrame>
-      <Box role="status" aria-label="页面数据加载中" aria-busy="true">
+      <Box
+        role="status"
+        aria-label={translate(
+          "transactionUi.EditTransactionSkeleton.loading",
+        )}
+        aria-busy="true"
+      >
         <TransactionPageTopBar
           title={translate("transactionStepFlow.flow.editTitle")}
         />

@@ -115,12 +115,16 @@ export function AccountsTemplate({
           returnTo={listHref === routePaths.accounts ? undefined : listHref}
           emptyDescription={
             isFilteredEmpty
-              ? "请切换其他账户类型。"
+              ? translate("accountUi.Accounts.emptyFilteredDescription")
               : canManageAccounts
                 ? undefined
-                : "当前账本还没有可查看的账户。"
+                : translate("accountUi.Accounts.emptyDescription")
           }
-          emptyTitle={isFilteredEmpty ? "该类型下还没有账户" : undefined}
+          emptyTitle={
+            isFilteredEmpty
+              ? translate("accountUi.Accounts.emptyFilteredTitle")
+              : undefined
+          }
         />
       </Stack>
 
@@ -235,9 +239,9 @@ const accountSaveSuccessDialogTextByResult: Record<
   { description?: string; title: string }
 > = {
   archived: {
-    description: "账户已删除，历史记录不会被删除。",
-    title: "删除成功",
+    description: translate("accountUi.Accounts.deletedDescription"),
+    title: translate("accountUi.Accounts.deletedTitle"),
   },
-  created: { title: "新增成功" },
-  updated: { title: "保存成功" },
+  created: { title: translate("accountUi.Accounts.createdTitle") },
+  updated: { title: translate("accountUi.Accounts.savedTitle") },
 };

@@ -123,12 +123,12 @@ export function CategoriesActionStateTemplate({
       <ActionFailureFeedback
         aboveModal
         state={createState}
-        title="分类新增失败"
+        title={translate("categoryUi.CategoriesActionState.createFailed")}
       />
       <ActionFailureFeedback
         aboveModal
         state={updateState}
-        title="分类更新失败"
+        title={translate("categoryUi.CategoriesActionState.updateFailed")}
       />
       <ActionFailureFeedback
         aboveModal
@@ -143,7 +143,7 @@ export function CategoriesActionStateTemplate({
       <ActionFailureFeedback
         aboveModal
         state={reorderState}
-        title="分类排序保存失败"
+        title={translate("categoryUi.CategoriesActionState.sortFailed")}
       />
     </>
   );

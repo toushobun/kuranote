@@ -153,7 +153,7 @@ export type LedgerSettingsSaveResult = "updated";
 
 const saveSuccessToast = {
   description: translate("ledger.settingsPage.saved"),
-  title: "保存成功",
+  title: translate("ledgerUi.LedgerSettings.saved"),
 };
 
 type LedgerSettingsTemplateProps = LedgerSettingsView & {
@@ -581,10 +581,10 @@ function MemberSettingsDialogContent({
 
         <Stack direction="row" spacing={1.2} sx={dialogHeaderSx}>
           <Typography component="h2" sx={dialogTitleSx}>
-            成员设置
+            {translate("ledgerUi.LedgerSettings.memberSettings")}
           </Typography>
           <IconButton
-            aria-label="关闭"
+            aria-label={translate("ledgerUi.LedgerSettings.close")}
             onClick={form.guard.requestClose}
             sx={dialogCloseSx}
           >
@@ -593,10 +593,13 @@ function MemberSettingsDialogContent({
         </Stack>
 
         {!canEditProfile ? (
-          <HelperText>普通成员只能修改自己的当前账本昵称和个性色。</HelperText>
+          <HelperText>{translate("ledgerUi.LedgerSettings.memberHint")}</HelperText>
         ) : null}
 
-        <SettingsField icon={<PersonRoundedIcon />} label="当前账本昵称">
+        <SettingsField
+          icon={<PersonRoundedIcon />}
+          label={translate("ledgerUi.LedgerSettings.displayName")}
+        >
           <TextField
             autoComplete="off"
             disabled={!canEditProfile || form.pending}
@@ -604,7 +607,11 @@ function MemberSettingsDialogContent({
             name={canEditProfile ? "memberDisplayName" : undefined}
             onChange={(event) => setDisplayName(event.target.value)}
             required={canEditProfile}
-            slotProps={{ htmlInput: { "aria-label": "当前账本昵称" } }}
+            slotProps={{
+              htmlInput: {
+                "aria-label": translate("ledgerUi.LedgerSettings.displayName"),
+              },
+            }}
             value={displayName}
           />
         </SettingsField>
@@ -618,7 +625,7 @@ function MemberSettingsDialogContent({
             </IconBox>
             <Stack spacing={0.65} sx={{ flex: 1, minWidth: 0 }}>
               <Typography component="p" sx={fieldLabelSx}>
-                当前账本个性色
+                {translate("ledgerUi.LedgerSettings.color")}
               </Typography>
               {canEditProfile ? (
                 <input
@@ -628,7 +635,7 @@ function MemberSettingsDialogContent({
                 />
               ) : null}
               <Stack
-                aria-label="当前账本个性色"
+                aria-label={translate("ledgerUi.LedgerSettings.color")}
                 direction="row"
                 role="radiogroup"
                 spacing={1.35}
@@ -652,7 +659,7 @@ function MemberSettingsDialogContent({
 
         <SettingsField
           icon={<AdminPanelSettingsRoundedIcon />}
-          label="成员权限"
+          label={translate("ledgerUi.LedgerSettings.role")}
         >
           <TextField
             disabled={!canEditRole || form.pending}
@@ -664,7 +671,9 @@ function MemberSettingsDialogContent({
             required={canEditRole}
             select
             slotProps={{
-              htmlInput: { "aria-label": "成员权限" },
+              htmlInput: {
+                "aria-label": translate("ledgerUi.LedgerSettings.role"),
+              },
               select: roleMenu,
             }}
             value={role}
@@ -689,7 +698,7 @@ function MemberSettingsDialogContent({
             type="button"
             variant="outlined"
           >
-            取消
+            {translate("ledgerUi.LedgerSettings.cancel")}
           </Button>
           <PrimaryActionButton
             disabled={!canEditProfile}
@@ -698,7 +707,7 @@ function MemberSettingsDialogContent({
             fullWidth
             type="submit"
           >
-            保存修改
+            {translate("ledgerUi.LedgerSettings.save")}
           </PrimaryActionButton>
         </Stack>
       </Stack>

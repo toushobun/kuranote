@@ -4,6 +4,7 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import LuggageRoundedIcon from "@mui/icons-material/LuggageRounded";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import type { ElementType } from "react";
+import { translate } from "i18n/translate";
 
 type LedgerIconOption = {
   icon: ElementType<SvgIconProps>;
@@ -11,9 +12,18 @@ type LedgerIconOption = {
 };
 
 const ledgerIconOptions: readonly LedgerIconOption[] = [
-  { icon: HomeRoundedIcon, keyword: "家" },
-  { icon: ChildCareRoundedIcon, keyword: "育儿" },
-  { icon: LuggageRoundedIcon, keyword: "旅行" },
+  {
+    icon: HomeRoundedIcon,
+    keyword: translate("ledgerIcon.ledgerIconOptions.item0.keyword"),
+  },
+  {
+    icon: ChildCareRoundedIcon,
+    keyword: translate("ledgerIcon.ledgerIconOptions.item1.keyword"),
+  },
+  {
+    icon: LuggageRoundedIcon,
+    keyword: translate("ledgerIcon.ledgerIconOptions.item2.keyword"),
+  },
 ];
 
 const ledgerFallbackIcons = [

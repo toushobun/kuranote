@@ -160,10 +160,10 @@ export function EditTransactionShell({
         }
         description={
           hasLinkedIncomeItems
-            ? "关联的退款 / 报销也会解除，删除后不能恢复。"
-            : "删除后不能恢复。"
+            ? translate("transactionUi.EditTransactionShell.deleteLinkedDescription")
+            : translate("transactionUi.EditTransactionShell.deleteDescription")
         }
-        title="删除记账？"
+        title={translate("transactionUi.EditTransactionShell.deleteTitle")}
       />
       <FailureFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
@@ -172,7 +172,7 @@ export function EditTransactionShell({
           editAction.closeFailure();
         }}
         open={editAction.isFailureOpen}
-        title="保存失败"
+        title={translate("transactionUi.EditTransactionShell.saveFailed")}
       />
     </EditTransactionDirtyProvider>
   );

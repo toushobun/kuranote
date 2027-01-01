@@ -38,9 +38,9 @@ import { preloadImage } from "utils/preloadImage";
 import { feedbackStack } from "./feedbackStack";
 
 const dialogText = {
-  cancel: "取消",
-  confirm: "确认",
-  delete: "删除",
+  cancel: translate("sharedUi.OperationFeedbackDialogs.cancel"),
+  confirm: translate("sharedUi.OperationFeedbackDialogs.confirm"),
+  delete: translate("sharedUi.OperationFeedbackDialogs.delete"),
 } as const;
 
 const deleteIllustrationByTheme = {
@@ -162,7 +162,7 @@ function FeedbackDialog({
       sx={feedbackSnackbarSx(bottomOffset, aboveModal, stackOffset)}
     >
       <Alert
-        closeText="关闭"
+        closeText={translate("sharedUi.OperationFeedbackDialogs.close")}
         icon={
           isError ? (
             <ErrorOutlineRoundedIcon sx={{ fontSize: 24 }} />

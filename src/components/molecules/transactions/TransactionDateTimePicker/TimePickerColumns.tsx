@@ -13,6 +13,7 @@ import {
   pickerOptionSx,
   scrollPickerOptionIntoView,
 } from "./PickerColumn";
+import { translate } from "i18n/translate";
 
 export function TimePickerColumns({
   hourRef,
@@ -58,7 +59,9 @@ export function TimePickerColumns({
         {Array.from({ length: 24 }, (_, option) => (
           <Button
             key={option}
-            aria-label={`选择 ${option} 时`}
+            aria-label={translate("transactionUi.TimePickerColumns.hour", {
+              option: String(option),
+            })}
             data-picker-value={option}
             onClick={(event) => {
               scrollPickerOptionIntoView(event.currentTarget);
@@ -79,7 +82,10 @@ export function TimePickerColumns({
         {Array.from({ length: 60 }, (_, option) => (
           <Button
             key={option}
-            aria-label={`选择 ${option} 分`}
+            aria-label={translate(
+              "transactionUi.TimePickerColumns.minute",
+              { option: String(option) },
+            )}
             data-picker-value={option}
             onClick={(event) => {
               scrollPickerOptionIntoView(event.currentTarget);
@@ -102,7 +108,10 @@ export function TimePickerColumns({
         {Array.from({ length: 60 }, (_, option) => (
           <Button
             key={option}
-            aria-label={`选择 ${option} 秒`}
+            aria-label={translate(
+              "transactionUi.TimePickerColumns.second",
+              { option: String(option) },
+            )}
             data-picker-value={option}
             onClick={(event) => {
               scrollPickerOptionIntoView(event.currentTarget);

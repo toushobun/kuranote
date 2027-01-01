@@ -23,7 +23,9 @@ export function MerchantTagIconField({
       inputName="icon"
       onChange={onChange}
       options={merchantTagIconOptions}
-      searchPlaceholder="例如：超市、餐饮、旅行"
+      searchPlaceholder={translate(
+        "merchantUi.MerchantTagIconField.searchPlaceholder",
+      )}
       value={value}
     />
   );

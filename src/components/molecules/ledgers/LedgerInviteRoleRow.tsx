@@ -13,6 +13,7 @@ import Typography from "@mui/material/Typography";
 import { useId, useState, type ReactNode } from "react";
 
 import { ledgerInviteRoleLabels, type LedgerInviteRole } from "types/ledgers";
+import { translate } from "i18n/translate";
 
 const roleContent: Record<
   LedgerInviteRole,
@@ -46,7 +47,7 @@ export function LedgerInviteRoleRow({
       <Box sx={iconBoxSx}>{icon}</Box>
       <Stack spacing={0.3} sx={{ flex: 1, minWidth: 0 }}>
         <Typography component="span" sx={labelSx}>
-          权限
+          {translate("ledgerUi.LedgerInviteRoleRow.title")}
         </Typography>
         {onChange ? (
           <>
@@ -54,7 +55,9 @@ export function LedgerInviteRoleRow({
               aria-controls={menuOpen ? menuId : undefined}
               aria-expanded={menuOpen ? "true" : undefined}
               aria-haspopup="menu"
-              aria-label={`选择邀请权限，当前为${label}`}
+              aria-label={translate("ledgerUi.LedgerInviteRoleRow.selectRole", {
+                label,
+              })}
               endIcon={<ArrowDropDownRoundedIcon />}
               onClick={(event) => setAnchorEl(event.currentTarget)}
               size="small"

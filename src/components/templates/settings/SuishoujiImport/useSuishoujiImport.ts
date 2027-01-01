@@ -36,6 +36,7 @@ import type {
 } from "types/dataImport";
 import { useImportJobStart } from "templates/settings/useImportJobStart";
 import type { ImportRowOriginResolver } from "utils/groupDataImportIssues";
+import { translate } from "i18n/translate";
 
 export type NoMerchantMode = "import" | "fix";
 
@@ -44,7 +45,9 @@ type LoadedFile = {
   recognition: ReturnType<typeof recognizeNoteMerchants>;
 };
 
-const targetAmountColumn = "到账金额";
+const targetAmountColumn = translate(
+  "settingsUi.useSuishoujiImport.targetAmountColumn",
+);
 
 function similarGroupsOf(
   file: LoadedFile,

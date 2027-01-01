@@ -28,11 +28,11 @@ export default function MerchantsError({
       <ErrorState
         action={
           <Button onClick={reset} variant="outlined">
-            重新读取
+            {translate("appUi.merchantsError.retry")}
           </Button>
         }
-        description="商家信息暂时无法读取，请稍后再试。"
-        title="商家信息读取失败"
+        description={translate("appUi.merchantsError.description")}
+        title={translate("appUi.merchantsError.title")}
       />
     </SettingsPageLayout>
   );

@@ -14,13 +14,18 @@ import {
   statisticsPageContentSx,
 } from "templates/statistics/statisticsPageLayout";
 import { designTokens } from "theme/theme";
+import { translate } from "i18n/translate";
 
 const cardSx = { borderRadius: `${designTokens.radius.xl}px` };
 
 export default function StatisticsLoadingPage() {
   return (
     <LoadingFade>
-      <Box role="status" aria-label="页面数据加载中" aria-busy="true">
+      <Box
+        role="status"
+        aria-label={translate("appUi.statisticsLoading.loading")}
+        aria-busy="true"
+      >
         <Stack
           spacing={statisticsPageContentSpacing}
           sx={statisticsPageContentSx}

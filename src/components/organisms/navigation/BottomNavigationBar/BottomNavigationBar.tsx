@@ -39,6 +39,7 @@ import {
   bottomNavigationLayout,
   quickRecordButtonAttribute,
 } from "../bottomNavigationLayout";
+import { translate } from "i18n/translate";
 
 const transactionEditPathPattern = /^\/transactions\/[^/]+\/edit$/;
 const settingsSectionPaths = [
@@ -248,7 +249,9 @@ export function BottomNavigationBar({
           ))}
           {canWriteTransactions ? (
             <Button
-              aria-label="新增记录"
+              aria-label={translate(
+                "navigationUi.BottomNavigationBar.newRecord",
+              )}
               component={Link}
               disableFocusRipple
               disableRipple

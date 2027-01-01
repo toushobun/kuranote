@@ -13,6 +13,7 @@ import type {
   SubmitRegisterOtpActionState,
 } from "types/auth";
 import { appName } from "config/appName";
+import { translate } from "i18n/translate";
 
 type RegisterTemplateProps = {
   checkEmailAvailabilityAction: (
@@ -66,7 +67,7 @@ export function RegisterTemplate({
             {appName}
           </Typography>
           <Typography color="textSecondary" sx={{ mt: 1, mb: 4 }}>
-            创建账号后开始使用记账功能
+            {translate("registerUi.Register.subtitle")}
           </Typography>
 
           {googleAction || googleErrorMessage ? (
@@ -85,7 +86,10 @@ export function RegisterTemplate({
           />
 
           <Typography color="textSecondary" sx={{ mt: 3, textAlign: "center" }}>
-            已有账号？ <Link href={loginHref}>登录</Link>
+            {translate("registerUi.Register.hasAccount")}{" "}
+            <Link href={loginHref}>
+              {translate("registerUi.Register.login")}
+            </Link>
           </Typography>
         </Paper>
       </Container>

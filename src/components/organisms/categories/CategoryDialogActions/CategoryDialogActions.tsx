@@ -36,7 +36,7 @@ export function CategoryDialogActions({
         {children}
         <Stack direction="row" spacing={1.5} sx={{ width: "100%" }}>
           <Button fullWidth onClick={onCancel} type="button" variant="outlined">
-            取消
+            {translate("categoryUi.CategoryDialogActions.cancel")}
           </Button>
           <PrimaryActionButton
             disabled={disabled}

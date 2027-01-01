@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+
 export const recurringErrorCodes = {
   inputInvalid: "recurring_input_invalid",
   autoIncomplete: "recurring_auto_incomplete",

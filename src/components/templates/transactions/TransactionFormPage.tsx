@@ -26,6 +26,7 @@ import type {
 import { EditTransactionShell } from "./EditTransactionShell";
 import { TransactionPageTopBar } from "./TransactionPageTopBar";
 import { useEditAccountOptions } from "./useEditAccountOptions";
+import { translate } from "i18n/translate";
 
 type EditTransferTransactionTemplateProps = {
   accountOptions: TransactionAccountOption[];
@@ -46,17 +47,19 @@ const editTransferTransactionFormId = "edit-transfer-transaction-form";
 export function TransactionPermissionDenied() {
   return (
     <Stack spacing={2}>
-      <TransactionPageTopBar title="新增记账" />
+      <TransactionPageTopBar
+        title={translate("transactionUi.TransactionFormPage.title")}
+      />
       <ErrorState
-        title="无法新增记账"
-        description="当前账本角色没有新增记账的权限。"
+        title={translate("transactionUi.TransactionFormPage.forbiddenTitle")}
+        description={translate("transactionUi.TransactionFormPage.forbiddenDescription")}
         action={
           <Button
             component={Link}
             href={routePaths.transactions}
             variant="outlined"
           >
-            返回明细
+            {translate("transactionUi.TransactionFormPage.backToTransactions")}
           </Button>
         }
       />

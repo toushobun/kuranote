@@ -4,6 +4,7 @@ import type { ButtonProps } from "@mui/material/Button";
 import type { ReactNode } from "react";
 
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
+import { translate } from "i18n/translate";
 
 type ArchiveAccountButtonProps = {
   description?: ReactNode;
@@ -18,19 +19,19 @@ type ArchiveAccountButtonProps = {
 };
 
 export function ArchiveAccountButton({
-  description = "删除后该账户将从账户列表中隐藏，历史记录不会被删除。",
+  description = translate("accountUi.ArchiveAccountButton.confirmDescription"),
   disabled,
   formId,
-  label = "删除账户",
+  label = translate("accountUi.ArchiveAccountButton.button"),
   pending,
   size,
   state,
   sx,
-  title = "删除账户？",
+  title = translate("accountUi.ArchiveAccountButton.confirmTitle"),
 }: ArchiveAccountButtonProps) {
   return (
     <DestructiveSubmitButton
-      confirmLabel="删除账户"
+      confirmLabel={translate("accountUi.ArchiveAccountButton.button")}
       description={description}
       disabled={disabled}
       formId={formId}

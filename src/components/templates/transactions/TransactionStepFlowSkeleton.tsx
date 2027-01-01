@@ -48,7 +48,9 @@ export function TransactionStepFlowSkeleton() {
     >
       <Box
         role="status"
-        aria-label="页面数据加载中"
+        aria-label={translate(
+          "transactionUi.TransactionStepFlowSkeleton.loading",
+        )}
         aria-busy="true"
         sx={[paperSx, loadingFadeSx]}
       >

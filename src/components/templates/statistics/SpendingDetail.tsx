@@ -189,7 +189,7 @@ export function SpendingDetailSkeleton({
     <LoadingFade>
       <Box
         aria-busy="true"
-        aria-label="页面数据加载中"
+        aria-label={translate("statisticsUi.SpendingDetail.loading")}
         data-page-background="transactions"
         role="status"
         sx={transactionPageFrameSx}

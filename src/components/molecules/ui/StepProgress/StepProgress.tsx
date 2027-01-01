@@ -1,10 +1,11 @@
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { translate } from "i18n/translate";
 
 const stepProgressText = {
-  completed: "已完成",
-  upcoming: "未开始",
+  completed: translate("sharedUi.StepProgress.completed"),
+  upcoming: translate("sharedUi.StepProgress.upcoming"),
 } as const;
 
 export type StepProgressStatus = "completed" | "current" | "upcoming";

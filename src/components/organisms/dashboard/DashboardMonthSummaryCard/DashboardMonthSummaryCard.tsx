@@ -11,6 +11,7 @@ import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 import type { DashboardAccountSummary } from "types/dashboard";
 import { formatAmount } from "utils/accounts";
+import { translate } from "i18n/translate";
 
 type DashboardMonthSummaryCardProps = {
   accounts: DashboardAccountSummary[];
@@ -42,10 +43,12 @@ export function DashboardMonthSummaryCard({
           <Typography
             sx={{ color: "text.primary", fontSize: 15, fontWeight: 900 }}
           >
-            账户余额
+            {translate("dashboardUi.DashboardMonthSummaryCard.title")}
           </Typography>
           <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
-            {hasLedger ? monthLabel : "等待创建账本"}
+            {hasLedger
+              ? monthLabel
+              : translate("dashboardUi.DashboardMonthSummaryCard.noLedgerBadge")}
           </Typography>
         </Stack>
 
@@ -87,7 +90,7 @@ export function DashboardMonthSummaryCard({
           </Stack>
         ) : (
           <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
-            还没有账户余额数据。
+            {translate("dashboardUi.DashboardMonthSummaryCard.empty")}
           </Typography>
         )}
       </Stack>
@@ -129,7 +132,7 @@ function DashboardNoLedgerAccountState({
         <Typography
           sx={{ color: "text.secondary", fontSize: 13, fontWeight: 700 }}
         >
-          还没有账本，暂时无法显示账户余额
+          {translate("dashboardUi.DashboardMonthSummaryCard.noLedgerDescription")}
         </Typography>
         <PrimaryActionButton
           onClick={onCreateLedger}
@@ -145,7 +148,7 @@ function DashboardNoLedgerAccountState({
             ...primaryActionButtonNoHoverBrightenSx,
           }}
         >
-          创建第一个账本
+          {translate("dashboardUi.DashboardMonthSummaryCard.createLedger")}
         </PrimaryActionButton>
       </Stack>
     </Stack>

@@ -1,6 +1,7 @@
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Stack from "@mui/material/Stack";
+import { translate } from "i18n/translate";
 
 type TransactionPendingReimbursementCheckboxProps = {
   checked: boolean;
@@ -25,7 +26,9 @@ export function TransactionPendingReimbursementCheckbox({
             }}
           />
         }
-        label="待报销"
+        label={translate(
+          "transactionUi.TransactionPendingReimbursementCheckbox.label",
+        )}
         sx={labelSx}
       />
     </Stack>
