@@ -7,6 +7,7 @@ import {
   ledgerPlaceholderMemberErrorMessages,
 } from "internal/ledger/errors/ledgerPlaceholderMember";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const ledgerSettingsErrorCodes = {
   deleteForbidden: "ledger_delete_forbidden",
@@ -38,93 +39,112 @@ export const ledgerSettingsErrorMessages: Record<
   LedgerSettingsErrorCode,
   string
 > = {
-  [ledgerSettingsErrorCodes.deleteForbidden]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.deleteForbidden",
-  ),
-  [ledgerSettingsErrorCodes.deleteNotCompleted]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.deleteNotCompleted",
-  ),
-  [ledgerSettingsErrorCodes.deleteNameMismatch]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.deleteNameMismatch",
-  ),
-  [ledgerSettingsErrorCodes.deleteFailed]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.deleteFailed",
-  ),
-  [ledgerSettingsErrorCodes.deleteImpactFailed]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.deleteImpactFailed",
-  ),
-  [ledgerSettingsErrorCodes.authRequired]:
-    ledgerCreateErrorMessages[ledgerCreateErrorCodes.authRequired],
-  [ledgerSettingsErrorCodes.currencyInvalid]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.currencyInvalid",
-  ),
-  [ledgerSettingsErrorCodes.displayColorInvalid]:
-    ledgerCreateErrorMessages[ledgerCreateErrorCodes.displayColorInvalid],
-  [ledgerSettingsErrorCodes.displayNamePlaceholderConflict]:
-    ledgerPlaceholderMemberErrorMessages[
+  get [ledgerSettingsErrorCodes.deleteForbidden]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.deleteForbidden",
+    );
+  },
+  get [ledgerSettingsErrorCodes.deleteNotCompleted]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.deleteNotCompleted",
+    );
+  },
+  get [ledgerSettingsErrorCodes.deleteNameMismatch]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.deleteNameMismatch",
+    );
+  },
+  get [ledgerSettingsErrorCodes.deleteFailed]() {
+    return translate("ledgerSettingsErrors.ledgerSettingsError.deleteFailed");
+  },
+  get [ledgerSettingsErrorCodes.deleteImpactFailed]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.deleteImpactFailed",
+    );
+  },
+  get [ledgerSettingsErrorCodes.authRequired]() {
+    return ledgerCreateErrorMessages[ledgerCreateErrorCodes.authRequired];
+  },
+  get [ledgerSettingsErrorCodes.currencyInvalid]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.currencyInvalid",
+    );
+  },
+  get [ledgerSettingsErrorCodes.displayColorInvalid]() {
+    return ledgerCreateErrorMessages[
+      ledgerCreateErrorCodes.displayColorInvalid
+    ];
+  },
+  get [ledgerSettingsErrorCodes.displayNamePlaceholderConflict]() {
+    return ledgerPlaceholderMemberErrorMessages[
       ledgerPlaceholderMemberErrorCodes.placeholderNameConflict
-    ],
-  [ledgerSettingsErrorCodes.displayNameRequired]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.displayNameRequired",
-  ),
-  [ledgerSettingsErrorCodes.displayNameTooLong]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.displayNameTooLong",
-  ),
-  [ledgerSettingsErrorCodes.ledgerInvalid]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.ledgerInvalid",
-  ),
-  [ledgerSettingsErrorCodes.memberInvalid]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.memberInvalid",
-  ),
-  [ledgerSettingsErrorCodes.multiAccountPaymentHasRecords]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.multiAccountPaymentHasRecords",
-  ),
-  [ledgerSettingsErrorCodes.nameRequired]:
-    ledgerCreateErrorMessages[ledgerCreateErrorCodes.nameRequired],
-  [ledgerSettingsErrorCodes.nameTooLong]:
-    ledgerCreateErrorMessages[ledgerCreateErrorCodes.nameTooLong],
-  [ledgerSettingsErrorCodes.permissionDenied]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.permissionDenied",
-  ),
-  [ledgerSettingsErrorCodes.roleInvalid]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.roleInvalid",
-  ),
-  [ledgerSettingsErrorCodes.specialStatusHasActiveItems]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.specialStatusHasActiveItems",
-  ),
-  [ledgerSettingsErrorCodes.updateFailed]: translate(
-    "ledgerSettingsErrors.ledgerSettingsError.updateFailed",
-  ),
+    ];
+  },
+  get [ledgerSettingsErrorCodes.displayNameRequired]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.displayNameRequired",
+    );
+  },
+  get [ledgerSettingsErrorCodes.displayNameTooLong]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.displayNameTooLong",
+    );
+  },
+  get [ledgerSettingsErrorCodes.ledgerInvalid]() {
+    return translate("ledgerSettingsErrors.ledgerSettingsError.ledgerInvalid");
+  },
+  get [ledgerSettingsErrorCodes.memberInvalid]() {
+    return translate("ledgerSettingsErrors.ledgerSettingsError.memberInvalid");
+  },
+  get [ledgerSettingsErrorCodes.multiAccountPaymentHasRecords]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.multiAccountPaymentHasRecords",
+    );
+  },
+  get [ledgerSettingsErrorCodes.nameRequired]() {
+    return ledgerCreateErrorMessages[ledgerCreateErrorCodes.nameRequired];
+  },
+  get [ledgerSettingsErrorCodes.nameTooLong]() {
+    return ledgerCreateErrorMessages[ledgerCreateErrorCodes.nameTooLong];
+  },
+  get [ledgerSettingsErrorCodes.permissionDenied]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.permissionDenied",
+    );
+  },
+  get [ledgerSettingsErrorCodes.roleInvalid]() {
+    return translate("ledgerSettingsErrors.ledgerSettingsError.roleInvalid");
+  },
+  get [ledgerSettingsErrorCodes.specialStatusHasActiveItems]() {
+    return translate(
+      "ledgerSettingsErrors.ledgerSettingsError.specialStatusHasActiveItems",
+    );
+  },
+  get [ledgerSettingsErrorCodes.updateFailed]() {
+    return translate("ledgerSettingsErrors.ledgerSettingsError.updateFailed");
+  },
 };
 
 /** 账本设置与成员读取查询失败时的文案。 */
-export const ledgerSettingsLoadErrorMessages = {
-  ledgerLoadFailed: translate(
+export const ledgerSettingsLoadErrorMessages = translatedMessages({
+  ledgerLoadFailed:
     "ledgerSettingsErrors.ledgerSettingsLoadError.ledgerLoadFailed",
-  ),
-  memberDisplaySettingsLoadFailed: translate(
+  memberDisplaySettingsLoadFailed:
     "ledgerSettingsErrors.ledgerSettingsLoadError.memberDisplaySettingsLoadFailed",
-  ),
-  memberProfilesLoadFailed: translate(
+  memberProfilesLoadFailed:
     "ledgerSettingsErrors.ledgerSettingsLoadError.memberProfilesLoadFailed",
-  ),
-  memberRoleInvalid: translate(
+  memberRoleInvalid:
     "ledgerSettingsErrors.ledgerSettingsLoadError.memberRoleInvalid",
-  ),
-  memberRoleLoadFailed: translate(
+  memberRoleLoadFailed:
     "ledgerSettingsErrors.ledgerSettingsLoadError.memberRoleLoadFailed",
-  ),
-  membersLoadFailed: translate(
+  membersLoadFailed:
     "ledgerSettingsErrors.ledgerSettingsLoadError.membersLoadFailed",
-  ),
-} as const;
+});
 
 /** 账本设置写入查询失败时的文案。 */
-export const ledgerSettingsWriteErrorMessages = {
-  baseSettingsUpdateFailed: translate(
+export const ledgerSettingsWriteErrorMessages = translatedMessages({
+  baseSettingsUpdateFailed:
     "ledgerSettingsErrors.ledgerSettingsWriteError.baseSettingsUpdateFailed",
-  ),
-  memberSettingsUpdateFailed: translate(
+  memberSettingsUpdateFailed:
     "ledgerSettingsErrors.ledgerSettingsWriteError.memberSettingsUpdateFailed",
-  ),
-} as const;
+});

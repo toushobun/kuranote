@@ -1,150 +1,231 @@
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import { routePaths } from "config/paths";
 
 const transactionBack = {
   href: routePaths.transactions,
-  label: translate("transaction.page.backToTransactions"),
+  get label() {
+    return translate("transaction.page.backToTransactions");
+  },
 };
 
 export const noLedgerMessages = {
-  title: translate("noLedger.title"),
-  notCreated: translate("noLedger.notCreated"),
+  get title() {
+    return translate("noLedger.title");
+  },
+  get notCreated() {
+    return translate("noLedger.notCreated");
+  },
   pages: {
-    transactions: {
-      title: translate("transaction.page.title"),
-    },
+    transactions: translatedMessages({
+      title: "transaction.page.title",
+    }),
     transactionSearch: {
-      title: translate("noLedger.transactionSearchTitle"),
+      get title() {
+        return translate("noLedger.transactionSearchTitle");
+      },
       back: transactionBack,
     },
     transactionNew: {
-      title: translate("transactionStepFlow.flow.title"),
+      get title() {
+        return translate("transactionStepFlow.flow.title");
+      },
       back: transactionBack,
     },
     transactionEdit: {
-      title: translate("transactionStepFlow.flow.editTitle"),
+      get title() {
+        return translate("transactionStepFlow.flow.editTitle");
+      },
       back: transactionBack,
     },
-    statistics: {
-      title: translate("statistics.page.title"),
-    },
+    statistics: translatedMessages({
+      title: "statistics.page.title",
+    }),
     recurring: {
-      title: translate("recurring.title"),
+      get title() {
+        return translate("recurring.title");
+      },
       back: {
         href: routePaths.dashboard,
-        label: translate("recurring.backToHome"),
+        get label() {
+          return translate("recurring.backToHome");
+        },
       },
     },
     repeatEntry: {
-      title: translate("repeatEntry.title"),
+      get title() {
+        return translate("repeatEntry.title");
+      },
       back: {
         href: routePaths.dashboard,
-        label: translate("repeatEntry.backToHome"),
+        get label() {
+          return translate("repeatEntry.backToHome");
+        },
       },
     },
     accounts: {
-      title: translate("account.page.title"),
+      get title() {
+        return translate("account.page.title");
+      },
       back: {
         href: routePaths.settings,
-        label: translate("account.page.backToSettings"),
+        get label() {
+          return translate("account.page.backToSettings");
+        },
       },
     },
     accountNew: {
-      title: translate("account.form.createTitle"),
+      get title() {
+        return translate("account.form.createTitle");
+      },
       back: {
         href: routePaths.accounts,
-        label: translate("account.form.backToAccounts"),
+        get label() {
+          return translate("account.form.backToAccounts");
+        },
       },
     },
     accountDetail: {
-      title: translate("account.page.title"),
+      get title() {
+        return translate("account.page.title");
+      },
       back: {
         href: routePaths.accounts,
-        label: translate("account.form.backToAccounts"),
+        get label() {
+          return translate("account.form.backToAccounts");
+        },
       },
     },
     accountEdit: {
-      title: translate("account.form.editTitle"),
+      get title() {
+        return translate("account.form.editTitle");
+      },
       back: {
         href: routePaths.accounts,
-        label: translate("account.form.backToAccounts"),
+        get label() {
+          return translate("account.form.backToAccounts");
+        },
       },
     },
     merchants: {
-      title: translate("merchant.page.title"),
+      get title() {
+        return translate("merchant.page.title");
+      },
       back: {
         href: routePaths.settings,
-        label: translate("merchant.page.backToSettings"),
+        get label() {
+          return translate("merchant.page.backToSettings");
+        },
       },
     },
     merchantNew: {
-      title: translate("merchant.create"),
+      get title() {
+        return translate("merchant.create");
+      },
       back: {
         href: routePaths.merchants,
-        label: translate("merchant.page.backToMerchants"),
+        get label() {
+          return translate("merchant.page.backToMerchants");
+        },
       },
     },
     merchantDetail: {
-      title: translate("merchant.page.title"),
+      get title() {
+        return translate("merchant.page.title");
+      },
       back: {
         href: routePaths.merchants,
-        label: translate("merchant.page.backToMerchants"),
+        get label() {
+          return translate("merchant.page.backToMerchants");
+        },
       },
     },
     merchantEdit: {
-      title: translate("merchant.edit"),
+      get title() {
+        return translate("merchant.edit");
+      },
       back: {
         href: routePaths.merchants,
-        label: translate("merchant.page.backToMerchants"),
+        get label() {
+          return translate("merchant.page.backToMerchants");
+        },
       },
     },
     categories: {
-      title: translate("category.page.title"),
+      get title() {
+        return translate("category.page.title");
+      },
       back: {
         href: routePaths.settings,
-        label: translate("category.page.backToSettings"),
+        get label() {
+          return translate("category.page.backToSettings");
+        },
       },
     },
     categoryDetail: {
-      title: translate("category.page.title"),
+      get title() {
+        return translate("category.page.title");
+      },
       back: {
         href: routePaths.categories,
-        label: translate("category.page.backToCategories"),
+        get label() {
+          return translate("category.page.backToCategories");
+        },
       },
     },
     activity: {
-      title: translate("activityLog.title"),
+      get title() {
+        return translate("activityLog.title");
+      },
       back: {
         href: routePaths.settings,
-        label: translate("activityLog.backToSettings"),
+        get label() {
+          return translate("activityLog.backToSettings");
+        },
       },
     },
     data: {
-      title: translate("dataImportExport.page.title"),
+      get title() {
+        return translate("dataImportExport.page.title");
+      },
       back: {
         href: routePaths.settings,
-        label: translate("dataImportExport.page.backToSettings"),
+        get label() {
+          return translate("dataImportExport.page.backToSettings");
+        },
       },
     },
     dataImport: {
-      title: translate("dataImportExport.dataImportPage.title"),
+      get title() {
+        return translate("dataImportExport.dataImportPage.title");
+      },
       back: {
         href: routePaths.settingsData,
-        label: translate("dataImportExport.dataTransferBack.backToEntry"),
+        get label() {
+          return translate("dataImportExport.dataTransferBack.backToEntry");
+        },
       },
     },
     dataImportSuishouji: {
-      title: translate("dataImportExport.suishoujiImport.title"),
+      get title() {
+        return translate("dataImportExport.suishoujiImport.title");
+      },
       back: {
         href: routePaths.settingsData,
-        label: translate("dataImportExport.dataTransferBack.backToEntry"),
+        get label() {
+          return translate("dataImportExport.dataTransferBack.backToEntry");
+        },
       },
     },
     dataExport: {
-      title: translate("dataImportExport.dataExportPage.title"),
+      get title() {
+        return translate("dataImportExport.dataExportPage.title");
+      },
       back: {
         href: routePaths.settingsData,
-        label: translate("dataImportExport.dataTransferBack.backToEntry"),
+        get label() {
+          return translate("dataImportExport.dataTransferBack.backToEntry");
+        },
       },
     },
   },

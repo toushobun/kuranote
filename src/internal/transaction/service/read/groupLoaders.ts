@@ -37,7 +37,7 @@ import {
 } from "internal/transaction/util/grouping/filters";
 import { recordMatchesGroup } from "internal/transaction/util/grouping/groupMatching";
 import { toSharedPaymentSummary } from "internal/transaction/util/grouping/recordContribution";
-import { noMerchantLabel } from "internal/transaction/util/transactionFallbackLabels";
+import { getNoMerchantLabel } from "internal/transaction/util/transactionFallbackLabels";
 import {
   transactionPageSize,
   type TransactionGroupLoaderContext,
@@ -228,7 +228,7 @@ function getSqlGroupLabel(
   }
   // 数据库分组函数把无商家的记录归入 unknown 组（#1143）。
   if (groupBy === "merchant" && row.group_key === "unknown") {
-    return noMerchantLabel;
+    return getNoMerchantLabel();
   }
   return row.group_label;
 }

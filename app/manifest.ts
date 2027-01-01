@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { appDescription, appName } from "config/appName";
+import { getAppDescription, getAppName } from "config/appName";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     background_color: "#FDF8F0",
     categories: ["finance", "lifestyle", "productivity"],
-    description: appDescription,
+    description: getAppDescription(),
     display: "standalone",
     icons: [
       {
@@ -25,10 +25,10 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
       },
     ],
-    name: appName,
+    name: getAppName(),
     orientation: "portrait",
     scope: "/",
-    short_name: appName,
+    short_name: getAppName(),
     start_url: "/",
     theme_color: "#FDF8F0",
   };

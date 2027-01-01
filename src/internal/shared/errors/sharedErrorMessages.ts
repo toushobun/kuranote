@@ -1,8 +1,8 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
-export const sharedErrorMessages = {
-  authRequired: translate("sharedErrors.sharedError.authRequired"),
-  internalError: translate("sharedErrors.sharedError.internalError"),
-  originInvalid: translate("sharedErrors.sharedError.originInvalid"),
-  validationInvalid: translate("sharedErrors.sharedError.validationInvalid"),
-} as const;
+export const sharedErrorMessages = translatedMessages({
+  authRequired: "sharedErrors.sharedError.authRequired",
+  internalError: "sharedErrors.sharedError.internalError",
+  originInvalid: "sharedErrors.sharedError.originInvalid",
+  validationInvalid: "sharedErrors.sharedError.validationInvalid",
+});

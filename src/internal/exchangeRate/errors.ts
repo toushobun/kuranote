@@ -1,4 +1,4 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const exchangeRateErrorCodes = {
   invalidResponse: "exchange_rate_invalid_response",
@@ -10,17 +10,13 @@ export const exchangeRateErrorCodes = {
 export type ExchangeRateErrorCode =
   (typeof exchangeRateErrorCodes)[keyof typeof exchangeRateErrorCodes];
 
-export const exchangeRateErrorMessages = {
-  [exchangeRateErrorCodes.invalidResponse]: translate(
+export const exchangeRateErrorMessages = translatedMessages({
+  [exchangeRateErrorCodes.invalidResponse]:
     "exchangeRateErrors.exchangeRateError.invalidResponse",
-  ),
-  [exchangeRateErrorCodes.providerFailed]: translate(
+  [exchangeRateErrorCodes.providerFailed]:
     "exchangeRateErrors.exchangeRateError.providerFailed",
-  ),
-  [exchangeRateErrorCodes.readFailed]: translate(
+  [exchangeRateErrorCodes.readFailed]:
     "exchangeRateErrors.exchangeRateError.readFailed",
-  ),
-  [exchangeRateErrorCodes.writeFailed]: translate(
+  [exchangeRateErrorCodes.writeFailed]:
     "exchangeRateErrors.exchangeRateError.writeFailed",
-  ),
-} as const satisfies Record<ExchangeRateErrorCode, string>;
+}) satisfies Record<ExchangeRateErrorCode, string>;

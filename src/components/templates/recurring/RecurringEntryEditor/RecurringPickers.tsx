@@ -119,7 +119,9 @@ export const dayOptions: GridOption[] = [
     value: index + 1,
   })),
   {
-    label: translate("recurring.monthEnd"),
+    get label() {
+      return translate("recurring.monthEnd");
+    },
     value: recurringMonthEndDay,
     wide: true,
   },

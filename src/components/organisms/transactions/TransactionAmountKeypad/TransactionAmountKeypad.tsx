@@ -25,6 +25,7 @@ import { transactionFormValidationMessages } from "utils/transactionMessages";
 
 import { getCurrencySymbol } from "../TransactionForm/TransactionForm.utils";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 type TransactionAmountKeypadProps = {
   /** 允许确认负数（账户初始金额的信用卡欠款等），默认只接受非负金额。 */
@@ -74,14 +75,16 @@ const keyLabels: Record<AmountKeypadKey, string> = {
   "8": "8",
   "9": "9",
   backspace: "⌫",
-  clear: translate("transactionUi.TransactionAmountKeypad.clear"),
+  get clear() {
+    return translate("transactionUi.TransactionAmountKeypad.clear");
+  },
 };
 
-const keyAriaLabels: Record<string, string | undefined> = {
-  "+": translate("transactionUi.TransactionAmountKeypad.plus"),
-  "-": translate("transactionUi.TransactionAmountKeypad.minus"),
-  backspace: translate("transactionUi.TransactionAmountKeypad.backspace"),
-};
+const keyAriaLabels: Record<string, string | undefined> = translatedMessages({
+  "+": "transactionUi.TransactionAmountKeypad.plus",
+  "-": "transactionUi.TransactionAmountKeypad.minus",
+  backspace: "transactionUi.TransactionAmountKeypad.backspace",
+});
 
 export function TransactionAmountKeypad({
   allowNegative = false,

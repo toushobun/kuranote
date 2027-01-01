@@ -28,6 +28,7 @@ import {
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { designTokens } from "theme/theme";
 import { confirmDialogZIndex } from "theme/zIndex";
@@ -37,11 +38,11 @@ import { preloadImage } from "utils/preloadImage";
 
 import { feedbackStack } from "./feedbackStack";
 
-const dialogText = {
-  cancel: translate("sharedUi.OperationFeedbackDialogs.cancel"),
-  confirm: translate("sharedUi.OperationFeedbackDialogs.confirm"),
-  delete: translate("sharedUi.OperationFeedbackDialogs.delete"),
-} as const;
+const dialogText = translatedMessages({
+  cancel: "sharedUi.OperationFeedbackDialogs.cancel",
+  confirm: "sharedUi.OperationFeedbackDialogs.confirm",
+  delete: "sharedUi.OperationFeedbackDialogs.delete",
+});
 
 const deleteIllustrationByTheme = {
   amberWarmth:

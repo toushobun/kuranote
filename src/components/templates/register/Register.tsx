@@ -12,7 +12,7 @@ import type {
   RequestRegisterOtpActionState,
   SubmitRegisterOtpActionState,
 } from "types/auth";
-import { appName } from "config/appName";
+import { getAppName } from "config/appName";
 import { translate } from "i18n/translate";
 
 type RegisterTemplateProps = {
@@ -64,7 +64,7 @@ export function RegisterTemplate({
           }}
         >
           <Typography component="h1" variant="h4" sx={{ fontWeight: 700 }}>
-            {appName}
+            {getAppName()}
           </Typography>
           <Typography color="textSecondary" sx={{ mt: 1, mb: 4 }}>
             {translate("registerUi.Register.subtitle")}

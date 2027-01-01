@@ -38,11 +38,15 @@ export type TransactionStateAction = (
 
 export const transactionTypeOptions = [
   {
-    label: translate("transactionTypes.transactionTypeOptions.expense.label"),
+    get label() {
+      return translate("transactionTypes.transactionTypeOptions.expense.label");
+    },
     value: "expense",
   },
   {
-    label: translate("transactionTypes.transactionTypeOptions.income.label"),
+    get label() {
+      return translate("transactionTypes.transactionTypeOptions.income.label");
+    },
     value: "income",
   },
 ] as const;

@@ -2,7 +2,7 @@ import type { TransactionRefundCandidate } from "types/transactions";
 import {
   isLinkCandidatePartiallySettled,
   isLinkCandidateSettled,
-  noMerchantLabel,
+  getNoMerchantLabel,
 } from "internal/transaction";
 import { translate } from "i18n/translate";
 import { formatTransactionMonthDay } from "utils/transactions";
@@ -146,7 +146,7 @@ export function groupLinkCandidates(
   })) {
     buckets[getLinkCandidateGroupKey(candidate, options)].push(candidate);
   }
-  const name = options.merchantName ?? noMerchantLabel;
+  const name = options.merchantName ?? getNoMerchantLabel();
   const titles: Record<LinkCandidateGroupKey, string> = {
     locked: translate(
       "transactionStepFlow.transactionLinkCandidate.lockedGroup",
@@ -185,7 +185,9 @@ export function groupLinkCandidates(
     history: [
       ...new Set([
         ...(options.historyMerchantNames ?? []),
-        ...buckets.history.map((item) => item.merchantName ?? noMerchantLabel),
+        ...buckets.history.map(
+          (item) => item.merchantName ?? getNoMerchantLabel(),
+        ),
       ]),
     ].join("、"),
   };

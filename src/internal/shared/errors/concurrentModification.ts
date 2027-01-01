@@ -7,13 +7,15 @@ import { translate } from "i18n/translate";
  */
 export const concurrentModificationErrorCode = "concurrent_modification";
 
-export const concurrentModificationErrorMessage = translate(
-  "concurrentModificationErrors.concurrentModificationErrorMessage",
-);
+export function getConcurrentModificationErrorMessage(): string {
+  return translate(
+    "concurrentModificationErrors.concurrentModificationErrorMessage",
+  );
+}
 
 export function createConcurrentModificationError(): ConflictError {
   return new ConflictError(
     concurrentModificationErrorCode,
-    concurrentModificationErrorMessage,
+    getConcurrentModificationErrorMessage(),
   );
 }

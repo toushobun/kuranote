@@ -1,4 +1,4 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const statisticsErrorCodes = {
   dashboardLoadFailed: "statistics_dashboard_load_failed",
@@ -6,21 +6,13 @@ export const statisticsErrorCodes = {
   monthlyLoadFailed: "statistics_monthly_load_failed",
 } as const;
 
-export const statisticsErrorMessages = {
-  categoriesLoadFailed: translate(
-    "statisticsErrors.statisticsError.categoriesLoadFailed",
-  ),
-  dashboardAccountsLoadFailed: translate(
+export const statisticsErrorMessages = translatedMessages({
+  categoriesLoadFailed: "statisticsErrors.statisticsError.categoriesLoadFailed",
+  dashboardAccountsLoadFailed:
     "statisticsErrors.statisticsError.dashboardAccountsLoadFailed",
-  ),
-  ledgerInvalid: translate("statisticsErrors.statisticsError.ledgerInvalid"),
-  ledgerLoadFailed: translate(
-    "statisticsErrors.statisticsError.ledgerLoadFailed",
-  ),
-  monthlyLoadFailed: translate(
-    "statisticsErrors.statisticsError.monthlyLoadFailed",
-  ),
-  relatedDataLoadFailed: translate(
+  ledgerInvalid: "statisticsErrors.statisticsError.ledgerInvalid",
+  ledgerLoadFailed: "statisticsErrors.statisticsError.ledgerLoadFailed",
+  monthlyLoadFailed: "statisticsErrors.statisticsError.monthlyLoadFailed",
+  relatedDataLoadFailed:
     "statisticsErrors.statisticsError.relatedDataLoadFailed",
-  ),
-} as const;
+});
