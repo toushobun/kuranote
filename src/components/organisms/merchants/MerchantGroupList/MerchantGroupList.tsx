@@ -3,11 +3,11 @@
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { merchantText } from "config/merchantText";
 import {
   ExpandableGroupCard,
@@ -128,18 +128,16 @@ export function MerchantGroupList({
                       actions={
                         canEditTags ? (
                           <>
-                            <IconButton
+                            <EditIconButton
                               aria-label={merchantText.editCategoryLabel(
                                 tag.name,
                               )}
+                              icon={<EditRoundedIcon fontSize="small" />}
                               onClick={() =>
                                 setEditorTarget({ kind: "edit", tag })
                               }
                               size="small"
-                              type="button"
-                            >
-                              <EditRoundedIcon fontSize="small" />
-                            </IconButton>
+                            />
                             <SortableDragHandle
                               handleProps={handleProps}
                               name={tag.name}

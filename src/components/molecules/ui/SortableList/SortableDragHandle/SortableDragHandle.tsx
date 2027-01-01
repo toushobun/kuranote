@@ -4,6 +4,7 @@ import DragIndicatorRoundedIcon from "@mui/icons-material/DragIndicatorRounded";
 import IconButton, { type IconButtonProps } from "@mui/material/IconButton";
 
 import { sortableText } from "config/sortableText";
+import { touchTargetSx } from "theme/touchTarget";
 import type { SortableHandleProps } from "../SortableItem";
 
 export function SortableDragHandle({
@@ -23,7 +24,7 @@ export function SortableDragHandle({
       data-swipe-ignore=""
       size="small"
       sx={[
-        { cursor: "grab", touchAction: "none" },
+        { ...touchTargetSx, cursor: "grab", touchAction: "none" },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
       type="button"

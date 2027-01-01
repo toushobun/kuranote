@@ -57,7 +57,6 @@ export const categoryArchiveMessages = {
 
 export const categoryArchiveConfirmMessages = {
   title: "删除该分类？",
-  description: "删除后该分类不会在记账选择中显示，确定要删除吗？",
   confirm: "删除",
 } as const;
 
@@ -80,10 +79,14 @@ export const categoryCreateMessages = {
 
 /** 分类管理多选删除小分类（#1327）。 */
 export const categoryBatchDeleteMessages = {
-  confirmDescription: "删除后不会在记账选择中显示，既有记录仍会保留。",
   confirmTitle: (count: number) => `删除 ${count} 个小分类？`,
   deleted: (count: number) => `已删除 ${count} 个小分类`,
   nothingDeleted: "没有删除任何小分类",
   skipped: (count: number) => `${count} 个小分类已经被删除`,
   unit: "个小分类",
+} as const;
+
+/** 分类图标选择。 */
+export const categoryIconFieldMessages = {
+  searchPlaceholder: "例如：啤酒、宠物、房租",
 } as const;

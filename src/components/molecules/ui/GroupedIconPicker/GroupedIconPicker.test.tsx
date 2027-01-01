@@ -10,6 +10,8 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GroupedIconPicker } from "./GroupedIconPicker";
 import { findKuraItemIcon } from "test/kuraItemIcon";
+import { searchNoResultsMessages } from "config/searchMessages";
+import { UserThemeProvider } from "theme/UserThemeProvider";
 
 const groups = [
   { id: "food", label: "餐饮", groupIcon: "dining" },
@@ -25,13 +27,14 @@ const props = {
   options,
   fieldLabel: "记录图标",
   inputName: "recordIcon",
+  searchPlaceholder: "例如：咖啡",
   value: "coffee",
   onChange: () => {},
 };
 afterEach(cleanup);
 
 describe("GroupedIconPicker", () => {
-  it("小弹窗同时展示所有分组、数量和对应网格，不提供搜索或全部筛选", () => {
+  it("小弹窗同时展示所有分组、数量和对应网格，不提供全部筛选", () => {
     render(<GroupedIconPicker {...props} />);
     fireEvent.click(screen.getByRole("button", { name: "选择图标" }));
     const dialog = screen.getByRole("dialog", { name: "选择图标" });
@@ -52,7 +55,6 @@ describe("GroupedIconPicker", () => {
     expect(
       within(sections[1]).getByRole("button", { name: "选择电车图标" }),
     ).toBeVisible();
-    expect(within(dialog).queryByRole("textbox")).not.toBeInTheDocument();
     expect(within(dialog).queryByText("全部")).not.toBeInTheDocument();
     expect(
       within(dialog).getByRole("button", { name: "选择咖啡图标" }),
@@ -126,6 +128,52 @@ describe("GroupedIconPicker", () => {
       ).toHaveAttribute("aria-pressed", "false");
     },
   );
+
+  it("按名称或关键词搜索，只显示有结果的分组，无结果时提示", () => {
+    render(
+      <UserThemeProvider>
+        <GroupedIconPicker {...props} />
+      </UserThemeProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "选择图标" }));
+    const dialog = screen.getByRole("dialog", { name: "选择图标" });
+    const search = within(dialog).getByRole("textbox", { name: "搜索图标" });
+
+    fireEvent.change(search, { target: { value: "饮品" } });
+    expect(within(dialog).getAllByRole("region")).toHaveLength(1);
+    expect(within(dialog).getByRole("region")).toHaveAccessibleName(
+      "餐饮 1个图标",
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "选择咖啡图标" }),
+    ).toBeVisible();
+
+    fireEvent.change(search, { target: { value: "电车" } });
+    expect(within(dialog).getByRole("region")).toHaveAccessibleName(
+      "出行 1个图标",
+    );
+
+    fireEvent.change(search, { target: { value: "不存在" } });
+    expect(within(dialog).queryByRole("region")).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByText(searchNoResultsMessages.title),
+    ).toBeVisible();
+    expect(within(dialog).getByRole("button", { name: "确定" })).toBeEnabled();
+  });
+
+  it("重新打开时清空搜索词", async () => {
+    render(<GroupedIconPicker {...props} />);
+    fireEvent.click(screen.getByRole("button", { name: "选择图标" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索图标" }), {
+      target: { value: "电车" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "选择图标" }));
+    expect(screen.getByRole("textbox", { name: "搜索图标" })).toHaveValue("");
+  });
 
   it("空分组显示零数量且不能确认无效选项", () => {
     render(<GroupedIconPicker {...props} options={[]} />);

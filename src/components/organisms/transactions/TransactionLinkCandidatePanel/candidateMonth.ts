@@ -1,18 +1,8 @@
-/** 候选月份统一使用 Asia/Tokyo 的自然月，年月值在客户端、RPC 之间传 YYYY-MM。 */
-export function toTokyoCandidateMonth(value: Date | string): string {
-  const date = typeof value === "string" ? new Date(value) : value;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts(date);
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
-  return `${year}-${month}`;
-}
+import { toTokyoMonth } from "utils/tokyoMonth";
 
+/** 候选月份统一使用 Asia/Tokyo 的自然月，年月值在客户端、RPC 之间传 YYYY-MM。 */
 export function currentTokyoCandidateMonth(): string {
-  return toTokyoCandidateMonth(new Date());
+  return toTokyoMonth(new Date());
 }
 
 export function changeCandidateMonth(month: string, offset: number): string {
@@ -25,5 +15,5 @@ export function candidateInMonth(
   transactionAt: string,
   month: string | null,
 ): boolean {
-  return month === null || toTokyoCandidateMonth(transactionAt) === month;
+  return month === null || toTokyoMonth(transactionAt) === month;
 }

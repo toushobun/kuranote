@@ -10,10 +10,10 @@ import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
 import InsertChartOutlinedRoundedIcon from "@mui/icons-material/InsertChartOutlinedRounded";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -21,6 +21,7 @@ import Link from "next/link";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import {
   categoryArchiveConfirmMessages,
   categoryArchiveMessages,
@@ -48,6 +49,7 @@ import {
 } from "molecules/ui/SortableList/SortableItem";
 import { useListSelectionActive } from "organisms/listSelection/useListSelection";
 import { designTokens } from "theme/theme";
+import { touchTargetSx } from "theme/touchTarget";
 import { transactionFlowColors } from "theme/transactionColors";
 import type {
   CategoryAction,
@@ -126,6 +128,7 @@ function CategoryGroupActions({
         component={Link}
         href={detailHref}
         size="small"
+        sx={touchTargetSx}
       >
         <InsertChartOutlinedRoundedIcon fontSize="small" />
       </IconButton>
@@ -152,14 +155,12 @@ function CategoryGroupEditActions({
   return (
     <>
       {!category.system_key ? (
-        <IconButton
+        <EditIconButton
           aria-label={categoryPageMessages.editLabel(category.name)}
+          icon={<EditRoundedIcon fontSize="small" />}
           onClick={() => onEdit(category)}
           size="small"
-          type="button"
-        >
-          <EditRoundedIcon fontSize="small" />
-        </IconButton>
+        />
       ) : null}
       <SortableDragHandle handleProps={handleProps} name={category.name} />
     </>
@@ -515,7 +516,6 @@ export function CategoryList({
               />
               <DestructiveSubmitButton
                 confirmLabel={categoryArchiveConfirmMessages.confirm}
-                description={categoryArchiveConfirmMessages.description}
                 fullWidth
                 label={categoryArchiveMessages.action}
                 pending={archivePending}

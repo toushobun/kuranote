@@ -140,7 +140,6 @@ export function MerchantEditTemplate({
         <DeleteConfirmationDialog
           {...archiveConfirmation.dialogProps}
           confirmLabel={merchantText.archive}
-          description={merchantText.archiveDescription}
           pendingLabel={actionPendingMessages.remove}
           title={merchantText.archiveConfirmTitle}
         />

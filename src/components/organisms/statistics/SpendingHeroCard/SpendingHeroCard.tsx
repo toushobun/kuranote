@@ -1,13 +1,11 @@
 "use client";
 
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import Box from "@mui/material/Box";
-import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
@@ -62,15 +60,12 @@ export function SpendingHeroCard({
   return (
     <SectionCard sx={cardSx}>
       {editHref ? (
-        <IconButton
+        <EditIconButton
           aria-label={spendingDetailMessages.edit(name)}
-          component={Link}
           href={editHref}
           replace={editReplace}
           sx={editButtonSx}
-        >
-          <EditOutlinedIcon />
-        </IconButton>
+        />
       ) : null}
       <Stack
         direction="row"

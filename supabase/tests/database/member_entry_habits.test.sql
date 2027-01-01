@@ -143,5 +143,12 @@ select is(
   0, '账本外的人读不到导入来源');
 
 reset role;
+-- 逐行跑 RLS 会让常用商家查询变慢（#1356），重写函数时不能丢掉 security definer。
+select ok((select prosecdef from pg_proc
+  where oid = 'public.load_frequent_transaction_merchants(uuid,integer)'::regprocedure),
+  '常用商家查询为 security definer');
+select ok((select prosecdef from pg_proc
+  where oid = 'public.load_merchant_entry_history(uuid,uuid,integer)'::regprocedure),
+  '商家历史查询为 security definer');
 select * from finish();
 rollback;

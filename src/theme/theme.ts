@@ -149,6 +149,8 @@ export const designTokens = {
     card: 2,
     // 一张张卡片排成的列表（账户、分类、商家、账本等）卡片之间的间距。
     listItemGap: 0.5,
+    // 行里的小图标按钮（铅笔、拖动把手等）至少这么大的可点范围（px），图标本身不变大。
+    touchTarget: 44,
   },
 } as const;
 

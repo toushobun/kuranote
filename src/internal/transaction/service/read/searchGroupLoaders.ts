@@ -9,6 +9,7 @@ import type { TransactionGroupRepository } from "internal/transaction/repository
 import { loadFilteredTransactionPage } from "internal/transaction/service/read/filteredTransactionPage";
 import { loadStep4SqlGroupedTransactionGroupPage } from "internal/transaction/service/read/groupLoaders";
 import type { TransactionReadDependencies } from "internal/transaction/service/read/transactionContext";
+import { toTokyoMonth } from "utils/tokyoMonth";
 import { groupTransactionItemsByDate } from "utils/transactions";
 
 const monthKeyPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -22,24 +23,31 @@ export async function loadTransactionSearchView(
   currentLedger: CurrentLedger,
   query: string,
 ): Promise<TransactionSearchView> {
-  const [groupPage, countPage] = await Promise.all([
+  // 月份合计与不分月的第一页同时读取；第一页同时给出总笔数和最新一个月的开头几笔，
+  // 多数情况下不用等月份合计回来后再单独读一次最新月份。
+  const [groupPage, firstPage] = await Promise.all([
     loadTransactionSearchGroupPage(dependencies, currentLedger, query, 0),
-    dependencies.transactionRepository.loadFilteredPage({
-      ledgerId: currentLedger.id,
-      offset: 0,
-      query,
-      scope: "records",
-    }),
+    loadFilteredTransactionPage(
+      dependencies,
+      currentLedger,
+      { offset: 0, query, scope: "records" },
+      defaultTransactionFilters,
+    ),
   ]);
   const initialGroup = groupPage.groups[0] ?? null;
   const initialPage = initialGroup
-    ? await loadTransactionSearchGroupItems(
+    ? (takeFirstMonthPage(
+        firstPage,
+        initialGroup.key,
+        currentLedger.baseCurrency,
+      ) ??
+      (await loadTransactionSearchGroupItems(
         dependencies,
         currentLedger,
         query,
         initialGroup.key,
         0,
-      )
+      )))
     : null;
 
   return {
@@ -57,7 +65,29 @@ export async function loadTransactionSearchView(
           : {},
       nextOffset: groupPage.nextOffset,
     },
-    totalCount: countPage.totalCount,
+    totalCount: firstPage.totalCount,
+  };
+}
+
+/**
+ * 不分月的第一页与按月第一页排序相同：最新一个月的记录一定排在最前面。
+ * 本页全在该月时，该月的下一页从同一位置继续；本页已出现更早的月份，说明该月已读完。
+ * 有记录没装载出来（与命中数对不上）时交给按月读取，返回 null。
+ */
+function takeFirstMonthPage(
+  page: Awaited<ReturnType<typeof loadFilteredTransactionPage>>,
+  monthKey: string,
+  baseCurrency: string,
+): TransactionMonthPage | null {
+  if (page.items.length !== page.entries.length) return null;
+  const monthItems = page.items.filter(
+    (item) => toTokyoMonth(item.transaction_at) === monthKey,
+  );
+  if (monthItems.length === 0) return null;
+  const monthComplete = monthItems.length < page.items.length;
+  return {
+    groups: groupTransactionItemsByDate(monthItems, baseCurrency),
+    nextOffset: monthComplete ? null : page.nextOffset,
   };
 }
 
