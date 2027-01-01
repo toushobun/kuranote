@@ -1,8 +1,0 @@
-import{c as e,i as t}from"./preload-helper-D2yxXLVK.js";import{t as n}from"./react-DAMDAfNa.js";import{t as r}from"./jsx-runtime-Dwpk6tgA.js";import{n as i,t as a}from"./Stack-3DUK6jHs.js";import{t as o}from"./KuraIcon-BFIsIpFJ.js";import{t as s}from"./icons-DYe-hR_8.js";import{n as c,t as l}from"./BottomNavButton-GFI6K1IO.js";import{n as u,t as d}from"./BottomNavigationIndicator-zoVs_nz0.js";function f({initialHref:e}){let[t,n]=(0,m.useState)(e);return(0,p.jsxs)(i,{component:`nav`,direction:`row`,sx:{alignItems:`center`,bgcolor:`var(--user-theme-nav-bg)`,justifyContent:`space-around`,minHeight:64,position:`relative`,py:.75},children:[(0,p.jsx)(d,{selectedHref:t}),h.map(e=>(0,p.jsx)(l,{href:e.href,icon:(0,p.jsx)(o,{decorative:!0,name:e.icon,size:`sm`}),label:e.label,onClick:t=>{t.preventDefault(),n(e.href)},selected:e.href===t},e.href))]})}var p,m,h,g,_,v,y;t((()=>{p=r(),a(),m=e(n()),s(),c(),u(),h=[{href:`/dashboard`,icon:`home`,label:`首页`},{href:`/transactions`,icon:`transactions`,label:`明细`},{href:`/statistics`,icon:`statistics`,label:`统计`},{href:`/settings`,icon:`profile`,label:`我的`}],g={title:`Organisms/Navigation/BottomNavigationIndicator`,component:f,args:{initialHref:`/dashboard`}},_={name:`点标签切换`},v={name:`没有选中项（记一笔等页面）`,args:{initialHref:null}},_.parameters={..._.parameters,docs:{..._.parameters?.docs,source:{originalSource:`{
-  name: "点标签切换"
-}`,..._.parameters?.docs?.source}}},v.parameters={...v.parameters,docs:{...v.parameters?.docs,source:{originalSource:`{
-  name: "没有选中项（记一笔等页面）",
-  args: {
-    initialHref: null
-  }
-}`,...v.parameters?.docs?.source}}},y=[`Default`,`NoSelection`]}))();export{_ as Default,v as NoSelection,y as __namedExportsOrder,g as default};
