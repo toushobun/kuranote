@@ -19,10 +19,13 @@ import {
   transactionLedgerQuerySchema,
   transactionOffsetEntryQuerySchema,
   merchantEntrySuggestionsQuerySchema,
+  merchantRepeatPatternsQuerySchema,
   itemNoteCategoriesInputSchema,
   type FrequentMerchant,
   type ItemNoteCategories,
   type MerchantEntrySuggestions,
+  type MerchantRepeatPatterns,
+  type MerchantRepeatPeriod,
 } from "internal/transaction/schema";
 import { requireTransactionUserId } from "internal/transaction/service/read/transactionReadAccess";
 import {
@@ -30,10 +33,16 @@ import {
   recommendedAccountPrefillLimit,
 } from "internal/transaction/service/read/recentUsage";
 import { buildMerchantEntrySuggestions } from "internal/transaction/util/merchantEntrySuggestions";
+import {
+  buildMerchantRepeatPatterns,
+  merchantRepeatPeriodMonths,
+} from "internal/transaction/util/merchantRepeatPatterns";
 import { resolveReceiptItemCategories } from "internal/transaction/util/receiptItemCategories";
 
 // 相近商品名与商家常用分类看这个商家最近的多少条明细。
 const merchantItemHistoryLimit = 300;
+// 再记一笔最多看这个商家最近的多少笔（近 1 年也够用）。
+const merchantRepeatRecordLimit = 1000;
 
 import type { TransactionOffsetEntry } from "internal/transaction/entity/offsetEntry";
 
@@ -55,6 +64,12 @@ export interface MerchantEntryQueryService {
     notes: string[];
     merchantId?: string;
   }): Promise<ItemNoteCategories>;
+  /** #1542 再记一笔：自己在这个商家亲手记过的各种订单与次数。 */
+  getMerchantRepeatPatterns(input: {
+    ledgerId: string;
+    merchantId: string;
+    period?: MerchantRepeatPeriod;
+  }): Promise<MerchantRepeatPatterns>;
 }
 
 type MerchantEntryQueryServiceDependencies = {
@@ -75,6 +90,20 @@ export function createMerchantEntryQueryService({
       ledgerId,
       userId: requireTransactionUserId(currentUserId),
     });
+  }
+  async function requireMerchant(ledgerId: string, merchantId: string) {
+    const merchants = await merchantQueryService.findSummariesByIds({
+      ledgerId,
+      merchantIds: [merchantId],
+    });
+    if (!merchants.some((merchant) => merchant.id === merchantId)) {
+      throw new NotFoundError(
+        transactionErrorCodes.merchantInvalid,
+        transactionValidationErrorMessages[
+          transactionErrorCodes.merchantInvalid
+        ],
+      );
+    }
   }
   function invalid(): never {
     throw new ValidationError(
@@ -136,18 +165,7 @@ export function createMerchantEntryQueryService({
       if (!parsed.success) invalid();
       const { ledgerId, merchantId } = parsed.data;
       await authorize(ledgerId);
-      const merchants = await merchantQueryService.findSummariesByIds({
-        ledgerId,
-        merchantIds: [merchantId],
-      });
-      if (!merchants.some((merchant) => merchant.id === merchantId)) {
-        throw new NotFoundError(
-          transactionErrorCodes.merchantInvalid,
-          transactionValidationErrorMessages[
-            transactionErrorCodes.merchantInvalid
-          ],
-        );
-      }
+      await requireMerchant(ledgerId, merchantId);
       return buildMerchantEntrySuggestions(
         await repository.loadMerchantHistory(
           ledgerId,
@@ -155,6 +173,21 @@ export function createMerchantEntryQueryService({
           merchantRecentTransactionLimit,
         ),
       );
+    },
+    async getMerchantRepeatPatterns(input) {
+      requireTransactionUserId(currentUserId);
+      const parsed = merchantRepeatPatternsQuerySchema.safeParse(input);
+      if (!parsed.success) invalid();
+      const { ledgerId, merchantId, period } = parsed.data;
+      await authorize(ledgerId);
+      await requireMerchant(ledgerId, merchantId);
+      const records = await repository.loadMerchantRepeatRecords(
+        ledgerId,
+        merchantId,
+        merchantRepeatPeriodMonths[period],
+        merchantRepeatRecordLimit,
+      );
+      return { patterns: buildMerchantRepeatPatterns(records), period };
     },
     async getItemNoteCategories(input) {
       requireTransactionUserId(currentUserId);

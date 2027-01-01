@@ -23,7 +23,9 @@ import type {
   TransactionGroupPage,
   TransactionMonthPage,
 } from "internal/transaction";
+import { NotFoundError } from "internal/shared/errors/appError";
 import {
+  resolveMerchantRepeatPeriod,
   defaultTransactionFilters,
   getSpendingSubjectFilters,
   normalizeTransactionSearchQuery,
@@ -39,10 +41,12 @@ async function getContext() {
     getCurrentLedgerOrRedirect(),
     createServerRequestDependencies(),
   ]);
-  const transaction = createRequestContainer(dependencies).transaction;
+  const container = createRequestContainer(dependencies);
+  const transaction = container.transaction;
   return {
     currentLedger,
     logger: dependencies.logger,
+    container,
     merchantEntryQueryService: transaction.merchantEntryQueryService,
     service: transaction.service,
   };
@@ -106,6 +110,48 @@ export async function loadTransactionCopyDraft(transactionRecordId?: string) {
     transactionRecordId,
   );
   return view ? buildTransactionCopyDraft(view.initialValues) : null;
+}
+
+/**
+ * 再记一笔（#1542）：选商家抽屉的商家与常用商家，选了商家时再读这个商家的订单种类。
+ * 商家不在当前账本（网址被改过、已删除）时按没选商家处理。
+ */
+export async function loadMerchantRepeatView(
+  merchantId?: string,
+  period?: string,
+) {
+  const context = await getContext();
+  const { currentLedger, merchantEntryQueryService } = context;
+  const selectedPeriod = resolveMerchantRepeatPeriod(period);
+  const [options, frequentMerchants, repeat] = await Promise.all([
+    context.container.merchant.service.listActiveOptionsWithTags({
+      ledgerId: currentLedger.id,
+    }),
+    loadFrequentMerchants(context),
+    merchantId && uuidPattern.test(merchantId)
+      ? merchantEntryQueryService
+          .getMerchantRepeatPatterns({
+            ledgerId: currentLedger.id,
+            merchantId,
+            period: selectedPeriod,
+          })
+          .catch((error: unknown) => {
+            if (error instanceof NotFoundError) return null;
+            throw error;
+          })
+      : null,
+  ]);
+  const merchant = repeat
+    ? (options.merchants.find((item) => item.id === merchantId) ?? null)
+    : null;
+  return {
+    frequentMerchants,
+    merchant,
+    merchants: options.merchants,
+    merchantTags: options.tags,
+    patterns: merchant && repeat ? repeat.patterns : [],
+    period: selectedPeriod,
+  };
 }
 
 export async function loadTransactionFilterOptions() {

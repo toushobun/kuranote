@@ -280,6 +280,10 @@ const routeSpecs: RouteSpec[] = [
         method: "get",
         path: "/merchant-entry-suggestions",
       },
+      merchantRepeatPatternsRoute: {
+        method: "get",
+        path: "/merchant-repeat-patterns",
+      },
       spendingRankingRoute: {
         method: "get",
         path: "/spending-ranking",

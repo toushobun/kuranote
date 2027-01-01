@@ -2,6 +2,7 @@ import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
 import type { MerchantEntryHistoryRecord } from "internal/transaction/entity/merchantEntryHistory";
+import type { MerchantRepeatRecord } from "internal/transaction/entity/merchantRepeatRecord";
 import { merchantEntryErrorMessages } from "internal/transaction/errors";
 import type {
   FrequentMerchant,
@@ -30,6 +31,12 @@ export interface MerchantEntryRepository {
     merchantId: string,
     limit: number,
   ): Promise<MerchantEntryHistoryRecord[]>;
+  loadMerchantRepeatRecords(
+    ledgerId: string,
+    merchantId: string,
+    months: number,
+    limit: number,
+  ): Promise<MerchantRepeatRecord[]>;
   loadItemNoteCategories(
     ledgerId: string,
     notes: string[],
@@ -87,6 +94,19 @@ export function createMerchantEntryRepository(
       );
       if (error) fail(error.code);
       return (data ?? []) as MerchantEntryHistoryRecord[];
+    },
+    async loadMerchantRepeatRecords(ledgerId, merchantId, months, limit) {
+      const { data, error } = await supabase.rpc(
+        "load_merchant_repeat_records",
+        {
+          p_ledger_id: ledgerId,
+          p_merchant_id: merchantId,
+          p_months: months,
+          p_limit: limit,
+        },
+      );
+      if (error) fail(error.code);
+      return (data ?? []) as MerchantRepeatRecord[];
     },
     async loadItemNoteCategories(ledgerId, notes) {
       const { data, error } = await supabase.rpc("load_item_note_categories", {

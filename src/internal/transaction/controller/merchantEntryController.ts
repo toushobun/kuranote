@@ -6,6 +6,7 @@ import type {
   receiptAiRecognitionInputSchema,
   transactionLedgerQuerySchema,
   merchantEntrySuggestionsQuerySchema,
+  merchantRepeatPatternsQuerySchema,
 } from "internal/transaction/schema";
 
 export async function frequentMerchantsHandler(
@@ -32,6 +33,23 @@ export async function merchantEntrySuggestionsHandler(
     await c
       .get("container")
       .transaction.merchantEntryQueryService.getMerchantSuggestions(
+        c.req.valid("query"),
+      ),
+    200,
+  );
+}
+
+/** #1542：再记一笔。 */
+export async function merchantRepeatPatternsHandler(
+  c: ControllerContext<{
+    query: z.infer<typeof merchantRepeatPatternsQuerySchema>;
+  }>,
+) {
+  requireAuthenticatedUserId(c.get("requestDependencies").auth);
+  return c.json(
+    await c
+      .get("container")
+      .transaction.merchantEntryQueryService.getMerchantRepeatPatterns(
         c.req.valid("query"),
       ),
     200,

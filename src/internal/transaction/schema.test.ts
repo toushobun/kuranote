@@ -7,6 +7,7 @@ import {
   validateUpdateTransactionForm,
   validateUpdateTransferTransactionForm,
   transactionLinkCandidatePageInputSchema,
+  resolveMerchantRepeatPeriod,
 } from "./schema";
 describe("\u4EA4\u6613\u521B\u5EFA\u6821\u9A8C", () => {
   const accountId = "00000000-0000-4000-8000-000000000041";
@@ -1114,5 +1115,14 @@ describe("transactionLinkCandidatePageInputSchema", () => {
         transactionLinkCandidatePageInputSchema.safeParse({ month }).success,
       ).toBe(false);
     }
+  });
+});
+
+describe("resolveMerchantRepeatPeriod", () => {
+  it("认识的范围原样返回，其他按近 3 个月", () => {
+    expect(resolveMerchantRepeatPeriod("1m")).toBe("1m");
+    expect(resolveMerchantRepeatPeriod("1y")).toBe("1y");
+    expect(resolveMerchantRepeatPeriod("2y")).toBe("3m");
+    expect(resolveMerchantRepeatPeriod(undefined)).toBe("3m");
   });
 });
