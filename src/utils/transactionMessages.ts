@@ -1,66 +1,115 @@
+import { translate } from "i18n/translate";
+
 export const transactionFormValidationMessages = {
-  accountRequired: "请选择账户。",
-  amountInvalid: "请输入有效金额。",
-  categoryRequired: "请选择一个小分类。",
+  accountRequired: translate(
+    "transactionMessages.transactionFormValidation.accountRequired",
+  ),
+  amountInvalid: translate(
+    "transactionMessages.transactionFormValidation.amountInvalid",
+  ),
+  categoryRequired: translate(
+    "transactionMessages.transactionFormValidation.categoryRequired",
+  ),
 } as const;
 
 export const transactionAmountMessages = {
-  netAmount: "净额",
-  originalAmount: "原金额",
+  netAmount: translate("transactionMessages.transactionAmount.netAmount"),
+  originalAmount: translate(
+    "transactionMessages.transactionAmount.originalAmount",
+  ),
 } as const;
 
 export const transactionCategorySummaryMessages = {
-  more: "等",
+  more: translate("transactionMessages.transactionCategorySummary.more"),
   separator: "、",
 } as const;
 
 // 多账户记录（#834 / #914）：列表账户位置与「共同支付」标识。金额参数为已格式化的「币种符号 + 金额」。
 export const transactionSharedPaymentMessages = {
   groupSummary: (count: number, recordTotal: string) =>
-    `含多账户记录 ${count} 笔 · 整笔 ${recordTotal}`,
+    translate("transactionMessages.transactionSharedPayment.groupSummary", {
+      count: String(count),
+      recordTotal,
+    }),
   multipleAccounts: (firstAccountName: string, accountCount: number) =>
-    `${firstAccountName} 等 ${accountCount} 个账户`,
-  recordTotal: (recordTotal: string) => `多账户 · 整笔 ${recordTotal}`,
+    translate("transactionMessages.transactionSharedPayment.multipleAccounts", {
+      firstAccountName,
+      accountCount: String(accountCount),
+    }),
+  recordTotal: (recordTotal: string) =>
+    translate("transactionMessages.transactionSharedPayment.recordTotal", {
+      recordTotal,
+    }),
 } as const;
 
 // 编辑页有限制时显示只读详情（#928），顶部按限制原因显示提示。
 export const transactionEditRestrictionMessages = {
-  archivedAccount: "该交易引用的账户已被删除，请先恢复该账户后再编辑。",
-  linked: "该交易已关联报销或退款，不能编辑。",
-  pageTitle: "记账详情",
-  permission: "这条记录由其他成员创建，你只能查看。",
-  title: "该交易不能编辑",
+  archivedAccount: translate(
+    "transactionMessages.transactionEditRestriction.archivedAccount",
+  ),
+  linked: translate("transactionMessages.transactionEditRestriction.linked"),
+  pageTitle: translate(
+    "transactionMessages.transactionEditRestriction.pageTitle",
+  ),
+  permission: translate(
+    "transactionMessages.transactionEditRestriction.permission",
+  ),
+  title: translate("transactionMessages.transactionEditRestriction.title"),
 } as const;
 
 export const transactionListPageErrorMessages = {
-  initialLoadFailed: "明细读取失败，请稍后重新读取。",
+  initialLoadFailed: translate(
+    "transactionMessages.transactionListPageError.initialLoadFailed",
+  ),
 } as const;
 
 export const transactionSearchPageErrorMessages = {
-  initialLoadFailed: "搜索结果读取失败，请稍后重新读取。",
+  initialLoadFailed: translate(
+    "transactionMessages.transactionSearchPageError.initialLoadFailed",
+  ),
 } as const;
 
 // 多账户付款（#834 / #915）。金额参数为已格式化的「币种符号 + 金额」。
 export const transactionPaymentFieldsMessages = {
-  addPayment: (income: boolean) => (income ? "添加收款账户" : "添加付款账户"),
-  categoryTypeRestricted: "多个账户时，收入和支出不能混在一起。",
-  difference: (difference: string) => `差额 ${difference}`,
+  addPayment: (income: boolean) =>
+    translate("transactionMessages.transactionPaymentFields.addPayment", {
+      income: String(income),
+    }),
+  categoryTypeRestricted: translate(
+    "transactionMessages.transactionPaymentFields.categoryTypeRestricted",
+  ),
+  difference: (difference: string) =>
+    translate("transactionMessages.transactionPaymentFields.difference", {
+      difference,
+    }),
   reconciliation: (
     paymentTotal: string,
     itemTotal: string,
     income: boolean,
     balanced = false,
   ) =>
-    `${balanced ? "✓ " : ""}${income ? "收款" : "付款"}合计 ${paymentTotal} ${balanced ? "=" : "/"} 明细合计 ${itemTotal}`,
+    translate("transactionMessages.transactionPaymentFields.reconciliation", {
+      balanced: String(balanced),
+      income: String(income),
+      itemTotal,
+      paymentTotal,
+    }),
   removePayment: (index: number, income: boolean) =>
-    `删除${income ? "收款" : "付款"}账户 ${index}`,
+    translate("transactionMessages.transactionPaymentFields.removePayment", {
+      income: String(income),
+      index: String(index),
+    }),
 } as const;
 
 export type TransactionLinkKind = "refund" | "reimbursement";
 
 export const transactionLinkPickerMessages = {
-  loading: "关联候选读取中…",
-  refundLoadFailed: "支出明细加载失败，请稍后重试。",
-  reimbursementLoadFailed: "报销候选支出加载失败，请稍后重试。",
-  retry: "重试",
+  loading: translate("transactionMessages.transactionLinkPicker.loading"),
+  refundLoadFailed: translate(
+    "transactionMessages.transactionLinkPicker.refundLoadFailed",
+  ),
+  reimbursementLoadFailed: translate(
+    "transactionMessages.transactionLinkPicker.reimbursementLoadFailed",
+  ),
+  retry: translate("transactionMessages.transactionLinkPicker.retry"),
 } as const;

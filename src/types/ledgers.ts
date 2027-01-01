@@ -15,15 +15,37 @@ import {
 } from "internal/ledger";
 import type { ThemeColorKey } from "theme/themeColorTokens";
 import type { ActionState } from "types/actions";
+import { translate } from "i18n/translate";
 
 export const ledgerCurrencyOptions = [
-  { label: "CNY 人民币", value: "CNY" },
-  { label: "JPY 日元", value: "JPY" },
-  { label: "USD 美元", value: "USD" },
-  { label: "EUR 欧元", value: "EUR" },
-  { label: "GBP 英镑", value: "GBP" },
-  { label: "KRW 韩元", value: "KRW" },
-  { label: "THB 泰铢", value: "THB" },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.CNY.label"),
+    value: "CNY",
+  },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.JPY.label"),
+    value: "JPY",
+  },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.USD.label"),
+    value: "USD",
+  },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.EUR.label"),
+    value: "EUR",
+  },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.GBP.label"),
+    value: "GBP",
+  },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.KRW.label"),
+    value: "KRW",
+  },
+  {
+    label: translate("ledgerTypes.ledgerCurrencyOptions.THB.label"),
+    value: "THB",
+  },
 ] as const satisfies readonly {
   label: string;
   value: LedgerCurrency;
@@ -39,10 +61,10 @@ export const ledgerMemberColorOptions = [
 ] as const satisfies readonly ThemeColorKey[];
 
 export const ledgerRoleLabels: Record<CurrentLedgerRole, string> = {
-  admin: "管理员",
-  member: "成员",
-  owner: "所有者",
-  viewer: "只读",
+  admin: translate("ledgerTypes.ledgerRoleLabels.admin"),
+  member: translate("ledgerTypes.ledgerRoleLabels.member"),
+  owner: translate("ledgerTypes.ledgerRoleLabels.owner"),
+  viewer: translate("ledgerTypes.ledgerRoleLabels.viewer"),
 };
 
 export const ledgerRoleOptions = [
@@ -81,9 +103,9 @@ export type { LedgerDefaultRootCategory, LedgerPlaceholderMemberSummary };
 export { isLedgerInviteRole, ledgerInviteRoles, type LedgerInviteRole };
 
 export const ledgerInviteRoleLabels: Record<LedgerInviteRole, string> = {
-  admin: "管理员（Admin）",
-  member: "用户（Member）",
-  viewer: "只读（Viewer）",
+  admin: translate("ledgerTypes.ledgerInviteRoleLabels.admin"),
+  member: translate("ledgerTypes.ledgerInviteRoleLabels.member"),
+  viewer: translate("ledgerTypes.ledgerInviteRoleLabels.viewer"),
 };
 
 export type CurrentLedgerActionState = ActionState;

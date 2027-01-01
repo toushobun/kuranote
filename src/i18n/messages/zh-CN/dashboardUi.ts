@@ -16,4 +16,13 @@ export const dashboardUi = {
   PeriodExpenseCard: {
     recordCount: "共 {recordCount} 笔记录",
   },
+  Dashboard: {
+    monthIncome: "本月收入",
+    monthExpense: "本月支出",
+    monthBalance: "本月结余",
+    recurring: "定期记账",
+    photoEntry: "拍照记账",
+    comingSoon: "敬请期待",
+    needsLedger: "需先创建账本",
+  },
 } as const;

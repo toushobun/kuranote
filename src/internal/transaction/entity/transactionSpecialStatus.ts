@@ -1,5 +1,6 @@
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import { hasTransactionItemOffset } from "../util/refundAllocation";
+import { translate } from "i18n/translate";
 
 export const transactionSpecialStatuses = [
   "pendingReimbursement",
@@ -41,9 +42,15 @@ export type TransactionSpecialStatusFilterValue = TransactionSpecialStatus;
 // 核销来源相关的具体展示词属于 TransactionBusinessBadge 的展示态，
 // 不与本状态共用同一份词表，避免筛选器等直接读取原始状态的场景借用来源特定文案。
 export const transactionSpecialStatusLabels = {
-  pendingReimbursement: "待报销",
-  reimbursed: "已结清",
-  reimbursementSurplus: "核销结余",
+  pendingReimbursement: translate(
+    "transactionSpecialStatus.transactionSpecialStatusLabels.pendingReimbursement",
+  ),
+  reimbursed: translate(
+    "transactionSpecialStatus.transactionSpecialStatusLabels.reimbursed",
+  ),
+  reimbursementSurplus: translate(
+    "transactionSpecialStatus.transactionSpecialStatusLabels.reimbursementSurplus",
+  ),
 } as const satisfies Record<TransactionSpecialStatus, string>;
 
 export const transactionSpecialStatusStorageValues = [

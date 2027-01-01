@@ -63,7 +63,10 @@ function formatDayLabel(value: Date, now: Date) {
   if (dayKey(value) === dayKey(new Date(now.getTime() - 86_400_000)))
     return translate("activityLog.yesterday");
   const parts = timeParts(value);
-  return `${parts.month}月${parts.day}日`;
+  return translate("dateTime.monthDay", {
+    month: parts.month,
+    day: parts.day,
+  });
 }
 
 /** 详情里的时间：今天 08:12、12月20日 21:10。 */
@@ -101,7 +104,11 @@ export function getActivityTargetHeading(
   const summary = target.after ?? target.before;
   if (!summary) return "";
   const parts = timeParts(new Date(summary.transactionAt));
-  return `${summaryTitle(summary, names)} · ${parts.month}月${parts.day}日`;
+  return translate("format.activityLogDisplay.summaryWithDate", {
+    summaryTitle: summaryTitle(summary, names),
+    month: parts.month,
+    day: parts.day,
+  });
 }
 
 /** 多个对象的详情里每一行：「全家 · ¥1,280」「商家 · 全家（已删除）」。 */
@@ -626,7 +633,12 @@ function snapshotAccountIds(snapshot: ActivityRecordSnapshot) {
 
 function formatDate(value: string) {
   const parts = timeParts(new Date(value));
-  return `${parts.month}月${parts.day}日 ${parts.hour}:${parts.minute}`;
+  return translate("dateTime.monthDayTime", {
+    month: parts.month,
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
+  });
 }
 
 export type ActivityDiffRow = { label: string; before: string; after: string };

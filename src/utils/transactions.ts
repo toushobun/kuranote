@@ -9,6 +9,7 @@ import type {
 import { getCurrencySymbol } from "utils/currency";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import { weekdayLabel } from "utils/weekday";
+import { translate } from "i18n/translate";
 
 const minimumDateLabelRefreshDelayMs = 1;
 
@@ -114,7 +115,9 @@ export function getCategoryLabel(items: CategorySummaryItem[]): string | null {
   const label = top.parentCategoryName
     ? `${top.parentCategoryName}·${top.categoryName}`
     : top.categoryName;
-  return items.length >= 2 ? `${label}等` : label;
+  return items.length >= 2
+    ? translate("format.transactions.categoryAndMore", { label })
+    : label;
 }
 
 export function createTransactionAmountSummary(
@@ -185,7 +188,10 @@ export function shiftMonth(month: string, delta: number) {
 export function formatMonthLabel(month: string) {
   const [yearText, monthText] = month.split("-");
 
-  return `${yearText}年${Number(monthText)}月`;
+  return translate("dateTime.yearMonth", {
+    month: String(Number(monthText)),
+    year: yearText,
+  });
 }
 
 export function formatDateKey(value: string) {
@@ -202,7 +208,10 @@ export function formatDateLabel(dateKey: string) {
   const day = date.getUTCDate();
   const relativeLabel = getRelativeDateLabel(dateKey);
 
-  return `${day}日（${relativeLabel ?? weekdayLabel(date.getUTCDay())}）`;
+  return translate("dateTime.dayWithWeekday", {
+    day: String(day),
+    weekday: relativeLabel ?? weekdayLabel(date.getUTCDay()),
+  });
 }
 
 export function getDateLabelRefreshDelayMs(current = new Date()) {
@@ -375,9 +384,11 @@ function getRelativeDateLabel(dateKey: string) {
     }).formatToParts(current),
   );
 
-  if (dateKey === todayKey) return "今天";
-  if (dateKey === shiftDateKey(todayKey, -1)) return "昨天";
-  if (dateKey === shiftDateKey(todayKey, 1)) return "明天";
+  if (dateKey === todayKey) return translate("dateTime.today");
+  if (dateKey === shiftDateKey(todayKey, -1))
+    return translate("dateTime.yesterday");
+  if (dateKey === shiftDateKey(todayKey, 1))
+    return translate("dateTime.tomorrow");
 
   return null;
 }

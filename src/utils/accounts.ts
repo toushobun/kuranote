@@ -7,7 +7,8 @@ const defaultAmountDisplayLocale = "ja-JP";
 
 export function getAccountTypeLabel(type: string) {
   return (
-    accountTypeOptions.find((option) => option.value === type)?.label ?? "其他"
+    accountTypeOptions.find((option) => option.value === type)?.label ??
+    translate("format.accounts.otherType")
   );
 }
 
@@ -18,7 +19,7 @@ export function getAccountHolderLabel({
   display_name: string;
   email: string | null;
 }) {
-  return display_name || email || "名称未设置";
+  return display_name || email || translate("format.accounts.unnamed");
 }
 
 /** 账户卡片、账户详情里的持有人名称：占位成员带「（待邀请）」。 */
@@ -60,7 +61,9 @@ export function formatAmount(amount: number | string | null, currency: string) {
     // ja-JP locale 下 CNY 的货币符号是前缀文案「元」（如「元 1,234.50」），
     // 与金额惯用的「1,234.50元」顺序相反，这里把「元」挪到金额之后。
     if (normalizedCurrency === "CNY") {
-      return `${formatted.replace(/^(-?)元\s*/, "$1")}元`;
+      return translate("format.accounts.yuanAmount", {
+        amount: formatted.replace(/^(-?)元\s*/, "$1"),
+      });
     }
 
     return formatted;

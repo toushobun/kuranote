@@ -1,13 +1,8 @@
+/** 账本名含这些词时用对应图标。 */
 export const ledgerIcon = {
-  ledgerIconOptions: {
-    item0: {
-      keyword: "家",
-    },
-    item1: {
-      keyword: "育儿",
-    },
-    item2: {
-      keyword: "旅行",
-    },
+  keywords: {
+    home: "家",
+    childCare: "育儿",
+    travel: "旅行",
   },
 } as const;

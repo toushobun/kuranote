@@ -1,4 +1,5 @@
 import { userThemeKeys, type UserThemeKey } from "internal/user";
+import { translate } from "i18n/translate";
 
 // 主题 key 列表由 internal/user 统一定义（与数据库 check 约束一致），这里只转出供前端主题层使用。
 export {
@@ -110,7 +111,7 @@ const semanticTokens = {
 const baseThemeTokens = {
   amberWarmth: {
     illustrationAssetSuffix: "amber_warmth",
-    name: "琥珀暖阳",
+    name: translate("userTheme.baseThemeTokens.amberWarmth.name"),
     palette: {
       page: "#FDF8F0",
       pageGradientFrom: "#FEF3DC",
@@ -129,7 +130,7 @@ const baseThemeTokens = {
   },
   lavenderDream: {
     illustrationAssetSuffix: "lavender_dream",
-    name: "薰衣草梦境",
+    name: translate("userTheme.baseThemeTokens.lavenderDream.name"),
     palette: {
       page: "#FBF8FF",
       pageGradientFrom: "#F3EFFC",
@@ -148,7 +149,7 @@ const baseThemeTokens = {
   },
   emeraldMorning: {
     illustrationAssetSuffix: "emerald_morning",
-    name: "翡翠晨露",
+    name: translate("userTheme.baseThemeTokens.emeraldMorning.name"),
     palette: {
       page: "#F6FCF9",
       pageGradientFrom: "#E8F5F0",
@@ -167,7 +168,7 @@ const baseThemeTokens = {
   },
   sakuraStory: {
     illustrationAssetSuffix: "sakura_story",
-    name: "粉樱物语",
+    name: translate("userTheme.baseThemeTokens.sakuraStory.name"),
     palette: {
       page: "#FFF8FA",
       pageGradientFrom: "#FDECF2",
@@ -186,7 +187,7 @@ const baseThemeTokens = {
   },
   deepSeaStarlight: {
     illustrationAssetSuffix: "deep_sea",
-    name: "深海星光",
+    name: translate("userTheme.baseThemeTokens.deepSeaStarlight.name"),
     palette: {
       page: "#F6FAFE",
       pageGradientFrom: "#E6F1FB",
@@ -205,7 +206,7 @@ const baseThemeTokens = {
   },
   flameRed: {
     illustrationAssetSuffix: "crimson_flame",
-    name: "烈焰赤红",
+    name: translate("userTheme.baseThemeTokens.flameRed.name"),
     palette: {
       page: "#FFF8F5",
       pageGradientFrom: "#FEEEEA",
