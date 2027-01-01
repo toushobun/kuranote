@@ -31,6 +31,7 @@ function createRepository(
 ): TransactionServiceDependencies["transactionRepository"] {
   return {
     countAttachments: vi.fn().mockResolvedValue(0),
+    loadAttachmentCounts: vi.fn().mockResolvedValue(new Map()),
     createBalanceAdjustment: vi.fn(),
     createNormal: vi.fn(),
     createTransfer: vi.fn(),

@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const displayNameMaxLength = 100;
 
@@ -15,79 +16,110 @@ export const avatarMimeTypes = [
 export type AvatarMimeType = (typeof avatarMimeTypes)[number];
 
 export const userErrorMessages = {
-  avatarFileRequired: translate("userErrors.userError.avatarFileRequired"),
-  avatarFileTooLarge: translate("userErrors.userError.avatarFileTooLarge", {
-    sizeMb: String(avatarMaxFileSize / 1024 / 1024),
-  }),
-  avatarFileTypeUnsupported: translate(
-    "userErrors.userError.avatarFileTypeUnsupported",
-  ),
-  avatarImageUnreadable: translate(
-    "userErrors.userError.avatarImageUnreadable",
-  ),
-  avatarUpdateFailed: translate("userErrors.userError.avatarUpdateFailed"),
-  avatarUploadFailed: translate("userErrors.userError.avatarUploadFailed"),
-  avatarUrlHttpsRequired: translate(
-    "userErrors.userError.avatarUrlHttpsRequired",
-  ),
-  avatarUrlInvalid: translate("userErrors.userError.avatarUrlInvalid"),
-  displayNameLedgerInvalid: translate(
-    "userErrors.userError.displayNameLedgerInvalid",
-  ),
-  displayNameLedgerPermissionDenied: translate(
-    "userErrors.userError.displayNameLedgerPermissionDenied",
-  ),
-  displayNameRequired: translate("userErrors.userError.displayNameRequired"),
-  displayNameTooLong: translate("userErrors.userError.displayNameTooLong", {
-    displayNameMaxLength: String(displayNameMaxLength),
-  }),
-  displayNameUpdateFailed: translate(
-    "userErrors.userError.displayNameUpdateFailed",
-  ),
-  ledgerDisplayNamesLoadFailed: translate(
-    "userErrors.userError.ledgerDisplayNamesLoadFailed",
-  ),
-  profileInvalid: translate("userErrors.userError.profileInvalid"),
-  profileLoadFailed: translate("userErrors.userError.profileLoadFailed"),
-  profileNotFound: translate("userErrors.userError.profileNotFound"),
-  profileUpdateFailed: translate("userErrors.userError.profileUpdateFailed"),
-  profileUpdateRequired: translate(
-    "userErrors.userError.profileUpdateRequired",
-  ),
-  scopeMismatch: translate("userErrors.userError.scopeMismatch"),
-  transactionColorSchemeInvalid: translate(
-    "userErrors.userError.transactionColorSchemeInvalid",
-  ),
-  transactionColorSchemeUpdateFailed: translate(
-    "userErrors.userError.transactionColorSchemeUpdateFailed",
-  ),
-  pickerColumnsInvalid: translate("userErrors.userError.pickerColumnsInvalid"),
-  pickerFrequentCountInvalid: translate(
-    "userErrors.userError.pickerFrequentCountInvalid",
-  ),
-  pickerColumnsUpdateFailed: translate(
-    "userErrors.userError.pickerColumnsUpdateFailed",
-  ),
-  homeGreetingSettingsInvalid: translate(
-    "userErrors.userError.homeGreetingSettingsInvalid",
-  ),
-  homeGreetingSettingsUpdateFailed: translate(
-    "userErrors.userError.homeGreetingSettingsUpdateFailed",
-  ),
-  ownEntryTimeSpanLoadFailed: translate(
-    "userErrors.userError.ownEntryTimeSpanLoadFailed",
-  ),
-  themeKeyInvalid: translate("userErrors.userError.themeKeyInvalid"),
-  themeKeyUpdateFailed: translate("userErrors.userError.themeKeyUpdateFailed"),
-  userInactive: translate("userErrors.userError.userInactive"),
+  get avatarFileRequired() {
+    return translate("userErrors.userError.avatarFileRequired");
+  },
+  get avatarFileTooLarge() {
+    return translate("userErrors.userError.avatarFileTooLarge", {
+      sizeMb: String(avatarMaxFileSize / 1024 / 1024),
+    });
+  },
+  get avatarFileTypeUnsupported() {
+    return translate("userErrors.userError.avatarFileTypeUnsupported");
+  },
+  get avatarImageUnreadable() {
+    return translate("userErrors.userError.avatarImageUnreadable");
+  },
+  get avatarUpdateFailed() {
+    return translate("userErrors.userError.avatarUpdateFailed");
+  },
+  get avatarUploadFailed() {
+    return translate("userErrors.userError.avatarUploadFailed");
+  },
+  get avatarUrlHttpsRequired() {
+    return translate("userErrors.userError.avatarUrlHttpsRequired");
+  },
+  get avatarUrlInvalid() {
+    return translate("userErrors.userError.avatarUrlInvalid");
+  },
+  get displayNameLedgerInvalid() {
+    return translate("userErrors.userError.displayNameLedgerInvalid");
+  },
+  get displayNameLedgerPermissionDenied() {
+    return translate("userErrors.userError.displayNameLedgerPermissionDenied");
+  },
+  get displayNameRequired() {
+    return translate("userErrors.userError.displayNameRequired");
+  },
+  get displayNameTooLong() {
+    return translate("userErrors.userError.displayNameTooLong", {
+      displayNameMaxLength: String(displayNameMaxLength),
+    });
+  },
+  get displayNameUpdateFailed() {
+    return translate("userErrors.userError.displayNameUpdateFailed");
+  },
+  get ledgerDisplayNamesLoadFailed() {
+    return translate("userErrors.userError.ledgerDisplayNamesLoadFailed");
+  },
+  get profileInvalid() {
+    return translate("userErrors.userError.profileInvalid");
+  },
+  get profileLoadFailed() {
+    return translate("userErrors.userError.profileLoadFailed");
+  },
+  get profileNotFound() {
+    return translate("userErrors.userError.profileNotFound");
+  },
+  get profileUpdateFailed() {
+    return translate("userErrors.userError.profileUpdateFailed");
+  },
+  get profileUpdateRequired() {
+    return translate("userErrors.userError.profileUpdateRequired");
+  },
+  get scopeMismatch() {
+    return translate("userErrors.userError.scopeMismatch");
+  },
+  get transactionColorSchemeInvalid() {
+    return translate("userErrors.userError.transactionColorSchemeInvalid");
+  },
+  get transactionColorSchemeUpdateFailed() {
+    return translate("userErrors.userError.transactionColorSchemeUpdateFailed");
+  },
+  get pickerColumnsInvalid() {
+    return translate("userErrors.userError.pickerColumnsInvalid");
+  },
+  get pickerFrequentCountInvalid() {
+    return translate("userErrors.userError.pickerFrequentCountInvalid");
+  },
+  get pickerColumnsUpdateFailed() {
+    return translate("userErrors.userError.pickerColumnsUpdateFailed");
+  },
+  get homeGreetingSettingsInvalid() {
+    return translate("userErrors.userError.homeGreetingSettingsInvalid");
+  },
+  get homeGreetingSettingsUpdateFailed() {
+    return translate("userErrors.userError.homeGreetingSettingsUpdateFailed");
+  },
+  get ownEntryTimeSpanLoadFailed() {
+    return translate("userErrors.userError.ownEntryTimeSpanLoadFailed");
+  },
+  get themeKeyInvalid() {
+    return translate("userErrors.userError.themeKeyInvalid");
+  },
+  get themeKeyUpdateFailed() {
+    return translate("userErrors.userError.themeKeyUpdateFailed");
+  },
+  get userInactive() {
+    return translate("userErrors.userError.userInactive");
+  },
 } as const;
 
 /** 同步账本昵称失败的账本级原因。 */
-export const ledgerDisplayNameConflictReasons = {
-  display_name_placeholder_conflict: translate(
+export const ledgerDisplayNameConflictReasons = translatedMessages({
+  display_name_placeholder_conflict:
     "userErrors.ledgerDisplayNameConflictReasons.display_name_placeholder_conflict",
-  ),
-} as const;
+});
 
 export type LedgerDisplayNameConflictCode =
   keyof typeof ledgerDisplayNameConflictReasons;

@@ -11,12 +11,15 @@ import { translate } from "i18n/translate";
 
 /** 明细页标题与搜索、筛选按钮；加载骨架里也直接显示，不画成骨架。 */
 export function TransactionsPageHeader({
+  filterPressed = false,
   hasActiveDisplaySettings = false,
   onFilter,
   onSearch,
   onSelect,
   returnTo,
 }: {
+  /** 加载中点了筛选、等页面出来再打开时，保持按下的样子。 */
+  filterPressed?: boolean;
   hasActiveDisplaySettings?: boolean;
   onFilter?: () => void;
   onSearch?: () => void;
@@ -57,6 +60,7 @@ export function TransactionsPageHeader({
         </IconButton>
         <IconButton
           aria-label={translate("transaction.page.filterLabel")}
+          aria-pressed={filterPressed || undefined}
           onClick={onFilter}
           sx={headerActionSx}
         >
@@ -92,7 +96,7 @@ const headerActionSx = {
   p: 0,
   transition: "background-color 120ms ease, transform 120ms ease",
   width: 40,
-  "&:active": {
+  "&:active, &[aria-pressed='true']": {
     bgcolor: "var(--user-theme-field-card-selected-bg)",
     transform: "translateY(1px)",
   },

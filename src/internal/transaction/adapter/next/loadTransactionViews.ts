@@ -41,7 +41,18 @@ async function getContext() {
     getCurrentLedgerOrRedirect(),
     createServerRequestDependencies(),
   ]);
-  const container = createRequestContainer(dependencies);
+  // 当前账本读取时已核对成员身份，各模块的权限检查直接沿用，少等一轮数据库。
+  const { auth } = dependencies;
+  const container = createRequestContainer(dependencies, {
+    verifiedLedgerMember:
+      auth.isAuthenticated && auth.userId === currentLedger.currentUserId
+        ? {
+            ledgerId: currentLedger.id,
+            role: currentLedger.currentUserRole,
+            userId: auth.userId,
+          }
+        : undefined,
+  });
   const transaction = container.transaction;
   return {
     currentLedger,

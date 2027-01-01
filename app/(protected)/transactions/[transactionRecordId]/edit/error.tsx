@@ -8,9 +8,9 @@ import { PageHeader } from "templates/layout/PageHeader";
 import { PageShell } from "templates/layout/PageShell";
 import { translate } from "i18n/translate";
 
-const editTransactionLoadErrorDescription = translate(
-  "appUi.editError.retryLater",
-);
+function getEditTransactionLoadErrorDescription(): string {
+  return translate("appUi.editError.retryLater");
+}
 
 type TransactionEditErrorPageProps = {
   error: Error & { digest?: string };
@@ -27,10 +27,10 @@ export default function TransactionEditErrorPage({
 
   const description = error.digest
     ? translate("appUi.editError.descriptionWithDigest", {
-        description: editTransactionLoadErrorDescription,
+        description: getEditTransactionLoadErrorDescription(),
         digest: error.digest,
       })
-    : editTransactionLoadErrorDescription;
+    : getEditTransactionLoadErrorDescription();
 
   return (
     <PageShell>

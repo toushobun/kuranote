@@ -90,6 +90,8 @@ jobs:
       - name: Build
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
         env:
+          # 文案字典类型变大后，next build 的类型检查超过 Node 默认堆上限（约 2GB）。
+          NODE_OPTIONS: --max-old-space-size=4096
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 

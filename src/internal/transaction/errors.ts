@@ -1,6 +1,10 @@
 import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
 import { translate } from "i18n/translate";
+import {
+  mergeTranslatedMessages,
+  translatedMessages,
+} from "i18n/translatedMessages";
 
 export const transactionErrorCodes = {
   balanceAdjustmentAccountArchived: "balance_adjustment_account_archived",
@@ -88,70 +92,91 @@ export type TransactionServiceErrorCode =
  * 抛出）与 `transactionWriteErrorMessages`（Repository 映射数据库延迟约束错误码）
  * 共同引用，不重复书写字面量。
  */
-export const transactionPaymentMessages = {
-  [transactionErrorCodes.paymentAccountDuplicate]: translate(
+export const transactionPaymentMessages = translatedMessages({
+  [transactionErrorCodes.paymentAccountDuplicate]:
     "transactionErrors.transactionPayment.paymentAccountDuplicate",
-  ),
-  [transactionErrorCodes.paymentAmountRequired]: translate(
+  [transactionErrorCodes.paymentAmountRequired]:
     "transactionErrors.transactionPayment.paymentAmountRequired",
-  ),
-  [transactionErrorCodes.paymentCurrencyMismatch]: translate(
+  [transactionErrorCodes.paymentCurrencyMismatch]:
     "transactionErrors.transactionPayment.paymentCurrencyMismatch",
-  ),
-  [transactionErrorCodes.paymentMultiAccountDisabled]: translate(
+  [transactionErrorCodes.paymentMultiAccountDisabled]:
     "transactionErrors.transactionPayment.paymentMultiAccountDisabled",
-  ),
-  [transactionErrorCodes.paymentMultiAccountNotAllowed]: translate(
+  [transactionErrorCodes.paymentMultiAccountNotAllowed]:
     "transactionErrors.transactionPayment.paymentMultiAccountNotAllowed",
-  ),
-  [transactionErrorCodes.paymentTotalMismatch]: translate(
+  [transactionErrorCodes.paymentTotalMismatch]:
     "transactionErrors.transactionPayment.paymentTotalMismatch",
-  ),
-} as const;
+});
 
 export const transactionValidationErrorMessages: Record<
   TransactionValidationErrorCode,
   string
 > = {
-  [transactionErrorCodes.accountInvalid]: translate(
-    "transactionErrors.transactionValidationError.accountInvalid",
-  ),
-  [transactionErrorCodes.amountInvalid]: translate(
-    "transactionErrors.transactionValidationError.amountInvalid",
-  ),
-  [transactionErrorCodes.transferFeeAmountInvalid]: translate(
-    "transactionErrors.transactionValidationError.transferFeeAmountInvalid",
-  ),
-  [transactionErrorCodes.categoryInvalid]: translate(
-    "transactionErrors.transactionValidationError.categoryInvalid",
-  ),
-  [transactionErrorCodes.dateInvalid]: translate(
-    "transactionErrors.transactionValidationError.dateInvalid",
-  ),
-  [transactionErrorCodes.merchantInvalid]: translate(
-    "transactionErrors.transactionValidationError.merchantInvalid",
-  ),
-  [transactionErrorCodes.noteTooLong]: translate(
-    "transactionErrors.transactionValidationError.noteTooLong",
-  ),
-  [transactionErrorCodes.itemNoteTooLong]: translate(
-    "transactionErrors.transactionValidationError.itemNoteTooLong",
-    { transactionItemNoteMaxLength: String(transactionItemNoteMaxLength) },
-  ),
-  [transactionErrorCodes.paymentAmountRequired]:
-    transactionPaymentMessages[transactionErrorCodes.paymentAmountRequired],
-  [transactionErrorCodes.refundLinkInvalid]: translate(
-    "transactionErrors.transactionValidationError.refundLinkInvalid",
-  ),
-  [transactionErrorCodes.reimbursementLinkInvalid]: translate(
-    "transactionErrors.transactionValidationError.reimbursementLinkInvalid",
-  ),
-  [transactionErrorCodes.specialStatusInvalid]: translate(
-    "transactionErrors.transactionValidationError.specialStatusInvalid",
-  ),
-  [transactionErrorCodes.typeInvalid]: translate(
-    "transactionErrors.transactionValidationError.typeInvalid",
-  ),
+  get [transactionErrorCodes.accountInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.accountInvalid",
+    );
+  },
+  get [transactionErrorCodes.amountInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.amountInvalid",
+    );
+  },
+  get [transactionErrorCodes.transferFeeAmountInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.transferFeeAmountInvalid",
+    );
+  },
+  get [transactionErrorCodes.categoryInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.categoryInvalid",
+    );
+  },
+  get [transactionErrorCodes.dateInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.dateInvalid",
+    );
+  },
+  get [transactionErrorCodes.merchantInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.merchantInvalid",
+    );
+  },
+  get [transactionErrorCodes.noteTooLong]() {
+    return translate(
+      "transactionErrors.transactionValidationError.noteTooLong",
+    );
+  },
+  get [transactionErrorCodes.itemNoteTooLong]() {
+    return translate(
+      "transactionErrors.transactionValidationError.itemNoteTooLong",
+      { transactionItemNoteMaxLength: String(transactionItemNoteMaxLength) },
+    );
+  },
+  get [transactionErrorCodes.paymentAmountRequired]() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentAmountRequired
+    ];
+  },
+  get [transactionErrorCodes.refundLinkInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.refundLinkInvalid",
+    );
+  },
+  get [transactionErrorCodes.reimbursementLinkInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.reimbursementLinkInvalid",
+    );
+  },
+  get [transactionErrorCodes.specialStatusInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.specialStatusInvalid",
+    );
+  },
+  get [transactionErrorCodes.typeInvalid]() {
+    return translate(
+      "transactionErrors.transactionValidationError.typeInvalid",
+    );
+  },
 };
 
 /** `validateTransactionPayments` 校验失败时的文案，供 Service 抛出 ValidationError 使用。 */
@@ -159,171 +184,229 @@ export const transactionPaymentValidationErrorMessages: Record<
   TransactionPaymentValidationErrorCode,
   string
 > = {
-  [transactionErrorCodes.accountInvalid]:
-    transactionValidationErrorMessages[transactionErrorCodes.accountInvalid],
-  [transactionErrorCodes.amountInvalid]:
-    transactionValidationErrorMessages[transactionErrorCodes.amountInvalid],
-  [transactionErrorCodes.paymentAccountDuplicate]:
-    transactionPaymentMessages[transactionErrorCodes.paymentAccountDuplicate],
-  [transactionErrorCodes.paymentAmountRequired]:
-    transactionPaymentMessages[transactionErrorCodes.paymentAmountRequired],
-  [transactionErrorCodes.paymentCurrencyMismatch]:
-    transactionPaymentMessages[transactionErrorCodes.paymentCurrencyMismatch],
-  [transactionErrorCodes.paymentMultiAccountDisabled]:
-    transactionPaymentMessages[
+  get [transactionErrorCodes.accountInvalid]() {
+    return transactionValidationErrorMessages[
+      transactionErrorCodes.accountInvalid
+    ];
+  },
+  get [transactionErrorCodes.amountInvalid]() {
+    return transactionValidationErrorMessages[
+      transactionErrorCodes.amountInvalid
+    ];
+  },
+  get [transactionErrorCodes.paymentAccountDuplicate]() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentAccountDuplicate
+    ];
+  },
+  get [transactionErrorCodes.paymentAmountRequired]() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentAmountRequired
+    ];
+  },
+  get [transactionErrorCodes.paymentCurrencyMismatch]() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentCurrencyMismatch
+    ];
+  },
+  get [transactionErrorCodes.paymentMultiAccountDisabled]() {
+    return transactionPaymentMessages[
       transactionErrorCodes.paymentMultiAccountDisabled
-    ],
-  [transactionErrorCodes.paymentMultiAccountNotAllowed]:
-    transactionPaymentMessages[
+    ];
+  },
+  get [transactionErrorCodes.paymentMultiAccountNotAllowed]() {
+    return transactionPaymentMessages[
       transactionErrorCodes.paymentMultiAccountNotAllowed
-    ],
-  [transactionErrorCodes.paymentTotalMismatch]:
-    transactionPaymentMessages[transactionErrorCodes.paymentTotalMismatch],
+    ];
+  },
+  get [transactionErrorCodes.paymentTotalMismatch]() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentTotalMismatch
+    ];
+  },
 };
 
 /** 编辑 / 删除对象本身不正确时的文案。 */
-export const transactionTargetErrorMessages = {
-  updateInvalid: translate(
-    "transactionErrors.transactionTargetError.updateInvalid",
-  ),
-  voidInvalid: translate(
-    "transactionErrors.transactionTargetError.voidInvalid",
-  ),
-} as const;
+export const transactionTargetErrorMessages = translatedMessages({
+  updateInvalid: "transactionErrors.transactionTargetError.updateInvalid",
+  voidInvalid: "transactionErrors.transactionTargetError.voidInvalid",
+});
 
 /** 编辑交易表单解析可能返回的错误码与文案。只按码组合引用，不复制文案。 */
 export const updateTransactionValidationErrorMessages: Record<
   UpdateTransactionValidationErrorCode,
   string
-> = {
-  ...transactionValidationErrorMessages,
-  [transactionErrorCodes.updateInvalid]:
-    transactionTargetErrorMessages.updateInvalid,
-};
+> = mergeTranslatedMessages(transactionValidationErrorMessages, {
+  get [transactionErrorCodes.updateInvalid]() {
+    return transactionTargetErrorMessages.updateInvalid;
+  },
+});
 
 /** 删除交易表单解析可能返回的错误码与文案。只按码引用，不复制文案。 */
 export const voidTransactionValidationErrorMessages: Record<
   VoidTransactionValidationErrorCode,
   string
 > = {
-  [transactionErrorCodes.voidInvalid]:
-    transactionTargetErrorMessages.voidInvalid,
+  get [transactionErrorCodes.voidInvalid]() {
+    return transactionTargetErrorMessages.voidInvalid;
+  },
 };
 
 /** 交易模块各层共用的登录、权限、对象存在性与未知失败兜底文案。 */
 export const transactionAccessErrorMessages = {
-  authRequired: sharedErrorMessages.authRequired,
-  itemNotFound: translate(
-    "transactionErrors.transactionAccessError.itemNotFound",
-  ),
-  operationFailed: translate(
-    "transactionErrors.transactionAccessError.operationFailed",
-  ),
-  permissionDenied: translate(
-    "transactionErrors.transactionAccessError.permissionDenied",
-  ),
-  recordNotFound: translate(
-    "transactionErrors.transactionAccessError.recordNotFound",
-  ),
+  get authRequired() {
+    return sharedErrorMessages.authRequired;
+  },
+  get itemNotFound() {
+    return translate("transactionErrors.transactionAccessError.itemNotFound");
+  },
+  get operationFailed() {
+    return translate(
+      "transactionErrors.transactionAccessError.operationFailed",
+    );
+  },
+  get permissionDenied() {
+    return translate(
+      "transactionErrors.transactionAccessError.permissionDenied",
+    );
+  },
+  get recordNotFound() {
+    return translate("transactionErrors.transactionAccessError.recordNotFound");
+  },
 } as const;
 
 /** 交易写入 RPC 返回业务错误时转换出的文案。 */
 export const transactionWriteErrorMessages = {
-  accountInvalid: translate(
-    "transactionErrors.transactionWriteError.accountInvalid",
-  ),
-  amountInvalid: translate(
-    "transactionErrors.transactionWriteError.amountInvalid",
-  ),
-  transferFeeAmountInvalid: translate(
-    "transactionErrors.transactionWriteError.transferFeeAmountInvalid",
-  ),
-  categoryInvalid: translate(
-    "transactionErrors.transactionWriteError.categoryInvalid",
-  ),
-  dateInvalid: translate("transactionErrors.transactionWriteError.dateInvalid"),
-  incomeLinkCategoryInvalid: translate(
-    "transactionErrors.transactionWriteError.incomeLinkCategoryInvalid",
-  ),
-  incomeLinkConflict: translate(
-    "transactionErrors.transactionWriteError.incomeLinkConflict",
-  ),
-  incomeLinksCreateOnly: translate(
-    "transactionErrors.transactionWriteError.incomeLinksCreateOnly",
-  ),
-  inputInvalid: translate(
-    "transactionErrors.transactionWriteError.inputInvalid",
-  ),
-  itemsInvalid: translate(
-    "transactionErrors.transactionWriteError.itemsInvalid",
-  ),
-  linkedEditForbidden: translate(
-    "transactionErrors.transactionWriteError.linkedEditForbidden",
-  ),
-  merchantInvalid: translate(
-    "transactionErrors.transactionWriteError.merchantInvalid",
-  ),
-  paymentAccountDuplicate:
-    transactionPaymentMessages[transactionErrorCodes.paymentAccountDuplicate],
-  paymentAmountRequired:
-    transactionPaymentMessages[transactionErrorCodes.paymentAmountRequired],
-  paymentCurrencyMismatch:
-    transactionPaymentMessages[transactionErrorCodes.paymentCurrencyMismatch],
-  paymentMultiAccountDisabled:
-    transactionPaymentMessages[
+  get accountInvalid() {
+    return translate("transactionErrors.transactionWriteError.accountInvalid");
+  },
+  get amountInvalid() {
+    return translate("transactionErrors.transactionWriteError.amountInvalid");
+  },
+  get transferFeeAmountInvalid() {
+    return translate(
+      "transactionErrors.transactionWriteError.transferFeeAmountInvalid",
+    );
+  },
+  get categoryInvalid() {
+    return translate("transactionErrors.transactionWriteError.categoryInvalid");
+  },
+  get dateInvalid() {
+    return translate("transactionErrors.transactionWriteError.dateInvalid");
+  },
+  get incomeLinkCategoryInvalid() {
+    return translate(
+      "transactionErrors.transactionWriteError.incomeLinkCategoryInvalid",
+    );
+  },
+  get incomeLinkConflict() {
+    return translate(
+      "transactionErrors.transactionWriteError.incomeLinkConflict",
+    );
+  },
+  get incomeLinksCreateOnly() {
+    return translate(
+      "transactionErrors.transactionWriteError.incomeLinksCreateOnly",
+    );
+  },
+  get inputInvalid() {
+    return translate("transactionErrors.transactionWriteError.inputInvalid");
+  },
+  get itemsInvalid() {
+    return translate("transactionErrors.transactionWriteError.itemsInvalid");
+  },
+  get linkedEditForbidden() {
+    return translate(
+      "transactionErrors.transactionWriteError.linkedEditForbidden",
+    );
+  },
+  get merchantInvalid() {
+    return translate("transactionErrors.transactionWriteError.merchantInvalid");
+  },
+  get paymentAccountDuplicate() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentAccountDuplicate
+    ];
+  },
+  get paymentAmountRequired() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentAmountRequired
+    ];
+  },
+  get paymentCurrencyMismatch() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentCurrencyMismatch
+    ];
+  },
+  get paymentMultiAccountDisabled() {
+    return transactionPaymentMessages[
       transactionErrorCodes.paymentMultiAccountDisabled
-    ],
-  paymentMultiAccountNotAllowed:
-    transactionPaymentMessages[
+    ];
+  },
+  get paymentMultiAccountNotAllowed() {
+    return transactionPaymentMessages[
       transactionErrorCodes.paymentMultiAccountNotAllowed
-    ],
-  paymentTotalMismatch:
-    transactionPaymentMessages[transactionErrorCodes.paymentTotalMismatch],
-  linkExchangeRateMissing: translate(
-    "transactionErrors.transactionWriteError.linkExchangeRateMissing",
-  ),
-  refundAllocationInvalid: translate(
-    "transactionErrors.transactionWriteError.refundAllocationInvalid",
-  ),
-  refundedItemInvalid: translate(
-    "transactionErrors.transactionWriteError.refundedItemInvalid",
-  ),
-  refundLinkConstraintInvalid: translate(
-    "transactionErrors.transactionWriteError.refundLinkConstraintInvalid",
-  ),
-  refundLinkDuplicate: translate(
-    "transactionErrors.transactionWriteError.refundLinkDuplicate",
-  ),
-  reimbursementItemUnavailable: translate(
-    "transactionErrors.transactionWriteError.reimbursementItemUnavailable",
-  ),
-  reimbursementLinkExists: translate(
-    "transactionErrors.transactionWriteError.reimbursementLinkExists",
-  ),
-  typeInvalid: translate("transactionErrors.transactionWriteError.typeInvalid"),
+    ];
+  },
+  get paymentTotalMismatch() {
+    return transactionPaymentMessages[
+      transactionErrorCodes.paymentTotalMismatch
+    ];
+  },
+  get linkExchangeRateMissing() {
+    return translate(
+      "transactionErrors.transactionWriteError.linkExchangeRateMissing",
+    );
+  },
+  get refundAllocationInvalid() {
+    return translate(
+      "transactionErrors.transactionWriteError.refundAllocationInvalid",
+    );
+  },
+  get refundedItemInvalid() {
+    return translate(
+      "transactionErrors.transactionWriteError.refundedItemInvalid",
+    );
+  },
+  get refundLinkConstraintInvalid() {
+    return translate(
+      "transactionErrors.transactionWriteError.refundLinkConstraintInvalid",
+    );
+  },
+  get refundLinkDuplicate() {
+    return translate(
+      "transactionErrors.transactionWriteError.refundLinkDuplicate",
+    );
+  },
+  get reimbursementItemUnavailable() {
+    return translate(
+      "transactionErrors.transactionWriteError.reimbursementItemUnavailable",
+    );
+  },
+  get reimbursementLinkExists() {
+    return translate(
+      "transactionErrors.transactionWriteError.reimbursementLinkExists",
+    );
+  },
+  get typeInvalid() {
+    return translate("transactionErrors.transactionWriteError.typeInvalid");
+  },
 } as const;
 
 /** 新增 / 编辑交易时特殊状态与收入关联的业务校验文案。 */
-export const transactionSpecialStatusErrorMessages = {
-  derivedStatusForbidden: translate(
+export const transactionSpecialStatusErrorMessages = translatedMessages({
+  derivedStatusForbidden:
     "transactionErrors.transactionSpecialStatusError.derivedStatusForbidden",
-  ),
-  disabled: translate(
-    "transactionErrors.transactionSpecialStatusError.disabled",
-  ),
-  incomeLinkConflict: translate(
+  disabled: "transactionErrors.transactionSpecialStatusError.disabled",
+  incomeLinkConflict:
     "transactionErrors.transactionSpecialStatusError.incomeLinkConflict",
-  ),
-  incomeLinkIncomeOnly: translate(
+  incomeLinkIncomeOnly:
     "transactionErrors.transactionSpecialStatusError.incomeLinkIncomeOnly",
-  ),
-  incomeLinkSystemCategoryRequired: translate(
+  incomeLinkSystemCategoryRequired:
     "transactionErrors.transactionSpecialStatusError.incomeLinkSystemCategoryRequired",
-  ),
-  pendingReimbursementExpenseOnly: translate(
+  pendingReimbursementExpenseOnly:
     "transactionErrors.transactionSpecialStatusError.pendingReimbursementExpenseOnly",
-  ),
-} as const;
+});
 
 /** 交易读取查询专用的稳定错误码，避免仓储里散落字面量。 */
 export const transactionLoadErrorCodes = {
@@ -331,107 +414,62 @@ export const transactionLoadErrorCodes = {
 } as const;
 
 /** 交易读取查询失败时的文案。 */
-export const transactionLoadErrorMessages = {
-  dashboardSummaryLoadFailed: translate(
+export const transactionLoadErrorMessages = translatedMessages({
+  dashboardSummaryLoadFailed:
     "transactionErrors.transactionLoadError.dashboardSummaryLoadFailed",
-  ),
-  groupSummariesLoadFailed: translate(
+  groupSummariesLoadFailed:
     "transactionErrors.transactionLoadError.groupSummariesLoadFailed",
-  ),
-  incomeLinksLoadFailed: translate(
+  incomeLinksLoadFailed:
     "transactionErrors.transactionLoadError.incomeLinksLoadFailed",
-  ),
-  itemsLoadFailed: translate(
-    "transactionErrors.transactionLoadError.itemsLoadFailed",
-  ),
-  linkedItemLoadFailed: translate(
+  itemsLoadFailed: "transactionErrors.transactionLoadError.itemsLoadFailed",
+  linkedItemLoadFailed:
     "transactionErrors.transactionLoadError.linkedItemLoadFailed",
-  ),
-  membersLoadFailed: translate(
-    "transactionErrors.transactionLoadError.membersLoadFailed",
-  ),
-  multiAccountPaymentSettingLoadFailed: translate(
+  membersLoadFailed: "transactionErrors.transactionLoadError.membersLoadFailed",
+  multiAccountPaymentSettingLoadFailed:
     "transactionErrors.transactionLoadError.multiAccountPaymentSettingLoadFailed",
-  ),
-  paymentsLoadFailed: translate(
+  paymentsLoadFailed:
     "transactionErrors.transactionLoadError.paymentsLoadFailed",
-  ),
-  recordersLoadFailed: translate(
+  recordersLoadFailed:
     "transactionErrors.transactionLoadError.recordersLoadFailed",
-  ),
-  recordLoadFailed: translate(
-    "transactionErrors.transactionLoadError.recordLoadFailed",
-  ),
-  recordsLoadFailed: translate(
-    "transactionErrors.transactionLoadError.recordsLoadFailed",
-  ),
-  specialStatusSettingLoadFailed: translate(
+  recordLoadFailed: "transactionErrors.transactionLoadError.recordLoadFailed",
+  recordsLoadFailed: "transactionErrors.transactionLoadError.recordsLoadFailed",
+  specialStatusSettingLoadFailed:
     "transactionErrors.transactionLoadError.specialStatusSettingLoadFailed",
-  ),
-} as const;
+});
 
-export const transactionLinkedEditErrorMessages = {
-  targetInvalid: translate(
-    "transactionErrors.transactionLinkedEditError.targetInvalid",
-  ),
-  deleteForbidden: translate(
+export const transactionLinkedEditErrorMessages = translatedMessages({
+  targetInvalid: "transactionErrors.transactionLinkedEditError.targetInvalid",
+  deleteForbidden:
     "transactionErrors.transactionLinkedEditError.deleteForbidden",
-  ),
-  inputInvalid: translate(
-    "transactionErrors.transactionLinkedEditError.inputInvalid",
-  ),
-  itemNotEditable: translate(
+  inputInvalid: "transactionErrors.transactionLinkedEditError.inputInvalid",
+  itemNotEditable:
     "transactionErrors.transactionLinkedEditError.itemNotEditable",
-  ),
-  itemsInvalid: translate(
-    "transactionErrors.transactionLinkedEditError.itemsInvalid",
-  ),
-  itemVersionConflict: translate(
+  itemsInvalid: "transactionErrors.transactionLinkedEditError.itemsInvalid",
+  itemVersionConflict:
     "transactionErrors.transactionLinkedEditError.itemVersionConflict",
-  ),
-  linkBroken: translate(
-    "transactionErrors.transactionLinkedEditError.linkBroken",
-  ),
-  specialStatusLocked: translate(
+  linkBroken: "transactionErrors.transactionLinkedEditError.linkBroken",
+  specialStatusLocked:
     "transactionErrors.transactionLinkedEditError.specialStatusLocked",
-  ),
-  unlinkRequired: translate(
-    "transactionErrors.transactionLinkedEditError.unlinkRequired",
-  ),
-  versionInvalid: translate(
-    "transactionErrors.transactionLinkedEditError.versionInvalid",
-  ),
-} as const;
+  unlinkRequired: "transactionErrors.transactionLinkedEditError.unlinkRequired",
+  versionInvalid: "transactionErrors.transactionLinkedEditError.versionInvalid",
+});
 
 /** 交易 Server Action 的未知异常兜底与类型指定错误文案。 */
-export const transactionActionErrorMessages = {
-  createFailed: translate(
-    "transactionErrors.transactionActionError.createFailed",
-  ),
-  transferUpdateFailed: translate(
+export const transactionActionErrorMessages = translatedMessages({
+  createFailed: "transactionErrors.transactionActionError.createFailed",
+  transferUpdateFailed:
     "transactionErrors.transactionActionError.transferUpdateFailed",
-  ),
-  typeInvalid: translate(
-    "transactionErrors.transactionActionError.typeInvalid",
-  ),
-  updateFailed: translate(
-    "transactionErrors.transactionActionError.updateFailed",
-  ),
-  voidFailed: translate("transactionErrors.transactionActionError.voidFailed"),
-} as const;
+  typeInvalid: "transactionErrors.transactionActionError.typeInvalid",
+  updateFailed: "transactionErrors.transactionActionError.updateFailed",
+  voidFailed: "transactionErrors.transactionActionError.voidFailed",
+});
 
 /** 记账后台上传（#1270）的错误文案。 */
-export const queuedTransactionErrorMessages = {
-  inputInvalid: translate(
-    "transactionErrors.queuedTransactionError.inputInvalid",
-  ),
-  ledgerChanged: translate(
-    "transactionErrors.queuedTransactionError.ledgerChanged",
-  ),
-  lookupFailed: translate(
-    "transactionErrors.queuedTransactionError.lookupFailed",
-  ),
-} as const;
+export const queuedTransactionErrorMessages = translatedMessages({
+  inputInvalid: "transactionErrors.queuedTransactionError.inputInvalid",
+  ledgerChanged: "transactionErrors.queuedTransactionError.ledgerChanged",
+  lookupFailed: "transactionErrors.queuedTransactionError.lookupFailed",
+});
 
 /**
  * Server Action 失败态中前端需要按错误码分支的稳定业务码（通过 errorCode 字段返回）。
@@ -450,30 +488,39 @@ export function toTransactionActionErrorCode(
   return transactionActionErrorCodes.find((actionCode) => actionCode === code);
 }
 
-export const transactionLinkedEditErrorTitles = {
-  deleteForbidden: translate(
+export const transactionLinkedEditErrorTitles = translatedMessages({
+  deleteForbidden:
     "transactionErrors.transactionLinkedEditErrorTitles.deleteForbidden",
-  ),
-} as const;
+});
 
 export const balanceAdjustmentErrorMessages = {
-  archivedAccount: translate(
-    "transactionErrors.balanceAdjustmentError.archivedAccount",
-  ),
-  archivedCreate: translate(
-    "transactionErrors.balanceAdjustmentError.archivedCreate",
-  ),
-  amountInvalid: translate(
-    "transactionErrors.balanceAdjustmentError.amountInvalid",
-  ),
-  invalid: translate("transactionErrors.balanceAdjustmentError.invalid"),
-  dateInvalid:
-    transactionValidationErrorMessages[transactionErrorCodes.dateInvalid],
-  noteTooLong:
-    transactionValidationErrorMessages[transactionErrorCodes.noteTooLong],
-  updateFailed: translate(
-    "transactionErrors.balanceAdjustmentError.updateFailed",
-  ),
+  get archivedAccount() {
+    return translate(
+      "transactionErrors.balanceAdjustmentError.archivedAccount",
+    );
+  },
+  get archivedCreate() {
+    return translate("transactionErrors.balanceAdjustmentError.archivedCreate");
+  },
+  get amountInvalid() {
+    return translate("transactionErrors.balanceAdjustmentError.amountInvalid");
+  },
+  get invalid() {
+    return translate("transactionErrors.balanceAdjustmentError.invalid");
+  },
+  get dateInvalid() {
+    return transactionValidationErrorMessages[
+      transactionErrorCodes.dateInvalid
+    ];
+  },
+  get noteTooLong() {
+    return transactionValidationErrorMessages[
+      transactionErrorCodes.noteTooLong
+    ];
+  },
+  get updateFailed() {
+    return translate("transactionErrors.balanceAdjustmentError.updateFailed");
+  },
 } as const;
 
 /** 拍照记账 AI 识别（#1517）。 */
@@ -481,12 +528,12 @@ export const receiptAiErrorCodes = {
   unavailable: "receipt_ai_unavailable",
   failed: "receipt_ai_failed",
 } as const;
-export const receiptAiErrorMessages = {
-  unavailable: translate("transactionErrors.receiptAiError.unavailable"),
-  failed: translate("transactionErrors.receiptAiError.failed"),
-} as const;
+export const receiptAiErrorMessages = translatedMessages({
+  unavailable: "transactionErrors.receiptAiError.unavailable",
+  failed: "transactionErrors.receiptAiError.failed",
+});
 
-export const merchantEntryErrorMessages = {
-  invalid: translate("transactionErrors.merchantEntryError.invalid"),
-  loadFailed: translate("transactionErrors.merchantEntryError.loadFailed"),
-} as const;
+export const merchantEntryErrorMessages = translatedMessages({
+  invalid: "transactionErrors.merchantEntryError.invalid",
+  loadFailed: "transactionErrors.merchantEntryError.loadFailed",
+});

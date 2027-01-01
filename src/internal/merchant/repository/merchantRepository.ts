@@ -90,85 +90,115 @@ const merchantRpcBusinessErrors: Partial<
 > = {
   [merchantErrorCodes.authRequired]: {
     code: merchantErrorCodes.authRequired,
-    message: getMerchantErrorMessage(merchantErrorCodes.authRequired),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.authRequired);
+    },
     type: "authentication",
   },
   [merchantErrorCodes.ledgerInvalid]: {
     code: merchantErrorCodes.ledgerInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.ledgerInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.ledgerInvalid);
+    },
     type: "not_found",
   },
   [merchantErrorCodes.aliasInvalid]: {
     code: merchantErrorCodes.aliasInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.aliasInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.aliasInvalid);
+    },
     type: "validation",
   },
   [merchantErrorCodes.aliasDuplicate]: {
     code: merchantErrorCodes.aliasDuplicate,
-    message: getMerchantErrorMessage(merchantErrorCodes.aliasDuplicate),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.aliasDuplicate);
+    },
     type: "conflict",
   },
   [merchantErrorCodes.merchantTagInvalid]: {
     code: merchantErrorCodes.merchantTagInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.merchantTagInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.merchantTagInvalid);
+    },
     type: "validation",
   },
   [merchantErrorCodes.merchantOrderInvalid]: {
     code: merchantErrorCodes.merchantOrderInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.merchantOrderInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.merchantOrderInvalid);
+    },
     type: "validation",
   },
   [merchantErrorCodes.merchantReorderFailed]: {
     code: merchantErrorCodes.merchantReorderFailed,
-    message: getMerchantErrorMessage(merchantErrorCodes.merchantReorderFailed),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.merchantReorderFailed);
+    },
     type: "conflict",
   },
   [merchantErrorCodes.merchantSetInvalid]: {
     code: merchantErrorCodes.merchantSetInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.merchantSetInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.merchantSetInvalid);
+    },
     type: "conflict",
   },
   [merchantErrorCodes.merchantTagOrderInvalid]: {
     code: merchantErrorCodes.merchantTagOrderInvalid,
-    message: getMerchantErrorMessage(
-      merchantErrorCodes.merchantTagOrderInvalid,
-    ),
+    get message() {
+      return getMerchantErrorMessage(
+        merchantErrorCodes.merchantTagOrderInvalid,
+      );
+    },
     type: "validation",
   },
   [merchantErrorCodes.merchantTagReorderFailed]: {
     code: merchantErrorCodes.merchantTagReorderFailed,
-    message: getMerchantErrorMessage(
-      merchantErrorCodes.merchantTagReorderFailed,
-    ),
+    get message() {
+      return getMerchantErrorMessage(
+        merchantErrorCodes.merchantTagReorderFailed,
+      );
+    },
     type: "conflict",
   },
   [merchantErrorCodes.merchantTagSetInvalid]: {
     code: merchantErrorCodes.merchantTagSetInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.merchantTagSetInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.merchantTagSetInvalid);
+    },
     type: "conflict",
   },
   [merchantErrorCodes.merchantMergeInvalid]: {
     code: merchantErrorCodes.merchantMergeInvalid,
-    message: getMerchantErrorMessage(merchantErrorCodes.merchantMergeInvalid),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.merchantMergeInvalid);
+    },
     type: "validation",
   },
   [merchantErrorCodes.merchantMergeNameInvalid]: {
     code: merchantErrorCodes.merchantMergeNameInvalid,
-    message: getMerchantErrorMessage(
-      merchantErrorCodes.merchantMergeNameInvalid,
-    ),
+    get message() {
+      return getMerchantErrorMessage(
+        merchantErrorCodes.merchantMergeNameInvalid,
+      );
+    },
     type: "validation",
   },
   [merchantErrorCodes.merchantMergeNoteTooLong]: {
     code: merchantErrorCodes.merchantMergeNoteTooLong,
-    message: getMerchantErrorMessage(
-      merchantErrorCodes.merchantMergeNoteTooLong,
-    ),
+    get message() {
+      return getMerchantErrorMessage(
+        merchantErrorCodes.merchantMergeNoteTooLong,
+      );
+    },
     type: "validation",
   },
   [merchantErrorCodes.permissionDenied]: {
     code: merchantErrorCodes.permissionDenied,
-    message: getMerchantErrorMessage(merchantErrorCodes.permissionDenied),
+    get message() {
+      return getMerchantErrorMessage(merchantErrorCodes.permissionDenied);
+    },
     type: "authorization",
   },
 };

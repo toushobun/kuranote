@@ -26,7 +26,7 @@ import {
 import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
-import { appName } from "config/appName";
+import { getAppName } from "config/appName";
 
 type SettingsEntryBase = {
   icon: ElementType<SvgIconProps>;
@@ -133,7 +133,9 @@ function createSettingsEntryGroups(
         {
           icon: InfoOutlinedIcon,
           kind: "comingSoon",
-          label: translate("settingsUi.Settings.about", { appName }),
+          label: translate("settingsUi.Settings.about", {
+            appName: getAppName(),
+          }),
         },
       ],
     },

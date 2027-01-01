@@ -16,34 +16,49 @@ import {
 import type { ThemeColorKey } from "theme/themeColorTokens";
 import type { ActionState } from "types/actions";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const ledgerCurrencyOptions = [
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.CNY.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.CNY.label");
+    },
     value: "CNY",
   },
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.JPY.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.JPY.label");
+    },
     value: "JPY",
   },
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.USD.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.USD.label");
+    },
     value: "USD",
   },
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.EUR.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.EUR.label");
+    },
     value: "EUR",
   },
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.GBP.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.GBP.label");
+    },
     value: "GBP",
   },
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.KRW.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.KRW.label");
+    },
     value: "KRW",
   },
   {
-    label: translate("ledgerTypes.ledgerCurrencyOptions.THB.label"),
+    get label() {
+      return translate("ledgerTypes.ledgerCurrencyOptions.THB.label");
+    },
     value: "THB",
   },
 ] as const satisfies readonly {
@@ -60,18 +75,39 @@ export const ledgerMemberColorOptions = [
   "lavender",
 ] as const satisfies readonly ThemeColorKey[];
 
-export const ledgerRoleLabels: Record<CurrentLedgerRole, string> = {
-  admin: translate("ledgerTypes.ledgerRoleLabels.admin"),
-  member: translate("ledgerTypes.ledgerRoleLabels.member"),
-  owner: translate("ledgerTypes.ledgerRoleLabels.owner"),
-  viewer: translate("ledgerTypes.ledgerRoleLabels.viewer"),
-};
+export const ledgerRoleLabels: Record<CurrentLedgerRole, string> =
+  translatedMessages({
+    admin: "ledgerTypes.ledgerRoleLabels.admin",
+    member: "ledgerTypes.ledgerRoleLabels.member",
+    owner: "ledgerTypes.ledgerRoleLabels.owner",
+    viewer: "ledgerTypes.ledgerRoleLabels.viewer",
+  });
 
 export const ledgerRoleOptions = [
-  { label: ledgerRoleLabels.owner, value: "owner" },
-  { label: ledgerRoleLabels.admin, value: "admin" },
-  { label: ledgerRoleLabels.member, value: "member" },
-  { label: ledgerRoleLabels.viewer, value: "viewer" },
+  {
+    get label() {
+      return ledgerRoleLabels.owner;
+    },
+    value: "owner",
+  },
+  {
+    get label() {
+      return ledgerRoleLabels.admin;
+    },
+    value: "admin",
+  },
+  {
+    get label() {
+      return ledgerRoleLabels.member;
+    },
+    value: "member",
+  },
+  {
+    get label() {
+      return ledgerRoleLabels.viewer;
+    },
+    value: "viewer",
+  },
 ] as const satisfies readonly {
   label: string;
   value: CurrentLedgerRole;
@@ -102,11 +138,12 @@ export type { LedgerDefaultRootCategory, LedgerPlaceholderMemberSummary };
 
 export { isLedgerInviteRole, ledgerInviteRoles, type LedgerInviteRole };
 
-export const ledgerInviteRoleLabels: Record<LedgerInviteRole, string> = {
-  admin: translate("ledgerTypes.ledgerInviteRoleLabels.admin"),
-  member: translate("ledgerTypes.ledgerInviteRoleLabels.member"),
-  viewer: translate("ledgerTypes.ledgerInviteRoleLabels.viewer"),
-};
+export const ledgerInviteRoleLabels: Record<LedgerInviteRole, string> =
+  translatedMessages({
+    admin: "ledgerTypes.ledgerInviteRoleLabels.admin",
+    member: "ledgerTypes.ledgerInviteRoleLabels.member",
+    viewer: "ledgerTypes.ledgerInviteRoleLabels.viewer",
+  });
 
 export type CurrentLedgerActionState = ActionState;
 

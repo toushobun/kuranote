@@ -1,4 +1,4 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const recurringErrorCodes = {
   inputInvalid: "recurring_input_invalid",
@@ -15,16 +15,14 @@ export const recurringErrorCodes = {
 export type RecurringErrorCode =
   (typeof recurringErrorCodes)[keyof typeof recurringErrorCodes];
 
-export const recurringErrorMessages = {
-  inputInvalid: translate("recurringErrors.recurringError.inputInvalid"),
-  autoIncomplete: translate("recurringErrors.recurringError.autoIncomplete"),
-  autoUnavailable: translate("recurringErrors.recurringError.autoUnavailable"),
-  loadFailed: translate("recurringErrors.recurringError.loadFailed"),
-  notFound: translate("recurringErrors.recurringError.notFound"),
-  saveFailed: translate("recurringErrors.recurringError.saveFailed"),
-  deleteFailed: translate("recurringErrors.recurringError.deleteFailed"),
-  forbidden: translate("recurringErrors.recurringError.forbidden"),
-  occurrenceFailed: translate(
-    "recurringErrors.recurringError.occurrenceFailed",
-  ),
-} as const satisfies Record<keyof typeof recurringErrorCodes, string>;
+export const recurringErrorMessages = translatedMessages({
+  inputInvalid: "recurringErrors.recurringError.inputInvalid",
+  autoIncomplete: "recurringErrors.recurringError.autoIncomplete",
+  autoUnavailable: "recurringErrors.recurringError.autoUnavailable",
+  loadFailed: "recurringErrors.recurringError.loadFailed",
+  notFound: "recurringErrors.recurringError.notFound",
+  saveFailed: "recurringErrors.recurringError.saveFailed",
+  deleteFailed: "recurringErrors.recurringError.deleteFailed",
+  forbidden: "recurringErrors.recurringError.forbidden",
+  occurrenceFailed: "recurringErrors.recurringError.occurrenceFailed",
+}) satisfies Record<keyof typeof recurringErrorCodes, string>;

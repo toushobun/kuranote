@@ -13,7 +13,7 @@ import { useId, type FormEvent } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 
-import { passwordMaxLength, passwordRuleText } from "lib/validators/auth";
+import { passwordMaxLength, getPasswordRuleText } from "lib/validators/auth";
 import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import type { ChangePasswordAction, PasswordChangeOtpAction } from "types/auth";
@@ -110,7 +110,7 @@ export function ProfilePasswordDialog({
                   <TextField
                     autoComplete="new-password"
                     fullWidth
-                    helperText={passwordRuleText}
+                    helperText={getPasswordRuleText()}
                     label={translate(
                       "settings.profilePasswordDialog.passwordLabel",
                     )}

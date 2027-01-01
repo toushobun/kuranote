@@ -15,7 +15,7 @@ import {
   isValidEmailFormat,
   isValidRegisterPassword,
   passwordMaxLength,
-  passwordRuleMessage,
+  getPasswordRuleMessage,
   registerValidationMessages,
 } from "lib/validators/auth";
 import { useOtpCooldown } from "organisms/auth/useOtpCooldown";
@@ -92,7 +92,7 @@ function getPasswordError(value: string) {
   if (value.length > passwordMaxLength) {
     return registerValidationMessages.passwordTooLong;
   }
-  if (!isValidRegisterPassword(value)) return passwordRuleMessage;
+  if (!isValidRegisterPassword(value)) return getPasswordRuleMessage();
   return "";
 }
 

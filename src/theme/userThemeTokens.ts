@@ -111,7 +111,9 @@ const semanticTokens = {
 const baseThemeTokens = {
   amberWarmth: {
     illustrationAssetSuffix: "amber_warmth",
-    name: translate("userTheme.baseThemeTokens.amberWarmth.name"),
+    get name() {
+      return translate("userTheme.baseThemeTokens.amberWarmth.name");
+    },
     palette: {
       page: "#FDF8F0",
       pageGradientFrom: "#FEF3DC",
@@ -130,7 +132,9 @@ const baseThemeTokens = {
   },
   lavenderDream: {
     illustrationAssetSuffix: "lavender_dream",
-    name: translate("userTheme.baseThemeTokens.lavenderDream.name"),
+    get name() {
+      return translate("userTheme.baseThemeTokens.lavenderDream.name");
+    },
     palette: {
       page: "#FBF8FF",
       pageGradientFrom: "#F3EFFC",
@@ -149,7 +153,9 @@ const baseThemeTokens = {
   },
   emeraldMorning: {
     illustrationAssetSuffix: "emerald_morning",
-    name: translate("userTheme.baseThemeTokens.emeraldMorning.name"),
+    get name() {
+      return translate("userTheme.baseThemeTokens.emeraldMorning.name");
+    },
     palette: {
       page: "#F6FCF9",
       pageGradientFrom: "#E8F5F0",
@@ -168,7 +174,9 @@ const baseThemeTokens = {
   },
   sakuraStory: {
     illustrationAssetSuffix: "sakura_story",
-    name: translate("userTheme.baseThemeTokens.sakuraStory.name"),
+    get name() {
+      return translate("userTheme.baseThemeTokens.sakuraStory.name");
+    },
     palette: {
       page: "#FFF8FA",
       pageGradientFrom: "#FDECF2",
@@ -187,7 +195,9 @@ const baseThemeTokens = {
   },
   deepSeaStarlight: {
     illustrationAssetSuffix: "deep_sea",
-    name: translate("userTheme.baseThemeTokens.deepSeaStarlight.name"),
+    get name() {
+      return translate("userTheme.baseThemeTokens.deepSeaStarlight.name");
+    },
     palette: {
       page: "#F6FAFE",
       pageGradientFrom: "#E6F1FB",
@@ -206,7 +216,9 @@ const baseThemeTokens = {
   },
   flameRed: {
     illustrationAssetSuffix: "crimson_flame",
-    name: translate("userTheme.baseThemeTokens.flameRed.name"),
+    get name() {
+      return translate("userTheme.baseThemeTokens.flameRed.name");
+    },
     palette: {
       page: "#FFF8F5",
       pageGradientFrom: "#FEEEEA",
@@ -253,7 +265,9 @@ function createKuraThemeToken(
 
   return {
     key,
-    name: baseToken.name,
+    get name() {
+      return baseToken.name;
+    },
     mode: "light",
     palette: fullPalette,
     semantic: semanticTokens,

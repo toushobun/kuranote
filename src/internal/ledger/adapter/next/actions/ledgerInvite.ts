@@ -203,14 +203,16 @@ const fallbackCodes = {
  */
 const inviteActionErrorMessages = {
   ...ledgerInviteErrorMessages,
-  [ledgerPlaceholderMemberErrorCodes.placeholderNameInvalid]:
-    ledgerPlaceholderMemberErrorMessages[
+  get [ledgerPlaceholderMemberErrorCodes.placeholderNameInvalid]() {
+    return ledgerPlaceholderMemberErrorMessages[
       ledgerPlaceholderMemberErrorCodes.placeholderNameInvalid
-    ],
-  [ledgerPlaceholderMemberErrorCodes.placeholderNameTooLong]:
-    ledgerPlaceholderMemberErrorMessages[
+    ];
+  },
+  get [ledgerPlaceholderMemberErrorCodes.placeholderNameTooLong]() {
+    return ledgerPlaceholderMemberErrorMessages[
       ledgerPlaceholderMemberErrorCodes.placeholderNameTooLong
-    ],
+    ];
+  },
 };
 
 type InviteActionErrorCode = keyof typeof inviteActionErrorMessages;

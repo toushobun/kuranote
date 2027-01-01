@@ -6,7 +6,7 @@ import type {
 } from "types/transactions";
 
 import {
-  memberFilterLabel,
+  getMemberFilterLabel,
   recordTypeOptions,
   specialStatusFilterOptions,
 } from "./transactionFilterConfig";
@@ -20,7 +20,7 @@ export function getGroupDisplayLabel(groupBy: TransactionGroupBy) {
     day: translate("transactionUi.transactionFilterUtils.day"),
     holder: translate("transactionUi.transactionFilterUtils.holder"),
     member: translate("transactionUi.transactionFilterUtils.member", {
-      memberFilterLabel,
+      memberFilterLabel: getMemberFilterLabel(),
     }),
     merchant: translate("transactionUi.transactionFilterUtils.merchant"),
     month: translate("transactionUi.transactionFilterUtils.month"),

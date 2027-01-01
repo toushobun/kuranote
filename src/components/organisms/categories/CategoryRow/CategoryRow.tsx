@@ -38,14 +38,9 @@ export function CategoryRow({
       actionLabel={translate("spendingDetail.statisticsLabel", {
         name: category.name,
       })}
-      caption={
-        isSystem
-          ? [caption, translate("category.system.badge")]
-              .filter(Boolean)
-              .join(" · ")
-          : caption
-      }
-      handleProps={canManageCategories ? handleProps : undefined}
+      caption={caption}
+      // 系统分类只读、排序固定（#835 追加）。
+      handleProps={canManageCategories && !isSystem ? handleProps : undefined}
       id={category.id}
       leading={
         <ItemIconBadge

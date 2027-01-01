@@ -3,7 +3,7 @@ import { expect, type Mock } from "vitest";
 import { ConflictError } from "internal/shared/errors/appError";
 import {
   concurrentModificationErrorCode,
-  concurrentModificationErrorMessage,
+  getConcurrentModificationErrorMessage,
 } from "internal/shared/errors/concurrentModification";
 
 const rawMessage = "deadlock detected on relation ledger_placeholder_member";
@@ -30,7 +30,7 @@ export function expectConcurrentModificationConflict(
   expect(failure).toBeInstanceOf(ConflictError);
   expect(failure).toMatchObject({
     code: concurrentModificationErrorCode,
-    message: concurrentModificationErrorMessage,
+    message: getConcurrentModificationErrorMessage(),
   });
   expect(JSON.stringify(failure)).not.toContain(rawMessage);
   expect(warn).toHaveBeenCalledWith(expect.any(String), {

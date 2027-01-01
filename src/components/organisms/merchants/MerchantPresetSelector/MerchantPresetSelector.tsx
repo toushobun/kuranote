@@ -22,7 +22,9 @@ const messages = {
   checklist: {
     alsoIn: (groups: readonly string[]) =>
       translate("regionPreset.alsoIn", { groups: groups.join("、") }),
-    added: translate("merchantPreset.checklist.added"),
+    get added() {
+      return translate("merchantPreset.checklist.added");
+    },
     groupCheckboxLabel: (name: string) =>
       translate("merchantPreset.checklist.groupCheckboxLabel", { name }),
     groupSelectedCount: (selected: number, total: number, added: number) =>

@@ -1,38 +1,47 @@
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const registerFormMessages = {
-  labels: {
-    displayName: translate("registerForm.labels.displayName"),
-    email: translate("registerForm.labels.email"),
-    otp: translate("registerForm.labels.otp"),
-    password: translate("registerForm.labels.password"),
-    passwordConfirm: translate("registerForm.labels.passwordConfirm"),
-  },
-  messages: {
-    emailCheckFailed: translate("registerForm.messages.emailCheckFailed"),
-    emailChecking: translate("registerForm.messages.emailChecking"),
-    emailAvailable: translate("registerForm.messages.emailAvailable"),
-    emailAlreadyRegisteredPrefix: translate(
+  labels: translatedMessages({
+    displayName: "registerForm.labels.displayName",
+    email: "registerForm.labels.email",
+    otp: "registerForm.labels.otp",
+    password: "registerForm.labels.password",
+    passwordConfirm: "registerForm.labels.passwordConfirm",
+  }),
+  messages: translatedMessages({
+    emailCheckFailed: "registerForm.messages.emailCheckFailed",
+    emailChecking: "registerForm.messages.emailChecking",
+    emailAvailable: "registerForm.messages.emailAvailable",
+    emailAlreadyRegisteredPrefix:
       "registerForm.messages.emailAlreadyRegisteredPrefix",
-    ),
-    emailAlreadyRegisteredLinkText: translate(
+    emailAlreadyRegisteredLinkText:
       "registerForm.messages.emailAlreadyRegisteredLinkText",
-    ),
-    modifyRequired: translate("registerForm.messages.modifyRequired"),
-    redirecting: translate("registerForm.messages.redirecting"),
-    submitOtpLocked: translate("registerForm.messages.submitOtpLocked"),
-    turnstileError: translate("registerForm.messages.turnstileError"),
-    turnstileLoadFailed: translate("registerForm.messages.turnstileLoadFailed"),
-    turnstileLoadTimeout: translate(
-      "registerForm.messages.turnstileLoadTimeout",
-    ),
+    modifyRequired: "registerForm.messages.modifyRequired",
+    redirecting: "registerForm.messages.redirecting",
+    submitOtpLocked: "registerForm.messages.submitOtpLocked",
+    turnstileError: "registerForm.messages.turnstileError",
+    turnstileLoadFailed: "registerForm.messages.turnstileLoadFailed",
+    turnstileLoadTimeout: "registerForm.messages.turnstileLoadTimeout",
+  }),
+  get modifyRegisterInfo() {
+    return translate("registerForm.modifyRegisterInfo");
   },
-  modifyRegisterInfo: translate("registerForm.modifyRegisterInfo"),
-  requestOtp: translate("registerForm.requestOtp"),
-  resendOtp: translate("registerForm.resendOtp"),
-  retryTurnstile: translate("registerForm.retryTurnstile"),
-  submitOtp: translate("registerForm.submitOtp"),
-  otpInstruction: translate("registerForm.otpInstruction"),
+  get requestOtp() {
+    return translate("registerForm.requestOtp");
+  },
+  get resendOtp() {
+    return translate("registerForm.resendOtp");
+  },
+  get retryTurnstile() {
+    return translate("registerForm.retryTurnstile");
+  },
+  get submitOtp() {
+    return translate("registerForm.submitOtp");
+  },
+  get otpInstruction() {
+    return translate("registerForm.otpInstruction");
+  },
   getInitialCooldownText: (cooldownSeconds: number) =>
     translate("registerForm.getInitialCooldownText", {
       cooldownSeconds: String(cooldownSeconds),

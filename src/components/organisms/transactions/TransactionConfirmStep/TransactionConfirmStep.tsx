@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Fragment, useRef, type FormEvent } from "react";
 import { translate } from "i18n/translate";
-import { noMerchantLabel } from "internal/transaction";
+import { getNoMerchantLabel } from "internal/transaction";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { ReceiptAccountDrawer } from "organisms/transactions/ReceiptAccountDrawer/ReceiptAccountDrawer";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
@@ -51,7 +51,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
   const merchantLabel =
     f.selectedMerchant?.name ??
     (f.noMerchantAllowed
-      ? noMerchantLabel
+      ? getNoMerchantLabel()
       : translate("transactionStepFlow.flow.selectMerchant"));
   const readOnly = !!props.readOnly;
   const templateMode = useReceiptTemplateMode();

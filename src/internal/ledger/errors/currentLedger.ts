@@ -1,4 +1,5 @@
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const currentLedgerErrorCodes = {
   ledgerInvalid: "ledger_invalid",
@@ -11,38 +12,31 @@ export type CurrentLedgerErrorCode =
 export type CurrentLedgerValidationErrorCode =
   typeof currentLedgerErrorCodes.ledgerInvalid;
 
-export const currentLedgerAccessErrorMessage = translate(
-  "currentLedgerErrors.currentLedgerAccessErrorMessage",
-);
+export function getCurrentLedgerAccessErrorMessage(): string {
+  return translate("currentLedgerErrors.currentLedgerAccessErrorMessage");
+}
 
 export const currentLedgerErrorMessages: Record<
   CurrentLedgerErrorCode,
   string
-> = {
-  [currentLedgerErrorCodes.ledgerInvalid]: translate(
+> = translatedMessages({
+  [currentLedgerErrorCodes.ledgerInvalid]:
     "currentLedgerErrors.currentLedgerError.ledgerInvalid",
-  ),
-  [currentLedgerErrorCodes.updateFailed]: translate(
+  [currentLedgerErrorCodes.updateFailed]:
     "currentLedgerErrors.currentLedgerError.updateFailed",
-  ),
-};
+});
 
 /** 当前账本与账本列表读取查询失败时的文案。 */
-export const currentLedgerLoadErrorMessages = {
-  ledgerLoadFailed: translate(
+export const currentLedgerLoadErrorMessages = translatedMessages({
+  ledgerLoadFailed:
     "currentLedgerErrors.currentLedgerLoadError.ledgerLoadFailed",
-  ),
-  memberCountLoadFailed: translate(
+  memberCountLoadFailed:
     "currentLedgerErrors.currentLedgerLoadError.memberCountLoadFailed",
-  ),
-  memberLoadFailed: translate(
+  memberLoadFailed:
     "currentLedgerErrors.currentLedgerLoadError.memberLoadFailed",
-  ),
-} as const;
+});
 
 /** 当前账本切换写入查询失败时的文案。 */
-export const currentLedgerWriteErrorMessages = {
-  updateFailed: translate(
-    "currentLedgerErrors.currentLedgerWriteError.updateFailed",
-  ),
-} as const;
+export const currentLedgerWriteErrorMessages = translatedMessages({
+  updateFailed: "currentLedgerErrors.currentLedgerWriteError.updateFailed",
+});

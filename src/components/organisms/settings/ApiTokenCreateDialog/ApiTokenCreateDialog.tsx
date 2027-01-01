@@ -37,8 +37,18 @@ type ApiTokenCreateDialogProps = {
 };
 
 const permissionItems = [
-  { label: translate("apiToken.canWrite"), value: "write" },
-  { label: translate("apiToken.readOnly"), value: "read" },
+  {
+    get label() {
+      return translate("apiToken.canWrite");
+    },
+    value: "write",
+  },
+  {
+    get label() {
+      return translate("apiToken.readOnly");
+    },
+    value: "read",
+  },
 ] as const;
 
 export function ApiTokenCreateDialog({

@@ -49,7 +49,8 @@ export const category = {
     confirm: "删除",
   },
   system: {
-    badge: "系统",
+    /** 分类管理里系统分类固定在最后，放在这个标题下（#835 追加）。 */
+    sectionTitle: "系统分类",
     locked: "系统分类不可修改或删除。",
     invalid: "系统分类的类型或归属不正确。",
     parentLocked: "系统大分类下不能新增其他小分类。",

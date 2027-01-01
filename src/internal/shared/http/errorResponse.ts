@@ -25,13 +25,11 @@ export type ErrorResponseBody = {
   };
 };
 
-const validationErrorMessage = sharedErrorMessages.validationInvalid;
-
 function validationErrorResponseBody(requestId?: string): ErrorResponseBody {
   return {
     error: {
       code: "validation_error",
-      message: validationErrorMessage,
+      message: sharedErrorMessages.validationInvalid,
       status: 400,
       ...(requestId ? { requestId } : {}),
     },

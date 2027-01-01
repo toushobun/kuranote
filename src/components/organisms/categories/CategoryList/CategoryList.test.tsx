@@ -482,6 +482,36 @@ describe("CategoryList", () => {
     expect(screen.queryByRole("button", { name: "完成" })).toBeNull();
   });
 
+  it("系统分类集中放在最后的「系统分类」下，没有编辑和拖动（#835）", () => {
+    const systemRoot = {
+      children: [],
+      created_at: "2026-01-01T00:00:00.000Z",
+      icon_name: "tax",
+      id: "00000000-0000-4000-8000-000000000301",
+      name: "税费",
+      parent_id: null,
+      sort_order: 5,
+      system_key: "consumption_tax" as const,
+      type: "expense" as const,
+    };
+    renderList({ categories: [systemRoot, ...categories] }, false);
+
+    const section = screen.getByRole("heading", { name: "系统分类" });
+    const food = screen.getByRole("button", { name: "展开餐饮" });
+    const tax = screen.getByRole("button", { name: "展开税费" });
+    expect(
+      food.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      section.compareDocumentPosition(tax) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "编辑税费" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "调整税费排序" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "税费的统计" }),
+    ).toBeInTheDocument();
+  });
+
   it("只读用户看不到编辑和排序手柄", () => {
     renderList({ canManageCategories: false });
 

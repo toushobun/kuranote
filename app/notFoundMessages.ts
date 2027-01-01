@@ -1,6 +1,6 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
-export const notFoundMessages = {
-  title: translate("appUi.notFoundMessages.title"),
-  backToTransactions: translate("appUi.notFoundMessages.backToTransactions"),
-} as const;
+export const notFoundMessages = translatedMessages({
+  title: "appUi.notFoundMessages.title",
+  backToTransactions: "appUi.notFoundMessages.backToTransactions",
+});

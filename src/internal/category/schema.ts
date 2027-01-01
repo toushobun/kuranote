@@ -60,7 +60,10 @@ export const reorderCategoriesRequestSchema = z.object({
     })
     .refine((values) => new Set(values).size === values.length, {
       message: categoryErrorCodes.orderInvalid,
-    }),
+    })
+    .describe(
+      "按新顺序排列的同级分类 id，不含系统分类（系统分类只读、固定排在最后）。",
+    ),
   parentId: parentIdSchema,
   type: categoryTypeSchema,
 });

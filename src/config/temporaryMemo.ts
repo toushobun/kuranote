@@ -43,49 +43,115 @@ export const temporaryMemoFileAccept = ".zip,application/zip,image/*";
 const fileMaxMegabytes = temporaryMemoLimits.fileMaxBytes / 1024 / 1024;
 
 export const temporaryMemoMessages = {
-  title: translate("temporaryMemo.title"),
-  backToProfile: translate("temporaryMemo.backToProfile"),
-  loading: translate("temporaryMemo.loading"),
-  textSectionLabel: translate("temporaryMemo.textSectionLabel"),
-  contentLabel: translate("temporaryMemo.contentLabel"),
+  get title() {
+    return translate("temporaryMemo.title");
+  },
+  get backToProfile() {
+    return translate("temporaryMemo.backToProfile");
+  },
+  get loading() {
+    return translate("temporaryMemo.loading");
+  },
+  get textSectionLabel() {
+    return translate("temporaryMemo.textSectionLabel");
+  },
+  get contentLabel() {
+    return translate("temporaryMemo.contentLabel");
+  },
   contentHelper: (length: number) =>
     `${length} / ${temporaryMemoLimits.contentMaxLength}`,
-  save: translate("temporaryMemo.save"),
-  saving: translate("temporaryMemo.saving"),
-  saveSuccess: translate("temporaryMemo.saveSuccess"),
-  filesSectionLabel: translate("temporaryMemo.filesSectionLabel"),
-  filesHint: translate("temporaryMemo.filesHint", {
-    fileMaxMegabytes: String(fileMaxMegabytes),
-  }),
-  filesEmpty: translate("temporaryMemo.filesEmpty"),
-  upload: translate("temporaryMemo.upload"),
-  uploading: translate("temporaryMemo.uploading"),
-  download: translate("temporaryMemo.download"),
-  downloading: translate("temporaryMemo.downloading"),
-  delete: translate("temporaryMemo.delete"),
-  deleting: translate("temporaryMemo.deleting"),
-  deleteConfirmTitle: translate("temporaryMemo.deleteConfirmTitle"),
+  get save() {
+    return translate("temporaryMemo.save");
+  },
+  get saving() {
+    return translate("temporaryMemo.saving");
+  },
+  get saveSuccess() {
+    return translate("temporaryMemo.saveSuccess");
+  },
+  get filesSectionLabel() {
+    return translate("temporaryMemo.filesSectionLabel");
+  },
+  get filesHint() {
+    return translate("temporaryMemo.filesHint", {
+      fileMaxMegabytes: String(fileMaxMegabytes),
+    });
+  },
+  get filesEmpty() {
+    return translate("temporaryMemo.filesEmpty");
+  },
+  get upload() {
+    return translate("temporaryMemo.upload");
+  },
+  get uploading() {
+    return translate("temporaryMemo.uploading");
+  },
+  get download() {
+    return translate("temporaryMemo.download");
+  },
+  get downloading() {
+    return translate("temporaryMemo.downloading");
+  },
+  get delete() {
+    return translate("temporaryMemo.delete");
+  },
+  get deleting() {
+    return translate("temporaryMemo.deleting");
+  },
+  get deleteConfirmTitle() {
+    return translate("temporaryMemo.deleteConfirmTitle");
+  },
   deleteConfirmMessage: (fileName: string) =>
     translate("temporaryMemo.deleteConfirmMessage", { fileName }),
-  deleteConfirm: translate("temporaryMemo.deleteConfirm"),
-  cancel: translate("temporaryMemo.cancel"),
-  failureTitle: translate("temporaryMemo.failureTitle"),
-  contentTooLong: translate("temporaryMemo.contentTooLong", {
-    contentMaxLength: String(temporaryMemoLimits.contentMaxLength),
-  }),
-  saveFailed: translate("temporaryMemo.saveFailed"),
-  loadFailed: translate("temporaryMemo.loadFailed"),
-  fileTypeUnsupported: translate("temporaryMemo.fileTypeUnsupported"),
-  fileTooLarge: translate("temporaryMemo.fileTooLarge", {
-    fileMaxMegabytes: String(fileMaxMegabytes),
-  }),
-  fileEmpty: translate("temporaryMemo.fileEmpty"),
-  fileNameTooLong: translate("temporaryMemo.fileNameTooLong", {
-    fileNameMaxLength: String(temporaryMemoLimits.fileNameMaxLength),
-  }),
-  uploadFailed: translate("temporaryMemo.uploadFailed"),
-  confirmFailed: translate("temporaryMemo.confirmFailed"),
-  fileNotFound: translate("temporaryMemo.fileNotFound"),
-  downloadFailed: translate("temporaryMemo.downloadFailed"),
-  deleteFailed: translate("temporaryMemo.deleteFailed"),
+  get deleteConfirm() {
+    return translate("temporaryMemo.deleteConfirm");
+  },
+  get cancel() {
+    return translate("temporaryMemo.cancel");
+  },
+  get failureTitle() {
+    return translate("temporaryMemo.failureTitle");
+  },
+  get contentTooLong() {
+    return translate("temporaryMemo.contentTooLong", {
+      contentMaxLength: String(temporaryMemoLimits.contentMaxLength),
+    });
+  },
+  get saveFailed() {
+    return translate("temporaryMemo.saveFailed");
+  },
+  get loadFailed() {
+    return translate("temporaryMemo.loadFailed");
+  },
+  get fileTypeUnsupported() {
+    return translate("temporaryMemo.fileTypeUnsupported");
+  },
+  get fileTooLarge() {
+    return translate("temporaryMemo.fileTooLarge", {
+      fileMaxMegabytes: String(fileMaxMegabytes),
+    });
+  },
+  get fileEmpty() {
+    return translate("temporaryMemo.fileEmpty");
+  },
+  get fileNameTooLong() {
+    return translate("temporaryMemo.fileNameTooLong", {
+      fileNameMaxLength: String(temporaryMemoLimits.fileNameMaxLength),
+    });
+  },
+  get uploadFailed() {
+    return translate("temporaryMemo.uploadFailed");
+  },
+  get confirmFailed() {
+    return translate("temporaryMemo.confirmFailed");
+  },
+  get fileNotFound() {
+    return translate("temporaryMemo.fileNotFound");
+  },
+  get downloadFailed() {
+    return translate("temporaryMemo.downloadFailed");
+  },
+  get deleteFailed() {
+    return translate("temporaryMemo.deleteFailed");
+  },
 } as const;

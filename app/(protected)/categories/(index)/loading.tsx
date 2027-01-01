@@ -14,11 +14,11 @@ import {
   settingsPageActionButtonSx,
 } from "templates/layout/SettingsPageLayout";
 
-const searchPlaceholder = translate("category.search.placeholder", {
-  typeLabel: translate("transaction.flowLabels.expense"),
-});
-
 export default function CategoriesLoadingPage() {
+  const searchPlaceholder = translate("category.search.placeholder", {
+    typeLabel: translate("transaction.flowLabels.expense"),
+  });
+
   return (
     <LoadingFade>
       <Box

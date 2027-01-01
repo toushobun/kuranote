@@ -1,26 +1,23 @@
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
-export const transactionFormValidationMessages = {
-  accountRequired: translate(
+export const transactionFormValidationMessages = translatedMessages({
+  accountRequired:
     "transactionMessages.transactionFormValidation.accountRequired",
-  ),
-  amountInvalid: translate(
-    "transactionMessages.transactionFormValidation.amountInvalid",
-  ),
-  categoryRequired: translate(
+  amountInvalid: "transactionMessages.transactionFormValidation.amountInvalid",
+  categoryRequired:
     "transactionMessages.transactionFormValidation.categoryRequired",
-  ),
-} as const;
+});
 
-export const transactionAmountMessages = {
-  netAmount: translate("transactionMessages.transactionAmount.netAmount"),
-  originalAmount: translate(
-    "transactionMessages.transactionAmount.originalAmount",
-  ),
-} as const;
+export const transactionAmountMessages = translatedMessages({
+  netAmount: "transactionMessages.transactionAmount.netAmount",
+  originalAmount: "transactionMessages.transactionAmount.originalAmount",
+});
 
 export const transactionCategorySummaryMessages = {
-  more: translate("transactionMessages.transactionCategorySummary.more"),
+  get more() {
+    return translate("transactionMessages.transactionCategorySummary.more");
+  },
   separator: "、",
 } as const;
 
@@ -43,31 +40,24 @@ export const transactionSharedPaymentMessages = {
 } as const;
 
 // 编辑页有限制时显示只读详情（#928），顶部按限制原因显示提示。
-export const transactionEditRestrictionMessages = {
-  archivedAccount: translate(
+export const transactionEditRestrictionMessages = translatedMessages({
+  archivedAccount:
     "transactionMessages.transactionEditRestriction.archivedAccount",
-  ),
-  linked: translate("transactionMessages.transactionEditRestriction.linked"),
-  pageTitle: translate(
-    "transactionMessages.transactionEditRestriction.pageTitle",
-  ),
-  permission: translate(
-    "transactionMessages.transactionEditRestriction.permission",
-  ),
-  title: translate("transactionMessages.transactionEditRestriction.title"),
-} as const;
+  linked: "transactionMessages.transactionEditRestriction.linked",
+  pageTitle: "transactionMessages.transactionEditRestriction.pageTitle",
+  permission: "transactionMessages.transactionEditRestriction.permission",
+  title: "transactionMessages.transactionEditRestriction.title",
+});
 
-export const transactionListPageErrorMessages = {
-  initialLoadFailed: translate(
+export const transactionListPageErrorMessages = translatedMessages({
+  initialLoadFailed:
     "transactionMessages.transactionListPageError.initialLoadFailed",
-  ),
-} as const;
+});
 
-export const transactionSearchPageErrorMessages = {
-  initialLoadFailed: translate(
+export const transactionSearchPageErrorMessages = translatedMessages({
+  initialLoadFailed:
     "transactionMessages.transactionSearchPageError.initialLoadFailed",
-  ),
-} as const;
+});
 
 // 多账户付款（#834 / #915）。金额参数为已格式化的「币种符号 + 金额」。
 export const transactionPaymentFieldsMessages = {
@@ -75,9 +65,11 @@ export const transactionPaymentFieldsMessages = {
     translate("transactionMessages.transactionPaymentFields.addPayment", {
       income: String(income),
     }),
-  categoryTypeRestricted: translate(
-    "transactionMessages.transactionPaymentFields.categoryTypeRestricted",
-  ),
+  get categoryTypeRestricted() {
+    return translate(
+      "transactionMessages.transactionPaymentFields.categoryTypeRestricted",
+    );
+  },
   difference: (difference: string) =>
     translate("transactionMessages.transactionPaymentFields.difference", {
       difference,
@@ -103,13 +95,11 @@ export const transactionPaymentFieldsMessages = {
 
 export type TransactionLinkKind = "refund" | "reimbursement";
 
-export const transactionLinkPickerMessages = {
-  loading: translate("transactionMessages.transactionLinkPicker.loading"),
-  refundLoadFailed: translate(
+export const transactionLinkPickerMessages = translatedMessages({
+  loading: "transactionMessages.transactionLinkPicker.loading",
+  refundLoadFailed:
     "transactionMessages.transactionLinkPicker.refundLoadFailed",
-  ),
-  reimbursementLoadFailed: translate(
+  reimbursementLoadFailed:
     "transactionMessages.transactionLinkPicker.reimbursementLoadFailed",
-  ),
-  retry: translate("transactionMessages.transactionLinkPicker.retry"),
-} as const;
+  retry: "transactionMessages.transactionLinkPicker.retry",
+});

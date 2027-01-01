@@ -5,6 +5,7 @@ import {
 } from "internal/shared/websiteIcon/errors";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const merchantErrorCodes = {
   aliasDuplicate: "alias_duplicate",
@@ -139,132 +140,141 @@ const merchantActionErrorCodeSet = new Set<string>([
 ]);
 
 export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
-  [merchantErrorCodes.merchantPresetInvalid]: translate(
-    "merchantErrors.merchantError.merchantPresetInvalid",
-  ),
-  [merchantErrorCodes.merchantPresetLoadFailed]: translate(
-    "merchantErrors.merchantError.merchantPresetLoadFailed",
-  ),
-  [merchantErrorCodes.merchantPresetAddFailed]: translate(
-    "merchantErrors.merchantError.merchantPresetAddFailed",
-  ),
-  [merchantErrorCodes.aliasDuplicate]: translate(
-    "merchantErrors.merchantError.aliasDuplicate",
-  ),
-  [merchantErrorCodes.aliasInvalid]: translate(
-    "merchantErrors.merchantError.aliasInvalid",
-  ),
-  [merchantErrorCodes.aliasTooLong]: translate(
-    "merchantErrors.merchantError.aliasTooLong",
-  ),
-  [merchantErrorCodes.archiveFailed]: translate(
-    "merchantErrors.merchantError.archiveFailed",
-  ),
-  [merchantErrorCodes.authRequired]: sharedErrorMessages.authRequired,
-  [merchantErrorCodes.createFailed]: translate(
-    "merchantErrors.merchantError.createFailed",
-  ),
-  [merchantErrorCodes.ledgerInvalid]: translate(
-    "merchantErrors.merchantError.ledgerInvalid",
-  ),
-  [merchantErrorCodes.merchantAliasListFailed]: translate(
-    "merchantErrors.merchantError.merchantAliasListFailed",
-  ),
-  [merchantErrorCodes.merchantAliasReadFailed]: translate(
-    "merchantErrors.merchantError.merchantAliasReadFailed",
-  ),
-  [merchantErrorCodes.merchantIconFetchFailed]:
-    websiteIconErrorMessages.fetchFailed,
-  [merchantErrorCodes.merchantIconRedirectInvalid]:
-    websiteIconErrorMessages.redirectInvalid,
-  [merchantErrorCodes.merchantInvalid]: translate(
-    "merchantErrors.merchantError.merchantInvalid",
-  ),
-  [merchantErrorCodes.merchantListFailed]: translate(
-    "merchantErrors.merchantError.merchantListFailed",
-  ),
-  [merchantErrorCodes.merchantMergeFailed]: translate(
-    "merchantErrors.merchantError.merchantMergeFailed",
-  ),
-  [merchantErrorCodes.merchantMergeInvalid]: translate(
-    "merchantErrors.merchantError.merchantMergeInvalid",
-  ),
-  [merchantErrorCodes.merchantMergeNameInvalid]: translate(
-    "merchantErrors.merchantError.merchantMergeNameInvalid",
-  ),
-  [merchantErrorCodes.merchantMergeNoteTooLong]: translate(
-    "merchantErrors.merchantError.merchantMergeNoteTooLong",
-    { merchantNoteMaxLength: String(merchantNoteMaxLength) },
-  ),
-  [merchantErrorCodes.merchantMergeOptionsLoadFailed]: translate(
-    "merchantErrors.merchantError.merchantMergeOptionsLoadFailed",
-  ),
-  [merchantErrorCodes.merchantReadFailed]: translate(
-    "merchantErrors.merchantError.merchantReadFailed",
-  ),
-  [merchantErrorCodes.merchantTagArchiveFailed]: translate(
-    "merchantErrors.merchantError.merchantTagArchiveFailed",
-  ),
-  [merchantErrorCodes.merchantTagCreateFailed]: translate(
-    "merchantErrors.merchantError.merchantTagCreateFailed",
-  ),
-  [merchantErrorCodes.merchantTagIconInvalid]: translate(
-    "merchantErrors.merchantError.merchantTagIconInvalid",
-  ),
-  [merchantErrorCodes.merchantTagInvalid]: translate(
-    "merchantErrors.merchantError.merchantTagInvalid",
-  ),
-  [merchantErrorCodes.merchantTagListFailed]: translate(
-    "merchantErrors.merchantError.merchantTagListFailed",
-  ),
-  [merchantErrorCodes.merchantTagNameRequired]: translate(
-    "merchantErrors.merchantError.merchantTagNameRequired",
-  ),
-  [merchantErrorCodes.merchantTagNameTooLong]: translate(
-    "merchantErrors.merchantError.merchantTagNameTooLong",
-  ),
-  [merchantErrorCodes.merchantOrderInvalid]: translate(
-    "merchantErrors.merchantError.merchantOrderInvalid",
-  ),
-  [merchantErrorCodes.merchantTagOrderInvalid]: translate(
-    "merchantErrors.merchantError.merchantTagOrderInvalid",
-  ),
-  [merchantErrorCodes.merchantReorderFailed]: translate(
-    "merchantErrors.merchantError.merchantReorderFailed",
-  ),
-  [merchantErrorCodes.merchantTagReorderFailed]: translate(
-    "merchantErrors.merchantError.merchantTagReorderFailed",
-  ),
-  [merchantErrorCodes.merchantSetInvalid]: translate(
-    "merchantErrors.merchantError.merchantSetInvalid",
-  ),
-  [merchantErrorCodes.merchantTagSetInvalid]: translate(
-    "merchantErrors.merchantError.merchantTagSetInvalid",
-  ),
-  [merchantErrorCodes.merchantTagUpdateFailed]: translate(
-    "merchantErrors.merchantError.merchantTagUpdateFailed",
-  ),
-  [merchantErrorCodes.nameDuplicate]: translate(
-    "merchantErrors.merchantError.nameDuplicate",
-  ),
-  [merchantErrorCodes.nameRequired]: translate(
-    "merchantErrors.merchantError.nameRequired",
-  ),
-  [merchantErrorCodes.nameTooLong]: translate(
-    "merchantErrors.merchantError.nameTooLong",
-  ),
-  [merchantErrorCodes.noteTooLong]: translate(
-    "merchantErrors.merchantError.noteTooLong",
-    { merchantNoteMaxLength: String(merchantNoteMaxLength) },
-  ),
-  [merchantErrorCodes.permissionDenied]: translate(
-    "merchantErrors.merchantError.permissionDenied",
-  ),
-  [merchantErrorCodes.updateFailed]: translate(
-    "merchantErrors.merchantError.updateFailed",
-  ),
-  [merchantErrorCodes.websiteUrlInvalid]:
-    websiteIconErrorMessages.websiteInvalid,
+  get [merchantErrorCodes.merchantPresetInvalid]() {
+    return translate("merchantErrors.merchantError.merchantPresetInvalid");
+  },
+  get [merchantErrorCodes.merchantPresetLoadFailed]() {
+    return translate("merchantErrors.merchantError.merchantPresetLoadFailed");
+  },
+  get [merchantErrorCodes.merchantPresetAddFailed]() {
+    return translate("merchantErrors.merchantError.merchantPresetAddFailed");
+  },
+  get [merchantErrorCodes.aliasDuplicate]() {
+    return translate("merchantErrors.merchantError.aliasDuplicate");
+  },
+  get [merchantErrorCodes.aliasInvalid]() {
+    return translate("merchantErrors.merchantError.aliasInvalid");
+  },
+  get [merchantErrorCodes.aliasTooLong]() {
+    return translate("merchantErrors.merchantError.aliasTooLong");
+  },
+  get [merchantErrorCodes.archiveFailed]() {
+    return translate("merchantErrors.merchantError.archiveFailed");
+  },
+  get [merchantErrorCodes.authRequired]() {
+    return sharedErrorMessages.authRequired;
+  },
+  get [merchantErrorCodes.createFailed]() {
+    return translate("merchantErrors.merchantError.createFailed");
+  },
+  get [merchantErrorCodes.ledgerInvalid]() {
+    return translate("merchantErrors.merchantError.ledgerInvalid");
+  },
+  get [merchantErrorCodes.merchantAliasListFailed]() {
+    return translate("merchantErrors.merchantError.merchantAliasListFailed");
+  },
+  get [merchantErrorCodes.merchantAliasReadFailed]() {
+    return translate("merchantErrors.merchantError.merchantAliasReadFailed");
+  },
+  get [merchantErrorCodes.merchantIconFetchFailed]() {
+    return websiteIconErrorMessages.fetchFailed;
+  },
+  get [merchantErrorCodes.merchantIconRedirectInvalid]() {
+    return websiteIconErrorMessages.redirectInvalid;
+  },
+  get [merchantErrorCodes.merchantInvalid]() {
+    return translate("merchantErrors.merchantError.merchantInvalid");
+  },
+  get [merchantErrorCodes.merchantListFailed]() {
+    return translate("merchantErrors.merchantError.merchantListFailed");
+  },
+  get [merchantErrorCodes.merchantMergeFailed]() {
+    return translate("merchantErrors.merchantError.merchantMergeFailed");
+  },
+  get [merchantErrorCodes.merchantMergeInvalid]() {
+    return translate("merchantErrors.merchantError.merchantMergeInvalid");
+  },
+  get [merchantErrorCodes.merchantMergeNameInvalid]() {
+    return translate("merchantErrors.merchantError.merchantMergeNameInvalid");
+  },
+  get [merchantErrorCodes.merchantMergeNoteTooLong]() {
+    return translate("merchantErrors.merchantError.merchantMergeNoteTooLong", {
+      merchantNoteMaxLength: String(merchantNoteMaxLength),
+    });
+  },
+  get [merchantErrorCodes.merchantMergeOptionsLoadFailed]() {
+    return translate(
+      "merchantErrors.merchantError.merchantMergeOptionsLoadFailed",
+    );
+  },
+  get [merchantErrorCodes.merchantReadFailed]() {
+    return translate("merchantErrors.merchantError.merchantReadFailed");
+  },
+  get [merchantErrorCodes.merchantTagArchiveFailed]() {
+    return translate("merchantErrors.merchantError.merchantTagArchiveFailed");
+  },
+  get [merchantErrorCodes.merchantTagCreateFailed]() {
+    return translate("merchantErrors.merchantError.merchantTagCreateFailed");
+  },
+  get [merchantErrorCodes.merchantTagIconInvalid]() {
+    return translate("merchantErrors.merchantError.merchantTagIconInvalid");
+  },
+  get [merchantErrorCodes.merchantTagInvalid]() {
+    return translate("merchantErrors.merchantError.merchantTagInvalid");
+  },
+  get [merchantErrorCodes.merchantTagListFailed]() {
+    return translate("merchantErrors.merchantError.merchantTagListFailed");
+  },
+  get [merchantErrorCodes.merchantTagNameRequired]() {
+    return translate("merchantErrors.merchantError.merchantTagNameRequired");
+  },
+  get [merchantErrorCodes.merchantTagNameTooLong]() {
+    return translate("merchantErrors.merchantError.merchantTagNameTooLong");
+  },
+  get [merchantErrorCodes.merchantOrderInvalid]() {
+    return translate("merchantErrors.merchantError.merchantOrderInvalid");
+  },
+  get [merchantErrorCodes.merchantTagOrderInvalid]() {
+    return translate("merchantErrors.merchantError.merchantTagOrderInvalid");
+  },
+  get [merchantErrorCodes.merchantReorderFailed]() {
+    return translate("merchantErrors.merchantError.merchantReorderFailed");
+  },
+  get [merchantErrorCodes.merchantTagReorderFailed]() {
+    return translate("merchantErrors.merchantError.merchantTagReorderFailed");
+  },
+  get [merchantErrorCodes.merchantSetInvalid]() {
+    return translate("merchantErrors.merchantError.merchantSetInvalid");
+  },
+  get [merchantErrorCodes.merchantTagSetInvalid]() {
+    return translate("merchantErrors.merchantError.merchantTagSetInvalid");
+  },
+  get [merchantErrorCodes.merchantTagUpdateFailed]() {
+    return translate("merchantErrors.merchantError.merchantTagUpdateFailed");
+  },
+  get [merchantErrorCodes.nameDuplicate]() {
+    return translate("merchantErrors.merchantError.nameDuplicate");
+  },
+  get [merchantErrorCodes.nameRequired]() {
+    return translate("merchantErrors.merchantError.nameRequired");
+  },
+  get [merchantErrorCodes.nameTooLong]() {
+    return translate("merchantErrors.merchantError.nameTooLong");
+  },
+  get [merchantErrorCodes.noteTooLong]() {
+    return translate("merchantErrors.merchantError.noteTooLong", {
+      merchantNoteMaxLength: String(merchantNoteMaxLength),
+    });
+  },
+  get [merchantErrorCodes.permissionDenied]() {
+    return translate("merchantErrors.merchantError.permissionDenied");
+  },
+  get [merchantErrorCodes.updateFailed]() {
+    return translate("merchantErrors.merchantError.updateFailed");
+  },
+  get [merchantErrorCodes.websiteUrlInvalid]() {
+    return websiteIconErrorMessages.websiteInvalid;
+  },
 };
 
 export function isMerchantActionErrorCode(
@@ -278,13 +288,13 @@ export function getMerchantErrorMessage(error: MerchantErrorCode) {
 }
 
 /** 商家读取查询失败时的文案。 */
-export const merchantLoadErrorMessages = {
-  listLoadFailed: translate("merchantErrors.merchantLoadError.listLoadFailed"),
-  loadFailed: translate("merchantErrors.merchantLoadError.loadFailed"),
-} as const;
+export const merchantLoadErrorMessages = translatedMessages({
+  listLoadFailed: "merchantErrors.merchantLoadError.listLoadFailed",
+  loadFailed: "merchantErrors.merchantLoadError.loadFailed",
+});
 
 /** 商家写入查询失败时的文案。 */
-export const merchantWriteErrorMessages = {
-  createFailed: translate("merchantErrors.merchantWriteError.createFailed"),
-  updateFailed: translate("merchantErrors.merchantWriteError.updateFailed"),
-} as const;
+export const merchantWriteErrorMessages = translatedMessages({
+  createFailed: "merchantErrors.merchantWriteError.createFailed",
+  updateFailed: "merchantErrors.merchantWriteError.updateFailed",
+});

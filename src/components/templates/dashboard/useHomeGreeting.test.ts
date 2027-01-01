@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { timeSlotGreetings } from "lib/homeGreeting/greetingCopy";
+import { getTimeSlotGreetings } from "lib/homeGreeting/greetingCopy";
 import type { HomeGreetingContext } from "lib/homeGreeting/resolveHomeGreeting";
 
 import { selectHomeGreeting, useHomeGreeting } from "./useHomeGreeting";
@@ -14,7 +14,7 @@ const context: HomeGreetingContext = {
 };
 // 东京 2027-03-10 07:30，平日「早上好」那一段。
 const morning = new Date("2027-03-10T07:30:00+09:00");
-const morningSubtitles = timeSlotGreetings[2].subtitles;
+const morningSubtitles = getTimeSlotGreetings()[2].subtitles;
 
 afterEach(() => {
   window.localStorage.clear();
@@ -26,7 +26,7 @@ describe("selectHomeGreeting", () => {
     expect(
       selectHomeGreeting(context, morning, "Asia/Tokyo", () => 0.99),
     ).toEqual({
-      emoji: timeSlotGreetings[2].emoji,
+      emoji: getTimeSlotGreetings()[2].emoji,
       subtitle: morningSubtitles[4],
       title: "早上好",
     });

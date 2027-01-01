@@ -25,19 +25,20 @@ import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
 import type { UserThemeKey } from "theme/userThemeTokens";
 import type { TransactionColorSchemeAction } from "types/user";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
-const pickerText = {
-  title: translate("themeUi.TransactionColorSchemePicker.title"),
-} as const;
+const pickerText = translatedMessages({
+  title: "themeUi.TransactionColorSchemePicker.title",
+});
 
-const schemeLabels: Record<TransactionColorScheme, string> = {
-  expense_green_income_red: translate(
-    "themeUi.TransactionColorSchemePicker.expense_green_income_red",
-  ),
-  expense_red_income_green: translate(
-    "themeUi.TransactionColorSchemePicker.expense_red_income_green",
-  ),
-};
+const schemeLabels: Record<TransactionColorScheme, string> = translatedMessages(
+  {
+    expense_green_income_red:
+      "themeUi.TransactionColorSchemePicker.expense_green_income_red",
+    expense_red_income_green:
+      "themeUi.TransactionColorSchemePicker.expense_red_income_green",
+  },
+);
 
 type TransactionColorSchemePickerProps = {
   action: TransactionColorSchemeAction;

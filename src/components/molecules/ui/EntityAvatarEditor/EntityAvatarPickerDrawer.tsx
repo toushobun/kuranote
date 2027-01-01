@@ -32,9 +32,24 @@ import { useEntityAvatarImage } from "./useEntityAvatarImage";
 type PickerTab = "icon" | "image" | "url";
 
 const tabs = [
-  { label: translate("entityAvatar.tabIcon"), value: "icon" },
-  { label: translate("entityAvatar.tabImage"), value: "image" },
-  { label: translate("entityAvatar.tabUrl"), value: "url" },
+  {
+    get label() {
+      return translate("entityAvatar.tabIcon");
+    },
+    value: "icon",
+  },
+  {
+    get label() {
+      return translate("entityAvatar.tabImage");
+    },
+    value: "image",
+  },
+  {
+    get label() {
+      return translate("entityAvatar.tabUrl");
+    },
+    value: "url",
+  },
 ] as const;
 
 /**
