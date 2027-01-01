@@ -834,6 +834,56 @@ export const frequentMerchantsSchema = z.array(
 export type MerchantEntrySuggestions = z.infer<
   typeof merchantEntrySuggestionsSchema
 >;
+
+/** #1542 再记一笔：参考范围（近 1 个月 / 近 3 个月 / 近 1 年）。 */
+export const merchantRepeatPeriods = ["1m", "3m", "1y"] as const;
+export type MerchantRepeatPeriod = (typeof merchantRepeatPeriods)[number];
+export const defaultMerchantRepeatPeriod: MerchantRepeatPeriod = "3m";
+/** 网址里的参考范围；不认识的值按默认（近 3 个月）。 */
+export function resolveMerchantRepeatPeriod(
+  value: string | undefined,
+): MerchantRepeatPeriod {
+  return (
+    merchantRepeatPeriods.find((period) => period === value) ??
+    defaultMerchantRepeatPeriod
+  );
+}
+export const merchantRepeatPatternsQuerySchema =
+  merchantEntrySuggestionsQuerySchema.extend({
+    period: z
+      .enum(merchantRepeatPeriods)
+      .default(defaultMerchantRepeatPeriod)
+      .openapi({
+        description: "参考范围：1m 近 1 个月、3m 近 3 个月、1y 近 1 年",
+      }),
+  });
+const merchantRepeatItemSchema = z.object({
+  categoryId: z.string().uuid(),
+  categoryName: z.string(),
+  categoryIconName: z.string(),
+  parentCategoryName: z.string().nullable(),
+  note: z.string().nullable(),
+});
+export const merchantRepeatPatternSchema = z.object({
+  /** 订单种类：明细的分类 + 备注组合。 */
+  key: z.string(),
+  count: z.number().int().positive(),
+  /** 这种订单最近一笔，用来「复制」打开记一笔。 */
+  latestRecordId: z.string().uuid(),
+  latestTransactionAt: z.string(),
+  amount: z.string(),
+  currency: z.string(),
+  items: z.array(merchantRepeatItemSchema),
+});
+export const merchantRepeatPatternsSchema = z.object({
+  period: z.enum(merchantRepeatPeriods),
+  patterns: z.array(merchantRepeatPatternSchema),
+});
+export type MerchantRepeatItem = z.infer<typeof merchantRepeatItemSchema>;
+export type MerchantRepeatPattern = z.infer<typeof merchantRepeatPatternSchema>;
+export type MerchantRepeatPatterns = z.infer<
+  typeof merchantRepeatPatternsSchema
+>;
 export type FrequentMerchant = z.infer<typeof frequentMerchantsSchema>[number];
 
 export const transactionLinkCandidatePageInputSchema = z.object({

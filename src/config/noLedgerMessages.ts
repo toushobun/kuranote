@@ -1,5 +1,6 @@
 import { activityLogMessages } from "config/activityLogMessages";
 import { recurringMessages } from "config/recurringMessages";
+import { repeatEntryMessages } from "config/repeatEntryMessages";
 import {
   accountFormMessages,
   accountPageMessages,
@@ -50,6 +51,13 @@ export const noLedgerMessages = {
       back: {
         href: routePaths.dashboard,
         label: recurringMessages.backToHome,
+      },
+    },
+    repeatEntry: {
+      title: repeatEntryMessages.title,
+      back: {
+        href: routePaths.dashboard,
+        label: repeatEntryMessages.backToHome,
       },
     },
     accounts: {

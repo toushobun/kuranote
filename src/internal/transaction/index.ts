@@ -60,6 +60,7 @@ export type {
   TransactionSearchMerchantHit,
 } from "internal/transaction/entity/spending";
 export { spendingSubjectKinds } from "internal/transaction/entity/spending";
+export type { MerchantRepeatRecord } from "internal/transaction/entity/merchantRepeatRecord";
 export { getSpendingSubjectFilters } from "internal/transaction/util/spendingSubject";
 export type {
   TransactionEditRestriction,

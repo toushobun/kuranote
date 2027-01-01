@@ -3,6 +3,7 @@
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import WbSunnyRoundedIcon from "@mui/icons-material/WbSunnyRounded";
 import Box from "@mui/material/Box";
 import GlobalStyles from "@mui/material/GlobalStyles";
@@ -15,6 +16,7 @@ import type { MouseEvent, ReactNode } from "react";
 import { IconBadge } from "atoms/ui/IconBadge";
 import { homeGreetingDefault } from "config/homeGreetingMessages";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
+import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
@@ -516,9 +518,11 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
       requiresLedger: true,
     },
     {
-      icon: <AddRoundedIcon fontSize="small" />,
-      id: "coming-soon-1",
-      label: "敬请期待",
+      href: routePaths.repeatEntry,
+      icon: <ReplayRoundedIcon fontSize="small" />,
+      id: "repeat-entry",
+      label: repeatEntryMessages.title,
+      requiresLedger: true,
     },
     {
       icon: <AddRoundedIcon fontSize="small" />,

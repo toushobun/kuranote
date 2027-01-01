@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { repeatItem, repeatRecord } from "test/mocks/merchantRepeat";
 import { offsetEntry } from "test/mocks/transactionOffsetEntry";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -26,6 +27,7 @@ function setup(userId: string | null = "user") {
       .fn()
       .mockResolvedValue([{ note: "おにぎり", categoryId: merchantId }]),
     loadMerchantItemHistory: vi.fn().mockResolvedValue([]),
+    loadMerchantRepeatRecords: vi.fn().mockResolvedValue([]),
   };
   return {
     repository,
@@ -131,6 +133,77 @@ describe("merchantEntryQueryService", () => {
       service.getMerchantSuggestions({ ledgerId, merchantId }),
     ).rejects.toMatchObject({ code: "merchant_invalid" });
     expect(repository.loadMerchantHistory).not.toHaveBeenCalled();
+  });
+});
+
+describe("getMerchantRepeatPatterns", () => {
+  it("默认按近 3 个月读取并汇总成订单种类（#1542）", async () => {
+    const { service, repository, ledgerAccessService } = setup();
+    repository.loadMerchantRepeatRecords.mockResolvedValue([
+      repeatRecord("r1", [repeatItem("diaper", "纸尿裤")], { amount: "3280" }),
+      repeatRecord("r2", [repeatItem("formula")]),
+      repeatRecord("r3", [repeatItem("diaper", "纸尿裤")]),
+    ]);
+    const result = await service.getMerchantRepeatPatterns({
+      ledgerId,
+      merchantId,
+    });
+    expect(result.period).toBe("3m");
+    expect(
+      result.patterns.map(({ amount, count, latestRecordId }) => ({
+        amount,
+        count,
+        latestRecordId,
+      })),
+    ).toEqual([
+      { amount: "3280", count: 2, latestRecordId: "r1" },
+      { amount: "1000", count: 1, latestRecordId: "r2" },
+    ]);
+    expect(repository.loadMerchantRepeatRecords).toHaveBeenCalledWith(
+      ledgerId,
+      merchantId,
+      3,
+      1000,
+    );
+    expect(ledgerAccessService.getActiveMemberRole).toHaveBeenCalledWith({
+      ledgerId,
+      userId: "user",
+    });
+  });
+  it.each([
+    ["1m", 1],
+    ["1y", 12],
+  ] as const)("参考范围 %s 读取近 %i 个月", async (period, months) => {
+    const { service, repository } = setup();
+    await service.getMerchantRepeatPatterns({ ledgerId, merchantId, period });
+    expect(repository.loadMerchantRepeatRecords).toHaveBeenCalledWith(
+      ledgerId,
+      merchantId,
+      months,
+      1000,
+    );
+  });
+  it("输入无效、非成员、商家不属于账本时不读取记录", async () => {
+    const { service, repository, ledgerAccessService, merchantQueryService } =
+      setup();
+    await expect(
+      service.getMerchantRepeatPatterns({ ledgerId, merchantId: "bad" }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    merchantQueryService.findSummariesByIds.mockResolvedValueOnce([]);
+    await expect(
+      service.getMerchantRepeatPatterns({ ledgerId, merchantId }),
+    ).rejects.toMatchObject({ code: "merchant_invalid" });
+    ledgerAccessService.getActiveMemberRole.mockResolvedValue(null);
+    await expect(
+      service.getMerchantRepeatPatterns({ ledgerId, merchantId }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(repository.loadMerchantRepeatRecords).not.toHaveBeenCalled();
+  });
+  it("未登录时拒绝", async () => {
+    const { service } = setup(null);
+    await expect(
+      service.getMerchantRepeatPatterns({ ledgerId, merchantId }),
+    ).rejects.toBeInstanceOf(AuthenticationError);
   });
 });
 

@@ -16,6 +16,7 @@ import {
   itemNoteCategoriesHandler,
   receiptAiRecognitionHandler,
   merchantEntrySuggestionsHandler,
+  merchantRepeatPatternsHandler,
 } from "internal/transaction/controller/merchantEntryController";
 import {
   requestAttachmentUploadHandler,
@@ -56,6 +57,8 @@ import {
   attachmentUploadRequestSchema,
   merchantEntrySuggestionsQuerySchema,
   merchantEntrySuggestionsSchema,
+  merchantRepeatPatternsQuerySchema,
+  merchantRepeatPatternsSchema,
   itemNoteCategoriesInputSchema,
   itemNoteCategoriesSchema,
   receiptAiRecognitionInputSchema,
@@ -179,6 +182,24 @@ export const merchantEntrySuggestionsRoute = createRoute({
         "application/json": { schema: merchantEntrySuggestionsSchema },
       },
       description: "商家记账建议",
+    },
+    ...readErrorResponses,
+  },
+});
+export const merchantRepeatPatternsRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "再记一笔：商家的历史订单与次数",
+  description:
+    "只看自己在这个商家亲手记的普通支出记录；明细的分类 + 备注组合相同算同一种订单，次数多的在前。用 latestRecordId 复制记录即可再记一笔。",
+  method: "get",
+  path: "/merchant-repeat-patterns",
+  request: { query: merchantRepeatPatternsQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: merchantRepeatPatternsSchema },
+      },
+      description: "订单种类",
     },
     ...readErrorResponses,
   },
@@ -479,6 +500,10 @@ transactionRouter.openapi(frequentMerchantsRoute, frequentMerchantsHandler);
 transactionRouter.openapi(
   merchantEntrySuggestionsRoute,
   merchantEntrySuggestionsHandler,
+);
+transactionRouter.openapi(
+  merchantRepeatPatternsRoute,
+  merchantRepeatPatternsHandler,
 );
 transactionRouter.openapi(itemNoteCategoriesRoute, itemNoteCategoriesHandler);
 transactionRouter.openapi(

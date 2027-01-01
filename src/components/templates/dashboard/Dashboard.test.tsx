@@ -69,7 +69,11 @@ describe("DashboardTemplate", () => {
     expect(screen.getByText("现金钱包")).toBeInTheDocument();
     expect(screen.getByText("定期记账")).toBeInTheDocument();
     expect(screen.getByText("拍照记账")).toBeInTheDocument();
-    expect(screen.getAllByText("敬请期待")).toHaveLength(2);
+    expect(screen.getByRole("link", { name: /再记一笔/ })).toHaveAttribute(
+      "href",
+      "/repeat",
+    );
+    expect(screen.getAllByText("敬请期待")).toHaveLength(1);
     expect(screen.getByText("近期记录")).toBeInTheDocument();
     expect(screen.getByText("还没有记账记录。")).toBeInTheDocument();
   });
@@ -182,7 +186,7 @@ describe("DashboardTemplate", () => {
     expect(
       screen.queryByRole("region", { name: /还没创建完/ }),
     ).not.toBeInTheDocument();
-    expect(screen.getAllByText("需先创建账本")).toHaveLength(3);
+    expect(screen.getAllByText("需先创建账本")).toHaveLength(4);
     expect(screen.queryByRole("link", { name: "查看全部" })).toBeNull();
     expect(
       screen.getByText("创建账本后，你的近期记录会显示在这里"),

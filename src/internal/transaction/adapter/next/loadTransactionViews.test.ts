@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { NotFoundError } from "internal/shared/errors/appError";
 import {
   loadEditTransactionView,
+  loadMerchantRepeatView,
   loadNewTransactionView,
   loadRefundPickerPage,
   loadReimbursementPickerPage,
@@ -17,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   getCurrentLedgerOrRedirect: vi.fn(),
   getEditEntryView: vi.fn(),
   getFrequentMerchants: vi.fn(),
+  getMerchantRepeatPatterns: vi.fn(),
+  listActiveOptionsWithTags: vi.fn(),
   getLinkCandidatePage: vi.fn(),
   getGroupItems: vi.fn(),
   getGroupPage: vi.fn(),
@@ -56,9 +60,15 @@ describe("Transaction SSR adapter", () => {
     });
     mocks.getFrequentMerchants.mockResolvedValue([]);
     mocks.createRequestContainer.mockReturnValue({
+      merchant: {
+        service: {
+          listActiveOptionsWithTags: mocks.listActiveOptionsWithTags,
+        },
+      },
       transaction: {
         merchantEntryQueryService: {
           getFrequentMerchants: mocks.getFrequentMerchants,
+          getMerchantRepeatPatterns: mocks.getMerchantRepeatPatterns,
           getOffsetEntry: mocks.getOffsetEntry,
         },
         service: {
@@ -89,6 +99,53 @@ describe("Transaction SSR adapter", () => {
     mocks.getOffsetEntry.mockClear();
     await loadNewTransactionView({ refundFrom: "bad" });
     expect(mocks.getOffsetEntry).not.toHaveBeenCalled();
+  });
+  describe("再记一笔（#1542）", () => {
+    const merchantId = "00000000-0000-4000-8000-000000001001";
+    const merchant = { id: merchantId, name: "Amazon" };
+    beforeEach(() => {
+      mocks.listActiveOptionsWithTags.mockResolvedValue({
+        merchants: [merchant],
+        tags: [],
+      });
+      mocks.getMerchantRepeatPatterns.mockResolvedValue({
+        patterns: [{ key: "p" }],
+        period: "1y",
+      });
+    });
+    it("选了商家时按网址的范围读取订单种类", async () => {
+      expect(await loadMerchantRepeatView(merchantId, "1y")).toEqual({
+        frequentMerchants: [],
+        merchant,
+        merchants: [merchant],
+        merchantTags: [],
+        patterns: [{ key: "p" }],
+        period: "1y",
+      });
+      expect(mocks.getMerchantRepeatPatterns).toHaveBeenCalledWith({
+        ledgerId: currentLedger.id,
+        merchantId,
+        period: "1y",
+      });
+    });
+    it("没选商家或网址不对时不读取订单种类，范围按默认", async () => {
+      await expect(
+        loadMerchantRepeatView(undefined, "bad"),
+      ).resolves.toMatchObject({ merchant: null, patterns: [], period: "3m" });
+      await loadMerchantRepeatView("bad");
+      expect(mocks.getMerchantRepeatPatterns).not.toHaveBeenCalled();
+    });
+    it("商家不在当前账本时按没选商家处理，其他错误照常抛出", async () => {
+      mocks.getMerchantRepeatPatterns.mockRejectedValueOnce(
+        new NotFoundError("merchant_invalid", "商家指定不正确。"),
+      );
+      await expect(loadMerchantRepeatView(merchantId)).resolves.toMatchObject({
+        merchant: null,
+        patterns: [],
+      });
+      mocks.getMerchantRepeatPatterns.mockRejectedValueOnce(new Error("boom"));
+      await expect(loadMerchantRepeatView(merchantId)).rejects.toThrow("boom");
+    });
   });
   it("SSR 分组读取直接调用 Service", async () => {
     mocks.getGroupView.mockResolvedValue({ groups: [] });

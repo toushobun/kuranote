@@ -99,6 +99,13 @@ export const apiTokenRouteScopes: readonly ApiTokenRouteScope[] = [
   },
   {
     ledgerFrom: "query",
+    operationId: "listMerchantRepeatPatterns",
+    method: "get",
+    path: "/api/transactions/merchant-repeat-patterns",
+    write: false,
+  },
+  {
+    ledgerFrom: "query",
     operationId: "listTransactionGroups",
     method: "get",
     path: "/api/transactions/groups",

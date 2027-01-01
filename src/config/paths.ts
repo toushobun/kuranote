@@ -14,6 +14,7 @@ export const routePaths = {
   recurring: "/recurring",
   recurringNew: "/recurring/new",
   register: "/register",
+  repeatEntry: "/repeat",
   settings: "/settings",
   settingsActivity: "/settings/activity",
   settingsApiTokens: "/settings/api-tokens",
@@ -357,6 +358,17 @@ export const accountDetailPagePath = `${routePaths.accounts}/[accountId]`;
 
 export function recurringEditHref(recurringEntryId: string) {
   return `${routePaths.recurring}/${recurringEntryId}`;
+}
+
+/** 再记一笔（#1542）：选中的商家与参考范围写在网址里，从记一笔回来时保持原样。 */
+export function repeatEntryHref({
+  merchantId,
+  period,
+}: {
+  merchantId?: string | null;
+  period?: string | null;
+}) {
+  return routeWithQuery(routePaths.repeatEntry, { merchantId, period });
 }
 
 // 从定期记账「待记账」打开记一笔（#1350）：带入规则内容与到期日。

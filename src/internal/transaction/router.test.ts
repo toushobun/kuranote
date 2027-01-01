@@ -63,6 +63,9 @@ function createApp(
       automaticCategoryIds: [],
       quickAmounts: [],
     }),
+    getMerchantRepeatPatterns: vi
+      .fn()
+      .mockResolvedValue({ patterns: [], period: "3m" }),
     ...suggestionOverrides,
   };
   const service = {
@@ -411,6 +414,44 @@ describe("商家记账只读接口", () => {
       }
     },
   );
+});
+
+describe("再记一笔接口（#1542）", () => {
+  const query = `ledgerId=${ledgerId}&merchantId=${merchantId}`;
+  it("GET 返回 200，不传范围时默认近 3 个月", async () => {
+    const { app, merchantEntryQueryService } = createApp();
+    const response = await app.request(
+      `/transactions/merchant-repeat-patterns?${query}`,
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ patterns: [], period: "3m" });
+    expect(
+      merchantEntryQueryService.getMerchantRepeatPatterns,
+    ).toHaveBeenCalledWith({ ledgerId, merchantId, period: "3m" });
+  });
+  it("传入范围时原样交给 Service", async () => {
+    const { app, merchantEntryQueryService } = createApp();
+    await app.request(
+      `/transactions/merchant-repeat-patterns?${query}&period=1y`,
+    );
+    expect(
+      merchantEntryQueryService.getMerchantRepeatPatterns,
+    ).toHaveBeenCalledWith({ ledgerId, merchantId, period: "1y" });
+  });
+  it.each([
+    `ledgerId=${ledgerId}&merchantId=bad`,
+    `ledgerId=${ledgerId}`,
+    `${query}&period=2y`,
+  ])("%s 非法参数返回 400", async (search) => {
+    const { app, merchantEntryQueryService } = createApp();
+    const response = await app.request(
+      `/transactions/merchant-repeat-patterns?${search}`,
+    );
+    expect(response.status).toBe(400);
+    expect(
+      merchantEntryQueryService.getMerchantRepeatPatterns,
+    ).not.toHaveBeenCalled();
+  });
 });
 
 describe("transactionRouter 明细查询 API", () => {

@@ -6729,6 +6729,69 @@ $$;
 ALTER FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."load_merchant_repeat_records"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_months" integer, "p_limit" integer) RETURNS "jsonb"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    with picked as (
+        select r.id, r.transaction_at, r.created_at
+        from public.transaction_record r
+        where r.ledger_id = p_ledger_id and r.merchant_id = p_merchant_id
+          and r.status = 'active' and r.type = 'normal'
+          and r.transaction_at >= now() - make_interval(months => greatest(p_months, 1))
+          and public.current_user_is_active_ledger_member(p_ledger_id)
+          and public.entry_habit_tier(r.id, r.created_by) = 1
+          -- 含收入明细（退款、报销等）或没有分类的记录不算。
+          and exists (
+            select 1 from public.transaction_item i
+            where i.ledger_id = p_ledger_id and i.transaction_record_id = r.id
+          )
+          and not exists (
+            select 1 from public.transaction_item i
+            left join public.category c on c.id = i.category_id and c.ledger_id = i.ledger_id
+            where i.ledger_id = p_ledger_id and i.transaction_record_id = r.id
+              and (c.id is null or c.type <> 'expense')
+          )
+        order by r.transaction_at desc, r.created_at desc, r.id desc
+        limit greatest(p_limit, 0)
+    )
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'id', r.id,
+        'transactionAt', r.transaction_at,
+        'amount', (
+            select trim_scale(coalesce(sum(p.amount), 0))::text
+            from public.transaction_payment p
+            where p.ledger_id = p_ledger_id and p.transaction_record_id = r.id
+        ),
+        'currency', coalesce((
+            select a.currency
+            from public.transaction_payment p
+            join public.account a on a.id = p.account_id and a.ledger_id = p.ledger_id
+            where p.ledger_id = p_ledger_id and p.transaction_record_id = r.id
+            order by p.sort_order, p.id
+            limit 1
+        ), (select l.base_currency from public.ledger l where l.id = p_ledger_id)),
+        'items', (
+            select jsonb_agg(jsonb_build_object(
+                'categoryId', i.category_id,
+                'categoryName', c.name,
+                'categoryIconName', c.icon_name,
+                'parentCategoryName', pc.name,
+                'note', nullif(trim(i.note), '')
+            ) order by i.sort_order, i.id)
+            from public.transaction_item i
+            join public.category c on c.id = i.category_id and c.ledger_id = i.ledger_id
+            left join public.category pc on pc.id = c.parent_id and pc.ledger_id = c.ledger_id
+            where i.ledger_id = p_ledger_id and i.transaction_record_id = r.id
+        )
+    ) order by r.transaction_at desc, r.created_at desc, r.id desc), '[]'::jsonb)
+    from picked r;
+$$;
+
+
+ALTER FUNCTION "public"."load_merchant_repeat_records"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_months" integer, "p_limit" integer) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."load_transaction_group_summaries_with_special_status"("p_ledger_id" "uuid", "p_group_by" "text", "p_date_start" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_date_end" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_record_type" "text" DEFAULT 'all'::"text", "p_merchant_id" "uuid" DEFAULT NULL::"uuid", "p_account_id" "uuid" DEFAULT NULL::"uuid", "p_parent_category_id" "uuid" DEFAULT NULL::"uuid", "p_category_id" "uuid" DEFAULT NULL::"uuid", "p_member_id" "uuid" DEFAULT NULL::"uuid", "p_special_statuses" "text"[] DEFAULT NULL::"text"[], "p_offset" integer DEFAULT 0, "p_limit" integer DEFAULT 20, "p_holder_id" "text" DEFAULT NULL::"text", "p_query" "text" DEFAULT NULL::"text") RETURNS TABLE("group_id" "text", "group_key" "text", "group_label" "text", "income" numeric, "expense" numeric, "balance" numeric, "transaction_count" integer, "latest_transaction_at" timestamp with time zone, "shared_payment_record_count" integer, "shared_payment_record_total_amount" numeric, "group_currency" "text", "missing_rate_count" integer)
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -17615,6 +17678,11 @@ GRANT ALL ON FUNCTION "public"."load_merchant_entry_history"("p_ledger_id" "uuid
 
 REVOKE ALL ON FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."load_merchant_item_history"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_limit" integer) TO "authenticated";
+
+
+
+REVOKE ALL ON FUNCTION "public"."load_merchant_repeat_records"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_months" integer, "p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."load_merchant_repeat_records"("p_ledger_id" "uuid", "p_merchant_id" "uuid", "p_months" integer, "p_limit" integer) TO "authenticated";
 
 
 

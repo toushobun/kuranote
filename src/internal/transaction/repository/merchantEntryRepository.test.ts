@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { RepositoryError } from "internal/shared/errors/appError";
+import { repeatItem, repeatRecord } from "test/mocks/merchantRepeat";
 import { createMerchantEntryRepository } from "./merchantEntryRepository";
 function setup(data: unknown = null, error: unknown = null) {
   const rpc = vi.fn().mockResolvedValue({ data, error });
@@ -42,6 +43,19 @@ describe("merchantEntryRepository", () => {
       p_limit: 20,
     });
   });
+  it("再记一笔 RPC 传入商家、月数、上限并原样返回记录（#1542）", async () => {
+    const data = [repeatRecord("r", [repeatItem("c", "纸尿裤")])];
+    const { rpc, repository } = setup(data);
+    expect(
+      await repository.loadMerchantRepeatRecords("ledger", "merchant", 3, 500),
+    ).toEqual(data);
+    expect(rpc).toHaveBeenCalledWith("load_merchant_repeat_records", {
+      p_ledger_id: "ledger",
+      p_merchant_id: "merchant",
+      p_months: 3,
+      p_limit: 500,
+    });
+  });
   it("无数据时返回空列表", async () => {
     const { repository } = setup();
     expect(await repository.loadFrequentMerchantCounts("ledger", 8)).toEqual(
@@ -50,8 +64,11 @@ describe("merchantEntryRepository", () => {
     expect(
       await repository.loadMerchantHistory("ledger", "merchant", 20),
     ).toEqual([]);
+    expect(
+      await repository.loadMerchantRepeatRecords("ledger", "merchant", 3, 500),
+    ).toEqual([]);
   });
-  it.each(["counts", "history"])(
+  it.each(["counts", "history", "repeat"])(
     "%s 查询失败记录安全日志并抛出 RepositoryError，不吞掉失败或泄露数据库消息",
     async (query) => {
       const { repository, logger } = setup(null, {
@@ -61,7 +78,9 @@ describe("merchantEntryRepository", () => {
       const result =
         query === "counts"
           ? repository.loadFrequentMerchantCounts("ledger", 8)
-          : repository.loadMerchantHistory("ledger", "merchant", 20);
+          : query === "repeat"
+            ? repository.loadMerchantRepeatRecords("ledger", "merchant", 3, 500)
+            : repository.loadMerchantHistory("ledger", "merchant", 20);
       await expect(result).rejects.toBeInstanceOf(RepositoryError);
       await expect(result).rejects.toMatchObject({
         code: "transaction_merchant_suggestions_load_failed",
