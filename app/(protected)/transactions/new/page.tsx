@@ -1,4 +1,4 @@
-import { flowMessages } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { loadReceiptCreationView } from "../loadReceiptCreationView";
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
@@ -49,7 +49,9 @@ export default async function TransactionsNewPage({
   const method = resolveNewTransactionEntry(params);
   const noLedgerPage = await loadNoLedgerPage(
     "transactionNew",
-    method === "transfer" ? { title: flowMessages.transferTitle } : undefined,
+    method === "transfer"
+      ? { title: translate("transactionStepFlow.flow.transferTitle") }
+      : undefined,
   );
   if (noLedgerPage) return noLedgerPage;
 

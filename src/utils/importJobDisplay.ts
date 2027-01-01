@@ -1,4 +1,4 @@
-import { importJobHistoryMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
   importJobUndoWindowMinutes,
@@ -85,28 +85,38 @@ export function formatImportJobListTime(value: string, now = new Date()) {
     return otherParts.month === parts.month && otherParts.day === parts.day;
   };
   const time = `${parts.hour}:${parts.minute}`;
-  if (sameDay(now)) return `${importJobHistoryMessages.today} ${time}`;
+  if (sameDay(now))
+    return `${translate("dataImportExport.importJobHistory.today")} ${time}`;
   if (sameDay(new Date(now.getTime() - 24 * 60 * 60 * 1000)))
-    return `${importJobHistoryMessages.yesterday} ${time}`;
+    return `${translate("dataImportExport.importJobHistory.yesterday")} ${time}`;
   return formatImportJobTime(value);
 }
 
 /** 导入记录每一行的状态标签。 */
 export function getImportJobHistoryChipLabel(job: ImportJobSummary) {
-  const chip = importJobHistoryMessages.chip;
   const status = getImportJobDisplayStatus(job);
   const processed = getImportJobProcessedCount(job);
   switch (status) {
     case "completed":
-      return chip.completed(job.successCount);
+      return translate("dataImportExport.importJobHistory.chip.completed", {
+        success: String(job.successCount),
+      });
     case "partial":
-      return chip.partial(job.failureCount);
+      return translate("dataImportExport.importJobHistory.chip.partial", {
+        failed: String(job.failureCount),
+      });
     case "running":
-      return chip.running(processed, job.totalCount);
+      return translate("dataImportExport.importJobHistory.chip.running", {
+        done: String(processed),
+        total: String(job.totalCount),
+      });
     case "stopped":
-      return chip.stopped(processed, job.totalCount);
+      return translate("dataImportExport.importJobHistory.chip.stopped", {
+        done: String(processed),
+        total: String(job.totalCount),
+      });
     default:
-      return chip[status];
+      return translate(`dataImportExport.importJobHistory.chip.${status}`);
   }
 }
 

@@ -11,11 +11,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
 import type { ElementType, ReactNode } from "react";
 
-import {
-  dataImportExportEntryMessages,
-  dataImportExportPageMessages,
-  importJobPageMessages,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { importJobHref, routePaths } from "config/paths";
 import type { ImportJobSummary } from "internal/dataImport";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
@@ -35,31 +31,31 @@ export function DataImportExportTemplate({
     <SettingsPageLayout
       back={{
         href: routePaths.settings,
-        label: dataImportExportPageMessages.backToSettings,
+        label: translate("dataImportExport.page.backToSettings"),
       }}
-      title={dataImportExportPageMessages.title}
+      title={translate("dataImportExport.page.title")}
     >
       <Stack spacing={1.5}>
         {runningJob ? <RunningImportJobCard job={runningJob} /> : null}
         <DataTransferEntryCard
           href={routePaths.settingsDataImport}
           icon={UploadFileOutlinedIcon}
-          title={dataImportExportEntryMessages.import.title}
+          title={translate("dataImportExport.entry.import.title")}
         />
         <DataTransferEntryCard
           href={routePaths.settingsDataImportSuishouji}
           icon={SwapHorizRoundedIcon}
-          title={dataImportExportEntryMessages.suishouji.title}
+          title={translate("dataImportExport.entry.suishouji.title")}
         />
         <DataTransferEntryCard
           href={routePaths.settingsDataImportJobs}
           icon={HistoryRoundedIcon}
-          title={dataImportExportEntryMessages.history.title}
+          title={translate("dataImportExport.entry.history.title")}
         />
         <DataTransferEntryCard
           href={routePaths.settingsDataExport}
           icon={DownloadOutlinedIcon}
-          title={dataImportExportEntryMessages.export.title}
+          title={translate("dataImportExport.entry.export.title")}
         />
       </Stack>
     </SettingsPageLayout>
@@ -77,14 +73,17 @@ function RunningImportJobCard({ job }: { job: ImportJobSummary }) {
           sx={{ alignItems: "baseline", justifyContent: "space-between" }}
         >
           <Typography component="span" sx={{ fontWeight: 700 }}>
-            {importJobPageMessages.runningCardTitle}
+            {translate("dataImportExport.importJobPage.runningCardTitle")}
           </Typography>
           <Typography
             component="span"
             sx={{ color: "text.secondary", flexShrink: 0 }}
             variant="body2"
           >
-            {importJobPageMessages.progress(processed, job.totalCount)}
+            {translate("dataImportExport.importJobPage.progress", {
+              done: String(processed),
+              total: String(job.totalCount),
+            })}
           </Typography>
         </Stack>
         <ImportJobProgressBar height={6} job={job} />

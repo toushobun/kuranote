@@ -6,11 +6,9 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { suishoujiImportMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { accountTypeOptions, type AccountType } from "internal/account";
 import { SectionCard } from "molecules/ui/SectionCard";
-
-const m = suishoujiImportMessages.accounts;
 
 type SuishoujiAccountTypeCardProps = {
   accounts: readonly { currency: string; key: string; name: string }[];
@@ -27,7 +25,9 @@ export function SuishoujiAccountTypeCard({
   return (
     <SectionCard>
       <Stack spacing={1.5}>
-        <Typography sx={{ fontWeight: 700 }}>{m.title}</Typography>
+        <Typography sx={{ fontWeight: 700 }}>
+          {translate("dataImportExport.suishoujiImport.accounts.title")}
+        </Typography>
         {accounts.map((account) => (
           <Stack
             key={account.key}
@@ -59,7 +59,10 @@ export function SuishoujiAccountTypeCard({
               slotProps={{
                 select: {
                   SelectDisplayProps: {
-                    "aria-label": m.typeLabel(account.name),
+                    "aria-label": translate(
+                      "dataImportExport.suishoujiImport.accounts.typeLabel",
+                      { name: account.name },
+                    ),
                   },
                 },
               }}

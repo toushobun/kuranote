@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { Fragment } from "react";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type { TransactionRecordMeta } from "internal/transaction";
 import { formatRecordMetaTime } from "utils/transactions";
 
@@ -15,16 +15,20 @@ import { receiptSectionSx } from "./receiptStyles";
 export function ReceiptRecordMeta({ meta }: { meta: TransactionRecordMeta }) {
   const rows = [
     {
-      label: m.recordMetaCreated,
+      label: translate("transactionStepFlow.flow.recordMetaCreated"),
       name: meta.createdByName,
       time: `${formatRecordMetaTime(meta.createdAt)}${
-        meta.importSource ? m.recordMetaImported[meta.importSource] : ""
+        meta.importSource
+          ? translate(
+              `transactionStepFlow.flow.recordMetaImported.${meta.importSource}`,
+            )
+          : ""
       }`,
     },
     ...(meta.updated
       ? [
           {
-            label: m.recordMetaUpdated,
+            label: translate("transactionStepFlow.flow.recordMetaUpdated"),
             name: meta.updated.byName,
             time: formatRecordMetaTime(meta.updated.at),
           },
@@ -35,7 +39,7 @@ export function ReceiptRecordMeta({ meta }: { meta: TransactionRecordMeta }) {
   return (
     <Box
       component="dl"
-      aria-label={m.recordMetaLabel}
+      aria-label={translate("transactionStepFlow.flow.recordMetaLabel")}
       sx={[
         receiptSectionSx,
         recordMetaSx,

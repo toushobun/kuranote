@@ -8,7 +8,7 @@ import {
   canAddPaymentRow,
   isPaymentAccountSelectable,
 } from "../TransactionPaymentFields/useTransactionPaymentFields";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { isValidMoneyText } from "utils/transactionAmountInput";
 import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { useReceiptIssueCheck } from "organisms/transactions/ReceiptParts/useReceiptIssueCheck";
@@ -115,7 +115,7 @@ export function useTransactionConfirmStep(
       ? [
           {
             id: "merchant",
-            message: m.selectMerchant,
+            message: translate("transactionStepFlow.flow.selectMerchant"),
             onClick: props.onMerchantClick,
           },
         ]
@@ -125,16 +125,26 @@ export function useTransactionConfirmStep(
           {
             id: "account",
             message: !form.selectedAccount
-              ? m.selectAccount(form.isIncomePayment)
+              ? translate("transactionStepFlow.flow.selectAccount", {
+                  income: String(form.isIncomePayment),
+                })
               : form.isMultiAccount && !form.paymentReconciliation.isBalanced
-                ? m.unbalanced(form.isIncomePayment)
-                : m.checkAccount,
+                ? translate("transactionStepFlow.flow.unbalanced", {
+                    income: String(form.isIncomePayment),
+                  })
+                : translate("transactionStepFlow.flow.checkAccount"),
             onClick: form.selectedAccount ? focusPayments : openAddPayment,
           },
         ]
       : []),
     ...(!form.itemSummaries.length
-      ? [{ id: "items", message: m.missingItems, onClick: form.openSheet }]
+      ? [
+          {
+            id: "items",
+            message: translate("transactionStepFlow.flow.missingItems"),
+            onClick: form.openSheet,
+          },
+        ]
       : []),
     ...(["refund", "reimbursement"] as const).flatMap((kind) => {
       const item = missingLinkedItems.find(
@@ -144,7 +154,10 @@ export function useTransactionConfirmStep(
         ? [
             {
               id: `originalExpense:${kind}`,
-              message: m.missingOriginalExpense(kind),
+              message: translate(
+                "transactionStepFlow.flow.missingOriginalExpense",
+                { kind },
+              ),
               onClick: () => form.openItemSheet(item.id),
             },
           ]
@@ -154,7 +167,9 @@ export function useTransactionConfirmStep(
       ? [
           {
             id: "decimals",
-            message: m.excessDecimals(excessDecimalItems.length),
+            message: translate("transactionStepFlow.flow.excessDecimals", {
+              count: String(excessDecimalItems.length),
+            }),
             onClick: () => props.onAmountItemChange(excessDecimalItems[0]!.id),
           },
         ]
@@ -164,8 +179,10 @@ export function useTransactionConfirmStep(
           {
             id: "invalidItems",
             message: missingAmounts.length
-              ? m.missingAmounts(missingAmounts.length)
-              : m.invalidItems,
+              ? translate("transactionStepFlow.flow.missingAmounts", {
+                  count: String(missingAmounts.length),
+                })
+              : translate("transactionStepFlow.flow.invalidItems"),
             onClick: () =>
               missingAmounts[0]
                 ? props.onAmountItemChange(missingAmounts[0].id)
@@ -177,7 +194,7 @@ export function useTransactionConfirmStep(
       ? [
           {
             id: "time",
-            message: m.invalidTime,
+            message: translate("transactionStepFlow.flow.invalidTime"),
             onClick: () => setEditor("time"),
           },
         ]

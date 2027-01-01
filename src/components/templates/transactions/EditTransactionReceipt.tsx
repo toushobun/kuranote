@@ -9,7 +9,7 @@ import {
 import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { mergeReceiptOptions } from "organisms/transactions/ReceiptCreationProvider/useReceiptCreationState";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type {
   FrequentMerchant,
   TransactionEditRestriction,
@@ -180,7 +180,7 @@ function EditTransactionReceipt({
         onValidationFailed={onValidationFailed}
         saving={saving || photos.savingPhotos}
         saveDisabled={saveDisabled}
-        submitLabel={m.saveEdit}
+        submitLabel={translate("transactionStepFlow.flow.saveEdit")}
         onMerchantClick={w.merchantPicker.openPicker}
         readOnly={readOnly}
         footer={

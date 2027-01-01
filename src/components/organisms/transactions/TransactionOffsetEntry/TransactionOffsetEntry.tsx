@@ -5,7 +5,7 @@ import ReceiptLongRounded from "@mui/icons-material/ReceiptLongRounded";
 import Alert from "@mui/material/Alert";
 import type { TransactionOffsetEntry } from "internal/transaction";
 import { formatTransactionMonthDay } from "utils/transactions";
-import { offsetEntryMessages } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { formatStepCurrencyAmount } from "../transactionStepFlowFormat";
 import { offsetEntryCandidates } from "./offsetEntryDraft";
 
@@ -23,7 +23,7 @@ export function TransactionOffsetEntryNotice() {
       icon={entry.kind === "refund" ? <UndoRounded /> : <ReceiptLongRounded />}
       sx={{ mb: 1.5 }}
     >
-      {offsetEntryMessages[entry.kind]}：
+      {translate(`transactionStepFlow.offsetEntry.${entry.kind}`)}：
       {candidate
         ? `${candidate.merchantName ?? ""} ${formatTransactionMonthDay(candidate.transactionAt)} ${candidate.note?.trim() || candidate.categoryName} ${formatStepCurrencyAmount(candidate.amount, candidate.accountCurrency)}`
         : ""}

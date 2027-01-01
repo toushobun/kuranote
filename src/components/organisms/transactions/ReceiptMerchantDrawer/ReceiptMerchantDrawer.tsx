@@ -3,10 +3,7 @@ import { useState } from "react";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { routePaths } from "config/paths";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
-import {
-  flowMessages as m,
-  pickerDrawerMessages,
-} from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { EmbeddedPageOverlay } from "molecules/ui/EmbeddedPageOverlay/EmbeddedPageOverlay";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
 import { MerchantStep } from "organisms/transactions/MerchantStep/MerchantStep";
@@ -36,7 +33,7 @@ export function ReceiptMerchantDrawer({
       open={picker.open}
       height="84dvh"
       suspended={picker.suspended}
-      title={m.merchantPickerTitle}
+      title={translate("transactionStepFlow.flow.merchantPickerTitle")}
       pickerSettings={{
         columns,
         pending,
@@ -44,7 +41,9 @@ export function ReceiptMerchantDrawer({
         ...(frequentCount !== undefined && changeFrequentCount
           ? {
               frequentCount: {
-                label: pickerDrawerMessages.frequentMerchantCount,
+                label: translate(
+                  "transactionStepFlow.pickerDrawer.frequentMerchantCount",
+                ),
                 value: frequentCount,
                 onChange: changeFrequentCount,
               },
@@ -52,7 +51,9 @@ export function ReceiptMerchantDrawer({
           : {}),
         actions: [
           {
-            label: pickerDrawerMessages.manageMerchants,
+            label: translate(
+              "transactionStepFlow.pickerDrawer.manageMerchants",
+            ),
             icon: <ListAltOutlinedIcon />,
             onClick: () => setManaging(true),
           },
@@ -70,8 +71,10 @@ export function ReceiptMerchantDrawer({
       {managing && (
         <EmbeddedPageOverlay
           href={routePaths.merchants}
-          title={pickerDrawerMessages.manageMerchants}
-          loadingLabel={pickerDrawerMessages.managementLoading}
+          title={translate("transactionStepFlow.pickerDrawer.manageMerchants")}
+          loadingLabel={translate(
+            "transactionStepFlow.pickerDrawer.managementLoading",
+          )}
           onClose={() => setManaging(false)}
         />
       )}

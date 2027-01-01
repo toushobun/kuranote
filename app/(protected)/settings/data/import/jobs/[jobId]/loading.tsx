@@ -2,10 +2,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
-import {
-  dataTransferBackMessages,
-  importJobPageMessages as m,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -16,14 +13,14 @@ export default function ImportJobLoading() {
       <SettingsPageLayout
         back={{
           href: routePaths.settingsDataImportJobs,
-          label: dataTransferBackMessages.backToHistory,
+          label: translate("dataImportExport.dataTransferBack.backToHistory"),
         }}
-        title={m.pageTitle}
+        title={translate("dataImportExport.importJobPage.pageTitle")}
       >
         <SectionCard>
           <Stack
             aria-busy="true"
-            aria-label={m.loading}
+            aria-label={translate("dataImportExport.importJobPage.loading")}
             role="status"
             spacing={1.5}
           >

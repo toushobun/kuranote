@@ -2,7 +2,7 @@
 import DialogContent from "@mui/material/DialogContent";
 import { useActionState, useState } from "react";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import {
   BackLayerScope,
   transactionBackLayerLevels,
@@ -82,8 +82,8 @@ function TransferReceiptFlowContent(
           disableEnterTransition
           disabled={saving}
           onClose={guard.requestClose}
-          closeLabel={m.close}
-          title={m.transferTitle}
+          closeLabel={translate("transactionStepFlow.flow.close")}
+          title={translate("transactionStepFlow.flow.transferTitle")}
           titleAction={
             <EntryMethodSwitchButton
               disabled={saving}

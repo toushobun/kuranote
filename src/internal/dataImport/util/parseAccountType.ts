@@ -1,5 +1,9 @@
-import { dataImportAccountTypeMessages } from "config/dataImportExportMessages";
-import { accountTypeOptions, type AccountType } from "internal/account";
+import { translate } from "i18n/translate";
+import {
+  accountTypeLabelsText,
+  accountTypeOptions,
+  type AccountType,
+} from "internal/account";
 
 export type ParseAccountTypeResult =
   | { ok: true; value: AccountType }
@@ -16,7 +20,10 @@ export function parseAccountType(
   const label = text.trim();
   if (!label) {
     return {
-      message: dataImportAccountTypeMessages.required(column),
+      message: translate("dataImportExport.dataImportAccountType.required", {
+        column,
+        accountTypes: accountTypeLabelsText,
+      }),
       ok: false,
     };
   }
@@ -26,7 +33,11 @@ export function parseAccountType(
   return option
     ? { ok: true, value: option.value }
     : {
-        message: dataImportAccountTypeMessages.invalid(column, label),
+        message: translate("dataImportExport.dataImportAccountType.invalid", {
+          column,
+          value: label,
+          accountTypes: accountTypeLabelsText,
+        }),
         ok: false,
       };
 }

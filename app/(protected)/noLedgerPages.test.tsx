@@ -5,7 +5,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "i18n/translate";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths } from "config/paths";
-import { flowMessages } from "config/transactionStepFlowMessages";
 import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import { LedgersActionStateTemplate } from "templates/ledgers/LedgersActionState";
 import { SettingsTemplate } from "templates/settings/Settings";
@@ -218,7 +217,9 @@ describe("无账本页面入口", () => {
       searchParams: Promise.resolve({ method: "transfer" }),
     });
 
-    expect(page.props.title).toBe(flowMessages.transferTitle);
+    expect(page.props.title).toBe(
+      translate("transactionStepFlow.flow.transferTitle"),
+    );
   });
 
   it("没有创建中账本时传递空摘要", async () => {

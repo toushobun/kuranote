@@ -16,7 +16,6 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useMemo, useState, type ElementType } from "react";
 
 import { translate } from "i18n/translate";
-import { dataImportExportPageMessages } from "config/dataImportExportMessages";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths, type AppRoutePath } from "config/paths";
 import {
@@ -95,7 +94,7 @@ function createSettingsEntryGroups(
           href: routePaths.settingsData,
           icon: ImportExportOutlinedIcon,
           kind: "link",
-          label: dataImportExportPageMessages.title,
+          label: translate("dataImportExport.page.title"),
         },
         {
           href: routePaths.settingsActivity,

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { flushSync } from "react-dom";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantStep.types";
 import type { TransactionAccountOption } from "types/transactions";
 import type { ReceiptCreationData } from "./ReceiptCreationProvider";
@@ -76,7 +76,9 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
         merchant,
         setMerchants,
         editor.onCreated,
-        m.merchantCreated(merchant.name),
+        translate("transactionStepFlow.flow.merchantCreated", {
+          name: merchant.name,
+        }),
       );
     },
     accountCreated: async (account: TransactionAccountOption) => {
@@ -85,7 +87,9 @@ export function useReceiptCreationState(data: ReceiptCreationData) {
         account,
         setAccounts,
         editor.onCreated,
-        m.accountCreated(account.name),
+        translate("transactionStepFlow.flow.accountCreated", {
+          name: account.name,
+        }),
       );
     },
   };

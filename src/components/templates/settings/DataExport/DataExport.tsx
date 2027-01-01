@@ -13,10 +13,6 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
-import {
-  dataExportPageMessages as messages,
-  dataTransferBackMessages,
-} from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
 import { FailureFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -55,15 +51,15 @@ export function DataExportTemplate({
     <SettingsPageLayout
       back={{
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       }}
-      title={messages.title}
+      title={translate("dataImportExport.dataExportPage.title")}
     >
       <Stack spacing={2.5}>
         <SectionCard>
           <Stack spacing={1.5}>
             <Typography sx={{ fontWeight: 700 }}>
-              {messages.scopeTitle}
+              {translate("dataImportExport.dataExportPage.scopeTitle")}
             </Typography>
             <ButtonBase
               aria-expanded={datesOpen}
@@ -84,7 +80,7 @@ export function DataExportTemplate({
               }}
             >
               <Typography variant="body2" sx={{ flexShrink: 0 }}>
-                {messages.dateRange}
+                {translate("dataImportExport.dataExportPage.dateRange")}
               </Typography>
               <Stack
                 direction="row"
@@ -92,7 +88,20 @@ export function DataExportTemplate({
                 sx={{ alignItems: "center", color: "text.secondary" }}
               >
                 <Typography variant="body2" sx={{ textAlign: "right" }}>
-                  {messages.dateSummary(startDate, endDate)}
+                  {startDate || endDate
+                    ? translate("dataImportExport.dataExportPage.dateSummary", {
+                        start:
+                          startDate ||
+                          translate(
+                            "dataImportExport.dataExportPage.unboundedDate",
+                          ),
+                        end:
+                          endDate ||
+                          translate(
+                            "dataImportExport.dataExportPage.unboundedDate",
+                          ),
+                      })
+                    : translate("dataImportExport.dataExportPage.allDates")}
                 </Typography>
                 <ChevronRightRoundedIcon fontSize="small" />
               </Stack>
@@ -103,7 +112,7 @@ export function DataExportTemplate({
                   fullWidth
                   size="small"
                   type="date"
-                  label={messages.startDate}
+                  label={translate("dataImportExport.dataExportPage.startDate")}
                   value={startDate}
                   onChange={(event) => setStartDate(event.target.value)}
                   disabled={isExporting}
@@ -113,11 +122,15 @@ export function DataExportTemplate({
                   fullWidth
                   size="small"
                   type="date"
-                  label={messages.endDate}
+                  label={translate("dataImportExport.dataExportPage.endDate")}
                   value={endDate}
                   error={invalidDateRange}
                   helperText={
-                    invalidDateRange ? messages.invalidDateRange : undefined
+                    invalidDateRange
+                      ? translate(
+                          "dataImportExport.dataExportPage.invalidDateRange",
+                        )
+                      : undefined
                   }
                   onChange={(event) => setEndDate(event.target.value)}
                   disabled={isExporting}
@@ -126,10 +139,12 @@ export function DataExportTemplate({
               </Stack>
             ) : invalidDateRange ? (
               <Typography variant="caption" color="error">
-                {messages.invalidDateRange}
+                {translate("dataImportExport.dataExportPage.invalidDateRange")}
               </Typography>
             ) : null}
-            <Typography variant="body2">{messages.recordTypesTitle}</Typography>
+            <Typography variant="body2">
+              {translate("dataImportExport.dataExportPage.recordTypesTitle")}
+            </Typography>
             <Stack
               direction="row"
               useFlexGap
@@ -144,7 +159,9 @@ export function DataExportTemplate({
                       key={type}
                       role="checkbox"
                       aria-checked={selected}
-                      label={messages.recordTypes[type]}
+                      label={translate(
+                        `dataImportExport.dataExportPage.recordTypes.${type}`,
+                      )}
                       icon={
                         selected ? (
                           <CheckCircleRoundedIcon />
@@ -175,11 +192,11 @@ export function DataExportTemplate({
                   onChange={(_, checked) => setIncludePhotos(checked)}
                 />
               }
-              label={messages.includePhotos}
+              label={translate("dataImportExport.dataExportPage.includePhotos")}
             />
             {includePhotos ? (
               <Typography color="textSecondary" variant="body2">
-                {messages.photoSizeHint}
+                {translate("dataImportExport.dataExportPage.photoSizeHint")}
               </Typography>
             ) : null}
           </Stack>
@@ -192,21 +209,28 @@ export function DataExportTemplate({
           variant="contained"
           fullWidth
         >
-          {messages.button}
+          {translate("dataImportExport.dataExportPage.button")}
         </ActionButton>
         {photoProgress ? (
           <Typography role="status" color="textSecondary" variant="body2">
-            {messages.photoProgress(photoProgress.done, photoProgress.total)}
+            {translate("dataImportExport.dataExportPage.photoProgress", {
+              done: String(photoProgress.done),
+              total: String(photoProgress.total),
+            })}
           </Typography>
         ) : null}
         {downloadedFile ? (
-          <Alert severity="success">{messages.success(downloadedFile)}</Alert>
+          <Alert severity="success">
+            {translate("dataImportExport.dataExportPage.success", {
+              fileName: downloadedFile,
+            })}
+          </Alert>
         ) : null}
       </Stack>
       <FailureFeedbackDialog
         open={error !== null}
         onClose={closeError}
-        title={messages.failureTitle}
+        title={translate("dataImportExport.dataExportPage.failureTitle")}
         description={error}
       />
     </SettingsPageLayout>

@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { importJobMessages } from "internal/dataImport";
-import { importJobPageMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import {
   makeFinishedImportJobView,
   makeImportJobView,
@@ -250,7 +250,9 @@ describe("ImportJobProgressTemplate", () => {
       loadJobAction,
     });
     expect(
-      screen.getByText(importJobPageMessages.stopSettlingHint),
+      screen.getByText(
+        translate("dataImportExport.importJobPage.stopSettlingHint"),
+      ),
     ).toBeVisible();
 
     await act(async () => {
@@ -258,7 +260,9 @@ describe("ImportJobProgressTemplate", () => {
     });
     expect(loadJobAction).toHaveBeenCalledTimes(1);
     expect(
-      screen.queryByText(importJobPageMessages.stopSettlingHint),
+      screen.queryByText(
+        translate("dataImportExport.importJobPage.stopSettlingHint"),
+      ),
     ).not.toBeInTheDocument();
 
     await act(async () => {
@@ -270,8 +274,14 @@ describe("ImportJobProgressTemplate", () => {
   it("部分失败时分开显示可以直接重试与需要先修改的行", () => {
     renderTemplate({ initialJob: makeFinishedImportJobView() });
 
-    expect(screen.getByText(importJobPageMessages.retryableTag)).toBeVisible();
-    expect(screen.getByText(importJobPageMessages.needsFixTag)).toBeVisible();
+    expect(
+      screen.getByText(
+        translate("dataImportExport.importJobPage.retryableTag"),
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(translate("dataImportExport.importJobPage.needsFixTag")),
+    ).toBeVisible();
     expect(
       screen.getByText("第 77 行：该条记录的小票照片上传失败，未创建记录。"),
     ).toBeVisible();

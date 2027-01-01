@@ -13,7 +13,6 @@ import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
 import { TransactionItemAmountDrawer } from "../TransactionItemAmountDrawer/TransactionItemAmountDrawer";
 import { formatUnsignedCurrencyAmount } from "utils/transactions";
-import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
 import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
@@ -30,10 +29,8 @@ import {
   pickerDrawerDoneButtonSx,
 } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
-import {
-  pickerDrawerMessages,
-  transactionItemPickerMessages,
-} from "config/transactionStepFlowMessages";
+import { transactionItemTypeIds } from "@/constants/transactionEntryMethods";
+import { translate } from "i18n/translate";
 import {
   isLinkCandidateSettled,
   type TransactionSpecialStatus,
@@ -302,10 +299,12 @@ export function TransactionItemPickerDrawer({
       <PickerDrawerHeader
         title={
           editingItemId === null || pendingLink
-            ? transactionItemPickerMessages.addTitle
-            : transactionItemPickerMessages.editTitle
+            ? translate("transactionStepFlow.transactionItemPicker.addTitle")
+            : translate("transactionStepFlow.transactionItemPicker.editTitle")
         }
-        closeLabel={transactionItemPickerMessages.close}
+        closeLabel={translate(
+          "transactionStepFlow.transactionItemPicker.close",
+        )}
         onClose={closeDrawer}
         settings={
           isLinkedMode
@@ -316,7 +315,9 @@ export function TransactionItemPickerDrawer({
                 onColumnsChange: changeColumns,
                 actions: [
                   {
-                    label: pickerDrawerMessages.manageCategories,
+                    label: translate(
+                      "transactionStepFlow.pickerDrawer.manageCategories",
+                    ),
                     icon: <ListAltOutlinedIcon />,
                     onClick: () => setManaging(true),
                   },
@@ -338,7 +339,9 @@ export function TransactionItemPickerDrawer({
         }
       >
         <ToggleButtonGroup
-          aria-label={transactionItemPickerMessages.typeTitle}
+          aria-label={translate(
+            "transactionStepFlow.transactionItemPicker.typeTitle",
+          )}
           exclusive
           fullWidth
           onChange={(_, value: TransactionItemPickerMode | null) => {
@@ -348,15 +351,22 @@ export function TransactionItemPickerDrawer({
           sx={typeToggleGroupSx}
           value={pickerMode}
         >
-          {transactionItemPickerMessages.typeOptions
+          {transactionItemTypeIds
             .filter(
-              ({ id }) =>
+              (id) =>
                 specialStatusEnabled ||
                 (id !== "refund" && id !== "reimbursement"),
             )
-            .map(({ id: mode, label }) => (
+            .map((mode) => (
               <ToggleButton
-                aria-label={transactionItemPickerMessages.typeLabel(label)}
+                aria-label={translate(
+                  "transactionStepFlow.transactionItemPicker.typeLabel",
+                  {
+                    label: translate(
+                      `transactionStepFlow.transactionItemPicker.typeLabels.${mode}`,
+                    ),
+                  },
+                )}
                 disabled={
                   (pickerModeLocked && mode !== pickerMode) ||
                   (multiAccount && mode !== "expense")
@@ -364,7 +374,9 @@ export function TransactionItemPickerDrawer({
                 key={mode}
                 value={mode}
               >
-                {label}
+                {translate(
+                  `transactionStepFlow.transactionItemPicker.typeLabels.${mode}`,
+                )}
               </ToggleButton>
             ))}
         </ToggleButtonGroup>
@@ -400,7 +412,9 @@ export function TransactionItemPickerDrawer({
           <>
             <Box sx={{ flexShrink: 0, mb: 1, mt: 1.5 }}>
               <PickerSearchField
-                placeholder={transactionItemPickerMessages.searchCategory}
+                placeholder={translate(
+                  "transactionStepFlow.transactionItemPicker.searchCategory",
+                )}
                 value={searchText}
                 onChange={setSearchText}
               />
@@ -444,7 +458,9 @@ export function TransactionItemPickerDrawer({
               <SearchNoResults />
             ) : (
               <Typography color="textSecondary">
-                {transactionItemPickerMessages.missingCategories}
+                {translate(
+                  "transactionStepFlow.transactionItemPicker.missingCategories",
+                )}
               </Typography>
             )}
 
@@ -479,7 +495,9 @@ export function TransactionItemPickerDrawer({
         )}
         {crossCurrency && pickerRateMissing ? (
           <Alert severity="error" sx={{ mt: 1.5 }}>
-            {m.exchangeRateMissing}
+            {translate(
+              "transactionStepFlow.transactionLinkCandidate.exchangeRateMissing",
+            )}
           </Alert>
         ) : null}
         {crossCurrency && pickerRateFailed ? (
@@ -488,11 +506,15 @@ export function TransactionItemPickerDrawer({
             sx={{ mt: 1.5 }}
             action={
               <Button size="small" onClick={onRetryLinkRate}>
-                {m.retryExchangeRate}
+                {translate(
+                  "transactionStepFlow.transactionLinkCandidate.retryExchangeRate",
+                )}
               </Button>
             }
           >
-            {m.exchangeRateFailed}
+            {translate(
+              "transactionStepFlow.transactionLinkCandidate.exchangeRateFailed",
+            )}
           </Alert>
         ) : null}
       </Box>
@@ -513,58 +535,85 @@ export function TransactionItemPickerDrawer({
             <Stack>
               <Typography sx={{ fontWeight: 800 }}>
                 {pickerMode === "refund"
-                  ? m.refundAmount
-                  : m.reimbursementAmount}
+                  ? translate(
+                      "transactionStepFlow.transactionLinkCandidate.refundAmount",
+                    )
+                  : translate(
+                      "transactionStepFlow.transactionLinkCandidate.reimbursementAmount",
+                    )}
               </Typography>
               <Typography variant="caption" color="textSecondary">
                 {crossCurrency && preview
-                  ? m.crossCurrencyConverted(
-                      formatUnsignedCurrencyAmount(
-                        preview.convertedAmount,
-                        amountCurrency,
-                      ),
-                      formattedRate
-                        ? m.crossCurrencyRate(
-                            formattedRate.date,
-                            formattedRate.base,
-                            formattedRate.value,
-                            formattedRate.quote,
-                          )
-                        : "",
+                  ? translate(
+                      "transactionStepFlow.transactionLinkCandidate.crossCurrencyConverted",
+                      {
+                        amount: formatUnsignedCurrencyAmount(
+                          preview.convertedAmount,
+                          amountCurrency,
+                        ),
+                        rate: formattedRate
+                          ? translate(
+                              "transactionStepFlow.transactionLinkCandidate.crossCurrencyRate",
+                              {
+                                date: formattedRate.date,
+                                base: formattedRate.base,
+                                rate: formattedRate.value,
+                                quote: formattedRate.quote,
+                              },
+                            )
+                          : "",
+                      },
                     )
                   : crossCurrency && pickerRatePending
-                    ? m.exchangeRateLoading
+                    ? translate(
+                        "transactionStepFlow.transactionLinkCandidate.exchangeRateLoading",
+                      )
                     : adjustedSelectedCandidate
                       ? selectedIsSettled
-                        ? m.settledHint(pickerMode)
+                        ? translate(
+                            "transactionStepFlow.transactionLinkCandidate.settledHint",
+                            { kind: pickerMode },
+                          )
                         : surplusAmount > 0
-                          ? m.remainingWithSurplus(
-                              pickerMode,
-                              formatUnsignedCurrencyAmount(
-                                adjustedSelectedCandidate.remainingRefundableAmount,
-                                amountCurrency,
-                              ),
-                              formatUnsignedCurrencyAmount(
-                                String(surplusAmount),
-                                amountCurrency,
-                              ),
+                          ? translate(
+                              "transactionStepFlow.transactionLinkCandidate.remainingWithSurplus",
+                              {
+                                kind: pickerMode,
+                                remaining: formatUnsignedCurrencyAmount(
+                                  adjustedSelectedCandidate.remainingRefundableAmount,
+                                  amountCurrency,
+                                ),
+                                surplus: formatUnsignedCurrencyAmount(
+                                  String(surplusAmount),
+                                  amountCurrency,
+                                ),
+                              },
                             )
-                          : m.remaining(
-                              pickerMode,
-                              formatUnsignedCurrencyAmount(
-                                adjustedSelectedCandidate.remainingRefundableAmount,
-                                amountCurrency,
-                              ),
+                          : translate(
+                              "transactionStepFlow.transactionLinkCandidate.remaining",
+                              {
+                                kind: pickerMode,
+                                amount: formatUnsignedCurrencyAmount(
+                                  adjustedSelectedCandidate.remainingRefundableAmount,
+                                  amountCurrency,
+                                ),
+                              },
                             )
-                      : m.selectFirst(pickerMode)}
+                      : translate(
+                          "transactionStepFlow.transactionLinkCandidate.selectFirst",
+                          { kind: pickerMode },
+                        )}
               </Typography>
               {crossCurrency && preview && surplusAmount > 0 ? (
                 <Typography variant="caption" color="textSecondary">
-                  {m.crossCurrencySurplus(
-                    formatUnsignedCurrencyAmount(
-                      preview.businessNetAmount,
-                      selectedAccountCurrency ?? "",
-                    ),
+                  {translate(
+                    "transactionStepFlow.transactionLinkCandidate.crossCurrencySurplus",
+                    {
+                      amount: formatUnsignedCurrencyAmount(
+                        preview.businessNetAmount,
+                        selectedAccountCurrency ?? "",
+                      ),
+                    },
                   )}
                 </Typography>
               ) : null}
@@ -583,7 +632,9 @@ export function TransactionItemPickerDrawer({
                       selectedAccountCurrency ??
                         selectedCandidate.accountCurrency,
                     )
-                  : m.unselectedAmount}
+                  : translate(
+                      "transactionStepFlow.transactionLinkCandidate.unselectedAmount",
+                    )}
               </Typography>
               {selectedCandidate ? (
                 <EditRoundedIcon sx={{ color: "primary.main", fontSize: 18 }} />
@@ -606,8 +657,8 @@ export function TransactionItemPickerDrawer({
             }
           >
             {editingItemId === null || pendingLink
-              ? transactionItemPickerMessages.cancel
-              : transactionItemPickerMessages.remove}
+              ? translate("transactionStepFlow.transactionItemPicker.cancel")
+              : translate("transactionStepFlow.transactionItemPicker.remove")}
           </Button>
           <PrimaryActionButton
             disabled={
@@ -619,14 +670,22 @@ export function TransactionItemPickerDrawer({
             sx={pickerDrawerDoneButtonSx}
           >
             {editingItemId === null || pendingLink
-              ? transactionItemPickerMessages.confirm
-              : transactionItemPickerMessages.saveEdit}
+              ? translate("transactionStepFlow.transactionItemPicker.confirm")
+              : translate("transactionStepFlow.transactionItemPicker.saveEdit")}
           </PrimaryActionButton>
         </Stack>
       </Box>
       <TransactionItemAmountDrawer
         open={amountOpen && open && isLinkedMode && Boolean(selectedCandidate)}
-        title={pickerMode === "refund" ? m.refundAmount : m.reimbursementAmount}
+        title={
+          pickerMode === "refund"
+            ? translate(
+                "transactionStepFlow.transactionLinkCandidate.refundAmount",
+              )
+            : translate(
+                "transactionStepFlow.transactionLinkCandidate.reimbursementAmount",
+              )
+        }
         currency={
           selectedAccountCurrency ?? selectedCandidate?.accountCurrency ?? "JPY"
         }
@@ -640,8 +699,10 @@ export function TransactionItemPickerDrawer({
       {managing && (
         <EmbeddedPageOverlay
           href={routePaths.categories}
-          title={pickerDrawerMessages.manageCategories}
-          loadingLabel={pickerDrawerMessages.managementLoading}
+          title={translate("transactionStepFlow.pickerDrawer.manageCategories")}
+          loadingLabel={translate(
+            "transactionStepFlow.pickerDrawer.managementLoading",
+          )}
           onClose={() => setManaging(false)}
         />
       )}

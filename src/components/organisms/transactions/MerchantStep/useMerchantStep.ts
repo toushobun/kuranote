@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { defaultFrequentMerchantCount } from "internal/user";
 import { matchMerchantKeyword } from "utils/merchants";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type { MerchantStepProps } from "./MerchantStep.types";
 
 export function useMerchantStep({
@@ -48,8 +48,8 @@ export function useMerchantStep({
   const sections = [
     {
       key: "frequent",
-      label: m.frequentShort,
-      title: m.frequent,
+      label: translate("transactionStepFlow.flow.frequentShort"),
+      title: translate("transactionStepFlow.flow.frequent"),
       icon: undefined,
       merchants: frequent,
     },
@@ -64,8 +64,8 @@ export function useMerchantStep({
     })),
     {
       key: "other",
-      label: m.otherMerchants,
-      title: m.otherMerchants,
+      label: translate("transactionStepFlow.flow.otherMerchants"),
+      title: translate("transactionStepFlow.flow.otherMerchants"),
       icon: undefined,
       merchants: unique.filter((merchant) => merchant.tags.length === 0),
     },

@@ -10,13 +10,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import { suishoujiImportMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import type { SuishoujiSimilarMerchantGroup } from "internal/dataImport";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { designTokens } from "theme/theme";
 import { appZIndex } from "theme/zIndex";
-
-const m = suishoujiImportMessages.similarMerchantDrawer;
 
 type SuishoujiSimilarMerchantDrawerProps = {
   groups: readonly SuishoujiSimilarMerchantGroup[];
@@ -54,8 +52,15 @@ function createDraft(
 
 function nameLabel(name: SuishoujiSimilarMerchantGroup["names"][number]) {
   return [
-    name.rowCount > 0 && m.count(name.rowCount),
-    name.existing && m.existing,
+    name.rowCount > 0 &&
+      translate(
+        "dataImportExport.suishoujiImport.similarMerchantDrawer.count",
+        { count: String(name.rowCount) },
+      ),
+    name.existing &&
+      translate(
+        "dataImportExport.suishoujiImport.similarMerchantDrawer.existing",
+      ),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -90,20 +95,35 @@ function GroupCard({
           <Checkbox
             checked={checked}
             onChange={onToggle}
-            slotProps={{ input: { "aria-label": m.mergeAriaLabel(names) } }}
+            slotProps={{
+              input: {
+                "aria-label": translate(
+                  "dataImportExport.suishoujiImport.similarMerchantDrawer.mergeAriaLabel",
+                  { names },
+                ),
+              },
+            }}
           />
         }
-        label={<Typography sx={{ fontWeight: 700 }}>{m.mergeLabel}</Typography>}
+        label={
+          <Typography sx={{ fontWeight: 700 }}>
+            {translate(
+              "dataImportExport.suishoujiImport.similarMerchantDrawer.mergeLabel",
+            )}
+          </Typography>
+        }
       />
       <Typography
         color="textSecondary"
         sx={{ display: "block", mb: 0.5 }}
         variant="caption"
       >
-        {m.nameTitle}
+        {translate(
+          "dataImportExport.suishoujiImport.similarMerchantDrawer.nameTitle",
+        )}
       </Typography>
       <RadioGroup
-        aria-label={`${m.nameTitle}：${names}`}
+        aria-label={`${translate("dataImportExport.suishoujiImport.similarMerchantDrawer.nameTitle")}：${names}`}
         onChange={(event) => onChoose(event.target.value)}
         value={chosen}
       >
@@ -182,7 +202,9 @@ export function SuishoujiSimilarMerchantDrawer({
   return (
     <BottomEditorDrawer
       zIndex={appZIndex.bottomSheet}
-      closeLabel={m.close}
+      closeLabel={translate(
+        "dataImportExport.suishoujiImport.similarMerchantDrawer.close",
+      )}
       footer={
         <Button
           fullWidth
@@ -190,12 +212,16 @@ export function SuishoujiSimilarMerchantDrawer({
           sx={{ borderRadius: `${designTokens.radius.full}px` }}
           variant="contained"
         >
-          {m.confirm}
+          {translate(
+            "dataImportExport.suishoujiImport.similarMerchantDrawer.confirm",
+          )}
         </Button>
       }
       onClose={onClose}
       open={open}
-      title={m.title}
+      title={translate(
+        "dataImportExport.suishoujiImport.similarMerchantDrawer.title",
+      )}
     >
       <Stack spacing={1.5}>
         <Stack

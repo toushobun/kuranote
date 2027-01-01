@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { NewTransactionStepFlow } from "templates/transactions/NewTransactionStepFlow";
 import {
   transactionEntryStoryDecorators,
@@ -68,8 +68,10 @@ async function saveCreation(context: Canvas, kind: "merchant" | "account") {
   const feedback = await body.findByRole("status");
   await expect(feedback).toHaveTextContent(
     kind === "merchant"
-      ? m.merchantCreated("全家")
-      : m.accountCreated("家庭现金"),
+      ? translate("transactionStepFlow.flow.merchantCreated", { name: "全家" })
+      : translate("transactionStepFlow.flow.accountCreated", {
+          name: "家庭现金",
+        }),
   );
   await expect(feedback).toBeVisible();
   await expect(feedback.closest(".MuiSnackbar-root")?.parentElement).toBe(
@@ -99,7 +101,11 @@ export const MerchantUnsavedConfirmation: Story = {
     await openMerchant(context);
     const body = within(context.canvasElement.ownerDocument.body);
     await userEvent.type(await body.findByLabelText(/商家名称/), "商家草稿");
-    await userEvent.click(body.getByRole("button", { name: m.creationClose }));
+    await userEvent.click(
+      body.getByRole("button", {
+        name: translate("transactionStepFlow.flow.creationClose"),
+      }),
+    );
     const confirmation = await body.findByRole("dialog", { name: "尚未保存" });
     await expect(confirmation).toBeVisible();
     await expect(confirmation.closest(".MuiDialog-root")?.parentElement).toBe(
