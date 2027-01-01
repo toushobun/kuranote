@@ -129,12 +129,13 @@ select throws_ok(
   '客户端不能伪造系统分类标识'
 );
 
-select lives_ok(
+select throws_ok(
   $$update public.category
        set sort_order = sort_order + 1
      where ledger_id = '00000000-0000-4000-8000-000000000032'
        and system_key = 'refund'$$,
-  '系统分类可随同级分类排序，但不可编辑身份和元数据'
+  '22023', 'category_system_locked',
+  '系统分类只读，排序也固定（#835 追加）'
 );
 
 select is(

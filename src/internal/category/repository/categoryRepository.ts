@@ -47,6 +47,8 @@ export type CategorySibling = {
   id: string;
   name: string;
   sortOrder: number;
+  /** 系统分类（#835 追加：排序固定在最后，新分类的排序号不看它们）。 */
+  systemKey?: string | null;
 };
 
 export type CategoryData = {
@@ -597,7 +599,7 @@ export function createSupabaseCategoryRepository(
     async listActiveSiblings(scope) {
       let query = supabase
         .from("category")
-        .select("id, name, icon_name, sort_order")
+        .select("id, name, icon_name, sort_order, system_key")
         .eq("ledger_id", scope.ledgerId)
         .eq("type", scope.type)
         .eq("is_archived", false);
@@ -627,6 +629,7 @@ export function createSupabaseCategoryRepository(
         id: row.id,
         name: row.name,
         sortOrder: Number(row.sort_order ?? 0),
+        systemKey: row.system_key,
       }));
     },
 

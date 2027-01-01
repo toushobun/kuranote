@@ -109,7 +109,8 @@ function CategoryGroupActions({
   canManage: boolean;
   category: Category;
   detailHref: string;
-  handleProps: SortableHandleProps;
+  /** 不传时只能进详情（系统分类只读、不能排序）。 */
+  handleProps?: SortableHandleProps;
   onEdit: (category: Category) => void;
 }) {
   return (
@@ -125,7 +126,7 @@ function CategoryGroupActions({
       >
         <InsertChartOutlinedRoundedIcon fontSize="small" />
       </IconButton>
-      {canManage ? (
+      {canManage && handleProps ? (
         <CategoryGroupEditActions
           category={category}
           handleProps={handleProps}
@@ -147,16 +148,14 @@ function CategoryGroupEditActions({
 }) {
   return (
     <>
-      {!category.system_key ? (
-        <EditIconButton
-          aria-label={translate("category.page.editLabel", {
-            name: category.name,
-          })}
-          icon={<EditRoundedIcon fontSize="small" />}
-          onClick={() => onEdit(category)}
-          size="small"
-        />
-      ) : null}
+      <EditIconButton
+        aria-label={translate("category.page.editLabel", {
+          name: category.name,
+        })}
+        icon={<EditRoundedIcon fontSize="small" />}
+        onClick={() => onEdit(category)}
+        size="small"
+      />
       <SortableDragHandle handleProps={handleProps} name={category.name} />
     </>
   );
@@ -172,11 +171,6 @@ function CategoryGroupCaption({
 }) {
   return (
     <>
-      {category.system_key ? (
-        <Typography color="textSecondary" variant="caption">
-          {translate("category.system.badge")}
-        </Typography>
-      ) : null}
       {dropHint ? (
         <Typography
           color="primary"
@@ -212,6 +206,78 @@ const childOverlaySx = {
   boxShadow: 3,
   px: 1,
 } as const;
+
+/**
+ * 系统分类（特殊收入、手续费、税费、优惠抵扣等）：只读，固定排在最后，
+ * 没有编辑和拖动，只能展开看小分类、进分类详情。
+ */
+function SystemCategoryGroups({
+  canManage,
+  categories,
+  detailHrefOf,
+  expandedIds,
+  onToggle,
+  selecting,
+}: {
+  canManage: boolean;
+  categories: CategoryTreeItem[];
+  detailHrefOf: (category: Category) => string;
+  expandedIds: ReadonlySet<string>;
+  onToggle: (id: string) => void;
+  selecting: boolean;
+}) {
+  return (
+    <Stack component="section" spacing={1}>
+      <Typography
+        color="textSecondary"
+        component="h2"
+        sx={{ fontWeight: 700, px: 1 }}
+        variant="body2"
+      >
+        {translate("category.system.sectionTitle")}
+      </Typography>
+      <DataItemCardList>
+        {categories.map((category) => (
+          <ExpandableGroupCard
+            actions={
+              selecting ? null : (
+                <CategoryGroupActions
+                  canManage={canManage}
+                  category={category}
+                  detailHref={detailHrefOf(category)}
+                  onEdit={() => {}}
+                />
+              )
+            }
+            caption={<CategoryGroupCaption category={category} />}
+            expanded={expandedIds.has(category.id)}
+            icon={category.icon_name}
+            iconBackground={transactionFlowColors[category.type].background}
+            key={category.id}
+            name={category.name}
+            onToggle={() => onToggle(category.id)}
+          >
+            {category.children.length > 0 ? (
+              category.children.map((child) => (
+                <CategoryRow
+                  canManageCategories={canManage}
+                  category={child}
+                  detailHref={detailHrefOf(child)}
+                  key={child.id}
+                  onEdit={() => {}}
+                />
+              ))
+            ) : (
+              <ExpandableGroupEmptyText>
+                {translate("category.page.childEmpty")}
+              </ExpandableGroupEmptyText>
+            )}
+          </ExpandableGroupCard>
+        ))}
+      </DataItemCardList>
+    </Stack>
+  );
+}
 
 export function CategoryList({
   archiveCategoryAction,
@@ -266,6 +332,13 @@ export function CategoryList({
   });
   const expansion = useGroupExpansion(`categories:${ledgerId}`);
   const canEdit = canManageCategories && !selecting;
+  // 系统分类只读、不能拖动，统一放在最后（#835 追加）。
+  const userRoots = visibleCategories.filter(
+    (category) => !category.system_key,
+  );
+  const systemRoots = visibleCategories.filter(
+    (category) => category.system_key,
+  );
   const childById = new Map(
     visibleCategories.flatMap((category) =>
       category.children.map((child) => [child.id, child] as const),
@@ -350,11 +423,11 @@ export function CategoryList({
               </Box>
             ) : null;
           }}
-          roots={visibleCategories}
+          roots={userRoots}
         >
           {({ childIdsOf, draggingChildId, draggingRoots, dropParentId }) => (
             <DataItemCardList>
-              {visibleCategories.map((category) => {
+              {userRoots.map((category) => {
                 const childIds = childIdsOf(category.id);
                 const isDropTarget = dropParentId === category.id;
                 return (
@@ -450,6 +523,17 @@ export function CategoryList({
           )}
         </CategoryTreeDnd>
       )}
+
+      {!isSearching && systemRoots.length > 0 ? (
+        <SystemCategoryGroups
+          canManage={canEdit}
+          categories={systemRoots}
+          detailHrefOf={detailHrefOf}
+          expandedIds={expansion.expandedIds}
+          onToggle={expansion.toggle}
+          selecting={selecting}
+        />
+      ) : null}
 
       <KeyboardAwareDialog
         fullWidth

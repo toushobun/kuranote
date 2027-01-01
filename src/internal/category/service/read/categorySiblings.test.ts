@@ -63,4 +63,19 @@ describe("categorySiblings", () => {
   it("没有同级分类时从默认排序值 10 开始", () => {
     expect(getNextCategorySortOrder([])).toBe(10);
   });
+
+  it("系统分类固定在最后，不参与新分类的排序号（#835）", () => {
+    expect(
+      getNextCategorySortOrder([
+        { iconName: null, id: "food", name: "餐饮", sortOrder: 20 },
+        {
+          iconName: "tax",
+          id: "tax",
+          name: "税费",
+          sortOrder: 99998,
+          systemKey: "consumption_tax",
+        },
+      ]),
+    ).toBe(30);
+  });
 });

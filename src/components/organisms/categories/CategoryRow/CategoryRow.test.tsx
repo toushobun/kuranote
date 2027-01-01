@@ -57,7 +57,7 @@ describe("CategoryRow", () => {
     expect(onPointerDown).toHaveBeenCalledOnce();
   });
 
-  it("系统分类显示「系统」，能看统计、不能编辑但能排序", () => {
+  it("系统分类能看统计，不能编辑也不能排序（#835）", () => {
     render(
       <CategoryRow
         canManageCategories
@@ -68,14 +68,11 @@ describe("CategoryRow", () => {
       />,
     );
 
-    expect(screen.getByText("系统")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "编辑手续费" })).toBeNull();
     expect(
       screen.getByRole("link", { name: "手续费的统计" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "调整手续费排序" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "调整手续费排序" })).toBeNull();
   });
 
   it("只读时只能看统计，不能编辑也不能排序", () => {
