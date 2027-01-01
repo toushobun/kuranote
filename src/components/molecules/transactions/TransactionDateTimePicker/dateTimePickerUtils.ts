@@ -1,4 +1,5 @@
-import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
+import { translate } from "i18n/translate";
+import { weekdayKeys } from "utils/weekday";
 
 export type CalendarDay = {
   date: Date;
@@ -30,29 +31,36 @@ export function buildCalendarDays(visibleMonth: Date): (CalendarDay | null)[] {
 }
 
 export function formatAccessibleDate(date: Date) {
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+  return translate("transactionDateTimePicker.accessibleDate", {
+    day: String(date.getDate()),
+    month: String(date.getMonth() + 1),
+    year: String(date.getFullYear()),
+  });
 }
 
 export function formatDateOnlyLabel(date: string, today: string) {
   const parsedDate = parseDateValue(date);
 
-  if (!parsedDate) return "请选择日期";
+  if (!parsedDate) return translate("transactionDateTimePicker.noDate");
 
   return date === today
-    ? `${messages.today} ${pad(parsedDate.getMonth() + 1)}月${pad(
-        parsedDate.getDate(),
-      )}日`
-    : `${parsedDate.getFullYear()}年${pad(parsedDate.getMonth() + 1)}月${pad(
-        parsedDate.getDate(),
-      )}日`;
+    ? translate("transactionDateTimePicker.todayDate", {
+        day: pad(parsedDate.getDate()),
+        month: pad(parsedDate.getMonth() + 1),
+      })
+    : translate("transactionDateTimePicker.accessibleDate", {
+        day: pad(parsedDate.getDate()),
+        month: pad(parsedDate.getMonth() + 1),
+        year: String(parsedDate.getFullYear()),
+      });
 }
 
 export function formatDateTimeLabel(date: string, time: string, today: string) {
   const dateLabel = formatDateOnlyLabel(date, today);
 
-  if (dateLabel === "请选择日期") return dateLabel;
-
-  return `${dateLabel} ${formatTimeDisplay(time)}`;
+  return parseDateValue(date)
+    ? `${dateLabel} ${formatTimeDisplay(time)}`
+    : dateLabel;
 }
 
 export function formatDateValue(date: Date) {
@@ -65,7 +73,12 @@ export function formatFullDateLabel(value: string) {
   const date = parseDateValue(value);
   if (!date) return value;
 
-  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 星期${"日一二三四五六"[date.getDay()]}`;
+  return translate("transactionDateTimePicker.fullDateWithWeekday", {
+    day: String(date.getDate()),
+    month: String(date.getMonth() + 1),
+    weekday: weekdayKeys[date.getDay()],
+    year: String(date.getFullYear()),
+  });
 }
 
 export function formatTimeDisplay(value: string) {

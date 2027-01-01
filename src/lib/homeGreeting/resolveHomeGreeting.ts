@@ -8,7 +8,7 @@ import {
   timeSlotGreetings,
   type HolidayCountdownDays,
   type HomeGreetingText,
-} from "config/homeGreetingMessages";
+} from "lib/homeGreeting/greetingCopy";
 import { translate } from "i18n/translate";
 import type { HolidayOccurrence } from "lib/homeGreeting/holidayCalendar";
 import { getDateKeyInTimeZone, shiftDateKey } from "utils/transactions";

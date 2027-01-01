@@ -9,7 +9,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
+import { translate } from "i18n/translate";
 
 import { formatFullDateLabel } from "./dateTimePickerUtils";
 
@@ -71,7 +71,7 @@ export function DateSettingRow({
         }}
       >
         <IconButton
-          aria-label={messages.previousMonth}
+          aria-label={translate("transactionDateTimePicker.previousMonth")}
           onClick={onMonthPrev}
           size="small"
         >
@@ -79,7 +79,7 @@ export function DateSettingRow({
         </IconButton>
         <Button
           aria-expanded={monthPickerOpen}
-          aria-label={messages.monthPickerLabel}
+          aria-label={translate("transactionDateTimePicker.monthPickerLabel")}
           endIcon={
             monthPickerOpen ? (
               <KeyboardArrowUpIcon />
@@ -97,10 +97,13 @@ export function DateSettingRow({
             minHeight: 36,
           }}
         >
-          {visibleMonth.getFullYear()}年{visibleMonth.getMonth() + 1}月
+          {translate("transactionDateTimePicker.yearMonth", {
+            month: String(visibleMonth.getMonth() + 1),
+            year: String(visibleMonth.getFullYear()),
+          })}
         </Button>
         <IconButton
-          aria-label={messages.nextMonth}
+          aria-label={translate("transactionDateTimePicker.nextMonth")}
           onClick={onMonthNext}
           size="small"
         >
@@ -112,7 +115,7 @@ export function DateSettingRow({
 
   return (
     <Stack
-      aria-label={messages.dateLabel}
+      aria-label={translate("transactionDateTimePicker.dateLabel")}
       direction="row"
       onClick={onDateClick}
       onKeyDown={handleRowKeyDown}
@@ -121,7 +124,7 @@ export function DateSettingRow({
       sx={settingRowSx(false)}
     >
       <Typography sx={{ flex: 1, fontSize: "inherit", fontWeight: 700 }}>
-        {messages.dateLabel}
+        {translate("transactionDateTimePicker.dateLabel")}
       </Typography>
       <Stack
         direction="row"
@@ -152,7 +155,7 @@ export function TimeSettingRow({
   return (
     <Stack
       aria-expanded={expanded}
-      aria-label={messages.selectTime}
+      aria-label={translate("transactionDateTimePicker.selectTime")}
       direction="row"
       onClick={onTimeClick}
       onKeyDown={handleRowKeyDown}
@@ -161,7 +164,7 @@ export function TimeSettingRow({
       sx={settingRowSx(true)}
     >
       <Typography sx={{ flex: 1, fontSize: "inherit", fontWeight: 700 }}>
-        {messages.timeLabel}
+        {translate("transactionDateTimePicker.timeLabel")}
       </Typography>
       <Stack
         direction="row"

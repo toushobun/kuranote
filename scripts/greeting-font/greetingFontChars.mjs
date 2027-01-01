@@ -8,7 +8,6 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 // 问候语文案所在的源文件（整份文件的字都收进来，注释里多几个字无妨）。
 const sourceFiles = [
-  "src/config/homeGreetingMessages.ts",
   "src/i18n/messages/zh-CN/homeGreeting.ts",
   "src/i18n/messages/zh-CN/ledgerSetup.ts",
   "src/components/templates/dashboard/Dashboard.tsx",
