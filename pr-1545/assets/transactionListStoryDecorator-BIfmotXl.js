@@ -1,2 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";var n,r,i=e((()=>{n=t(),r=e=>(0,n.jsx)(`div`,{"data-page-background":`transactions`,children:(0,n.jsx)(e,{})}),r.__docgenInfo={description:`明细列表相关 Story：和真实明细 / 搜索页一样标记页面背景，
-让 globals.css 把画布换成明细页的浅色背景（不是其他页面的暖色渐变）。`,methods:[],displayName:`transactionListPageDecorator`}}));export{r as n,i as t};
