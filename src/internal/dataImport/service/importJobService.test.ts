@@ -19,10 +19,12 @@ import type {
 } from "internal/dataImport/repository/importJobRepository";
 import {
   importBatchSize,
+  importJobRunMaxDurationSeconds,
   importJobUndoBatchSize,
 } from "internal/dataImport/schema";
 import {
   createImportJobService,
+  importJobLeaseMilliseconds,
   type ImportJobPhotoUploader,
 } from "internal/dataImport/service/importJobService";
 import type { ImportJobPayload } from "internal/dataImport/util/parseImportJobPayload";
@@ -428,6 +430,45 @@ describe("runJob", () => {
       { leaseUntil: null },
     );
     vi.mocked(Date.now).mockRestore();
+  });
+
+  it("按最慢的一批估算来不及写完时不开始下一批", async () => {
+    const entries = Array.from({ length: importBatchSize * 2 + 1 }, () =>
+      entry(makeTransferUnit()),
+    );
+    const { service } = await startWith(entries);
+    let now = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    executeBatch.mockImplementation(async ({ units }) => {
+      now += 1_000;
+      return {
+        createdPlaceholderCount: 0,
+        details: [],
+        failureCount: 0,
+        holderMissingCount: 0,
+        resolvedHolderMapping: {},
+        successCount: units.length,
+        unitResults: units.map(() => succeeded("r")),
+      };
+    });
+
+    // 第一批用了 1 秒，剩 0.5 秒不够再写一批。
+    expect(await service.runJob({ deadline: 1_500, jobId })).toEqual({
+      state: "remaining",
+    });
+    expect(executeBatch).toHaveBeenCalledOnce();
+    vi.mocked(Date.now).mockRestore();
+  });
+
+  it("租约比执行入口能活的最长时间还长，执行者还在时不会被接手", async () => {
+    const { fake, service } = await startWith([entry(makeTransferUnit())]);
+    await service.runJob({ deadline: far(), jobId });
+
+    const [, now, until] = vi.mocked(fake.repository.claimLease).mock.calls[0];
+    expect(until.getTime() - now.getTime()).toBe(importJobLeaseMilliseconds);
+    expect(importJobLeaseMilliseconds).toBeGreaterThan(
+      importJobRunMaxDurationSeconds * 1000,
+    );
   });
 
   it("其他执行者持有租约时不执行", async () => {

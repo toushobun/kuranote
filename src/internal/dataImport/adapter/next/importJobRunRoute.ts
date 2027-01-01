@@ -4,13 +4,15 @@ import { after } from "next/server";
 import { z } from "zod";
 
 import { importJobRunApiPath } from "config/paths";
+import { importJobRunMaxDurationSeconds } from "internal/dataImport/schema";
 import { createRequestContainer } from "internal/container";
 import { getCurrentLedgerContext } from "internal/ledger/adapter/next/currentLedger";
 import { isSameOriginRequest } from "internal/shared/middleware/sameOriginRequest";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 
-/** 与 route 的 maxDuration（300 秒）留出余量：到点后接力给下一次请求。 */
-export const importJobRunBudgetMilliseconds = 240 * 1000;
+/** 与 route 的 maxDuration 留出余量：到点后接力给下一次请求。 */
+export const importJobRunBudgetMilliseconds =
+  (importJobRunMaxDurationSeconds - 60) * 1000;
 
 /**
  * 接力请求会转发浏览器的 Cookie。登录令牌剩余时间不足时不接力，避免在服务端

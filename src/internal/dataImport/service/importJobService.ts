@@ -27,6 +27,7 @@ import {
   importJobHistoryDays,
   importJobPayloadFileName,
   importJobPhotoChunkFileName,
+  importJobRunMaxDurationSeconds,
   importJobUndoBatchSize,
 } from "internal/dataImport/schema";
 import type { DataImportExecutionService } from "internal/dataImport/service/dataImportExecutionService";
@@ -44,8 +45,14 @@ import type { Logger } from "internal/shared/logging/logger";
 /** 临时问题自动重试前稍等一下，避免在同一个故障里连续用完重试次数。 */
 const retryDelayMilliseconds = 3000;
 
-/** 执行者每批续租；超过这个时间没有进展就允许下一次请求接手。 */
-const leaseMilliseconds = 2 * 60 * 1000;
+/**
+ * 执行者开始和每批结束时续租，租约到期前其他请求不能接手。
+ * 一批可能要好几分钟（第一批要新建账户、分类、商家），租约比执行入口能活的最长时间
+ * （maxDuration）再长一些，保证执行者还活着时租约不会过期、不会有两个执行者同时导入同一批。
+ * 执行者异常退出时，最多等这么久就能由进度页接手。
+ */
+export const importJobLeaseMilliseconds =
+  (importJobRunMaxDurationSeconds + 120) * 1000;
 
 export type ImportJobPhotoUploader = (input: {
   full: Uint8Array;
@@ -366,7 +373,9 @@ export function createImportJobService({
       holderMapping: resolvedHolderMapping,
       holderMissingCountDelta: results.filter((result) => result.warning)
         .length,
-      leaseUntil: new Date(Date.now() + leaseMilliseconds).toISOString(),
+      leaseUntil: new Date(
+        Date.now() + importJobLeaseMilliseconds,
+      ).toISOString(),
       photoDoneCountDelta: uploaded,
       successCountDelta: successCount,
     });
@@ -444,12 +453,15 @@ export function createImportJobService({
       const claimed = await repository.claimLease(
         jobId,
         now,
-        new Date(now.getTime() + leaseMilliseconds),
+        new Date(now.getTime() + importJobLeaseMilliseconds),
       );
       if (!claimed) return { state: "idle" };
       let job = await requireJob(jobId);
       const readPhoto = createPhotoReader(job);
-      while (Date.now() < deadline) {
+      // 执行入口到 maxDuration 会被强制结束，写了一半的批次下次会重做、记录重复。
+      // 按目前最慢的一批估算，来不及写完就不开始下一批，交给接力。
+      let slowestBatchMilliseconds = 0;
+      while (Date.now() + slowestBatchMilliseconds < deadline) {
         if (job.status !== "running") {
           // 停止时正在写的这一批已写完：放开租约，进度页据此不再等待。
           await repository.updateProgress(job, { leaseUntil: null });
@@ -463,8 +475,13 @@ export function createImportJobService({
           await repository.finish(job.id, "completed");
           return { state: "finished" };
         }
-        if (await runBatch(job, units, readPhoto))
-          await wait(retryDelayMilliseconds);
+        const batchStartedAt = Date.now();
+        const hasRetry = await runBatch(job, units, readPhoto);
+        slowestBatchMilliseconds = Math.max(
+          slowestBatchMilliseconds,
+          Date.now() - batchStartedAt,
+        );
+        if (hasRetry) await wait(retryDelayMilliseconds);
         job = await requireJob(jobId);
       }
       // 放开租约，让接力的请求立即接手。
