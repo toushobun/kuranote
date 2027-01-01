@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NavigationTransitionProvider } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 
-import { EditIconButton } from "./EditIconButton";
+import { designTokens } from "theme/theme";
+
+import { EditIconButton, editIconButtonSx } from "./EditIconButton";
 
 const push = vi.hoisted(() => vi.fn());
 
@@ -73,5 +75,12 @@ describe("EditIconButton", () => {
 
     expect(button).not.toHaveAttribute("data-edit-pressed");
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("可点范围至少 44×44，圆底只画在图标周围", () => {
+    const size = designTokens.spacing.touchTarget;
+    expect(size).toBe(44);
+    expect(editIconButtonSx).toMatchObject({ height: size, width: size });
+    expect(editIconButtonSx["&::before"].inset).toBe(4);
   });
 });

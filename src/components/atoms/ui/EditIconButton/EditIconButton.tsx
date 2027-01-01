@@ -13,6 +13,7 @@ import {
 } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { rowPressColors } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
+import { touchTargetSx } from "theme/touchTarget";
 
 const { pressRelease } = designTokens.motion.navigationPush;
 
@@ -83,13 +84,15 @@ export function EditIconButton({
 }
 
 export const editIconButtonSx = {
+  ...touchTargetSx,
   WebkitTapHighlightColor: "transparent",
   isolation: "isolate",
   "&::before": {
     backgroundColor: rowPressColors.pressed,
     borderRadius: "50%",
     content: '""',
-    inset: 0,
+    // 可点范围比圆底大：圆底只画在图标周围。
+    inset: 4,
     opacity: 0,
     pointerEvents: "none",
     position: "absolute",

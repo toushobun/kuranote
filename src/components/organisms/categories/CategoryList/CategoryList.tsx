@@ -49,6 +49,7 @@ import {
 } from "molecules/ui/SortableList/SortableItem";
 import { useListSelectionActive } from "organisms/listSelection/useListSelection";
 import { designTokens } from "theme/theme";
+import { touchTargetSx } from "theme/touchTarget";
 import { transactionFlowColors } from "theme/transactionColors";
 import type {
   CategoryAction,
@@ -127,6 +128,7 @@ function CategoryGroupActions({
         component={Link}
         href={detailHref}
         size="small"
+        sx={touchTargetSx}
       >
         <InsertChartOutlinedRoundedIcon fontSize="small" />
       </IconButton>
