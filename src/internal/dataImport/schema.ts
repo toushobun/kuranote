@@ -133,6 +133,12 @@ export const importNoteMaxLength = 2000;
  */
 export const importBatchSize = 20;
 
+/**
+ * 后台导入执行入口（app/api/import-jobs/[jobId]/run）的 maxDuration（秒）。
+ * route 的 maxDuration 必须写字面量，改这里时要一起改。
+ */
+export const importJobRunMaxDurationSeconds = 300;
+
 /** 一次导入最多的执行单元数。 */
 export const importJobMaxUnits = 50000;
 /**
