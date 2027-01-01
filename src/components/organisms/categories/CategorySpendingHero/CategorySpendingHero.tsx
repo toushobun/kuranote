@@ -1,5 +1,4 @@
-import { categoryPageMessages } from "config/categoryMessages";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { ItemIconBadge } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import {
   SpendingHeroCard,
@@ -38,7 +37,9 @@ export function CategorySpendingHero({
         ? [
             {
               id: "children",
-              label: categoryPageMessages.childCount(category.children.length),
+              label: translate("category.page.childCount", {
+                count: String(category.children.length),
+              }),
             },
           ]
         : [];
@@ -60,7 +61,7 @@ export function CategorySpendingHero({
       missingRateCount={summary.missingRateCount}
       name={category.name}
       tags={tags}
-      totalLabel={spendingDetailMessages.totalLabels[flow]}
+      totalLabel={translate(`spendingDetail.totalLabels.${flow}`)}
     />
   );
 }

@@ -1,7 +1,7 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { dataImportResultMessages as messages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { importSheetKindLabels } from "internal/dataImport";
 import type { GroupedImportIssue } from "utils/groupDataImportIssues";
 
@@ -17,7 +17,7 @@ export function DataImportIssueList({
     const title =
       issue.rows.length && issue.sheet
         ? (issue.sheetLabel ?? importSheetKindLabels[issue.sheet])
-        : messages.structuralTitle;
+        : translate("dataImportExport.dataImportResult.structuralTitle");
     const section = sections.get(title) ?? [];
     section.push(issue);
     sections.set(title, section);
@@ -32,7 +32,10 @@ export function DataImportIssueList({
           {items.map((issue, index) => (
             <Typography key={index} variant="body2">
               {issue.rows.length
-                ? messages.rowIssue(issue.rows, issue.reason)
+                ? translate("dataImportExport.dataImportResult.rowIssue", {
+                    rows: issue.rows.join("、"),
+                    reason: issue.reason,
+                  })
                 : issue.reason}
             </Typography>
           ))}
@@ -40,7 +43,9 @@ export function DataImportIssueList({
       ))}
       {issues.length > issueLimit ? (
         <Typography color="textSecondary" variant="body2">
-          {messages.moreIssues(issues.length - issueLimit)}
+          {translate("dataImportExport.dataImportResult.moreIssues", {
+            count: String(issues.length - issueLimit),
+          })}
         </Typography>
       ) : null}
     </Stack>

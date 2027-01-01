@@ -6,7 +6,7 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { CreateButton } from "atoms/ui/CreateButton";
 import { DataItemCard } from "atoms/ui/DataItemCard";
-import { ledgerPageMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import {
   SettingsPageLayout,
@@ -20,7 +20,7 @@ export default function LedgersLoadingPage() {
     <LoadingFade>
       <Box
         aria-busy="true"
-        aria-label={ledgerPageMessages.loading}
+        aria-label={translate("ledger.page.loading")}
         role="status"
       >
         <SettingsPageLayout
@@ -29,15 +29,15 @@ export default function LedgersLoadingPage() {
             // 新增账本打开向导需要页面就绪：直接显示同一按钮，读取完成前不能点
             <LoadingInert>
               <CreateButton size="small" sx={settingsPageActionButtonSx}>
-                {ledgerPageMessages.create}
+                {translate("ledger.page.create")}
               </CreateButton>
             </LoadingInert>
           }
           back={{
             href: routePaths.settings,
-            label: ledgerPageMessages.backToSettings,
+            label: translate("ledger.page.backToSettings"),
           }}
-          title={ledgerPageMessages.title}
+          title={translate("ledger.page.title")}
         >
           <Stack spacing={2.1}>
             <DataItemCard>

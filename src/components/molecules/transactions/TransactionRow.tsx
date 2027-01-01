@@ -12,7 +12,6 @@ import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/Transac
 import { TransactionOriginalAmount } from "atoms/transactions/TransactionOriginalAmount";
 import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionSharedPaymentNote";
 import { translate } from "i18n/translate";
-import { transferReceiptMessages } from "config/transactionStepFlowMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
   noMerchantLabel,
@@ -67,7 +66,7 @@ export function TransactionRow({
   const merchantName = isAdjustment
     ? translate("balanceAdjustment.title")
     : isTransfer
-      ? "账户周转"
+      ? translate("transactionUi.TransactionRow.accountTransfer")
       : // 商家名为空即没有商家的记录（#1143）。
         (item.merchant_name ?? noMerchantLabel);
   const amountColor = isAdjustment
@@ -92,12 +91,12 @@ export function TransactionRow({
   const sharedPaymentLabel = getSharedPaymentLabel(item);
   const feeLabel =
     isTransfer && item.transferFeeAmount
-      ? transferReceiptMessages.listFee(
-          formatUnsignedCurrencyAmount(
+      ? translate("transactionStepFlow.transferReceipt.listFee", {
+          amount: formatUnsignedCurrencyAmount(
             item.transferFeeAmount,
             item.account_currency,
           ),
-        )
+        })
       : null;
   const transferAmountLabel =
     isTransfer &&

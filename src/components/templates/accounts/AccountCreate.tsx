@@ -10,7 +10,7 @@ import { useUnsavedChangesForm } from "molecules/ui/UnsavedChangesDialog/useUnsa
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useCreateAction } from "molecules/ui/useCreateAction/useCreateAction";
 
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { AccountForm } from "organisms/accounts/AccountForm/AccountForm";
@@ -52,10 +52,10 @@ export function AccountCreateTemplate(props: AccountCreateTemplateProps) {
         back={{
           href: props.returnTo ?? routePaths.accounts,
           label: props.returnTo
-            ? accountFormMessages.back
-            : accountFormMessages.backToAccounts,
+            ? translate("account.form.back")
+            : translate("account.form.backToAccounts"),
         }}
-        title={accountFormMessages.createTitle}
+        title={translate("account.form.createTitle")}
       >
         <AccountCreateBody
           {...props}
@@ -111,7 +111,7 @@ export function AccountCreateBody({
         aboveModal
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         state={state}
-        title={accountFormMessages.createErrorTitle}
+        title={translate("account.form.createErrorTitle")}
       />
     </>
   );

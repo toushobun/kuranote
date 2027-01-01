@@ -1,4 +1,4 @@
-import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
+import { translate } from "i18n/translate";
 import type { QueuedTransactionResult } from "internal/transaction/adapter/next/queuedTransactionOperation";
 
 import type { TransactionSaveQueueStorage } from "./queueStorage";
@@ -106,7 +106,7 @@ export function createTransactionSaveQueue({
     } catch {
       // 网络中断、切到后台时请求被挂起等：结果不确定，靠请求 ID 重发。
       result = {
-        error: transactionSaveQueueMessages.networkFailed,
+        error: translate("transactionSaveQueue.networkFailed"),
         status: "retry",
       };
     } finally {

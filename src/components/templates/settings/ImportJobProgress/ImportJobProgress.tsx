@@ -7,13 +7,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import {
-  dataTransferBackMessages,
-  importJobPageMessages as m,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import {
   importJobUndoWindowMinutes,
+  type ImportJobUndoSummary,
   type ImportJobView,
 } from "internal/dataImport";
 import { TwoStepConfirmationDialog } from "molecules/ui/TwoStepConfirmationDialog/TwoStepConfirmationDialog";
@@ -47,6 +45,23 @@ export type ImportJobProgressTemplateProps = {
   undoJobAction: UndoImportJobAction;
 };
 
+function undoConfirmDescription({
+  editedCount,
+  linkedCount,
+  photoCount,
+  recordCount,
+}: ImportJobUndoSummary) {
+  return translate("dataImportExport.importJobPage.undoConfirmBody", {
+    editedCount: String(editedCount),
+    editedCountPresent: String(editedCount > 0),
+    linkedCount: String(linkedCount),
+    linkedCountPresent: String(linkedCount > 0),
+    photoCount: String(photoCount),
+    photoCountPresent: String(photoCount > 0),
+    recordCount: String(recordCount),
+  });
+}
+
 /** 后台导入（#1242）的进度页：导入中可以离开或停止，结束后显示导入结果。 */
 export function ImportJobProgressTemplate(
   props: ImportJobProgressTemplateProps,
@@ -79,34 +94,42 @@ export function ImportJobProgressTemplate(
     <SettingsPageLayout
       back={{
         href: routePaths.settingsDataImportJobs,
-        label: dataTransferBackMessages.backToHistory,
+        label: translate("dataImportExport.dataTransferBack.backToHistory"),
       }}
-      title={job.status === "running" ? m.pageTitle : m.detailTitle}
+      title={
+        job.status === "running"
+          ? translate("dataImportExport.importJobPage.pageTitle")
+          : translate("dataImportExport.importJobPage.detailTitle")
+      }
     >
       <Stack spacing={2}>
         <ImportJobProgressCard job={job} />
         {job.status === "running" ? (
           <>
-            <Alert severity="info">{m.leaveHint}</Alert>
+            <Alert severity="info">
+              {translate("dataImportExport.importJobPage.leaveHint")}
+            </Alert>
             <ActionButton
               color="error"
               fullWidth
               onClick={stopConfirmation.open}
               variant="outlined"
             >
-              {m.stopButton}
+              {translate("dataImportExport.importJobPage.stopButton")}
             </ActionButton>
           </>
         ) : null}
         {job.status === "stopped" && job.executing ? (
-          <Alert severity="info">{m.stopSettlingHint}</Alert>
+          <Alert severity="info">
+            {translate("dataImportExport.importJobPage.stopSettlingHint")}
+          </Alert>
         ) : null}
         {undone ? (
           <Alert severity="info">
             <Typography sx={{ fontWeight: 700 }} variant="body2">
-              {m.undoneTitle}
+              {translate("dataImportExport.importJobPage.undoneTitle")}
             </Typography>
-            {m.undoneHint}
+            {translate("dataImportExport.importJobPage.undoneHint")}
           </Alert>
         ) : null}
         {finished && !undone ? (
@@ -122,29 +145,37 @@ export function ImportJobProgressTemplate(
                     fullWidth
                     onClick={retry}
                     pending={retrying}
-                    pendingLabel={m.retryPending}
+                    pendingLabel={translate(
+                      "dataImportExport.importJobPage.retryPending",
+                    )}
                     startIcon={<ReplayRoundedIcon />}
                     variant="contained"
                   >
-                    {m.retryButton(job.failureCount)}
+                    {translate("dataImportExport.importJobPage.retryButton", {
+                      count: String(job.failureCount),
+                    })}
                   </ActionButton>
                   <ActionButton
                     disabled={retrying}
                     fullWidth
                     onClick={downloadFailedRows}
                     pending={downloading}
-                    pendingLabel={m.downloadFailedPending}
+                    pendingLabel={translate(
+                      "dataImportExport.importJobPage.downloadFailedPending",
+                    )}
                     startIcon={<DownloadRoundedIcon />}
                     variant="outlined"
                   >
-                    {m.downloadFailedButton}
+                    {translate(
+                      "dataImportExport.importJobPage.downloadFailedButton",
+                    )}
                   </ActionButton>
                   <Typography
                     color="textSecondary"
                     sx={{ textAlign: "center" }}
                     variant="body2"
                   >
-                    {m.failedRowsHint}
+                    {translate("dataImportExport.importJobPage.failedRowsHint")}
                   </Typography>
                 </Stack>
               ) : null
@@ -155,7 +186,13 @@ export function ImportJobProgressTemplate(
               job.status === "stopped"
                 ? {
                     severity: "info",
-                    title: m.stoppedTitle(job.successCount, job.totalCount),
+                    title: translate(
+                      "dataImportExport.importJobPage.stoppedTitle",
+                      {
+                        success: String(job.successCount),
+                        total: String(job.totalCount),
+                      },
+                    ),
                   }
                 : undefined
             }
@@ -171,18 +208,22 @@ export function ImportJobProgressTemplate(
               disabled={retrying || downloading}
               onClick={undo.open}
               pending={undo.loadingSummary}
-              pendingLabel={m.undoLoading}
+              pendingLabel={translate(
+                "dataImportExport.importJobPage.undoLoading",
+              )}
               sx={{ alignSelf: "center", fontWeight: 700 }}
               variant="text"
             >
-              {m.undoButton}
+              {translate("dataImportExport.importJobPage.undoButton")}
             </ActionButton>
             <Typography
               color="textSecondary"
               sx={{ textAlign: "center" }}
               variant="body2"
             >
-              {m.undoWindowHint(importJobUndoWindowMinutes)}
+              {translate("dataImportExport.importJobPage.undoWindowHint", {
+                minutes: String(importJobUndoWindowMinutes),
+              })}
             </Typography>
           </Stack>
         ) : null}
@@ -190,36 +231,53 @@ export function ImportJobProgressTemplate(
       <TwoStepConfirmationDialog
         error={stopConfirmation.error}
         first={{
-          confirmLabel: m.stopConfirmButton,
-          description: m.stopConfirmBody,
-          title: m.stopConfirmTitle,
+          confirmLabel: translate(
+            "dataImportExport.importJobPage.stopConfirmButton",
+          ),
+          description: translate(
+            "dataImportExport.importJobPage.stopConfirmBody",
+          ),
+          title: translate("dataImportExport.importJobPage.stopConfirmTitle"),
         }}
         onCancel={stopConfirmation.close}
         onConfirm={stopConfirmation.confirm}
         pending={stopConfirmation.pending}
-        pendingLabel={m.stopPending}
+        pendingLabel={translate("dataImportExport.importJobPage.stopPending")}
         second={{
-          confirmLabel: m.stopSecondButton,
-          description: m.stopSecondBody,
-          title: m.stopSecondTitle,
+          confirmLabel: translate(
+            "dataImportExport.importJobPage.stopSecondButton",
+          ),
+          description: translate(
+            "dataImportExport.importJobPage.stopSecondBody",
+          ),
+          title: translate("dataImportExport.importJobPage.stopSecondTitle"),
         }}
         step={stopConfirmation.step}
       />
       <TwoStepConfirmationDialog
         error={undo.confirmation.error}
         first={{
-          confirmLabel: m.undoConfirmButton,
-          description: undo.summary ? m.undoConfirmBody(undo.summary) : null,
-          title: m.undoConfirmTitle,
+          confirmLabel: translate(
+            "dataImportExport.importJobPage.undoConfirmButton",
+          ),
+          description: undo.summary
+            ? undoConfirmDescription(undo.summary)
+            : null,
+          title: translate("dataImportExport.importJobPage.undoConfirmTitle"),
         }}
         onCancel={undo.confirmation.close}
         onConfirm={undo.confirmation.confirm}
         pending={undo.confirmation.pending}
-        pendingLabel={m.undoPending}
+        pendingLabel={translate("dataImportExport.importJobPage.undoPending")}
         second={{
-          confirmLabel: m.undoSecondButton,
-          description: m.undoSecondBody(deleteCount),
-          title: m.undoSecondTitle,
+          confirmLabel: translate(
+            "dataImportExport.importJobPage.undoSecondButton",
+          ),
+          description: translate(
+            "dataImportExport.importJobPage.undoSecondBody",
+            { count: String(deleteCount) },
+          ),
+          title: translate("dataImportExport.importJobPage.undoSecondTitle"),
         }}
         step={undo.confirmation.step}
       />

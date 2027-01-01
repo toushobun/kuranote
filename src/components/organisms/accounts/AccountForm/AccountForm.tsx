@@ -11,10 +11,6 @@ import Typography from "@mui/material/Typography";
 import { useEffect, type ReactNode } from "react";
 
 import { translate } from "i18n/translate";
-import {
-  accountFormMessages,
-  accountIconMessages,
-} from "config/accountMessages";
 import { routePaths } from "config/paths";
 import { accountErrorCodes, accountErrorMessages } from "internal/account";
 import { AccountHolderAvatarPicker } from "molecules/accounts/AccountHolderAvatarPicker/AccountHolderAvatarPicker";
@@ -119,7 +115,7 @@ export function AccountForm({
         <input name="returnTo" readOnly type="hidden" value={returnTo} />
       ) : null}
 
-      <AccountFormSection title={accountFormMessages.basicSection}>
+      <AccountFormSection title={translate("account.form.basicSection")}>
         {fetchIconAction ? (
           <EntityAvatarEditor
             error={form.icon.error}
@@ -136,16 +132,16 @@ export function AccountForm({
         <TextField
           autoComplete="off"
           fullWidth
-          label={accountFormMessages.nameLabel}
+          label={translate("account.form.nameLabel")}
           name="name"
           onChange={(event) => form.setName(event.target.value)}
-          placeholder={accountFormMessages.namePlaceholder}
+          placeholder={translate("account.form.namePlaceholder")}
           required
           value={form.name}
         />
         {fetchIconAction ? (
           <WebsiteIconField
-            label={accountIconMessages.websiteLabel}
+            label={translate("account.icon.websiteLabel")}
             buttonLabel={translate("entityAvatar.fetch")}
             loading={form.icon.status === "loading"}
             onClick={form.icon.fetchIcon}
@@ -160,7 +156,7 @@ export function AccountForm({
         />
       </AccountFormSection>
 
-      <AccountFormSection title={accountFormMessages.amountSection}>
+      <AccountFormSection title={translate("account.form.amountSection")}>
         <Stack spacing={1}>
           <Stack direction="row" spacing={1.5} useFlexGap>
             {currencyLocked ? (
@@ -174,7 +170,7 @@ export function AccountForm({
             ) : null}
             <TextField
               disabled={currencyLocked}
-              label={accountFormMessages.currencyLabel}
+              label={translate("account.form.currencyLabel")}
               name={currencyLocked ? undefined : "currency"}
               onChange={(event) => form.setCurrency(event.target.value)}
               required
@@ -193,8 +189,8 @@ export function AccountForm({
               fullWidth
               label={
                 account
-                  ? accountFormMessages.currentBalanceLabel
-                  : accountFormMessages.initialBalanceLabel
+                  ? translate("account.form.currentBalanceLabel")
+                  : translate("account.form.initialBalanceLabel")
               }
               name={balanceFieldName}
               onChange={(event) => form.setBalance(event.target.value)}
@@ -251,10 +247,10 @@ export function AccountForm({
       <AccountFormSection
         description={
           form.preservedHolderOptions.length > 0
-            ? accountFormMessages.preservedHolderHelper
+            ? translate("account.form.preservedHolderHelper")
             : undefined
         }
-        title={accountFormMessages.holderSection}
+        title={translate("account.form.holderSection")}
       >
         <AccountHolderAvatarPicker
           holderOptions={holderOptions}
@@ -269,12 +265,14 @@ export function AccountForm({
         {...(onCancel
           ? { onCancel }
           : { cancelHref: returnTo ?? routePaths.accounts })}
-        cancelLabel={accountFormMessages.cancel}
+        cancelLabel={translate("account.form.cancel")}
         pending={pending}
         pendingLabel={translate("actionPending.save")}
         submitDisabled={adjustment ? !adjustment.valid : false}
         submitLabel={
-          account ? accountFormMessages.saveChanges : accountFormMessages.save
+          account
+            ? translate("account.form.saveChanges")
+            : translate("account.form.save")
         }
       />
     </Stack>
@@ -313,8 +311,8 @@ function getAmountHelper({
     color: "text.secondary",
     emphasized: false,
     text: isEdit
-      ? accountFormMessages.currentBalanceHelper
-      : accountFormMessages.initialBalanceHelper,
+      ? translate("account.form.currentBalanceHelper")
+      : translate("account.form.initialBalanceHelper"),
   };
 }
 

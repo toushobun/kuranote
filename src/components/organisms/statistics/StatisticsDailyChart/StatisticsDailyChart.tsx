@@ -1,6 +1,7 @@
 import Typography from "@mui/material/Typography";
 
-import { formatDailyTrendAriaLabel } from "config/statisticsMessages";
+import { translate } from "i18n/translate";
+import { formatDailyTrendAriaLabel } from "utils/statisticsLabels";
 import { AmountBarChart } from "molecules/ui/AmountBarChart/AmountBarChart";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { statisticsCardTitleSx } from "organisms/statistics/statisticsStyles";
@@ -52,7 +53,9 @@ export function StatisticsDailyChart({
           return {
             amount,
             label:
-              labeledDays.has(day) || day === amounts.length ? `${day}日` : "",
+              labeledDays.has(day) || day === amounts.length
+                ? translate("statistics.labels.dayLabel", { day: String(day) })
+                : "",
           };
         })}
         currency={currency}

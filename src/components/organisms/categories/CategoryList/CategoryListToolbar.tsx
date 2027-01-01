@@ -2,12 +2,8 @@
 
 import Stack from "@mui/material/Stack";
 
-import {
-  categoryPageMessages,
-  categorySearchMessages,
-} from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { categoriesListHref, listViewParams } from "config/paths";
-import { transactionFlowLabels } from "config/transactionMessages";
 import { useScrollTopOnChange } from "lib/navigation/useScrollTopOnChange";
 import { useUrlQueryParam } from "lib/navigation/useUrlQueryParam";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
@@ -57,13 +53,13 @@ export function CategoryListToolbar({
   /** 传入时搜索框右边显示「选择」（#1327）。 */
   onEnterSelection?: () => void;
 }) {
-  const searchPlaceholder = categorySearchMessages.placeholder(
-    transactionFlowLabels[filters.selectedType],
-  );
+  const searchPlaceholder = translate("category.search.placeholder", {
+    typeLabel: translate(`transaction.flowLabels.${filters.selectedType}`),
+  });
   return (
     <Stack spacing={{ xs: 2, sm: 2.5 }}>
       <FlowTypeTabs
-        ariaLabel={categoryPageMessages.typeTabsLabel}
+        ariaLabel={translate("category.page.typeTabsLabel")}
         onChange={filters.setSelectedType}
         value={filters.selectedType}
       />

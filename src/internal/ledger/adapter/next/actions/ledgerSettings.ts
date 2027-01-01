@@ -1,7 +1,7 @@
 "use server";
 
 import { ledgerSettingsHref } from "config/paths";
-import { ledgerSettingsPageMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
 import { revalidateLedgerMutation } from "internal/ledger/adapter/next/revalidateLedger";
@@ -77,5 +77,5 @@ export async function updateLedgerSettings(
   }
 
   revalidateLedgerMutation([ledgerSettingsHref(values.ledgerId)]);
-  return createSuccessState(ledgerSettingsPageMessages.saved);
+  return createSuccessState(translate("ledger.settingsPage.saved"));
 }

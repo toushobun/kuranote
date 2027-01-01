@@ -9,6 +9,7 @@ import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { routePaths } from "config/paths";
 
 import { useTransactionReturnTo } from "./useTransactionReturnTo";
+import { translate } from "i18n/translate";
 
 /**
  * 新增 / 编辑记账页的顶栏：返回明细、居中标题、右侧操作。离开确认由页面的公共守卫统一处理。
@@ -25,7 +26,10 @@ export function TransactionPageTopBar({
 
   return (
     <Box sx={newTransactionTopBarSx}>
-      <PageBackButton aria-label="关闭" href={backHref} />
+      <PageBackButton
+        aria-label={translate("transactionUi.TransactionPageTopBar.close")}
+        href={backHref}
+      />
       <Typography component="h1" variant="h5" sx={newTransactionTitleSx}>
         {title}
       </Typography>

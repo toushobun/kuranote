@@ -5,7 +5,7 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import { useCreateAction } from "molecules/ui/useCreateAction/useCreateAction";
 
 import { routePaths } from "config/paths";
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MerchantFailureFeedback } from "organisms/merchants/MerchantFailureFeedback/MerchantFailureFeedback";
 import { MerchantForm } from "organisms/merchants/MerchantForm/MerchantForm";
@@ -46,10 +46,10 @@ export function MerchantCreateTemplate(props: MerchantCreateTemplateProps) {
       back={{
         href: props.returnTo ?? routePaths.merchants,
         label: props.returnTo
-          ? merchantPageMessages.back
-          : merchantPageMessages.backToMerchants,
+          ? translate("merchant.page.back")
+          : translate("merchant.page.backToMerchants"),
       }}
-      title={merchantText.create}
+      title={translate("merchant.create")}
     >
       <MerchantCreateBody
         {...props}
@@ -104,7 +104,7 @@ export function MerchantCreateBody({
       </SectionCard>
       <MerchantFailureFeedback
         state={state}
-        title={merchantText.createErrorTitle}
+        title={translate("merchant.createErrorTitle")}
       />
     </>
   );

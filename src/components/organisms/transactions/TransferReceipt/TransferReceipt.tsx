@@ -9,10 +9,7 @@ import Typography from "@mui/material/Typography";
 import type { FormEvent, ReactNode } from "react";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import {
-  flowMessages as m,
-  transferReceiptMessages as t,
-} from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { ReceiptAccountDrawer } from "organisms/transactions/ReceiptAccountDrawer/ReceiptAccountDrawer";
 import { useReceiptCreation } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
@@ -183,7 +180,13 @@ export function TransferReceipt(props: TransferReceiptProps) {
               )}
             </Stack>
             <ReceiptAmountRow
-              label={w.crossCurrency ? t.sourceAmount : t.amount}
+              label={
+                w.crossCurrency
+                  ? translate(
+                      "transactionStepFlow.transferReceipt.sourceAmount",
+                    )
+                  : translate("transactionStepFlow.transferReceipt.amount")
+              }
               labelCaption={w.crossCurrency ? w.currency : undefined}
               amount={
                 w.amount.trim()
@@ -196,7 +199,9 @@ export function TransferReceipt(props: TransferReceiptProps) {
             {w.crossCurrency && (
               <>
                 <ReceiptAmountRow
-                  label={t.targetAmount}
+                  label={translate(
+                    "transactionStepFlow.transferReceipt.targetAmount",
+                  )}
                   labelCaption={w.targetCurrency}
                   amount={
                     w.transferTargetAmount.trim()
@@ -217,33 +222,63 @@ export function TransferReceipt(props: TransferReceiptProps) {
             {hasFee ? (
               <>
                 <ReceiptAmountRow
-                  label={t.fee}
+                  label={translate("transactionStepFlow.transferReceipt.fee")}
                   amountVariant="h6"
                   color="text.primary"
                   amount={formatStepCurrencyAmount(w.feeAmount, w.currency)}
-                  caption={t.feeDetails(w.source?.name ?? t.selectAccount)}
+                  caption={translate(
+                    "transactionStepFlow.transferReceipt.feeDetails",
+                    {
+                      accountName:
+                        w.source?.name ??
+                        translate(
+                          "transactionStepFlow.transferReceipt.selectAccount",
+                        ),
+                    },
+                  )}
                   error={w.isMarked("fee")}
                   onClick={readOnly ? undefined : () => w.setFeeOpen(true)}
                 />
                 {w.amount.trim() && (
                   <Stack sx={{ alignItems: "flex-end", px: 2, pb: 1.5 }}>
                     <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                      {t.feeTotalDebit(
-                        w.source?.name ?? t.selectAccount,
-                        formatStepCurrencyAmount(
-                          String(sumAmountTexts([w.amount, w.feeAmount])),
-                          w.currency,
-                        ),
+                      {translate(
+                        "transactionStepFlow.transferReceipt.feeTotalDebit",
+                        {
+                          accountName:
+                            w.source?.name ??
+                            translate(
+                              "transactionStepFlow.transferReceipt.selectAccount",
+                            ),
+                          amount: formatStepCurrencyAmount(
+                            String(sumAmountTexts([w.amount, w.feeAmount])),
+                            w.currency,
+                          ),
+                        },
                       )}
                     </Typography>
                     <Typography variant="body2" color="textSecondary">
-                      {t.feeTotalCredit(
-                        w.target?.name ?? t.selectAccount,
-                        formatStepCurrencyAmount(
-                          w.crossCurrency ? w.transferTargetAmount : w.amount,
-                          w.crossCurrency ? w.targetCurrency : w.currency,
-                        ),
-                        w.crossCurrency ? w.targetCurrency : undefined,
+                      {translate(
+                        "transactionStepFlow.transferReceipt.feeTotalCredit",
+                        {
+                          accountName:
+                            w.target?.name ??
+                            translate(
+                              "transactionStepFlow.transferReceipt.selectAccount",
+                            ),
+                          amount: formatStepCurrencyAmount(
+                            w.crossCurrency ? w.transferTargetAmount : w.amount,
+                            w.crossCurrency ? w.targetCurrency : w.currency,
+                          ),
+                          currencyPresent: String(
+                            Boolean(
+                              w.crossCurrency ? w.targetCurrency : undefined,
+                            ),
+                          ),
+                          currency: String(
+                            w.crossCurrency ? w.targetCurrency : undefined,
+                          ),
+                        },
                       )}
                     </Typography>
                   </Stack>
@@ -261,7 +296,7 @@ export function TransferReceipt(props: TransferReceiptProps) {
                   p: 0.5,
                 }}
               >
-                {t.addFee}
+                {translate("transactionStepFlow.transferReceipt.addFee")}
               </ButtonBase>
             ) : null}
             <ReceiptNoteSection
@@ -274,7 +309,11 @@ export function TransferReceipt(props: TransferReceiptProps) {
           {!readOnly && (
             <ReceiptSubmitButton
               edit={!!props.initialValues}
-              label={props.initialValues ? m.saveEdit : t.save}
+              label={
+                props.initialValues
+                  ? translate("transactionStepFlow.flow.saveEdit")
+                  : translate("transactionStepFlow.transferReceipt.save")
+              }
               saving={props.saving}
               disabled={props.saveDisabled}
             />
@@ -284,7 +323,12 @@ export function TransferReceipt(props: TransferReceiptProps) {
       <ReceiptAccountDrawer
         open={w.picker !== null}
         suspended={!!creation?.editor}
-        title={t.accountTitle(w.picker === "target" ? t.target : t.source)}
+        title={translate("transactionStepFlow.transferReceipt.accountTitle", {
+          side:
+            w.picker === "target"
+              ? translate("transactionStepFlow.transferReceipt.target")
+              : translate("transactionStepFlow.transferReceipt.source"),
+        })}
         onClose={() => w.setPicker(null)}
         accounts={w.pickerAccounts}
         selectedAccount={w.pickerSelectedAccount}
@@ -297,14 +341,27 @@ export function TransferReceipt(props: TransferReceiptProps) {
       />
       <TransactionItemAmountDrawer
         open={w.feeOpen}
-        title={t.feeTitle(w.currency)}
+        title={translate("transactionStepFlow.transferReceipt.feeTitle", {
+          currency: w.currency,
+        })}
         titleIsComplete
         currency={w.currency}
         value={w.feeAmount}
-        description={t.feeDetails(w.source?.name ?? t.selectAccount)}
+        description={translate(
+          "transactionStepFlow.transferReceipt.feeDetails",
+          {
+            accountName:
+              w.source?.name ??
+              translate("transactionStepFlow.transferReceipt.selectAccount"),
+          },
+        )}
         onConfirm={w.confirmFeeAmount}
         onClose={() => w.setFeeOpen(false)}
-        deleteLabel={hasFee ? t.removeFee : undefined}
+        deleteLabel={
+          hasFee
+            ? translate("transactionStepFlow.transferReceipt.removeFee")
+            : undefined
+        }
         onDelete={hasFee ? w.removeFeeAmount : undefined}
       />
       <TransactionItemAmountDrawer
@@ -312,10 +369,16 @@ export function TransferReceipt(props: TransferReceiptProps) {
         titleIsComplete
         title={
           w.amountSide === "target"
-            ? t.targetAmountTitle(w.targetCurrency)
+            ? translate(
+                "transactionStepFlow.transferReceipt.targetAmountTitle",
+                { currency: w.targetCurrency },
+              )
             : w.crossCurrency
-              ? t.sourceAmountTitle(w.currency)
-              : t.amount
+              ? translate(
+                  "transactionStepFlow.transferReceipt.sourceAmountTitle",
+                  { currency: w.currency },
+                )
+              : translate("transactionStepFlow.transferReceipt.amount")
         }
         currency={w.amountSide === "target" ? w.targetCurrency : w.currency}
         value={w.amountSide === "target" ? w.transferTargetAmount : w.amount}
@@ -343,7 +406,11 @@ function TransferRateDetails({
     if (!actual) return null;
     return (
       <Typography variant="caption" color="textSecondary" sx={rateTextSx}>
-        {t.exchangeRate(actual.base, actual.quote, actual.value)}
+        {translate("transactionStepFlow.transferReceipt.exchangeRate", {
+          base: actual.base,
+          rate: actual.value,
+          quote: actual.quote,
+        })}
       </Typography>
     );
   }
@@ -352,41 +419,53 @@ function TransferRateDetails({
   const difference = receipt.difference;
   const differenceAmount =
     difference && difference.diff !== 0
-      ? t.arrivalDifference(
-          difference.diff > 0,
-          formatStepCurrencyAmount(
+      ? translate("transactionStepFlow.transferReceipt.arrivalDifference", {
+          more: String(difference.diff > 0),
+          targetAmount: formatStepCurrencyAmount(
             Math.abs(difference.diff).toFixed(
               getAmountDecimalPlaces(receipt.targetCurrency),
             ),
             receipt.targetCurrency,
           ),
-          receipt.targetCurrency,
-          formatStepCurrencyAmount(
+          targetCurrency: receipt.targetCurrency,
+          sourceAmount: formatStepCurrencyAmount(
             difference.sourceEquivalent.toFixed(
               getAmountDecimalPlaces(receipt.currency),
             ),
             receipt.currency,
           ),
-          receipt.currency,
-          difference.percent.toFixed(1),
-        )
+          sourceCurrency: receipt.currency,
+          percent: difference.percent.toFixed(1),
+        })
       : null;
 
   return (
     <Stack spacing={0.5} sx={{ alignItems: "flex-end", px: 2, pb: 1.5 }}>
       {receipt.targetAmountEdited && actual && (
         <Typography variant="caption" color="textSecondary">
-          {t.actualExchangeRate(actual.base, actual.quote, actual.value)}
+          {translate("transactionStepFlow.transferReceipt.actualExchangeRate", {
+            base: actual.base,
+            rate: actual.value,
+            quote: actual.quote,
+          })}
         </Typography>
       )}
       <Typography variant="caption" color="textSecondary">
         {receipt.targetAmountEdited
-          ? t.dailyExchangeRate(daily.base, daily.quote, daily.value, rateDate)
-          : t.prefilledExchangeRate(
-              daily.base,
-              daily.quote,
-              daily.value,
-              rateDate,
+          ? translate("transactionStepFlow.transferReceipt.dailyExchangeRate", {
+              base: daily.base,
+              rate: daily.value,
+              quote: daily.quote,
+              date: formatTransferRateDate(rateDate),
+            })
+          : translate(
+              "transactionStepFlow.transferReceipt.prefilledExchangeRate",
+              {
+                base: daily.base,
+                rate: daily.value,
+                quote: daily.quote,
+                date: formatTransferRateDate(rateDate),
+              },
             )}
       </Typography>
       {differenceAmount && (
@@ -405,7 +484,7 @@ function TransferRateDetails({
             typography: "caption",
           }}
         >
-          {t.restoreDailyRate}
+          {translate("transactionStepFlow.transferReceipt.restoreDailyRate")}
         </ButtonBase>
       )}
     </Stack>
@@ -433,7 +512,10 @@ function TransferAccountSide({
   readOnly: boolean;
   onClick: () => void;
 }) {
-  const label = side === "source" ? t.source : t.target;
+  const label =
+    side === "source"
+      ? translate("transactionStepFlow.transferReceipt.source")
+      : translate("transactionStepFlow.transferReceipt.target");
   const content = (
     <>
       {account ? (
@@ -462,7 +544,8 @@ function TransferAccountSide({
           error && { color: "error.main" },
         ]}
       >
-        {account?.name ?? t.selectAccount}
+        {account?.name ??
+          translate("transactionStepFlow.transferReceipt.selectAccount")}
       </Typography>
       {account && (
         <Typography variant="caption" sx={currencySx}>
@@ -480,7 +563,15 @@ function TransferAccountSide({
         <Stack sx={sideButtonSx}>{content}</Stack>
       ) : (
         <ButtonBase
-          aria-label={t.changeAccount(label, account?.name ?? t.selectAccount)}
+          aria-label={translate(
+            "transactionStepFlow.transferReceipt.changeAccount",
+            {
+              side: label,
+              name:
+                account?.name ??
+                translate("transactionStepFlow.transferReceipt.selectAccount"),
+            },
+          )}
           data-invalid={error || undefined}
           onClick={onClick}
           sx={[sideButtonSx, { flexDirection: "column" }]}
@@ -532,3 +623,9 @@ const nameSx = {
 const currencySx = { color: "text.secondary", fontWeight: 700 };
 // 箭头与账户图标垂直居中：标签高度 + 图标一半。
 const arrowSx = { flexShrink: 0, mt: 4.5 };
+
+/** 汇率表采用的实际日期，仅显示月/日。 */
+function formatTransferRateDate(date: string) {
+  const [, month, day] = date.split("-");
+  return [Number(month), Number(day)].join("/");
+}

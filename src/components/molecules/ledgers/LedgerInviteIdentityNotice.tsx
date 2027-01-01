@@ -1,7 +1,7 @@
 import BadgeRoundedIcon from "@mui/icons-material/BadgeRounded";
 import Alert from "@mui/material/Alert";
 
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 
 /**
  * 「以某人身份加入」说明，邀请弹窗（邀请人看）与邀请落地页（被邀请人看）共用。
@@ -21,8 +21,8 @@ export function LedgerInviteIdentityNotice({
       sx={noticeSx}
     >
       {viewer === "inviter"
-        ? placeholderMemberText.inviterIdentityNotice(name)
-        : placeholderMemberText.identityNotice(name)}
+        ? translate("placeholderMember.inviterIdentityNotice", { name })
+        : translate("placeholderMember.identityNotice", { name })}
     </Alert>
   );
 }

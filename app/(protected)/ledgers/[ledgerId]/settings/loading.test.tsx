@@ -1,10 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  ledgerPageMessages,
-  ledgerSettingsPageMessages,
-} from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 
 import LedgerSettingsLoadingPage from "./loading";
@@ -14,13 +11,17 @@ describe("LedgerSettingsLoadingPage", () => {
     render(<LedgerSettingsLoadingPage />);
 
     expect(
-      screen.getByRole("status", { name: ledgerSettingsPageMessages.loading }),
+      screen.getByRole("status", {
+        name: translate("ledger.settingsPage.loading"),
+      }),
     ).toHaveAttribute("aria-busy", "true");
     expect(
-      screen.getByRole("heading", { name: ledgerSettingsPageMessages.title }),
+      screen.getByRole("heading", {
+        name: translate("ledger.settingsPage.title"),
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: ledgerPageMessages.title }),
+      screen.queryByRole("heading", { name: translate("ledger.page.title") }),
     ).not.toBeInTheDocument();
   });
 
@@ -29,7 +30,7 @@ describe("LedgerSettingsLoadingPage", () => {
 
     expect(
       screen.getByRole("link", {
-        name: ledgerSettingsPageMessages.backToLedgers,
+        name: translate("ledger.settingsPage.backToLedgers"),
       }),
     ).toHaveAttribute("href", routePaths.ledgers);
   });

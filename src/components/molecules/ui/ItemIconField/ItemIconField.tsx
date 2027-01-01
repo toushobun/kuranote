@@ -20,6 +20,7 @@ import { designTokens } from "theme/theme";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
 import { KuraItemIcon } from "atoms/icons";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
+import { translate } from "i18n/translate";
 
 export type ItemIconOption = {
   /** KuraNote 图标 key */
@@ -103,7 +104,10 @@ export function ItemIconField({
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
           <Box
-            aria-label={`当前${fieldLabel}：${getItemIconLabel(options, value)}`}
+            aria-label={translate("sharedUi.ItemIconField.currentIcon", {
+              fieldLabel,
+              iconLabel: getItemIconLabel(options, value),
+            })}
             sx={{
               alignItems: "center",
               bgcolor: "var(--user-theme-icon-badge-bg)",
@@ -119,7 +123,7 @@ export function ItemIconField({
             <KuraItemIcon name={value} />
           </Box>
           <Button onClick={openPicker} type="button" variant="outlined">
-            选择图标
+            {translate("sharedUi.ItemIconField.title")}
           </Button>
         </Stack>
       </Stack>
@@ -130,12 +134,12 @@ export function ItemIconField({
         onClose={() => setOpen(false)}
         open={open}
       >
-        <DialogTitle>选择图标</DialogTitle>
+        <DialogTitle>{translate("sharedUi.ItemIconField.title")}</DialogTitle>
         <DialogContent dividers>
           <Stack spacing={2.5}>
             <TextField
               fullWidth
-              label="搜索图标"
+              label={translate("sharedUi.ItemIconField.searchLabel")}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={searchPlaceholder}
               slotProps={{
@@ -156,7 +160,7 @@ export function ItemIconField({
             >
               <Chip
                 color={groupFilter === "all" ? "primary" : "default"}
-                label="全部"
+                label={translate("sharedUi.ItemIconField.all")}
                 onClick={() => setGroupFilter("all")}
                 sx={groupFilter === "all" ? selectedGroupChipSx : groupChipSx}
                 variant={groupFilter === "all" ? "filled" : "outlined"}
@@ -189,7 +193,12 @@ export function ItemIconField({
                   const selected = draftValue === option.icon;
                   return (
                     <ButtonBase
-                      aria-label={`选择${option.label}图标`}
+                      aria-label={translate(
+                        "sharedUi.ItemIconField.selectIcon",
+                        {
+                          label: option.label,
+                        },
+                      )}
                       aria-pressed={selected}
                       key={`${option.groupId}-${option.icon}`}
                       onClick={() => setDraftValue(option.icon)}
@@ -238,7 +247,7 @@ export function ItemIconField({
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)} type="button">
-            取消
+            {translate("sharedUi.ItemIconField.cancel")}
           </Button>
           <Button
             onClick={() => {
@@ -248,7 +257,7 @@ export function ItemIconField({
             type="button"
             variant="contained"
           >
-            确定
+            {translate("sharedUi.ItemIconField.confirm")}
           </Button>
         </DialogActions>
       </KeyboardAwareDialog>

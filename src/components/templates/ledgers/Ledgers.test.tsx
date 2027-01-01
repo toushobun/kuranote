@@ -1,4 +1,4 @@
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import {
   openLedgerSetupAbandonConfirm,
   discardLedgerSetupWizardChanges,
@@ -180,7 +180,7 @@ describe("LedgersTemplate", () => {
     expect(setupWizardActions.loadWizard).toHaveBeenCalledTimes(1);
     expect(getCurrentStepItem()).toHaveTextContent("账户");
     expect(
-      within(dialog).queryByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).queryByText(translate("ledgerSetup.entry.draftNotice")),
     ).not.toBeInTheDocument();
   });
 
@@ -191,7 +191,7 @@ describe("LedgersTemplate", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "创建账本" });
     expect(
-      within(dialog).getByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).getByText(translate("ledgerSetup.entry.draftNotice")),
     ).toBeInTheDocument();
   });
 

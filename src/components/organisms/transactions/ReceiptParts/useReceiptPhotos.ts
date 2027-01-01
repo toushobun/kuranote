@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import {
   discardReceiptPhoto,
   loadReceiptPhotos,
@@ -87,7 +87,9 @@ export function useReceiptPhotos({
         .catch((caught: unknown) => {
           if (mounted) {
             setLoadError(
-              caught instanceof Error ? caught.message : m.loadFailed,
+              caught instanceof Error
+                ? caught.message
+                : translate("transactionAttachment.loadFailed"),
             );
           }
         })
@@ -158,7 +160,11 @@ export function useReceiptPhotos({
         })
         .catch((caught: unknown) => {
           if (!removedRef.current.has(key)) {
-            setError(caught instanceof Error ? caught.message : m.uploadFailed);
+            setError(
+              caught instanceof Error
+                ? caught.message
+                : translate("transactionAttachment.uploadFailed"),
+            );
             updatePhotos((list) =>
               list.map((photo) =>
                 photo.key === key
@@ -184,7 +190,12 @@ export function useReceiptPhotos({
         transactionAttachmentLimits.maxCount - photosRef.current.length,
       );
       const selected = Array.from(files);
-      if (selected.length > available) setError(m.maxCount);
+      if (selected.length > available)
+        setError(
+          translate("transactionAttachment.maxCount", {
+            max: String(transactionAttachmentLimits.maxCount),
+          }),
+        );
       else setError(null);
       for (const file of selected.slice(0, available)) {
         const key = `receipt-photo-${++keyCounter.current}`;
@@ -256,7 +267,7 @@ export function useReceiptPhotos({
           )
         ) {
           saveInFlightRef.current = false;
-          setError(m.photoUploadBlock);
+          setError(translate("transactionAttachment.photoUploadBlock"));
           return false;
         }
         // React 在点击保存时已经序列化 FormData，上传完成后需覆盖最新 ID。

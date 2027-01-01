@@ -1,6 +1,6 @@
 import Typography from "@mui/material/Typography";
 
-import { exchangeRateMessages } from "config/exchangeRateMessages";
+import { translate } from "i18n/translate";
 
 export type MissingExchangeRateNoteProps = {
   align?: "left" | "right";
@@ -22,7 +22,9 @@ export function MissingExchangeRateNote({
       sx={{ display: "block", mt: marginTop, textAlign: align }}
       variant="caption"
     >
-      {exchangeRateMessages.missingRecordRates(missingRateCount)}
+      {translate("exchangeRate.missingRecordRates", {
+        count: String(missingRateCount),
+      })}
     </Typography>
   );
 }

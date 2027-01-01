@@ -11,7 +11,6 @@ import { useId, type FormEvent } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 
-import { profileNicknameDialogMessages as text } from "config/settingsMessages";
 import {
   displayNameMaxLength,
   type UserLedgerDisplayName,
@@ -69,14 +68,18 @@ export function ProfileNicknameDialog({
         open={open && dialog.step === "edit"}
       >
         <Box component="form" noValidate onSubmit={handleSubmit}>
-          <DialogTitle id={titleId}>{text.title}</DialogTitle>
+          <DialogTitle id={titleId}>
+            {translate("settings.profileNicknameDialog.title")}
+          </DialogTitle>
           <DialogContent>
             <TextField
               autoComplete="off"
               autoFocus
               fullWidth
-              helperText={text.helperText}
-              label={text.label}
+              helperText={translate(
+                "settings.profileNicknameDialog.helperText",
+              )}
+              label={translate("settings.profileNicknameDialog.label")}
               margin="dense"
               name="displayName"
               onChange={(event) => dialog.setDisplayName(event.target.value)}
@@ -91,7 +94,7 @@ export function ProfileNicknameDialog({
               type="button"
               variant="outlined"
             >
-              {text.cancel}
+              {translate("settings.profileNicknameDialog.cancel")}
             </Button>
             <ActionButton
               pending={dialog.pending}
@@ -100,7 +103,7 @@ export function ProfileNicknameDialog({
               type="submit"
               variant="contained"
             >
-              {text.save}
+              {translate("settings.profileNicknameDialog.save")}
             </ActionButton>
           </DialogActions>
         </Box>

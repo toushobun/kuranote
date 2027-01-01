@@ -16,7 +16,6 @@ import {
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
-import { categoryCreateMessages } from "config/categoryMessages";
 import { defaultCategoryIcon } from "config/categoryIcons";
 import { translate } from "i18n/translate";
 import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
@@ -63,7 +62,7 @@ export function CategoryForm(props: CategoryFormProps) {
         sx={settingsPageActionButtonSx}
         type="button"
       >
-        {categoryCreateMessages.title}
+        {translate("category.create.title")}
       </CreateButton>
       <CategoryCreateDialog
         {...props}
@@ -156,7 +155,7 @@ function CategoryFormContent({
         onClose={guard.requestClose}
         open={open}
       >
-        <DialogTitle>{categoryCreateMessages.title}</DialogTitle>
+        <DialogTitle>{translate("category.create.title")}</DialogTitle>
         <Stack
           component="form"
           action={(data) =>
@@ -169,10 +168,12 @@ function CategoryFormContent({
               <TextField
                 autoComplete="off"
                 fullWidth
-                label="分类名称"
+                label={translate("categoryUi.CategoryForm.nameLabel")}
                 name="name"
                 onChange={(event) => setCategoryName(event.target.value)}
-                placeholder="例如：餐饮、工资、交通"
+                placeholder={translate(
+                  "categoryUi.CategoryForm.namePlaceholder",
+                )}
                 required
                 slotProps={{ htmlInput: { maxLength: 100 } }}
                 value={categoryName}
@@ -180,7 +181,7 @@ function CategoryFormContent({
 
               <TextField
                 fullWidth
-                label="分类类型"
+                label={translate("categoryUi.CategoryForm.typeLabel")}
                 name={initialParent ? undefined : "type"}
                 disabled={!!initialParent}
                 onChange={(event) => {
@@ -205,8 +206,12 @@ function CategoryFormContent({
 
               <TextField
                 fullWidth
-                helperText={initialParent ? undefined : "留空即为大分类"}
-                label="上级分类"
+                helperText={
+                  initialParent
+                    ? undefined
+                    : translate("categoryUi.CategoryForm.parentHelper")
+                }
+                label={translate("categoryUi.CategoryForm.parentLabel")}
                 name="parentId"
                 required={!!initialParent}
                 onChange={(event) => setSelectedParentId(event.target.value)}
@@ -214,7 +219,11 @@ function CategoryFormContent({
                 slotProps={{ select: parentMenu }}
                 value={selectedParentId}
               >
-                {!initialParent && <MenuItem value="">无上级分类</MenuItem>}
+                {!initialParent && (
+                  <MenuItem value="">
+                    {translate("categoryUi.CategoryForm.noParent")}
+                  </MenuItem>
+                )}
                 {filteredParentOptions.map((option) => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.name}
@@ -232,7 +241,7 @@ function CategoryFormContent({
             onCancel={guard.requestClose}
             pendingLabel={translate("actionPending.create")}
             pending={pending}
-            submitLabel={categoryCreateMessages.title}
+            submitLabel={translate("category.create.title")}
           />
         </Stack>
       </KeyboardAwareDialog>

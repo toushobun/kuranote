@@ -8,6 +8,7 @@ import { routePaths } from "config/paths";
 import { GoogleAuthSection } from "molecules/auth/GoogleAuthSection";
 import { LoginForm } from "organisms/auth/LoginForm/LoginForm";
 import { appName } from "config/appName";
+import { translate } from "i18n/translate";
 
 type LoginTemplateProps = {
   action: Parameters<typeof LoginForm>[0]["action"];
@@ -47,7 +48,7 @@ export function LoginTemplate({
             {appName}
           </Typography>
           <Typography color="textSecondary" sx={{ mt: 1, mb: 4 }}>
-            登录后开始使用记账功能
+            {translate("loginUi.Login.subtitle")}
           </Typography>
 
           {googleAction || googleErrorMessage ? (
@@ -60,7 +61,10 @@ export function LoginTemplate({
           <LoginForm action={action} defaultEmail={defaultEmail} />
 
           <Typography color="textSecondary" sx={{ mt: 3, textAlign: "center" }}>
-            还没有账号？ <Link href={registerHref}>注册</Link>
+            {translate("loginUi.Login.noAccount")}{" "}
+            <Link href={registerHref}>
+              {translate("loginUi.Login.register")}
+            </Link>
           </Typography>
         </Paper>
       </Container>

@@ -1,4 +1,4 @@
-import { merchantPageMessages } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import {
   createMerchant,
@@ -21,7 +21,7 @@ export default async function MerchantCreatePage({
   const noLedgerPage = await loadNoLedgerPage(
     "merchantNew",
     returnTo
-      ? { back: { href: returnTo, label: merchantPageMessages.back } }
+      ? { back: { href: returnTo, label: translate("merchant.page.back") } }
       : undefined,
   );
   if (noLedgerPage) return noLedgerPage;

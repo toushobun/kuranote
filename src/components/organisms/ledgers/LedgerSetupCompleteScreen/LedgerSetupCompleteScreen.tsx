@@ -8,15 +8,13 @@ import { useEffect, useState } from "react";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { SoftCard } from "atoms/ui/SoftCard";
-import { ledgerSetupCompleteMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { LedgerSetupCompleteIllustration } from "molecules/ledgers/LedgerSetupCompleteIllustration/LedgerSetupCompleteIllustration";
 import { launchCelebration } from "molecules/ui/celebration/launchCelebration";
 import { useCountUp } from "molecules/ui/celebration/useCountUp";
 import type { LedgerSetupCompletion } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStepTypes";
 import { designTokens } from "theme/theme";
 import { useUserTheme } from "theme/UserThemeProvider";
-
-const messages = ledgerSetupCompleteMessages;
 
 type LedgerSetupCompleteScreenProps = {
   completion: LedgerSetupCompletion & { placeholderMemberCount: number };
@@ -40,11 +38,17 @@ export function LedgerSetupCompleteScreen({
   titleId,
 }: LedgerSetupCompleteScreenProps) {
   const stats = [
-    { count: completion.accountCount, label: messages.stats.accounts },
-    { count: completion.merchantCount, label: messages.stats.merchants },
+    {
+      count: completion.accountCount,
+      label: translate("ledgerSetup.complete.stats.accounts"),
+    },
+    {
+      count: completion.merchantCount,
+      label: translate("ledgerSetup.complete.stats.merchants"),
+    },
     {
       count: completion.placeholderMemberCount,
-      label: messages.stats.placeholderMembers,
+      label: translate("ledgerSetup.complete.stats.placeholderMembers"),
     },
   ].filter(({ count }) => count > 0);
   const { themeKey } = useUserTheme();
@@ -65,19 +69,23 @@ export function LedgerSetupCompleteScreen({
     <>
       <DialogContent sx={contentSx}>
         <Stack spacing={2.5} sx={bodySx}>
-          <LedgerSetupCompleteIllustration label={messages.illustrationLabel} />
+          <LedgerSetupCompleteIllustration
+            label={translate("ledgerSetup.complete.illustrationLabel")}
+          />
           <Stack spacing={0.75}>
             <Typography component="h2" id={titleId} sx={titleSx}>
-              {messages.title}
+              {translate("ledgerSetup.complete.title")}
             </Typography>
             <Typography color="textSecondary" sx={descriptionSx}>
-              {messages.description(completion.ledgerName)}
+              {translate("ledgerSetup.complete.description", {
+                ledgerName: completion.ledgerName,
+              })}
             </Typography>
           </Stack>
 
           {stats.length > 0 ? (
             <SoftCard
-              aria-label={messages.summaryLabel}
+              aria-label={translate("ledgerSetup.complete.summaryLabel")}
               component="section"
               sx={summaryCardSx}
             >
@@ -105,7 +113,7 @@ export function LedgerSetupCompleteScreen({
             : { href: completeHref })}
           onClick={onClose}
         >
-          {messages.startJourney}
+          {translate("ledgerSetup.complete.startJourney")}
         </PrimaryActionButton>
       </Box>
     </>

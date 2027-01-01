@@ -1,4 +1,4 @@
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { LoadingState } from "molecules/ui/LoadingState";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -10,11 +10,11 @@ export default function MerchantCreateLoading() {
       <SettingsPageLayout
         back={{
           href: routePaths.merchants,
-          label: merchantPageMessages.backToMerchants,
+          label: translate("merchant.page.backToMerchants"),
         }}
-        title={merchantText.create}
+        title={translate("merchant.create")}
       >
-        <LoadingState description="新增商家页面准备中，请稍等。" />
+        <LoadingState description={translate("appUi.newLoading.loading")} />
       </SettingsPageLayout>
     </LoadingFade>
   );

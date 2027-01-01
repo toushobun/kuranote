@@ -11,7 +11,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { transactionAttachmentLimits } from "config/transactionAttachmentLimits";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { receiptSectionSx, receiptSectionTitleSx } from "./receiptStyles";
 import { ReceiptPhotoViewer } from "./ReceiptPhotoViewer";
 import type { ReceiptPhotoController } from "./useReceiptPhotos";
@@ -54,7 +54,7 @@ export function ReceiptPhotoSection({
         sx={{ alignItems: "center", justifyContent: "space-between" }}
       >
         <Typography variant="caption" sx={receiptSectionTitleSx}>
-          {m.photoSection}
+          {translate("transactionAttachment.photoSection")}
         </Typography>
         {!readOnly && count > 0 && (
           <Typography variant="caption" sx={{ color: "text.secondary" }}>
@@ -65,7 +65,9 @@ export function ReceiptPhotoSection({
       {controller.loading && (
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", py: 1 }}>
           <CircularProgress size={18} />
-          <Typography variant="caption">{m.photoLoading}</Typography>
+          <Typography variant="caption">
+            {translate("transactionAttachment.photoLoading")}
+          </Typography>
         </Stack>
       )}
       <Stack
@@ -93,7 +95,7 @@ export function ReceiptPhotoSection({
             }}
           >
             <ButtonBase
-              aria-label={`${m.photoPreview} ${index + 1}`}
+              aria-label={`${translate("transactionAttachment.photoPreview")} ${index + 1}`}
               disabled={photo.status === "uploading"}
               onClick={() => setViewerIndex(index)}
               sx={{ width: "100%", height: "100%" }}
@@ -107,7 +109,7 @@ export function ReceiptPhotoSection({
             </ButtonBase>
             {!readOnly && (
               <IconButton
-                aria-label={`${m.photoRemove} ${index + 1}`}
+                aria-label={`${translate("transactionAttachment.photoRemove")} ${index + 1}`}
                 disabled={disabled}
                 onClick={() => controller.remove(photo.key)}
                 size="small"
@@ -143,7 +145,7 @@ export function ReceiptPhotoSection({
             )}
             {photo.status === "failed" && (
               <ButtonBase
-                aria-label={`${m.photoRetry} ${index + 1}`}
+                aria-label={`${translate("transactionAttachment.photoRetry")} ${index + 1}`}
                 onClick={() => controller.retry(photo.key)}
                 disabled={disabled}
                 sx={{
@@ -157,14 +159,18 @@ export function ReceiptPhotoSection({
                   fontWeight: 600,
                 }}
               >
-                {m.photoRetry}
+                {translate("transactionAttachment.photoRetry")}
               </ButtonBase>
             )}
           </Box>
         ))}
         {!readOnly && count < maxCount && (
           <ButtonBase
-            aria-label={count ? m.photoAddShort : m.photoAdd}
+            aria-label={
+              count
+                ? translate("transactionAttachment.photoAddShort")
+                : translate("transactionAttachment.photoAdd")
+            }
             disabled={addDisabled}
             onClick={() => inputRef.current?.click()}
             sx={{
@@ -188,7 +194,11 @@ export function ReceiptPhotoSection({
             ) : (
               <CameraAltOutlinedIcon fontSize="small" />
             )}
-            <Box component="span">{count ? m.photoAddShort : m.photoAdd}</Box>
+            <Box component="span">
+              {count
+                ? translate("transactionAttachment.photoAddShort")
+                : translate("transactionAttachment.photoAdd")}
+            </Box>
           </ButtonBase>
         )}
       </Stack>
@@ -201,7 +211,7 @@ export function ReceiptPhotoSection({
           onChange={selectFiles}
           disabled={addDisabled || count >= maxCount}
           style={{ display: "none" }}
-          aria-label={m.photoAdd}
+          aria-label={translate("transactionAttachment.photoAdd")}
         />
       )}
       {!readOnly && count === 0 && (
@@ -209,7 +219,9 @@ export function ReceiptPhotoSection({
           variant="caption"
           sx={{ color: "text.disabled", fontSize: 11 }}
         >
-          {m.photoEmptyHint}
+          {translate("transactionAttachment.photoEmptyHint", {
+            max: String(maxCount),
+          })}
         </Typography>
       )}
       {controller.error && (

@@ -1,3 +1,5 @@
+import { translate } from "i18n/translate";
+
 export const websiteIconErrorCodes = {
   fetchFailed: "website_icon_fetch_failed",
   redirectInvalid: "website_icon_redirect_invalid",
@@ -6,10 +8,18 @@ export const websiteIconErrorCodes = {
 } as const;
 
 export const websiteIconErrorMessages = {
-  fetchFailed: "未能获取网站图标，请确认网址后重试。",
-  redirectInvalid: "网站图标来源验证失败，请稍后重试。",
-  websiteInvalid: "网址格式不正确。",
-  credentialsNotAllowed: "网址不能包含登录凭据。",
-  internalNetwork: "网址不能指向本机或内部网络。",
-  notPublic: "网址必须指向可公开访问的网站。",
+  fetchFailed: translate("websiteIconErrors.websiteIconError.fetchFailed"),
+  redirectInvalid: translate(
+    "websiteIconErrors.websiteIconError.redirectInvalid",
+  ),
+  websiteInvalid: translate(
+    "websiteIconErrors.websiteIconError.websiteInvalid",
+  ),
+  credentialsNotAllowed: translate(
+    "websiteIconErrors.websiteIconError.credentialsNotAllowed",
+  ),
+  internalNetwork: translate(
+    "websiteIconErrors.websiteIconError.internalNetwork",
+  ),
+  notPublic: translate("websiteIconErrors.websiteIconError.notPublic"),
 } as const;

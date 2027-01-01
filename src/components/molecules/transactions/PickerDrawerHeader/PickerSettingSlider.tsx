@@ -5,7 +5,7 @@ import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { pickerDrawerMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 
 /**
  * 设置菜单里的数量滑杆：拖动时只更新显示的数字，松手才保存（onCommit），
@@ -45,13 +45,19 @@ export function PickerSettingSlider({
           {label}
         </Typography>
         <Typography variant="body2" color="primary" sx={{ fontWeight: 700 }}>
-          {m.countLabel(shown)}
+          {translate("transactionStepFlow.pickerDrawer.countLabel", {
+            count: String(shown),
+          })}
         </Typography>
       </Stack>
       <Slider
         aria-busy={pending}
         aria-label={label}
-        getAriaValueText={m.countLabel}
+        getAriaValueText={(count: number) =>
+          translate("transactionStepFlow.pickerDrawer.countLabel", {
+            count: String(count),
+          })
+        }
         value={shown}
         min={min}
         max={max}

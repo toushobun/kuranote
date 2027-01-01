@@ -2,8 +2,9 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 
-import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
+import { weekdayLabels } from "utils/weekday";
 
 import type { CalendarDay } from "./dateTimePickerUtils";
 import { formatAccessibleDate } from "./dateTimePickerUtils";
@@ -21,7 +22,7 @@ export function CalendarGrid({
 }) {
   return (
     <Box
-      aria-label={messages.calendarLabel}
+      aria-label={translate("transactionDateTimePicker.calendarLabel")}
       role="grid"
       sx={{
         display: "grid",
@@ -30,7 +31,7 @@ export function CalendarGrid({
         height: "100%",
       }}
     >
-      {messages.weekdays.map((weekday) => (
+      {weekdayLabels().map((weekday) => (
         <Typography
           key={weekday}
           color="textSecondary"
@@ -82,7 +83,9 @@ export function CalendarGrid({
                 width: 38,
               }}
             >
-              {isToday ? messages.todayShort : day.date.getDate()}
+              {isToday
+                ? translate("transactionDateTimePicker.todayShort")
+                : day.date.getDate()}
             </Button>
           </Box>
         );

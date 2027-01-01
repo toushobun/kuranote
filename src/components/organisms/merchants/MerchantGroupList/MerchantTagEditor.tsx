@@ -12,7 +12,6 @@ import { useActionState, useState } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 import { defaultMerchantTagIcon } from "config/merchantTagIcons";
-import { merchantText } from "config/merchantText";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { MerchantFailureFeedback } from "organisms/merchants/MerchantFailureFeedback/MerchantFailureFeedback";
@@ -97,7 +96,9 @@ export function MerchantTagEditor({
         open={target !== null}
       >
         <DialogTitle>
-          {isCreate ? merchantText.addCategory : merchantText.editCategoryTitle}
+          {isCreate
+            ? translate("merchant.addCategory")
+            : translate("merchant.editCategoryTitle")}
         </DialogTitle>
         <DialogContent dividers>
           <Stack
@@ -113,7 +114,7 @@ export function MerchantTagEditor({
             <TextField
               autoComplete="off"
               fullWidth
-              label={merchantText.categoryNameLabel}
+              label={translate("merchant.categoryNameLabel")}
               name="name"
               onChange={(event) => setName(event.target.value)}
               required
@@ -125,7 +126,7 @@ export function MerchantTagEditor({
         </DialogContent>
         {isCreate ? (
           <DialogActions>
-            <Button onClick={onClose}>{merchantText.cancel}</Button>
+            <Button onClick={onClose}>{translate("merchant.cancel")}</Button>
             <ActionButton
               form={createFormId}
               pending={createPending}
@@ -133,7 +134,7 @@ export function MerchantTagEditor({
               type="submit"
               variant="contained"
             >
-              {merchantText.createCategorySubmit}
+              {translate("merchant.createCategorySubmit")}
             </ActionButton>
           </DialogActions>
         ) : (
@@ -147,11 +148,11 @@ export function MerchantTagEditor({
                 startIcon={<ArchiveRoundedIcon />}
                 type="submit"
               >
-                {merchantText.archiveCategory}
+                {translate("merchant.archiveCategory")}
               </ActionButton>
             </Stack>
             <Stack direction="row" spacing={1}>
-              <Button onClick={onClose}>{merchantText.cancel}</Button>
+              <Button onClick={onClose}>{translate("merchant.cancel")}</Button>
               <ActionButton
                 form={editFormId}
                 pending={updatePending}
@@ -159,7 +160,7 @@ export function MerchantTagEditor({
                 type="submit"
                 variant="contained"
               >
-                {merchantText.saveCategorySubmit}
+                {translate("merchant.saveCategorySubmit")}
               </ActionButton>
             </Stack>
           </DialogActions>
@@ -167,15 +168,15 @@ export function MerchantTagEditor({
       </KeyboardAwareDialog>
       <MerchantFailureFeedback
         state={createState}
-        title={merchantText.categoryCreateErrorTitle}
+        title={translate("merchant.categoryCreateErrorTitle")}
       />
       <MerchantFailureFeedback
         state={updateState}
-        title={merchantText.categoryUpdateErrorTitle}
+        title={translate("merchant.categoryUpdateErrorTitle")}
       />
       <MerchantFailureFeedback
         state={archiveState}
-        title={merchantText.categoryArchiveErrorTitle}
+        title={translate("merchant.categoryArchiveErrorTitle")}
       />
       <SuccessFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}

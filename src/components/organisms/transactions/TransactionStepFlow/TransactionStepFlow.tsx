@@ -18,7 +18,7 @@ import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
 import { ReceiptMerchantDrawer } from "organisms/transactions/ReceiptMerchantDrawer/ReceiptMerchantDrawer";
 import { useWizardDialogSwitchPane } from "molecules/ui/WizardDialog/wizardDialogSwitchContext";
 import { EntryMethodDrawer } from "organisms/transactions/EntryMethodDrawer/EntryMethodDrawer";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type { TransactionStepFlowProps } from "./TransactionStepFlow.types";
 import { useTransactionStepFlow } from "./useTransactionStepFlow";
 import { EntryMethodSwitchButton } from "organisms/transactions/EntryMethodDrawer/EntryMethodSwitchButton";
@@ -58,8 +58,8 @@ function TransactionStepFlowContent(
         disableEnterTransition
         disabled={w.saving}
         onClose={() => void w.requestClose()}
-        closeLabel={m.close}
-        title={m.title}
+        closeLabel={translate("transactionStepFlow.flow.close")}
+        title={translate("transactionStepFlow.flow.title")}
         titleAction={
           <EntryMethodSwitchButton
             disabled={w.saving}

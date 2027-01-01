@@ -4,11 +4,8 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Image from "next/image";
 
-import {
-  formatMonthOverMonthLabel,
-  statisticsPageMessages,
-} from "config/statisticsMessages";
-import { transactionFlowLabels } from "config/transactionMessages";
+import { formatMonthOverMonthLabel } from "utils/statisticsLabels";
+import { translate } from "i18n/translate";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { StatisticsMetricRow } from "organisms/statistics/StatisticsMetricRow/StatisticsMetricRow";
@@ -63,17 +60,17 @@ export function StatisticsSummaryCard({
     {
       amount: summary[otherFlow],
       color: amountColorByKey[otherFlow],
-      label: transactionFlowLabels[otherFlow],
+      label: translate(`transaction.flowLabels.${otherFlow}`),
     },
     {
       amount: summary.balance,
       color: amountColorByKey.balance,
-      label: statisticsPageMessages.balanceLabel,
+      label: translate("statistics.page.balanceLabel"),
     },
     {
       amount: dailyAverage === null ? null : String(Math.round(dailyAverage)),
       color: amountColorByKey[flowType],
-      label: statisticsPageMessages.dailyAverageLabels[flowType],
+      label: translate(`statistics.page.dailyAverageLabels.${flowType}`),
     },
   ];
 
@@ -81,7 +78,7 @@ export function StatisticsSummaryCard({
     <SectionCard sx={cardSx}>
       <Box sx={{ minHeight: mascotSize, pr: `${mascotSize - 24}px` }}>
         <Typography component="h2" sx={statisticsCardTitleSx}>
-          {statisticsPageMessages.monthTotalLabels[flowType]}
+          {translate(`statistics.page.monthTotalLabels.${flowType}`)}
         </Typography>
         <Typography
           component="p"
@@ -98,7 +95,7 @@ export function StatisticsSummaryCard({
       <Box sx={mascotSx}>
         <Image
           fill
-          alt={statisticsPageMessages.mascotAlt}
+          alt={translate("statistics.page.mascotAlt")}
           sizes={`${mascotSize}px`}
           src={`/assets/kura-statistics/statistics_coins_${assetSuffix}.png`}
           style={{ objectFit: "contain", objectPosition: "right bottom" }}

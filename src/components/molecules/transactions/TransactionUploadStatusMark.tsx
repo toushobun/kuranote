@@ -2,7 +2,7 @@ import ErrorRoundedIcon from "@mui/icons-material/ErrorRounded";
 import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 
-import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
+import { translate } from "i18n/translate";
 import type { TransactionUploadStatus } from "types/transactions";
 
 /** 列表行时间后面的上传状态（#1270）：上传中转圈，失败红色「未上传」。 */
@@ -32,8 +32,8 @@ export function TransactionUploadStatusMark({
       )}
       <span>
         {failed
-          ? transactionSaveQueueMessages.failedMark
-          : transactionSaveQueueMessages.uploadingMark}
+          ? translate("transactionSaveQueue.failedMark")
+          : translate("transactionSaveQueue.uploadingMark")}
       </span>
     </Stack>
   );

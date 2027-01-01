@@ -1,4 +1,4 @@
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 
 import { ledgerSetupWizardSteps } from "./ledgerSetupWizardSteps";
 
@@ -14,10 +14,16 @@ export function getLedgerSetupProgressSummary(step: number) {
 
   return {
     /** 「进行到第 N 步 · 步骤名」 */
-    description: ledgerSetupEntryMessages.progress(current, label),
+    description: translate("ledgerSetup.entry.progress", {
+      step: String(current),
+      stepLabel: label,
+    }),
     /** 0～1 */
     ratio: (current - 1) / stepCount,
     /** 「第 N / 6 步」 */
-    stepCountText: ledgerSetupEntryMessages.stepCount(current, stepCount),
+    stepCountText: translate("ledgerSetup.entry.stepCount", {
+      step: String(current),
+      stepCount: String(stepCount),
+    }),
   };
 }

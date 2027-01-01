@@ -13,6 +13,7 @@ import {
   receiptFlowFixture,
   receiptIconItemsOptions as receiptItemsOptions,
   receiptSuggestions,
+  receiptDiscountItemsOptions,
   receiptTaxItemsOptions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
@@ -418,6 +419,22 @@ export const ReceiptTotalTax: Story = {
     }
     await expect(
       await body.findByRole("button", { name: "修改合计：¥1,080" }),
+    ).toBeInTheDocument();
+  },
+};
+export const ReceiptTotalDiscount: Story = {
+  name: "合计改小（#835）：差额自动记成「优惠抵扣」明细",
+  args: { itemsOptions: receiptDiscountItemsOptions },
+  play: async ({ canvasElement }) => {
+    await enterReceipt(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await clickButton(canvasElement, "修改合计：¥1,000");
+    const keypad = await body.findByLabelText("金额计算器");
+    for (const key of ["减", "2", "0", "0", "确定"]) {
+      await userEvent.click(within(keypad).getByRole("button", { name: key }));
+    }
+    await expect(
+      await body.findByRole("button", { name: "修改合计：¥800" }),
     ).toBeInTheDocument();
   },
 };

@@ -22,17 +22,8 @@ import Link from "next/link";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
-import {
-  categoryArchiveConfirmMessages,
-  categoryArchiveMessages,
-  categoryMoveMessages,
-  categoryPageMessages,
-  categorySystemMessages,
-} from "config/categoryMessages";
 import { translate } from "i18n/translate";
 import { categoryDetailHref } from "config/paths";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
-import { transactionFlowLabels } from "config/transactionMessages";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
@@ -124,7 +115,9 @@ function CategoryGroupActions({
   return (
     <>
       <IconButton
-        aria-label={spendingDetailMessages.statisticsLabel(category.name)}
+        aria-label={translate("spendingDetail.statisticsLabel", {
+          name: category.name,
+        })}
         component={Link}
         href={detailHref}
         size="small"
@@ -156,7 +149,9 @@ function CategoryGroupEditActions({
     <>
       {!category.system_key ? (
         <EditIconButton
-          aria-label={categoryPageMessages.editLabel(category.name)}
+          aria-label={translate("category.page.editLabel", {
+            name: category.name,
+          })}
           icon={<EditRoundedIcon fontSize="small" />}
           onClick={() => onEdit(category)}
           size="small"
@@ -179,7 +174,7 @@ function CategoryGroupCaption({
     <>
       {category.system_key ? (
         <Typography color="textSecondary" variant="caption">
-          {categorySystemMessages.badge}
+          {translate("category.system.badge")}
         </Typography>
       ) : null}
       {dropHint ? (
@@ -196,7 +191,9 @@ function CategoryGroupCaption({
           sx={{ lineHeight: 1.4 }}
           variant="body2"
         >
-          {categoryPageMessages.childCount(category.children.length)}
+          {translate("category.page.childCount", {
+            count: String(category.children.length),
+          })}
         </Typography>
       )}
     </>
@@ -295,7 +292,9 @@ export function CategoryList({
   useCategoryActionSuccess(mergeState, editFromUrl.closeAndStay);
 
   if (categories.length === 0) {
-    return <EmptyState title="还没有分类" />;
+    return (
+      <EmptyState title={translate("categoryUi.CategoryList.emptyTitle")} />
+    );
   }
 
   return (
@@ -323,7 +322,9 @@ export function CategoryList({
         )
       ) : visibleCategories.length === 0 ? (
         <EmptyState
-          title={`还没有${transactionFlowLabels[selectedType]}分类`}
+          title={translate("categoryUi.CategoryList.emptyTypeTitle", {
+            type: translate(`transaction.flowLabels.${selectedType}`),
+          })}
         />
       ) : (
         <CategoryTreeDnd
@@ -384,7 +385,9 @@ export function CategoryList({
                               category={category}
                               dropHint={
                                 isDropTarget
-                                  ? categoryMoveMessages.dropHint(category.name)
+                                  ? translate("category.move.dropHint", {
+                                      parentName: category.name,
+                                    })
                                   : undefined
                               }
                             />
@@ -434,7 +437,7 @@ export function CategoryList({
                             </SortableContext>
                           ) : (
                             <ExpandableGroupEmptyText>
-                              {categoryPageMessages.childEmpty}
+                              {translate("category.page.childEmpty")}
                             </ExpandableGroupEmptyText>
                           )}
                         </ExpandableGroupCard>
@@ -455,7 +458,9 @@ export function CategoryList({
         open={isEditorOpen}
         slotProps={{ transition: { onExited: resetEditor } }}
       >
-        <DialogTitle>编辑分类</DialogTitle>
+        <DialogTitle>
+          {translate("categoryUi.CategoryList.editTitle")}
+        </DialogTitle>
         <DialogContent dividers>
           {editingCategory ? (
             <Stack
@@ -473,7 +478,7 @@ export function CategoryList({
               <TextField
                 autoComplete="off"
                 fullWidth
-                label="分类名称"
+                label={translate("categoryUi.CategoryList.nameLabel")}
                 name="name"
                 onChange={(event) => setEditingName(event.target.value)}
                 required
@@ -505,7 +510,7 @@ export function CategoryList({
           pendingLabel={translate("actionPending.save")}
           form="category-edit-form"
           onCancel={requestCloseEditor}
-          submitLabel="保存"
+          submitLabel={translate("categoryUi.CategoryList.save")}
         >
           {editingCategory && canManageCategories ? (
             <Stack component="form" action={archiveCategoryAction}>
@@ -515,14 +520,14 @@ export function CategoryList({
                 value={editingCategory.id}
               />
               <DestructiveSubmitButton
-                confirmLabel={categoryArchiveConfirmMessages.confirm}
+                confirmLabel={translate("category.archiveConfirm.confirm")}
                 fullWidth
-                label={categoryArchiveMessages.action}
+                label={translate("category.archive.action")}
                 pending={archivePending}
                 pendingLabel={translate("actionPending.remove")}
                 startIcon={<ArchiveRoundedIcon />}
                 state={archiveState}
-                title={categoryArchiveConfirmMessages.title}
+                title={translate("category.archiveConfirm.title")}
               />
             </Stack>
           ) : null}

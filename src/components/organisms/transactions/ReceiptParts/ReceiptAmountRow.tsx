@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 import { receiptPencilSx, receiptSectionSx } from "./receiptStyles";
@@ -44,7 +44,7 @@ export function ReceiptAmountRow({
         fontWeight: 800,
       }}
     >
-      {amount || m.pendingAmount}
+      {amount || translate("transactionStepFlow.flow.pendingAmount")}
     </Typography>
   );
   return (
@@ -71,7 +71,11 @@ export function ReceiptAmountRow({
       <Stack sx={{ alignItems: "flex-end", minWidth: 0 }}>
         {onClick ? (
           <ButtonBase
-            aria-label={m.editReceiptRow(label, amount || m.pendingAmount)}
+            aria-label={translate("transactionStepFlow.flow.editReceiptRow", {
+              label,
+              value:
+                amount || translate("transactionStepFlow.flow.pendingAmount"),
+            })}
             onClick={onClick}
             sx={amountButtonSx}
           >

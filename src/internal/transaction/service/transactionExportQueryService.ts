@@ -5,8 +5,9 @@ import type {
 } from "internal/transaction/entity/transactionExportRecord";
 import type { TransactionIncomeLinkRepository } from "internal/transaction/repository/transactionIncomeLinkRepository";
 import { chunkArray } from "utils/collections";
+import { toEntryItemAmount } from "utils/transactions";
 import type { AttachmentStorageRepository } from "internal/transaction/repository/attachmentStorageRepository";
-import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { transactionLoadErrorMessages } from "internal/transaction/errors";
 import { ValidationError } from "internal/shared/errors/appError";
 import type { TransactionContextRepository } from "internal/transaction/repository/transactionRepository";
@@ -79,7 +80,7 @@ export function createTransactionExportQueryService({
           if (!fullUrl || !attachment.transaction_record_id) {
             throw new ValidationError(
               "transaction_export_photo_invalid",
-              transactionAttachmentMessages.loadFailed,
+              translate("transactionAttachment.loadFailed"),
             );
           }
           photos.push({
@@ -217,7 +218,7 @@ export function createTransactionExportQueryService({
                 type: "normal",
                 items: recordItems.map((item) => ({
                   categoryId: item.category_id,
-                  amount: item.amount,
+                  amount: toEntryItemAmount(item.amount),
                   ...(item.id ? { id: item.id } : {}),
                   ...(item.special_status
                     ? { pendingReimbursement: true }

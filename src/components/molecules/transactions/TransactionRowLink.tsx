@@ -7,7 +7,6 @@ import IconButton from "@mui/material/IconButton";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { translate } from "i18n/translate";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import {
   BackLayerScope,
@@ -92,7 +91,11 @@ export function TransactionRowLink({
       if (request === photoRequest.current) setPhotos(urls);
     } catch (caught) {
       if (request === photoRequest.current) {
-        setLoadError(caught instanceof Error ? caught.message : m.loadFailed);
+        setLoadError(
+          caught instanceof Error
+            ? caught.message
+            : translate("transactionAttachment.loadFailed"),
+        );
       }
     } finally {
       if (request === photoRequest.current) setLoading(false);
@@ -145,7 +148,7 @@ export function TransactionRowLink({
         ]}
       >
         <span id={labelId} hidden>
-          {m.enterRecord}
+          {translate("transactionAttachment.enterRecord")}
         </span>
         <NavigationFeedbackLink
           aria-labelledby={rowLabel}
@@ -165,7 +168,7 @@ export function TransactionRowLink({
           showTime
           photoAction={
             <IconButton
-              aria-label={m.photoPreview}
+              aria-label={translate("transactionAttachment.photoPreview")}
               onClick={() => void openPhotoViewer()}
               sx={{
                 position: "relative",

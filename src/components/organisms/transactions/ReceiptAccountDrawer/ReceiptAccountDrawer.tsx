@@ -2,7 +2,7 @@
 import { useState } from "react";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import { routePaths } from "config/paths";
-import { pickerDrawerMessages } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { usePickerColumns } from "providers/PickerColumnsProvider/PickerColumnsProvider";
 import { EmbeddedPageOverlay } from "molecules/ui/EmbeddedPageOverlay/EmbeddedPageOverlay";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
@@ -46,7 +46,9 @@ export function ReceiptAccountDrawer({
         ...(frequentCount !== undefined && changeFrequentCount
           ? {
               frequentCount: {
-                label: pickerDrawerMessages.recommendedAccountCount,
+                label: translate(
+                  "transactionStepFlow.pickerDrawer.recommendedAccountCount",
+                ),
                 value: frequentCount,
                 onChange: changeFrequentCount,
               },
@@ -54,7 +56,7 @@ export function ReceiptAccountDrawer({
           : {}),
         actions: [
           {
-            label: pickerDrawerMessages.manageAccounts,
+            label: translate("transactionStepFlow.pickerDrawer.manageAccounts"),
             icon: <ListAltOutlinedIcon />,
             onClick: () => setManaging(true),
           },
@@ -70,8 +72,10 @@ export function ReceiptAccountDrawer({
       {managing && (
         <EmbeddedPageOverlay
           href={routePaths.accounts}
-          title={pickerDrawerMessages.manageAccounts}
-          loadingLabel={pickerDrawerMessages.managementLoading}
+          title={translate("transactionStepFlow.pickerDrawer.manageAccounts")}
+          loadingLabel={translate(
+            "transactionStepFlow.pickerDrawer.managementLoading",
+          )}
           onClose={() => setManaging(false)}
         />
       )}

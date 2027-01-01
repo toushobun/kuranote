@@ -13,7 +13,7 @@ import {
   isLinkCandidatePartiallySettled,
   isLinkCandidateSettled,
 } from "internal/transaction";
-import { transactionLinkCandidateMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { mergeUniqueById } from "utils/collections";
 import { LoadMoreOnVisible } from "molecules/ui/LoadMoreOnVisible/LoadMoreOnVisible";
@@ -266,11 +266,17 @@ export function TransactionLinkCandidatePanel(
           }
           setQuery(nextQuery);
         }}
-        placeholder={m.searchPlaceholder}
+        placeholder={translate(
+          "transactionStepFlow.transactionLinkCandidate.searchPlaceholder",
+        )}
         size="small"
         value={query}
         slotProps={{
-          htmlInput: { "aria-label": m.searchAria },
+          htmlInput: {
+            "aria-label": translate(
+              "transactionStepFlow.transactionLinkCandidate.searchAria",
+            ),
+          },
           input: {
             startAdornment: (
               <InputAdornment position="start">
@@ -354,17 +360,28 @@ export function TransactionLinkCandidatePanel(
           <SearchNoResults />
         ) : (
           <Typography color="textSecondary" variant="body2">
-            {m.monthEmpty}
+            {translate(
+              "transactionStepFlow.transactionLinkCandidate.monthEmpty",
+            )}
           </Typography>
         )
       ) : null}
-      {error ? <Button onClick={retry}>{m.retry}</Button> : null}
+      {error ? (
+        <Button onClick={retry}>
+          {translate("transactionStepFlow.transactionLinkCandidate.retry")}
+        </Button>
+      ) : null}
       {page && settledCount > 0 ? (
         <Stack spacing={0.75}>
           <CandidateGroupHeading
-            title={m.settledTitle}
+            title={translate(
+              "transactionStepFlow.transactionLinkCandidate.settledTitle",
+            )}
             count={settledCount}
-            ariaLabel={m.settledGroup(settledCount)}
+            ariaLabel={translate(
+              "transactionStepFlow.transactionLinkCandidate.settledGroup",
+              { count: String(settledCount) },
+            )}
             expanded={settledExpanded}
             onClick={toggleSettled}
           />
@@ -381,7 +398,11 @@ export function TransactionLinkCandidatePanel(
                 onVisible={() => void loadMoreSettled()}
               />
               {settledError ? (
-                <Button onClick={() => void retrySettled()}>{m.retry}</Button>
+                <Button onClick={() => void retrySettled()}>
+                  {translate(
+                    "transactionStepFlow.transactionLinkCandidate.retry",
+                  )}
+                </Button>
               ) : null}
             </>
           ) : null}
@@ -409,7 +430,13 @@ function CandidateGroupHeading({
   return (
     <Button
       aria-expanded={expanded}
-      aria-label={ariaLabel ?? m.groupAriaLabel(title, count)}
+      aria-label={
+        ariaLabel ??
+        translate(
+          "transactionStepFlow.transactionLinkCandidate.groupAriaLabel",
+          { title, count: String(count) },
+        )
+      }
       fullWidth
       onClick={onClick}
       sx={{
@@ -456,10 +483,12 @@ function CandidateGroupHeading({
         sx={{ ml: 0.5, flexShrink: 0, alignItems: "center" }}
       >
         <Typography component="span" variant="caption">
-          {m.groupCount(count)}
+          {String(count)}
         </Typography>
         <Typography component="span" variant="caption">
-          {expanded ? m.collapse : m.expand}
+          {expanded
+            ? translate("transactionStepFlow.transactionLinkCandidate.collapse")
+            : translate("transactionStepFlow.transactionLinkCandidate.expand")}
         </Typography>
         {expanded ? (
           <ExpandLessRoundedIcon fontSize="small" />

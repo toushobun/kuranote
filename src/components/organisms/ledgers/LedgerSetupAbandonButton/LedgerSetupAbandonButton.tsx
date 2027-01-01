@@ -3,10 +3,6 @@
 import { useEffect } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
-import {
-  ledgerSetupAbandonMessages as messages,
-  ledgerSetupEntryMessages,
-} from "config/ledgerSetupMessages";
 import type { LedgerSetupAbandonAction } from "types/ledgers";
 import { useAbandonLedgerSetup } from "./useAbandonLedgerSetup";
 
@@ -36,7 +32,9 @@ export function LedgerSetupAbandonButton(props: {
       variant="text"
       sx={props.restart ? restartSx : undefined}
     >
-      {props.restart ? ledgerSetupEntryMessages.restart : messages.abandon}
+      {props.restart
+        ? translate("ledgerSetup.entry.restart")
+        : translate("ledgerSetup.abandon.abandon")}
     </ActionButton>
   );
 }

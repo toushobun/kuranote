@@ -12,7 +12,7 @@ import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
-import { exchangeRateMessages } from "config/exchangeRateMessages";
+import { translate } from "i18n/translate";
 import { convertLedgerAmount } from "utils/exchangeRate";
 import { designTokens } from "theme/theme";
 import type { Account } from "types/accounts";
@@ -65,7 +65,7 @@ export function AccountSummaryCard({
       <Stack spacing={1.5}>
         <Stack spacing={0.6}>
           <Typography color="textSecondary" variant="body2">
-            账户总余额
+            {translate("accountUi.AccountSummaryCard.totalBalance")}
           </Typography>
           <Stack direction="row" spacing={0.6} sx={{ alignItems: "center" }}>
             <Typography
@@ -93,7 +93,11 @@ export function AccountSummaryCard({
               )}
             </Typography>
             <IconButton
-              aria-label={isBalanceHidden ? "显示余额" : "隐藏余额"}
+              aria-label={
+                isBalanceHidden
+                  ? translate("accountUi.AccountSummaryCard.showBalance")
+                  : translate("accountUi.AccountSummaryCard.hideBalance")
+              }
               onClick={() => setIsBalanceHidden((prev) => !prev)}
               size="small"
               sx={balanceVisibilityButtonSx}
@@ -107,12 +111,14 @@ export function AccountSummaryCard({
           </Stack>
           {hasForeignCurrencyAccounts ? (
             <Typography color="textSecondary" variant="caption">
-              {exchangeRateMessages.convertedAccountBalances}
+              {translate("exchangeRate.convertedAccountBalances")}
             </Typography>
           ) : null}
           {missingAccountRates > 0 ? (
             <Typography color="textSecondary" variant="caption">
-              {exchangeRateMessages.missingAccountRates(missingAccountRates)}
+              {translate("exchangeRate.missingAccountRates", {
+                count: String(missingAccountRates),
+              })}
             </Typography>
           ) : null}
         </Stack>
@@ -127,13 +133,17 @@ export function AccountSummaryCard({
         >
           <SummaryMetric
             icon={<WalletOutlinedIcon fontSize="small" />}
-            label="账户数量"
-            value={`${accounts.length} 个`}
+            label={translate("accountUi.AccountSummaryCard.accountCountLabel")}
+            value={translate("accountUi.AccountSummaryCard.accountCount", {
+              count: String(accounts.length),
+            })}
           />
           <SummaryMetric
             icon={<GroupsOutlinedIcon fontSize="small" />}
-            label="持有人"
-            value={`${holderCount} 位`}
+            label={translate("accountUi.AccountSummaryCard.holderLabel")}
+            value={translate("accountUi.AccountSummaryCard.holderCount", {
+              holderCount: String(holderCount),
+            })}
           />
         </Stack>
       </Stack>

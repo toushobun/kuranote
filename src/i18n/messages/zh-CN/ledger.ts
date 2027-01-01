@@ -1,0 +1,64 @@
+export const ledger = {
+  page: {
+    title: "账本管理",
+    backToSettings: "返回设置",
+    create: "新增账本",
+    loading: "账本数据加载中",
+  },
+  /** 账本基本信息字段（创建账本向导第 1 步）。 */
+  basicInfoField: {
+    clearLedgerName: "清空账本名称",
+    colorLabel: "我的个性色",
+    currencyLabel: "默认货币",
+    displayNameLabel: "我的显示名",
+    ledgerNameLabel: "账本名称",
+  },
+  /** 账本功能开关卡片（账本设置页与创建账本向导第 4 步共用）。 */
+  featureSetting: {
+    loadFailed: "功能设置加载失败，请稍后重试。",
+    loading: "正在加载功能设置…",
+    multiAccountPayment: {
+      sectionTitle: "多账户付款",
+      switchLabel: "启用多账户付款",
+    },
+    retry: "重试",
+  },
+  settingsPage: {
+    saved: "账本设置已保存。",
+    saveFailed: "账本设置保存失败",
+    title: "账本设置",
+    backToLedgers: "返回账本管理",
+    loading: "账本设置加载中",
+    current: "使用中",
+    summary: "成员 {memberCount} 人 · {currency}",
+    basicInfo: "基础信息",
+    ledgerName: "账本名称",
+    baseCurrency: "默认货币",
+    features: "记账功能",
+    specialStatus: "明细特殊状态",
+    multiAccountPayment: "多账户付款",
+    members: "成员",
+    cancel: "取消",
+    save: "保存",
+    enable: "开启",
+    disable: "关闭",
+    featureConfirm: {
+      transactionItemSpecialStatusEnabled: {
+        enable: {
+          title: "开启明细特殊状态？",
+        },
+        disable: {
+          title: "关闭明细特殊状态？",
+        },
+      },
+      multiAccountPaymentEnabled: {
+        enable: {
+          title: "开启多账户付款？",
+        },
+        disable: {
+          title: "关闭多账户付款？",
+        },
+      },
+    },
+  },
+} as const;

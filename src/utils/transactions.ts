@@ -8,16 +8,8 @@ import type {
 } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
+import { weekdayLabel } from "utils/weekday";
 
-export const weekDayLabels = [
-  "周日",
-  "周一",
-  "周二",
-  "周三",
-  "周四",
-  "周五",
-  "周六",
-];
 const minimumDateLabelRefreshDelayMs = 1;
 
 export function formatNumber(amount: string, currency?: string) {
@@ -59,6 +51,13 @@ export function formatSignedNumber(amount: string) {
   }).format(Math.abs(value));
 
   return value >= 0 ? `+${abs}` : `-${abs}`;
+}
+
+/**
+ * 库里的明细金额转成表单、导出与接口用的金额：「优惠抵扣」（#835）在库里是负数，对外一律用正数。
+ */
+export function toEntryItemAmount(amount: string) {
+  return amount.trim().replace(/^-/, "");
 }
 
 export function hasBusinessNetAmountOffset(
@@ -203,7 +202,7 @@ export function formatDateLabel(dateKey: string) {
   const day = date.getUTCDate();
   const relativeLabel = getRelativeDateLabel(dateKey);
 
-  return `${day}日（${relativeLabel ?? weekDayLabels[date.getUTCDay()]}）`;
+  return `${day}日（${relativeLabel ?? weekdayLabel(date.getUTCDay())}）`;
 }
 
 export function getDateLabelRefreshDelayMs(current = new Date()) {

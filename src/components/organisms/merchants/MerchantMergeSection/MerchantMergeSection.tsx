@@ -7,7 +7,6 @@ import { useState, useTransition } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
-import { merchantMergeText } from "config/merchantText";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { LoadingState } from "molecules/ui/LoadingState";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -96,11 +95,11 @@ export function MerchantMergeSection({
 
       <BottomEditorDrawer
         zIndex={appZIndex.bottomSheet}
-        closeLabel={merchantMergeText.close}
+        closeLabel={translate("merchant.merge.close")}
         onClose={closeAll}
         open={open}
         suspended={target !== null}
-        title={merchantMergeText.pickTitle}
+        title={translate("merchant.merge.pickTitle")}
       >
         {loading || !loaded ? (
           <LoadingState />
@@ -118,7 +117,7 @@ export function MerchantMergeSection({
 
       <BottomEditorDrawer
         zIndex={appZIndex.bottomSheet}
-        closeLabel={merchantMergeText.back}
+        closeLabel={translate("merchant.merge.back")}
         footer={
           <ActionButton
             color="error"
@@ -132,15 +131,15 @@ export function MerchantMergeSection({
             variant="contained"
           >
             {intoPreset
-              ? merchantMergeText.presetSubmit
-              : merchantMergeText.submit}
+              ? translate("merchant.merge.presetSubmit")
+              : translate("merchant.merge.submit")}
           </ActionButton>
         }
         onClose={() => {
           if (!mergePending) setTarget(null);
         }}
         open={open && target !== null}
-        title={merchantMergeText.confirmTitle}
+        title={translate("merchant.merge.confirmTitle")}
       >
         {target && loaded ? (
           <form action={mergeAction} id={mergeFormId}>
@@ -168,11 +167,11 @@ export function MerchantMergeSection({
 
       <MerchantFailureFeedback
         state={loadState}
-        title={merchantMergeText.errorTitle}
+        title={translate("merchant.merge.errorTitle")}
       />
       <MerchantFailureFeedback
         state={mergeState}
-        title={merchantMergeText.errorTitle}
+        title={translate("merchant.merge.errorTitle")}
       />
     </>
   );
@@ -195,7 +194,7 @@ export function MerchantMergeEntry({ onClick }: { onClick?: () => void }) {
         }}
       >
         <Typography sx={{ flex: 1, fontWeight: 700, minWidth: 0 }}>
-          {merchantMergeText.entryTitle}
+          {translate("merchant.merge.entryTitle")}
         </Typography>
         <ChevronRightRoundedIcon color="action" />
       </ButtonBase>

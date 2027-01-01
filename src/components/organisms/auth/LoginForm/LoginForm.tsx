@@ -39,7 +39,7 @@ export function LoginForm({ action, defaultEmail = "" }: LoginFormProps) {
       {state.error ? <Alert severity="error">{state.error}</Alert> : null}
 
       <TextField
-        label="邮箱"
+        label={translate("authUi.LoginForm.email")}
         name="email"
         type="email"
         autoComplete="email"
@@ -50,7 +50,7 @@ export function LoginForm({ action, defaultEmail = "" }: LoginFormProps) {
       />
 
       <TextField
-        label="密码"
+        label={translate("authUi.LoginForm.password")}
         name="password"
         type="password"
         autoComplete="current-password"
@@ -67,7 +67,7 @@ export function LoginForm({ action, defaultEmail = "" }: LoginFormProps) {
         pendingLabel={translate("actionPending.login")}
         fullWidth
       >
-        登录
+        {translate("authUi.LoginForm.submit")}
       </ActionButton>
     </Box>
   );

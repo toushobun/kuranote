@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 
 import { UserThemeProvider } from "theme/UserThemeProvider";
@@ -21,7 +21,9 @@ describe("AccountEditLoading", () => {
     renderLoading();
 
     expect(
-      screen.getByRole("status", { name: accountFormMessages.editLoading }),
+      screen.getByRole("status", {
+        name: translate("account.form.editLoading"),
+      }),
     ).toHaveAttribute("aria-busy", "true");
   });
 
@@ -29,10 +31,14 @@ describe("AccountEditLoading", () => {
     renderLoading();
 
     expect(
-      screen.getByRole("link", { name: accountFormMessages.backToAccounts }),
+      screen.getByRole("link", {
+        name: translate("account.form.backToAccounts"),
+      }),
     ).toHaveAttribute("href", routePaths.accounts);
     expect(
-      screen.getByRole("heading", { name: accountFormMessages.editTitle }),
+      screen.getByRole("heading", {
+        name: translate("account.form.editTitle"),
+      }),
     ).toBeInTheDocument();
   });
 
@@ -40,9 +46,9 @@ describe("AccountEditLoading", () => {
     renderLoading();
 
     for (const label of [
-      accountFormMessages.archive,
-      accountFormMessages.cancel,
-      accountFormMessages.saveChanges,
+      translate("account.form.archive"),
+      translate("account.form.cancel"),
+      translate("account.form.saveChanges"),
     ]) {
       expect(screen.getByText(label).closest("[inert]")).not.toBeNull();
     }

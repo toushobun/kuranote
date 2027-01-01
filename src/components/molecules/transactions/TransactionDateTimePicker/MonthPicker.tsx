@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 
-import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
+import { translate } from "i18n/translate";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
 import { designTokens } from "theme/theme";
@@ -22,7 +22,7 @@ export function MonthPicker({
   allMonthsOption,
   monthCount = 12,
   selectionScrollBehavior = "smooth",
-  submitLabel = "确定",
+  submitLabel = translate("transactionDateTimePicker.confirm"),
   month,
   monthRef,
   onMonthChange,
@@ -106,7 +106,12 @@ export function MonthPicker({
           {yearOptions.map((option) => (
             <Button
               key={option}
-              aria-label={`选择 ${option} 年`}
+              aria-label={translate(
+                "transactionDateTimePicker.yearOptionAria",
+                {
+                  year: String(option),
+                },
+              )}
               data-picker-value={option}
               onClick={(event) => {
                 scrollPickerOptionIntoView(
@@ -124,7 +129,9 @@ export function MonthPicker({
               type="button"
               sx={pickerOptionSx(option === year && !allMonthsOption?.selected)}
             >
-              {option}年
+              {translate("transactionDateTimePicker.yearOption", {
+                year: String(option),
+              })}
             </Button>
           ))}
         </PickerColumn>
@@ -134,7 +141,10 @@ export function MonthPicker({
             (_, option) => (
               <Button
                 key={option}
-                aria-label={`选择 ${option + 1} 月`}
+                aria-label={translate(
+                  "transactionDateTimePicker.monthOptionAria",
+                  { month: String(option + 1) },
+                )}
                 data-picker-value={option}
                 onClick={(event) => {
                   scrollPickerOptionIntoView(
@@ -148,7 +158,9 @@ export function MonthPicker({
                 type="button"
                 sx={pickerOptionSx(option === month)}
               >
-                {option + 1}月
+                {translate("transactionDateTimePicker.monthOption", {
+                  month: String(option + 1),
+                })}
               </Button>
             ),
           )}
@@ -156,7 +168,7 @@ export function MonthPicker({
       </Stack>
       <Box sx={{ flexShrink: 0, px: 3, py: 1 }}>
         <PrimaryActionButton
-          aria-label={messages.selectMonth}
+          aria-label={translate("transactionDateTimePicker.selectMonth")}
           fullWidth
           onClick={() => {
             const selectedYearRef = allMonthsOption?.selected

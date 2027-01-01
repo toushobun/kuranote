@@ -13,10 +13,12 @@ export function toTransactionLinkCandidates(
 ): TransactionRefundCandidate[] {
   return items.flatMap((record) =>
     record.categoryItems.flatMap((item) => {
+      // 「优惠抵扣」明细（负数，#835）不能被退款 / 报销。
       if (
         item.categoryType !== "expense" ||
         !item.id ||
-        item.remainingRefundableAmount === undefined
+        item.remainingRefundableAmount === undefined ||
+        Number(item.amount) < 0
       ) {
         return [];
       }

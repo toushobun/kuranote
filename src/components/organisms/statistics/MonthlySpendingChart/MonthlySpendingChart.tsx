@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { AmountBarChart } from "molecules/ui/AmountBarChart/AmountBarChart";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { statisticsCardTitleSx } from "organisms/statistics/statisticsStyles";
@@ -42,7 +42,7 @@ export function MonthlySpendingChart({
   selectedMonthIndex,
   summary,
 }: MonthlySpendingChartProps) {
-  const title = spendingDetailMessages.monthlyTitles[flow];
+  const title = translate(`spendingDetail.monthlyTitles.${flow}`);
   // years 从新到旧。
   const yearIndex = summary.years.indexOf(summary.year);
   const olderYear = yearIndex >= 0 ? summary.years[yearIndex + 1] : undefined;
@@ -78,7 +78,7 @@ export function MonthlySpendingChart({
         </Typography>
         <Stack direction="row" sx={{ alignItems: "center" }}>
           <IconButton
-            aria-label={spendingDetailMessages.previousYear}
+            aria-label={translate("spendingDetail.previousYear")}
             disabled={loading || olderYear === undefined}
             onClick={() => olderYear !== undefined && onChangeYear(olderYear)}
             size="small"
@@ -86,10 +86,12 @@ export function MonthlySpendingChart({
             <ChevronLeftRoundedIcon />
           </IconButton>
           <Typography sx={yearSx}>
-            {spendingDetailMessages.yearLabel(summary.year)}
+            {translate("spendingDetail.yearLabel", {
+              year: String(summary.year),
+            })}
           </Typography>
           <IconButton
-            aria-label={spendingDetailMessages.nextYear}
+            aria-label={translate("spendingDetail.nextYear")}
             disabled={loading || newerYear === undefined}
             onClick={() => newerYear !== undefined && onChangeYear(newerYear)}
             size="small"
@@ -107,13 +109,15 @@ export function MonthlySpendingChart({
         />
       ) : (
         <AmountBarChart
-          ariaLabel={`${spendingDetailMessages.yearLabel(summary.year)}${title}`}
+          ariaLabel={`${translate("spendingDetail.yearLabel", { year: String(summary.year) })}${title}`}
           barGap={6}
           barMaxWidth={16}
           bars={summary.months.map((month, index) => ({
             amount: Number(month[flow]),
             label: String(index + 1),
-            name: spendingDetailMessages.monthLabel(index + 1),
+            name: translate("spendingDetail.monthLabel", {
+              month: String(index + 1),
+            }),
           }))}
           currency={summary.currency}
           height={chartHeight}
@@ -124,7 +128,7 @@ export function MonthlySpendingChart({
       <Typography aria-live="polite" sx={hintSx}>
         {tappedIndex === null || loading
           ? null
-          : spendingDetailMessages.monthDetailHint}
+          : translate("spendingDetail.monthDetailHint")}
       </Typography>
     </SectionCard>
   );

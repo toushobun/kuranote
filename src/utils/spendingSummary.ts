@@ -1,5 +1,5 @@
 import { serverFallbackTimeZone } from "config/dateTime";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import type { CategoryTreeItem } from "types/categories";
 import type { StatisticsRankItem } from "types/statistics";
 import type {
@@ -58,18 +58,20 @@ export function getSpendingMetrics(
   const monthlyAverage = getSpendingMonthlyAverage(summary, flow);
   return [
     {
-      label: spendingDetailMessages.countLabel,
-      value: spendingDetailMessages.countValue(summary.transactionCount),
+      label: translate("spendingDetail.countLabel"),
+      value: translate("spendingDetail.countValue", {
+        count: String(summary.transactionCount),
+      }),
     },
     {
-      label: spendingDetailMessages.monthlyAverageLabel,
+      label: translate("spendingDetail.monthlyAverageLabel"),
       value:
         monthlyAverage === null
           ? "—"
           : formatAmount(monthlyAverage, summary.currency),
     },
     {
-      label: spendingDetailMessages.latestLabel,
+      label: translate("spendingDetail.latestLabel"),
       value: summary.latestTransactionAt
         ? formatSpendingLatestDate(summary.latestTransactionAt)
         : "—",
@@ -86,12 +88,14 @@ export function getAccountSpendingMetrics(
   const month = summary.months.find((item) => item.key === monthKey);
   return [
     ...(["expense", "income"] as const).map((flow) => ({
-      label: spendingDetailMessages.currentMonthLabels[flow],
+      label: translate(`spendingDetail.currentMonthLabels.${flow}`),
       value: formatAmount(month?.[flow] ?? "0", summary.currency),
     })),
     {
-      label: spendingDetailMessages.countLabel,
-      value: spendingDetailMessages.countValue(summary.transactionCount),
+      label: translate("spendingDetail.countLabel"),
+      value: translate("spendingDetail.countValue", {
+        count: String(summary.transactionCount),
+      }),
     },
   ];
 }

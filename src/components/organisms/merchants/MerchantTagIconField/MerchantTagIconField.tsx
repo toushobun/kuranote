@@ -4,7 +4,7 @@ import {
   merchantTagIconGroups,
   merchantTagIconOptions,
 } from "config/merchantTagIcons";
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { ItemIconField } from "molecules/ui/ItemIconField/ItemIconField";
 
 type MerchantTagIconFieldProps = {
@@ -18,12 +18,14 @@ export function MerchantTagIconField({
 }: MerchantTagIconFieldProps) {
   return (
     <ItemIconField
-      fieldLabel={merchantText.categoryIconLabel}
+      fieldLabel={translate("merchant.categoryIconLabel")}
       groups={merchantTagIconGroups}
       inputName="icon"
       onChange={onChange}
       options={merchantTagIconOptions}
-      searchPlaceholder="例如：超市、餐饮、旅行"
+      searchPlaceholder={translate(
+        "merchantUi.MerchantTagIconField.searchPlaceholder",
+      )}
       value={value}
     />
   );

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { activityMembers } from "test/activityLogFixtures";
 
 import { ActivityLogRow } from "./ActivityLogRow";
@@ -18,7 +18,7 @@ const meta = {
     targetText: "全家 · ¥1,280 → ¥1,580",
     time: "11:40",
     undone: false,
-    verb: m.verbs.update,
+    verb: translate("activityLog.verbs.update"),
   },
 } satisfies Meta<typeof ActivityLogRow>;
 

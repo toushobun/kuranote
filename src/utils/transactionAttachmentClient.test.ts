@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 
 import {
   confirmReceiptPhotoUpload,
@@ -93,19 +93,24 @@ describe("小票照片 API 客户端", () => {
     () => discardReceiptPhoto(ledgerId, attachmentId),
   ])("使用服务端返回的安全中文错误", async (request) => {
     stubFetch(
-      Response.json({ error: { message: m.noPermission } }, { status: 403 }),
+      Response.json(
+        { error: { message: translate("transactionAttachment.noPermission") } },
+        { status: 403 },
+      ),
     );
-    await expect(request()).rejects.toThrow(m.noPermission);
+    await expect(request()).rejects.toThrow(
+      translate("transactionAttachment.noPermission"),
+    );
   });
 
   it("网络请求失败时显示对应的中文提示", async () => {
     const fetch = stubFetch();
     fetch.mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(requestReceiptPhotoUpload(uploadInput)).rejects.toThrow(
-      m.uploadFailed,
+      translate("transactionAttachment.uploadFailed"),
     );
     await expect(loadReceiptPhotos(ledgerId, recordId)).rejects.toThrow(
-      m.loadFailed,
+      translate("transactionAttachment.loadFailed"),
     );
   });
 
@@ -116,13 +121,13 @@ describe("小票照片 API 客户端", () => {
       new Response("<html>"),
     );
     await expect(requestReceiptPhotoUpload(uploadInput)).rejects.toThrow(
-      m.uploadFailed,
+      translate("transactionAttachment.uploadFailed"),
     );
     await expect(loadReceiptPhotos(ledgerId, recordId)).rejects.toThrow(
-      m.loadFailed,
+      translate("transactionAttachment.loadFailed"),
     );
     await expect(loadReceiptPhotos(ledgerId, recordId)).rejects.toThrow(
-      m.loadFailed,
+      translate("transactionAttachment.loadFailed"),
     );
   });
 });

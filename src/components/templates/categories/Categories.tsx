@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 
-import {
-  categoryBatchDeleteMessages,
-  categoryPageMessages,
-} from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 
@@ -87,7 +84,17 @@ export function CategoriesTemplate({
 }: CategoriesTemplateProps) {
   const batchDelete = useBatchArchiveDelete({
     deleteAction: canManageCategories ? deleteCategoriesAction : undefined,
-    messages: categoryBatchDeleteMessages,
+    messages: {
+      confirmTitle: (count: number) =>
+        translate("category.batchDelete.confirmTitle", {
+          count: String(count),
+        }),
+      deleted: (count: number) =>
+        translate("category.batchDelete.deleted", { count: String(count) }),
+      nothingDeleted: translate("category.batchDelete.nothingDeleted"),
+      skipped: (count: number) =>
+        translate("category.batchDelete.skipped", { count: String(count) }),
+    },
   });
   const { selection } = batchDelete;
   const filters = useCategoryListFilters();
@@ -111,18 +118,18 @@ export function CategoriesTemplate({
         }
         back={{
           href: routePaths.settings,
-          label: categoryPageMessages.backToSettings,
+          label: translate("category.page.backToSettings"),
         }}
         header={
           selection.active ? (
             <ListSelectionHeader
               selection={selection}
-              unit={categoryBatchDeleteMessages.unit}
+              unit={translate("category.batchDelete.unit")}
             />
           ) : undefined
         }
         stickyHeader
-        title={categoryPageMessages.title}
+        title={translate("category.page.title")}
         toolbar={
           categories.length > 0 ? (
             <CategoryListToolbar
@@ -162,7 +169,7 @@ export function CategoriesTemplate({
       </SettingsPageLayout>
       <ListBatchDeleteControls
         batchDelete={batchDelete}
-        unit={categoryBatchDeleteMessages.unit}
+        unit={translate("category.batchDelete.unit")}
       />
     </>
   );

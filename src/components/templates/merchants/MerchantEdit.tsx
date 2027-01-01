@@ -12,7 +12,6 @@ import { useRef, useState } from "react";
 
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
-import { merchantPageMessages, merchantText } from "config/merchantText";
 import { DeleteConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
@@ -100,13 +99,13 @@ export function MerchantEditTemplate({
         }
         back={
           returnTo
-            ? { href: returnTo, label: merchantPageMessages.back }
+            ? { href: returnTo, label: translate("merchant.page.back") }
             : {
                 href: routePaths.merchants,
-                label: merchantPageMessages.backToMerchants,
+                label: translate("merchant.page.backToMerchants"),
               }
         }
-        title={merchantText.edit}
+        title={translate("merchant.edit")}
       >
         <SectionCard sx={{ p: { xs: 2, sm: 3 } }}>
           <MerchantEditForm
@@ -139,13 +138,13 @@ export function MerchantEditTemplate({
 
         <MerchantDisplayNameFeedback
           state={update.state}
-          errorTitle={merchantText.editErrorTitle}
+          errorTitle={translate("merchant.editErrorTitle")}
         />
         <DeleteConfirmationDialog
           {...archiveConfirmation.dialogProps}
-          confirmLabel={merchantText.archive}
+          confirmLabel={translate("merchant.archive")}
           pendingLabel={translate("actionPending.remove")}
-          title={merchantText.archiveConfirmTitle}
+          title={translate("merchant.archiveConfirmTitle")}
         />
         <UnsavedChangesDialog {...guard.dialogProps} />
       </SettingsPageLayout>
@@ -171,7 +170,7 @@ export function MerchantArchiveButton({
       type="button"
       variant="outlined"
     >
-      {merchantText.archive}
+      {translate("merchant.archive")}
     </Button>
   );
 }

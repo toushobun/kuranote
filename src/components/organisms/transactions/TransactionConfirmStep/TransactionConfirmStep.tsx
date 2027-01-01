@@ -7,10 +7,8 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Fragment, useRef, type FormEvent } from "react";
-import {
-  flowMessages as m,
-  transactionLinkCandidateMessages as linkMessages,
-} from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
+import { noMerchantLabel } from "internal/transaction";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { ReceiptAccountDrawer } from "organisms/transactions/ReceiptAccountDrawer/ReceiptAccountDrawer";
 import { ReceiptAmountRow } from "organisms/transactions/ReceiptParts/ReceiptAmountRow";
@@ -52,7 +50,9 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
   const f = props.form;
   const merchantLabel =
     f.selectedMerchant?.name ??
-    (f.noMerchantAllowed ? linkMessages.unassignedMerchant : m.selectMerchant);
+    (f.noMerchantAllowed
+      ? noMerchantLabel
+      : translate("transactionStepFlow.flow.selectMerchant"));
   const readOnly = !!props.readOnly;
   const templateMode = useReceiptTemplateMode();
   // 付款未对上时，点提示条定位到支付区。
@@ -106,30 +106,52 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       totals.linkedRefundTotal -
       totals.linkedReimbursementTotal,
   );
-  const breakdown = [
+  const breakdown: {
+    label: string;
+    amount: number;
+    color?: string;
+    negative?: boolean;
+  }[] = [
     {
-      label: m.totalBreakdown.expense,
-      amount: totals.expenseTotal,
+      label: translate("transactionStepFlow.flow.totalBreakdown.expense"),
+      amount: totals.grossExpenseTotal,
       color: expenseAmountColor,
     },
     {
-      label: m.totalBreakdown.income,
+      label: translate("transactionStepFlow.flow.totalBreakdown.discount"),
+      amount: totals.discountTotal,
+      negative: true,
+    },
+    {
+      label: translate("transactionStepFlow.flow.totalBreakdown.income"),
       amount: normalIncome,
       color: incomeAmountColor,
     },
-    { label: m.totalBreakdown.refund, amount: totals.linkedRefundTotal },
     {
-      label: m.totalBreakdown.reimbursement,
+      label: translate("transactionStepFlow.flow.totalBreakdown.refund"),
+      amount: totals.linkedRefundTotal,
+    },
+    {
+      label: translate("transactionStepFlow.flow.totalBreakdown.reimbursement"),
       amount: totals.linkedReimbursementTotal,
     },
-    { label: m.totalBreakdown.offset, amount: totals.linkedOffsetTotal },
     {
-      label: m.totalBreakdown.surplus,
+      label: translate("transactionStepFlow.flow.totalBreakdown.offset"),
+      amount: totals.linkedOffsetTotal,
+    },
+    {
+      label: translate("transactionStepFlow.flow.totalBreakdown.surplus"),
       amount: totals.linkedSurplusTotal,
       color: incomeAmountColor,
     },
-    { label: m.totalBreakdown.refunded, amount: totals.refundedTotal },
-    { label: m.totalBreakdown.reimbursed, amount: totals.reimbursedTotal },
+    {
+      label: translate("transactionStepFlow.flow.totalBreakdown.refunded"),
+      amount: totals.refundedTotal,
+    },
+    {
+      label: translate("transactionStepFlow.flow.totalBreakdown.reimbursed"),
+      amount: totals.reimbursedTotal,
+    },
   ].filter((part) => part.amount > 0);
   const amountPayment = f.payments.find(
     (payment) => payment.key === w.paymentAmountKey,
@@ -189,7 +211,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                     </Avatar>
                   ) : undefined
                 }
-                label={m.merchant}
+                label={translate("transactionStepFlow.flow.merchant")}
                 value={merchantLabel}
                 error={hasVisibleIssue("merchant")}
                 readOnly={readOnly}
@@ -233,7 +255,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
               label={
                 !linkRateLoading && totals.hasBusinessOffset
                   ? transactionAmountMessages.netAmount
-                  : m.total
+                  : translate("transactionStepFlow.flow.total")
               }
               amount={netTotal}
               onClick={
@@ -250,6 +272,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                           <Box component="span" sx={{ color: part.color }}>
                             {part.label}
                           </Box>{" "}
+                          {part.negative && "−"}
                           {format(part.amount)}
                         </Box>
                       </Fragment>
@@ -258,7 +281,9 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
             />
             <Box ref={paymentSectionRef} tabIndex={-1} sx={sectionSx}>
               <Typography variant="caption" sx={sectionTitleSx}>
-                {m.payment(f.isIncomePayment)}
+                {translate("transactionStepFlow.flow.payment", {
+                  income: String(f.isIncomePayment),
+                })}
               </Typography>
               <ReceiptPaymentSection
                 form={f}
@@ -292,7 +317,9 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
           {!readOnly && (
             <ReceiptSubmitButton
               edit={!!props.initialValues}
-              label={props.submitLabel ?? m.save}
+              label={
+                props.submitLabel ?? translate("transactionStepFlow.flow.save")
+              }
               saving={props.saving || props.photos?.savingPhotos}
               disabled={
                 props.saveDisabled || props.photoEntryStatus === "recognizing"
@@ -304,7 +331,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       <ReceiptAccountDrawer
         open={w.accountPickerKey !== null}
         suspended={!!creation?.editor}
-        title={m.accounts}
+        title={translate("transactionStepFlow.flow.accounts")}
         onClose={() => w.setAccountPickerKey(null)}
         accounts={w.pickerAccounts}
         recommendedAccountIds={props.suggestions?.recommendedAccountIds}
@@ -318,7 +345,10 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       />
       <TransactionItemAmountDrawer
         open={!!amountPayment}
-        title={amountAccount?.name ?? m.chooseAccount}
+        title={
+          amountAccount?.name ??
+          translate("transactionStepFlow.flow.chooseAccount")
+        }
         currency={currency}
         value={amountPayment?.amount ?? ""}
         onConfirm={(amount) => {
@@ -332,7 +362,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       {totalEditor.editable && (
         <TransactionItemAmountDrawer
           open={totalEditor.open}
-          title={m.total}
+          title={translate("transactionStepFlow.flow.total")}
           titleIsComplete
           currency={currency}
           value={totalEditor.value}

@@ -11,7 +11,6 @@ import { useId, useState, type FormEvent } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
-import { ledgerSettingsPageMessages as text } from "config/ledgerMessages";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import { ledgerCurrencyOptions } from "types/ledgers";
 
@@ -40,7 +39,9 @@ export function LedgerBasicInfoDialog({
   const isName = field === "ledgerName";
   const submittedValue = isName ? value.trim() : value;
   const canSave = submittedValue !== "" && submittedValue !== initialValue;
-  const label = isName ? text.ledgerName : text.baseCurrency;
+  const label = isName
+    ? translate("ledger.settingsPage.ledgerName")
+    : translate("ledger.settingsPage.baseCurrency");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,7 +108,7 @@ export function LedgerBasicInfoDialog({
             type="button"
             variant="outlined"
           >
-            {text.cancel}
+            {translate("ledger.settingsPage.cancel")}
           </Button>
           <ActionButton
             disabled={!canSave && !pending}
@@ -116,7 +117,7 @@ export function LedgerBasicInfoDialog({
             type="submit"
             variant="contained"
           >
-            {text.save}
+            {translate("ledger.settingsPage.save")}
           </ActionButton>
         </DialogActions>
       </Box>

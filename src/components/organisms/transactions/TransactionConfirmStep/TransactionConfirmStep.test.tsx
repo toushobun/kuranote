@@ -32,6 +32,7 @@ import {
   receiptItemsOptions,
   receiptIconItemsOptions,
   receiptSuggestions,
+  receiptDiscountItemsOptions,
   receiptTaxItemsOptions,
   twoPayments,
 } from "test/mocks/transactionReceipt";
@@ -1310,7 +1311,7 @@ describe("TransactionConfirmStep 只读", () => {
   });
 });
 
-describe("合计改成小票实付金额（#1414）", () => {
+describe("合计改成小票实付金额（#1414 / #835）", () => {
   async function changeTotal(from: string, keys: string[]) {
     click(`修改合计：${from}`);
     expect(
@@ -1345,7 +1346,32 @@ describe("合计改成小票实付金额（#1414）", () => {
     expect(screen.queryByText("税费")).not.toBeInTheDocument();
   });
 
-  it("比明细合计小时提示且不修改", async () => {
+  it("合计改小时差额记成「优惠抵扣」明细，付款为实付", async () => {
+    await renderConfirmFlow({ itemsOptions: receiptDiscountItemsOptions });
+    await changeTotal("¥1,000", ["减", "1", "0", "0"]);
+    await waitKeypadClosed();
+    expect(line("编辑明细 3")).toHaveTextContent("优惠抵扣");
+    expect(line("编辑明细 3")).toHaveTextContent("− ¥100");
+    expect(
+      screen.getByRole("button", { name: "修改合计：¥900" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("支出")).toBeInTheDocument();
+    expect(screen.getByText("优惠")).toBeInTheDocument();
+    expect(line("更换支付账户 1")).toHaveTextContent("¥900");
+  });
+
+  it("改小后再改大：去掉优惠抵扣，换成税费", async () => {
+    await renderConfirmFlow({ itemsOptions: receiptDiscountItemsOptions });
+    await changeTotal("¥1,000", ["减", "1", "0", "0"]);
+    await waitKeypadClosed();
+    await changeTotal("¥900", ["加", "1", "8", "0"]);
+    await waitKeypadClosed();
+    expect(screen.queryByText("优惠抵扣")).not.toBeInTheDocument();
+    expect(line("编辑明细 3")).toHaveTextContent("税费");
+    expect(line("编辑明细 3")).toHaveTextContent("¥80");
+  });
+
+  it("账本没有「优惠抵扣」分类时，比明细合计小会提示且不修改", async () => {
     await renderConfirmFlow({ itemsOptions: receiptTaxItemsOptions });
     await changeTotal("¥1,000", ["减", "1", "0", "0"]);
     expect(

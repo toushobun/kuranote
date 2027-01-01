@@ -8,10 +8,7 @@ import Typography from "@mui/material/Typography";
 
 import type { ReactNode } from "react";
 
-import {
-  dataImportExecutionMessages as messages,
-  importJobPageMessages,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import {
   importJobAutoRetryCount,
   type ImportExecutionResult,
@@ -48,21 +45,23 @@ export function DataImportExecutionStatus({
     ? [
         {
           color: "info" as const,
-          hint: importJobPageMessages.retryableHint(importJobAutoRetryCount),
+          hint: translate("dataImportExport.importJobPage.retryableHint", {
+            count: String(importJobAutoRetryCount),
+          }),
           issues: groupExecutionIssues(
             failedDetails.filter((detail) => detail.retryable),
             rowOrigin,
           ),
-          tag: importJobPageMessages.retryableTag,
+          tag: translate("dataImportExport.importJobPage.retryableTag"),
         },
         {
           color: "warning" as const,
-          hint: importJobPageMessages.needsFixHint,
+          hint: translate("dataImportExport.importJobPage.needsFixHint"),
           issues: groupExecutionIssues(
             failedDetails.filter((detail) => !detail.retryable),
             rowOrigin,
           ),
-          tag: importJobPageMessages.needsFixTag,
+          tag: translate("dataImportExport.importJobPage.needsFixTag"),
         },
       ].filter((group) => group.issues.length > 0)
     : [];
@@ -80,10 +79,15 @@ export function DataImportExecutionStatus({
   const title =
     summary?.title ??
     (resultSeverity === "success"
-      ? messages.successTitle(result.successCount)
+      ? translate("dataImportExport.dataImportExecution.successTitle", {
+          count: String(result.successCount),
+        })
       : resultSeverity === "error"
-        ? messages.failureTitle
-        : messages.partialTitle(result.successCount, result.failureCount));
+        ? translate("dataImportExport.dataImportExecution.failureTitle")
+        : translate("dataImportExport.dataImportExecution.partialTitle", {
+            success: String(result.successCount),
+            failed: String(result.failureCount),
+          }));
 
   return (
     <SectionCard>
@@ -115,14 +119,20 @@ export function DataImportExecutionStatus({
         {holderMissing.length > 0 ? (
           <Stack spacing={1}>
             <Typography sx={{ color: "warning.main" }} variant="body2">
-              {messages.holderMissingCount(result.holderMissingCount)}
+              {translate(
+                "dataImportExport.dataImportExecution.holderMissingCount",
+                { count: String(result.holderMissingCount) },
+              )}
             </Typography>
             <DataImportIssueList issues={holderMissing} />
           </Stack>
         ) : null}
         {result.createdPlaceholderCount > 0 ? (
           <Typography variant="body2">
-            {messages.createdPlaceholderCount(result.createdPlaceholderCount)}
+            {translate(
+              "dataImportExport.dataImportExecution.createdPlaceholderCount",
+              { count: String(result.createdPlaceholderCount) },
+            )}
           </Typography>
         ) : null}
         {actions}

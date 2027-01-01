@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { statisticsPageMessages } from "config/statisticsMessages";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { statisticsCardTitleSx } from "organisms/statistics/statisticsStyles";
 import { designTokens } from "theme/theme";
@@ -59,7 +59,7 @@ export function StatisticsShareChart({
   return (
     <SectionCard sx={{ borderRadius: `${designTokens.radius.xl}px` }}>
       <Typography component="h2" sx={statisticsCardTitleSx}>
-        {statisticsPageMessages.shareTitle}
+        {translate("statistics.page.shareTitle")}
       </Typography>
       <Stack direction="row" spacing={2} sx={{ alignItems: "center", mt: 2 }}>
         <Box sx={donutSx}>

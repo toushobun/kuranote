@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 
 import { dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { MemberAvatar } from "atoms/ui/MemberAvatar/MemberAvatar";
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import type { ActivityMember } from "internal/activityLog";
 import { actionHoverInteractionSx } from "theme/actionHoverSx";
 
@@ -39,7 +39,7 @@ export function ActivityLogRow({
   undone,
   verb,
 }: ActivityLogRowProps) {
-  const actorName = actor?.name ?? m.unknownMember;
+  const actorName = actor?.name ?? translate("activityLog.unknownMember");
   return (
     <Stack direction="row" sx={{ alignItems: "center", position: "relative" }}>
       <ButtonBase
@@ -78,7 +78,11 @@ export function ActivityLogRow({
             {time}
           </Typography>
           {undone ? (
-            <Chip label={m.undone} size="small" variant="outlined" />
+            <Chip
+              label={translate("activityLog.undone")}
+              size="small"
+              variant="outlined"
+            />
           ) : canUndo ? (
             // 占位，真正的按钮叠在上面，避免按钮嵌套在整行按钮里。
             <Box sx={{ height: 24 }} />
@@ -92,7 +96,7 @@ export function ActivityLogRow({
           startIcon={<UndoRoundedIcon />}
           sx={undoButtonSx}
         >
-          {m.undo}
+          {translate("activityLog.undo")}
         </Button>
       ) : null}
     </Stack>

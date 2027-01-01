@@ -10,10 +10,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import { recurringMonthEndDay } from "internal/recurring";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorderSx } from "theme/userThemeCardSx";
+import { weekdayLabel } from "utils/weekday";
 
 /** 抽屉里的一组选项（单选，选中项右侧打勾）。 */
 export function OptionList({ children }: { children: ReactNode }) {
@@ -117,16 +118,23 @@ export const dayOptions: GridOption[] = [
     label: String(index + 1),
     value: index + 1,
   })),
-  { label: m.monthEnd, value: recurringMonthEndDay, wide: true },
+  {
+    label: translate("recurring.monthEnd"),
+    value: recurringMonthEndDay,
+    wide: true,
+  },
 ];
 
 export const weekdayOptions: GridOption[] = [1, 2, 3, 4, 5, 6, 0].map(
-  (value) => ({ label: m.weekdays[value]!, value }),
+  (value) => ({ label: weekdayLabel(value), value }),
 );
 
 export const monthOptions: GridOption[] = Array.from(
   { length: 12 },
-  (_, index) => ({ label: m.monthLabel(index + 1), value: index + 1 }),
+  (_, index) => ({
+    label: translate("recurring.monthLabel", { month: String(index + 1) }),
+    value: index + 1,
+  }),
 );
 
 /** 开始 / 结束月份：上方切换年份，下方选月。 */
@@ -149,17 +157,17 @@ export function MonthPicker({
         sx={{ alignItems: "center", justifyContent: "space-between" }}
       >
         <IconButton
-          aria-label={m.previousYear}
+          aria-label={translate("recurring.previousYear")}
           onClick={() => setYear(year - 1)}
           size="small"
         >
           <ChevronLeftRoundedIcon />
         </IconButton>
         <Typography sx={{ fontSize: 15, fontWeight: 800 }}>
-          {m.yearLabel(year)}
+          {translate("recurring.yearLabel", { year: String(year) })}
         </Typography>
         <IconButton
-          aria-label={m.nextYear}
+          aria-label={translate("recurring.nextYear")}
           onClick={() => setYear(year + 1)}
           size="small"
         >
@@ -167,7 +175,7 @@ export function MonthPicker({
         </IconButton>
       </Stack>
       <ChoiceGrid
-        ariaLabel={m.yearLabel(year)}
+        ariaLabel={translate("recurring.yearLabel", { year: String(year) })}
         columns={4}
         disabled={(month) => isDisabled(year, month)}
         onChange={(month) => onSelect(year, month)}

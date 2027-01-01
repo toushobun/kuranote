@@ -15,6 +15,7 @@ import { SectionCard } from "molecules/ui/SectionCard";
 import { useRemovedListRows } from "organisms/listSelection/useListRowDelete";
 import { designTokens } from "theme/theme";
 import type { DashboardRecentTransaction } from "types/dashboard";
+import { translate } from "i18n/translate";
 
 const recentCardPaddingX = 1.2;
 
@@ -66,7 +67,7 @@ export function DashboardRecentTransactions({
             sx={{ py: 4, textAlign: "center" }}
             variant="body2"
           >
-            还没有记账记录。
+            {translate("dashboardUi.DashboardRecentTransactions.empty")}
           </Typography>
         )}
       </SectionCard>
@@ -86,7 +87,7 @@ export function DashboardRecentTransactionsHeader({
       sx={{ alignItems: "center", justifyContent: "space-between" }}
     >
       <Typography sx={{ color: "text.primary", fontSize: 15, fontWeight: 900 }}>
-        近期记录
+        {translate("dashboardUi.DashboardRecentTransactions.title")}
       </Typography>
       {hasLedger ? (
         <MuiLink
@@ -99,11 +100,11 @@ export function DashboardRecentTransactionsHeader({
             textDecoration: "none",
           }}
         >
-          查看全部
+          {translate("dashboardUi.DashboardRecentTransactions.viewAll")}
         </MuiLink>
       ) : (
         <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
-          需先创建账本
+          {translate("dashboardUi.DashboardRecentTransactions.noLedgerTitle")}
         </Typography>
       )}
     </Stack>
@@ -128,7 +129,9 @@ function DashboardNoLedgerRecentState() {
       <Typography
         sx={{ color: "text.secondary", fontSize: 13, textAlign: "center" }}
       >
-        创建账本后，你的近期记录会显示在这里
+        {translate(
+          "dashboardUi.DashboardRecentTransactions.noLedgerDescription",
+        )}
       </Typography>
       <Stack spacing={0.8} sx={{ width: "72%" }}>
         <DashboardRecentPlaceholderLine />

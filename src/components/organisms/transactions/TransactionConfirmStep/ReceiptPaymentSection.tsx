@@ -5,7 +5,7 @@ import { ReceiptAddButton } from "./ReceiptAddButton";
 import { ReceiptLoadingRow } from "./ReceiptLoadingRow";
 import Typography from "@mui/material/Typography";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import type { TransactionAccountOption } from "types/transactions";
 import { transactionPaymentFieldsMessages } from "utils/transactionMessages";
 import { formatUnsignedCurrencyAmount } from "utils/transactions";
@@ -67,7 +67,7 @@ export function ReceiptPaymentSection({
         const invalid = invalidPaymentKeys.includes(payment.key);
         const amount = payment.amount.trim()
           ? format(payment.amount)
-          : m.pendingAmount;
+          : translate("transactionStepFlow.flow.pendingAmount");
         return (
           <ReceiptLine
             key={payment.key}
@@ -84,7 +84,10 @@ export function ReceiptPaymentSection({
                 <AccountBalanceWalletRoundedIcon fontSize="small" />
               )
             }
-            label={account?.name ?? m.archivedAccount}
+            label={
+              account?.name ??
+              translate("transactionStepFlow.flow.archivedAccount")
+            }
             labelSx={account && accountColorTextSx(account.color)}
             error={invalid && !account}
             tags={
@@ -101,7 +104,14 @@ export function ReceiptPaymentSection({
                 />
               ) : !account ? null : form.isMultiAccount ? (
                 <ReceiptAmountButton
-                  label={m.editPaymentAmount(index + 1, amount, income)}
+                  label={translate(
+                    "transactionStepFlow.flow.editPaymentAmount",
+                    {
+                      income: String(income),
+                      index: String(index + 1),
+                      amount,
+                    },
+                  )}
                   amount={amount}
                   pending={invalid && !payment.amount.trim()}
                   onClick={() => onAmount(payment.key)}
@@ -111,9 +121,15 @@ export function ReceiptPaymentSection({
               )
             }
             {...(!readOnly && {
-              editLabel: m.changePaymentAccount(index + 1, income),
+              editLabel: translate(
+                "transactionStepFlow.flow.changePaymentAccount",
+                { income: String(income), index: String(index + 1) },
+              ),
               onEdit: () => onChangeAccount(payment.key),
-              removeLabel: m.removePayment(index + 1, income),
+              removeLabel: translate("transactionStepFlow.flow.removePayment", {
+                income: String(income),
+                index: String(index + 1),
+              }),
               onRemove: () => onRemove(payment.key),
             })}
           />
@@ -145,7 +161,9 @@ export function ReceiptPaymentSection({
         </Typography>
       )}
       {!readOnly && paymentsLoading ? (
-        <ReceiptLoadingRow label={m.loadingPayments} />
+        <ReceiptLoadingRow
+          label={translate("transactionStepFlow.flow.loadingPayments")}
+        />
       ) : (
         canAddPayment && (
           <ReceiptAddButton

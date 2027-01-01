@@ -11,13 +11,12 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useId, useState } from "react";
 
-import { suishoujiImportMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import type { SuishoujiRowOrigin } from "internal/dataImport";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import { formatUnsignedCurrencyAmount } from "utils/transactions";
 
-const m = suishoujiImportMessages.merchant;
 const previewRowCount = 5;
 
 export type SuishoujiNoMerchantRow = {
@@ -55,7 +54,9 @@ function CountRow({
         {label}
       </Typography>
       <Typography variant="body2" sx={{ fontWeight: 700 }}>
-        {m.count(count)}
+        {translate("dataImportExport.suishoujiImport.merchant.count", {
+          count: String(count),
+        })}
       </Typography>
       {action ? (
         <Button
@@ -85,6 +86,7 @@ export function SuishoujiMerchantCard({
   const titleId = useId();
   const [showAll, setShowAll] = useState(false);
   const noMerchantCount = noMerchantRows.length;
+  const restCount = similar ? similar.groupCount - similar.mergedCount : 0;
   const visibleRows = showAll
     ? noMerchantRows
     : noMerchantRows.slice(0, previewRowCount);
@@ -92,22 +94,44 @@ export function SuishoujiMerchantCard({
   return (
     <SectionCard>
       <Stack spacing={1}>
-        <Typography sx={{ fontWeight: 700 }}>{m.title}</Typography>
+        <Typography sx={{ fontWeight: 700 }}>
+          {translate("dataImportExport.suishoujiImport.merchant.title")}
+        </Typography>
         <Box>
-          <CountRow label={m.columnCount} count={columnCount} />
           <CountRow
-            label={m.noteCount}
+            label={translate(
+              "dataImportExport.suishoujiImport.merchant.columnCount",
+            )}
+            count={columnCount}
+          />
+          <CountRow
+            label={translate(
+              "dataImportExport.suishoujiImport.merchant.noteCount",
+            )}
             count={noteCount}
             action={
               noteCount + candidateCount > 0
-                ? { label: m.adjust, onClick: onAdjust }
+                ? {
+                    label: translate(
+                      "dataImportExport.suishoujiImport.merchant.adjust",
+                    ),
+                    onClick: onAdjust,
+                  }
                 : undefined
             }
           />
-          <CountRow label={m.noneCount} count={noMerchantCount} />
+          <CountRow
+            label={translate(
+              "dataImportExport.suishoujiImport.merchant.noneCount",
+            )}
+            count={noMerchantCount}
+          />
           {candidateCount > 0 ? (
             <Typography variant="caption" color="textSecondary">
-              {m.candidateHint(candidateCount)}
+              {translate(
+                "dataImportExport.suishoujiImport.merchant.candidateHint",
+                { count: String(candidateCount) },
+              )}
             </Typography>
           ) : null}
         </Box>
@@ -116,24 +140,36 @@ export function SuishoujiMerchantCard({
             <Divider />
             <Stack direction="row" sx={{ alignItems: "center", minHeight: 40 }}>
               <Stack sx={{ flex: 1, minWidth: 0 }}>
-                <Typography variant="body2">{m.similarTitle}</Typography>
+                <Typography variant="body2">
+                  {translate(
+                    "dataImportExport.suishoujiImport.merchant.similarTitle",
+                  )}
+                </Typography>
                 <Typography variant="caption" color="textSecondary">
-                  {m.similarStatus(
-                    similar.mergedCount,
-                    similar.groupCount - similar.mergedCount,
+                  {translate(
+                    "dataImportExport.suishoujiImport.merchant.similarStatus",
+                    {
+                      merged: String(similar.mergedCount),
+                      mergedPresent: String(similar.mergedCount > 0),
+                      rest: String(restCount),
+                      restPresent: String(restCount > 0),
+                    },
                   )}
                 </Typography>
               </Stack>
               <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                {m.similarCount(similar.groupCount)}
+                {translate(
+                  "dataImportExport.suishoujiImport.merchant.similarCount",
+                  { count: String(similar.groupCount) },
+                )}
               </Typography>
               <Button
                 size="small"
                 endIcon={<ChevronRightRoundedIcon />}
                 onClick={similar.onAdjust}
-                aria-label={`${m.similarTitle}：${m.adjust}`}
+                aria-label={`${translate("dataImportExport.suishoujiImport.merchant.similarTitle")}：${translate("dataImportExport.suishoujiImport.merchant.adjust")}`}
               >
-                {m.adjust}
+                {translate("dataImportExport.suishoujiImport.merchant.adjust")}
               </Button>
             </Stack>
           </>
@@ -142,7 +178,10 @@ export function SuishoujiMerchantCard({
           <>
             <Divider />
             <Typography id={titleId} variant="body2" sx={{ fontWeight: 700 }}>
-              {m.noMerchantTitle(noMerchantCount)}
+              {translate(
+                "dataImportExport.suishoujiImport.merchant.noMerchantTitle",
+                { count: String(noMerchantCount) },
+              )}
             </Typography>
             <RadioGroup
               aria-labelledby={titleId}
@@ -154,18 +193,24 @@ export function SuishoujiMerchantCard({
               <FormControlLabel
                 value="import"
                 control={<Radio />}
-                label={m.importAsNone}
+                label={translate(
+                  "dataImportExport.suishoujiImport.merchant.importAsNone",
+                )}
               />
               <FormControlLabel
                 value="fix"
                 control={<Radio />}
-                label={m.fixInFile}
+                label={translate(
+                  "dataImportExport.suishoujiImport.merchant.fixInFile",
+                )}
               />
             </RadioGroup>
             {mode === "fix" ? (
               <Stack spacing={1}>
                 <Typography variant="body2" color="textSecondary">
-                  {m.fixHint}
+                  {translate(
+                    "dataImportExport.suishoujiImport.merchant.fixHint",
+                  )}
                 </Typography>
                 <Box
                   component="ul"
@@ -193,7 +238,13 @@ export function SuishoujiMerchantCard({
                     >
                       <Stack sx={{ flex: 1, minWidth: 0 }}>
                         <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                          {m.rowLabel(row.origin.sheet, row.origin.rowNumber)}
+                          {translate(
+                            "dataImportExport.suishoujiImport.merchant.rowLabel",
+                            {
+                              sheet: row.origin.sheet,
+                              rowNumber: String(row.origin.rowNumber),
+                            },
+                          )}
                         </Typography>
                         <Typography
                           variant="caption"
@@ -201,7 +252,10 @@ export function SuishoujiMerchantCard({
                           sx={{ overflowWrap: "anywhere" }}
                         >
                           {row.dateText.slice(0, 10)} ·{" "}
-                          {row.note || m.emptyNote}
+                          {row.note ||
+                            translate(
+                              "dataImportExport.suishoujiImport.merchant.emptyNote",
+                            )}
                         </Typography>
                       </Stack>
                       <Typography variant="body2">
@@ -215,7 +269,10 @@ export function SuishoujiMerchantCard({
                 </Box>
                 {!showAll && noMerchantCount > previewRowCount ? (
                   <Button size="small" onClick={() => setShowAll(true)}>
-                    {m.showAll(noMerchantCount)}
+                    {translate(
+                      "dataImportExport.suishoujiImport.merchant.showAll",
+                      { count: String(noMerchantCount) },
+                    )}
                   </Button>
                 ) : null}
               </Stack>

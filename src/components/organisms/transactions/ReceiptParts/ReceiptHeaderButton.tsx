@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import type { ReactNode } from "react";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 
 import {
   receiptErrorTextSx,
@@ -58,7 +58,10 @@ export function ReceiptHeaderButton({
   }
   return (
     <ButtonBase
-      aria-label={m.editReceiptRow(label, value)}
+      aria-label={translate("transactionStepFlow.flow.editReceiptRow", {
+        label,
+        value,
+      })}
       onClick={onClick}
       data-invalid={error || undefined}
       sx={[

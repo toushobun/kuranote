@@ -9,11 +9,9 @@ import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { KuraItemIcon } from "atoms/icons";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import {
-  formatTransactionCountLabel,
-  statisticsPageMessages,
-  type StatisticsRankingKind,
-} from "config/statisticsMessages";
+import type { StatisticsRankingKind } from "types/statistics";
+import { formatTransactionCountLabel } from "utils/statisticsLabels";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SegmentTabs } from "molecules/ui/SegmentTabs";
 import { pillSegmentTabsSx } from "molecules/ui/segmentTabsStyles";
@@ -41,7 +39,7 @@ const rankingKinds = [
   "merchant",
 ] as const satisfies readonly StatisticsRankingKind[];
 const rankingTabItems = rankingKinds.map((kind) => ({
-  label: statisticsPageMessages.rankingTabs[kind],
+  label: translate(`statistics.page.rankingTabs.${kind}`),
   value: kind,
 }));
 
@@ -66,7 +64,7 @@ export function StatisticsRankingCard({
   return (
     <Stack spacing={1.5}>
       <SegmentTabs
-        ariaLabel={statisticsPageMessages.rankingTabsLabel}
+        ariaLabel={translate("statistics.page.rankingTabsLabel")}
         items={rankingTabItems}
         onChange={(value) => onKindChange(value as StatisticsRankingKind)}
         sx={pillSegmentTabsSx}

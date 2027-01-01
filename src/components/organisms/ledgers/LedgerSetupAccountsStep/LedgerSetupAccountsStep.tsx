@@ -4,12 +4,12 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
+import { translate } from "i18n/translate";
 import {
-  ledgerSetupAccountsMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
-import { regionPresetMessages } from "config/regionPresetMessages";
-import { ledgerSetupAccountTypes, ledgerSetupLimits } from "internal/ledger";
+  ledgerSetupAccountTypes,
+  ledgerSetupLimits,
+  type LedgerSetupRegion,
+} from "internal/ledger";
 import { RegionPresetSelector } from "molecules/ui/RegionPresetSelector/RegionPresetSelector";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
 import { WizardStepLayout } from "molecules/ui/WizardDialog/WizardStepLayout";
@@ -20,9 +20,21 @@ import { getAccountTypeLabel } from "utils/accounts";
 import { useLedgerSetupAccountsStep } from "./useLedgerSetupAccountsStep";
 
 const selectorMessages = {
-  checklist: ledgerSetupAccountsMessages.checklist,
-  selectedCount: regionPresetMessages.accountSelectedCount,
-  title: regionPresetMessages.accountGroup,
+  checklist: {
+    groupCheckboxLabel: (name: string) =>
+      translate("ledgerSetup.accounts.checklist.groupCheckboxLabel", { name }),
+    groupSelectedCount: (selected: number, total: number) =>
+      translate("ledgerSetup.accounts.checklist.groupSelectedCount", {
+        selected: String(selected),
+        total: String(total),
+      }),
+  },
+  selectedCount: (selected: number) =>
+    translate("regionPreset.accountSelectedCount", {
+      selected: String(selected),
+    }),
+  title: (region: LedgerSetupRegion) =>
+    translate("regionPreset.accountGroup", { region }),
 };
 
 /**
@@ -48,13 +60,15 @@ export function LedgerSetupAccountsStep(props: LedgerSetupWizardStepProps) {
             disabled: step.limitExceeded,
             label:
               step.checkedCount > 0
-                ? ledgerSetupAccountsMessages.nextWithCount(step.checkedCount)
-                : ledgerSetupWizardMessages.next,
+                ? translate("ledgerSetup.accounts.nextWithCount", {
+                    count: String(step.checkedCount),
+                  })
+                : translate("ledgerSetup.wizard.next"),
             onClick: props.onNext,
           }}
           previous={{
             disabled: step.limitExceeded,
-            label: ledgerSetupWizardMessages.previous,
+            label: translate("ledgerSetup.wizard.previous"),
             onClick: props.onPrevious,
           }}
         />
@@ -63,13 +77,13 @@ export function LedgerSetupAccountsStep(props: LedgerSetupWizardStepProps) {
       <Stack spacing={1}>
         <Stack spacing={0.75}>
           <Typography component="h3" sx={titleSx}>
-            {ledgerSetupAccountsMessages.title}
+            {translate("ledgerSetup.accounts.title")}
           </Typography>
           {step.limitExceeded ? (
             <Typography color="warning" role="status" variant="body2">
-              {ledgerSetupAccountsMessages.limitReached(
-                ledgerSetupLimits.maxAccounts,
-              )}
+              {translate("ledgerSetup.accounts.limitReached", {
+                maxAccounts: String(ledgerSetupLimits.maxAccounts),
+              })}
             </Typography>
           ) : null}
         </Stack>

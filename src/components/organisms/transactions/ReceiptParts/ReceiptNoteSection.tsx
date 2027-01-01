@@ -7,7 +7,8 @@ import Typography from "@mui/material/Typography";
 import { useRef, useState, type ChangeEvent } from "react";
 import { flushSync } from "react-dom";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { transactionNoteMaxLength } from "config/transactionItemLimits";
+import { translate } from "i18n/translate";
 import { TransactionBottomEditorDrawer } from "molecules/transactions/TransactionBottomEditorDrawer/TransactionBottomEditorDrawer";
 import { designTokens } from "theme/theme";
 
@@ -35,7 +36,7 @@ export function ReceiptNoteSection({
     return note ? (
       <Box sx={receiptSectionSx}>
         <Typography variant="caption" sx={receiptSectionTitleSx}>
-          {m.note}
+          {translate("transactionStepFlow.flow.note")}
         </Typography>
         <Typography variant="body2" sx={readOnlyNoteSx}>
           {note}
@@ -46,10 +47,13 @@ export function ReceiptNoteSection({
   return (
     <Box sx={receiptSectionSx}>
       <Typography variant="caption" sx={receiptSectionTitleSx}>
-        {m.note}
+        {translate("transactionStepFlow.flow.note")}
       </Typography>
       <ButtonBase
-        aria-label={m.editReceiptRow(m.note, note || m.addNote)}
+        aria-label={translate("transactionStepFlow.flow.editReceiptRow", {
+          label: translate("transactionStepFlow.flow.note"),
+          value: note || translate("transactionStepFlow.flow.addNote"),
+        })}
         onClick={() => {
           // 在点击事件内挂载并聚焦，让 iOS 可以打开软键盘。
           flushSync(() => setOpen(true));
@@ -64,13 +68,13 @@ export function ReceiptNoteSection({
             !note && { color: "text.disabled" },
           ]}
         >
-          {note || m.addNote}
+          {note || translate("transactionStepFlow.flow.addNote")}
         </Typography>
         <EditOutlinedIcon aria-hidden sx={receiptPencilSx} />
       </ButtonBase>
       <TransactionBottomEditorDrawer
         open={open}
-        title={m.note}
+        title={translate("transactionStepFlow.flow.note")}
         onClose={() => setOpen(false)}
       >
         <TextField
@@ -80,9 +84,14 @@ export function ReceiptNoteSection({
           fullWidth
           value={note}
           onChange={onChange}
-          helperText={m.noteCount(note.length)}
+          helperText={translate("transactionStepFlow.flow.noteCount", {
+            count: String(note.length),
+          })}
           slotProps={{
-            htmlInput: { "aria-label": m.note, maxLength: m.noteLimit },
+            htmlInput: {
+              "aria-label": translate("transactionStepFlow.flow.note"),
+              maxLength: transactionNoteMaxLength,
+            },
           }}
         />
       </TransactionBottomEditorDrawer>

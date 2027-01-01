@@ -17,7 +17,6 @@ import { useId } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 
-import { ledgerNicknameSyncDialogMessages as text } from "config/settingsMessages";
 import type { UserLedgerDisplayName } from "internal/user";
 import { designTokens } from "theme/theme";
 
@@ -59,11 +58,15 @@ export function LedgerNicknameSyncDialog({
       onClose={pending ? undefined : onClose}
       open={open}
     >
-      <DialogTitle id={titleId}>{text.title}</DialogTitle>
+      <DialogTitle id={titleId}>
+        {translate("settings.ledgerNicknameSyncDialog.title")}
+      </DialogTitle>
       <DialogContent>
         <Stack spacing={1.25}>
           <Typography color="textSecondary" variant="body2">
-            {text.description(displayName)}
+            {translate("settings.ledgerNicknameSyncDialog.description", {
+              displayName,
+            })}
           </Typography>
           <Stack direction="row" spacing={1}>
             <Button
@@ -72,7 +75,7 @@ export function LedgerNicknameSyncDialog({
               size="small"
               type="button"
             >
-              {text.selectAll}
+              {translate("settings.ledgerNicknameSyncDialog.selectAll")}
             </Button>
             <Button
               disabled={pending}
@@ -80,10 +83,16 @@ export function LedgerNicknameSyncDialog({
               size="small"
               type="button"
             >
-              {text.selectNone}
+              {translate("settings.ledgerNicknameSyncDialog.selectNone")}
             </Button>
           </Stack>
-          <List aria-label={text.listLabel} disablePadding sx={listSx}>
+          <List
+            aria-label={translate(
+              "settings.ledgerNicknameSyncDialog.listLabel",
+            )}
+            disablePadding
+            sx={listSx}
+          >
             {ledgers.map((ledger) => {
               const labelId = `${titleId}-${ledger.ledgerId}`;
 
@@ -108,7 +117,10 @@ export function LedgerNicknameSyncDialog({
                     <ListItemText
                       id={labelId}
                       primary={ledger.ledgerName}
-                      secondary={text.currentNickname(ledger.displayName)}
+                      secondary={translate(
+                        "settings.ledgerNicknameSyncDialog.currentNickname",
+                        { displayName: ledger.displayName },
+                      )}
                       slotProps={{
                         primary: { noWrap: true },
                         secondary: { noWrap: true },
@@ -128,7 +140,7 @@ export function LedgerNicknameSyncDialog({
           type="button"
           variant="outlined"
         >
-          {text.onlyPersonal}
+          {translate("settings.ledgerNicknameSyncDialog.onlyPersonal")}
         </Button>
         <ActionButton
           pending={pending}
@@ -137,7 +149,7 @@ export function LedgerNicknameSyncDialog({
           type="button"
           variant="contained"
         >
-          {text.confirm}
+          {translate("settings.ledgerNicknameSyncDialog.confirm")}
         </ActionButton>
       </DialogActions>
     </Dialog>

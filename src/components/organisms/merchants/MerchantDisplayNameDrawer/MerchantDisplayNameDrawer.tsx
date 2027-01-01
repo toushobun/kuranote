@@ -12,7 +12,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState, type KeyboardEvent } from "react";
 
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import { designTokens } from "theme/theme";
@@ -74,7 +74,7 @@ export function MerchantDisplayNameDrawer({
   function addAlias() {
     const value = newAlias.trim();
     if (!value) {
-      setError(merchantText.aliasEmptyError);
+      setError(translate("merchant.aliasEmptyError"));
       return;
     }
     const normalized = value.toLowerCase();
@@ -82,7 +82,7 @@ export function MerchantDisplayNameDrawer({
       normalized === merchantName.trim().toLowerCase() ||
       draftAliases.some((alias) => alias.alias.toLowerCase() === normalized)
     ) {
-      setError(merchantText.aliasDuplicateError);
+      setError(translate("merchant.aliasDuplicateError"));
       return;
     }
     setDraftAliases((current) => [
@@ -101,9 +101,11 @@ export function MerchantDisplayNameDrawer({
 
   async function removeAlias(alias: MerchantAliasDraft) {
     const accepted = await confirm({
-      title: merchantText.archiveAliasConfirmTitleFor(alias.alias),
-      confirmLabel: merchantText.deleteAlias,
-      cancelLabel: merchantText.cancel,
+      title: translate("merchant.archiveAliasConfirmTitleFor", {
+        name: alias.alias,
+      }),
+      confirmLabel: translate("merchant.deleteAlias"),
+      cancelLabel: translate("merchant.cancel"),
       tone: "delete",
     });
     if (!accepted) return;
@@ -117,7 +119,10 @@ export function MerchantDisplayNameDrawer({
     const selected = selectedId === id;
     return (
       <ButtonBase
-        aria-label={merchantText.displayNameOptionLabel(label, selected)}
+        aria-label={translate("merchant.displayNameOptionLabel", {
+          selected: String(selected),
+          name: label,
+        })}
         aria-pressed={selected}
         onClick={() => setSelectedId(id)}
         sx={{
@@ -152,7 +157,7 @@ export function MerchantDisplayNameDrawer({
 
   return (
     <BottomEditorDrawer
-      closeLabel={merchantText.closeDisplayName}
+      closeLabel={translate("merchant.closeDisplayName")}
       footer={
         <Button
           fullWidth
@@ -160,22 +165,22 @@ export function MerchantDisplayNameDrawer({
           sx={{ borderRadius: `${designTokens.radius.full}px` }}
           variant="contained"
         >
-          {merchantText.confirmDisplayName}
+          {translate("merchant.confirmDisplayName")}
         </Button>
       }
       onClose={onClose}
       open={open}
-      title={merchantText.preferredTitle}
+      title={translate("merchant.preferredTitle")}
       zIndex={amountKeypadZIndex}
     >
       <Stack spacing={2}>
         <Typography color="textSecondary" variant="body2">
-          {merchantText.preferredHelper}
+          {translate("merchant.preferredHelper")}
         </Typography>
 
         <Stack spacing={0.75}>
           <Typography variant="subtitle2">
-            {merchantText.formalNameTitle}
+            {translate("merchant.formalNameTitle")}
           </Typography>
           <Box
             sx={{
@@ -190,7 +195,9 @@ export function MerchantDisplayNameDrawer({
           </Box>
         </Stack>
         <Stack spacing={0.75}>
-          <Typography variant="subtitle2">{merchantText.aliasLabel}</Typography>
+          <Typography variant="subtitle2">
+            {translate("merchant.aliasLabel")}
+          </Typography>
           {draftAliases.length ? (
             <Box
               sx={{
@@ -215,7 +222,9 @@ export function MerchantDisplayNameDrawer({
                     {nameRow(alias.alias, alias.id)}
                   </Box>
                   <IconButton
-                    aria-label={merchantText.removeAliasLabel(alias.alias)}
+                    aria-label={translate("merchant.removeAliasLabel", {
+                      name: alias.alias,
+                    })}
                     onClick={() => void removeAlias(alias)}
                     size="small"
                     sx={{ bgcolor: "action.hover", mr: 1.5 }}
@@ -227,7 +236,7 @@ export function MerchantDisplayNameDrawer({
             </Box>
           ) : (
             <Typography color="textSecondary" variant="body2">
-              {merchantText.aliasEmptyHint}
+              {translate("merchant.aliasEmptyHint")}
             </Typography>
           )}
         </Stack>
@@ -240,18 +249,18 @@ export function MerchantDisplayNameDrawer({
               fullWidth
               onBlur={() => {
                 if (newAlias.length > 0 && !newAlias.trim())
-                  setError(merchantText.aliasEmptyError);
+                  setError(translate("merchant.aliasEmptyError"));
               }}
               onChange={(event) => {
                 setNewAlias(event.target.value);
                 setError(null);
               }}
               onKeyDown={addOnEnter}
-              placeholder={merchantText.newAliasPlaceholder}
+              placeholder={translate("merchant.newAliasPlaceholder")}
               size="small"
               slotProps={{
                 htmlInput: {
-                  "aria-label": merchantText.newAliasPlaceholder,
+                  "aria-label": translate("merchant.newAliasPlaceholder"),
                   maxLength: merchantAliasMaxLength,
                 },
               }}
@@ -272,7 +281,7 @@ export function MerchantDisplayNameDrawer({
               }}
               variant="outlined"
             >
-              {merchantText.addAliasShort}
+              {translate("merchant.addAliasShort")}
             </Button>
           </Stack>
           {error ? (

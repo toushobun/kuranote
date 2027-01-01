@@ -1,7 +1,7 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { settingsProfilePageMessages } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { ProfileAvatarUploader } from "organisms/settings/ProfileAvatarUploader/ProfileAvatarUploader";
 import { typographyStyles } from "theme/typographyTokens";
@@ -24,7 +24,7 @@ export function ProfileSummaryCard({
   return (
     <SectionCard
       component="section"
-      aria-label={settingsProfilePageMessages.summaryLabel}
+      aria-label={translate("settings.profilePage.summaryLabel")}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
         <ProfileAvatarUploader

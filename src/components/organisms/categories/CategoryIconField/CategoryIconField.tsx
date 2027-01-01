@@ -1,7 +1,7 @@
 "use client";
 
 import { categoryIconGroups, categoryIconOptions } from "config/categoryIcons";
-import { categoryIconFieldMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { GroupedIconPicker } from "molecules/ui/GroupedIconPicker/GroupedIconPicker";
 
 type CategoryIconFieldProps = {
@@ -12,12 +12,12 @@ type CategoryIconFieldProps = {
 export function CategoryIconField({ onChange, value }: CategoryIconFieldProps) {
   return (
     <GroupedIconPicker
-      fieldLabel="分类图标"
+      fieldLabel={translate("categoryUi.CategoryIconField.fieldLabel")}
       groups={categoryIconGroups}
       inputName="iconName"
       onChange={onChange}
       options={categoryIconOptions}
-      searchPlaceholder={categoryIconFieldMessages.searchPlaceholder}
+      searchPlaceholder={translate("category.iconField.searchPlaceholder")}
       value={value}
     />
   );

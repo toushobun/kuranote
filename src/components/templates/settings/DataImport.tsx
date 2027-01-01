@@ -11,16 +11,12 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import {
-  dataImportExecutionMessages as executionMessages,
-  dataImportFileFieldMessages as fileMessages,
-  dataImportFormatDescriptionMessages as formatMessages,
-  dataImportPageMessages,
-  dataImportResultMessages as resultMessages,
-  dataTransferBackMessages,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
-import type { AccountImportHolder } from "internal/account";
+import {
+  accountTypeLabelsText,
+  type AccountImportHolder,
+} from "internal/account";
 import type { LedgerPlaceholderMemberSummary } from "internal/ledger";
 import {
   importColumnsBySheetKind,
@@ -96,13 +92,15 @@ export function DataImportTemplate({
     <SettingsPageLayout
       back={{
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       }}
-      title={dataImportPageMessages.title}
+      title={translate("dataImportExport.dataImportPage.title")}
     >
       <Stack spacing={2.5}>
         <DataImportFileCard
-          description={fileMessages.description}
+          description={translate(
+            "dataImportExport.dataImportFileField.description",
+          )}
           disabled={isImporting}
           error={validationState.error}
           fileName={selectedFileName}
@@ -118,7 +116,7 @@ export function DataImportTemplate({
               <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
                 <CheckCircleRoundedIcon color="success" />
                 <Typography sx={{ fontWeight: 700 }}>
-                  {resultMessages.successTitle}
+                  {translate("dataImportExport.dataImportResult.successTitle")}
                 </Typography>
               </Stack>
               <Typography variant="body2" color="textSecondary">
@@ -129,10 +127,14 @@ export function DataImportTemplate({
                   fullWidth
                   onClick={handleStartImport}
                   pending={isImporting}
-                  pendingLabel={executionMessages.importingButton}
+                  pendingLabel={translate(
+                    "dataImportExport.dataImportExecution.importingButton",
+                  )}
                   variant="contained"
                 >
-                  {executionMessages.startButton}
+                  {translate(
+                    "dataImportExport.dataImportExecution.startButton",
+                  )}
                 </ActionButton>
               ) : null}
               <ImportJobStartHint phase={startPhase} />
@@ -168,14 +170,26 @@ function summaryText(
   return (
     [
       incomeExpenseCount &&
-        resultMessages.incomeExpenseCountLabel(incomeExpenseCount),
-      transferCount && resultMessages.transferCountLabel(transferCount),
+        translate("dataImportExport.dataImportResult.incomeExpenseCountLabel", {
+          count: String(incomeExpenseCount),
+        }),
+      transferCount &&
+        translate("dataImportExport.dataImportResult.transferCountLabel", {
+          count: String(transferCount),
+        }),
       balanceAdjustmentCount &&
-        resultMessages.balanceAdjustmentCountLabel(balanceAdjustmentCount),
-      photoCount && resultMessages.photoCountLabel(photoCount),
+        translate(
+          "dataImportExport.dataImportResult.balanceAdjustmentCountLabel",
+          { count: String(balanceAdjustmentCount) },
+        ),
+      photoCount &&
+        translate("dataImportExport.dataImportResult.photoCountLabel", {
+          count: String(photoCount),
+        }),
     ]
       .filter(Boolean)
-      .join(" · ") || resultMessages.emptySummary
+      .join(" · ") ||
+    translate("dataImportExport.dataImportResult.emptySummary")
   );
 }
 
@@ -212,42 +226,82 @@ function FormatGroup({
 
 /** 导入文件的格式说明（可展开）；加载画面里也直接显示。 */
 export function DataImportFormatDescriptionCard() {
-  const m = formatMessages;
   return (
     <Accordion disableGutters>
       <AccordionSummary expandIcon={<ExpandMoreRoundedIcon />}>
-        <Typography>{m.title}</Typography>
+        <Typography>
+          {translate("dataImportExport.dataImportFormatDescription.title")}
+        </Typography>
       </AccordionSummary>
       <AccordionDetails>
         <Stack spacing={2}>
-          <Typography variant="body2">{m.fileTypeHint}</Typography>
-          <Typography variant="body2">{m.unknownColumnHint}</Typography>
+          <Typography variant="body2">
+            {translate(
+              "dataImportExport.dataImportFormatDescription.fileTypeHint",
+            )}
+          </Typography>
+          <Typography variant="body2">
+            {translate(
+              "dataImportExport.dataImportFormatDescription.unknownColumnHint",
+            )}
+          </Typography>
           <FormatGroup
-            title={m.incomeExpenseColumnsTitle}
+            title={translate(
+              "dataImportExport.dataImportFormatDescription.incomeExpenseColumnsTitle",
+            )}
             columns={[
               ...importColumnsBySheetKind.incomeExpense,
               ...incomeExpensePhotoColumns,
             ]}
             hints={[
-              m.merchantColumnHint,
-              m.holderColumnHint,
-              m.accountTypeColumnHint,
-              m.recorderColumnHint,
-              m.billRefHint,
-              m.splitPaymentHint,
-              m.incomeLinkHint,
-              m.photoColumnHint,
+              translate(
+                "dataImportExport.dataImportFormatDescription.merchantColumnHint",
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.holderColumnHint",
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.accountTypeColumnHint",
+                { accountTypes: accountTypeLabelsText },
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.recorderColumnHint",
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.billRefHint",
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.splitPaymentHint",
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.incomeLinkHint",
+              ),
+              translate(
+                "dataImportExport.dataImportFormatDescription.photoColumnHint",
+              ),
             ]}
           />
           <FormatGroup
-            title={m.transferColumnsTitle}
+            title={translate(
+              "dataImportExport.dataImportFormatDescription.transferColumnsTitle",
+            )}
             columns={importColumnsBySheetKind.transfer}
-            hints={[m.transferAmountHint]}
+            hints={[
+              translate(
+                "dataImportExport.dataImportFormatDescription.transferAmountHint",
+              ),
+            ]}
           />
           <FormatGroup
-            title={m.balanceAdjustmentColumnsTitle}
+            title={translate(
+              "dataImportExport.dataImportFormatDescription.balanceAdjustmentColumnsTitle",
+            )}
             columns={importColumnsBySheetKind.balanceAdjustment}
-            hints={[m.balanceAdjustmentHint]}
+            hints={[
+              translate(
+                "dataImportExport.dataImportFormatDescription.balanceAdjustmentHint",
+              ),
+            ]}
           />
         </Stack>
       </AccordionDetails>
@@ -266,7 +320,9 @@ function ValidationErrors({
       <Stack spacing={1.5}>
         <Alert severity="error">
           <Typography sx={{ fontWeight: 700 }}>
-            {resultMessages.failureTitle(issues.length)}
+            {translate("dataImportExport.dataImportResult.failureTitle", {
+              count: String(issues.length),
+            })}
           </Typography>
         </Alert>
         <DataImportIssueList issues={issues} />

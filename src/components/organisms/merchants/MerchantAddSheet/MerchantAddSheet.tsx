@@ -13,7 +13,7 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Link from "next/link";
-import { merchantPresetMessages as messages } from "config/merchantPresetMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { appZIndex } from "theme/zIndex";
@@ -41,7 +41,7 @@ export function MerchantAddSheet({
       slotProps={{
         paper: {
           role: "dialog",
-          "aria-label": messages.chooserTitle,
+          "aria-label": translate("merchantPreset.chooserTitle"),
           sx: {
             mx: "auto",
             width: "100%",
@@ -53,8 +53,8 @@ export function MerchantAddSheet({
       }}
     >
       <PickerDrawerHeader
-        title={messages.chooserTitle}
-        closeLabel={messages.close}
+        title={translate("merchantPreset.chooserTitle")}
+        closeLabel={translate("merchantPreset.close")}
         onClose={onClose}
       />
       <Box sx={pickerDrawerBodyWithoutFooterSx}>
@@ -63,7 +63,7 @@ export function MerchantAddSheet({
             <ListItemIcon sx={choiceIconSx}>
               <StorefrontRoundedIcon />
             </ListItemIcon>
-            <ListItemText primary={messages.fromPreset} />
+            <ListItemText primary={translate("merchantPreset.fromPreset")} />
             <ChevronRightRoundedIcon color="action" />
           </ListItemButton>
           <ListItemButton
@@ -75,7 +75,7 @@ export function MerchantAddSheet({
             <ListItemIcon sx={choiceIconSx}>
               <EditRoundedIcon />
             </ListItemIcon>
-            <ListItemText primary={messages.manual} />
+            <ListItemText primary={translate("merchantPreset.manual")} />
             <ChevronRightRoundedIcon color="action" />
           </ListItemButton>
         </List>

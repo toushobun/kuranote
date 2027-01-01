@@ -24,14 +24,19 @@ import { designTokens } from "theme/theme";
 import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
 import type { UserThemeKey } from "theme/userThemeTokens";
 import type { TransactionColorSchemeAction } from "types/user";
+import { translate } from "i18n/translate";
 
 const pickerText = {
-  title: "收支颜色",
+  title: translate("themeUi.TransactionColorSchemePicker.title"),
 } as const;
 
 const schemeLabels: Record<TransactionColorScheme, string> = {
-  expense_green_income_red: "支出绿 / 收入红",
-  expense_red_income_green: "支出红 / 收入绿",
+  expense_green_income_red: translate(
+    "themeUi.TransactionColorSchemePicker.expense_green_income_red",
+  ),
+  expense_red_income_green: translate(
+    "themeUi.TransactionColorSchemePicker.expense_red_income_green",
+  ),
 };
 
 type TransactionColorSchemePickerProps = {
@@ -113,18 +118,23 @@ function SchemeOption({
           <ColorPreview
             background={variables["--user-theme-negative-bg"]}
             color={variables["--user-theme-negative-amount"]}
-            label="支出"
+            label={translate("themeUi.TransactionColorSchemePicker.expense")}
           />
           <ColorPreview
             background={variables["--user-theme-income-bg"]}
             color={variables["--user-theme-income-amount"]}
-            label="收入"
+            label={translate("themeUi.TransactionColorSchemePicker.income")}
           />
         </Stack>
       </Stack>
 
       {isSelected ? (
-        <CheckRoundedIcon aria-label="已选择" color="primary" />
+        <CheckRoundedIcon
+          aria-label={translate(
+            "themeUi.TransactionColorSchemePicker.selected",
+          )}
+          color="primary"
+        />
       ) : null}
     </ButtonBase>
   );

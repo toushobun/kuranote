@@ -5,8 +5,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { ledgerSetupInviteMessages } from "config/ledgerSetupMessages";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import { ErrorState } from "molecules/ui/ErrorState";
 import { LoadingState } from "molecules/ui/LoadingState";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
@@ -19,8 +18,6 @@ import { designTokens } from "theme/theme";
 import { typographyStyles } from "theme/typographyTokens";
 
 import { useLedgerSetupInviteStep } from "./useLedgerSetupInviteStep";
-
-const messages = ledgerSetupInviteMessages;
 
 /**
  * 向导第 6 步「邀请成员」：账本已完成并切换为当前账本。
@@ -40,7 +37,7 @@ export function LedgerSetupInviteStep({
       actions={
         <WizardActionBar
           next={{
-            label: messages.finish,
+            label: translate("ledgerSetup.invite.finish"),
             onClick: () => onFinish(step.placeholderMemberCount),
           }}
         />
@@ -48,35 +45,40 @@ export function LedgerSetupInviteStep({
     >
       <Stack spacing={2}>
         <Alert severity="success" sx={noticeSx}>
-          {messages.createdNotice}
+          {translate("ledgerSetup.invite.createdNotice")}
         </Alert>
 
         <Stack spacing={0.75}>
           <Typography component="h3" sx={titleSx}>
-            {messages.title}
+            {translate("ledgerSetup.invite.title")}
           </Typography>
           <Typography color="textSecondary" variant="body2">
-            {messages.description}
+            {translate("ledgerSetup.invite.description")}
           </Typography>
         </Stack>
 
         {step.status === "loading" ? (
-          <LoadingState description={null} title={messages.loading} />
+          <LoadingState
+            description={null}
+            title={translate("ledgerSetup.invite.loading")}
+          />
         ) : step.status === "error" || !step.members ? (
           <ErrorState
             action={
               <Button onClick={step.retry} variant="outlined">
-                {messages.retry}
+                {translate("ledgerSetup.invite.retry")}
               </Button>
             }
             description={step.errorMessage}
-            title={messages.loadErrorTitle}
+            title={translate("ledgerSetup.invite.loadErrorTitle")}
           />
         ) : (
           <LedgerInvitePendingProvider
             pendingInvites={step.members.pendingInvites}
           >
-            <SettingsEntryGroupCard label={messages.title}>
+            <SettingsEntryGroupCard
+              label={translate("ledgerSetup.invite.title")}
+            >
               <LedgerInviteEntry
                 action={step.inviteAction}
                 canInvite
@@ -90,7 +92,7 @@ export function LedgerSetupInviteStep({
         )}
 
         <Typography color="textSecondary" variant="body2">
-          {placeholderMemberText.notMemberNote}
+          {translate("placeholderMember.notMemberNote")}
         </Typography>
       </Stack>
     </WizardStepLayout>

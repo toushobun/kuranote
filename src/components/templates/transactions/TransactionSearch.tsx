@@ -14,10 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { routePaths } from "config/paths";
-import {
-  transactionBatchDeleteMessages,
-  transactionPageMessages,
-} from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
 import { MerchantSpendingTotalCard } from "organisms/merchants/MerchantSpendingTotalCard/MerchantSpendingTotalCard";
@@ -95,7 +92,7 @@ export function TransactionSearchTemplate({
         <TransactionsStickyHeader>
           <Stack direction="row" sx={searchHeaderSx}>
             <IconButton
-              aria-label={transactionPageMessages.backToTransactions}
+              aria-label={translate("transaction.page.backToTransactions")}
               component={Link}
               href={routePaths.transactions}
               sx={headerActionSx}
@@ -200,7 +197,7 @@ export function TransactionSearchTemplate({
       </Stack>
       <ListBatchDeleteControls
         batchDelete={batchDelete}
-        unit={transactionBatchDeleteMessages.unit}
+        unit={translate("transaction.batchDelete.unit")}
       />
     </Box>
   );
@@ -219,12 +216,14 @@ function SearchLoadingState() {
   return (
     <Stack
       aria-busy="true"
-      aria-label="搜索结果加载中"
+      aria-label={translate("transactionUi.TransactionSearch.loading")}
       role="status"
       spacing={1.3}
       sx={loadingStateSx}
     >
-      <Typography sx={emptyDescriptionSx}>搜索中...</Typography>
+      <Typography sx={emptyDescriptionSx}>
+        {translate("transactionUi.TransactionSearch.searching")}
+      </Typography>
       <TransactionsSkeleton />
     </Stack>
   );
@@ -233,23 +232,28 @@ function SearchLoadingState() {
 function SearchErrorState({ errorMessage }: { errorMessage: string }) {
   return (
     <Stack spacing={1.2} sx={emptyStateSx}>
-      <Typography sx={emptyTitleSx}>搜索读取失败</Typography>
+      <Typography sx={emptyTitleSx}>
+        {translate("transactionUi.TransactionSearch.loadFailed")}
+      </Typography>
       <Typography sx={emptyDescriptionSx}>{errorMessage}</Typography>
       <Button onClick={() => globalThis.location.reload()} sx={pillButtonSx}>
-        重新读取
+        {translate("transactionUi.TransactionSearch.retry")}
       </Button>
     </Stack>
   );
 }
 
 const searchText = {
-  cancel: "取消",
-  clearLabel: "清除搜索词",
-  guideTitle: "可搜商家、备注、金额、成员",
-  inputLabel: "搜索关键词",
-  placeholder: "商家、备注、金额、成员",
-  resultCount: (count: number) => `共 ${count} 条结果`,
-  searchingLabel: "搜索中",
+  cancel: translate("transactionUi.TransactionSearch.cancel"),
+  clearLabel: translate("transactionUi.TransactionSearch.clearLabel"),
+  guideTitle: translate("transactionUi.TransactionSearch.guideTitle"),
+  inputLabel: translate("transactionUi.TransactionSearch.inputLabel"),
+  placeholder: translate("transactionUi.TransactionSearch.placeholder"),
+  resultCount: (count: number) =>
+    translate("transactionUi.TransactionSearch.resultCount", {
+      count: String(count),
+    }),
+  searchingLabel: translate("transactionUi.TransactionSearch.searchingLabel"),
 } as const;
 
 const searchHeaderSx = {

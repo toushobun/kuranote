@@ -9,7 +9,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { ChangeEvent } from "react";
 
-import { dataImportFileFieldMessages as fileMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 
 type DataImportFileCardProps = {
@@ -50,7 +50,9 @@ export function DataImportFileCard({
               {isChecking ? (
                 <CircularProgress
                   size={20}
-                  aria-label={fileMessages.checking}
+                  aria-label={translate(
+                    "dataImportExport.dataImportFileField.checking",
+                  )}
                 />
               ) : (
                 <DescriptionOutlinedIcon color="action" />
@@ -72,11 +74,15 @@ export function DataImportFileCard({
             sx={{ flexShrink: 0 }}
           >
             {fileName
-              ? fileMessages.reselectButton
-              : fileMessages.chooseFileButton}
+              ? translate("dataImportExport.dataImportFileField.reselectButton")
+              : translate(
+                  "dataImportExport.dataImportFileField.chooseFileButton",
+                )}
             <input
               accept=".xlsx"
-              aria-label={fileMessages.chooseFileButton}
+              aria-label={translate(
+                "dataImportExport.dataImportFileField.chooseFileButton",
+              )}
               disabled={disabled}
               hidden
               name="file"
@@ -86,7 +92,7 @@ export function DataImportFileCard({
           </Button>
           {!fileName ? (
             <Typography color="textSecondary" variant="body2">
-              {fileMessages.noFileSelected}
+              {translate("dataImportExport.dataImportFileField.noFileSelected")}
             </Typography>
           ) : null}
         </Stack>

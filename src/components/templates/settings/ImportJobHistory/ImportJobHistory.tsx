@@ -9,11 +9,7 @@ import { Fragment } from "react";
 
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import {
-  dataTransferBackMessages,
-  importJobHistoryMessages as m,
-  importJobPageMessages,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { importJobHref, routePaths } from "config/paths";
 import type { ImportJobSummary } from "internal/dataImport";
 import {
@@ -42,9 +38,9 @@ export function ImportJobHistoryTemplate({
       stickyHeader
       back={{
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       }}
-      title={m.title}
+      title={translate("dataImportExport.importJobHistory.title")}
     >
       {jobs.length === 0 ? (
         <Typography
@@ -52,7 +48,7 @@ export function ImportJobHistoryTemplate({
           sx={{ py: 4, textAlign: "center" }}
           variant="body2"
         >
-          {m.empty}
+          {translate("dataImportExport.importJobHistory.empty")}
         </Typography>
       ) : (
         <DataItemCard disablePadding sx={{ overflow: "hidden" }}>
@@ -90,10 +86,12 @@ function ImportJobHistoryRow({
           sx={{ color: "text.secondary" }}
           variant="body2"
         >
-          {m.rowMeta(
-            importJobPageMessages.sourceLabels[job.source],
-            formatImportJobListTime(job.createdAt, now),
-          )}
+          {translate("dataImportExport.importJobHistory.rowMeta", {
+            source: translate(
+              `dataImportExport.importJobPage.sourceLabels.${job.source}`,
+            ),
+            time: formatImportJobListTime(job.createdAt, now),
+          })}
         </Typography>
       </Stack>
       <Chip

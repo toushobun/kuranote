@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import { useId, type ReactNode } from "react";
 
 import { SoftCard } from "atoms/ui/SoftCard";
-import { ledgerSetupConfirmMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 type LedgerSetupSummaryCardProps = {
@@ -49,20 +49,22 @@ export function LedgerSetupSummaryCard({
             </Typography>
             {skipped ? (
               <Typography component="span" sx={skippedBadgeSx}>
-                {ledgerSetupConfirmMessages.skipped}
+                {translate("ledgerSetup.confirm.skipped")}
               </Typography>
             ) : null}
           </Stack>
           {onEdit ? (
             <Button
-              aria-label={ledgerSetupConfirmMessages.editLabel(title)}
+              aria-label={translate("ledgerSetup.confirm.editLabel", {
+                sectionTitle: title,
+              })}
               disabled={editDisabled}
               onClick={onEdit}
               size="small"
               sx={editButtonSx}
               variant="text"
             >
-              {ledgerSetupConfirmMessages.edit}
+              {translate("ledgerSetup.confirm.edit")}
             </Button>
           ) : null}
         </Stack>

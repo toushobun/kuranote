@@ -18,7 +18,7 @@ import {
   transactionEditHref,
   transactionsNewEntryHref,
 } from "config/paths";
-import { transactionSaveQueueMessages as m } from "config/transactionSaveQueueMessages";
+import { translate } from "i18n/translate";
 import { TransactionRow } from "molecules/transactions/TransactionRow";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { ConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
@@ -62,22 +62,29 @@ export function PendingUploadsTemplate({
       stickyHeader
       back={
         returnTo
-          ? { href: returnTo, label: m.back }
-          : { href: routePaths.settings, label: m.backToSettings }
+          ? { href: returnTo, label: translate("transactionSaveQueue.back") }
+          : {
+              href: routePaths.settings,
+              label: translate("transactionSaveQueue.backToSettings"),
+            }
       }
-      title={m.pageTitle}
+      title={translate("transactionSaveQueue.pageTitle")}
     >
       {items.length === 0 ? (
-        <EmptyState title={m.pageEmpty} />
+        <EmptyState title={translate("transactionSaveQueue.pageEmpty")} />
       ) : (
         <Stack spacing={2.5}>
           {rejected.length > 0 ? (
-            <PendingUploadSection title={m.needsActionSection}>
+            <PendingUploadSection
+              title={translate("transactionSaveQueue.needsActionSection")}
+            >
               {rejected.map(renderCard)}
             </PendingUploadSection>
           ) : null}
           {waiting.length > 0 ? (
-            <PendingUploadSection title={m.waitingSection}>
+            <PendingUploadSection
+              title={translate("transactionSaveQueue.waitingSection")}
+            >
               {waiting.map(renderCard)}
             </PendingUploadSection>
           ) : null}
@@ -85,15 +92,15 @@ export function PendingUploadsTemplate({
       )}
       <ConfirmationDialog
         confirmColor="error"
-        confirmLabel={m.discard}
-        description={m.discardDialogDescription}
+        confirmLabel={translate("transactionSaveQueue.discard")}
+        description={translate("transactionSaveQueue.discardDialogDescription")}
         onCancel={() => setDiscardTarget(null)}
         onConfirm={() => {
           if (discardTarget) void queue?.discard(discardTarget);
           setDiscardTarget(null);
         }}
         open={discardTarget !== null}
-        title={m.discardDialogTitle}
+        title={translate("transactionSaveQueue.discardDialogTitle")}
       />
     </SettingsPageLayout>
   );
@@ -119,30 +126,31 @@ function getStatus(item: TransactionSaveQueueItem, isOnline: boolean) {
     return {
       description: item.error ?? "",
       icon: ErrorRoundedIcon,
-      label: m.statusRejected,
+      label: translate("transactionSaveQueue.statusRejected"),
       tone: "error",
     } as const;
   }
   if (item.uploading) {
     return {
-      description: m.uploadingDescription,
+      description: translate("transactionSaveQueue.uploadingDescription"),
       icon: CloudUploadRoundedIcon,
-      label: m.statusUploading,
+      label: translate("transactionSaveQueue.statusUploading"),
       tone: "waiting",
     } as const;
   }
   if (!isOnline) {
     return {
-      description: m.offlineDescription,
+      description: translate("transactionSaveQueue.offlineDescription"),
       icon: CloudQueueRoundedIcon,
-      label: m.statusWaitingNetwork,
+      label: translate("transactionSaveQueue.statusWaitingNetwork"),
       tone: "waiting",
     } as const;
   }
   return {
-    description: item.error ?? m.retryingDescription,
+    description:
+      item.error ?? translate("transactionSaveQueue.retryingDescription"),
     icon: CloudQueueRoundedIcon,
-    label: m.statusRetrying,
+    label: translate("transactionSaveQueue.statusRetrying"),
     tone: "waiting",
   } as const;
 }
@@ -172,7 +180,9 @@ function PendingUploadCard({
         sx={{ alignItems: "center", px: 1.75, pt: 1.5 }}
       >
         <Chip
-          label={m.operationLabels[item.operation]}
+          label={translate(
+            `transactionSaveQueue.operationLabels.${item.operation}`,
+          )}
           size="small"
           sx={{ fontWeight: 700 }}
           variant="outlined"
@@ -200,7 +210,7 @@ function PendingUploadCard({
           sx={{ px: 1.75, py: 1.25 }}
           variant="body2"
         >
-          {m.noPreview}
+          {translate("transactionSaveQueue.noPreview")}
         </Typography>
       )}
       <Divider />
@@ -216,7 +226,7 @@ function PendingUploadCard({
               href={resaveHref}
               variant="contained"
             >
-              {m.editAndResave}
+              {translate("transactionSaveQueue.editAndResave")}
             </Button>
           ) : (
             <Button
@@ -225,7 +235,7 @@ function PendingUploadCard({
               onClick={onRetry}
               variant={status.tone === "error" ? "contained" : "outlined"}
             >
-              {m.retryNow}
+              {translate("transactionSaveQueue.retryNow")}
             </Button>
           )}
           {item.status === "rejected" && item.targetRecordId ? (
@@ -235,7 +245,7 @@ function PendingUploadCard({
               href={transactionEditHref(item.targetRecordId, pageHref)}
               variant="outlined"
             >
-              {m.openRecord}
+              {translate("transactionSaveQueue.openRecord")}
             </Button>
           ) : null}
           <Button
@@ -245,7 +255,7 @@ function PendingUploadCard({
             onClick={onDiscard}
             variant="outlined"
           >
-            {m.discard}
+            {translate("transactionSaveQueue.discard")}
           </Button>
         </Stack>
       </Stack>

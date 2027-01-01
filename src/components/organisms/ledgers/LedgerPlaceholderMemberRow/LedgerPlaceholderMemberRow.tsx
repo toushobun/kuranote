@@ -1,6 +1,6 @@
 "use client";
 
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
 import { SettingsEntryButton } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import type { LedgerPlaceholderMemberRowView } from "utils/ledgerMembers";
@@ -23,17 +23,17 @@ export function LedgerPlaceholderMemberRow({
 }) {
   const { invite, placeholder } = row;
   const status = !canManage
-    ? placeholderMemberText.pendingLabel
+    ? translate("placeholderMember.pendingLabel")
     : invite
-      ? placeholderMemberText.statusLinkPending
-      : placeholderMemberText.statusNoLink;
+      ? translate("placeholderMember.statusLinkPending")
+      : translate("placeholderMember.statusNoLink");
 
   return (
     <SettingsEntryButton
-      aria-label={placeholderMemberText.rowAriaLabel(
-        placeholder.displayName,
+      aria-label={translate("placeholderMember.rowAriaLabel", {
+        name: placeholder.displayName,
         status,
-      )}
+      })}
       isLast={isLast}
       label={placeholder.displayName}
       leading={<LedgerMemberAvatar variant="placeholder" />}

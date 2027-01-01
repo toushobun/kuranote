@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import { KuraItemIcon } from "atoms/icons";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { repeatEntryMessages as m } from "config/repeatEntryMessages";
+import { translate } from "i18n/translate";
 import type {
   MerchantRepeatItem,
   MerchantRepeatPattern,
@@ -22,7 +22,8 @@ function itemLabel(item: MerchantRepeatItem) {
 
 /** 一个明细：名称是备注时写分类，名称是分类时写大分类；多个明细写项数。 */
 function patternDetail(items: readonly MerchantRepeatItem[]) {
-  if (items.length > 1) return m.itemCount(items.length);
+  if (items.length > 1)
+    return translate("repeatEntry.itemCount", { count: String(items.length) });
   const [item] = items;
   return item.note ? item.categoryName : (item.parentCategoryName ?? "");
 }
@@ -36,7 +37,9 @@ export function RepeatPatternRow({
 }) {
   const detail = [
     patternDetail(pattern.items),
-    m.lastAmount(formatAmount(pattern.amount, pattern.currency)),
+    translate("repeatEntry.lastAmount", {
+      amount: formatAmount(pattern.amount, pattern.currency),
+    }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -53,7 +56,9 @@ export function RepeatPatternRow({
           </Typography>
         </Stack>
         <Stack sx={{ alignItems: "flex-end", flexShrink: 0 }}>
-          <Typography sx={titleSx}>{m.count(pattern.count)}</Typography>
+          <Typography sx={titleSx}>
+            {translate("repeatEntry.count", { count: String(pattern.count) })}
+          </Typography>
           <Typography sx={secondarySx}>
             {formatTransactionMonthDay(pattern.latestTransactionAt)}
           </Typography>

@@ -1,5 +1,5 @@
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { SpendingHeroCard } from "organisms/statistics/SpendingHeroCard/SpendingHeroCard";
 import { transactionFlowColors } from "theme/transactionColors";
 import type { Merchant } from "types/merchants";
@@ -37,7 +37,7 @@ export function MerchantSpendingHero({
       missingRateCount={summary.missingRateCount}
       name={merchant.display_name}
       tags={merchant.tags.map((tag) => ({ id: tag.id, label: tag.name }))}
-      totalLabel={spendingDetailMessages.totalLabels[flow]}
+      totalLabel={translate(`spendingDetail.totalLabels.${flow}`)}
     />
   );
 }

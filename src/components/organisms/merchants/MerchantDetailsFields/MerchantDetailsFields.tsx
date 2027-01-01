@@ -15,7 +15,6 @@ import { useWebsiteIconFetch } from "molecules/ui/EntityAvatarEditor/useWebsiteI
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
 import { translate } from "i18n/translate";
 import { merchantNoteMaxLength } from "config/merchantLimits";
-import { merchantText } from "config/merchantText";
 import type { MerchantNameStatus } from "organisms/merchants/MerchantPresetMatchHint/useMerchantPresetMatch";
 import type { MerchantIconStateAction } from "types/merchants";
 
@@ -81,15 +80,15 @@ export function MerchantDetailsFields({
       <TextField
         autoComplete="organization"
         fullWidth
-        label={merchantText.nameLabel}
+        label={translate("merchant.nameLabel")}
         name="name"
         onChange={(event) => onNameChange(event.target.value)}
-        placeholder={merchantText.namePlaceholder}
+        placeholder={translate("merchant.namePlaceholder")}
         required
         size="small"
         error={nameStatus === "exists"}
         helperText={
-          nameStatus === "exists" ? merchantText.nameExists : undefined
+          nameStatus === "exists" ? translate("merchant.nameExists") : undefined
         }
         slotProps={{
           htmlInput: { maxLength: 100 },
@@ -103,8 +102,8 @@ export function MerchantDetailsFields({
       {displayNameField}
 
       <WebsiteIconField
-        label={merchantText.websiteLabel}
-        placeholder={merchantText.websitePlaceholder}
+        label={translate("merchant.websiteLabel")}
+        placeholder={translate("merchant.websitePlaceholder")}
         buttonLabel={translate("entityAvatar.fetch")}
         websiteUrl={websiteUrl}
         loading={icon.status === "loading"}
@@ -117,12 +116,12 @@ export function MerchantDetailsFields({
 
       <TextField
         fullWidth
-        label={merchantText.noteLabel}
+        label={translate("merchant.noteLabel")}
         minRows={2}
         multiline
         name="note"
         onChange={(event) => onNoteChange(event.target.value)}
-        placeholder={merchantText.notePlaceholder}
+        placeholder={translate("merchant.notePlaceholder")}
         size="small"
         slotProps={{ htmlInput: { maxLength: merchantNoteMaxLength } }}
         value={note}
@@ -135,7 +134,10 @@ function NameStatusAdornment({ status }: { status: MerchantNameStatus }) {
   if (status === "checking") {
     return (
       <InputAdornment position="end">
-        <CircularProgress aria-label={merchantText.nameChecking} size={18} />
+        <CircularProgress
+          aria-label={translate("merchant.nameChecking")}
+          size={18}
+        />
       </InputAdornment>
     );
   }
@@ -152,16 +154,16 @@ const nameStatusIcons = {
   available: {
     Icon: CheckCircleRoundedIcon,
     color: "success.main",
-    label: merchantText.nameAvailable,
+    label: translate("merchant.nameAvailable"),
   },
   exists: {
     Icon: ErrorRoundedIcon,
     color: "error.main",
-    label: merchantText.nameExists,
+    label: translate("merchant.nameExists"),
   },
   preset: {
     Icon: AutoAwesomeRoundedIcon,
     color: "warning.main",
-    label: merchantText.namePresetFound,
+    label: translate("merchant.namePresetFound"),
   },
 } as const;

@@ -5,7 +5,7 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
 import { routePaths } from "config/paths";
-import { settingsProfilePageMessages as messages } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { SettingsProfileEntryGroups } from "templates/settings/SettingsProfile";
@@ -15,10 +15,17 @@ export default function SettingsProfileLoading() {
   return (
     <LoadingFade>
       <SettingsPageLayout
-        back={{ href: routePaths.settings, label: messages.backToSettings }}
-        title={messages.title}
+        back={{
+          href: routePaths.settings,
+          label: translate("settings.profilePage.backToSettings"),
+        }}
+        title={translate("settings.profilePage.title")}
       >
-        <Box role="status" aria-label={messages.loading} aria-busy="true">
+        <Box
+          role="status"
+          aria-label={translate("settings.profilePage.loading")}
+          aria-busy="true"
+        >
           <Stack spacing={1.25}>
             <SectionCard>
               <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>

@@ -1,10 +1,6 @@
 import Stack from "@mui/material/Stack";
 import { routePaths } from "config/paths";
-import {
-  dataImportFileFieldMessages as fileMessages,
-  dataTransferBackMessages,
-  dataImportPageMessages as messages,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
@@ -18,19 +14,21 @@ export default function DataImportLoading() {
       <SettingsPageLayout
         back={{
           href: routePaths.settingsData,
-          label: dataTransferBackMessages.backToEntry,
+          label: translate("dataImportExport.dataTransferBack.backToEntry"),
         }}
-        title={messages.title}
+        title={translate("dataImportExport.dataImportPage.title")}
       >
         <Stack
           role="status"
-          aria-label={messages.loading}
+          aria-label={translate("dataImportExport.dataImportPage.loading")}
           aria-busy="true"
           spacing={2.5}
         >
           <LoadingInert>
             <DataImportFileCard
-              description={fileMessages.description}
+              description={translate(
+                "dataImportExport.dataImportFileField.description",
+              )}
               disabled={false}
               fileName={null}
               isChecking={false}

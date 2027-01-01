@@ -1,12 +1,10 @@
 import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 import {
   LedgerFeatureSwitchCard,
   type LedgerFeatureSwitchCardProps,
 } from "organisms/ledgers/LedgerFeatureSwitchCard/LedgerFeatureSwitchCard";
-
-const messages = ledgerFeatureSettingMessages.multiAccountPayment;
 
 type LedgerMultiAccountPaymentSettingProps = Pick<
   LedgerFeatureSwitchCardProps,
@@ -21,8 +19,12 @@ export function LedgerMultiAccountPaymentSetting(
     <LedgerFeatureSwitchCard
       {...props}
       icon={<PaymentsRoundedIcon />}
-      sectionTitle={messages.sectionTitle}
-      switchLabel={messages.switchLabel}
+      sectionTitle={translate(
+        "ledger.featureSetting.multiAccountPayment.sectionTitle",
+      )}
+      switchLabel={translate(
+        "ledger.featureSetting.multiAccountPayment.switchLabel",
+      )}
     />
   );
 }

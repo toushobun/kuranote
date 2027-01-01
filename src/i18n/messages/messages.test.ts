@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import { zhCNMessages } from "./zh-CN";
 
-type MessageTree = { readonly [key: string]: string | MessageTree };
+/** 随机轮换的问候语等「一组文案」用数组存放，数组下标当作 key。 */
+type MessageTree =
+  | readonly MessageValue[]
+  | { readonly [key: string]: MessageValue };
+type MessageValue = string | MessageTree;
 
 function flattenMessages(tree: MessageTree, prefix = ""): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) => {
@@ -48,13 +52,11 @@ describe("zh-CN messages", () => {
     }
   });
 
-  it("key 不含「.」，避免和模块前缀混淆", () => {
+  it("key 只用英文字母、数字和下划线（「.」用来分隔层级）", () => {
     for (const [key] of entries) {
-      const segments = key.split(".");
-      expect(
-        segments.every((segment) => segment.length > 0),
-        key,
-      ).toBe(true);
+      for (const segment of key.split(".")) {
+        expect(segment, key).toMatch(/^[A-Za-z0-9_]+$/);
+      }
     }
   });
 

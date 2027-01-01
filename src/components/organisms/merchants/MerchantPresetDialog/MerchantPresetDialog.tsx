@@ -6,7 +6,6 @@ import Typography from "@mui/material/Typography";
 import { useCallback, useEffect, useId } from "react";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
 
-import { merchantPresetMessages as messages } from "config/merchantPresetMessages";
 import { translate } from "i18n/translate";
 import type { MerchantPresetOptions } from "internal/merchant";
 import { MerchantPresetSelector } from "organisms/merchants/MerchantPresetSelector/MerchantPresetSelector";
@@ -50,8 +49,8 @@ export function MerchantPresetDialog({
   return (
     <>
       <WizardDialog
-        title={messages.title}
-        closeLabel={messages.close}
+        title={translate("merchantPreset.title")}
+        closeLabel={translate("merchantPreset.close")}
         disabled={pending}
         disableEnterTransition={disableEnterTransition}
         onClose={requestClose}
@@ -61,12 +60,14 @@ export function MerchantPresetDialog({
           actions={
             <WizardActionBar
               previous={{
-                label: messages.cancel,
+                label: translate("merchantPreset.cancel"),
                 disabled: pending,
                 onClick: requestClose,
               }}
               next={{
-                label: messages.submit(dialog.selectedKeys.length),
+                label: translate("merchantPreset.submit", {
+                  count: String(dialog.selectedKeys.length),
+                }),
                 loading: pending,
                 loadingLabel: translate("actionPending.add"),
                 disabled: dialog.selectedKeys.length === 0,
@@ -84,7 +85,7 @@ export function MerchantPresetDialog({
           >
             {options.templateVersion === null ? (
               <Typography color="textSecondary" variant="body2">
-                {messages.noTemplate}
+                {translate("merchantPreset.noTemplate")}
               </Typography>
             ) : (
               <>
@@ -105,7 +106,7 @@ export function MerchantPresetDialog({
       </WizardDialog>
       <ActionFailureFeedback
         state={dialog.submission.state}
-        title={messages.failureTitle}
+        title={translate("merchantPreset.failureTitle")}
       />
     </>
   );

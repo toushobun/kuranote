@@ -1,8 +1,10 @@
 import { routePaths, routeWithQuery } from "config/paths";
-import type { StatisticsRankingKind } from "config/statisticsMessages";
 import { getMonthDateRange } from "templates/transactions/transactionFilterDates";
 import { transactionsListHref } from "templates/transactions/transactionListUrl";
-import type { StatisticsFlowType } from "types/statistics";
+import type {
+  StatisticsFlowType,
+  StatisticsRankingKind,
+} from "types/statistics";
 
 /** 统计页当前看的月份、收支方向与排行页签（#1337），写进网址供明细页返回。 */
 export type StatisticsViewSettings = {

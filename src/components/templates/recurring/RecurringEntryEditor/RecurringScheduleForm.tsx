@@ -23,7 +23,7 @@ import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { recurringListDoneHref, routePaths } from "config/paths";
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import {
   isCompleteRecurringTemplate,
   recurringDueActions,
@@ -85,7 +85,7 @@ type Drawer =
   | "start";
 
 const hourOptions = Array.from({ length: 24 }, (_, hour) => ({
-  label: m.hourLabel(hour),
+  label: translate("recurring.hourLabel", { hour: String(hour) }),
   value: hour,
 }));
 
@@ -143,11 +143,11 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
   async function persist() {
     const template = draft.template;
     if (!template) {
-      setError(m.contentRequired);
+      setError(translate("recurring.contentRequired"));
       return false;
     }
     if (draft.dueAction === "auto" && !isCompleteRecurringTemplate(template)) {
-      setError(m.autoIncomplete);
+      setError(translate("recurring.autoIncomplete"));
       return false;
     }
     setSaving(true);
@@ -179,9 +179,9 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
     if (!entry) return;
     const removed = await confirm({
       action: async () => (await props.deleteAction(entry.id)).error ?? null,
-      cancelLabel: m.cancel,
-      confirmLabel: m.delete,
-      title: m.deleteConfirmTitle,
+      cancelLabel: translate("recurring.cancel"),
+      confirmLabel: translate("recurring.delete"),
+      title: translate("recurring.deleteConfirmTitle"),
       tone: "delete",
     });
     if (!removed) return;
@@ -197,17 +197,24 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
 
   return (
     <SettingsPageLayout
-      back={{ href: routePaths.recurring, label: m.backToList }}
-      title={entry ? m.editTitle : m.createTitle}
+      back={{
+        href: routePaths.recurring,
+        label: translate("recurring.backToList"),
+      }}
+      title={
+        entry
+          ? translate("recurring.editTitle")
+          : translate("recurring.createTitle")
+      }
     >
       <Stack spacing={2.5}>
-        <Section title={m.contentSection}>
+        <Section title={translate("recurring.contentSection")}>
           <ContentCard onClick={props.onEditContent} summary={summary} />
-          <SettingsEntryGroupCard label={m.contentSection}>
+          <SettingsEntryGroupCard label={translate("recurring.contentSection")}>
             <SettingsEntryButton
               icon={DriveFileRenameOutlineRoundedIcon}
               isLast={false}
-              label={m.name}
+              label={translate("recurring.name")}
               onClick={() => setDrawer("name")}
               trailing={draft.name ?? summary?.title ?? ""}
             />
@@ -215,48 +222,52 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
               checked={draft.enabled}
               icon={PowerSettingsNewRoundedIcon}
               isLast
-              label={m.enabled}
+              label={translate("recurring.enabled")}
               onChange={(enabled) =>
                 onChange((current) => ({ ...current, enabled }))
               }
             />
           </SettingsEntryGroupCard>
         </Section>
-        <Section title={m.scheduleSection}>
-          <SettingsEntryGroupCard label={m.scheduleLabel}>
+        <Section title={translate("recurring.scheduleSection")}>
+          <SettingsEntryGroupCard label={translate("recurring.scheduleLabel")}>
             <SettingsEntryButton
               icon={EventRepeatRoundedIcon}
               isLast={false}
-              label={m.frequency}
+              label={translate("recurring.frequency")}
               onClick={() => setDrawer("frequency")}
-              trailing={m.frequencies[schedule.frequency]}
+              trailing={translate(
+                `recurring.frequencies.${schedule.frequency}`,
+              )}
             />
             <SettingsEntryButton
               icon={CalendarMonthRoundedIcon}
               isLast={false}
-              label={m.date}
+              label={translate("recurring.date")}
               onClick={() => setDrawer("date")}
               trailing={formatScheduleDate(schedule)}
             />
             <SettingsEntryButton
               icon={FlagRoundedIcon}
               isLast={false}
-              label={m.holidayCountry}
+              label={translate("recurring.holidayCountry")}
               onClick={() => setDrawer("country")}
-              trailing={m.holidayCountries[schedule.holidayCountry]}
+              trailing={translate(
+                `recurring.holidayCountries.${schedule.holidayCountry}`,
+              )}
             />
             <SettingsEntryButton
               icon={NotificationsActiveRoundedIcon}
               isLast={false}
-              label={m.dueAction}
+              label={translate("recurring.dueAction")}
               onClick={() => setDrawer("dueAction")}
-              trailing={m.dueActions[draft.dueAction]}
+              trailing={translate(`recurring.dueActions.${draft.dueAction}`)}
             />
             {draft.dueAction === "auto" ? (
               <SettingsEntryButton
                 icon={ScheduleRoundedIcon}
                 isLast={false}
-                label={m.autoTime}
+                label={translate("recurring.autoTime")}
                 onClick={() => setDrawer("autoTime")}
                 trailing={draft.autoTime}
               />
@@ -264,22 +275,24 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
             <SettingsEntryButton
               icon={PlayArrowRoundedIcon}
               isLast={false}
-              label={m.start}
+              label={translate("recurring.start")}
               onClick={() => setDrawer("start")}
               trailing={formatYearMonth(schedule.startDate)}
             />
             <SettingsEntryButton
               icon={StopRoundedIcon}
               isLast
-              label={m.end}
+              label={translate("recurring.end")}
               onClick={() => setDrawer("end")}
               trailing={
-                schedule.endDate ? formatYearMonth(schedule.endDate) : m.noEnd
+                schedule.endDate
+                  ? formatYearMonth(schedule.endDate)
+                  : translate("recurring.noEnd")
               }
             />
           </SettingsEntryGroupCard>
         </Section>
-        <Section title={m.upcomingSection}>
+        <Section title={translate("recurring.upcomingSection")}>
           <DataItemCard>
             {upcoming.loading && upcoming.dates.length === 0 ? (
               <InlineLoading />
@@ -314,12 +327,12 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
       <OptionDrawer
         onClose={() => setDrawer(null)}
         open={drawer === "frequency"}
-        title={m.frequency}
+        title={translate("recurring.frequency")}
       >
         {recurringFrequencies.map((frequency) => (
           <OptionRow
             key={frequency}
-            label={m.frequencies[frequency]}
+            label={translate(`recurring.frequencies.${frequency}`)}
             onSelect={() =>
               choose(() =>
                 onChange((current) => ({
@@ -345,12 +358,12 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
       <OptionDrawer
         onClose={() => setDrawer(null)}
         open={drawer === "country"}
-        title={m.holidayCountry}
+        title={translate("recurring.holidayCountry")}
       >
         {recurringHolidayCountries.map((country) => (
           <OptionRow
             key={country}
-            label={m.holidayCountries[country]}
+            label={translate(`recurring.holidayCountries.${country}`)}
             onSelect={() =>
               choose(() => setSchedule({ holidayCountry: country }))
             }
@@ -361,12 +374,12 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
       <OptionDrawer
         onClose={() => setDrawer(null)}
         open={drawer === "dueAction"}
-        title={m.dueAction}
+        title={translate("recurring.dueAction")}
       >
         {recurringDueActions.map((dueAction) => (
           <OptionRow
             key={dueAction}
-            label={m.dueActions[dueAction]}
+            label={translate(`recurring.dueActions.${dueAction}`)}
             onSelect={() =>
               choose(() => onChange((current) => ({ ...current, dueAction })))
             }
@@ -375,14 +388,14 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
         ))}
       </OptionDrawer>
       <BottomEditorDrawer
-        closeLabel={m.close}
+        closeLabel={translate("recurring.close")}
         onClose={() => setDrawer(null)}
         open={drawer === "autoTime"}
-        title={m.autoTime}
+        title={translate("recurring.autoTime")}
       >
         <Stack sx={{ pb: 2 }}>
           <ChoiceGrid
-            ariaLabel={m.autoTime}
+            ariaLabel={translate("recurring.autoTime")}
             columns={4}
             onChange={(hour) =>
               choose(() =>
@@ -411,10 +424,10 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
         placeholder={summary?.title ?? ""}
       />
       <BottomEditorDrawer
-        closeLabel={m.close}
+        closeLabel={translate("recurring.close")}
         onClose={() => setDrawer(null)}
         open={drawer === "start"}
-        title={m.start}
+        title={translate("recurring.start")}
       >
         <Stack sx={{ pb: 2 }}>
           <MonthPicker
@@ -436,15 +449,15 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
         </Stack>
       </BottomEditorDrawer>
       <BottomEditorDrawer
-        closeLabel={m.close}
+        closeLabel={translate("recurring.close")}
         onClose={() => setDrawer(null)}
         open={drawer === "end"}
-        title={m.end}
+        title={translate("recurring.end")}
       >
         <Stack spacing={2} sx={{ pb: 2 }}>
           <OptionList>
             <OptionRow
-              label={m.noEnd}
+              label={translate("recurring.noEnd")}
               onSelect={() => choose(() => setSchedule({ endDate: null }))}
               selected={end === null}
             />
@@ -465,7 +478,7 @@ export function RecurringScheduleForm(props: RecurringScheduleFormProps) {
         description={error ?? ""}
         onClose={() => setError(null)}
         open={error !== null}
-        title={m.saveFailed}
+        title={translate("recurring.saveFailed")}
       />
       <UnsavedChangesDialog {...guard.dialogProps} />
     </SettingsPageLayout>
@@ -539,7 +552,7 @@ function ContentCard({
                 fontWeight: 800,
               }}
             >
-              {m.contentEmpty}
+              {translate("recurring.contentEmpty")}
             </Typography>
           </>
         )}
@@ -561,7 +574,7 @@ function OptionDrawer({
 }) {
   return (
     <BottomEditorDrawer
-      closeLabel={m.close}
+      closeLabel={translate("recurring.close")}
       onClose={onClose}
       open={open}
       title={title}
@@ -613,13 +626,13 @@ export function RecurringEditorActions({
         fullWidth
         onClick={onSave}
         pending={saving}
-        pendingLabel={m.saving}
+        pendingLabel={translate("recurring.saving")}
       >
-        {m.save}
+        {translate("recurring.save")}
       </PrimaryActionButton>
       {showDelete ? (
         <Button color="error" onClick={onDelete}>
-          {m.delete}
+          {translate("recurring.delete")}
         </Button>
       ) : null}
     </Stack>

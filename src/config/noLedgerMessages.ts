@@ -1,168 +1,150 @@
-import { activityLogMessages } from "config/activityLogMessages";
-import { recurringMessages } from "config/recurringMessages";
-import { repeatEntryMessages } from "config/repeatEntryMessages";
-import {
-  accountFormMessages,
-  accountPageMessages,
-} from "config/accountMessages";
-import { categoryPageMessages } from "config/categoryMessages";
-import {
-  dataExportPageMessages,
-  dataImportExportPageMessages,
-  dataImportPageMessages,
-  dataTransferBackMessages,
-  suishoujiImportMessages,
-} from "config/dataImportExportMessages";
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
-import { statisticsPageMessages } from "config/statisticsMessages";
-import { transactionPageMessages } from "config/transactionMessages";
-import { flowMessages } from "config/transactionStepFlowMessages";
 
 const transactionBack = {
   href: routePaths.transactions,
-  label: transactionPageMessages.backToTransactions,
+  label: translate("transaction.page.backToTransactions"),
 };
 
 export const noLedgerMessages = {
-  title: "还没有账本",
-  notCreated: "未创建",
+  title: translate("noLedger.title"),
+  notCreated: translate("noLedger.notCreated"),
   pages: {
     transactions: {
-      title: transactionPageMessages.title,
+      title: translate("transaction.page.title"),
     },
     transactionSearch: {
-      title: "搜索记录",
+      title: translate("noLedger.transactionSearchTitle"),
       back: transactionBack,
     },
     transactionNew: {
-      title: flowMessages.title,
+      title: translate("transactionStepFlow.flow.title"),
       back: transactionBack,
     },
     transactionEdit: {
-      title: flowMessages.editTitle,
+      title: translate("transactionStepFlow.flow.editTitle"),
       back: transactionBack,
     },
     statistics: {
-      title: statisticsPageMessages.title,
+      title: translate("statistics.page.title"),
     },
     recurring: {
-      title: recurringMessages.title,
+      title: translate("recurring.title"),
       back: {
         href: routePaths.dashboard,
-        label: recurringMessages.backToHome,
+        label: translate("recurring.backToHome"),
       },
     },
     repeatEntry: {
-      title: repeatEntryMessages.title,
+      title: translate("repeatEntry.title"),
       back: {
         href: routePaths.dashboard,
-        label: repeatEntryMessages.backToHome,
+        label: translate("repeatEntry.backToHome"),
       },
     },
     accounts: {
-      title: accountPageMessages.title,
+      title: translate("account.page.title"),
       back: {
         href: routePaths.settings,
-        label: accountPageMessages.backToSettings,
+        label: translate("account.page.backToSettings"),
       },
     },
     accountNew: {
-      title: accountFormMessages.createTitle,
+      title: translate("account.form.createTitle"),
       back: {
         href: routePaths.accounts,
-        label: accountFormMessages.backToAccounts,
+        label: translate("account.form.backToAccounts"),
       },
     },
     accountDetail: {
-      title: accountPageMessages.title,
+      title: translate("account.page.title"),
       back: {
         href: routePaths.accounts,
-        label: accountFormMessages.backToAccounts,
+        label: translate("account.form.backToAccounts"),
       },
     },
     accountEdit: {
-      title: accountFormMessages.editTitle,
+      title: translate("account.form.editTitle"),
       back: {
         href: routePaths.accounts,
-        label: accountFormMessages.backToAccounts,
+        label: translate("account.form.backToAccounts"),
       },
     },
     merchants: {
-      title: merchantPageMessages.title,
+      title: translate("merchant.page.title"),
       back: {
         href: routePaths.settings,
-        label: merchantPageMessages.backToSettings,
+        label: translate("merchant.page.backToSettings"),
       },
     },
     merchantNew: {
-      title: merchantText.create,
+      title: translate("merchant.create"),
       back: {
         href: routePaths.merchants,
-        label: merchantPageMessages.backToMerchants,
+        label: translate("merchant.page.backToMerchants"),
       },
     },
     merchantDetail: {
-      title: merchantPageMessages.title,
+      title: translate("merchant.page.title"),
       back: {
         href: routePaths.merchants,
-        label: merchantPageMessages.backToMerchants,
+        label: translate("merchant.page.backToMerchants"),
       },
     },
     merchantEdit: {
-      title: merchantText.edit,
+      title: translate("merchant.edit"),
       back: {
         href: routePaths.merchants,
-        label: merchantPageMessages.backToMerchants,
+        label: translate("merchant.page.backToMerchants"),
       },
     },
     categories: {
-      title: categoryPageMessages.title,
+      title: translate("category.page.title"),
       back: {
         href: routePaths.settings,
-        label: categoryPageMessages.backToSettings,
+        label: translate("category.page.backToSettings"),
       },
     },
     categoryDetail: {
-      title: categoryPageMessages.title,
+      title: translate("category.page.title"),
       back: {
         href: routePaths.categories,
-        label: categoryPageMessages.backToCategories,
+        label: translate("category.page.backToCategories"),
       },
     },
     activity: {
-      title: activityLogMessages.title,
+      title: translate("activityLog.title"),
       back: {
         href: routePaths.settings,
-        label: activityLogMessages.backToSettings,
+        label: translate("activityLog.backToSettings"),
       },
     },
     data: {
-      title: dataImportExportPageMessages.title,
+      title: translate("dataImportExport.page.title"),
       back: {
         href: routePaths.settings,
-        label: dataImportExportPageMessages.backToSettings,
+        label: translate("dataImportExport.page.backToSettings"),
       },
     },
     dataImport: {
-      title: dataImportPageMessages.title,
+      title: translate("dataImportExport.dataImportPage.title"),
       back: {
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       },
     },
     dataImportSuishouji: {
-      title: suishoujiImportMessages.title,
+      title: translate("dataImportExport.suishoujiImport.title"),
       back: {
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       },
     },
     dataExport: {
-      title: dataExportPageMessages.title,
+      title: translate("dataImportExport.dataExportPage.title"),
       back: {
         href: routePaths.settingsData,
-        label: dataTransferBackMessages.backToEntry,
+        label: translate("dataImportExport.dataTransferBack.backToEntry"),
       },
     },
   },

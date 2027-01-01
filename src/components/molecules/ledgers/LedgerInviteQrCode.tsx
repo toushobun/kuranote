@@ -8,7 +8,7 @@ import { useMemo } from "react";
 
 import { createQrMatrix, qrMatrixToPath } from "lib/qr/qrCode";
 import { designTokens } from "theme/theme";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 
 const qrMargin = 4;
 
@@ -19,7 +19,7 @@ export type LedgerInviteQrCodeProps = {
 };
 
 export function LedgerInviteQrCode({
-  emptyMessage = placeholderMemberText.notGeneratedLabel,
+  emptyMessage = translate("placeholderMember.notGeneratedLabel"),
   ledgerName,
   link,
 }: LedgerInviteQrCodeProps) {
@@ -52,7 +52,9 @@ export function LedgerInviteQrCode({
     <Stack spacing={1} sx={{ alignItems: "center" }}>
       <Box sx={qrFrameSx}>
         <Box
-          aria-label={`账本邀请二维码，${ledgerName}`}
+          aria-label={translate("ledgerUi.LedgerInviteQrCode.qrAria", {
+            ledgerName,
+          })}
           component="svg"
           data-qr-value={link}
           role="img"
@@ -60,7 +62,9 @@ export function LedgerInviteQrCode({
           sx={qrSvgSx}
           viewBox={`0 0 ${qrData.size} ${qrData.size}`}
         >
-          <title>{`${ledgerName}的邀请二维码`}</title>
+          <title>
+            {translate("ledgerUi.LedgerInviteQrCode.qrTitle", { ledgerName })}
+          </title>
           <rect fill="#FFFFFF" height="100%" width="100%" />
           <path d={qrData.path} fill="currentColor" />
         </Box>
@@ -70,7 +74,7 @@ export function LedgerInviteQrCode({
           {ledgerName}
         </Typography>
         <Typography color="textSecondary" sx={centeredTextSx} variant="caption">
-          用相机扫码加入
+          {translate("ledgerUi.LedgerInviteQrCode.scanHint")}
         </Typography>
       </Stack>
     </Stack>

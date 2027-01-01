@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { useReceiptPhotos } from "./useReceiptPhotos";
 
 const ledgerId = "ledger-1";
@@ -238,7 +238,9 @@ describe("useReceiptPhotos", () => {
   });
 
   it("旧照片读取失败时禁止提交空关联，防止误删", async () => {
-    mocks.loadReceiptPhotos.mockRejectedValue(new Error(m.noPermission));
+    mocks.loadReceiptPhotos.mockRejectedValue(
+      new Error(translate("transactionAttachment.noPermission")),
+    );
     const { result } = renderHook(() =>
       useReceiptPhotos({ ledgerId, recordId: "record-1" }),
     );
@@ -246,7 +248,9 @@ describe("useReceiptPhotos", () => {
     const data = new FormData();
     expect(await result.current.prepareForSave(data)).toBe(false);
     expect(data.has("attachmentIdsPresent")).toBe(false);
-    expect(result.current.error).toBe(m.noPermission);
+    expect(result.current.error).toBe(
+      translate("transactionAttachment.noPermission"),
+    );
   });
 
   it("旧照片读取期间禁止添加，避免新旧照片合计超过五张", async () => {

@@ -1,4 +1,5 @@
 import type { CurrentLedger } from "internal/ledger";
+import { isDiscountSystemKey } from "utils/categorySystemKeys";
 import {
   ConflictError,
   ValidationError,
@@ -353,6 +354,11 @@ export function createLinkedTransactionEditService({
         items: input.items.map((item) => ({
           amount: item.amount,
           categoryType: categoryTypeById.get(item.categoryId) ?? null,
+          isDiscount: isDiscountSystemKey(
+            view.categoryOptions.find(
+              (category) => category.id === item.categoryId,
+            )?.systemKey,
+          ),
         })),
         payments: input.payments,
       });

@@ -9,7 +9,6 @@ import { useMerchantPresetMatch } from "organisms/merchants/MerchantPresetMatchH
 import { useDirtySnapshot } from "molecules/ui/UnsavedChangesDialog/useDirtySnapshot";
 import Stack from "@mui/material/Stack";
 
-import { merchantText } from "config/merchantText";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { PageFormActions } from "molecules/ui/PageFormActions/PageFormActions";
@@ -160,11 +159,11 @@ export function MerchantForm({
         {...(onCancel
           ? { onCancel }
           : { cancelHref: returnTo ?? routePaths.merchants })}
-        cancelLabel={merchantText.cancel}
+        cancelLabel={translate("merchant.cancel")}
         pending={pending && !addingPresetKey}
         pendingLabel={translate("actionPending.create")}
         submitDisabled={presetMatch.status === "exists"}
-        submitLabel={merchantText.saveMerchant}
+        submitLabel={translate("merchant.saveMerchant")}
       />
     </Stack>
   );

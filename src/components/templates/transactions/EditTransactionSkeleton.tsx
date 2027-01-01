@@ -3,7 +3,7 @@ import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/ReceiptSubmitButton";
 import {
   receiptPaperSx,
@@ -24,8 +24,14 @@ const itemRowSkeletonCount = 2;
 export function EditTransactionSkeleton() {
   return (
     <NewTransactionVisualFrame>
-      <Box role="status" aria-label="页面数据加载中" aria-busy="true">
-        <TransactionPageTopBar title={m.editTitle} />
+      <Box
+        role="status"
+        aria-label={translate("transactionUi.EditTransactionSkeleton.loading")}
+        aria-busy="true"
+      >
+        <TransactionPageTopBar
+          title={translate("transactionStepFlow.flow.editTitle")}
+        />
         <Stack spacing={2}>
           <Box sx={receiptShadowSx}>
             <Box sx={receiptPaperSx}>
@@ -56,7 +62,10 @@ export function EditTransactionSkeleton() {
             </Box>
           </Box>
           <LoadingInert>
-            <ReceiptSubmitButton edit label={m.saveEdit} />
+            <ReceiptSubmitButton
+              edit
+              label={translate("transactionStepFlow.flow.saveEdit")}
+            />
           </LoadingInert>
         </Stack>
         <LoadingInert>

@@ -1,6 +1,6 @@
 import { expectEditTransactionActionButton } from "test/editTransactionActionButton";
 import { saveAndLeaveField } from "config/unsavedChanges";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { routerMock } from "test/mocks/navigation";
 import { setupGuardHistoryMock, backFromGuard } from "test/mockGuardHistory";
 const guardHistory = setupGuardHistoryMock();
@@ -235,18 +235,24 @@ describe("EditTransactionReceiptTemplate", () => {
   it("没有已保存照片时不读取照片，也不显示照片读取中", () => {
     renderReceipt({ attachmentCount: 0 });
     expect(loadReceiptPhotos).not.toHaveBeenCalled();
-    expect(screen.queryByText(m.photoLoading)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(translate("transactionAttachment.photoLoading")),
+    ).not.toBeInTheDocument();
   });
 
   it("有已保存照片时读取照片，读取期间显示照片读取中", async () => {
     renderReceipt({ attachmentCount: 1 });
-    expect(screen.getByText(m.photoLoading)).toBeInTheDocument();
+    expect(
+      screen.getByText(translate("transactionAttachment.photoLoading")),
+    ).toBeInTheDocument();
     expect(loadReceiptPhotos).toHaveBeenCalledWith(
       "ledger-1",
       transactionRecordId,
     );
     await waitFor(() =>
-      expect(screen.queryByText(m.photoLoading)).not.toBeInTheDocument(),
+      expect(
+        screen.queryByText(translate("transactionAttachment.photoLoading")),
+      ).not.toBeInTheDocument(),
     );
   });
 

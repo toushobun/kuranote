@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { activityMembers } from "test/activityLogFixtures";
 
 import { ActivityMemberFilter } from "./ActivityMemberFilter";
@@ -21,7 +21,9 @@ describe("ActivityMemberFilter", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: m.allMembers }));
+    await user.click(
+      screen.getByRole("button", { name: translate("activityLog.allMembers") }),
+    );
     await user.click(screen.getByRole("menuitem", { name: /小美/ }));
 
     expect(onChange).toHaveBeenCalledWith("user-b");
@@ -44,7 +46,11 @@ describe("ActivityMemberFilter", () => {
     expect(onChange).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: "小美" }));
-    await user.click(screen.getByRole("menuitem", { name: m.allMembers }));
+    await user.click(
+      screen.getByRole("menuitem", {
+        name: translate("activityLog.allMembers"),
+      }),
+    );
     expect(onChange).toHaveBeenCalledWith(null);
   });
 });

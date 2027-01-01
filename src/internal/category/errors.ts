@@ -1,4 +1,4 @@
-import { categorySystemMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 
 export const categoryErrorCodes = {
   archiveFailed: "archive_failed",
@@ -45,47 +45,93 @@ export type CategoryValidationErrorCode =
   | typeof categoryErrorCodes.typeInvalid;
 
 export const categoryErrorMessages: Record<CategoryErrorCode, string> = {
-  [categoryErrorCodes.archiveFailed]: "分类删除失败。",
-  [categoryErrorCodes.categoryInvalid]: "分类指定不正确。",
-  [categoryErrorCodes.createFailed]:
-    "分类新增失败。请确认分类名称是否重复，或稍后重试。",
-  [categoryErrorCodes.iconInvalid]: "请选择图标库中的分类图标。",
-  [categoryErrorCodes.ledgerInvalid]: "账本不存在或已删除。",
-  [categoryErrorCodes.mergeConflict]: "小分类已发生变化，请刷新页面后重试。",
-  [categoryErrorCodes.mergeFailed]: "小分类合并失败，请稍后重试。",
-  [categoryErrorCodes.mergeInvalid]: "只能合并同为支出或同为收入的两个小分类。",
-  [categoryErrorCodes.moveFailed]: "小分类移动失败，请稍后重试。",
-  [categoryErrorCodes.nameConflict]:
-    "目标大分类下已有同名小分类，可以改用「合并到其他小分类」。",
-  [categoryErrorCodes.nameRequired]: "请输入分类名称。",
-  [categoryErrorCodes.nameReserved]: categorySystemMessages.nameReserved,
-  [categoryErrorCodes.systemLocked]: categorySystemMessages.locked,
-  [categoryErrorCodes.systemParentLocked]: categorySystemMessages.parentLocked,
-  [categoryErrorCodes.systemInvalid]: categorySystemMessages.invalid,
-  [categoryErrorCodes.nameTooLong]: "分类名称不能超过 100 个字符。",
-  [categoryErrorCodes.orderInvalid]: "分类排序内容不正确。",
-  [categoryErrorCodes.parentInvalid]: "大分类指定不正确。",
-  [categoryErrorCodes.permissionDenied]: "只有账本所有者或管理员可以维护分类。",
-  [categoryErrorCodes.reorderConflict]:
-    "分类列表已发生变化，请刷新页面后重试。",
-  [categoryErrorCodes.reorderFailed]: "分类排序保存失败，请稍后重试。",
-  [categoryErrorCodes.recordCountsLoadFailed]: "记录笔数读取失败，请稍后重试。",
-  [categoryErrorCodes.typeInvalid]: "分类类型不正确。",
-  [categoryErrorCodes.updateFailed]:
-    "分类更新失败。请确认分类名称是否重复，或稍后重试。",
+  [categoryErrorCodes.archiveFailed]: translate(
+    "categoryErrors.categoryError.archiveFailed",
+  ),
+  [categoryErrorCodes.categoryInvalid]: translate(
+    "categoryErrors.categoryError.categoryInvalid",
+  ),
+  [categoryErrorCodes.createFailed]: translate(
+    "categoryErrors.categoryError.createFailed",
+  ),
+  [categoryErrorCodes.iconInvalid]: translate(
+    "categoryErrors.categoryError.iconInvalid",
+  ),
+  [categoryErrorCodes.ledgerInvalid]: translate(
+    "categoryErrors.categoryError.ledgerInvalid",
+  ),
+  [categoryErrorCodes.mergeConflict]: translate(
+    "categoryErrors.categoryError.mergeConflict",
+  ),
+  [categoryErrorCodes.mergeFailed]: translate(
+    "categoryErrors.categoryError.mergeFailed",
+  ),
+  [categoryErrorCodes.mergeInvalid]: translate(
+    "categoryErrors.categoryError.mergeInvalid",
+  ),
+  [categoryErrorCodes.moveFailed]: translate(
+    "categoryErrors.categoryError.moveFailed",
+  ),
+  [categoryErrorCodes.nameConflict]: translate(
+    "categoryErrors.categoryError.nameConflict",
+  ),
+  [categoryErrorCodes.nameRequired]: translate(
+    "categoryErrors.categoryError.nameRequired",
+  ),
+  [categoryErrorCodes.nameReserved]: translate("category.system.nameReserved"),
+  [categoryErrorCodes.systemLocked]: translate("category.system.locked"),
+  [categoryErrorCodes.systemParentLocked]: translate(
+    "category.system.parentLocked",
+  ),
+  [categoryErrorCodes.systemInvalid]: translate("category.system.invalid"),
+  [categoryErrorCodes.nameTooLong]: translate(
+    "categoryErrors.categoryError.nameTooLong",
+  ),
+  [categoryErrorCodes.orderInvalid]: translate(
+    "categoryErrors.categoryError.orderInvalid",
+  ),
+  [categoryErrorCodes.parentInvalid]: translate(
+    "categoryErrors.categoryError.parentInvalid",
+  ),
+  [categoryErrorCodes.permissionDenied]: translate(
+    "categoryErrors.categoryError.permissionDenied",
+  ),
+  [categoryErrorCodes.reorderConflict]: translate(
+    "categoryErrors.categoryError.reorderConflict",
+  ),
+  [categoryErrorCodes.reorderFailed]: translate(
+    "categoryErrors.categoryError.reorderFailed",
+  ),
+  [categoryErrorCodes.recordCountsLoadFailed]: translate(
+    "categoryErrors.categoryError.recordCountsLoadFailed",
+  ),
+  [categoryErrorCodes.typeInvalid]: translate(
+    "categoryErrors.categoryError.typeInvalid",
+  ),
+  [categoryErrorCodes.updateFailed]: translate(
+    "categoryErrors.categoryError.updateFailed",
+  ),
 };
 
 /** 分类读取查询失败时的文案。 */
 export const categoryLoadErrorMessages = {
-  categoriesLoadFailed: "分类加载失败，请稍后重试。",
-  parentLoadFailed: "大分类加载失败，请稍后重试。",
-  siblingsLoadFailed: "同级分类加载失败，请稍后重试。",
-  summariesLoadFailed: "分类信息加载失败，请稍后重试。",
+  categoriesLoadFailed: translate(
+    "categoryErrors.categoryLoadError.categoriesLoadFailed",
+  ),
+  parentLoadFailed: translate(
+    "categoryErrors.categoryLoadError.parentLoadFailed",
+  ),
+  siblingsLoadFailed: translate(
+    "categoryErrors.categoryLoadError.siblingsLoadFailed",
+  ),
+  summariesLoadFailed: translate(
+    "categoryErrors.categoryLoadError.summariesLoadFailed",
+  ),
 } as const;
 
 /** 分类写入查询失败时的文案。 */
 export const categoryWriteErrorMessages = {
-  archiveFailed: "分类删除失败，请稍后重试。",
-  createFailed: "分类创建失败，请稍后重试。",
-  updateFailed: "分类更新失败，请稍后重试。",
+  archiveFailed: translate("categoryErrors.categoryWriteError.archiveFailed"),
+  createFailed: translate("categoryErrors.categoryWriteError.createFailed"),
+  updateFailed: translate("categoryErrors.categoryWriteError.updateFailed"),
 } as const;

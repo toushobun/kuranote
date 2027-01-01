@@ -3,10 +3,7 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import {
-  ledgerSetupFeaturesMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
 import { WizardStepLayout } from "molecules/ui/WizardDialog/WizardStepLayout";
 import type { LedgerSetupWizardStepProps } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardStepTypes";
@@ -36,11 +33,11 @@ export function LedgerSetupFeaturesStep({
       actions={
         <WizardActionBar
           next={{
-            label: ledgerSetupWizardMessages.next,
+            label: translate("ledgerSetup.wizard.next"),
             onClick: onNext,
           }}
           previous={{
-            label: ledgerSetupWizardMessages.previous,
+            label: translate("ledgerSetup.wizard.previous"),
             onClick: onPrevious,
           }}
         />
@@ -49,7 +46,7 @@ export function LedgerSetupFeaturesStep({
       <Stack spacing={2.5}>
         <Stack spacing={0.75}>
           <Typography component="h3" sx={titleSx}>
-            {ledgerSetupFeaturesMessages.title}
+            {translate("ledgerSetup.features.title")}
           </Typography>
         </Stack>
         <LedgerSpecialStatusSetting

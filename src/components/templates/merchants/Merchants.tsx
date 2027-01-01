@@ -3,13 +3,7 @@
 import { useDeferredValue, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
-import {
-  merchantBatchDeleteMessages,
-  merchantMergeText,
-  merchantPageMessages,
-  merchantText,
-} from "config/merchantText";
-import { merchantPresetMessages } from "config/merchantPresetMessages";
+import { translate } from "i18n/translate";
 import { listViewParams, merchantsListHref, routePaths } from "config/paths";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 import { useScrollTopOnChange } from "lib/navigation/useScrollTopOnChange";
@@ -107,7 +101,17 @@ export function MerchantsTemplate({
   const hasMerchants = merchants.length > 0;
   const batchDelete = useBatchArchiveDelete({
     deleteAction: canManageMerchants ? deleteMerchantsAction : undefined,
-    messages: merchantBatchDeleteMessages,
+    messages: {
+      confirmTitle: (count: number) =>
+        translate("merchant.batchDelete.confirmTitle", {
+          count: String(count),
+        }),
+      deleted: (count: number) =>
+        translate("merchant.batchDelete.deleted", { count: String(count) }),
+      nothingDeleted: translate("merchant.batchDelete.nothingDeleted"),
+      skipped: (count: number) =>
+        translate("merchant.batchDelete.skipped", { count: String(count) }),
+    },
   });
   const { selection } = batchDelete;
 
@@ -121,30 +125,30 @@ export function MerchantsTemplate({
               size="small"
               sx={settingsPageActionButtonSx}
             >
-              {merchantText.create}
+              {translate("merchant.create")}
             </CreateButton>
           ) : null
         }
         back={{
           href: routePaths.settings,
-          label: merchantPageMessages.backToSettings,
+          label: translate("merchant.page.backToSettings"),
         }}
         header={
           selection.active ? (
             <ListSelectionHeader
               selection={selection}
-              unit={merchantBatchDeleteMessages.unit}
+              unit={translate("merchant.batchDelete.unit")}
             />
           ) : undefined
         }
         stickyHeader
-        title={merchantPageMessages.title}
+        title={translate("merchant.page.title")}
         toolbar={
           hasMerchants ? (
             <ListSearchField
-              ariaLabel={merchantText.searchAriaLabel}
+              ariaLabel={translate("merchant.searchAriaLabel")}
               onChange={setKeyword}
-              placeholder={merchantText.searchPlaceholder}
+              placeholder={translate("merchant.searchPlaceholder")}
               trailing={
                 batchDelete.enabled && !selection.active ? (
                   <ListSelectionEnterButton onClick={() => selection.enter()} />
@@ -201,7 +205,7 @@ export function MerchantsTemplate({
       ) : null}
       <ListBatchDeleteControls
         batchDelete={batchDelete}
-        unit={merchantBatchDeleteMessages.unit}
+        unit={translate("merchant.batchDelete.unit")}
       />
       <SuccessFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
@@ -209,12 +213,14 @@ export function MerchantsTemplate({
         open={isSaveSuccessOpen}
         title={
           saveResult === "presets-added"
-            ? merchantPresetMessages.success(presetAddedCount)
+            ? translate("merchantPreset.success", {
+                count: String(presetAddedCount),
+              })
             : saveResult === "archived"
-              ? merchantText.archiveSuccess
+              ? translate("merchant.archiveSuccess")
               : saveResult === "merged"
-                ? merchantMergeText.success
-                : merchantText.saveSuccess
+                ? translate("merchant.merge.success")
+                : translate("merchant.saveSuccess")
         }
       />
     </>

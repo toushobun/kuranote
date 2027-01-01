@@ -278,6 +278,15 @@ describe("sumTransactionItemBusinessTotals", () => {
     });
   });
 
+  it("优惠抵扣明细从支出里减去（#835）", () => {
+    expect(
+      sumTransactionItemBusinessTotals([
+        { amount: "1000", type: "expense" },
+        { amount: "200", discount: true, type: "expense" },
+      ]).businessExpenseTotal,
+    ).toBe(800);
+  });
+
   it("业务金额与原金额相同时不视为有核销", () => {
     expect(
       sumTransactionItemBusinessTotals([

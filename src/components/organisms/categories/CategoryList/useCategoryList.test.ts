@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { categoryMoveMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { categoryErrorCodes, categoryErrorMessages } from "internal/category";
 import type { CategoryReorderAction, CategoryTreeItem } from "types/categories";
 
@@ -392,7 +392,10 @@ describe("useCategoryList", () => {
       );
       await waitFor(() =>
         expect(onMoveFeedback).toHaveBeenCalledWith({
-          success: categoryMoveMessages.moved("咖啡", "出行"),
+          success: translate("category.move.moved", {
+            name: "咖啡",
+            parentName: "出行",
+          }),
         }),
       );
       const data = moveCategoryAction.mock.calls[0][0];

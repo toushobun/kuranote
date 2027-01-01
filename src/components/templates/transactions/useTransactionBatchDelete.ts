@@ -1,6 +1,6 @@
 "use client";
 
-import { transactionBatchDeleteMessages as m } from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import {
   type ListBatchDeleteFeedback,
   useListBatchDelete,
@@ -16,17 +16,32 @@ export function toTransactionBatchDeleteFeedback(
 ): ListBatchDeleteFeedback {
   const { skipped } = summary;
   const lines = [
-    skipped.linked > 0 ? m.skipped.linked(skipped.linked) : null,
-    skipped.accountArchived > 0
-      ? m.skipped.accountArchived(skipped.accountArchived)
+    skipped.linked > 0
+      ? translate("transaction.batchDelete.skipped.linked", {
+          count: String(skipped.linked),
+        })
       : null,
-    skipped.forbidden > 0 ? m.skipped.forbidden(skipped.forbidden) : null,
+    skipped.accountArchived > 0
+      ? translate("transaction.batchDelete.skipped.accountArchived", {
+          count: String(skipped.accountArchived),
+        })
+      : null,
+    skipped.forbidden > 0
+      ? translate("transaction.batchDelete.skipped.forbidden", {
+          count: String(skipped.forbidden),
+        })
+      : null,
   ].filter((line) => line !== null);
   // 之前已经被删除的记录也算删掉了（列表里还显示着只是因为没重新读取）。
   const removedCount = summary.removedIds.length;
   return {
     description: lines.length > 0 ? lines.join("；") : null,
-    title: removedCount > 0 ? m.deleted(removedCount) : m.nothingDeleted,
+    title:
+      removedCount > 0
+        ? translate("transaction.batchDelete.deleted", {
+            count: String(removedCount),
+          })
+        : translate("transaction.batchDelete.nothingDeleted"),
   };
 }
 
@@ -39,7 +54,10 @@ export function useTransactionBatchDelete({
   onDeleted: () => void;
 }) {
   return useListBatchDelete({
-    confirmTitle: m.confirmTitle,
+    confirmTitle: (count: number) =>
+      translate("transaction.batchDelete.confirmTitle", {
+        count: String(count),
+      }),
     deleteAction,
     onDeleted,
     toFeedback: toTransactionBatchDeleteFeedback,

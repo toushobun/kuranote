@@ -5,6 +5,7 @@ import Image from "next/image";
 
 import { useUserTheme } from "theme/UserThemeProvider";
 import { userThemeTokens } from "theme/userThemeTokens";
+import { translate } from "i18n/translate";
 
 export type SearchIllustrationVariant = "guide" | "empty";
 
@@ -18,8 +19,8 @@ const illustrationPrefixByVariant: Record<SearchIllustrationVariant, string> = {
 };
 
 const illustrationAltByVariant: Record<SearchIllustrationVariant, string> = {
-  empty: "搜索无结果插图",
-  guide: "搜索引导插图",
+  empty: translate("sharedUi.SearchIllustration.empty"),
+  guide: translate("sharedUi.SearchIllustration.guide"),
 };
 
 export function SearchIllustration({ variant }: SearchIllustrationProps) {

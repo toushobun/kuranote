@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 
@@ -10,7 +10,7 @@ import { MerchantFailureFeedback } from "../MerchantFailureFeedback/MerchantFail
 import type { MerchantActionState } from "types/merchants";
 
 export function MerchantDisplayNameFeedback({
-  errorTitle = merchantText.preferredErrorTitle,
+  errorTitle = translate("merchant.preferredErrorTitle"),
   state,
 }: {
   errorTitle?: string;
@@ -26,7 +26,7 @@ export function MerchantDisplayNameFeedback({
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={() => setDismissedState(state)}
         open={Boolean(state.success) && state !== dismissedState}
-        title={state.success ?? merchantText.preferredSuccess}
+        title={state.success ?? translate("merchant.preferredSuccess")}
       />
     </>
   );

@@ -10,7 +10,6 @@ import Stack from "@mui/material/Stack";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 
-import { flowMessages } from "config/transactionStepFlowMessages";
 import { translate } from "i18n/translate";
 import {
   transactionErrorCodes,
@@ -113,7 +112,7 @@ export function EditTransactionShell({
           title={
             readOnly
               ? transactionEditRestrictionMessages.pageTitle
-              : flowMessages.editTitle
+              : translate("transactionStepFlow.flow.editTitle")
           }
         />
         {editRestriction ? (
@@ -161,10 +160,12 @@ export function EditTransactionShell({
         }
         description={
           hasLinkedIncomeItems
-            ? "关联的退款 / 报销也会解除，删除后不能恢复。"
-            : "删除后不能恢复。"
+            ? translate(
+                "transactionUi.EditTransactionShell.deleteLinkedDescription",
+              )
+            : translate("transactionUi.EditTransactionShell.deleteDescription")
         }
-        title="删除记账？"
+        title={translate("transactionUi.EditTransactionShell.deleteTitle")}
       />
       <FailureFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
@@ -173,7 +174,7 @@ export function EditTransactionShell({
           editAction.closeFailure();
         }}
         open={editAction.isFailureOpen}
-        title="保存失败"
+        title={translate("transactionUi.EditTransactionShell.saveFailed")}
       />
     </EditTransactionDirtyProvider>
   );
@@ -203,7 +204,7 @@ export function EditTransactionDeleteButton({
       variant="outlined"
       sx={{ mt: 1.5 }}
     >
-      {flowMessages.delete}
+      {translate("transactionStepFlow.flow.delete")}
     </EditTransactionActionButton>
   );
 }

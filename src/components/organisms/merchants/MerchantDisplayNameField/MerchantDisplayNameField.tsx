@@ -7,7 +7,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { MerchantDisplayNameDrawer } from "organisms/merchants/MerchantDisplayNameDrawer/MerchantDisplayNameDrawer";
 import type { MerchantAliasDraftState } from "./useMerchantAliasDraft";
 
@@ -44,7 +44,7 @@ export function MerchantDisplayNameField({
         value={draft.preferredAlias ?? ""}
       />
       <ButtonBase
-        aria-label={merchantText.openDisplayName}
+        aria-label={translate("merchant.openDisplayName")}
         component="div"
         disabled={pending}
         onClick={() => {
@@ -57,7 +57,7 @@ export function MerchantDisplayNameField({
       >
         <TextField
           fullWidth
-          label={merchantText.preferredTitle}
+          label={translate("merchant.preferredTitle")}
           size="small"
           value={draft.preferredAlias ?? merchantName}
           slotProps={{
@@ -66,7 +66,9 @@ export function MerchantDisplayNameField({
               endAdornment: (
                 <InputAdornment position="end">
                   <Typography color="textSecondary" variant="caption">
-                    {merchantText.aliasCount(draft.aliases.length)}
+                    {translate("merchant.aliasCount", {
+                      count: String(draft.aliases.length),
+                    })}
                   </Typography>
                   <ChevronRightRoundedIcon
                     sx={{ color: "text.secondary", ml: 0.5 }}

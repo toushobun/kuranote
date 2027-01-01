@@ -10,7 +10,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { transactionItemNoteMaxLength } from "config/transactionItemLimits";
 import type { MerchantEntrySuggestions } from "internal/transaction";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { TransactionAmountKeypad } from "organisms/transactions/TransactionAmountKeypad/TransactionAmountKeypad";
 import { amountKeypadDrawerSx } from "organisms/transactions/TransactionAmountKeypadLauncher/TransactionAmountKeypadLauncher";
 import { designTokens } from "theme/theme";
@@ -88,7 +88,9 @@ export function TransactionItemAmountDrawer({
     : [];
   const format = (amount: string) =>
     formatUnsignedCurrencyAmount(amount, currency);
-  const dialogLabel = titleIsComplete ? title : m.amountTitle(title);
+  const dialogLabel = titleIsComplete
+    ? title
+    : translate("transactionStepFlow.flow.amountTitle", { category: title });
   return (
     <BottomSheetDrawer
       open={open}
@@ -126,7 +128,7 @@ export function TransactionItemAmountDrawer({
         {lastAmount && (
           <Box
             role="group"
-            aria-label={m.quickAmounts}
+            aria-label={translate("transactionStepFlow.flow.quickAmounts")}
             sx={{ display: "flex", gap: 1, overflowX: "auto", py: 1 }}
           >
             <Button
@@ -135,7 +137,9 @@ export function TransactionItemAmountDrawer({
               onClick={() => applyQuickAmount(lastAmount)}
               sx={{ flexShrink: 0 }}
             >
-              {m.lastAmount(format(lastAmount))}
+              {translate("transactionStepFlow.flow.lastAmount", {
+                amount: format(lastAmount),
+              })}
             </Button>
             {frequentAmounts.map((amount) => (
               <Button
@@ -156,11 +160,11 @@ export function TransactionItemAmountDrawer({
             fullWidth
             value={noteDraft}
             onChange={(event) => setNoteDraft(event.target.value)}
-            placeholder={m.addNote}
+            placeholder={translate("transactionStepFlow.flow.addNote")}
             sx={{ px: 0.5, pb: 1 }}
             slotProps={{
               htmlInput: {
-                "aria-label": m.itemNote,
+                "aria-label": translate("transactionStepFlow.flow.itemNote"),
                 maxLength: transactionItemNoteMaxLength,
               },
             }}
@@ -172,7 +176,7 @@ export function TransactionItemAmountDrawer({
           value={draft}
           onChange={setDraft}
           onConfirm={(amount) => onConfirm(amount, noteDraft.trim())}
-          confirmLabel={m.confirmAmount}
+          confirmLabel={translate("transactionStepFlow.flow.confirmAmount")}
         />
         {onDelete && deleteLabel && (
           <Button

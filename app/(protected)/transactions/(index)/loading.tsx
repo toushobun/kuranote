@@ -9,13 +9,14 @@ import {
   transactionPageContentSx,
   transactionPageFrameSx,
 } from "templates/transactions/transactionsPageLayout";
+import { translate } from "i18n/translate";
 
 export default function TransactionsLoadingPage() {
   return (
     <LoadingFade>
       <Box
         role="status"
-        aria-label="页面数据加载中"
+        aria-label={translate("appUi.indexLoading.loading")}
         aria-busy="true"
         data-page-background="transactions"
         sx={transactionPageFrameSx}

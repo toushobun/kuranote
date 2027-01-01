@@ -12,7 +12,7 @@ import { Fragment } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { MemberAvatar } from "atoms/ui/MemberAvatar/MemberAvatar";
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { routePaths, transactionEditHref } from "config/paths";
 import {
   isRecordTarget,
@@ -91,7 +91,7 @@ function ActivityLogDetail({
     undoView.kind === "blocked"
       ? getActivityBlockedReason(undoView.target)
       : null;
-  const actorName = actor?.name ?? m.unknownMember;
+  const actorName = actor?.name ?? translate("activityLog.unknownMember");
   const showUndo = canUndo && undoView.kind === "available";
   // 删除操作、已撤回的新增，记录已不在，不给链接。
   const viewHref =
@@ -105,7 +105,11 @@ function ActivityLogDetail({
 
   return (
     <>
-      <PickerDrawerHeader closeLabel={m.close} onClose={onClose} title={verb} />
+      <PickerDrawerHeader
+        closeLabel={translate("activityLog.close")}
+        onClose={onClose}
+        title={verb}
+      />
       <Stack spacing={2} sx={{ pb: 3, pt: 1, px: 2 }}>
         <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
           <MemberAvatar
@@ -177,7 +181,7 @@ function ActivityLogDetail({
                 onClick={onOpenRecord}
                 variant="outlined"
               >
-                {m.viewRecord}
+                {translate("activityLog.viewRecord")}
               </Button>
             ) : null}
             {showUndo ? (
@@ -186,7 +190,7 @@ function ActivityLogDetail({
                 onClick={() => onUndo(activity)}
                 variant="contained"
               >
-                {m.undo}
+                {translate("activityLog.undo")}
               </ActionButton>
             ) : null}
           </Stack>

@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import type { MerchantTag } from "types/merchants";
 import { KuraItemIcon } from "atoms/icons";
 
@@ -38,7 +38,7 @@ export function MerchantTagsField({
   return (
     <Stack spacing={1}>
       <Typography component="span" sx={{ fontWeight: 700 }}>
-        {merchantText.tagsLabel}
+        {translate("merchant.tagsLabel")}
       </Typography>
       {tags.length > 0 ? (
         <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
@@ -87,7 +87,7 @@ export function MerchantTagsField({
         </Stack>
       ) : (
         <Typography color="textSecondary" variant="body2">
-          {merchantText.tagsEmpty}
+          {translate("merchant.tagsEmpty")}
         </Typography>
       )}
       {[...selectedIds].map((tagId) => (

@@ -5,13 +5,11 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { suishoujiImportMessages } from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import type { SuishoujiTransferRow } from "internal/dataImport";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import { formatUnsignedCurrencyAmount } from "utils/transactions";
-
-const m = suishoujiImportMessages.crossCurrencyTransfers;
 
 type SuishoujiCrossCurrencyTransferCardProps = {
   /** 「转账」表行号 → 按当天汇率算出的到账金额；查不到汇率时没有。 */
@@ -27,7 +25,12 @@ export function SuishoujiCrossCurrencyTransferCard({
   return (
     <SectionCard>
       <Stack spacing={1.5}>
-        <Typography sx={{ fontWeight: 700 }}>{m.title(rows.length)}</Typography>
+        <Typography sx={{ fontWeight: 700 }}>
+          {translate(
+            "dataImportExport.suishoujiImport.crossCurrencyTransfers.title",
+            { count: String(rows.length) },
+          )}
+        </Typography>
         <Box
           component="ul"
           sx={{
@@ -55,7 +58,10 @@ export function SuishoujiCrossCurrencyTransferCard({
               >
                 <Stack direction="row" spacing={1}>
                   <Typography variant="body2" sx={{ fontWeight: 700 }}>
-                    {m.rowLabel(row.origin.rowNumber)}
+                    {translate(
+                      "dataImportExport.suishoujiImport.crossCurrencyTransfers.rowLabel",
+                      { rowNumber: String(row.origin.rowNumber) },
+                    )}
                   </Typography>
                   <Typography variant="body2" color="textSecondary">
                     {row.dateText.slice(0, 10)}
@@ -76,11 +82,14 @@ export function SuishoujiCrossCurrencyTransferCard({
                 </Stack>
                 <Stack direction="row" spacing={1}>
                   <Typography variant="body2" color="textSecondary">
-                    {m.sourceAmount(
-                      formatUnsignedCurrencyAmount(
-                        row.amount,
-                        row.fromAccount.currency,
-                      ),
+                    {translate(
+                      "dataImportExport.suishoujiImport.crossCurrencyTransfers.sourceAmount",
+                      {
+                        amount: formatUnsignedCurrencyAmount(
+                          row.amount,
+                          row.fromAccount.currency,
+                        ),
+                      },
                     )}
                   </Typography>
                   <Typography
@@ -89,13 +98,18 @@ export function SuishoujiCrossCurrencyTransferCard({
                     sx={{ fontWeight: 700, ml: "auto", textAlign: "right" }}
                   >
                     {amount
-                      ? m.targetAmount(
-                          formatUnsignedCurrencyAmount(
-                            amount,
-                            row.toAccount.currency,
-                          ),
+                      ? translate(
+                          "dataImportExport.suishoujiImport.crossCurrencyTransfers.targetAmount",
+                          {
+                            amount: formatUnsignedCurrencyAmount(
+                              amount,
+                              row.toAccount.currency,
+                            ),
+                          },
                         )
-                      : m.rateMissing}
+                      : translate(
+                          "dataImportExport.suishoujiImport.crossCurrencyTransfers.rateMissing",
+                        )}
                   </Typography>
                 </Stack>
               </Stack>

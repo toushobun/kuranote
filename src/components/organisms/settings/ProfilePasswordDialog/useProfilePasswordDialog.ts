@@ -9,7 +9,7 @@ import {
   useTransition,
 } from "react";
 
-import { profilePasswordDialogMessages as text } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import { useOtpCooldown } from "organisms/auth/useOtpCooldown";
 import type {
@@ -74,7 +74,7 @@ export function useProfilePasswordDialog({
         setFeedback({
           kind: "failure",
           message: nextState.error,
-          title: text.sendFailureTitle,
+          title: translate("settings.profilePasswordDialog.sendFailureTitle"),
         });
       } else if (nextState.success) {
         setSentMessage(nextState.success);
@@ -97,10 +97,13 @@ export function useProfilePasswordDialog({
         setFeedback({
           kind: "failure",
           message: nextState.error,
-          title: text.failureTitle,
+          title: translate("settings.profilePasswordDialog.failureTitle"),
         });
       } else if (nextState.success) {
-        setFeedback({ kind: "success", title: text.successTitle });
+        setFeedback({
+          kind: "success",
+          title: translate("settings.profilePasswordDialog.successTitle"),
+        });
         setSentMessage(null);
         onCloseRef.current();
       }

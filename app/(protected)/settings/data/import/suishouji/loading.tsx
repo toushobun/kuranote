@@ -1,9 +1,6 @@
 import Stack from "@mui/material/Stack";
 import { routePaths } from "config/paths";
-import {
-  dataTransferBackMessages,
-  suishoujiImportMessages as messages,
-} from "config/dataImportExportMessages";
+import { translate } from "i18n/translate";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { DataImportFileCard } from "organisms/settings/DataImportFileCard/DataImportFileCard";
@@ -16,19 +13,21 @@ export default function SuishoujiImportLoading() {
       <SettingsPageLayout
         back={{
           href: routePaths.settingsData,
-          label: dataTransferBackMessages.backToEntry,
+          label: translate("dataImportExport.dataTransferBack.backToEntry"),
         }}
-        title={messages.title}
+        title={translate("dataImportExport.suishoujiImport.title")}
       >
         <Stack
           role="status"
-          aria-label={messages.loading}
+          aria-label={translate("dataImportExport.suishoujiImport.loading")}
           aria-busy="true"
           spacing={2.5}
         >
           <LoadingInert>
             <DataImportFileCard
-              description={messages.fileDescription}
+              description={translate(
+                "dataImportExport.suishoujiImport.fileDescription",
+              )}
               disabled={false}
               fileName={null}
               isChecking={false}

@@ -1,7 +1,7 @@
 "use client";
 import Typography from "@mui/material/Typography";
 
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
 import { TransactionDateTimePicker } from "molecules/transactions/TransactionDateTimePicker";
 import {
   formatDateOnlyLabel,
@@ -35,7 +35,7 @@ export function ReceiptTimeButton({
   return (
     <>
       <ReceiptHeaderButton
-        label={m.time}
+        label={translate("transactionStepFlow.flow.time")}
         value={dateTime}
         error={error}
         readOnly={readOnly}
@@ -54,7 +54,7 @@ export function ReceiptTimeButton({
           editor={{
             open: true,
             onClose: () => onOpenChange(false),
-            title: m.time,
+            title: translate("transactionStepFlow.flow.time"),
           }}
         />
       )}

@@ -33,7 +33,6 @@ import {
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { translate } from "i18n/translate";
-import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
 import { LedgerSpecialStatusBadges } from "molecules/ledgers/LedgerSpecialStatusBadges/LedgerSpecialStatusBadges";
@@ -153,8 +152,8 @@ function useSettingsForm({
 export type LedgerSettingsSaveResult = "updated";
 
 const saveSuccessToast = {
-  description: ledgerSettingsPageMessages.saved,
-  title: "保存成功",
+  description: translate("ledger.settingsPage.saved"),
+  title: translate("ledgerUi.LedgerSettings.saved"),
 };
 
 type LedgerSettingsTemplateProps = LedgerSettingsView & {
@@ -225,7 +224,7 @@ function LedgerSettingsContent({
 
     showFailure({
       description: errorMessage,
-      title: ledgerSettingsPageMessages.saveFailed,
+      title: translate("ledger.settingsPage.saveFailed"),
     });
   }, [errorMessage, errorKey, showFailure]);
 
@@ -242,15 +241,13 @@ function LedgerSettingsContent({
     // 另一个开关保存中时不变灰，只是不响应。
     if (settings.pendingField !== null) return;
     // 弹窗期间开关不动，点了确认才拨过去并保存。
-    const copy =
-      ledgerSettingsPageMessages.featureConfirm[field][
-        checked ? "enable" : "disable"
-      ];
     const confirmed = await confirm({
       confirmLabel: checked
-        ? ledgerSettingsPageMessages.enable
-        : ledgerSettingsPageMessages.disable,
-      title: copy.title,
+        ? translate("ledger.settingsPage.enable")
+        : translate("ledger.settingsPage.disable"),
+      title: translate(
+        `ledger.settingsPage.featureConfirm.${field}.${checked ? "enable" : "disable"}.title`,
+      ),
     });
     if (!confirmed) return;
     const saved = await settings.save({ [field]: checked }, field);
@@ -267,9 +264,9 @@ function LedgerSettingsContent({
     <SettingsPageLayout
       back={{
         href: routePaths.ledgers,
-        label: ledgerSettingsPageMessages.backToLedgers,
+        label: translate("ledger.settingsPage.backToLedgers"),
       }}
-      title={ledgerSettingsPageMessages.title}
+      title={translate("ledger.settingsPage.title")}
     >
       <Stack spacing={1.25} sx={pageSx}>
         <SectionCard
@@ -283,15 +280,15 @@ function LedgerSettingsContent({
                 {settings.values.ledgerName}
               </Typography>
               <Typography color="textSecondary" variant="body2">
-                {ledgerSettingsPageMessages.summary(
-                  members.length,
-                  settings.values.baseCurrency,
-                )}
+                {translate("ledger.settingsPage.summary", {
+                  memberCount: String(members.length),
+                  currency: settings.values.baseCurrency,
+                })}
               </Typography>
             </Stack>
             {ledger.isCurrent ? (
               <Chip
-                label={ledgerSettingsPageMessages.current}
+                label={translate("ledger.settingsPage.current")}
                 size="small"
                 sx={currentChipSx}
               />
@@ -299,9 +296,11 @@ function LedgerSettingsContent({
           </Stack>
         </SectionCard>
 
-        <SettingsEntryGroupCard label={ledgerSettingsPageMessages.basicInfo}>
+        <SettingsEntryGroupCard
+          label={translate("ledger.settingsPage.basicInfo")}
+        >
           {basicInfoFields.map(({ field, icon }, index) => {
-            const label = ledgerSettingsPageMessages[field];
+            const label = translate(`ledger.settingsPage.${field}`);
             const value =
               field === "baseCurrency"
                 ? getCurrencyLabel(settings.values.baseCurrency)
@@ -330,7 +329,7 @@ function LedgerSettingsContent({
         </SettingsEntryGroupCard>
 
         <SettingsEntryGroupCard
-          label={ledgerSettingsPageMessages.features}
+          label={translate("ledger.settingsPage.features")}
           showLabel
         >
           <SettingsSwitchEntry
@@ -338,7 +337,7 @@ function LedgerSettingsContent({
             disabled={!canEditLedger}
             icon={ReceiptLongOutlinedIcon}
             isLast={false}
-            label={ledgerSettingsPageMessages.specialStatus}
+            label={translate("ledger.settingsPage.specialStatus")}
             onChange={(checked) =>
               void toggleFeature("transactionItemSpecialStatusEnabled", checked)
             }
@@ -355,7 +354,7 @@ function LedgerSettingsContent({
             disabled={!canEditLedger}
             icon={PaymentsOutlinedIcon}
             isLast
-            label={ledgerSettingsPageMessages.multiAccountPayment}
+            label={translate("ledger.settingsPage.multiAccountPayment")}
             onChange={(checked) =>
               void toggleFeature("multiAccountPaymentEnabled", checked)
             }
@@ -364,7 +363,7 @@ function LedgerSettingsContent({
         </SettingsEntryGroupCard>
 
         <SettingsEntryGroupCard
-          label={ledgerSettingsPageMessages.members}
+          label={translate("ledger.settingsPage.members")}
           showLabel
         >
           {members.map((member, index) => (
@@ -582,10 +581,10 @@ function MemberSettingsDialogContent({
 
         <Stack direction="row" spacing={1.2} sx={dialogHeaderSx}>
           <Typography component="h2" sx={dialogTitleSx}>
-            成员设置
+            {translate("ledgerUi.LedgerSettings.memberSettings")}
           </Typography>
           <IconButton
-            aria-label="关闭"
+            aria-label={translate("ledgerUi.LedgerSettings.close")}
             onClick={form.guard.requestClose}
             sx={dialogCloseSx}
           >
@@ -594,10 +593,15 @@ function MemberSettingsDialogContent({
         </Stack>
 
         {!canEditProfile ? (
-          <HelperText>普通成员只能修改自己的当前账本昵称和个性色。</HelperText>
+          <HelperText>
+            {translate("ledgerUi.LedgerSettings.memberHint")}
+          </HelperText>
         ) : null}
 
-        <SettingsField icon={<PersonRoundedIcon />} label="当前账本昵称">
+        <SettingsField
+          icon={<PersonRoundedIcon />}
+          label={translate("ledgerUi.LedgerSettings.displayName")}
+        >
           <TextField
             autoComplete="off"
             disabled={!canEditProfile || form.pending}
@@ -605,7 +609,11 @@ function MemberSettingsDialogContent({
             name={canEditProfile ? "memberDisplayName" : undefined}
             onChange={(event) => setDisplayName(event.target.value)}
             required={canEditProfile}
-            slotProps={{ htmlInput: { "aria-label": "当前账本昵称" } }}
+            slotProps={{
+              htmlInput: {
+                "aria-label": translate("ledgerUi.LedgerSettings.displayName"),
+              },
+            }}
             value={displayName}
           />
         </SettingsField>
@@ -619,7 +627,7 @@ function MemberSettingsDialogContent({
             </IconBox>
             <Stack spacing={0.65} sx={{ flex: 1, minWidth: 0 }}>
               <Typography component="p" sx={fieldLabelSx}>
-                当前账本个性色
+                {translate("ledgerUi.LedgerSettings.color")}
               </Typography>
               {canEditProfile ? (
                 <input
@@ -629,7 +637,7 @@ function MemberSettingsDialogContent({
                 />
               ) : null}
               <Stack
-                aria-label="当前账本个性色"
+                aria-label={translate("ledgerUi.LedgerSettings.color")}
                 direction="row"
                 role="radiogroup"
                 spacing={1.35}
@@ -653,7 +661,7 @@ function MemberSettingsDialogContent({
 
         <SettingsField
           icon={<AdminPanelSettingsRoundedIcon />}
-          label="成员权限"
+          label={translate("ledgerUi.LedgerSettings.role")}
         >
           <TextField
             disabled={!canEditRole || form.pending}
@@ -665,7 +673,9 @@ function MemberSettingsDialogContent({
             required={canEditRole}
             select
             slotProps={{
-              htmlInput: { "aria-label": "成员权限" },
+              htmlInput: {
+                "aria-label": translate("ledgerUi.LedgerSettings.role"),
+              },
               select: roleMenu,
             }}
             value={role}
@@ -690,7 +700,7 @@ function MemberSettingsDialogContent({
             type="button"
             variant="outlined"
           >
-            取消
+            {translate("ledgerUi.LedgerSettings.cancel")}
           </Button>
           <PrimaryActionButton
             disabled={!canEditProfile}
@@ -699,7 +709,7 @@ function MemberSettingsDialogContent({
             fullWidth
             type="submit"
           >
-            保存修改
+            {translate("ledgerUi.LedgerSettings.save")}
           </PrimaryActionButton>
         </Stack>
       </Stack>

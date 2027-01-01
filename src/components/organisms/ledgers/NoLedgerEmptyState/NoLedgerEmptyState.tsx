@@ -4,10 +4,6 @@ import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
-import {
-  ledgerSetupEntryMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { EmptyState } from "molecules/ui/EmptyState";
 import type { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
@@ -40,8 +36,8 @@ export function NoLedgerEmptyState({
           }
         >
           {setupInProgress
-            ? ledgerSetupEntryMessages.continue
-            : ledgerSetupWizardMessages.title}
+            ? translate("ledgerSetup.entry.continue")
+            : translate("ledgerSetup.wizard.title")}
         </CreateButton>
       }
       illustration={<MenuBookRoundedIcon color="primary" fontSize="large" />}

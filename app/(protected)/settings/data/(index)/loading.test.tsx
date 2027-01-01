@@ -1,12 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  dataImportExportEntryMessages,
-  dataImportExportPageMessages,
-} from "config/dataImportExportMessages";
 import { routePaths } from "config/paths";
-import { settingsPageMessages } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 
 import SettingsDataLoading from "./loading";
 
@@ -15,14 +11,16 @@ describe("SettingsDataLoading", () => {
     render(<SettingsDataLoading />);
 
     expect(
-      screen.getByRole("heading", { name: dataImportExportPageMessages.title }),
+      screen.getByRole("heading", {
+        name: translate("dataImportExport.page.title"),
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: settingsPageMessages.title }),
+      screen.queryByRole("heading", { name: translate("settings.page.title") }),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("link", {
-        name: new RegExp(dataImportExportEntryMessages.import.title),
+        name: new RegExp(translate("dataImportExport.entry.import.title")),
       }),
     ).toHaveAttribute("href", routePaths.settingsDataImport);
   });

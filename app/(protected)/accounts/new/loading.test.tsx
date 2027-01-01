@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 
 import AccountCreateLoading from "./loading";
@@ -11,7 +11,7 @@ describe("AccountCreateLoading", () => {
     render(<AccountCreateLoading />);
 
     expect(
-      screen.getByRole("status", { name: accountFormMessages.loading }),
+      screen.getByRole("status", { name: translate("account.form.loading") }),
     ).toHaveAttribute("aria-busy", "true");
   });
 
@@ -19,10 +19,14 @@ describe("AccountCreateLoading", () => {
     render(<AccountCreateLoading />);
 
     expect(
-      screen.getByRole("link", { name: accountFormMessages.backToAccounts }),
+      screen.getByRole("link", {
+        name: translate("account.form.backToAccounts"),
+      }),
     ).toHaveAttribute("href", routePaths.accounts);
     expect(
-      screen.getByRole("heading", { name: accountFormMessages.createTitle }),
+      screen.getByRole("heading", {
+        name: translate("account.form.createTitle"),
+      }),
     ).toBeInTheDocument();
   });
 });

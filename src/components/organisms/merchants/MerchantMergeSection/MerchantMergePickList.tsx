@@ -7,8 +7,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { merchantMergeText } from "config/merchantText";
-import { regionPresetMessages } from "config/regionPresetMessages";
+import { translate } from "i18n/translate";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { ListRowButton } from "molecules/ui/ListRowButton";
 import type {
@@ -50,10 +49,14 @@ export function MerchantMergePickList({
   const isPreset = tab === "preset";
   const rows: PickRow[] = isPreset
     ? presets.map((preset) => ({
-        caption: merchantMergeText.presetCaption(
-          preset.tagNames,
-          preset.regions.map((region) => regionPresetMessages.names[region]),
-        ),
+        caption: [
+          preset.tagNames.join("、"),
+          preset.regions
+            .map((region) => translate(`regionPreset.names.${region}`))
+            .join("、"),
+        ]
+          .filter(Boolean)
+          .join(" · "),
         iconUrl: preset.iconUrl,
         id: preset.key,
         name: preset.name,
@@ -62,7 +65,9 @@ export function MerchantMergePickList({
         similar: preset.similar,
       }))
     : options.map((option) => ({
-        caption: merchantMergeText.recordCount(option.recordCount),
+        caption: translate("merchant.merge.recordCount", {
+          count: String(option.recordCount),
+        }),
         iconUrl: option.iconUrl,
         id: option.id,
         name: option.displayName,
@@ -87,12 +92,12 @@ export function MerchantMergePickList({
         variant="fullWidth"
       >
         <Tab
-          label={merchantMergeText.ledgerTab}
+          label={translate("merchant.merge.ledgerTab")}
           sx={{ minHeight: 40 }}
           value="ledger"
         />
         <Tab
-          label={merchantMergeText.presetTab}
+          label={translate("merchant.merge.presetTab")}
           sx={{ minHeight: 40 }}
           value="preset"
         />
@@ -101,8 +106,8 @@ export function MerchantMergePickList({
         onChange={setKeyword}
         placeholder={
           isPreset
-            ? merchantMergeText.presetSearchPlaceholder
-            : merchantMergeText.searchPlaceholder
+            ? translate("merchant.merge.presetSearchPlaceholder")
+            : translate("merchant.merge.searchPlaceholder")
         }
         value={keyword}
       />
@@ -112,8 +117,8 @@ export function MerchantMergePickList({
         ) : (
           <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
             {isPreset
-              ? merchantMergeText.emptyPresets
-              : merchantMergeText.emptyOptions}
+              ? translate("merchant.merge.emptyPresets")
+              : translate("merchant.merge.emptyOptions")}
           </Typography>
         )
       ) : (
@@ -135,7 +140,7 @@ export function MerchantMergePickList({
                 <Typography color="textSecondary" variant="caption">
                   {[
                     row.caption,
-                    row.similar ? merchantMergeText.similarHint : "",
+                    row.similar ? translate("merchant.merge.similarHint") : "",
                   ]
                     .filter(Boolean)
                     .join(" · ")}

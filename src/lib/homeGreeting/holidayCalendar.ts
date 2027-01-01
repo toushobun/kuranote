@@ -3,7 +3,7 @@ import { getSolarDateFromLunar } from "chinese-days";
 import type {
   HolidayCountdownDays,
   HolidayKey,
-} from "config/homeGreetingMessages";
+} from "lib/homeGreeting/greetingCopy";
 import type { HomeGreetingHolidayCountry } from "internal/user";
 import { shiftDateKey } from "utils/transactions";
 

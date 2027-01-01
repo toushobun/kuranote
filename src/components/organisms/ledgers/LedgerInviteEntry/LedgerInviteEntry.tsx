@@ -14,7 +14,6 @@ import Typography from "@mui/material/Typography";
 import { useActionState, useRef, useState } from "react";
 
 import { translate } from "i18n/translate";
-import { placeholderMemberText } from "config/placeholderMemberText";
 import { LedgerInviteIdentityNotice } from "molecules/ledgers/LedgerInviteIdentityNotice";
 import { LedgerInviteLinkField } from "molecules/ledgers/LedgerInviteLinkField";
 import { LedgerInviteQrCode } from "molecules/ledgers/LedgerInviteQrCode";
@@ -61,7 +60,7 @@ export function LedgerInviteEntry({
   action,
   canInvite,
   ledgerId,
-  ledgerName = "当前账本",
+  ledgerName = translate("ledgerUi.LedgerInviteEntry.currentLedger"),
   placeholderMemberActions = null,
   placeholderMembers = [],
   token: initialToken = null,
@@ -154,7 +153,7 @@ export function LedgerInviteEntry({
         <SettingsEntryButton
           icon={AddRoundedIcon}
           isLast
-          label={placeholderMemberText.inviteEntryTitle}
+          label={translate("placeholderMember.inviteEntryTitle")}
           onClick={() => openNewDraft()}
           tone="action"
         />
@@ -185,10 +184,12 @@ export function LedgerInviteEntry({
         <form action={formAction}>
           <DialogTitle sx={dialogTitleSx}>
             {draftPlaceholder
-              ? placeholderMemberText.draftTitle(draftPlaceholder.displayName)
-              : placeholderMemberText.inviteDialogTitle}
+              ? translate("placeholderMember.draftTitle", {
+                  name: draftPlaceholder.displayName,
+                })
+              : translate("placeholderMember.inviteDialogTitle")}
             <IconButton
-              aria-label="关闭"
+              aria-label={translate("ledgerUi.LedgerInviteEntry.close")}
               onClick={closeDraft}
               sx={dialogCloseSx}
               type="button"
@@ -200,7 +201,7 @@ export function LedgerInviteEntry({
             <Stack spacing={2} sx={{ pt: 0.5 }}>
               {draftToken ? null : (
                 <Typography color="textSecondary" variant="body2">
-                  {placeholderMemberText.inviteDialogDescription}
+                  {translate("placeholderMember.inviteDialogDescription")}
                 </Typography>
               )}
 
@@ -250,11 +251,11 @@ export function LedgerInviteEntry({
                 type="button"
                 variant="contained"
               >
-                复制链接
+                {translate("ledgerUi.LedgerInviteEntry.copyLink")}
               </Button>
             ) : (
               <Button fullWidth type="submit" variant="contained">
-                {placeholderMemberText.inviteSubmit}
+                {translate("placeholderMember.inviteSubmit")}
               </Button>
             )}
           </DialogActions>
@@ -268,9 +269,9 @@ export function LedgerInviteEntry({
         open={selectedInvite !== null && !revokeConfirmation.open}
       >
         <DialogTitle sx={dialogTitleSx}>
-          邀请详情
+          {translate("ledgerUi.LedgerInviteEntry.detailTitle")}
           <IconButton
-            aria-label="关闭邀请详情"
+            aria-label={translate("ledgerUi.LedgerInviteEntry.closeDetail")}
             onClick={closeInviteDetails}
             sx={dialogCloseSx}
             type="button"
@@ -284,10 +285,13 @@ export function LedgerInviteEntry({
               <LedgerInviteRoleRow role={selectedInvite.role} />
               <Stack spacing={0.5}>
                 <DetailLine
-                  label="创建时间"
+                  label={translate("ledgerUi.LedgerInviteEntry.createdAt")}
                   value={formatInviteCreatedAt(selectedInvite.createdAt)}
                 />
-                <DetailLine label="当前状态" value="等待接受" />
+                <DetailLine
+                  label={translate("ledgerUi.LedgerInviteEntry.status")}
+                  value={translate("ledgerUi.LedgerInviteEntry.pending")}
+                />
               </Stack>
               {selectedToken ? (
                 <>
@@ -310,11 +314,13 @@ export function LedgerInviteEntry({
                 <>
                   <Typography color="textSecondary" variant="body2">
                     {canInvite
-                      ? "邀请链接暂不可读取，请刷新页面后重试。"
-                      : "仅管理员或所有者可以查看邀请链接和二维码。"}
+                      ? translate("ledgerUi.LedgerInviteEntry.linkUnavailable")
+                      : translate("ledgerUi.LedgerInviteEntry.adminOnly")}
                   </Typography>
                   <LedgerInviteQrCode
-                    emptyMessage="邀请链接不可读取，无法显示二维码"
+                    emptyMessage={translate(
+                      "ledgerUi.LedgerInviteEntry.qrUnavailable",
+                    )}
                     ledgerName={ledgerName}
                     link=""
                   />
@@ -333,7 +339,7 @@ export function LedgerInviteEntry({
                 type="button"
                 variant="contained"
               >
-                复制链接
+                {translate("ledgerUi.LedgerInviteEntry.copyLink")}
               </Button>
             ) : null}
             {canInvite ? (
@@ -344,7 +350,7 @@ export function LedgerInviteEntry({
                 type="button"
                 variant="outlined"
               >
-                撤销邀请
+                {translate("ledgerUi.LedgerInviteEntry.revoke")}
               </Button>
             ) : null}
           </DialogActions>
@@ -359,10 +365,10 @@ export function LedgerInviteEntry({
       <ConfirmationDialog
         {...revokeConfirmation.dialogProps}
         confirmColor="error"
-        confirmLabel={placeholderMemberText.revokeConfirmLabel}
-        description={placeholderMemberText.revokeConfirmDescription}
+        confirmLabel={translate("placeholderMember.revokeConfirmLabel")}
+        description={translate("placeholderMember.revokeConfirmDescription")}
         pendingLabel={translate("actionPending.revoke")}
-        title={placeholderMemberText.revokeConfirmTitle}
+        title={translate("placeholderMember.revokeConfirmTitle")}
       />
 
       <SuccessFeedbackDialog
@@ -370,28 +376,28 @@ export function LedgerInviteEntry({
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={closeCopyFeedback}
         open={copied}
-        title="复制成功"
+        title={translate("ledgerUi.LedgerInviteEntry.copied")}
       />
       <SuccessFeedbackDialog
         aboveModal
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={closeCreatedFeedback}
         open={created}
-        title="邀请链接已创建"
+        title={translate("ledgerUi.LedgerInviteEntry.created")}
       />
       <SuccessFeedbackDialog
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
-        description="该邀请链接已失效。"
+        description={translate("ledgerUi.LedgerInviteEntry.expired")}
         onClose={closeRevokedFeedback}
         open={revoked}
-        title="邀请已撤销"
+        title={translate("ledgerUi.LedgerInviteEntry.revoked")}
       />
       <FailureFeedbackDialog
         aboveModal
         bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
         onClose={closeCopyFailedFeedback}
         open={copyFailed}
-        title="复制失败，请手动复制邀请链接"
+        title={translate("ledgerUi.LedgerInviteEntry.copyFailed")}
       />
       <FailureFeedbackDialog
         aboveModal
@@ -401,9 +407,9 @@ export function LedgerInviteEntry({
         open={managementError !== null}
         title={
           managementError
-            ? placeholderMemberText.inviteFailureTitles[
-                managementError.operation
-              ]
+            ? translate(
+                `placeholderMember.inviteFailureTitles.${managementError.operation}`,
+              )
             : ""
         }
       />

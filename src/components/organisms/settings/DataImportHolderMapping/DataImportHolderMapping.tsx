@@ -8,8 +8,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
-import { dataImportHolderMappingMessages as messages } from "config/dataImportExportMessages";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import type { AccountImportHolder } from "internal/account";
 import type {
   ImportHolderMapping,
@@ -60,13 +59,18 @@ export function DataImportHolderMapping({
     <SectionCard>
       <Stack spacing={2}>
         <Typography sx={{ fontWeight: 700 }}>
-          {messages.title(candidates.length)}
+          {translate("dataImportExport.dataImportHolderMapping.title", {
+            count: String(candidates.length),
+          })}
         </Typography>
 
         <Stack spacing={1.5}>
           {candidates.map((candidate) => (
             <Stack
-              aria-label={messages.cardTitle(candidate.name)}
+              aria-label={translate(
+                "dataImportExport.dataImportHolderMapping.cardTitle",
+                { name: candidate.name },
+              )}
               key={candidate.name}
               role="group"
               spacing={1.5}
@@ -79,19 +83,27 @@ export function DataImportHolderMapping({
             >
               <Box>
                 <Typography sx={{ fontWeight: 700 }}>
-                  {messages.cardTitle(candidate.name)}
+                  {translate(
+                    "dataImportExport.dataImportHolderMapping.cardTitle",
+                    { name: candidate.name },
+                  )}
                 </Typography>
                 <Typography sx={{ color: "text.secondary" }} variant="body2">
-                  {messages.recordCount(candidate.recordCount)}
+                  {translate(
+                    "dataImportExport.dataImportHolderMapping.recordCount",
+                    { count: String(candidate.recordCount) },
+                  )}
                   {candidate.reason === "ambiguous"
-                    ? `，${messages.ambiguousHint}`
+                    ? `，${translate("dataImportExport.dataImportHolderMapping.ambiguousHint")}`
                     : ""}
                 </Typography>
               </Box>
               <TextField
                 disabled={disabled}
                 fullWidth
-                label={messages.selectLabel}
+                label={translate(
+                  "dataImportExport.dataImportHolderMapping.selectLabel",
+                )}
                 onChange={(event) =>
                   handleSelectChange(candidate.name, event.target.value)
                 }
@@ -120,7 +132,7 @@ export function DataImportHolderMapping({
             onClick={onCancel}
             variant="outlined"
           >
-            {messages.cancelButton}
+            {translate("dataImportExport.dataImportHolderMapping.cancelButton")}
           </Button>
           <Button
             disabled={disabled}
@@ -128,7 +140,9 @@ export function DataImportHolderMapping({
             onClick={handleConfirm}
             variant="contained"
           >
-            {messages.confirmButton}
+            {translate(
+              "dataImportExport.dataImportHolderMapping.confirmButton",
+            )}
           </Button>
         </Stack>
       </Stack>
@@ -153,14 +167,14 @@ function renderHolderOptions({
 }) {
   const options = [
     <MenuItem key={noHolderOptionValue} value={noHolderOptionValue}>
-      {messages.noHolderOption}
+      {translate("dataImportExport.dataImportHolderMapping.noHolderOption")}
     </MenuItem>,
   ];
 
   if (members.length > 0) {
     options.push(
       <ListSubheader key="member-group">
-        {messages.memberGroupLabel}
+        {translate("dataImportExport.dataImportHolderMapping.memberGroupLabel")}
       </ListSubheader>,
       ...members.map((member) => (
         <MenuItem key={member.userId} value={memberOptionValue(member.userId)}>
@@ -173,7 +187,7 @@ function renderHolderOptions({
   if (canCreatePlaceholder || placeholders.length > 0) {
     options.push(
       <ListSubheader key="placeholder-group">
-        {placeholderMemberText.accountHolderGroupLabel}
+        {translate("placeholderMember.accountHolderGroupLabel")}
       </ListSubheader>,
     );
   }
@@ -183,7 +197,10 @@ function renderHolderOptions({
         key={newPlaceholderOptionValue}
         value={newPlaceholderOptionValue}
       >
-        {messages.newPlaceholderOption(name)}
+        {translate(
+          "dataImportExport.dataImportHolderMapping.newPlaceholderOption",
+          { name },
+        )}
       </MenuItem>,
     );
   }
@@ -193,9 +210,9 @@ function renderHolderOptions({
         key={placeholder.id}
         value={placeholderOptionValue(placeholder.id)}
       >
-        {placeholderMemberText.accountHolderOptionLabel(
-          placeholder.displayName,
-        )}
+        {translate("placeholderMember.accountHolderOptionLabel", {
+          name: placeholder.displayName,
+        })}
       </MenuItem>
     )),
   );

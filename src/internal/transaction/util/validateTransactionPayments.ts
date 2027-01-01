@@ -8,6 +8,8 @@ import { toRefundMinorUnits } from "internal/transaction/util/refundAllocation";
 export type TransactionPaymentValidationItem = {
   amount: number | string;
   categoryType: "expense" | "income" | null;
+  /** 「优惠抵扣」明细（#835）：金额为正数，合计时减去。 */
+  isDiscount?: boolean;
 };
 
 export type TransactionPaymentValidationAccountOption = {
@@ -100,7 +102,7 @@ export function validateTransactionPayments({
     if (units === null) {
       return { error: transactionErrorCodes.amountInvalid, ok: false };
     }
-    itemTotalUnits += units;
+    itemTotalUnits += item.isDiscount ? -units : units;
   }
 
   if (paymentTotalUnits !== itemTotalUnits) {

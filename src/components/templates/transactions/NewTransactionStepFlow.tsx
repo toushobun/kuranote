@@ -11,7 +11,7 @@ import type { FlowMerchant } from "organisms/transactions/MerchantStep/MerchantS
 import { TransactionStepFlow } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow";
 import { TransferReceiptFlow } from "organisms/transactions/TransferReceiptFlow/TransferReceiptFlow";
 import type { TransactionStepFlowProps } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow.types";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { transactionEntryMethods } from "@/constants/transactionEntryMethods";
 import type {
   MerchantPresetLoadAction,
   MerchantPresetStateAction,
@@ -159,4 +159,4 @@ export function NewTransactionStepFlow(props: NewTransactionStepFlowProps) {
   );
 }
 
-const entryMethodOrder = m.methods.map((method) => method.id);
+const entryMethodOrder = transactionEntryMethods.map((method) => method.id);

@@ -228,10 +228,13 @@ export function canAddPaymentRow({
 export function reconcileTransactionPayments({
   currency,
   itemAmounts,
+  discountAmounts = [],
   payments,
 }: {
   currency: string | undefined;
   itemAmounts: readonly string[];
+  /** 「优惠抵扣」明细金额（正数），从明细合计里减去（#835）。 */
+  discountAmounts?: readonly string[];
   payments: readonly TransactionPaymentRow[];
 }): TransactionPaymentReconciliation {
   const sumValidUnits = (amounts: readonly string[]) =>
@@ -240,7 +243,7 @@ export function reconcileTransactionPayments({
       BigInt(0),
     );
   const paymentUnits = sumValidUnits(payments.map((payment) => payment.amount));
-  const itemUnits = sumValidUnits(itemAmounts);
+  const itemUnits = sumValidUnits(itemAmounts) - sumValidUnits(discountAmounts);
 
   return {
     difference: formatRefundMinorUnits(itemUnits - paymentUnits),

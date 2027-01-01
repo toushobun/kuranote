@@ -3,15 +3,13 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { ErrorState } from "molecules/ui/ErrorState";
 import { WizardDialog } from "molecules/ui/WizardDialog/WizardDialog";
 import { LoadingState } from "molecules/ui/LoadingState";
 import { LedgerSetupWizard } from "organisms/ledgers/LedgerSetupWizard/LedgerSetupWizard";
 
 import type { useLedgerSetupWizardLauncher } from "./useLedgerSetupWizardLauncher";
-
-const messages = ledgerSetupEntryMessages;
 
 type LedgerSetupWizardLauncherProps = {
   completeHref?: string;
@@ -49,10 +47,12 @@ export function LedgerSetupWizardLauncher({
       ) : null}
 
       <WizardDialog
-        closeLabel={messages.close}
+        closeLabel={translate("ledgerSetup.entry.close")}
         closeAlignment="start"
         ariaLabel={
-          state.status === "error" ? messages.loadErrorTitle : messages.loading
+          state.status === "error"
+            ? translate("ledgerSetup.entry.loadErrorTitle")
+            : translate("ledgerSetup.entry.loading")
         }
         onClose={cancel}
         open={state.status === "loading" || state.status === "error"}
@@ -63,14 +63,17 @@ export function LedgerSetupWizardLauncher({
             <ErrorState
               action={
                 <Button onClick={retry} variant="outlined">
-                  {messages.retry}
+                  {translate("ledgerSetup.entry.retry")}
                 </Button>
               }
               description={state.message}
-              title={messages.loadErrorTitle}
+              title={translate("ledgerSetup.entry.loadErrorTitle")}
             />
           ) : (
-            <LoadingState description={null} title={messages.loading} />
+            <LoadingState
+              description={null}
+              title={translate("ledgerSetup.entry.loading")}
+            />
           )}
         </Box>
       </WizardDialog>

@@ -1,3 +1,5 @@
+import { translate } from "i18n/translate";
+
 export const statisticsErrorCodes = {
   dashboardLoadFailed: "statistics_dashboard_load_failed",
   ledgerInvalid: "statistics_ledger_invalid",
@@ -5,10 +7,20 @@ export const statisticsErrorCodes = {
 } as const;
 
 export const statisticsErrorMessages = {
-  categoriesLoadFailed: "统计分类数据加载失败，请稍后重试。",
-  dashboardAccountsLoadFailed: "Dashboard 账户摘要加载失败，请稍后重试。",
-  ledgerInvalid: "账本不存在、已删除或您无法访问。",
-  ledgerLoadFailed: "账本信息加载失败，请稍后重试。",
-  monthlyLoadFailed: "统计数据加载失败，请稍后重试。",
-  relatedDataLoadFailed: "统计关联数据加载失败，请稍后重试。",
+  categoriesLoadFailed: translate(
+    "statisticsErrors.statisticsError.categoriesLoadFailed",
+  ),
+  dashboardAccountsLoadFailed: translate(
+    "statisticsErrors.statisticsError.dashboardAccountsLoadFailed",
+  ),
+  ledgerInvalid: translate("statisticsErrors.statisticsError.ledgerInvalid"),
+  ledgerLoadFailed: translate(
+    "statisticsErrors.statisticsError.ledgerLoadFailed",
+  ),
+  monthlyLoadFailed: translate(
+    "statisticsErrors.statisticsError.monthlyLoadFailed",
+  ),
+  relatedDataLoadFailed: translate(
+    "statisticsErrors.statisticsError.relatedDataLoadFailed",
+  ),
 } as const;

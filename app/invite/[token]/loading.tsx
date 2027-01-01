@@ -5,10 +5,15 @@ import Stack from "@mui/material/Stack";
 import { SoftCard } from "atoms/ui/SoftCard";
 import { PageShell } from "templates/layout/PageShell";
 import { fullViewportPageBackgroundSx } from "templates/layout/fullViewportPageBackgroundSx";
+import { translate } from "i18n/translate";
 
 export default function LedgerInviteLoadingPage() {
   return (
-    <Box aria-busy="true" aria-label="邀请确认页加载中" role="status">
+    <Box
+      aria-busy="true"
+      aria-label={translate("appUi.tokenLoading.loading")}
+      role="status"
+    >
       <Box aria-hidden="true" sx={fullViewportPageBackgroundSx} />
       <PageShell maxWidth="xs" sx={pageShellSx}>
         <Stack spacing={2.5} sx={{ minHeight: "100dvh", py: 2 }}>

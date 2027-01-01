@@ -9,8 +9,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useId, type ReactNode } from "react";
 
-import { accountFormMessages } from "config/accountMessages";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import { themeColorTokens } from "theme/themeColorTokens";
 import { visuallyHiddenInputStyle } from "theme/visuallyHiddenInputStyle";
 import type {
@@ -57,7 +56,7 @@ export function AccountHolderAvatarPicker({
   if (!hasMemberOptions && !hasPlaceholderOptions) {
     return (
       <Typography color="textSecondary" variant="body2">
-        {accountFormMessages.noHolderOptions}
+        {translate("account.form.noHolderOptions")}
       </Typography>
     );
   }
@@ -66,7 +65,7 @@ export function AccountHolderAvatarPicker({
     <Stack direction="row" spacing={2} sx={{ alignItems: "stretch" }}>
       {hasMemberOptions ? (
         <Box
-          aria-label={accountFormMessages.holderSection}
+          aria-label={translate("account.form.holderSection")}
           id={memberGroupId}
           role="group"
           sx={avatarGroupSx}
@@ -105,9 +104,9 @@ export function AccountHolderAvatarPicker({
               <HolderAvatarOption
                 accent={colorToken.accent}
                 avatarBackground={colorToken.chipBackground}
-                ariaLabel={accountFormMessages.preservedHolderLabel(
-                  getAccountHolderLabel(option),
-                )}
+                ariaLabel={translate("account.form.preservedHolderLabel", {
+                  name: getAccountHolderLabel(option),
+                })}
                 checked={selection === null}
                 disabled
                 key={option.user_id}
@@ -129,7 +128,7 @@ export function AccountHolderAvatarPicker({
               id={placeholderGroupId}
               sx={{ fontSize: 13, fontWeight: 700 }}
             >
-              {placeholderMemberText.accountHolderGroupLabel}
+              {translate("placeholderMember.accountHolderGroupLabel")}
             </Typography>
             <Box
               aria-labelledby={placeholderGroupId}

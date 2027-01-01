@@ -1,11 +1,7 @@
 "use client";
 
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
-import {
-  categoryPageMessages,
-  categorySystemMessages,
-} from "config/categoryMessages";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
+import { translate } from "i18n/translate";
 import { ItemIconBadge } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { ManagedListRow } from "organisms/listSelection/ManagedListRow/ManagedListRow";
@@ -39,10 +35,14 @@ export function CategoryRow({
   const isSystem = Boolean(category.system_key);
   return (
     <ManagedListRow
-      actionLabel={spendingDetailMessages.statisticsLabel(category.name)}
+      actionLabel={translate("spendingDetail.statisticsLabel", {
+        name: category.name,
+      })}
       caption={
         isSystem
-          ? [caption, categorySystemMessages.badge].filter(Boolean).join(" · ")
+          ? [caption, translate("category.system.badge")]
+              .filter(Boolean)
+              .join(" · ")
           : caption
       }
       handleProps={canManageCategories ? handleProps : undefined}
@@ -63,7 +63,9 @@ export function CategoryRow({
       trailing={
         canManageCategories && !isSystem ? (
           <EditIconButton
-            aria-label={categoryPageMessages.editLabel(category.name)}
+            aria-label={translate("category.page.editLabel", {
+              name: category.name,
+            })}
             onClick={() => onEdit(category)}
             size="small"
             sx={editButtonSx}

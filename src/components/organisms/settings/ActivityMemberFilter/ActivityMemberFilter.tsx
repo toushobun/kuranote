@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { MemberAvatar } from "atoms/ui/MemberAvatar/MemberAvatar";
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import type { ActivityMember } from "internal/activityLog";
 
 /** 叠在一起显示的头像最多几个。 */
@@ -44,7 +44,9 @@ export function ActivityMemberFilter({
     <>
       <ButtonBase
         aria-haspopup="menu"
-        aria-label={selected ? selected.name : m.allMembers}
+        aria-label={
+          selected ? selected.name : translate("activityLog.allMembers")
+        }
         onClick={(event) => setAnchor(event.currentTarget)}
         sx={{
           alignItems: "center",
@@ -112,7 +114,7 @@ export function ActivityMemberFilter({
         transformOrigin={{ horizontal: "right", vertical: "top" }}
       >
         <MenuItem onClick={() => choose(null)} selected={value === null}>
-          {m.allMembers}
+          {translate("activityLog.allMembers")}
         </MenuItem>
         {members.map((member) => (
           <MenuItem

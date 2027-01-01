@@ -11,7 +11,8 @@ import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import { designTokens } from "theme/theme";
 import { entrySelectionRowSx as rowSx } from "organisms/transactions/transactionStepFlowStyles";
-import { flowMessages as m } from "config/transactionStepFlowMessages";
+import { translate } from "i18n/translate";
+import { transactionEntryMethods } from "@/constants/transactionEntryMethods";
 import type { TransactionEntryMethod } from "types/transactions";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 
@@ -47,13 +48,13 @@ export function EntryMethodDrawer({
       }}
     >
       <PickerDrawerHeader
-        title={m.methodTitle}
-        closeLabel={m.closeDrawer}
+        title={translate("transactionStepFlow.flow.methodTitle")}
+        closeLabel={translate("transactionStepFlow.flow.closeDrawer")}
         onClose={onClose}
       />
       <Box sx={pickerDrawerBodyWithoutFooterSx}>
         <List>
-          {m.methods.map((method) =>
+          {transactionEntryMethods.map((method) =>
             method.id === "photo" ? (
               <ListItemButton
                 key={method.id}
@@ -61,8 +62,17 @@ export function EntryMethodDrawer({
                 disabled={!onPhotoSelect}
                 sx={rowSx}
               >
-                <ListItemText primary={method.label} />
-                {!onPhotoSelect && <Chip size="small" label={m.soon} />}
+                <ListItemText
+                  primary={translate(
+                    `transactionStepFlow.flow.methodLabels.${method.id}`,
+                  )}
+                />
+                {!onPhotoSelect && (
+                  <Chip
+                    size="small"
+                    label={translate("transactionStepFlow.flow.soon")}
+                  />
+                )}
                 {onPhotoSelect && (
                   <ReceiptPhotoFileInput
                     onSelect={(file) => {
@@ -91,8 +101,17 @@ export function EntryMethodDrawer({
                 }}
                 sx={rowSx}
               >
-                <ListItemText primary={method.label} />
-                {"disabled" in method && <Chip size="small" label={m.soon} />}
+                <ListItemText
+                  primary={translate(
+                    `transactionStepFlow.flow.methodLabels.${method.id}`,
+                  )}
+                />
+                {"disabled" in method && (
+                  <Chip
+                    size="small"
+                    label={translate("transactionStepFlow.flow.soon")}
+                  />
+                )}
                 {method.id === currentMethod && (
                   <CheckRoundedIcon color="primary" />
                 )}
