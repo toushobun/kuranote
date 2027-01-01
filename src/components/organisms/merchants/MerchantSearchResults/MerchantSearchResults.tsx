@@ -2,7 +2,7 @@
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { dataItemCardListRowInsetSx } from "molecules/ui/listRowInset";
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { MerchantRow } from "organisms/merchants/MerchantRow/MerchantRow";
 import type { Merchant } from "types/merchants";
@@ -33,7 +33,7 @@ export function MerchantSearchResults({
     const tagNames =
       merchant.tags.length > 0
         ? merchant.tags.map((tag) => tag.name).join("、")
-        : merchantText.untaggedCategory;
+        : translate("merchant.untaggedCategory");
     return [
       {
         caption: [tagNames, match.caption].filter(Boolean).join(" · "),

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import {
   AuthorizationError,
   ValidationError,
@@ -93,13 +93,13 @@ export function createSupabaseAttachmentStorageRepository(
     if (error.details === "ledger_forbidden") {
       return new AuthorizationError(
         "transaction_attachment_forbidden",
-        transactionAttachmentMessages.noPermission,
+        translate("transactionAttachment.noPermission"),
       );
     }
     if (error.details === "attachment_invalid") {
       return new ValidationError(
         "transaction_attachment_invalid",
-        transactionAttachmentMessages.invalid,
+        translate("transactionAttachment.invalid"),
       );
     }
     logger.error("[transaction] attachment RPC failed", {
@@ -129,13 +129,13 @@ export function createSupabaseAttachmentStorageRepository(
       throw rpcError(
         "getDraft",
         error,
-        transactionAttachmentMessages.loadFailed,
+        translate("transactionAttachment.loadFailed"),
       );
     const parsed = attachmentRowSchema.safeParse(data);
     if (!parsed.success) {
       throw new ValidationError(
         "transaction_attachment_invalid",
-        transactionAttachmentMessages.invalid,
+        translate("transactionAttachment.invalid"),
       );
     }
     return parsed.data;
@@ -156,13 +156,13 @@ export function createSupabaseAttachmentStorageRepository(
         throw rpcError(
           "requestUpload",
           error,
-          transactionAttachmentMessages.uploadFailed,
+          translate("transactionAttachment.uploadFailed"),
         );
       }
       if (typeof data !== "string") {
         throw repositoryError(
           "requestUpload",
-          transactionAttachmentMessages.uploadFailed,
+          translate("transactionAttachment.uploadFailed"),
         );
       }
       const fullPath = `${ledgerId}/${data}.jpg`;
@@ -181,7 +181,7 @@ export function createSupabaseAttachmentStorageRepository(
       ) {
         throw repositoryError(
           "createUploadUrl",
-          transactionAttachmentMessages.uploadFailed,
+          translate("transactionAttachment.uploadFailed"),
         );
       }
       return {
@@ -204,7 +204,7 @@ export function createSupabaseAttachmentStorageRepository(
       if (attachment.status !== "pending") {
         throw new ValidationError(
           "transaction_attachment_invalid",
-          transactionAttachmentMessages.invalid,
+          translate("transactionAttachment.invalid"),
         );
       }
       const [fullResult, thumbResult] = await Promise.all([
@@ -219,7 +219,7 @@ export function createSupabaseAttachmentStorageRepository(
       ) {
         throw new ValidationError(
           "transaction_attachment_upload_incomplete",
-          transactionAttachmentMessages.confirmFailed,
+          translate("transactionAttachment.confirmFailed"),
         );
       }
       const { error } = await supabase.rpc(
@@ -230,7 +230,7 @@ export function createSupabaseAttachmentStorageRepository(
         throw rpcError(
           "confirmUpload",
           error,
-          transactionAttachmentMessages.uploadFailed,
+          translate("transactionAttachment.uploadFailed"),
         );
       }
     },
@@ -247,7 +247,7 @@ export function createSupabaseAttachmentStorageRepository(
         throw rpcError(
           "deleteDraft",
           error,
-          transactionAttachmentMessages.deleteFailed,
+          translate("transactionAttachment.deleteFailed"),
         );
       }
     },
@@ -259,7 +259,7 @@ export function createSupabaseAttachmentStorageRepository(
       if (error)
         throw repositoryError(
           "uploadSigned",
-          transactionAttachmentMessages.uploadFailed,
+          translate("transactionAttachment.uploadFailed"),
         );
     },
 
@@ -277,14 +277,14 @@ export function createSupabaseAttachmentStorageRepository(
         throw rpcError(
           "listByRecord",
           error,
-          transactionAttachmentMessages.loadFailed,
+          translate("transactionAttachment.loadFailed"),
         );
       }
       const parsed = attachmentRowSchema.array().safeParse(data);
       if (!parsed.success) {
         throw repositoryError(
           "listByRecord",
-          transactionAttachmentMessages.loadFailed,
+          translate("transactionAttachment.loadFailed"),
         );
       }
       return parsed.data;
@@ -308,14 +308,14 @@ export function createSupabaseAttachmentStorageRepository(
           throw rpcError(
             "listByRecords",
             error,
-            transactionAttachmentMessages.loadFailed,
+            translate("transactionAttachment.loadFailed"),
           );
         }
         const parsed = attachmentRowSchema.array().safeParse(data);
         if (!parsed.success) {
           throw repositoryError(
             "listByRecords",
-            transactionAttachmentMessages.loadFailed,
+            translate("transactionAttachment.loadFailed"),
           );
         }
         result.push(...parsed.data);
@@ -339,7 +339,7 @@ export function createSupabaseAttachmentStorageRepository(
       if (error || !data || data.length !== paths.length) {
         throw repositoryError(
           "createSignedUrls",
-          transactionAttachmentMessages.loadFailed,
+          translate("transactionAttachment.loadFailed"),
         );
       }
       const urls = data.map((item, index) =>
@@ -348,7 +348,7 @@ export function createSupabaseAttachmentStorageRepository(
       if (urls.some((url) => !url)) {
         throw repositoryError(
           "createSignedUrls",
-          transactionAttachmentMessages.loadFailed,
+          translate("transactionAttachment.loadFailed"),
         );
       }
       return attachments.map((attachment, index) => ({

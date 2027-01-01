@@ -2,7 +2,7 @@
 
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { merchantDetailMessages, merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { merchantDetailHref, merchantEditHref } from "config/paths";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { ManagedListRow } from "organisms/listSelection/ManagedListRow/ManagedListRow";
@@ -32,9 +32,9 @@ export function MerchantRow({
 }: MerchantRowProps) {
   return (
     <ManagedListRow
-      actionLabel={merchantDetailMessages.summaryCardLabel(
-        merchant.display_name,
-      )}
+      actionLabel={translate("merchant.detail.summaryCardLabel", {
+        name: merchant.display_name,
+      })}
       caption={caption}
       handleProps={canManageMerchants ? handleProps : undefined}
       href={merchantDetailHref(merchant.id, returnTo)}
@@ -54,7 +54,9 @@ export function MerchantRow({
       trailing={
         canManageMerchants ? (
           <EditIconButton
-            aria-label={merchantText.editMerchantLabel(merchant.display_name)}
+            aria-label={translate("merchant.editMerchantLabel", {
+              name: merchant.display_name,
+            })}
             href={merchantEditHref(merchant.id, returnTo)}
             size="small"
             sx={editButtonSx}

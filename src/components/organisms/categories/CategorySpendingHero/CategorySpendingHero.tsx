@@ -1,5 +1,4 @@
 import { translate } from "i18n/translate";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { ItemIconBadge } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import {
   SpendingHeroCard,
@@ -62,7 +61,7 @@ export function CategorySpendingHero({
       missingRateCount={summary.missingRateCount}
       name={category.name}
       tags={tags}
-      totalLabel={spendingDetailMessages.totalLabels[flow]}
+      totalLabel={translate(`spendingDetail.totalLabels.${flow}`)}
     />
   );
 }

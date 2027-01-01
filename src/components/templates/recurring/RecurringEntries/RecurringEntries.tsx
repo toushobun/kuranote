@@ -19,7 +19,7 @@ import {
   recurringPendingEntryHref,
   routePaths,
 } from "config/paths";
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import {
   recurringDueActions,
   recurringOccurrenceFields,
@@ -71,8 +71,8 @@ function useQueuedOccurrenceKeys() {
 }
 
 const doneTitles: Record<RecurringDone, string> = {
-  deleted: m.deleteSuccess,
-  saved: m.saveSuccess,
+  deleted: translate("recurring.deleteSuccess"),
+  saved: translate("recurring.saveSuccess"),
 };
 
 /** 从编辑页保存 / 删除回来时提示结果，并从网址去掉标记（刷新不再提示）。 */
@@ -117,15 +117,18 @@ export function RecurringEntriesTemplate({
     <SettingsPageLayout
       stickyHeader
       action={canWrite ? <RecurringCreateButton /> : null}
-      back={{ href: routePaths.dashboard, label: m.backToHome }}
-      title={m.title}
+      back={{
+        href: routePaths.dashboard,
+        label: translate("recurring.backToHome"),
+      }}
+      title={translate("recurring.title")}
     >
       {entries.length === 0 ? (
-        <EmptyState title={m.empty} />
+        <EmptyState title={translate("recurring.empty")} />
       ) : (
         <Stack spacing={2.5}>
           {pending.length > 0 ? (
-            <RecurringSection title={m.pendingSection}>
+            <RecurringSection title={translate("recurring.pendingSection")}>
               <DataItemCardList>
                 {pending.map((item) => (
                   <PendingRow
@@ -144,7 +147,10 @@ export function RecurringEntriesTemplate({
               (entry) => entry.dueAction === dueAction,
             );
             return group.length > 0 ? (
-              <RecurringSection key={dueAction} title={m.dueActions[dueAction]}>
+              <RecurringSection
+                key={dueAction}
+                title={translate(`recurring.dueActions.${dueAction}`)}
+              >
                 <DataItemCardList>
                   {group.map((entry) => (
                     <EntryRow entry={entry} key={entry.id} lookups={lookups} />
@@ -216,7 +222,9 @@ function EntryRow({
           {formatAmount(summary.amount, summary.currency)}
         </Typography>
         {!entry.enabled ? (
-          <Typography sx={secondarySx}>{m.disabledBadge}</Typography>
+          <Typography sx={secondarySx}>
+            {translate("recurring.disabledBadge")}
+          </Typography>
         ) : entry.nextDueDate ? (
           <Typography sx={secondarySx}>
             {formatDueDateShort(entry.nextDueDate)}
@@ -259,9 +267,9 @@ function PendingRow({
     void confirm({
       action: async () =>
         (await skipAction(item.entry.id, item.dueDate)).error ?? null,
-      cancelLabel: m.cancel,
-      confirmLabel: m.skipConfirmLabel,
-      title: m.skipConfirmTitle,
+      cancelLabel: translate("recurring.cancel"),
+      confirmLabel: translate("recurring.skipConfirmLabel"),
+      title: translate("recurring.skipConfirmTitle"),
     });
   }
 
@@ -290,7 +298,7 @@ function PendingRow({
               size="small"
               sx={{ color: "text.secondary", minWidth: 0 }}
             >
-              {m.skip}
+              {translate("recurring.skip")}
             </Button>
             <Button
               href={recurringPendingEntryHref({
@@ -305,7 +313,7 @@ function PendingRow({
               sx={recordButtonSx}
               variant="contained"
             >
-              {m.record}
+              {translate("recurring.record")}
             </Button>
           </Stack>
         ) : null}
@@ -348,7 +356,7 @@ export function RecurringCreateButton() {
       size="small"
       sx={settingsPageActionButtonSx}
     >
-      {m.create}
+      {translate("recurring.create")}
     </CreateButton>
   );
 }

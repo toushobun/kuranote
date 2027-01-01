@@ -30,13 +30,6 @@ export type HolidayGreetingCopy = {
   title: string;
 };
 
-/** 关闭问候语时固定显示的一句。 */
-export const homeGreetingDefault: HomeGreetingText = {
-  emoji: "✍️",
-  subtitle: "每一笔小票都是生活的线索",
-  title: "今天也来记一笔吧",
-};
-
 /** 平日按时间段：大标题固定，小标题 5 句轮换。 */
 export const timeSlotGreetings: readonly {
   emoji: string;
@@ -483,26 +476,3 @@ export const longAbsenceGreetings: readonly HomeGreetingText[] = [
   { emoji: "👋", subtitle: "从今天这笔重新开始吧", title: "好久不见" },
   { emoji: "🌱", subtitle: "漏了几笔也没关系，想起来再补", title: "欢迎回来" },
 ];
-
-export const monthStartGreeting: HomeGreetingText = {
-  emoji: "🌱",
-  subtitle: "慢慢来，一笔一笔记",
-  title: "新的一个月",
-};
-
-export const monthEndGreeting: HomeGreetingText = {
-  emoji: "🌙",
-  subtitle: "来看看都花在哪儿了",
-  title: "这个月辛苦了",
-};
-
-export const homeGreetingSettingsMessages = {
-  countries: {
-    CN: "中国",
-    JP: "日本",
-    US: "美国",
-  } satisfies Record<HomeGreetingHolidayCountry, string>,
-  enabled: "启用",
-  entry: "首页问候语",
-  holidays: "节日",
-} as const;

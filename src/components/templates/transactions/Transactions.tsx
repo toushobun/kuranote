@@ -7,10 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { routePaths } from "config/paths";
-import {
-  transactionBatchDeleteMessages,
-  transactionSaveResultMessages,
-} from "config/transactionMessages";
+import { translate } from "i18n/translate";
 import { EmptyState } from "molecules/ui/EmptyState";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
@@ -204,8 +201,6 @@ export function TransactionsTemplate({
     router.push(routePaths.transactionsSearch);
   }
 
-  const saveSuccessDialogText =
-    transactionSaveResultMessages[activeSaveResult ?? "created"];
   const displayContentLoading = displayLoading || isClearingFilters;
   const canSelect =
     batchDelete.enabled &&
@@ -220,7 +215,7 @@ export function TransactionsTemplate({
           {selection.active ? (
             <ListSelectionHeader
               selection={selection}
-              unit={transactionBatchDeleteMessages.unit}
+              unit={translate("transaction.batchDelete.unit")}
             />
           ) : (
             <TransactionsPageHeader
@@ -325,11 +320,13 @@ export function TransactionsTemplate({
           bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
           onClose={closeSaveSuccessDialog}
           open={isSaveSuccessOpen}
-          title={saveSuccessDialogText.title}
+          title={translate(
+            `transaction.saveResult.${activeSaveResult ?? "created"}.title`,
+          )}
         />
         <ListBatchDeleteControls
           batchDelete={batchDelete}
-          unit={transactionBatchDeleteMessages.unit}
+          unit={translate("transaction.batchDelete.unit")}
         />
       </Stack>
     </Box>

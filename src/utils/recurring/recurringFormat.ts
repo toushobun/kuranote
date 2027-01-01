@@ -1,11 +1,12 @@
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import {
   recurringMonthEndDay,
   type RecurringSchedule,
 } from "internal/recurring";
+import { weekdayLabel } from "utils/weekday";
 
 function weekdayOf(isoDate: string) {
-  return m.weekdays[new Date(`${isoDate}T00:00:00Z`).getUTCDay()];
+  return weekdayLabel(new Date(`${isoDate}T00:00:00Z`).getUTCDay());
 }
 
 /** 「12/28（周一）」 */
@@ -23,30 +24,32 @@ export function formatDueDateLong(isoDate: string, currentYear: number) {
 
 function dayLabel(day: number | null) {
   return day === null || day === recurringMonthEndDay
-    ? m.monthEnd
+    ? translate("recurring.monthEnd")
     : `${day} 日`;
 }
 
 /** 编辑页「日期」一行：不含重复频率。 */
 export function formatScheduleDate(schedule: RecurringSchedule) {
   if (schedule.frequency === "monthly") {
-    if (schedule.dayRule === "first_workday") return m.firstWorkday;
-    if (schedule.dayRule === "last_workday") return m.lastWorkday;
+    if (schedule.dayRule === "first_workday")
+      return translate("recurring.firstWorkday");
+    if (schedule.dayRule === "last_workday")
+      return translate("recurring.lastWorkday");
   }
   const date =
     schedule.frequency === "weekly"
-      ? m.weekdays[schedule.weekday ?? 1]
+      ? weekdayLabel(schedule.weekday ?? 1)
       : schedule.frequency === "yearly"
         ? `${schedule.month ?? 1} 月 ${dayLabel(schedule.dayOfMonth)}`
         : dayLabel(schedule.dayOfMonth);
   return schedule.holidayShift === "none"
     ? date
-    : `${date} · ${m.holidayShiftLabel}${m.holidayShifts[schedule.holidayShift]}`;
+    : `${date} · ${translate("recurring.holidayShiftLabel")}${translate(`recurring.holidayShifts.${schedule.holidayShift}`)}`;
 }
 
 /** 列表上的规则说明：「每月 27 日 · 遇休息日顺延」「每月最后一个工作日」「每周一」。 */
 export function formatSchedule(schedule: RecurringSchedule) {
-  const frequency = m.frequencies[schedule.frequency];
+  const frequency = translate(`recurring.frequencies.${schedule.frequency}`);
   if (schedule.frequency === "weekly") {
     // 「每周 周一」读起来别扭，写成「每周一」。
     return `${frequency}${formatScheduleDate(schedule).slice(1)}`;
@@ -59,5 +62,8 @@ export function formatSchedule(schedule: RecurringSchedule) {
 /** 开始 / 结束月份：「2026年12月」。 */
 export function formatYearMonth(isoDate: string) {
   const [year, month] = isoDate.split("-").map(Number);
-  return m.yearMonth(year, month);
+  return translate("recurring.yearMonth", {
+    year: String(year),
+    month: String(month),
+  });
 }

@@ -3,7 +3,7 @@
 import Button from "@mui/material/Button";
 import { useEffect } from "react";
 
-import { merchantPageMessages } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { ErrorState } from "molecules/ui/ErrorState";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
@@ -21,9 +21,9 @@ export default function MerchantsError({
     <SettingsPageLayout
       back={{
         href: routePaths.settings,
-        label: merchantPageMessages.backToSettings,
+        label: translate("merchant.page.backToSettings"),
       }}
-      title={merchantPageMessages.title}
+      title={translate("merchant.page.title")}
     >
       <ErrorState
         action={

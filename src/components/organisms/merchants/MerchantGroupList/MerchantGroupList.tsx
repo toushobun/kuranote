@@ -8,7 +8,7 @@ import { useState } from "react";
 
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import {
   ExpandableGroupCard,
   ExpandableGroupEmptyText,
@@ -52,7 +52,7 @@ type MerchantGroupListProps = {
 function groupCaption(count: number) {
   return (
     <Typography color="textSecondary" sx={{ lineHeight: 1.4 }} variant="body2">
-      {merchantText.groupMerchantCount(count)}
+      {translate("merchant.groupMerchantCount", { count: String(count) })}
     </Typography>
   );
 }
@@ -129,8 +129,9 @@ export function MerchantGroupList({
                         canEditTags ? (
                           <>
                             <EditIconButton
-                              aria-label={merchantText.editCategoryLabel(
-                                tag.name,
+                              aria-label={translate(
+                                "merchant.editCategoryLabel",
+                                { name: tag.name },
                               )}
                               icon={<EditRoundedIcon fontSize="small" />}
                               onClick={() =>
@@ -168,7 +169,7 @@ export function MerchantGroupList({
           expanded={expansion.expandedIds.has(untaggedGroupId)}
           icon={null}
           iconFallback="tag-default"
-          name={merchantText.untaggedCategory}
+          name={translate("merchant.untaggedCategory")}
           onToggle={() => expansion.toggle(untaggedGroupId)}
         >
           {renderMerchants(untaggedMerchants)}
@@ -186,7 +187,7 @@ export function MerchantGroupList({
           type="button"
           variant="outlined"
         >
-          {merchantText.addCategory}
+          {translate("merchant.addCategory")}
         </Button>
       ) : null}
       {canManageMerchants ? (
@@ -200,11 +201,11 @@ export function MerchantGroupList({
       ) : null}
       <MerchantFailureFeedback
         state={tagReorderState}
-        title={merchantText.categoryReorderErrorTitle}
+        title={translate("merchant.categoryReorderErrorTitle")}
       />
       <MerchantFailureFeedback
         state={merchantList.errorState}
-        title={merchantText.reorderErrorTitle}
+        title={translate("merchant.reorderErrorTitle")}
       />
     </DataItemCardList>
   );
@@ -224,7 +225,7 @@ function MerchantGroupMerchants({
   if (merchants.length === 0) {
     return (
       <ExpandableGroupEmptyText>
-        {merchantText.categoryEmpty}
+        {translate("merchant.categoryEmpty")}
       </ExpandableGroupEmptyText>
     );
   }

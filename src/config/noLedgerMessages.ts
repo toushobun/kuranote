@@ -1,5 +1,3 @@
-import { activityLogMessages } from "config/activityLogMessages";
-import { recurringMessages } from "config/recurringMessages";
 import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { translate } from "i18n/translate";
 import {
@@ -9,15 +7,12 @@ import {
   dataTransferBackMessages,
   suishoujiImportMessages,
 } from "config/dataImportExportMessages";
-import { merchantPageMessages, merchantText } from "config/merchantText";
 import { routePaths } from "config/paths";
-import { statisticsPageMessages } from "config/statisticsMessages";
-import { transactionPageMessages } from "config/transactionMessages";
 import { flowMessages } from "config/transactionStepFlowMessages";
 
 const transactionBack = {
   href: routePaths.transactions,
-  label: transactionPageMessages.backToTransactions,
+  label: translate("transaction.page.backToTransactions"),
 };
 
 export const noLedgerMessages = {
@@ -25,7 +20,7 @@ export const noLedgerMessages = {
   notCreated: "未创建",
   pages: {
     transactions: {
-      title: transactionPageMessages.title,
+      title: translate("transaction.page.title"),
     },
     transactionSearch: {
       title: "搜索记录",
@@ -40,13 +35,13 @@ export const noLedgerMessages = {
       back: transactionBack,
     },
     statistics: {
-      title: statisticsPageMessages.title,
+      title: translate("statistics.page.title"),
     },
     recurring: {
-      title: recurringMessages.title,
+      title: translate("recurring.title"),
       back: {
         href: routePaths.dashboard,
-        label: recurringMessages.backToHome,
+        label: translate("recurring.backToHome"),
       },
     },
     repeatEntry: {
@@ -85,31 +80,31 @@ export const noLedgerMessages = {
       },
     },
     merchants: {
-      title: merchantPageMessages.title,
+      title: translate("merchant.page.title"),
       back: {
         href: routePaths.settings,
-        label: merchantPageMessages.backToSettings,
+        label: translate("merchant.page.backToSettings"),
       },
     },
     merchantNew: {
-      title: merchantText.create,
+      title: translate("merchant.create"),
       back: {
         href: routePaths.merchants,
-        label: merchantPageMessages.backToMerchants,
+        label: translate("merchant.page.backToMerchants"),
       },
     },
     merchantDetail: {
-      title: merchantPageMessages.title,
+      title: translate("merchant.page.title"),
       back: {
         href: routePaths.merchants,
-        label: merchantPageMessages.backToMerchants,
+        label: translate("merchant.page.backToMerchants"),
       },
     },
     merchantEdit: {
-      title: merchantText.edit,
+      title: translate("merchant.edit"),
       back: {
         href: routePaths.merchants,
-        label: merchantPageMessages.backToMerchants,
+        label: translate("merchant.page.backToMerchants"),
       },
     },
     categories: {
@@ -127,10 +122,10 @@ export const noLedgerMessages = {
       },
     },
     activity: {
-      title: activityLogMessages.title,
+      title: translate("activityLog.title"),
       back: {
         href: routePaths.settings,
-        label: activityLogMessages.backToSettings,
+        label: translate("activityLog.backToSettings"),
       },
     },
     data: {

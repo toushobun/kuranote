@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MerchantSaveButton } from "organisms/merchants/MerchantEditForm/MerchantEditForm";
@@ -23,9 +23,9 @@ export default function MerchantEditLoading() {
         }
         back={{
           href: routePaths.merchants,
-          label: merchantPageMessages.backToMerchants,
+          label: translate("merchant.page.backToMerchants"),
         }}
-        title={merchantText.edit}
+        title={translate("merchant.edit")}
       >
         <SectionCard role="status" sx={{ p: { xs: 2, sm: 3 } }}>
           <Stack spacing={2}>

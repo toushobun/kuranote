@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { ActivityTargetTypeFilterRow } from "templates/settings/ActivityLog/ActivityLog";
@@ -17,8 +17,11 @@ export default function SettingsActivityLoading() {
     <LoadingFade>
       <SettingsPageLayout
         stickyHeader
-        back={{ href: routePaths.settings, label: m.backToSettings }}
-        title={m.title}
+        back={{
+          href: routePaths.settings,
+          label: translate("activityLog.backToSettings"),
+        }}
+        title={translate("activityLog.title")}
         toolbar={
           <LoadingInert>
             <ActivityTargetTypeFilterRow value={null} />
@@ -29,7 +32,7 @@ export default function SettingsActivityLoading() {
         <DataItemCard disablePadding>
           <Stack
             aria-busy="true"
-            aria-label={m.loading}
+            aria-label={translate("activityLog.loading")}
             divider={<Divider />}
             role="status"
           >
@@ -38,7 +41,7 @@ export default function SettingsActivityLoading() {
               sx={{ alignItems: "center", height: 56, px: dataItemCardPadding }}
             >
               <Typography sx={{ flex: 1, fontSize: 16, fontWeight: 700 }}>
-                {m.recentSection}
+                {translate("activityLog.recentSection")}
               </Typography>
               <Skeleton variant="text" width={40} />
             </Stack>

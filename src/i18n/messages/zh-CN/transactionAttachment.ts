@@ -1,6 +1,4 @@
-import { transactionAttachmentLimits } from "./transactionAttachmentLimits";
-
-export const transactionAttachmentMessages = {
+export const transactionAttachment = {
   invalid: "照片信息无效，请重新选择。",
   imageDecodeFailed: "无法读取这张照片，请换一张图片。",
   sizeExceeded: "照片太大，请换一张。",
@@ -10,11 +8,11 @@ export const transactionAttachmentMessages = {
   deleteFailed: "照片移除失败，请稍后重试。",
   recordUnavailable: "记录不存在或已删除。",
   noPermission: "没有权限操作这条记录的照片。",
-  maxCount: `最多 ${transactionAttachmentLimits.maxCount} 张照片`,
+  maxCount: "最多 {max} 张照片",
   photoSection: "照片",
   photoAdd: "添加照片",
   photoAddShort: "添加",
-  photoEmptyHint: `最多 ${transactionAttachmentLimits.maxCount} 张`,
+  photoEmptyHint: "最多 {max} 张",
   photoUploading: "照片上传中…",
   photoRetry: "重试",
   photoRemove: "移除照片",

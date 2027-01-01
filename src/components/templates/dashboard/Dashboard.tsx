@@ -14,14 +14,12 @@ import { useRouter } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
-import { homeGreetingDefault } from "config/homeGreetingMessages";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
 import { repeatEntryMessages } from "config/repeatEntryMessages";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
 import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { translate } from "i18n/translate";
-import { transactionBatchDeleteMessages } from "config/transactionMessages";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { DashboardMonthSummaryCard } from "organisms/dashboard/DashboardMonthSummaryCard/DashboardMonthSummaryCard";
@@ -145,7 +143,7 @@ export function DashboardTemplate({
       </ListBatchDeleteScope>
       <ListBatchDeleteControls
         batchDelete={batchDelete}
-        unit={transactionBatchDeleteMessages.unit}
+        unit={translate("transaction.batchDelete.unit")}
       />
 
       <LedgerSetupWizardLauncher launcher={setupWizard} />
@@ -287,7 +285,11 @@ function DashboardWelcomeHero({
   const homeGreeting = useHomeGreeting(greeting);
   // 有账本时问候语在浏览器里按手机时间决定，决定前先用默认语占住位置。
   const text = hasLedger
-    ? (homeGreeting ?? homeGreetingDefault)
+    ? (homeGreeting ?? {
+        emoji: translate("homeGreeting.default.emoji"),
+        subtitle: translate("homeGreeting.default.subtitle"),
+        title: translate("homeGreeting.default.title"),
+      })
     : getNoLedgerWelcomeText(hasSetupInProgress);
   const isPendingGreeting = greeting !== null && homeGreeting === null;
 

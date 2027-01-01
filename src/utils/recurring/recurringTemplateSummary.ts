@@ -1,4 +1,4 @@
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import type { RecurringTemplate } from "internal/recurring";
 import type {
   TransactionAccountOption,
@@ -63,7 +63,8 @@ export function summarizeRecurringTemplate(
       ),
     ),
   ];
-  const title = merchant?.name ?? categoryNames[0] ?? m.noMerchant;
+  const title =
+    merchant?.name ?? categoryNames[0] ?? translate("recurring.noMerchant");
   return {
     amount: templateAmount(template),
     avatar: {
@@ -73,7 +74,13 @@ export function summarizeRecurringTemplate(
       toneKey: template.merchantId ?? title,
     },
     currency: account(template.payments[0]?.accountId ?? "")?.currency ?? "",
-    detail: m.categoryList(categoryNames),
+    detail:
+      categoryNames.length > 2
+        ? translate("recurring.categoryListMore", {
+            firstNames: categoryNames.slice(0, 2).join("、"),
+            count: String(categoryNames.length),
+          })
+        : categoryNames.join("、"),
     title,
   };
 }

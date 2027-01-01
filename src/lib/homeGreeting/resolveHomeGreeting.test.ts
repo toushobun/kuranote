@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   holidayGreetingCopy,
-  homeGreetingDefault,
   timeSlotGreetings,
 } from "config/homeGreetingMessages";
+import { translate } from "i18n/translate";
 
 import { listHolidayOccurrences } from "./holidayCalendar";
 import {
@@ -38,9 +38,9 @@ describe("resolveHomeGreeting", () => {
         timeZone,
       ),
     ).toEqual({
-      emoji: homeGreetingDefault.emoji,
-      subtitles: [homeGreetingDefault.subtitle],
-      title: homeGreetingDefault.title,
+      emoji: translate("homeGreeting.default.emoji"),
+      subtitles: [translate("homeGreeting.default.subtitle")],
+      title: translate("homeGreeting.default.title"),
     });
   });
 

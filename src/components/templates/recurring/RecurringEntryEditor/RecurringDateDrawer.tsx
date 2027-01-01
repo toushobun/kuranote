@@ -6,7 +6,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import { recurringMessages as m } from "config/recurringMessages";
+import { translate } from "i18n/translate";
 import {
   recurringHolidayShifts,
   type RecurringSchedule,
@@ -38,10 +38,10 @@ export function RecurringDateDrawer({
 }) {
   return (
     <BottomEditorDrawer
-      closeLabel={m.close}
+      closeLabel={translate("recurring.close")}
       onClose={onClose}
       open={open}
-      title={m.date}
+      title={translate("recurring.date")}
     >
       {/* 每次打开都从当前规则重新开始。 */}
       {open ? (
@@ -65,7 +65,7 @@ function DateDrawerBody({
     <Stack spacing={1.6} sx={{ pb: 1.4, px: 1.4 }}>
       {draft.frequency === "weekly" ? (
         <ChoiceGrid
-          ariaLabel={m.date}
+          ariaLabel={translate("recurring.date")}
           columns={7}
           onChange={(weekday) => update({ weekday })}
           options={weekdayOptions}
@@ -74,7 +74,9 @@ function DateDrawerBody({
       ) : null}
       {draft.frequency === "yearly" ? (
         <ChoiceGrid
-          ariaLabel={m.monthLabel(draft.month ?? 1)}
+          ariaLabel={translate("recurring.monthLabel", {
+            month: String(draft.month ?? 1),
+          })}
           columns={6}
           onChange={(month) => update({ month })}
           options={monthOptions}
@@ -83,7 +85,7 @@ function DateDrawerBody({
       ) : null}
       {draft.frequency !== "weekly" ? (
         <ChoiceGrid
-          ariaLabel={m.fixedDay}
+          ariaLabel={translate("recurring.fixedDay")}
           columns={7}
           onChange={(dayOfMonth) => update({ dayOfMonth })}
           options={dayOptions}
@@ -91,11 +93,13 @@ function DateDrawerBody({
         />
       ) : null}
       <Box>
-        <Typography sx={shiftLabelSx}>{m.holidayShiftLabel}</Typography>
+        <Typography sx={shiftLabelSx}>
+          {translate("recurring.holidayShiftLabel")}
+        </Typography>
         <SegmentTabs
-          ariaLabel={m.holidayShiftLabel}
+          ariaLabel={translate("recurring.holidayShiftLabel")}
           items={recurringHolidayShifts.map((value) => ({
-            label: m.holidayShifts[value],
+            label: translate(`recurring.holidayShifts.${value}`),
             value,
           }))}
           onChange={(value) =>
@@ -113,7 +117,7 @@ function DateDrawerBody({
       {draft.frequency === "monthly" ? (
         <OptionList>
           <OptionRow
-            label={m.fixedDay}
+            label={translate("recurring.fixedDay")}
             onSelect={() =>
               update({
                 dayOfMonth: draft.dayOfMonth ?? 1,
@@ -125,12 +129,12 @@ function DateDrawerBody({
             {draft.dayRule === "fixed" ? fixed : null}
           </OptionRow>
           <OptionRow
-            label={m.firstWorkday}
+            label={translate("recurring.firstWorkday")}
             onSelect={() => update({ dayRule: "first_workday" })}
             selected={draft.dayRule === "first_workday"}
           />
           <OptionRow
-            label={m.lastWorkday}
+            label={translate("recurring.lastWorkday")}
             onSelect={() => update({ dayRule: "last_workday" })}
             selected={draft.dayRule === "last_workday"}
           />
@@ -148,7 +152,7 @@ function DateDrawerBody({
         sx={pickerDrawerDoneButtonSx}
         variant="contained"
       >
-        {m.confirm}
+        {translate("recurring.confirm")}
       </Button>
     </Stack>
   );

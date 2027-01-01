@@ -6,7 +6,6 @@ import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
 import WavingHandOutlinedIcon from "@mui/icons-material/WavingHandOutlined";
 import { useState } from "react";
 
-import { homeGreetingSettingsMessages } from "config/homeGreetingMessages";
 import { routePaths } from "config/paths";
 import { translate } from "i18n/translate";
 import { TransactionColorSchemePicker } from "molecules/theme/TransactionColorSchemePicker/TransactionColorSchemePicker";
@@ -84,7 +83,7 @@ export function SettingsPreferencesTemplate({
           expanded={expandedEntry === "homeGreeting"}
           icon={WavingHandOutlinedIcon}
           isLast={false}
-          label={homeGreetingSettingsMessages.entry}
+          label={translate("homeGreeting.settings.entry")}
           onToggle={() => toggleExpandedEntry("homeGreeting")}
         >
           <HomeGreetingSettings

@@ -12,5 +12,4 @@ export const transactionDateTimePickerMessages = {
   timeLabel: "时刻",
   today: "今天",
   todayShort: "今",
-  weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
 } as const;

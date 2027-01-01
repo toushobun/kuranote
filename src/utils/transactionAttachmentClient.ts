@@ -1,4 +1,4 @@
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import {
   attachmentSignedReadResponseSchema,
   attachmentUploadResponseSchema,
@@ -16,7 +16,7 @@ export function requestReceiptPhotoUpload(input: {
   width: number;
 }) {
   return executeClientJsonRequest({
-    errorMessage: m.uploadFailed,
+    errorMessage: translate("transactionAttachment.uploadFailed"),
     init: jsonPost(input),
     parse: (body) => attachmentUploadResponseSchema.safeParse(body).data,
     url: `${attachmentsUrl}/upload-requests`,
@@ -30,7 +30,7 @@ export async function confirmReceiptPhotoUpload(
   await mutateAttachment(
     `${attachmentsUrl}/${encodeURIComponent(attachmentId)}/confirm`,
     jsonPost({ ledgerId }),
-    m.confirmFailed,
+    translate("transactionAttachment.confirmFailed"),
   );
 }
 
@@ -41,13 +41,13 @@ export async function discardReceiptPhoto(
   await mutateAttachment(
     `${attachmentsUrl}/${encodeURIComponent(attachmentId)}?${ledgerQuery(ledgerId)}`,
     { method: "DELETE" },
-    m.deleteFailed,
+    translate("transactionAttachment.deleteFailed"),
   );
 }
 
 export function loadReceiptPhotos(ledgerId: string, recordId: string) {
   return executeClientJsonRequest({
-    errorMessage: m.loadFailed,
+    errorMessage: translate("transactionAttachment.loadFailed"),
     init: { headers: { accept: "application/json" } },
     parse: (body) =>
       attachmentSignedReadResponseSchema.safeParse(body).data?.attachments,

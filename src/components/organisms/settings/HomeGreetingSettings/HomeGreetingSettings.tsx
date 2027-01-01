@@ -7,7 +7,7 @@ import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
-import { homeGreetingSettingsMessages as messages } from "config/homeGreetingMessages";
+import { translate } from "i18n/translate";
 import {
   homeGreetingHolidayCountries,
   userErrorMessages,
@@ -72,7 +72,7 @@ export function HomeGreetingSettings({
           sx={{ alignItems: "center", justifyContent: "space-between" }}
         >
           <Typography component="h3" sx={settingOptionGroupTitleSx}>
-            {messages.enabled}
+            {translate("homeGreeting.settings.enabled")}
           </Typography>
           <Switch
             checked={settings.enabled}
@@ -82,14 +82,18 @@ export function HomeGreetingSettings({
                 enabled: event.target.checked,
               })
             }
-            slotProps={{ input: { "aria-label": messages.enabled } }}
+            slotProps={{
+              input: {
+                "aria-label": translate("homeGreeting.settings.enabled"),
+              },
+            }}
           />
         </Stack>
 
         {settings.enabled ? (
           <Stack spacing={1}>
             <Typography component="h3" sx={settingOptionGroupTitleSx}>
-              {messages.holidays}
+              {translate("homeGreeting.settings.holidays")}
             </Typography>
             {homeGreetingHolidayCountries.map((country) => {
               const selected = settings.holidayCountries.includes(country);
@@ -101,7 +105,7 @@ export function HomeGreetingSettings({
                   sx={selectableOptionSx(selected)}
                 >
                   <Typography component="span" sx={selectableOptionLabelSx}>
-                    {messages.countries[country]}
+                    {translate(`homeGreeting.settings.countries.${country}`)}
                   </Typography>
                   {selected ? (
                     <CheckRoundedIcon aria-hidden color="primary" />

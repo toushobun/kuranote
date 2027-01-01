@@ -1,5 +1,5 @@
 /** 操作记录（#1324）页面文案。 */
-export const activityLogMessages = {
+export const activityLog = {
   title: "操作记录",
   loading: "正在读取操作记录",
   backToSettings: "我的",
@@ -9,10 +9,9 @@ export const activityLogMessages = {
   yesterday: "昨天",
   recentSection: "可撤回 · 7 天内",
   olderSection: "更早",
-  groupCount: (count: number) => `${count} 条`,
-  monthLabel: (year: number, month: number) => `${year}年${month}月`,
-  dayLabel: (month: number, day: number, weekday: string) =>
-    `${month}月${day}日 ${weekday}`,
+  groupCount: "{count} 条",
+  monthLabel: "{year}年{month}月",
+  dayLabel: "{month}月{day}日 {weekday}",
   undo: "撤回",
   undone: "已撤回",
   undoSuccess: "撤回成功",
@@ -22,26 +21,25 @@ export const activityLogMessages = {
   retry: "重试",
   unknownMember: "已离开的成员",
   recurringActor: "定期记账",
-  apiTokenActor: (name: string) => `${name}（API）`,
-  recordCount: (count: number) => `${count} 笔记录`,
+  apiTokenActor: "{name}（API）",
+  recordCount: "{count} 笔记录",
   verbs: {
     create: "新增了记录",
     update: "修改了记录",
     delete: "删除了记录",
     restore: "恢复了记录",
-    batch: (count: number) => `改动了 ${count} 笔记录`,
-    batchCreate: (count: number) => `新增了 ${count} 笔记录`,
-    batchUpdate: (count: number) => `修改了 ${count} 笔记录`,
-    batchDelete: (count: number) => `删除了 ${count} 笔记录`,
+    batch: "改动了 {count} 笔记录",
+    batchCreate: "新增了 {count} 笔记录",
+    batchUpdate: "修改了 {count} 笔记录",
+    batchDelete: "删除了 {count} 笔记录",
     undo: "撤回了操作",
     entity: {
-      create: (label: string) => `新增了${label}`,
-      update: (label: string) => `修改了${label}`,
-      delete: (label: string) => `删除了${label}`,
-      restore: (label: string) => `恢复了${label}`,
-      many: (verb: string, count: number, label: string) =>
-        `${verb} ${count} 个${label}`,
-      merge: (label: string) => `合并了${label}`,
+      create: "新增了{label}",
+      update: "修改了{label}",
+      delete: "删除了{label}",
+      restore: "恢复了{label}",
+      many: "{verb} {count} 个{label}",
+      merge: "合并了{label}",
       move: "移动了分类",
     },
     setting: {
@@ -61,7 +59,6 @@ export const activityLogMessages = {
       recurringDisable: "关闭了定期记账",
     },
   },
-  /** 对象种类（筛选与动作文案）。 */
   targetLabels: {
     transaction_record: "记录",
     merchant: "商家",
@@ -121,17 +118,16 @@ export const activityLogMessages = {
     startDate: "开始",
     content: "记什么",
   },
-  switchValues: { on: "开启", off: "关闭" },
-  /** 列表里账本设置的改动：「多账户付款 关闭 → 开启」。 */
-  settingChangeText: (row: { label: string; before: string; after: string }) =>
-    `${row.label} ${row.before} → ${row.after}`,
-  importCounts: (success: number, failure: number) =>
-    failure > 0
-      ? `成功 ${success} 笔，失败 ${failure} 笔`
-      : `成功 ${success} 笔`,
-  dayOfMonth: (day: number) => `每月 ${day} 日`,
-  holderCount: (count: number) => `${count} 人`,
-  photoCount: (count: number) => `${count} 张`,
+  switchValues: {
+    on: "开启",
+    off: "关闭",
+  },
+  settingChangeText: "{label} {before} → {after}",
+  importCounts: "成功 {success} 笔",
+  importCountsWithFailure: "成功 {success} 笔，失败 {failure} 笔",
+  dayOfMonth: "每月 {day} 日",
+  holderCount: "{count} 人",
+  photoCount: "{count} 张",
   emptyValue: "无",
   undoUnavailable: {
     changed: "这笔记录之后又被改过，不能撤回",
@@ -142,11 +138,11 @@ export const activityLogMessages = {
     expired: "超过 7 天，不能撤回",
   },
   confirm: {
-    title: (verb: string) => `撤回这次${verb}？`,
+    title: "撤回这次{verb}？",
     balanceChanges: "账户余额会随之变化。",
-    partial: (count: number) => `其中 ${count} 笔之后又被修改过，保持现状。`,
+    partial: "其中 {count} 笔之后又被修改过，保持现状。",
     confirm: "撤回",
-    confirmCount: (count: number) => `撤回 ${count} 笔`,
+    confirmCount: "撤回 {count} 笔",
     pending: "撤回中…",
   },
   undoActionLabels: {

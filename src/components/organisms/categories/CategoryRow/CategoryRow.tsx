@@ -2,7 +2,6 @@
 
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
 import { translate } from "i18n/translate";
-import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { ItemIconBadge } from "molecules/ui/ExpandableGroupHeader/ExpandableGroupHeader";
 import type { SortableHandleProps } from "molecules/ui/SortableList/SortableItem";
 import { ManagedListRow } from "organisms/listSelection/ManagedListRow/ManagedListRow";
@@ -36,7 +35,9 @@ export function CategoryRow({
   const isSystem = Boolean(category.system_key);
   return (
     <ManagedListRow
-      actionLabel={spendingDetailMessages.statisticsLabel(category.name)}
+      actionLabel={translate("spendingDetail.statisticsLabel", {
+        name: category.name,
+      })}
       caption={
         isSystem
           ? [caption, translate("category.system.badge")]

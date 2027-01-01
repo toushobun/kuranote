@@ -1,12 +1,12 @@
 /** 记账保存秒完成、后台上传（#1270）的文案。 */
-export const transactionSaveQueueMessages = {
+export const transactionSaveQueue = {
   networkFailed: "网络连接失败，稍后会自动重试。",
   savingTitle: "保存中…",
   savingDescription: "正在上传到服务器，可以继续操作。",
   saveFailedTitle: "没有保存成功",
   uploadingMark: "上传中",
   failedMark: "未上传",
-  bannerTitle: (count: number) => `${count} 笔记录还没上传`,
+  bannerTitle: "{count} 笔记录还没上传",
   bannerDescription: "点这里查看原因并处理",
   pageTitle: "待上传",
   pageEmpty: "所有记录都已上传。",
@@ -36,8 +36,7 @@ export const transactionSaveQueueMessages = {
   discardDialogDescription:
     "这笔改动还没有保存到服务器，放弃后会从手机上删除，不能恢复。",
   settingsMenuLabel: "待上传",
-  settingsMenuTrailing: (count: number) => `${count} 笔`,
+  settingsMenuTrailing: "{count} 笔",
   logoutDialogTitle: "还有记录没上传",
-  logoutWarning: (count: number) =>
-    `还有 ${count} 笔记录没上传，退出登录后会从手机上删除。`,
+  logoutWarning: "还有 {count} 笔记录没上传，退出登录后会从手机上删除。",
 } as const;

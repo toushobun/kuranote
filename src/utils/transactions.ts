@@ -8,16 +8,8 @@ import type {
 } from "types/transactions";
 import { getCurrencySymbol } from "utils/currency";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
+import { weekdayLabel } from "utils/weekday";
 
-export const weekDayLabels = [
-  "周日",
-  "周一",
-  "周二",
-  "周三",
-  "周四",
-  "周五",
-  "周六",
-];
 const minimumDateLabelRefreshDelayMs = 1;
 
 export function formatNumber(amount: string, currency?: string) {
@@ -210,7 +202,7 @@ export function formatDateLabel(dateKey: string) {
   const day = date.getUTCDate();
   const relativeLabel = getRelativeDateLabel(dateKey);
 
-  return `${day}日（${relativeLabel ?? weekDayLabels[date.getUTCDay()]}）`;
+  return `${day}日（${relativeLabel ?? weekdayLabel(date.getUTCDay())}）`;
 }
 
 export function getDateLabelRefreshDelayMs(current = new Date()) {

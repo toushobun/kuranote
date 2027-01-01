@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
+import { translate } from "i18n/translate";
 import { uploadReceiptPhoto } from "./transactionPhotoUpload";
 
 const mocks = vi.hoisted(() => ({
@@ -64,7 +64,7 @@ describe("uploadReceiptPhoto", () => {
     );
 
     await expect(uploadReceiptPhoto(file(), ledgerId)).rejects.toThrow(
-      m.imageDecodeFailed,
+      translate("transactionAttachment.imageDecodeFailed"),
     );
     expect(mocks.requestReceiptPhotoUpload).not.toHaveBeenCalled();
     expect(mocks.uploadToSignedUrl).not.toHaveBeenCalled();
@@ -76,7 +76,7 @@ describe("uploadReceiptPhoto", () => {
       .mockRejectedValueOnce(new Error("image encoding failed"));
 
     await expect(uploadReceiptPhoto(file(), ledgerId)).rejects.toThrow(
-      m.imageDecodeFailed,
+      translate("transactionAttachment.imageDecodeFailed"),
     );
     expect(mocks.requestReceiptPhotoUpload).not.toHaveBeenCalled();
   });
@@ -125,7 +125,7 @@ describe("uploadReceiptPhoto", () => {
     );
 
     await expect(uploadReceiptPhoto(file(), ledgerId)).rejects.toThrow(
-      m.uploadFailed,
+      translate("transactionAttachment.uploadFailed"),
     );
     expect(mocks.confirmReceiptPhotoUpload).not.toHaveBeenCalled();
     expect(mocks.discardReceiptPhoto).toHaveBeenCalledWith(

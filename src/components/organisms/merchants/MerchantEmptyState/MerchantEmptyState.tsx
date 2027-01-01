@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { merchantEmptyText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { ThemedIllustration } from "molecules/ui/ThemedIllustration/ThemedIllustration";
 import { designTokens } from "theme/theme";
 
@@ -29,7 +29,7 @@ export function MerchantEmptyState({
       }}
     >
       <ThemedIllustration
-        alt={merchantEmptyText.noneAlt}
+        alt={translate("merchant.empty.noneAlt")}
         assetPath="/assets/kura-merchant-empty/merchant_empty"
         sx={{
           height: "auto",
@@ -39,7 +39,7 @@ export function MerchantEmptyState({
         }}
       />
       <Typography component="h2" variant="h5" sx={{ fontWeight: 900 }}>
-        {merchantEmptyText.noneTitle}
+        {translate("merchant.empty.noneTitle")}
       </Typography>
       {canManageMerchants ? (
         <Button
@@ -53,11 +53,11 @@ export function MerchantEmptyState({
           }}
           variant="contained"
         >
-          {merchantEmptyText.createFirst}
+          {translate("merchant.empty.createFirst")}
         </Button>
       ) : (
         <Typography color="textSecondary">
-          {merchantEmptyText.noneReadonlyDescription}
+          {translate("merchant.empty.noneReadonlyDescription")}
         </Typography>
       )}
     </Stack>

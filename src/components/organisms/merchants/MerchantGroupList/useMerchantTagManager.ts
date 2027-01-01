@@ -5,7 +5,7 @@ import {
   useOptimisticReorder,
 } from "molecules/ui/SortableList/useOptimisticReorder";
 
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import type {
   MerchantTag,
   MerchantTagActionState,
@@ -31,7 +31,7 @@ export function useMerchantTagManager({
     items: tags,
     action: reorderAction,
     onError: onReorderError,
-    fallbackMessage: merchantText.categoryReorderFallback,
+    fallbackMessage: translate("merchant.categoryReorderFallback"),
   });
 
   function submitOrder(ids: string[]) {

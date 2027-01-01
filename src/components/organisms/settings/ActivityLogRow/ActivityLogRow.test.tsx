@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-import { activityLogMessages as m } from "config/activityLogMessages";
+import { translate } from "i18n/translate";
 import { activityMembers } from "test/activityLogFixtures";
 
 import { ActivityLogRow, type ActivityLogRowProps } from "./ActivityLogRow";
@@ -20,7 +20,7 @@ function renderRow(props: Partial<ActivityLogRowProps> = {}) {
       targetText="全家 · ¥1,280 → ¥1,580"
       time="11:40"
       undone={false}
-      verb={m.verbs.update}
+      verb={translate("activityLog.verbs.update")}
       {...props}
     />,
   );
@@ -32,7 +32,9 @@ describe("ActivityLogRow", () => {
     const user = userEvent.setup();
     const { onOpen, onUndo } = renderRow();
 
-    await user.click(screen.getByRole("button", { name: m.undo }));
+    await user.click(
+      screen.getByRole("button", { name: translate("activityLog.undo") }),
+    );
     expect(onUndo).toHaveBeenCalledOnce();
     expect(onOpen).not.toHaveBeenCalled();
 
@@ -45,9 +47,11 @@ describe("ActivityLogRow", () => {
   it("已撤回显示标记、不显示撤回按钮", () => {
     renderRow({ undone: true });
 
-    expect(screen.getByText(m.undone)).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: m.undo }),
+      screen.getByText(translate("activityLog.undone")),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: translate("activityLog.undo") }),
     ).not.toBeInTheDocument();
   });
 
@@ -55,8 +59,10 @@ describe("ActivityLogRow", () => {
     renderRow({ actor: null, canUndo: false });
 
     expect(
-      screen.queryByRole("button", { name: m.undo }),
+      screen.queryByRole("button", { name: translate("activityLog.undo") }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText(m.unknownMember)).toBeInTheDocument();
+    expect(
+      screen.getByText(translate("activityLog.unknownMember")),
+    ).toBeInTheDocument();
   });
 });

@@ -16,7 +16,7 @@ import {
   returnToWithResult,
   routePaths,
 } from "config/paths";
-import { merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { createRequestContainer } from "internal/container";
 import { requireCurrentUserAndLedger } from "internal/ledger/adapter/next/currentLedger";
@@ -186,7 +186,7 @@ export const updateMerchant: MerchantStateAction =
 
     if (formData.get("presentation") === "dialog") {
       revalidateMerchantMutation(validation.value.merchantId);
-      return createSuccessState(merchantText.saveSuccess);
+      return createSuccessState(translate("merchant.saveSuccess"));
     }
     revalidateMerchantMutation(validation.value.merchantId);
     // 从商家详情页进来时（#1502）保存后回到详情页；从搜索结果进来时回到搜索结果。
@@ -336,7 +336,7 @@ export const createMerchantTag: MerchantTagStateAction =
       );
     }
     revalidateMerchantMutation();
-    return createSuccessState(merchantText.categoryCreateSuccess);
+    return createSuccessState(translate("merchant.categoryCreateSuccess"));
   };
 
 export const updateMerchantTag: MerchantTagStateAction =
@@ -359,7 +359,7 @@ export const updateMerchantTag: MerchantTagStateAction =
       );
     }
     revalidateMerchantMutation();
-    return createSuccessState(merchantText.saveSuccess);
+    return createSuccessState(translate("merchant.saveSuccess"));
   };
 
 export const archiveMerchantTag: MerchantTagStateAction =
@@ -382,7 +382,7 @@ export const archiveMerchantTag: MerchantTagStateAction =
       );
     }
     revalidateMerchantMutation();
-    return createSuccessState(merchantText.archiveSuccess);
+    return createSuccessState(translate("merchant.archiveSuccess"));
   };
 
 export const reorderMerchantTags: MerchantTagReorderAction =

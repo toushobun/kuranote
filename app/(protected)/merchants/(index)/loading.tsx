@@ -1,7 +1,7 @@
 import { CreateButton } from "atoms/ui/CreateButton";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
-import { merchantPageMessages, merchantText } from "config/merchantText";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { ExpandableGroupCardListSkeleton } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCardSkeleton";
 import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
@@ -18,21 +18,21 @@ export default function MerchantsLoading() {
           // 已知的按钮与搜索框直接显示（读取完成前不能操作），只有列表用骨架。
           <LoadingInert>
             <CreateButton size="small" sx={settingsPageActionButtonSx}>
-              {merchantText.create}
+              {translate("merchant.create")}
             </CreateButton>
           </LoadingInert>
         }
         back={{
           href: routePaths.settings,
-          label: merchantPageMessages.backToSettings,
+          label: translate("merchant.page.backToSettings"),
         }}
         stickyHeader
-        title={merchantPageMessages.title}
+        title={translate("merchant.page.title")}
         toolbar={
           <LoadingInert>
             <ListSearchField
-              ariaLabel={merchantText.searchAriaLabel}
-              placeholder={merchantText.searchPlaceholder}
+              ariaLabel={translate("merchant.searchAriaLabel")}
+              placeholder={translate("merchant.searchPlaceholder")}
               value=""
             />
           </LoadingInert>
