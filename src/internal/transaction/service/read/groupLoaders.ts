@@ -64,26 +64,41 @@ export async function loadStep4TransactionGroupView(
   groupBy: TransactionGroupBy = "month",
   filters: TransactionFilters = defaultTransactionFilters,
 ): Promise<TransactionTimeGroupViewData> {
-  const groupPage = await loadStep4TransactionGroupPage(
-    dependencies,
-    currentLedger,
-    groupBy,
-    0,
-    filters,
-  );
+  // 月份合计和最新一组的记录同时读，不必先等合计出来才知道要展开哪一组。
+  const [groupPage, latestGroup] = await Promise.all([
+    loadStep4TransactionGroupPage(
+      dependencies,
+      currentLedger,
+      groupBy,
+      0,
+      filters,
+    ),
+    loadLatestTimeGroupRecords(dependencies, currentLedger, groupBy, filters),
+  ]);
   const initialGroup = groupPage.groups[0] ?? null;
   const shouldExpandInitialGroup = isTransactionTimeGroupBy(groupBy);
-  const initialPage =
-    shouldExpandInitialGroup && initialGroup
-      ? await loadStep4TransactionGroupItemsPage(
-          dependencies,
-          currentLedger,
-          groupBy,
-          initialGroup.key,
-          0,
-          filters,
-        )
-      : null;
+  let initialPage: TransactionMonthPage | null = null;
+  if (shouldExpandInitialGroup && initialGroup) {
+    initialPage =
+      latestGroup?.key === initialGroup.key
+        ? await buildGroupItemsPage(
+            dependencies,
+            currentLedger,
+            groupBy,
+            initialGroup.key,
+            0,
+            filters,
+            latestGroup.records,
+          )
+        : await loadStep4TransactionGroupItemsPage(
+            dependencies,
+            currentLedger,
+            groupBy,
+            initialGroup.key,
+            0,
+            filters,
+          );
+  }
 
   return {
     groupBy,
@@ -99,6 +114,57 @@ export async function loadStep4TransactionGroupView(
         ? { [initialGroup.id]: initialPage.nextOffset }
         : {},
     nextOffset: groupPage.nextOffset,
+  };
+}
+
+/**
+ * 时间分组且筛选只看记录字段时，按时间倒序读第 1 页记录，取最新一笔所在的组。
+ * 记录倒序时组边界单调，这一页里同组的前缀就是该组组内第 1 页（多 1 笔表示还有下一页）。
+ * 其他情况（需要明细判断的筛选、非时间分组）返回 null，由调用方等分组合计出来再读。
+ */
+async function loadLatestTimeGroupRecords(
+  dependencies: TransactionReadDependencies<TransactionGroupRepository>,
+  currentLedger: CurrentLedger,
+  groupBy: TransactionGroupBy,
+  filters: TransactionFilters,
+): Promise<{ key: string; records: TransactionRecordDbRow[] } | null> {
+  if (
+    !isTransactionTimeGroupBy(groupBy) ||
+    !canFilterByRecordFieldsOnly(filters)
+  ) {
+    return null;
+  }
+  const normalizedFilters = normalizeTransactionFilters(filters);
+  const dateBounds = getFilterDateBounds(normalizedFilters);
+  if (dateBounds?.isEmpty) return null;
+
+  const records = await dependencies.transactionRepository.listRecords({
+    dateEnd: dateBounds?.endIso,
+    dateStart: dateBounds?.startIso,
+    ledgerId: currentLedger.id,
+    limit: transactionPageSize + 1,
+    memberId: normalizedFilters.memberId,
+    merchantId: normalizedFilters.merchantId,
+    offset: 0,
+    recordType: normalizedFilters.recordType,
+  });
+  const latestRecord = records[0];
+  if (!latestRecord) return null;
+
+  const key = getTransactionTimeGroupInfo(
+    groupBy,
+    latestRecord.transaction_at,
+  ).key;
+  const firstOtherGroupIndex = records.findIndex(
+    (record) =>
+      getTransactionTimeGroupInfo(groupBy, record.transaction_at).key !== key,
+  );
+  return {
+    key,
+    records:
+      firstOtherGroupIndex === -1
+        ? records
+        : records.slice(0, firstOtherGroupIndex),
   };
 }
 
@@ -262,7 +328,6 @@ async function loadStep4TransactionGroupItemsPage(
 
   const fetchedRecords = canMatchGroupByRecordFieldsOnly(groupBy, filters)
     ? await dependencies.transactionRepository.listRecords({
-        includeAttachmentCount: true,
         dateEnd: recordDateBounds?.endIso,
         dateStart: recordDateBounds?.startIso,
         groupKeyPushDown: { groupBy, groupKey },
@@ -282,11 +347,33 @@ async function loadStep4TransactionGroupItemsPage(
         filters,
         recordDateBounds,
       );
+  return buildGroupItemsPage(
+    dependencies,
+    currentLedger,
+    groupBy,
+    groupKey,
+    safeOffset,
+    filters,
+    fetchedRecords,
+  );
+}
+
+/** 组内一页：fetchedRecords 最多多 1 笔，用来判断还有没有下一页。 */
+async function buildGroupItemsPage(
+  dependencies: TransactionReadDependencies<TransactionGroupRepository>,
+  currentLedger: CurrentLedger,
+  groupBy: TransactionGroupBy,
+  groupKey: string,
+  safeOffset: number,
+  filters: TransactionFilters,
+  fetchedRecords: TransactionRecordDbRow[],
+): Promise<TransactionMonthPage> {
   const pageRecords = fetchedRecords.slice(0, transactionPageSize);
   const pageContext = await loadTransactionGroupLoaderContextForRecords(
     dependencies,
     currentLedger,
     pageRecords,
+    { includeAttachmentCount: true },
   );
   const filteredPageContext = {
     ...pageContext,
@@ -353,7 +440,6 @@ async function scanGroupRecordsMatchingDetails(
   while (matchingRecords.length < targetCount) {
     const candidateRecords =
       await dependencies.transactionRepository.listRecords({
-        includeAttachmentCount: true,
         dateEnd: recordDateBounds?.endIso,
         dateStart: recordDateBounds?.startIso,
         groupKeyPushDown: { groupBy, groupKey },

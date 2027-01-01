@@ -254,6 +254,11 @@ const filteredPageResultSchema = z.object({
 });
 
 export interface TransactionContextRepository {
+  /** 普通记录的照片张数；没有照片的记录不在结果里。 */
+  loadAttachmentCounts(
+    ledgerId: string,
+    recordIds: string[],
+  ): Promise<Map<string, number>>;
   /** 从 SQL 汇率视图批量加载，必须明确处理缺失汇率。 */
   loadRecordRates(
     ledgerId: string,
@@ -1220,24 +1225,32 @@ export function createSupabaseTransactionRepository(
       }
       const records = (data ?? []) as TransactionRecordDbRow[];
       if (!input.includeAttachmentCount) return records;
-      const normalRecordIds = records
-        .filter((record) => record.type === "normal")
-        .map((record) => record.id);
+      const counts = await this.loadAttachmentCounts(
+        input.ledgerId,
+        records
+          .filter((record) => record.type === "normal")
+          .map((record) => record.id),
+      );
+      return records.map((record) =>
+        record.type === "normal"
+          ? { ...record, attachment_count: counts.get(record.id) ?? 0 }
+          : record,
+      );
+    },
+
+    async loadAttachmentCounts(ledgerId, recordIds) {
       const counts = new Map<string, number>();
       // 查询每页一次，按 100 个 ID 分块；不在列表里对每条记录请求照片。
-      for (const ids of chunkArray(
-        normalRecordIds,
-        itemQueryRecordIdChunkSize,
-      )) {
+      for (const ids of chunkArray(recordIds, itemQueryRecordIdChunkSize)) {
         const { data: attachmentRows, error: attachmentError } = await supabase
           .from("transaction_attachment")
           .select("transaction_record_id")
-          .eq("ledger_id", input.ledgerId)
+          .eq("ledger_id", ledgerId)
           .in("transaction_record_id", ids);
         if (attachmentError) {
           logger.error("[transaction] failed to load attachment indicators", {
             databaseCode: attachmentError.code,
-            ledgerId: input.ledgerId,
+            ledgerId,
           });
           throw toRepositoryError(
             "transaction_attachments_load_failed",
@@ -1253,11 +1266,7 @@ export function createSupabaseTransactionRepository(
           }
         }
       }
-      return records.map((record) =>
-        record.type === "normal"
-          ? { ...record, attachment_count: counts.get(record.id) ?? 0 }
-          : record,
-      );
+      return counts;
     },
 
     async loadGroupSummaries(input) {

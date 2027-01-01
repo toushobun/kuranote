@@ -33,6 +33,7 @@ const actualContextLookups = await vi.importActual<
 import {
   loadStep4TransactionGroupItems,
   loadStep4TransactionGroupPage,
+  loadStep4TransactionGroupView,
 } from "internal/transaction/service/read/groupLoaders";
 
 const currentLedger: CurrentLedger = {
@@ -81,6 +82,23 @@ function createContext(
     })),
     recorders: [],
     records,
+  };
+}
+
+function createGroupSummary(groupKey: string, latestTransactionAt: string) {
+  return {
+    group_id: `month:${groupKey}`,
+    group_key: groupKey,
+    group_label: "未知分组",
+    missing_rate_count: 0,
+    group_currency: "JPY",
+    income: "0",
+    expense: "100",
+    balance: "-100",
+    latest_transaction_at: latestTransactionAt,
+    shared_payment_record_count: 0,
+    shared_payment_record_total_amount: 0,
+    transaction_count: 1,
   };
 }
 
@@ -395,6 +413,7 @@ describe("groupLoaders", () => {
       expect.anything(),
       currentLedger,
       records.slice(0, 20),
+      { includeAttachmentCount: true },
     );
   });
 
@@ -412,6 +431,109 @@ describe("groupLoaders", () => {
 
     expect(listRecords).toHaveBeenCalledWith(
       expect.objectContaining({ limit: 100, offset: 0 }),
+    );
+  });
+
+  it("打开明细时月份合计与最新一个月的记录同时读，不再等合计出来再读", async () => {
+    const julyRecords = [
+      createRecord("record-july-2", "2026-07-20T01:00:00.000Z"),
+      createRecord("record-july-1", "2026-07-15T01:00:00.000Z"),
+    ];
+    const juneRecord = createRecord("record-june", "2026-06-30T01:00:00.000Z");
+    let resolveSummaries: (value: unknown) => void = () => {};
+    const listRecords = vi
+      .fn()
+      .mockResolvedValueOnce([...julyRecords, juneRecord]);
+    const dependencies = createDependencies(listRecords);
+    vi.mocked(
+      dependencies.transactionRepository.loadGroupSummaries,
+    ).mockReturnValue(
+      new Promise((resolve) => {
+        resolveSummaries = resolve;
+      }) as never,
+    );
+
+    const viewPromise = loadStep4TransactionGroupView(
+      dependencies,
+      currentLedger,
+      "month",
+      defaultTransactionFilters,
+    );
+    await vi.waitFor(() => expect(listRecords).toHaveBeenCalledOnce());
+    resolveSummaries([
+      createGroupSummary("2026-07", "2026-07-20T01:00:00.000Z"),
+      createGroupSummary("2026-06", "2026-06-30T01:00:00.000Z"),
+    ]);
+    const view = await viewPromise;
+
+    expect(listRecords).toHaveBeenCalledWith(
+      expect.objectContaining({ limit: 21, offset: 0 }),
+    );
+    expect(listRecords.mock.calls[0][0]).not.toHaveProperty("groupKeyPushDown");
+    expect(
+      mocks.loadTransactionGroupLoaderContextForRecords,
+    ).toHaveBeenCalledWith(expect.anything(), currentLedger, julyRecords, {
+      includeAttachmentCount: true,
+    });
+    expect(view.initialExpandedGroupId).toBe(view.groups[0]?.id);
+    expect(view.groups[0]?.key).toBe("2026-07");
+  });
+
+  it("最新记录所在月份与合计第一组不同时，按第一组重新读取", async () => {
+    const juneRecord = createRecord("record-june", "2026-06-30T01:00:00.000Z");
+    const listRecords = vi
+      .fn()
+      .mockResolvedValueOnce([
+        createRecord("record-july", "2026-07-20T01:00:00.000Z"),
+      ])
+      .mockResolvedValueOnce([juneRecord]);
+    const dependencies = createDependencies(listRecords);
+    vi.mocked(
+      dependencies.transactionRepository.loadGroupSummaries,
+    ).mockResolvedValue([
+      createGroupSummary("2026-06", "2026-06-30T01:00:00.000Z"),
+    ]);
+
+    await loadStep4TransactionGroupView(
+      dependencies,
+      currentLedger,
+      "month",
+      defaultTransactionFilters,
+    );
+
+    expect(listRecords).toHaveBeenCalledTimes(2);
+    expect(listRecords).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        groupKeyPushDown: { groupBy: "month", groupKey: "2026-06" },
+      }),
+    );
+    expect(
+      mocks.loadTransactionGroupLoaderContextForRecords,
+    ).toHaveBeenCalledWith(expect.anything(), currentLedger, [juneRecord], {
+      includeAttachmentCount: true,
+    });
+  });
+
+  it("需要明细判断的筛选仍等合计出来后再读第一组", async () => {
+    const listRecords = vi.fn().mockResolvedValue([]);
+    const dependencies = createDependencies(listRecords);
+    vi.mocked(
+      dependencies.transactionRepository.loadGroupSummaries,
+    ).mockResolvedValue([
+      createGroupSummary("2026-07", "2026-07-20T01:00:00.000Z"),
+    ]);
+
+    await loadStep4TransactionGroupView(dependencies, currentLedger, "month", {
+      ...defaultTransactionFilters,
+      categoryId: "category-1",
+    });
+
+    expect(listRecords).toHaveBeenCalledOnce();
+    expect(listRecords).toHaveBeenCalledWith(
+      expect.objectContaining({
+        groupKeyPushDown: { groupBy: "month", groupKey: "2026-07" },
+        limit: 100,
+      }),
     );
   });
 });

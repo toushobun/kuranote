@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { routePaths } from "config/paths";
 import { translate } from "i18n/translate";
@@ -38,6 +38,7 @@ import { TransactionActiveFilterBar } from "./TransactionActiveFilterBar/Transac
 import { TransactionFilterSheet } from "./TransactionFilterSheet/TransactionFilterSheet";
 import { transactionFilterMessages } from "./transactionFilterConfig";
 import { TransactionsStickyHeader } from "./TransactionsStickyHeader";
+import { consumePendingFilterOpen } from "./TransactionsPageHeader/pendingFilterOpen";
 import { TransactionsPageHeader } from "./TransactionsPageHeader/TransactionsPageHeader";
 import { TransactionsSkeleton } from "./TransactionsSkeleton";
 import {
@@ -153,6 +154,12 @@ export function TransactionsTemplate({
     returnTo,
     timeGroupView,
   });
+  // 加载骨架时点了筛选：页面出来后直接打开。
+  useEffect(() => {
+    if (consumePendingFilterOpen()) openFilterDialog();
+    // 只在页面出来时看一次。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // 有筛选、自定义分组时不知道新增的记录是否符合条件，只叠加已有行的改动。
   const pendingOverlay = usePendingTransactionOverlay({
     includeAddedRows: !hasActiveDisplaySettings,
