@@ -4595,7 +4595,7 @@ declare
   v_normalized_name text;
   v_allow_system_write boolean :=
     current_user = 'postgres'
-    and current_setting('app.allow_system_category_write', true) = 'true';
+    and coalesce(current_setting('app.allow_system_category_write', true), '') = 'true';
 begin
   if tg_op = 'DELETE' then
     -- 删除整个账本由既有的受控 RPC 执行，不能被系统分类防线阻断。
@@ -4610,10 +4610,11 @@ begin
   end if;
 
   if tg_op = 'UPDATE' and old.system_key is not null then
-    -- 排序可以改变，但系统分类的身份、名称、图标及归档等业务字段不可改变。
-    if (to_jsonb(new) - array['sort_order', 'updated_at', 'updated_by'])
+    -- 系统分类只读，排序也固定在最后（#835 追加），只有受控的系统写入可以改。
+    if not v_allow_system_write
+       and (to_jsonb(new) - array['updated_at', 'updated_by'])
        is distinct from
-       (to_jsonb(old) - array['sort_order', 'updated_at', 'updated_by']) then
+       (to_jsonb(old) - array['updated_at', 'updated_by']) then
       raise exception 'category_system_locked'
         using errcode = '22023', detail = 'category_system_locked';
     end if;
@@ -5314,7 +5315,7 @@ begin
   )
   values (
     p_ledger_id, null, 'income', '特殊收入', 'special-income', '#DBEAFE',
-    'special_income', 30, p_user_id, p_user_id
+    'special_income', 99999, p_user_id, p_user_id
   )
   on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
@@ -8851,6 +8852,7 @@ begin
             and c.type = p_type
             and c.parent_id is not distinct from p_parent_id
             and c.is_archived = false
+            and c.system_key is null
           order by c.id
           for update
       ) locked_category;
@@ -8876,7 +8878,8 @@ begin
        and c.ledger_id = p_ledger_id
        and c.type = p_type
        and c.parent_id is not distinct from p_parent_id
-       and c.is_archived = false;
+       and c.is_archived = false
+       and c.system_key is null;
 
     get diagnostics v_updated_count = row_count;
 

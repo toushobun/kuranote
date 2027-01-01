@@ -258,6 +258,44 @@ export const DialogButtons: Story = {
   },
 };
 
+const systemExpenseRoot = (
+  systemKey: "consumption_tax" | "discount" | "transfer_fee",
+  name: string,
+  iconName: string,
+  index: number,
+) => ({
+  children: [],
+  created_at: "2026-01-01T00:00:00.000Z",
+  icon_name: iconName,
+  id: `00000000-0000-4000-8000-00000000030${index}`,
+  name,
+  parent_id: null,
+  sort_order: 99996 + index,
+  system_key: systemKey,
+  type: "expense" as const,
+});
+
+export const SystemExpense: Story = {
+  name: "系统分类集中放在最后，只读、不能排序（#835）",
+  args: {
+    categories: [
+      systemExpenseRoot("discount", "优惠抵扣", "coupon", 1),
+      ...categories,
+      systemExpenseRoot("consumption_tax", "税费", "tax", 2),
+      systemExpenseRoot("transfer_fee", "手续费", "transfer-fee", 3),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("heading", { name: "系统分类" }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: "调整税费排序" }),
+    ).not.toBeInTheDocument();
+  },
+};
+
 export const SystemIncome: Story = {
   name: "系统分类：特殊收入、退款、报销",
   args: {
