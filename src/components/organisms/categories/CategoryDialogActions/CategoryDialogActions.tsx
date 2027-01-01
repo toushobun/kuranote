@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 
 type CategoryDialogActionsProps = {
   children?: ReactNode;
@@ -25,7 +25,7 @@ export function CategoryDialogActions({
   form,
   onCancel,
   pending,
-  pendingLabel = actionPendingMessages.save,
+  pendingLabel = translate("actionPending.save"),
   submitLabel,
 }: CategoryDialogActionsProps) {
   const formStatus = useFormStatus();

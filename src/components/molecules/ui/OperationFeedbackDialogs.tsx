@@ -27,7 +27,7 @@ import {
 } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { useUserTheme } from "theme/UserThemeProvider";
 import { designTokens } from "theme/theme";
 import { confirmDialogZIndex } from "theme/zIndex";
@@ -397,7 +397,7 @@ export function ConfirmationDialog({
   onConfirm,
   open,
   pending = false,
-  pendingLabel = actionPendingMessages.confirm,
+  pendingLabel = translate("actionPending.confirm"),
   title,
 }: ConfirmationDialogProps) {
   const titleId = useId();
@@ -475,7 +475,7 @@ export function DeleteConfirmationDialog({
   confirmColor = "error",
   confirmLabel = dialogText.delete,
   illustration,
-  pendingLabel = actionPendingMessages.remove,
+  pendingLabel = translate("actionPending.remove"),
   ...props
 }: DeleteConfirmationDialogProps) {
   const illustrationSrc = usePreloadDeleteIllustration();

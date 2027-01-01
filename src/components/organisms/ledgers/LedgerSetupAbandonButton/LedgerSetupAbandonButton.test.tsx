@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { ledgerSetupAbandonMessages as messages } from "config/ledgerSetupMessages";
 import {
   confirmLedgerSetupAbandon,
@@ -53,11 +53,11 @@ describe("LedgerSetupAbandonButton", () => {
     confirmLedgerSetupAbandon(dialog);
     expect(
       await screen.findByRole("progressbar", {
-        name: actionPendingMessages.abandon,
+        name: translate("actionPending.abandon"),
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: actionPendingMessages.abandon }),
+      screen.getByRole("button", { name: translate("actionPending.abandon") }),
     ).toBeDisabled();
     await waitFor(() => expect(action).toHaveBeenCalledOnce());
     await act(async () => resolve({ error: "无法放弃", errorKey: "first" }));

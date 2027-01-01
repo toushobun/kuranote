@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { listRowSwipeMessages } from "config/listSelectionMessages";
+import { translate } from "i18n/translate";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
 import type { ActionState } from "types/actions";
 import type {
@@ -76,7 +76,10 @@ export function useListBatchDelete<S extends BatchDeleteSummary>({
     if (!single) selection.exit();
     setFeedback(
       single && removedCount > 0
-        ? { description: null, title: listRowSwipeMessages.deleteSuccess }
+        ? {
+            description: null,
+            title: translate("listSelection.listRowSwipe.deleteSuccess"),
+          }
         : toFeedback(summary),
     );
     if (removedCount > 0) onDeleted?.();

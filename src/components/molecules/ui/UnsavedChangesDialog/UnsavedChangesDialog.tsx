@@ -7,7 +7,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import { useId, useLayoutEffect, useRef } from "react";
 
-import { unsavedChangesMessages as m } from "config/unsavedChangesMessages";
+import { translate } from "i18n/translate";
 
 export type UnsavedChangesDialogProps = {
   onCancel: () => void;
@@ -50,22 +50,27 @@ export function UnsavedChangesDialog({
         },
       }}
     >
-      <DialogTitle id={titleId}>{m.title}</DialogTitle>
+      <DialogTitle id={titleId}>
+        {translate("unsavedChanges.title")}
+      </DialogTitle>
       <DialogContent>
         <DialogContentText>
-          {description ?? (onSave ? m.description : m.discardDescription)}
+          {description ??
+            (onSave
+              ? translate("unsavedChanges.description")
+              : translate("unsavedChanges.discardDescription"))}
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={[actionsSx, !!onSave && narrowSaveActionsSx]}>
         <Button onClick={onCancel} sx={continueEditingButtonSx}>
-          {m.continueEditing}
+          {translate("unsavedChanges.continueEditing")}
         </Button>
         <Button onClick={onDiscard} color="error" sx={actionButtonSx}>
-          {m.discard}
+          {translate("unsavedChanges.discard")}
         </Button>
         {onSave && (
           <Button onClick={onSave} sx={saveButtonSx}>
-            {m.saveAndExit}
+            {translate("unsavedChanges.saveAndExit")}
           </Button>
         )}
       </DialogActions>

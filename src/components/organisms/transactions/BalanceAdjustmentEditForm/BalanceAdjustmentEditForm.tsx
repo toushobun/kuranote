@@ -14,8 +14,7 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { balanceAdjustmentText as text } from "config/balanceAdjustmentText";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   balanceAdjustmentErrorMessages,
   type BalanceAdjustmentEditInitialValues,
@@ -117,7 +116,7 @@ export function BalanceAdjustmentEditForm({
   return (
     <BackLayerScope level={transactionBackLayerLevels.receiptEditor}>
       <Stack spacing={0}>
-        <TransactionPageTopBar title={text.title} />
+        <TransactionPageTopBar title={translate("balanceAdjustment.title")} />
         {editRestriction ? (
           <Box sx={alertSx}>
             <TransactionEditRestrictionAlert reason={editRestriction} />
@@ -166,7 +165,11 @@ export function BalanceAdjustmentEditForm({
                 <Chip
                   size="small"
                   variant="outlined"
-                  label={increase ? text.increaseTag : text.decreaseTag}
+                  label={
+                    increase
+                      ? translate("balanceAdjustment.increaseTag")
+                      : translate("balanceAdjustment.decreaseTag")
+                  }
                   sx={{ borderColor: amountColor, color: amountColor }}
                 />
                 <ReceiptTimeButton
@@ -180,7 +183,7 @@ export function BalanceAdjustmentEditForm({
                 />
               </Stack>
               <ReceiptAmountRow
-                label={text.amount}
+                label={translate("balanceAdjustment.amount")}
                 amount={amount}
                 color={amountColor}
               />
@@ -192,7 +195,11 @@ export function BalanceAdjustmentEditForm({
               <ReceiptRecordMeta meta={recordMeta} />
             </ReceiptPaper>
             {readOnly ? null : (
-              <ReceiptSubmitButton edit label={text.save} saving={pending} />
+              <ReceiptSubmitButton
+                edit
+                label={translate("balanceAdjustment.save")}
+                saving={pending}
+              />
             )}
           </Stack>
         </Box>
@@ -202,19 +209,22 @@ export function BalanceAdjustmentEditForm({
             onClick={deleteConfirmation.show}
             disabled={initialValues.accountArchived || pending}
             pending={deleting}
-            pendingLabel={actionPendingMessages.remove}
+            pendingLabel={translate("actionPending.remove")}
             variant="outlined"
             sx={{ mt: 1.5 }}
           >
-            {text.remove}
+            {translate("balanceAdjustment.remove")}
           </EditTransactionActionButton>
         ) : null}
-        <ActionFailureFeedback state={state} title={text.failureTitle} />
+        <ActionFailureFeedback
+          state={state}
+          title={translate("balanceAdjustment.failureTitle")}
+        />
         <DeleteConfirmationDialog
           {...deleteConfirmation.dialogProps}
-          confirmLabel={text.remove}
-          description={text.deleteDescription}
-          title={text.deleteTitle}
+          confirmLabel={translate("balanceAdjustment.remove")}
+          description={translate("balanceAdjustment.deleteDescription")}
+          title={translate("balanceAdjustment.deleteTitle")}
         />
         <UnsavedChangesDialog {...guard.dialogProps} />
       </Stack>

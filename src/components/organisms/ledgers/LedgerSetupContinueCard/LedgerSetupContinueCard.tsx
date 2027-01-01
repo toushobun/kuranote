@@ -12,7 +12,7 @@ import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonBu
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { SoftCard } from "atoms/ui/SoftCard";
 import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { getLedgerSetupProgressSummary } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupProgressSummary";
 import { designTokens } from "theme/theme";
 import { typographyStyles } from "theme/typographyTokens";
@@ -78,7 +78,7 @@ export function LedgerSetupContinueCard({
           fullWidth
           onClick={onContinue}
           pending={pending}
-          pendingLabel={actionPendingMessages.continue}
+          pendingLabel={translate("actionPending.continue")}
         >
           {messages.continue}
         </PrimaryActionButton>

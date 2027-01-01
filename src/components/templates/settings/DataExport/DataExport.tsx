@@ -12,7 +12,7 @@ import Switch from "@mui/material/Switch";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   dataExportPageMessages as messages,
   dataTransferBackMessages,
@@ -186,7 +186,7 @@ export function DataExportTemplate({
         </SectionCard>
         <ActionButton
           pending={isExporting}
-          pendingLabel={actionPendingMessages.export}
+          pendingLabel={translate("actionPending.export")}
           disabled={!canExport}
           onClick={handleExport}
           variant="contained"

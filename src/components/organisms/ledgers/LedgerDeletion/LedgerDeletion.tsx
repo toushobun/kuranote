@@ -12,7 +12,7 @@ import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import CircularProgress from "@mui/material/CircularProgress";
 import { alpha } from "@mui/material/styles";
 import { BottomSheetDialog } from "molecules/ui/BottomSheetDialog/BottomSheetDialog";
@@ -22,7 +22,6 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Link from "next/link";
 import { useId } from "react";
-import { ledgerDeletionMessages as messages } from "config/ledgerDeletionMessages";
 import { routePaths } from "config/paths";
 import { FailureFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import {
@@ -55,22 +54,42 @@ export function LedgerDeletion({
   const impact = flow.impact;
   const counts = impact
     ? [
-        impact.itemCount > 0 ? messages.items(impact.itemCount) : null,
-        impact.accountCount > 0 ? messages.accounts(impact.accountCount) : null,
+        impact.itemCount > 0
+          ? translate("ledgerDeletion.items", { count: impact.itemCount })
+          : null,
+        impact.accountCount > 0
+          ? translate("ledgerDeletion.accounts", { count: impact.accountCount })
+          : null,
         impact.merchantCount > 0
-          ? messages.merchants(impact.merchantCount)
+          ? translate("ledgerDeletion.merchants", {
+              count: impact.merchantCount,
+            })
           : null,
       ].filter((part) => part !== null)
     : [];
   const impactRows = [
     ...(counts.length
-      ? [{ icon: ReceiptLongRoundedIcon, text: messages.counts(counts) }]
+      ? [
+          {
+            icon: ReceiptLongRoundedIcon,
+            text: translate("ledgerDeletion.counts", {
+              parts: counts.join("、"),
+            }),
+          },
+        ]
       : []),
     ...(impact?.memberNames.length
       ? [
           {
             icon: GroupOutlinedIcon,
-            text: messages.members(impact.memberNames),
+            text: translate("ledgerDeletion.members", {
+              namesCount: String(impact.memberNames.length),
+              names: impact.memberNames
+                .map(
+                  (name) => name ?? translate("ledgerDeletion.unnamedMember"),
+                )
+                .join("、"),
+            }),
           },
         ]
       : []),
@@ -78,22 +97,33 @@ export function LedgerDeletion({
       ? [
           {
             icon: PersonOutlineRoundedIcon,
-            text: messages.placeholders(impact.placeholderNames),
+            text: translate("ledgerDeletion.placeholders", {
+              namesCount: String(impact.placeholderNames.length),
+              names: impact.placeholderNames.join("、"),
+            }),
           },
         ]
       : []),
     ...(impact?.pendingInviteCount
-      ? [{ icon: LinkOffRoundedIcon, text: messages.invitations }]
+      ? [
+          {
+            icon: LinkOffRoundedIcon,
+            text: translate("ledgerDeletion.invitations"),
+          },
+        ]
       : []),
-    { icon: WarningRoundedIcon, text: messages.irreversible },
+    {
+      icon: WarningRoundedIcon,
+      text: translate("ledgerDeletion.irreversible"),
+    },
   ];
   return (
     <>
-      <SettingsEntryGroupCard label={messages.title}>
+      <SettingsEntryGroupCard label={translate("ledgerDeletion.title")}>
         <SettingsEntryButton
           icon={DeleteOutlineRoundedIcon}
           isLast
-          label={messages.title}
+          label={translate("ledgerDeletion.title")}
           onClick={flow.show}
           tone="danger"
         />
@@ -125,7 +155,7 @@ export function LedgerDeletion({
                 variant="h6"
                 sx={dialogTitleSx}
               >
-                {messages.impactTitle(ledger.name)}
+                {translate("ledgerDeletion.impactTitle", { name: ledger.name })}
               </Typography>
               {flow.impactLoading ? (
                 <Stack
@@ -136,7 +166,7 @@ export function LedgerDeletion({
                 >
                   <CircularProgress aria-hidden size={20} />
                   <Typography variant="body2" color="textSecondary">
-                    {messages.impactLoading}
+                    {translate("ledgerDeletion.impactLoading")}
                   </Typography>
                 </Stack>
               ) : flow.impactError ? (
@@ -175,14 +205,14 @@ export function LedgerDeletion({
                     color="inherit"
                     size="small"
                   >
-                    {messages.export}
+                    {translate("ledgerDeletion.export")}
                   </Button>
                 }
               >
-                {messages.backup}
+                {translate("ledgerDeletion.backup")}
                 {!ledger.isCurrent && (
                   <Typography variant="body2">
-                    {messages.switchBeforeExport}
+                    {translate("ledgerDeletion.switchBeforeExport")}
                   </Typography>
                 )}
               </Alert>
@@ -194,10 +224,10 @@ export function LedgerDeletion({
                 disabled={!impact}
                 fullWidth
               >
-                {messages.continue}
+                {translate("ledgerDeletion.continue")}
               </Button>
               <Button color="inherit" onClick={flow.close}>
-                {messages.cancel}
+                {translate("ledgerDeletion.cancel")}
               </Button>
             </Stack>
           ) : (
@@ -215,24 +245,27 @@ export function LedgerDeletion({
                 variant="h6"
                 sx={dialogTitleSx}
               >
-                {messages.confirmationTitle}
+                {translate("ledgerDeletion.confirmationTitle")}
               </Typography>
               <Typography sx={{ textAlign: "center" }}>
-                {messages.confirmationDescription.before}
-                <Box
-                  component="strong"
-                  sx={{ fontWeight: typographyStyles.cardTitle.fontWeight }}
-                >
-                  {messages.confirmationDescription.ledgerName(ledger.name)}
-                </Box>
-                {messages.confirmationDescription.after}
+                {translate.rich("ledgerDeletion.confirmationDescription", {
+                  name: ledger.name,
+                  strong: (chunks) => (
+                    <Box
+                      component="strong"
+                      sx={{ fontWeight: typographyStyles.cardTitle.fontWeight }}
+                    >
+                      {chunks}
+                    </Box>
+                  ),
+                })}
               </Typography>
               <TextField
                 autoFocus
                 autoComplete="off"
                 fullWidth
                 name="confirmationName"
-                label={messages.nameLabel}
+                label={translate("ledgerDeletion.nameLabel")}
                 value={flow.name}
                 onChange={(event) => flow.setName(event.target.value)}
                 disabled={flow.pending}
@@ -241,7 +274,7 @@ export function LedgerDeletion({
                     endAdornment: flow.matched ? (
                       <CheckCircleRoundedIcon
                         color="success"
-                        titleAccess={messages.matched}
+                        titleAccess={translate("ledgerDeletion.matched")}
                       />
                     ) : null,
                   },
@@ -251,13 +284,13 @@ export function LedgerDeletion({
                 type="submit"
                 disabled={!flow.matched}
                 pending={flow.pending}
-                pendingLabel={actionPendingMessages.remove}
+                pendingLabel={translate("actionPending.remove")}
                 color="error"
                 variant="contained"
                 sx={{ minHeight: 48 }}
                 fullWidth
               >
-                {messages.permanentDelete}
+                {translate("ledgerDeletion.permanentDelete")}
               </ActionButton>
               {flow.pending ? (
                 <Typography
@@ -266,11 +299,11 @@ export function LedgerDeletion({
                   color="textSecondary"
                   sx={{ textAlign: "center" }}
                 >
-                  {messages.pendingHint}
+                  {translate("ledgerDeletion.pendingHint")}
                 </Typography>
               ) : (
                 <Button color="inherit" onClick={flow.back}>
-                  {messages.back}
+                  {translate("ledgerDeletion.back")}
                 </Button>
               )}
             </Stack>
@@ -280,7 +313,7 @@ export function LedgerDeletion({
       <FailureFeedbackDialog
         aboveModal
         open={Boolean(flow.error)}
-        title={messages.failure}
+        title={translate("ledgerDeletion.failure")}
         description={flow.error ?? null}
         onClose={flow.dismissError}
       />

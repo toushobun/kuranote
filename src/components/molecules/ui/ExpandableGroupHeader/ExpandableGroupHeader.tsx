@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 import { KuraItemIcon } from "atoms/icons";
 import type { KuraItemIconName } from "config/kuraItemIcons";
-import { expandableGroupText } from "config/expandableGroupText";
+import { translate } from "i18n/translate";
 import { dataItemCardRowBleedSx } from "atoms/ui/DataItemCard";
 import { rowPressWithinSx } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
@@ -48,7 +48,10 @@ export function ExpandableGroupHeader({
     <Stack direction="row" sx={rowSx}>
       <ButtonBase
         aria-expanded={expanded}
-        aria-label={expandableGroupText.toggleLabel(name, expanded)}
+        aria-label={translate("expandableGroup.toggleLabel", {
+          name,
+          expanded: String(expanded),
+        })}
         data-group-toggle=""
         disableRipple
         disabled={disabled}

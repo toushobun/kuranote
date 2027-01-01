@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { ledgerSetupAbandonMessages as messages } from "config/ledgerSetupMessages";
 import { ledgerSetupWriteErrorMessages } from "internal/ledger";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
@@ -30,7 +30,7 @@ export function useAbandonLedgerSetup({
       confirmLabel: messages.abandon,
       cancelLabel: messages.cancel,
       confirmColor: "error",
-      pendingLabel: actionPendingMessages.abandon,
+      pendingLabel: translate("actionPending.abandon"),
       tone: "delete",
       action: async () => {
         setPending(true);

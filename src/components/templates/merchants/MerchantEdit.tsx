@@ -10,7 +10,7 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import Button from "@mui/material/Button";
 import { useRef, useState } from "react";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { merchantPageMessages, merchantText } from "config/merchantText";
 import { DeleteConfirmationDialog } from "molecules/ui/OperationFeedbackDialogs";
@@ -144,7 +144,7 @@ export function MerchantEditTemplate({
         <DeleteConfirmationDialog
           {...archiveConfirmation.dialogProps}
           confirmLabel={merchantText.archive}
-          pendingLabel={actionPendingMessages.remove}
+          pendingLabel={translate("actionPending.remove")}
           title={merchantText.archiveConfirmTitle}
         />
         <UnsavedChangesDialog {...guard.dialogProps} />

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { saveAndLeaveField } from "config/unsavedChanges";
-import { unsavedChangesMessages } from "config/unsavedChangesMessages";
+import { translate } from "i18n/translate";
 import type { ActionState } from "types/actions";
 
 /** Server Action 失败态：每次生成新的 errorKey，确保连续相同的失败也能再次触发反馈。 */
@@ -24,6 +24,6 @@ export function redirectAfterGuardedSave(
   type?: Parameters<typeof redirect>[1],
 ) {
   if (formData.get(saveAndLeaveField) === "true")
-    return createSuccessState(unsavedChangesMessages.saveSuccess);
+    return createSuccessState(translate("unsavedChanges.saveSuccess"));
   redirect(href, type);
 }

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { accountFormMessages } from "config/accountMessages";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { PageFormActions } from "molecules/ui/PageFormActions/PageFormActions";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -86,7 +86,7 @@ export function AccountFormPageSkeleton({
             <PageFormActions
               cancelHref={routePaths.accounts}
               cancelLabel={accountFormMessages.cancel}
-              pendingLabel={actionPendingMessages.save}
+              pendingLabel={translate("actionPending.save")}
               submitLabel={submitLabel}
             />
           </LoadingInert>

@@ -11,7 +11,7 @@ import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { TransactionBusinessBadge } from "atoms/TransactionBusinessBadge/TransactionBusinessBadge";
 import { TransactionOriginalAmount } from "atoms/transactions/TransactionOriginalAmount";
 import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionSharedPaymentNote";
-import { balanceAdjustmentText } from "config/balanceAdjustmentText";
+import { translate } from "i18n/translate";
 import { transferReceiptMessages } from "config/transactionStepFlowMessages";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
@@ -65,7 +65,7 @@ export function TransactionRow({
   const isAccountMovement = isTransfer || isAdjustment;
   const avatarSize = receiptCard ? 44 : 38;
   const merchantName = isAdjustment
-    ? balanceAdjustmentText.title
+    ? translate("balanceAdjustment.title")
     : isTransfer
       ? "账户周转"
       : // 商家名为空即没有商家的记录（#1143）。

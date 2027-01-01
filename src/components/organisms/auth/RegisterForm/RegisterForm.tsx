@@ -2,7 +2,7 @@
 
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -241,7 +241,7 @@ export function RegisterForm(props: RegisterFormProps) {
             size="large"
             disabled={!canRequestOtp}
             pending={isRequestOtpPending}
-            pendingLabel={actionPendingMessages.send}
+            pendingLabel={translate("actionPending.send")}
             fullWidth
           >
             {registerFormMessages.requestOtp}
@@ -303,7 +303,7 @@ export function RegisterForm(props: RegisterFormProps) {
               size="large"
               disabled={!canSubmitOtp}
               pending={isSubmitOtpPending}
-              pendingLabel={actionPendingMessages.submit}
+              pendingLabel={translate("actionPending.submit")}
               fullWidth
             >
               {registerFormMessages.submitOtp}
@@ -326,7 +326,7 @@ export function RegisterForm(props: RegisterFormProps) {
                 variant="outlined"
                 disabled={!canResendOtp}
                 pending={isRequestOtpPending}
-                pendingLabel={actionPendingMessages.send}
+                pendingLabel={translate("actionPending.send")}
                 onClick={handleResendOtp}
                 fullWidth
               >

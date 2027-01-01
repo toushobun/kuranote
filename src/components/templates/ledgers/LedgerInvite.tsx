@@ -5,7 +5,7 @@ import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -237,7 +237,7 @@ export function LedgerInviteTemplate({
                   <ActionButton
                     fullWidth
                     pending={isSubmitting}
-                    pendingLabel={actionPendingMessages.join}
+                    pendingLabel={translate("actionPending.join")}
                     type="submit"
                     variant="contained"
                   >

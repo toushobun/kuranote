@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 
 import {
   profileAccountLinkingMessages as text,
@@ -88,7 +88,7 @@ export function ProfileAccountLinking({
             {googleIdentity.linked ? (
               <ActionButton
                 pending={linking.isUnlinking}
-                pendingLabel={actionPendingMessages.unlink}
+                pendingLabel={translate("actionPending.unlink")}
                 color="error"
                 disabled={unlinkDisabledReason !== null || linking.isLinking}
                 onClick={linking.unlink}
@@ -100,7 +100,7 @@ export function ProfileAccountLinking({
             ) : (
               <ActionButton
                 pending={linking.isLinking}
-                pendingLabel={actionPendingMessages.link}
+                pendingLabel={translate("actionPending.link")}
                 disabled={linking.isUnlinking}
                 onClick={linking.link}
                 size="small"

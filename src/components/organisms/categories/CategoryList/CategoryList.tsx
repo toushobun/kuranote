@@ -29,7 +29,7 @@ import {
   categoryPageMessages,
   categorySystemMessages,
 } from "config/categoryMessages";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { categoryDetailHref } from "config/paths";
 import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { transactionFlowLabels } from "config/transactionMessages";
@@ -502,7 +502,7 @@ export function CategoryList({
         <CategoryDialogActions
           disabled={!canManageCategories}
           pending={updatePending}
-          pendingLabel={actionPendingMessages.save}
+          pendingLabel={translate("actionPending.save")}
           form="category-edit-form"
           onCancel={requestCloseEditor}
           submitLabel="保存"
@@ -519,7 +519,7 @@ export function CategoryList({
                 fullWidth
                 label={categoryArchiveMessages.action}
                 pending={archivePending}
-                pendingLabel={actionPendingMessages.remove}
+                pendingLabel={translate("actionPending.remove")}
                 startIcon={<ArchiveRoundedIcon />}
                 state={archiveState}
                 title={categoryArchiveConfirmMessages.title}

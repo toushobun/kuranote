@@ -11,7 +11,7 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 
 import { flowMessages } from "config/transactionStepFlowMessages";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   transactionErrorCodes,
   transactionLinkedEditErrorTitles,
@@ -199,7 +199,7 @@ export function EditTransactionDeleteButton({
       onClick={onClick}
       disabled={disabled}
       pending={pending}
-      pendingLabel={actionPendingMessages.remove}
+      pendingLabel={translate("actionPending.remove")}
       variant="outlined"
       sx={{ mt: 1.5 }}
     >

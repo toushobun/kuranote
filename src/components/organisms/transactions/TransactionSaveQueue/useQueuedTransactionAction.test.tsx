@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { saveAndLeaveField } from "config/unsavedChanges";
-import { unsavedChangesMessages } from "config/unsavedChangesMessages";
+import { translate } from "i18n/translate";
 import type { TransactionActionState } from "types/transactions";
 
 const mocks = vi.hoisted(() => ({
@@ -152,7 +152,7 @@ describe("useQueuedTransactionAction", () => {
         createFormData([[saveAndLeaveField, "true"]]),
       );
     });
-    expect(state?.success).toBe(unsavedChangesMessages.saveSuccess);
+    expect(state?.success).toBe(translate("unsavedChanges.saveSuccess"));
     expect(mocks.redirect).not.toHaveBeenCalled();
     expect(view.result.current.items[0]?.fields).toEqual([]);
   });

@@ -1,5 +1,5 @@
 /** 需要等待服务器结果的按钮统一使用全角省略号。 */
-export const actionPendingMessages = {
+export const actionPending = {
   save: "保存中…",
   remove: "删除中…",
   login: "登录中…",

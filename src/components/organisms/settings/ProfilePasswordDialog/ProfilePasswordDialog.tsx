@@ -11,7 +11,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useId, type FormEvent } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 
 import { profilePasswordDialogMessages as text } from "config/settingsMessages";
 import { passwordMaxLength } from "lib/validators/auth";
@@ -71,7 +71,7 @@ export function ProfilePasswordDialog({
               </Typography>
               <ActionButton
                 pending={dialog.isSending}
-                pendingLabel={actionPendingMessages.send}
+                pendingLabel={translate("actionPending.send")}
                 disabled={!dialog.canSendOtp && !dialog.isSending}
                 onClick={dialog.sendOtp}
                 type="button"
@@ -137,7 +137,7 @@ export function ProfilePasswordDialog({
             </Button>
             <ActionButton
               pending={dialog.isSaving}
-              pendingLabel={actionPendingMessages.save}
+              pendingLabel={translate("actionPending.save")}
               disabled={!dialog.canSave && !dialog.isSaving}
               type="submit"
               variant="contained"
