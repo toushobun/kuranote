@@ -90,6 +90,18 @@ describe("validateTransactionPayments", () => {
     });
   });
 
+  it("优惠抵扣明细从明细合计里减去（#835）", () => {
+    const result = validateTransactionPayments({
+      accountOptions,
+      items: [expenseItem("1000"), { ...expenseItem("200"), isDiscount: true }],
+      payments: [
+        { accountId: accountId1, amount: "500" },
+        { accountId: accountId2, amount: "300" },
+      ],
+    });
+    expect(result).toEqual({ ok: true });
+  });
+
   it("收支混合时多账户返回 paymentMultiAccountNotAllowed", () => {
     const result = validateTransactionPayments({
       accountOptions,

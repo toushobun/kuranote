@@ -14,6 +14,15 @@ const lunch = {
   type: "expense" as const,
 };
 
+const discount = {
+  id: "discount",
+  name: "优惠抵扣",
+  parentId: null,
+  parentName: null,
+  systemKey: "discount" as const,
+  type: "expense" as const,
+};
+
 describe("transactionStepFlowFormat", () => {
   it("品名按「大分类 · 小分类」显示，没有大分类或未选分类时回退", () => {
     expect(formatStepItemCategory(lunch)).toBe("餐饮 · 午餐");
@@ -36,6 +45,24 @@ describe("transactionStepFlowFormat", () => {
     expect(formatStepItemAmount({ amount: " ", category: lunch }, "JPY")).toBe(
       "待输入",
     );
+  });
+
+  it("优惠抵扣明细带减号，合计从支出里减去（#835）", () => {
+    expect(
+      formatStepItemAmount({ amount: "2000", category: discount }, "JPY"),
+    ).toBe("− ¥2,000");
+    expect(
+      summarizeStepReceiptTotals([
+        { amount: "6000", category: lunch },
+        { amount: "4000", category: lunch },
+        { amount: "2000", category: discount },
+      ]),
+    ).toMatchObject({
+      expenseTotal: 8000,
+      grossExpenseTotal: 10000,
+      discountTotal: 2000,
+      businessExpenseTotal: 8000,
+    });
   });
 
   it("合计为支出减收入，收入较多时带加号", () => {
@@ -63,6 +90,8 @@ describe("transactionStepFlowFormat", () => {
       ]),
     ).toEqual({
       expenseTotal: 15.65,
+      grossExpenseTotal: 15.65,
+      discountTotal: 0,
       incomeTotal: 0.3,
       businessExpenseTotal: 15.65,
       businessIncomeTotal: 0.3,

@@ -59,6 +59,22 @@ export const receiptTaxItemsOptions: ItemsStepOptions = {
     { categoryId: "storage", amount: "200" },
   ],
 };
+/** 另有系统分类「优惠抵扣」的小票（#835 合计改小自动加优惠抵扣明细）。 */
+export const receiptDiscountItemsOptions: ItemsStepOptions = {
+  ...receiptTaxItemsOptions,
+  categoryOptions: [
+    ...receiptTaxItemsOptions.categoryOptions,
+    {
+      id: "discount",
+      name: "优惠抵扣",
+      iconName: "coupon",
+      parentId: null,
+      parentName: null,
+      systemKey: "discount",
+      type: "expense",
+    },
+  ],
+};
 /** 分类带 KuraNote 图标 key 的真实小票场景（按大分类分组显示）。 */
 export const receiptIconItemsOptions: ItemsStepOptions = {
   ...receiptItemsOptions,

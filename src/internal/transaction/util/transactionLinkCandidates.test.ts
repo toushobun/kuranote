@@ -76,6 +76,14 @@ describe("transactionLinkCandidates", () => {
         amount: "100",
         remainingRefundableAmount: "100",
       },
+      {
+        id: "discount",
+        categoryName: "优惠抵扣",
+        categoryType: "expense",
+        parentCategoryName: null,
+        amount: "-30",
+        remainingRefundableAmount: "-30",
+      },
     ],
   });
   it("只展开可识别的支出并保留核销金额和商家账户元数据", () => {

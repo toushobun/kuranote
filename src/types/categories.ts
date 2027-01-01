@@ -47,6 +47,7 @@ export type Category = {
     | "reimbursement"
     | "transfer_fee"
     | "consumption_tax"
+    | "discount"
     | null;
   type: CategoryType;
 };

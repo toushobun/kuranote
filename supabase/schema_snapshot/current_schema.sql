@@ -3024,7 +3024,7 @@ begin
         where c.id = v_item_category_id
           and c.ledger_id = p_ledger_id
           and c.is_archived = false
-          and (c.parent_id is not null or c.system_key = 'consumption_tax')
+          and (c.parent_id is not null or c.system_key in ('consumption_tax', 'discount'))
           and c.type in ('expense', 'income');
 
         if v_item_category_type is null then
@@ -3071,6 +3071,8 @@ begin
         );
     end loop;
 
+    set constraints public.validate_transaction_record_discount immediate;
+    set constraints public.validate_transaction_record_discount deferred;
     set constraints public.validate_transaction_record_payments immediate;
     set constraints public.validate_transaction_record_payments deferred;
 
@@ -4531,6 +4533,30 @@ $$;
 ALTER FUNCTION "public"."guard_balance_adjustment_record"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."guard_discount_link_target"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+  v_target_id uuid := coalesce(
+    to_jsonb(new) ->> 'refunded_item_id',
+    to_jsonb(new) ->> 'target_expense_item_id'
+  )::uuid;
+begin
+  if exists (
+    select 1 from public.transaction_item ti
+     where ti.id = v_target_id and ti.ledger_id = new.ledger_id and ti.amount < 0
+  ) then
+    raise exception 'refunded_item_invalid' using errcode = '22023', detail = 'refunded_item_invalid';
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."guard_discount_link_target"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."guard_ledger_setup_state"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -4604,7 +4630,7 @@ begin
       from public.category c
      where c.id = new.parent_id
        and c.ledger_id = new.ledger_id;
-    if v_parent_key in ('transfer_fee', 'consumption_tax') then
+    if v_parent_key in ('transfer_fee', 'consumption_tax', 'discount') then
       raise exception 'category_system_parent_locked' using errcode = '22023', detail = 'category_system_parent_locked';
     end if;
     if v_parent_key = 'special_income'
@@ -4615,9 +4641,9 @@ begin
   end if;
 
   if new.system_key is not null then
-    if (new.system_key in ('transfer_fee', 'consumption_tax')
+    if (new.system_key in ('transfer_fee', 'consumption_tax', 'discount')
         and (new.type <> 'expense' or new.parent_id is not null))
-       or (new.system_key not in ('transfer_fee', 'consumption_tax') and new.type <> 'income')
+       or (new.system_key not in ('transfer_fee', 'consumption_tax', 'discount') and new.type <> 'income')
        or (new.system_key = 'special_income' and new.parent_id is not null)
        or (new.system_key in ('refund', 'reimbursement')
            and (new.parent_id is null or v_parent_key is distinct from 'special_income')) then
@@ -4626,7 +4652,7 @@ begin
     end if;
   else
     v_normalized_name := btrim(new.name);
-    if v_normalized_name in ('特殊收入', '退款', '报销', '手续费', '税费')
+    if v_normalized_name in ('特殊收入', '退款', '报销', '手续费', '税费', '优惠抵扣')
        and (tg_op = 'INSERT' or v_normalized_name is distinct from btrim(old.name)) then
       raise exception 'category_name_reserved'
         using errcode = '22023', detail = 'category_name_reserved';
@@ -4639,6 +4665,34 @@ $$;
 
 
 ALTER FUNCTION "public"."guard_system_category"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."guard_transaction_item_discount"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+  v_is_discount boolean;
+begin
+  select coalesce(c.system_key = 'discount', false) into v_is_discount
+    from public.category c
+   where c.id = new.category_id and c.ledger_id = new.ledger_id;
+  v_is_discount := coalesce(v_is_discount, false);
+
+  if v_is_discount then
+    new.amount := -abs(new.amount);
+    if new.special_status is not null or new.manually_settled then
+      raise exception 'discount_item_invalid' using errcode = '22023', detail = 'discount_item_invalid';
+    end if;
+  elsif new.amount < 0 then
+    raise exception 'amount_invalid' using errcode = '22023', detail = 'amount_invalid';
+  end if;
+  return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."guard_transaction_item_discount"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."handle_new_auth_user"() RETURNS "trigger"
@@ -5285,6 +5339,10 @@ begin
 
   insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
   values (p_ledger_id,null,'expense','税费','tax','#FDE68A','consumption_tax',99998,p_user_id,p_user_id)
+  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+
+  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
+  values (p_ledger_id,null,'expense','优惠抵扣','coupon','#FDE68A','discount',99997,p_user_id,p_user_id)
   on conflict (ledger_id,system_key) where system_key is not null do nothing;
 
   perform set_config('app.allow_system_category_write', 'false', true);
@@ -7140,13 +7198,22 @@ group_rows as (
           where sr.record_id = mi.record_id
       )
 ),
+discount_items as (
+    -- #835：逐明细统计时，「优惠抵扣」明细记为负数支出，不当成收入。
+    select mi.item_id
+    from matched_items mi
+    where mi.category_system_key = 'discount'
+),
 group_rows_per_record as (
     -- 只在每笔、每组内分别累计收入与支出：逐明细及持有人混合收支不可净额化。
     select gr.key, gr.record_id, max(gr.transaction_at) as latest_at,
            count(distinct gr.item_id) as item_count,
-           sum(case when gr.signed_amount > 0 then gr.signed_amount else 0 end) as raw_income,
-           sum(case when gr.signed_amount < 0 then -gr.signed_amount else 0 end) as raw_expense
+           sum(case when di.item_id is not null then 0
+                    when gr.signed_amount > 0 then gr.signed_amount else 0 end) as raw_income,
+           sum(case when di.item_id is not null then -gr.signed_amount
+                    when gr.signed_amount < 0 then -gr.signed_amount else 0 end) as raw_expense
     from group_rows gr
+    left join discount_items di on di.item_id = gr.item_id
     group by gr.key, gr.record_id
 ),
 group_rows_converted as (
@@ -11554,7 +11621,7 @@ begin
             from public.category c
             where c.id = v_category_id
               and c.ledger_id = p_ledger_id
-              and (c.parent_id is not null or c.system_key = 'consumption_tax')
+              and (c.parent_id is not null or c.system_key in ('consumption_tax', 'discount'))
               and c.type in ('expense', 'income')
               and (
                   c.is_archived = false
@@ -11730,6 +11797,8 @@ begin
         );
     end loop;
 
+    set constraints public.validate_transaction_record_discount immediate;
+    set constraints public.validate_transaction_record_discount deferred;
     set constraints public.validate_transaction_record_payments immediate;
     set constraints public.validate_transaction_record_payments deferred;
 end;
@@ -12457,7 +12526,7 @@ begin
         where c.id = v_item_category_id
           and c.ledger_id = p_ledger_id
           and c.is_archived = false
-          and (c.parent_id is not null or c.system_key = 'consumption_tax')
+          and (c.parent_id is not null or c.system_key in ('consumption_tax', 'discount'))
           and c.type in ('expense', 'income');
 
         if v_item_category_type is null then
@@ -12563,6 +12632,8 @@ begin
         end loop;
     end if;
 
+    set constraints public.validate_transaction_record_discount immediate;
+    set constraints public.validate_transaction_record_discount deferred;
     set constraints public.validate_transaction_record_payments immediate;
     set constraints public.validate_transaction_record_payments deferred;
 
@@ -13711,6 +13782,37 @@ $$;
 ALTER FUNCTION "public"."validate_transaction_record"() OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."validate_transaction_record_discount"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+  v_record_id uuid := coalesce(new.transaction_record_id, old.transaction_record_id);
+  v_ledger_id uuid := coalesce(new.ledger_id, old.ledger_id);
+begin
+  if exists (
+    select 1
+      from public.transaction_item ti
+      join public.category c on c.id = ti.category_id and c.ledger_id = ti.ledger_id
+     where ti.transaction_record_id = v_record_id and ti.ledger_id = v_ledger_id
+       and c.system_key = 'discount'
+  ) and (
+    select coalesce(sum(ti.amount), 0)
+      from public.transaction_item ti
+      join public.category c on c.id = ti.category_id and c.ledger_id = ti.ledger_id
+     where ti.transaction_record_id = v_record_id and ti.ledger_id = v_ledger_id
+       and c.type = 'expense'
+  ) < 0 then
+    raise exception 'discount_exceeds_expense' using errcode = '22023', detail = 'discount_exceeds_expense';
+  end if;
+  return null;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."validate_transaction_record_discount"() OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."validate_transaction_record_payments"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -14464,7 +14566,7 @@ CREATE TABLE IF NOT EXISTS "public"."category" (
     CONSTRAINT "category_icon_name_check" CHECK ((("icon_name" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::"text") AND ("length"("icon_name") <= 100))),
     CONSTRAINT "category_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
     CONSTRAINT "category_parent_not_self_check" CHECK ((("parent_id" IS NULL) OR ("parent_id" <> "id"))),
-    CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'transfer_fee'::"text", 'consumption_tax'::"text"]))),
+    CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'transfer_fee'::"text", 'consumption_tax'::"text", 'discount'::"text"]))),
     CONSTRAINT "category_type_check" CHECK (("type" = ANY (ARRAY['expense'::"text", 'income'::"text"])))
 );
 
@@ -14797,9 +14899,7 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_item" (
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "special_status" "public"."transaction_item_special_status",
     "manually_settled" boolean DEFAULT false NOT NULL,
-    CONSTRAINT "transaction_item_amount_check" CHECK (("amount" >= (0)::numeric)),
     CONSTRAINT "transaction_item_discount_amount_check" CHECK (("discount_amount" >= (0)::numeric)),
-    CONSTRAINT "transaction_item_discount_not_greater_than_amount_check" CHECK (("discount_amount" <= "amount")),
     CONSTRAINT "transaction_item_note_check" CHECK ((("note" IS NULL) OR ("length"("note") <= 1000)))
 );
 
@@ -14987,7 +15087,10 @@ CREATE OR REPLACE VIEW "public"."transaction_item_with_refund" WITH ("security_i
     (EXISTS ( SELECT 1
            FROM "public"."transaction_item_reimbursement_link" "link"
           WHERE (("link"."ledger_id" = "ti"."ledger_id") AND (("link"."target_expense_item_id" = "ti"."id") OR ("link"."reimbursement_income_item_id" = "ti"."id"))))) AS "has_reimbursement_link",
-    GREATEST(("ti"."amount" - COALESCE("offsets"."applied_amount", (0)::numeric)), (0)::numeric) AS "business_net_amount",
+        CASE
+            WHEN ("ti"."amount" < (0)::numeric) THEN "ti"."amount"
+            ELSE GREATEST(("ti"."amount" - COALESCE("offsets"."applied_amount", (0)::numeric)), (0)::numeric)
+        END AS "business_net_amount",
     COALESCE("offsets"."reimbursed_amount", (0)::numeric) AS "reimbursement_amount"
    FROM ("public"."transaction_item" "ti"
      LEFT JOIN LATERAL ( WITH "targets" AS (
@@ -15062,10 +15165,10 @@ CREATE OR REPLACE VIEW "public"."transaction_item_with_refund_and_manual_settlem
     "item_view"."reimbursement_amount",
     "target_item"."manually_settled",
         CASE
-            WHEN ("target_category"."type" = 'expense'::"text") THEN (("item_view"."amount" - COALESCE("item_view"."refunded_amount", (0)::numeric)) - COALESCE("item_view"."reimbursement_amount", (0)::numeric))
+            WHEN (("target_category"."type" = 'expense'::"text") AND ("item_view"."amount" >= (0)::numeric)) THEN (("item_view"."amount" - COALESCE("item_view"."refunded_amount", (0)::numeric)) - COALESCE("item_view"."reimbursement_amount", (0)::numeric))
             ELSE NULL::numeric
         END AS "remaining_offset_amount",
-    COALESCE((("target_category"."type" = 'expense'::"text") AND (((("item_view"."amount" - COALESCE("item_view"."refunded_amount", (0)::numeric)) - COALESCE("item_view"."reimbursement_amount", (0)::numeric)) <= (0)::numeric) OR (("target_item"."manually_settled" IS TRUE) AND ((COALESCE("item_view"."refunded_amount", (0)::numeric) + COALESCE("item_view"."reimbursement_amount", (0)::numeric)) > (0)::numeric)))), false) AS "is_settled"
+    COALESCE((("target_category"."type" = 'expense'::"text") AND ("item_view"."amount" >= (0)::numeric) AND (((("item_view"."amount" - COALESCE("item_view"."refunded_amount", (0)::numeric)) - COALESCE("item_view"."reimbursement_amount", (0)::numeric)) <= (0)::numeric) OR (("target_item"."manually_settled" IS TRUE) AND ((COALESCE("item_view"."refunded_amount", (0)::numeric) + COALESCE("item_view"."reimbursement_amount", (0)::numeric)) > (0)::numeric)))), false) AS "is_settled"
    FROM (("public"."transaction_item_with_refund" "item_view"
      JOIN "public"."transaction_item" "target_item" ON ((("target_item"."id" = "item_view"."id") AND ("target_item"."ledger_id" = "item_view"."ledger_id"))))
      LEFT JOIN "public"."category" "target_category" ON ((("target_category"."id" = "target_item"."category_id") AND ("target_category"."ledger_id" = "target_item"."ledger_id"))));
@@ -15847,6 +15950,18 @@ CREATE OR REPLACE TRIGGER "enqueue_deleted_transaction_attachment" AFTER DELETE 
 
 
 
+CREATE OR REPLACE TRIGGER "guard_discount_link_target" BEFORE INSERT OR UPDATE ON "public"."transaction_item_refund_link" FOR EACH ROW EXECUTE FUNCTION "public"."guard_discount_link_target"();
+
+
+
+CREATE OR REPLACE TRIGGER "guard_discount_link_target" BEFORE INSERT OR UPDATE ON "public"."transaction_item_reimbursement_link" FOR EACH ROW EXECUTE FUNCTION "public"."guard_discount_link_target"();
+
+
+
+CREATE OR REPLACE TRIGGER "guard_transaction_item_discount" BEFORE INSERT OR UPDATE OF "amount", "category_id", "special_status", "manually_settled" ON "public"."transaction_item" FOR EACH ROW EXECUTE FUNCTION "public"."guard_transaction_item_discount"();
+
+
+
 CREATE OR REPLACE TRIGGER "import_job_capture_activity" AFTER UPDATE OF "finished_at", "undone_at" ON "public"."import_job" FOR EACH ROW EXECUTE FUNCTION "public"."capture_import_job_activity"();
 
 
@@ -16108,6 +16223,10 @@ CREATE OR REPLACE TRIGGER "transaction_record_sync_recurring_occurrence" AFTER U
 
 
 CREATE OR REPLACE TRIGGER "transaction_record_validate" BEFORE INSERT OR UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."validate_transaction_record"();
+
+
+
+CREATE CONSTRAINT TRIGGER "validate_transaction_record_discount" AFTER INSERT OR DELETE OR UPDATE OF "amount", "category_id" ON "public"."transaction_item" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION "public"."validate_transaction_record_discount"();
 
 
 
@@ -18045,6 +18164,10 @@ REVOKE ALL ON FUNCTION "public"."validate_transaction_item_reimbursement_link"()
 
 
 REVOKE ALL ON FUNCTION "public"."validate_transaction_item_special_status"() FROM PUBLIC;
+
+
+
+REVOKE ALL ON FUNCTION "public"."validate_transaction_record_discount"() FROM PUBLIC;
 
 
 

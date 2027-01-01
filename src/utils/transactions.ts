@@ -61,6 +61,13 @@ export function formatSignedNumber(amount: string) {
   return value >= 0 ? `+${abs}` : `-${abs}`;
 }
 
+/**
+ * 库里的明细金额转成表单、导出与接口用的金额：「优惠抵扣」（#835）在库里是负数，对外一律用正数。
+ */
+export function toEntryItemAmount(amount: string) {
+  return amount.trim().replace(/^-/, "");
+}
+
 export function hasBusinessNetAmountOffset(
   amount: string,
   businessNetAmount?: string | null,

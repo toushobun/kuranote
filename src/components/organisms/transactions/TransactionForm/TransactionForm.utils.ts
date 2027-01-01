@@ -29,6 +29,12 @@ export function sumAmountTexts(amounts: readonly (string | undefined)[]) {
   return Number(total.toFixed(decimals));
 }
 
+/** 正数金额文本取负，用于把「优惠抵扣」从合计里减去。 */
+export function negateAmountText(amount: string) {
+  const text = amount.trim();
+  return text && !text.startsWith("-") ? `-${text}` : text;
+}
+
 /**
  * 明细的业务金额合计（原支出最多抵到零，退款 / 报销超出部分计入收入）：
  * 标准记账的汇总与小票的净额共用同一口径。`hasBusinessOffset` 为有明细存在核销。
@@ -37,6 +43,8 @@ export function sumTransactionItemBusinessTotals(
   items: readonly {
     amount: string;
     businessNetAmount?: string;
+    /** 「优惠抵扣」明细（#835）：金额为正数，从支出里减去。 */
+    discount?: boolean;
     type: TransactionType;
   }[],
 ) {
@@ -44,7 +52,11 @@ export function sumTransactionItemBusinessTotals(
     sumAmountTexts(
       items
         .filter((item) => item.type === type)
-        .map((item) => item.businessNetAmount ?? item.amount),
+        .map((item) =>
+          item.discount
+            ? negateAmountText(item.amount)
+            : (item.businessNetAmount ?? item.amount),
+        ),
     );
   return {
     businessExpenseTotal: total("expense"),

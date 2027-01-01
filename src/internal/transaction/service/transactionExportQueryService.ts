@@ -5,6 +5,7 @@ import type {
 } from "internal/transaction/entity/transactionExportRecord";
 import type { TransactionIncomeLinkRepository } from "internal/transaction/repository/transactionIncomeLinkRepository";
 import { chunkArray } from "utils/collections";
+import { toEntryItemAmount } from "utils/transactions";
 import type { AttachmentStorageRepository } from "internal/transaction/repository/attachmentStorageRepository";
 import { transactionAttachmentMessages } from "config/transactionAttachmentMessages";
 import { transactionLoadErrorMessages } from "internal/transaction/errors";
@@ -217,7 +218,7 @@ export function createTransactionExportQueryService({
                 type: "normal",
                 items: recordItems.map((item) => ({
                   categoryId: item.category_id,
-                  amount: item.amount,
+                  amount: toEntryItemAmount(item.amount),
                   ...(item.id ? { id: item.id } : {}),
                   ...(item.special_status
                     ? { pendingReimbursement: true }

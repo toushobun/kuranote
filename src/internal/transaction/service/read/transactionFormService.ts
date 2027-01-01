@@ -43,7 +43,10 @@ import {
   getRecordMetaUserIds,
 } from "internal/transaction/util/buildTransactionRecordMeta";
 import { requireItemAccountId } from "internal/transaction/util/grouping/recordAccounts";
-import { hasBusinessNetAmountOffset } from "utils/transactions";
+import {
+  hasBusinessNetAmountOffset,
+  toEntryItemAmount,
+} from "utils/transactions";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 
 type TransactionFormReadDependencies =
@@ -436,7 +439,10 @@ async function buildEditTransactionView<
                 targetCurrency: entry.targetCurrency,
               }))
           : [];
-        const amount = formatEditableAmount(item.amount, currency);
+        const amount = formatEditableAmount(
+          toEntryItemAmount(item.amount),
+          currency,
+        );
         const businessNetAmount = hasBusinessNetAmountOffset(
           item.amount,
           item.business_net_amount,
