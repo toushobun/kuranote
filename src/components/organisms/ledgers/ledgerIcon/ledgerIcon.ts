@@ -14,15 +14,15 @@ type LedgerIconOption = {
 const ledgerIconOptions: readonly LedgerIconOption[] = [
   {
     icon: HomeRoundedIcon,
-    keyword: translate("ledgerIcon.ledgerIconOptions.item0.keyword"),
+    keyword: translate("ledgerIcon.keywords.home"),
   },
   {
     icon: ChildCareRoundedIcon,
-    keyword: translate("ledgerIcon.ledgerIconOptions.item1.keyword"),
+    keyword: translate("ledgerIcon.keywords.childCare"),
   },
   {
     icon: LuggageRoundedIcon,
-    keyword: translate("ledgerIcon.ledgerIconOptions.item2.keyword"),
+    keyword: translate("ledgerIcon.keywords.travel"),
   },
 ];
 

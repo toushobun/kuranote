@@ -1,9 +1,16 @@
 import type { CategoryType } from "internal/category";
 import type { ActionState, ServerAction } from "types/actions";
+import { translate } from "i18n/translate";
 
 export const categoryTypeOptions = [
-  { label: "支出", value: "expense" },
-  { label: "收入", value: "income" },
+  {
+    label: translate("categoryTypes.categoryTypeOptions.expense.label"),
+    value: "expense",
+  },
+  {
+    label: translate("categoryTypes.categoryTypeOptions.income.label"),
+    value: "income",
+  },
 ] as const satisfies ReadonlyArray<{
   label: string;
   value: CategoryType;

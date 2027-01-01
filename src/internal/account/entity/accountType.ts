@@ -1,3 +1,5 @@
+import { translate } from "i18n/translate";
+
 export const accountTypes = [
   "cash",
   "bank",
@@ -10,11 +12,26 @@ export type AccountType = (typeof accountTypes)[number];
 
 /** 账户类型的中文标签：账户页面与数据导入导出共用这一份。 */
 export const accountTypeOptions = [
-  { label: "现金", value: "cash" },
-  { label: "银行卡", value: "bank" },
-  { label: "信用卡", value: "credit_card" },
-  { label: "电子钱包", value: "e_money" },
-  { label: "其他", value: "other" },
+  {
+    label: translate("accountType.accountTypeOptions.cash.label"),
+    value: "cash",
+  },
+  {
+    label: translate("accountType.accountTypeOptions.bank.label"),
+    value: "bank",
+  },
+  {
+    label: translate("accountType.accountTypeOptions.credit_card.label"),
+    value: "credit_card",
+  },
+  {
+    label: translate("accountType.accountTypeOptions.e_money.label"),
+    value: "e_money",
+  },
+  {
+    label: translate("accountType.accountTypeOptions.other.label"),
+    value: "other",
+  },
 ] as const satisfies readonly { label: string; value: AccountType }[];
 
 /** 导入说明与校验错误里列出的全部账户类型名称。 */

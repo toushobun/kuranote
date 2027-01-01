@@ -367,8 +367,8 @@ function getNoLedgerWelcomeText(hasSetupInProgress: boolean) {
 
   return {
     emoji: null,
-    subtitle: "创建账本后，就可以开始了",
-    title: "先创建你的第一个账本",
+    subtitle: translate("homeGreeting.noLedger.subtitle"),
+    title: translate("homeGreeting.noLedger.title"),
   };
 }
 
@@ -400,21 +400,21 @@ function DashboardIncomeExpenseSummary({
         <DashboardSummaryPill
           color={incomeColor}
           isPlaceholder={!hasLedger}
-          label="本月收入"
+          label={translate("dashboardUi.Dashboard.monthIncome")}
           currency={currency}
           value={income}
         />
         <DashboardSummaryPill
           color={expenseColor}
           isPlaceholder={!hasLedger}
-          label="本月支出"
+          label={translate("dashboardUi.Dashboard.monthExpense")}
           currency={currency}
           value={expense}
         />
         <DashboardSummaryPill
           color={balanceColor}
           isPlaceholder={!hasLedger}
-          label="本月结余"
+          label={translate("dashboardUi.Dashboard.monthBalance")}
           currency={currency}
           value={balance}
         />
@@ -498,13 +498,13 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
       href: routePaths.recurring,
       icon: <EventRepeatRoundedIcon fontSize="small" />,
       id: "recurring-entry",
-      label: "定期记账",
+      label: translate("dashboardUi.Dashboard.recurring"),
       requiresLedger: true,
     },
     {
       icon: <CameraAltRoundedIcon fontSize="small" />,
       id: "photo-entry",
-      label: "拍照记账",
+      label: translate("dashboardUi.Dashboard.photoEntry"),
       onPhotoSelect: hasLedger
         ? (file) => {
             setPendingReceiptPhoto(file);
@@ -528,7 +528,7 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
     {
       icon: <AddRoundedIcon fontSize="small" />,
       id: "coming-soon-2",
-      label: "敬请期待",
+      label: translate("dashboardUi.Dashboard.comingSoon"),
     },
   ];
 
@@ -573,7 +573,7 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
               </Typography>
               {shouldShowLedgerCaption ? (
                 <Typography sx={{ color: secondaryText, fontSize: 10 }}>
-                  需先创建账本
+                  {translate("dashboardUi.Dashboard.needsLedger")}
                 </Typography>
               ) : null}
             </Stack>

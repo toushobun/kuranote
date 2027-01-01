@@ -1,4 +1,5 @@
 import type { TransactionEntryMethod } from "types/transactions";
+import { translate } from "i18n/translate";
 
 export const routePaths = {
   accounts: "/accounts",
@@ -81,12 +82,24 @@ export type LedgerSwitchResultValue =
 
 export const bottomNavigationRouteGroups = {
   left: [
-    { href: routePaths.dashboard, label: "首页" },
-    { href: routePaths.transactions, label: "明细" },
+    {
+      href: routePaths.dashboard,
+      label: translate("navigation.dashboard"),
+    },
+    {
+      href: routePaths.transactions,
+      label: translate("navigation.transactions"),
+    },
   ],
   right: [
-    { href: routePaths.statistics, label: "统计" },
-    { href: routePaths.settings, label: "我的" },
+    {
+      href: routePaths.statistics,
+      label: translate("navigation.statistics"),
+    },
+    {
+      href: routePaths.settings,
+      label: translate("navigation.settings"),
+    },
   ],
 } as const;
 

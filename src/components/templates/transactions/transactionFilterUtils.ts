@@ -11,21 +11,28 @@ import {
   specialStatusFilterOptions,
 } from "./transactionFilterConfig";
 import { formatDateRangeLabel } from "./transactionFilterDates";
+import { translate } from "i18n/translate";
 
 export function getGroupDisplayLabel(groupBy: TransactionGroupBy) {
   const labelByGroup: Record<TransactionGroupBy, string> = {
-    account: "按账户显示",
-    category: "按小分类显示",
-    day: "按日显示",
-    holder: "按持有人显示",
-    member: `按${memberFilterLabel}显示`,
-    merchant: "按商家显示",
-    month: "按月显示",
-    parentCategory: "按大分类显示",
-    quarter: "按季显示",
-    week: "按周显示",
-    year: "按年显示",
-    specialStatus: "按特殊状态显示",
+    account: translate("transactionUi.transactionFilterUtils.account"),
+    category: translate("transactionUi.transactionFilterUtils.category"),
+    day: translate("transactionUi.transactionFilterUtils.day"),
+    holder: translate("transactionUi.transactionFilterUtils.holder"),
+    member: translate("transactionUi.transactionFilterUtils.member", {
+      memberFilterLabel,
+    }),
+    merchant: translate("transactionUi.transactionFilterUtils.merchant"),
+    month: translate("transactionUi.transactionFilterUtils.month"),
+    parentCategory: translate(
+      "transactionUi.transactionFilterUtils.parentCategory",
+    ),
+    quarter: translate("transactionUi.transactionFilterUtils.quarter"),
+    week: translate("transactionUi.transactionFilterUtils.week"),
+    year: translate("transactionUi.transactionFilterUtils.year"),
+    specialStatus: translate(
+      "transactionUi.transactionFilterUtils.specialStatus",
+    ),
   };
 
   return labelByGroup[groupBy];

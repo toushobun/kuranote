@@ -5,6 +5,11 @@ export const homeGreeting = {
     subtitle: "每一笔小票都是生活的线索",
     title: "今天也来记一笔吧",
   },
+  /** 还没有账本时首页大标题。 */
+  noLedger: {
+    subtitle: "创建账本后，就可以开始了",
+    title: "先创建你的第一个账本",
+  },
   monthStartGreeting: {
     emoji: "🌱",
     subtitle: "慢慢来，一笔一笔记",

@@ -18,14 +18,22 @@ export function formatDueDateShort(isoDate: string) {
 /** 「12月28日（周一）」，不是今年时带年份。 */
 export function formatDueDateLong(isoDate: string, currentYear: number) {
   const [year, month, day] = isoDate.split("-").map(Number);
-  const prefix = year === currentYear ? "" : `${year}年`;
-  return `${prefix}${month}月${day}日（${weekdayOf(isoDate)}）`;
+  const prefix =
+    year === currentYear
+      ? ""
+      : translate("dateTime.year", { year: String(year) });
+  return translate("format.recurringFormat.dueDateLong", {
+    prefix,
+    month: String(month),
+    day: String(day),
+    weekday: weekdayOf(isoDate),
+  });
 }
 
 function dayLabel(day: number | null) {
   return day === null || day === recurringMonthEndDay
     ? translate("recurring.monthEnd")
-    : `${day} 日`;
+    : translate("format.recurringFormat.dayOfMonth", { day: String(day) });
 }
 
 /** 编辑页「日期」一行：不含重复频率。 */
@@ -40,7 +48,10 @@ export function formatScheduleDate(schedule: RecurringSchedule) {
     schedule.frequency === "weekly"
       ? weekdayLabel(schedule.weekday ?? 1)
       : schedule.frequency === "yearly"
-        ? `${schedule.month ?? 1} 月 ${dayLabel(schedule.dayOfMonth)}`
+        ? translate("format.recurringFormat.monthAndDay", {
+            day: dayLabel(schedule.dayOfMonth),
+            month: String(schedule.month ?? 1),
+          })
         : dayLabel(schedule.dayOfMonth);
   return schedule.holidayShift === "none"
     ? date

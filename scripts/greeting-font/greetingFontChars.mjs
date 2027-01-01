@@ -10,7 +10,6 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const sourceFiles = [
   "src/i18n/messages/zh-CN/homeGreeting.ts",
   "src/i18n/messages/zh-CN/ledgerSetup.ts",
-  "src/components/templates/dashboard/Dashboard.tsx",
 ];
 
 function holidayNames() {

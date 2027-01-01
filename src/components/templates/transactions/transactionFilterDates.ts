@@ -2,6 +2,7 @@ import type { TransactionFilters } from "types/transactions";
 import { normalizeMonth, shiftMonth } from "utils/transactions";
 
 import type { TransactionFilterDatePreset } from "./transactionFilterConfig";
+import { translate } from "i18n/translate";
 
 type DateRange = Pick<TransactionFilters, "dateFrom" | "dateTo">;
 
@@ -43,14 +44,17 @@ export function formatDateRangeLabel({ dateFrom, dateTo }: DateRange) {
     const month = dateFrom.slice(0, 7);
     const wholeMonth = getMonthDateRange(month);
     if (wholeMonth.dateFrom === dateFrom && wholeMonth.dateTo === dateTo) {
-      return `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
+      return translate("dateTime.yearMonth", {
+        month: String(Number(month.slice(5))),
+        year: month.slice(0, 4),
+      });
     }
     const year = dateFrom.slice(0, 4);
     if (dateFrom === `${year}-01-01` && dateTo === `${year}-12-31`) {
-      return `${year}年`;
+      return translate("dateTime.year", { year });
     }
   }
-  return `${formatDate(dateFrom) ?? "开始"}〜${formatDate(dateTo) ?? "结束"}`;
+  return `${formatDate(dateFrom) ?? translate("transactionUi.transactionFilterDates.rangeStart")}〜${formatDate(dateTo) ?? translate("transactionUi.transactionFilterDates.rangeEnd")}`;
 }
 
 /** 某月（YYYY-MM）的第一天到最后一天。 */

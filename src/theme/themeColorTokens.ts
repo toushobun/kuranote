@@ -1,3 +1,5 @@
+import { translate } from "i18n/translate";
+
 export const themeColorKeys = [
   "jade",
   "aqua",
@@ -35,7 +37,7 @@ type ThemeColorToken = {
 
 export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
   jade: {
-    label: "翡翠绿",
+    label: translate("themeColor.themeColorTokens.jade.label"),
     accent: "#22a878",
     accentSoft: "#dff8eb",
     backgroundGradient: {
@@ -53,7 +55,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#1b805e",
   },
   aqua: {
-    label: "青碧",
+    label: translate("themeColor.themeColorTokens.aqua.label"),
     accent: "#20a9b1",
     accentSoft: "#dff8f8",
     backgroundGradient: {
@@ -71,7 +73,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#1b8086",
   },
   sky: {
-    label: "天空蓝",
+    label: translate("themeColor.themeColorTokens.sky.label"),
     accent: "#3f9ff4",
     accentSoft: "#e4f2ff",
     backgroundGradient: {
@@ -89,7 +91,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#2c79c0",
   },
   indigo: {
-    label: "靛青",
+    label: translate("themeColor.themeColorTokens.indigo.label"),
     accent: "#6977d8",
     accentSoft: "#eceeff",
     backgroundGradient: {
@@ -107,7 +109,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#505db3",
   },
   lavender: {
-    label: "薰衣草",
+    label: translate("themeColor.themeColorTokens.lavender.label"),
     accent: "#9a78df",
     accentSoft: "#f1ebff",
     backgroundGradient: {
@@ -125,7 +127,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#7a57b8",
   },
   magenta: {
-    label: "玫紫",
+    label: translate("themeColor.themeColorTokens.magenta.label"),
     accent: "#c86ac5",
     accentSoft: "#fae9f8",
     backgroundGradient: {
@@ -143,7 +145,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#a04b9c",
   },
   sakura: {
-    label: "粉樱",
+    label: translate("themeColor.themeColorTokens.sakura.label"),
     accent: "#f27fa6",
     accentSoft: "#ffeaf1",
     backgroundGradient: {
@@ -161,7 +163,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#be577b",
   },
   rose: {
-    label: "玫瑰红",
+    label: translate("themeColor.themeColorTokens.rose.label"),
     accent: "#e5576c",
     accentSoft: "#ffe8ec",
     backgroundGradient: {
@@ -179,7 +181,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#b13e51",
   },
   amber: {
-    label: "琥珀橙",
+    label: translate("themeColor.themeColorTokens.amber.label"),
     accent: "#e9a13a",
     accentSoft: "#fff1d9",
     backgroundGradient: {
@@ -197,7 +199,7 @@ export const themeColorTokens: Record<ThemeColorKey, ThemeColorToken> = {
     accountText: "#a6732a",
   },
   lime: {
-    label: "青柠",
+    label: translate("themeColor.themeColorTokens.lime.label"),
     accent: "#9bcf3e",
     accentSoft: "#eff9d6",
     backgroundGradient: {

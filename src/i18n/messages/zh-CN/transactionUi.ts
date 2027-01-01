@@ -75,4 +75,22 @@ export const transactionUi = {
   TransactionRow: {
     accountTransfer: "账户周转",
   },
+  transactionFilterUtils: {
+    account: "按账户显示",
+    category: "按小分类显示",
+    day: "按日显示",
+    holder: "按持有人显示",
+    member: "按{memberFilterLabel}显示",
+    merchant: "按商家显示",
+    month: "按月显示",
+    parentCategory: "按大分类显示",
+    quarter: "按季显示",
+    week: "按周显示",
+    year: "按年显示",
+    specialStatus: "按特殊状态显示",
+  },
+  transactionFilterDates: {
+    rangeStart: "开始",
+    rangeEnd: "结束",
+  },
 } as const;

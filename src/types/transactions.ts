@@ -13,6 +13,7 @@ import type {
 import type { ThemeColorKey } from "theme/themeColorTokens";
 import type { ActionState } from "types/actions";
 import type { MerchantTag } from "types/merchants";
+import { translate } from "i18n/translate";
 
 /** errorCode 仅承载前端需要分支的稳定业务码；errorKey 仍是每次失败生成的随机值。 */
 export type TransactionActionState = ActionState & {
@@ -36,8 +37,14 @@ export type TransactionStateAction = (
 ) => Promise<TransactionActionState>;
 
 export const transactionTypeOptions = [
-  { label: "支出", value: "expense" },
-  { label: "收入", value: "income" },
+  {
+    label: translate("transactionTypes.transactionTypeOptions.expense.label"),
+    value: "expense",
+  },
+  {
+    label: translate("transactionTypes.transactionTypeOptions.income.label"),
+    value: "income",
+  },
 ] as const;
 
 export type { TransactionBusinessStatus };
