@@ -1,6 +1,7 @@
+import { translate } from "i18n/translate";
 export const sharedErrorMessages = {
-  authRequired: "请先登录。",
-  internalError: "服务器发生未知错误，请稍后重试。",
-  originInvalid: "请求来源无效。",
-  validationInvalid: "请求参数无效。",
+  authRequired: translate("sharedErrors.sharedError.authRequired"),
+  internalError: translate("sharedErrors.sharedError.internalError"),
+  originInvalid: translate("sharedErrors.sharedError.originInvalid"),
+  validationInvalid: translate("sharedErrors.sharedError.validationInvalid"),
 } as const;

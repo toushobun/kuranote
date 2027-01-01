@@ -1,6 +1,7 @@
 import type { LedgerSetupTemplate } from "internal/ledger/entity/ledgerSetupTemplate/ledgerSetupTemplate";
 import type { LedgerSetupDraft } from "internal/ledger/schema/ledgerSetupDraft";
 import { ConflictError } from "internal/shared/errors/appError";
+import { translate } from "i18n/translate";
 
 export const ledgerSetupErrorCodes = {
   hasMembers: "setup_has_members",
@@ -22,23 +23,45 @@ export type LedgerSetupErrorCode =
   (typeof ledgerSetupErrorCodes)[keyof typeof ledgerSetupErrorCodes];
 
 export const ledgerSetupErrorMessages: Record<LedgerSetupErrorCode, string> = {
-  [ledgerSetupErrorCodes.hasMembers]:
-    "该账本已有其他成员或邀请，无法放弃创建。",
-  [ledgerSetupErrorCodes.hasTransactions]: "该账本已有交易数据，无法放弃创建。",
-  [ledgerSetupErrorCodes.regionMismatch]:
-    "生活地区已变更，请重新确认创建进度。",
-  [ledgerSetupErrorCodes.regionRequired]: "请选择你主要生活的地区。",
-  [ledgerSetupErrorCodes.draftInvalid]: "创建进度格式不正确，请重新操作。",
-  [ledgerSetupErrorCodes.draftTooLarge]: "创建进度内容过多，请减少选择后重试。",
-  [ledgerSetupErrorCodes.inProgressExists]:
-    "你有一个账本还没创建完，请先继续创建。",
-  [ledgerSetupErrorCodes.notFound]: "创建中的账本不存在或无法访问。",
-  [ledgerSetupErrorCodes.notInProgress]: "该账本已完成创建。",
-  [ledgerSetupErrorCodes.payloadInvalid]: "创建内容不正确，请返回检查后重试。",
-  [ledgerSetupErrorCodes.stepInvalid]: "创建步骤不正确，请重新操作。",
-  [ledgerSetupErrorCodes.conflict]:
-    "账本草稿已在其他页面修改，请保留本页输入并重新打开最新进度后重试。",
-  [ledgerSetupErrorCodes.templateOutdated]: "预设内容已更新，请重新确认。",
+  [ledgerSetupErrorCodes.hasMembers]: translate(
+    "ledgerSetupErrors.ledgerSetupError.hasMembers",
+  ),
+  [ledgerSetupErrorCodes.hasTransactions]: translate(
+    "ledgerSetupErrors.ledgerSetupError.hasTransactions",
+  ),
+  [ledgerSetupErrorCodes.regionMismatch]: translate(
+    "ledgerSetupErrors.ledgerSetupError.regionMismatch",
+  ),
+  [ledgerSetupErrorCodes.regionRequired]: translate(
+    "ledgerSetupErrors.ledgerSetupError.regionRequired",
+  ),
+  [ledgerSetupErrorCodes.draftInvalid]: translate(
+    "ledgerSetupErrors.ledgerSetupError.draftInvalid",
+  ),
+  [ledgerSetupErrorCodes.draftTooLarge]: translate(
+    "ledgerSetupErrors.ledgerSetupError.draftTooLarge",
+  ),
+  [ledgerSetupErrorCodes.inProgressExists]: translate(
+    "ledgerSetupErrors.ledgerSetupError.inProgressExists",
+  ),
+  [ledgerSetupErrorCodes.notFound]: translate(
+    "ledgerSetupErrors.ledgerSetupError.notFound",
+  ),
+  [ledgerSetupErrorCodes.notInProgress]: translate(
+    "ledgerSetupErrors.ledgerSetupError.notInProgress",
+  ),
+  [ledgerSetupErrorCodes.payloadInvalid]: translate(
+    "ledgerSetupErrors.ledgerSetupError.payloadInvalid",
+  ),
+  [ledgerSetupErrorCodes.stepInvalid]: translate(
+    "ledgerSetupErrors.ledgerSetupError.stepInvalid",
+  ),
+  [ledgerSetupErrorCodes.conflict]: translate(
+    "ledgerSetupErrors.ledgerSetupError.conflict",
+  ),
+  [ledgerSetupErrorCodes.templateOutdated]: translate(
+    "ledgerSetupErrors.ledgerSetupError.templateOutdated",
+  ),
 };
 
 export class LedgerSetupTemplateOutdatedError extends ConflictError {
@@ -55,15 +78,25 @@ export class LedgerSetupTemplateOutdatedError extends ConflictError {
 
 /** 创建中账本与向导数据读取查询失败时的文案。 */
 export const ledgerSetupLoadErrorMessages = {
-  defaultCategoriesLoadFailed: "默认分类加载失败，请稍后重试。",
+  defaultCategoriesLoadFailed: translate(
+    "ledgerSetupErrors.ledgerSetupLoadError.defaultCategoriesLoadFailed",
+  ),
   /** 第 6 步「邀请成员」读取待邀请成员与待接受邀请失败。 */
-  inviteMembersLoadFailed: "邀请成员加载失败，请稍后重试。",
-  loadFailed: "创建中的账本加载失败，请稍后重试。",
+  inviteMembersLoadFailed: translate(
+    "ledgerSetupErrors.ledgerSetupLoadError.inviteMembersLoadFailed",
+  ),
+  loadFailed: translate("ledgerSetupErrors.ledgerSetupLoadError.loadFailed"),
 } as const;
 
 /** 创建中账本写入查询失败时的文案。 */
 export const ledgerSetupWriteErrorMessages = {
-  abandonFailed: "放弃创建失败，请稍后重试。",
-  completeFailed: "账本创建完成失败，请稍后重试。",
-  draftSaveFailed: "创建进度保存失败，请稍后重试。",
+  abandonFailed: translate(
+    "ledgerSetupErrors.ledgerSetupWriteError.abandonFailed",
+  ),
+  completeFailed: translate(
+    "ledgerSetupErrors.ledgerSetupWriteError.completeFailed",
+  ),
+  draftSaveFailed: translate(
+    "ledgerSetupErrors.ledgerSetupWriteError.draftSaveFailed",
+  ),
 } as const;

@@ -1,0 +1,128 @@
+export const transactionErrors = {
+  transactionPayment: {
+    paymentAccountDuplicate: "同一笔记录不能重复选择相同账户。",
+    paymentAmountRequired: "选择多个账户时，每个账户的金额都必须填写。",
+    paymentCurrencyMismatch: "多个账户的币种必须一致。",
+    paymentMultiAccountDisabled:
+      "本账本未开启多账户付款，请在账本设置中开启后再选择多个账户。",
+    paymentMultiAccountNotAllowed:
+      "多个账户时，收入和支出不能混在一起，账户收付方向须与明细一致。",
+    paymentTotalMismatch: "账户金额合计必须等于明细合计。",
+  },
+  transactionValidationError: {
+    accountInvalid: "账户指定不正确。",
+    amountInvalid: "金额不能为负数，且最多两位小数。",
+    transferFeeAmountInvalid: "手续费金额无效，请按转出账户币种重新输入。",
+    categoryInvalid: "分类指定不正确。",
+    dateInvalid: "发生时间不正确。",
+    merchantInvalid: "商家指定不正确。",
+    noteTooLong: "备注不能超过 2000 个字符。",
+    itemNoteTooLong: "明细备注不能超过 {transactionItemNoteMaxLength} 个字符。",
+    refundLinkInvalid: "退款关联的支出明细不正确。",
+    reimbursementLinkInvalid: "报销目标明细不正确。",
+    specialStatusInvalid:
+      "特殊状态不正确；待报销只能用于支出明细，结清状态只能由有效退款或报销核销自动派生。",
+    typeInvalid: "记账类型不正确。",
+  },
+  transactionTargetError: {
+    updateInvalid: "编辑对象不正确。",
+    voidInvalid: "删除对象不正确。",
+  },
+  transactionAccessError: {
+    itemNotFound: "交易明细不存在或已删除。",
+    operationFailed: "交易操作失败，请稍后重试。",
+    permissionDenied: "没有权限执行此交易操作。",
+    recordNotFound: "交易记录不存在或已删除。",
+  },
+  transactionWriteError: {
+    accountInvalid: "账户信息不正确，请确认后重试。",
+    amountInvalid: "金额格式不正确，请确认后重试。",
+    transferFeeAmountInvalid: "手续费金额无效，请按转出账户币种重新输入。",
+    categoryInvalid: "分类信息不正确，请确认后重试。",
+    dateInvalid: "交易时间不正确，请确认后重试。",
+    incomeLinkCategoryInvalid: "只有收入明细才能关联报销或退款。",
+    incomeLinkConflict: "同一个收入明细不能同时作为退款来源和报销来源。",
+    incomeLinksCreateOnly: "报销关联只能在新建收入交易时设置。",
+    inputInvalid: "交易内容不正确，请确认后重试。",
+    itemsInvalid: "交易明细不正确，请确认后重试。",
+    linkedEditForbidden: "已有关联报销或退款的交易暂不能修改或作废。",
+    merchantInvalid: "商家信息不正确，请确认后重试。",
+    linkExchangeRateMissing: "暂无汇率，无法关联不同币种的原支出。",
+    refundAllocationInvalid: "退款金额不正确，请重新选择退款明细。",
+    refundedItemInvalid: "退款关联的支出明细无效，请重新选择。",
+    refundLinkConstraintInvalid: "退款关联的金额或明细不正确，请确认后重试。",
+    refundLinkDuplicate: "同一退款收入最多只能关联一条支出明细，请刷新后重试。",
+    reimbursementItemUnavailable:
+      "待报销明细已被处理或不属于当前账本，请刷新后重试。",
+    reimbursementLinkExists: "该支出仍有关联的报销收入，请先解除关联。",
+    typeInvalid: "交易类型不正确，请确认后重试。",
+  },
+  transactionSpecialStatusError: {
+    derivedStatusForbidden: "结算派生状态只能由有效退款或报销核销自动判定。",
+    disabled: "当前账本未启用特殊状态功能。",
+    incomeLinkConflict: "同一条收入明细不能同时作为报销和退款。",
+    incomeLinkIncomeOnly: "报销或退款关联只能设置在收入明细上。",
+    incomeLinkSystemCategoryRequired:
+      "退款必须使用系统分类「退款」、报销必须使用系统分类「报销」；普通收入不能使用系统分类。",
+    pendingReimbursementExpenseOnly: "待报销只能用于支出明细。",
+  },
+  transactionLoadError: {
+    dashboardSummaryLoadFailed: "本月收支汇总加载失败，请稍后重试。",
+    groupSummariesLoadFailed: "交易分组加载失败，请稍后重试。",
+    incomeLinksLoadFailed: "收入关联信息加载失败，请稍后重试。",
+    itemsLoadFailed: "交易明细加载失败，请稍后重试。",
+    linkedItemLoadFailed: "交易明细读取失败，请稍后重试。",
+    membersLoadFailed: "账本成员加载失败，请稍后重试。",
+    multiAccountPaymentSettingLoadFailed:
+      "账本多账户付款设置读取失败，请稍后重试。",
+    paymentsLoadFailed: "付款明细加载失败，请稍后重试。",
+    recordersLoadFailed: "交易记录人信息加载失败，请稍后重试。",
+    recordLoadFailed: "交易记录读取失败，请稍后重试。",
+    recordsLoadFailed: "交易记录加载失败，请稍后重试。",
+    specialStatusSettingLoadFailed: "账本特殊状态设置读取失败，请稍后重试。",
+  },
+  transactionLinkedEditError: {
+    targetInvalid: "这笔原支出已不能关联，请重新选择。",
+    deleteForbidden:
+      "该交易包含已关联的退款 / 报销明细，请先解除关联后再删除。",
+    inputInvalid: "关联编辑确认信息不正确，请刷新页面后重试。",
+    itemNotEditable: "该明细当前不属于可受控编辑的退款 / 报销关联。",
+    itemsInvalid: "交易明细不正确，请刷新页面后重试。",
+    itemVersionConflict: "交易明细已被其他操作更新，请刷新后重试。",
+    linkBroken: "分类或收支类型会破坏现有退款 / 报销关联。",
+    specialStatusLocked:
+      "待报销及已结算状态不能直接修改；如需改变业务关系，请先解除关联。",
+    unlinkRequired: "该修改会破坏现有退款 / 报销关联，请先解除关联后再修改。",
+    versionInvalid: "关联明细版本信息缺失或已过期，请刷新页面后重试。",
+  },
+  transactionActionError: {
+    createFailed: "交易新增失败，请稍后重试。",
+    transferUpdateFailed: "转账更新失败，请稍后重试。",
+    typeInvalid: "交易类型指定不正确，请刷新页面后重试。",
+    updateFailed: "交易更新失败，请稍后重试。",
+    voidFailed: "交易删除失败，请稍后重试。",
+  },
+  queuedTransactionError: {
+    inputInvalid: "上传内容不完整，请放弃这笔后重新记账。",
+    ledgerChanged: "这笔记录属于其他账本，请切换回原来的账本后重试。",
+    lookupFailed: "确认上传结果失败，请稍后重试。",
+  },
+  transactionLinkedEditErrorTitles: {
+    deleteForbidden: "无法删除已关联明细",
+  },
+  balanceAdjustmentError: {
+    archivedAccount: "该账户已删除，无法撤销余额调整",
+    archivedCreate: "该账户已删除，无法导入余额变更。",
+    amountInvalid: "余额变更金额必须非零、绝对值小于 1 万亿且最多两位小数。",
+    invalid: "余额调整记录不正确，请刷新页面后重试。",
+    updateFailed: "余额调整更新失败，请稍后重试。",
+  },
+  receiptAiError: {
+    unavailable: "AI 识别暂时不能用。",
+    failed: "AI 识别失败。",
+  },
+  merchantEntryError: {
+    invalid: "商家记账查询参数不正确。",
+    loadFailed: "商家记账建议加载失败，请稍后重试。",
+  },
+} as const;

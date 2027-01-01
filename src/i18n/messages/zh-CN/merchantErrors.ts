@@ -1,0 +1,56 @@
+export const merchantErrors = {
+  merchantError: {
+    merchantPresetInvalid:
+      "预设商家已更新或与账本币种不一致，请重新打开后选择。",
+    merchantPresetLoadFailed: "预设商家读取失败，请稍后重试。",
+    merchantPresetAddFailed: "预设商家添加失败，请稍后重试。",
+    aliasDuplicate: "商家别名已存在，请修改后重试。",
+    aliasInvalid: "商家别名指定不正确。",
+    aliasTooLong: "商家别名不能超过 100 个字符。",
+    archiveFailed: "商家删除失败，请稍后重试。",
+    createFailed: "商家新增失败。请确认商家名称是否重复，或稍后重试。",
+    ledgerInvalid: "账本不存在、已停用或您无法访问。",
+    merchantAliasListFailed: "商家别名列表加载失败，请稍后重试。",
+    merchantAliasReadFailed: "商家别名读取失败，请稍后重试。",
+    merchantInvalid: "商家指定不正确。",
+    merchantListFailed: "商家列表加载失败，请稍后重试。",
+    merchantMergeFailed:
+      "商家合并失败。其中一个商家可能已被删除或合并，请刷新后重试。",
+    merchantMergeInvalid: "请选择另一个商家来合并。",
+    merchantMergeNameInvalid: "合并后的名称只能从两个商家的名称中选择。",
+    merchantMergeNoteTooLong:
+      "两个商家的备注合起来超过 {merchantNoteMaxLength} 个字，请先缩短备注再合并。",
+    merchantMergeOptionsLoadFailed: "商家列表读取失败，请稍后重试。",
+    merchantReadFailed: "商家信息读取失败，请稍后重试。",
+    merchantTagArchiveFailed: "分类删除失败，请稍后重试。",
+    merchantTagCreateFailed:
+      "分类新增失败。请确认分类名称是否重复，或稍后重试。",
+    merchantTagIconInvalid: "请选择分类图标。",
+    merchantTagInvalid: "该商家分类不存在或已不可用。",
+    merchantTagListFailed: "商家分类加载失败，请稍后重试。",
+    merchantTagNameRequired: "请输入分类名称。",
+    merchantTagNameTooLong: "分类名称不能超过 100 个字符。",
+    merchantOrderInvalid: "商家排序内容不正确。",
+    merchantTagOrderInvalid: "分类排序内容不正确。",
+    merchantReorderFailed: "商家排序保存失败，请稍后重试。",
+    merchantTagReorderFailed: "分类排序保存失败，请稍后重试。",
+    merchantSetInvalid: "商家列表已发生变化，请刷新页面后重试。",
+    merchantTagSetInvalid: "分类列表已发生变化，请刷新页面后重试。",
+    merchantTagUpdateFailed:
+      "分类更新失败。请确认分类名称是否重复，或稍后重试。",
+    nameDuplicate: "账本里已经有同名的商家，请换个名称。",
+    nameRequired: "请输入商家名称。",
+    nameTooLong: "商家名称不能超过 100 个字符。",
+    noteTooLong: "备注不能超过 {merchantNoteMaxLength} 个字。",
+    permissionDenied: "只有账本所有者或管理员可以维护商家。",
+    updateFailed: "商家更新失败。请确认商家名称是否重复，或稍后重试。",
+  },
+  merchantLoadError: {
+    listLoadFailed: "商家列表读取失败，请稍后重试。",
+    loadFailed: "商家读取失败，请稍后重试。",
+  },
+  merchantWriteError: {
+    createFailed: "商家新增失败，请稍后重试。",
+    updateFailed: "商家更新失败，请稍后重试。",
+  },
+} as const;

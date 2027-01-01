@@ -4,6 +4,7 @@ import {
   websiteIconErrorMessages,
 } from "internal/shared/websiteIcon/errors";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
+import { translate } from "i18n/translate";
 
 export const merchantErrorCodes = {
   aliasDuplicate: "alias_duplicate",
@@ -138,65 +139,130 @@ const merchantActionErrorCodeSet = new Set<string>([
 ]);
 
 export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
-  [merchantErrorCodes.merchantPresetInvalid]:
-    "预设商家已更新或与账本币种不一致，请重新打开后选择。",
-  [merchantErrorCodes.merchantPresetLoadFailed]:
-    "预设商家读取失败，请稍后重试。",
-  [merchantErrorCodes.merchantPresetAddFailed]:
-    "预设商家添加失败，请稍后重试。",
-  [merchantErrorCodes.aliasDuplicate]: "商家别名已存在，请修改后重试。",
-  [merchantErrorCodes.aliasInvalid]: "商家别名指定不正确。",
-  [merchantErrorCodes.aliasTooLong]: "商家别名不能超过 100 个字符。",
-  [merchantErrorCodes.archiveFailed]: "商家删除失败，请稍后重试。",
+  [merchantErrorCodes.merchantPresetInvalid]: translate(
+    "merchantErrors.merchantError.merchantPresetInvalid",
+  ),
+  [merchantErrorCodes.merchantPresetLoadFailed]: translate(
+    "merchantErrors.merchantError.merchantPresetLoadFailed",
+  ),
+  [merchantErrorCodes.merchantPresetAddFailed]: translate(
+    "merchantErrors.merchantError.merchantPresetAddFailed",
+  ),
+  [merchantErrorCodes.aliasDuplicate]: translate(
+    "merchantErrors.merchantError.aliasDuplicate",
+  ),
+  [merchantErrorCodes.aliasInvalid]: translate(
+    "merchantErrors.merchantError.aliasInvalid",
+  ),
+  [merchantErrorCodes.aliasTooLong]: translate(
+    "merchantErrors.merchantError.aliasTooLong",
+  ),
+  [merchantErrorCodes.archiveFailed]: translate(
+    "merchantErrors.merchantError.archiveFailed",
+  ),
   [merchantErrorCodes.authRequired]: sharedErrorMessages.authRequired,
-  [merchantErrorCodes.createFailed]:
-    "商家新增失败。请确认商家名称是否重复，或稍后重试。",
-  [merchantErrorCodes.ledgerInvalid]: "账本不存在、已停用或您无法访问。",
-  [merchantErrorCodes.merchantAliasListFailed]:
-    "商家别名列表加载失败，请稍后重试。",
-  [merchantErrorCodes.merchantAliasReadFailed]:
-    "商家别名读取失败，请稍后重试。",
+  [merchantErrorCodes.createFailed]: translate(
+    "merchantErrors.merchantError.createFailed",
+  ),
+  [merchantErrorCodes.ledgerInvalid]: translate(
+    "merchantErrors.merchantError.ledgerInvalid",
+  ),
+  [merchantErrorCodes.merchantAliasListFailed]: translate(
+    "merchantErrors.merchantError.merchantAliasListFailed",
+  ),
+  [merchantErrorCodes.merchantAliasReadFailed]: translate(
+    "merchantErrors.merchantError.merchantAliasReadFailed",
+  ),
   [merchantErrorCodes.merchantIconFetchFailed]:
     websiteIconErrorMessages.fetchFailed,
   [merchantErrorCodes.merchantIconRedirectInvalid]:
     websiteIconErrorMessages.redirectInvalid,
-  [merchantErrorCodes.merchantInvalid]: "商家指定不正确。",
-  [merchantErrorCodes.merchantListFailed]: "商家列表加载失败，请稍后重试。",
-  [merchantErrorCodes.merchantMergeFailed]:
-    "商家合并失败。其中一个商家可能已被删除或合并，请刷新后重试。",
-  [merchantErrorCodes.merchantMergeInvalid]: "请选择另一个商家来合并。",
-  [merchantErrorCodes.merchantMergeNameInvalid]:
-    "合并后的名称只能从两个商家的名称中选择。",
-  [merchantErrorCodes.merchantMergeNoteTooLong]: `两个商家的备注合起来超过 ${merchantNoteMaxLength} 个字，请先缩短备注再合并。`,
-  [merchantErrorCodes.merchantMergeOptionsLoadFailed]:
-    "商家列表读取失败，请稍后重试。",
-  [merchantErrorCodes.merchantReadFailed]: "商家信息读取失败，请稍后重试。",
-  [merchantErrorCodes.merchantTagArchiveFailed]: "分类删除失败，请稍后重试。",
-  [merchantErrorCodes.merchantTagCreateFailed]:
-    "分类新增失败。请确认分类名称是否重复，或稍后重试。",
-  [merchantErrorCodes.merchantTagIconInvalid]: "请选择分类图标。",
-  [merchantErrorCodes.merchantTagInvalid]: "该商家分类不存在或已不可用。",
-  [merchantErrorCodes.merchantTagListFailed]: "商家分类加载失败，请稍后重试。",
-  [merchantErrorCodes.merchantTagNameRequired]: "请输入分类名称。",
-  [merchantErrorCodes.merchantTagNameTooLong]: "分类名称不能超过 100 个字符。",
-  [merchantErrorCodes.merchantOrderInvalid]: "商家排序内容不正确。",
-  [merchantErrorCodes.merchantTagOrderInvalid]: "分类排序内容不正确。",
-  [merchantErrorCodes.merchantReorderFailed]: "商家排序保存失败，请稍后重试。",
-  [merchantErrorCodes.merchantTagReorderFailed]:
-    "分类排序保存失败，请稍后重试。",
-  [merchantErrorCodes.merchantSetInvalid]:
-    "商家列表已发生变化，请刷新页面后重试。",
-  [merchantErrorCodes.merchantTagSetInvalid]:
-    "分类列表已发生变化，请刷新页面后重试。",
-  [merchantErrorCodes.merchantTagUpdateFailed]:
-    "分类更新失败。请确认分类名称是否重复，或稍后重试。",
-  [merchantErrorCodes.nameDuplicate]: "账本里已经有同名的商家，请换个名称。",
-  [merchantErrorCodes.nameRequired]: "请输入商家名称。",
-  [merchantErrorCodes.nameTooLong]: "商家名称不能超过 100 个字符。",
-  [merchantErrorCodes.noteTooLong]: `备注不能超过 ${merchantNoteMaxLength} 个字。`,
-  [merchantErrorCodes.permissionDenied]: "只有账本所有者或管理员可以维护商家。",
-  [merchantErrorCodes.updateFailed]:
-    "商家更新失败。请确认商家名称是否重复，或稍后重试。",
+  [merchantErrorCodes.merchantInvalid]: translate(
+    "merchantErrors.merchantError.merchantInvalid",
+  ),
+  [merchantErrorCodes.merchantListFailed]: translate(
+    "merchantErrors.merchantError.merchantListFailed",
+  ),
+  [merchantErrorCodes.merchantMergeFailed]: translate(
+    "merchantErrors.merchantError.merchantMergeFailed",
+  ),
+  [merchantErrorCodes.merchantMergeInvalid]: translate(
+    "merchantErrors.merchantError.merchantMergeInvalid",
+  ),
+  [merchantErrorCodes.merchantMergeNameInvalid]: translate(
+    "merchantErrors.merchantError.merchantMergeNameInvalid",
+  ),
+  [merchantErrorCodes.merchantMergeNoteTooLong]: translate(
+    "merchantErrors.merchantError.merchantMergeNoteTooLong",
+    { merchantNoteMaxLength: String(merchantNoteMaxLength) },
+  ),
+  [merchantErrorCodes.merchantMergeOptionsLoadFailed]: translate(
+    "merchantErrors.merchantError.merchantMergeOptionsLoadFailed",
+  ),
+  [merchantErrorCodes.merchantReadFailed]: translate(
+    "merchantErrors.merchantError.merchantReadFailed",
+  ),
+  [merchantErrorCodes.merchantTagArchiveFailed]: translate(
+    "merchantErrors.merchantError.merchantTagArchiveFailed",
+  ),
+  [merchantErrorCodes.merchantTagCreateFailed]: translate(
+    "merchantErrors.merchantError.merchantTagCreateFailed",
+  ),
+  [merchantErrorCodes.merchantTagIconInvalid]: translate(
+    "merchantErrors.merchantError.merchantTagIconInvalid",
+  ),
+  [merchantErrorCodes.merchantTagInvalid]: translate(
+    "merchantErrors.merchantError.merchantTagInvalid",
+  ),
+  [merchantErrorCodes.merchantTagListFailed]: translate(
+    "merchantErrors.merchantError.merchantTagListFailed",
+  ),
+  [merchantErrorCodes.merchantTagNameRequired]: translate(
+    "merchantErrors.merchantError.merchantTagNameRequired",
+  ),
+  [merchantErrorCodes.merchantTagNameTooLong]: translate(
+    "merchantErrors.merchantError.merchantTagNameTooLong",
+  ),
+  [merchantErrorCodes.merchantOrderInvalid]: translate(
+    "merchantErrors.merchantError.merchantOrderInvalid",
+  ),
+  [merchantErrorCodes.merchantTagOrderInvalid]: translate(
+    "merchantErrors.merchantError.merchantTagOrderInvalid",
+  ),
+  [merchantErrorCodes.merchantReorderFailed]: translate(
+    "merchantErrors.merchantError.merchantReorderFailed",
+  ),
+  [merchantErrorCodes.merchantTagReorderFailed]: translate(
+    "merchantErrors.merchantError.merchantTagReorderFailed",
+  ),
+  [merchantErrorCodes.merchantSetInvalid]: translate(
+    "merchantErrors.merchantError.merchantSetInvalid",
+  ),
+  [merchantErrorCodes.merchantTagSetInvalid]: translate(
+    "merchantErrors.merchantError.merchantTagSetInvalid",
+  ),
+  [merchantErrorCodes.merchantTagUpdateFailed]: translate(
+    "merchantErrors.merchantError.merchantTagUpdateFailed",
+  ),
+  [merchantErrorCodes.nameDuplicate]: translate(
+    "merchantErrors.merchantError.nameDuplicate",
+  ),
+  [merchantErrorCodes.nameRequired]: translate(
+    "merchantErrors.merchantError.nameRequired",
+  ),
+  [merchantErrorCodes.nameTooLong]: translate(
+    "merchantErrors.merchantError.nameTooLong",
+  ),
+  [merchantErrorCodes.noteTooLong]: translate(
+    "merchantErrors.merchantError.noteTooLong",
+    { merchantNoteMaxLength: String(merchantNoteMaxLength) },
+  ),
+  [merchantErrorCodes.permissionDenied]: translate(
+    "merchantErrors.merchantError.permissionDenied",
+  ),
+  [merchantErrorCodes.updateFailed]: translate(
+    "merchantErrors.merchantError.updateFailed",
+  ),
   [merchantErrorCodes.websiteUrlInvalid]:
     websiteIconErrorMessages.websiteInvalid,
 };
@@ -213,12 +279,12 @@ export function getMerchantErrorMessage(error: MerchantErrorCode) {
 
 /** 商家读取查询失败时的文案。 */
 export const merchantLoadErrorMessages = {
-  listLoadFailed: "商家列表读取失败，请稍后重试。",
-  loadFailed: "商家读取失败，请稍后重试。",
+  listLoadFailed: translate("merchantErrors.merchantLoadError.listLoadFailed"),
+  loadFailed: translate("merchantErrors.merchantLoadError.loadFailed"),
 } as const;
 
 /** 商家写入查询失败时的文案。 */
 export const merchantWriteErrorMessages = {
-  createFailed: "商家新增失败，请稍后重试。",
-  updateFailed: "商家更新失败，请稍后重试。",
+  createFailed: translate("merchantErrors.merchantWriteError.createFailed"),
+  updateFailed: translate("merchantErrors.merchantWriteError.updateFailed"),
 } as const;
