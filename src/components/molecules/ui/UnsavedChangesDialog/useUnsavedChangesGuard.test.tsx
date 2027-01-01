@@ -13,7 +13,7 @@ import { TransactionBottomEditorDrawer } from "molecules/transactions/Transactio
 import { expectInBodyPortal } from "test/bodyPortal";
 import { useActionState, useState } from "react";
 import { ConfirmDialogTestProviders } from "test/ConfirmDialogTestProviders";
-import { unsavedChangesMessages } from "config/unsavedChangesMessages";
+import { translate } from "i18n/translate";
 import type { ActionState } from "types/actions";
 import { describe, expect, it, vi } from "vitest";
 
@@ -248,7 +248,7 @@ describe("useUnsavedChangesGuard 保存反馈", () => {
       fireEvent.click(screen.getByRole("link", { name: "前往目的地" }));
     fireEvent.click(
       screen.getByRole("button", {
-        name: viaGuard ? unsavedChangesMessages.saveAndExit : "直接保存",
+        name: viaGuard ? translate("unsavedChanges.saveAndExit") : "直接保存",
       }),
     );
     return view;
@@ -262,7 +262,7 @@ describe("useUnsavedChangesGuard 保存反馈", () => {
     expect(screen.queryByRole("status")).toBeNull();
     rerender(<h1>目的地</h1>);
     const feedback = await screen.findByRole("status");
-    expect(feedback).toHaveTextContent(unsavedChangesMessages.saveSuccess);
+    expect(feedback).toHaveTextContent(translate("unsavedChanges.saveSuccess"));
     expect(screen.getAllByRole("status")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());

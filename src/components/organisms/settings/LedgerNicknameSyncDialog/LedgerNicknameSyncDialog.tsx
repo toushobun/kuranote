@@ -15,7 +15,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useId } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 
 import { ledgerNicknameSyncDialogMessages as text } from "config/settingsMessages";
 import type { UserLedgerDisplayName } from "internal/user";
@@ -132,7 +132,7 @@ export function LedgerNicknameSyncDialog({
         </Button>
         <ActionButton
           pending={pending}
-          pendingLabel={actionPendingMessages.confirm}
+          pendingLabel={translate("actionPending.confirm")}
           onClick={onConfirm}
           type="button"
           variant="contained"

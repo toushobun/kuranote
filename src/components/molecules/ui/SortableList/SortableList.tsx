@@ -17,7 +17,7 @@ import {
 } from "@dnd-kit/sortable";
 import { createContext, useId, useState, type ReactNode } from "react";
 
-import { sortableText } from "config/sortableText";
+import { translate } from "i18n/translate";
 
 export const SortableListContext = createContext<{
   disabled: boolean;
@@ -61,8 +61,13 @@ export function useSortableSensors() {
 }
 
 export const sortableAccessibility = {
-  screenReaderInstructions: { draggable: sortableText.instructions },
-  announcements: sortableText.announcements,
+  screenReaderInstructions: { draggable: translate("sortable.instructions") },
+  announcements: {
+    onDragStart: () => translate("sortable.announcements.onDragStart"),
+    onDragOver: () => translate("sortable.announcements.onDragOver"),
+    onDragEnd: () => translate("sortable.announcements.onDragEnd"),
+    onDragCancel: () => translate("sortable.announcements.onDragCancel"),
+  },
 };
 
 type SortableListProps = {

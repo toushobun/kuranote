@@ -3,7 +3,7 @@
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 
 import { CreateButton } from "atoms/ui/CreateButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   ledgerSetupEntryMessages,
   ledgerSetupWizardMessages,
@@ -35,8 +35,8 @@ export function NoLedgerEmptyState({
           }
           pendingLabel={
             setupInProgress
-              ? actionPendingMessages.continue
-              : actionPendingMessages.createLedger
+              ? translate("actionPending.continue")
+              : translate("actionPending.createLedger")
           }
         >
           {setupInProgress

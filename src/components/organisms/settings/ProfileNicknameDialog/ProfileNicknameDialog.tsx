@@ -9,7 +9,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import { useId, type FormEvent } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 
 import { profileNicknameDialogMessages as text } from "config/settingsMessages";
 import {
@@ -95,7 +95,7 @@ export function ProfileNicknameDialog({
             </Button>
             <ActionButton
               pending={dialog.pending}
-              pendingLabel={actionPendingMessages.save}
+              pendingLabel={translate("actionPending.save")}
               disabled={!dialog.canSave && !dialog.pending}
               type="submit"
               variant="contained"

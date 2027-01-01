@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useDirtySnapshot } from "molecules/ui/UnsavedChangesDialog/useDirtySnapshot";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { merchantText } from "config/merchantText";
 import { MerchantDisplayNameField } from "organisms/merchants/MerchantDisplayNameField/MerchantDisplayNameField";
 import { useMerchantAliasDraft } from "organisms/merchants/MerchantDisplayNameField/useMerchantAliasDraft";
@@ -112,7 +112,7 @@ export function MerchantSaveButton({ pending = false }: { pending?: boolean }) {
   return (
     <ActionButton
       pending={pending}
-      pendingLabel={actionPendingMessages.save}
+      pendingLabel={translate("actionPending.save")}
       fullWidth
       sx={{ borderRadius: `${designTokens.radius.full}px` }}
       type="submit"

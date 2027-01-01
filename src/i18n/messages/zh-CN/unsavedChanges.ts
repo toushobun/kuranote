@@ -1,4 +1,4 @@
-export const unsavedChangesMessages = {
+export const unsavedChanges = {
   title: "尚未保存",
   description: "修正的内容尚未保存，是否保存？",
   discardDescription: "修正的内容尚未保存，是否放弃修改？",

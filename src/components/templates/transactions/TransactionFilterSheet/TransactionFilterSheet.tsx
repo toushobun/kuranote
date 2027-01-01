@@ -13,7 +13,7 @@ import { useState, type ReactNode } from "react";
 import { KuraItemIcon } from "atoms/icons";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { pickerDrawerDoneButtonSx } from "molecules/transactions/PickerDrawerHeader/pickerDrawerStyles";
 import { TransactionDateTimePicker } from "molecules/transactions/TransactionDateTimePicker";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
@@ -97,7 +97,7 @@ export function TransactionFilterSheet(props: TransactionFilterSheetProps) {
               fullWidth
               onClick={props.onApply}
               pending={props.isPending}
-              pendingLabel={actionPendingMessages.apply}
+              pendingLabel={translate("actionPending.apply")}
               sx={pickerDrawerDoneButtonSx}
             >
               {m.apply}

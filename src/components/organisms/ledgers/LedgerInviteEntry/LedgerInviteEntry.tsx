@@ -13,7 +13,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useActionState, useRef, useState } from "react";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { placeholderMemberText } from "config/placeholderMemberText";
 import { LedgerInviteIdentityNotice } from "molecules/ledgers/LedgerInviteIdentityNotice";
 import { LedgerInviteLinkField } from "molecules/ledgers/LedgerInviteLinkField";
@@ -361,7 +361,7 @@ export function LedgerInviteEntry({
         confirmColor="error"
         confirmLabel={placeholderMemberText.revokeConfirmLabel}
         description={placeholderMemberText.revokeConfirmDescription}
-        pendingLabel={actionPendingMessages.revoke}
+        pendingLabel={translate("actionPending.revoke")}
         title={placeholderMemberText.revokeConfirmTitle}
       />
 

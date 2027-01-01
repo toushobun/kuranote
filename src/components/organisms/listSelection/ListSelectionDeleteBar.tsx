@@ -6,7 +6,7 @@ import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Portal from "@mui/material/Portal";
 
-import { listSelectionMessages as m } from "config/listSelectionMessages";
+import { translate } from "i18n/translate";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { designTokens } from "theme/theme";
 import { listSelectionBarZIndex } from "theme/zIndex";
@@ -61,7 +61,7 @@ export function ListSelectionDeleteBar({
             }}
             variant="contained"
           >
-            {m.delete(count, unit)}
+            {translate("listSelection.delete", { count: String(count), unit })}
           </Button>
         </Container>
       </Box>

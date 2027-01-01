@@ -3,7 +3,7 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import Divider from "@mui/material/Divider";
 import SvgIcon from "@mui/material/SvgIcon";
 import Typography from "@mui/material/Typography";
@@ -46,7 +46,7 @@ function GoogleSubmitButton() {
       variant="outlined"
       size="large"
       pending={pending}
-      pendingLabel={actionPendingMessages.connect}
+      pendingLabel={translate("actionPending.connect")}
       startIcon={<GoogleLogoIcon />}
       fullWidth
       sx={{

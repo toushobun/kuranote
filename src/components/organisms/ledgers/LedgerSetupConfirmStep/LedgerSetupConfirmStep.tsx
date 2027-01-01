@@ -11,7 +11,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   ledgerSetupConfirmMessages,
   ledgerSetupWizardMessages,
@@ -67,7 +67,7 @@ export function LedgerSetupConfirmStep({
           next={{
             label: messages.complete,
             loading: step.isCompleting,
-            loadingLabel: actionPendingMessages.createLedger,
+            loadingLabel: translate("actionPending.createLedger"),
             onClick: step.complete,
           }}
           previous={{

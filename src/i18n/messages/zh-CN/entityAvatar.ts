@@ -1,5 +1,5 @@
 // 商家 / 账户头像编辑区共用文案（#1149）。
-export const entityAvatarMessages = {
+export const entityAvatar = {
   clear: "改用文字图标",
   error: "没有获取到图标",
   errorHelper: "请检查网址，或继续使用文字图标。",

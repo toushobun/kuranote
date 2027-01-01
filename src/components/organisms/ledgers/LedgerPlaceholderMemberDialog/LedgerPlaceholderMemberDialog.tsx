@@ -6,7 +6,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import Button from "@mui/material/Button";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import Chip from "@mui/material/Chip";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
@@ -183,7 +183,7 @@ export function LedgerPlaceholderMemberDialog({
                   <ActionButton
                     color="error"
                     pending={deleting}
-                    pendingLabel={actionPendingMessages.remove}
+                    pendingLabel={translate("actionPending.remove")}
                     fullWidth
                     onClick={() => requestDelete(row.placeholder)}
                     startIcon={<DeleteOutlineRoundedIcon />}
@@ -215,7 +215,7 @@ function SubmitButton({ label, pending }: { label: string; pending: boolean }) {
     <ActionButton
       fullWidth
       pending={pending}
-      pendingLabel={actionPendingMessages.save}
+      pendingLabel={translate("actionPending.save")}
       type="submit"
       variant="contained"
     >

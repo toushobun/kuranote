@@ -6,7 +6,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { listSelectionMessages as m } from "config/listSelectionMessages";
+import { translate } from "i18n/translate";
 
 import type { ListSelection } from "./useListSelection";
 
@@ -28,7 +28,7 @@ export function ListSelectionHeader({
       sx={{ alignItems: "center", minHeight: 40 }}
     >
       <IconButton
-        aria-label={m.exit}
+        aria-label={translate("listSelection.exit")}
         onClick={selection.exit}
         sx={{ height: 40, ml: -1, width: 40 }}
       >
@@ -39,13 +39,18 @@ export function ListSelectionHeader({
         component="h1"
         sx={{ flex: 1, fontSize: 20, fontWeight: 900, minWidth: 0 }}
       >
-        {m.selected(selection.selectedIds.length, unit)}
+        {translate("listSelection.selected", {
+          count: String(selection.selectedIds.length),
+          unit,
+        })}
       </Typography>
       <Button
         onClick={selection.toggleAll}
         sx={{ flexShrink: 0, fontSize: 16, fontWeight: 900 }}
       >
-        {selection.allSelected ? m.clearAll : m.selectAll}
+        {selection.allSelected
+          ? translate("listSelection.clearAll")
+          : translate("listSelection.selectAll")}
       </Button>
     </Stack>
   );

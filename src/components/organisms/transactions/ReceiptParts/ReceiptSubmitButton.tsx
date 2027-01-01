@@ -1,6 +1,6 @@
 "use client";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { EditTransactionActionButton } from "molecules/transactions/EditTransactionActionButton/EditTransactionActionButton";
 
 /** 小票下方的保存按钮：编辑页与下方的删除按钮同一样式。 */
@@ -24,7 +24,7 @@ export function ReceiptSubmitButton({
       type="submit"
       pending={saving}
       disabled={disabled}
-      pendingLabel={actionPendingMessages.save}
+      pendingLabel={translate("actionPending.save")}
     >
       {label}
     </SubmitButton>

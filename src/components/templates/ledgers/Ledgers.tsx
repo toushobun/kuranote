@@ -22,7 +22,7 @@ import { useFormStatus } from "react-dom";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { CreateButton } from "atoms/ui/CreateButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
@@ -128,7 +128,7 @@ export function LedgersTemplate({
             setupWizard.state.status === "loading" &&
             setupWizard.state.intent === "create"
           }
-          pendingLabel={actionPendingMessages.createLedger}
+          pendingLabel={translate("actionPending.createLedger")}
           size="small"
           sx={settingsPageActionButtonSx}
         >
@@ -355,7 +355,7 @@ function LedgerSetupInProgressItem({
           <ActionButton
             disabled={busy}
             pending={pending}
-            pendingLabel={actionPendingMessages.continue}
+            pendingLabel={translate("actionPending.continue")}
             aria-label={ledgerSetupEntryMessages.continueLedger(setup.name)}
             endIcon={<ChevronRightRoundedIcon />}
             onClick={onContinue}
@@ -387,7 +387,7 @@ function SwitchLedgerButton({ ledgerName }: { ledgerName: string }) {
     <PrimaryActionButton
       aria-label={`切换到${ledgerName}`}
       pending={pending}
-      pendingLabel={actionPendingMessages.switchLedger}
+      pendingLabel={translate("actionPending.switchLedger")}
       size="small"
       sx={switchButtonSx}
       type="submit"

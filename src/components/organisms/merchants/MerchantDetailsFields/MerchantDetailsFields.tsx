@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
 import { useWebsiteIconFetch } from "molecules/ui/EntityAvatarEditor/useWebsiteIconFetch";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
-import { entityAvatarMessages } from "config/entityAvatarMessages";
+import { translate } from "i18n/translate";
 import { merchantNoteMaxLength } from "config/merchantLimits";
 import { merchantText } from "config/merchantText";
 import type { MerchantNameStatus } from "organisms/merchants/MerchantPresetMatchHint/useMerchantPresetMatch";
@@ -100,7 +100,7 @@ export function MerchantDetailsFields({
       <WebsiteIconField
         label={merchantText.websiteLabel}
         placeholder={merchantText.websitePlaceholder}
-        buttonLabel={entityAvatarMessages.fetch}
+        buttonLabel={translate("entityAvatar.fetch")}
         websiteUrl={websiteUrl}
         loading={icon.status === "loading"}
         onWebsiteUrlChange={(value) => {

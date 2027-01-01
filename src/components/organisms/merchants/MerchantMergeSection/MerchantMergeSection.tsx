@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import { useState, useTransition } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { merchantMergeText } from "config/merchantText";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { LoadingState } from "molecules/ui/LoadingState";
@@ -126,7 +126,7 @@ export function MerchantMergeSection({
             form={mergeFormId}
             fullWidth
             pending={mergePending}
-            pendingLabel={actionPendingMessages.merge}
+            pendingLabel={translate("actionPending.merge")}
             sx={{ borderRadius: `${designTokens.radius.full}px` }}
             type="submit"
             variant="contained"

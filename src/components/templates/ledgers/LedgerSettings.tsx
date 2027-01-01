@@ -32,7 +32,7 @@ import {
 } from "react";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { ledgerSettingsPageMessages } from "config/ledgerMessages";
 import { routePaths } from "config/paths";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
@@ -695,7 +695,7 @@ function MemberSettingsDialogContent({
           <PrimaryActionButton
             disabled={!canEditProfile}
             pending={form.pending}
-            pendingLabel={actionPendingMessages.save}
+            pendingLabel={translate("actionPending.save")}
             fullWidth
             type="submit"
           >

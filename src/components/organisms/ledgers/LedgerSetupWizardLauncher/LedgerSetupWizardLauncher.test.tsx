@@ -19,7 +19,7 @@ import {
   ledgerSetupAbandonMessages,
   ledgerSetupEntryMessages,
 } from "config/ledgerSetupMessages";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   ledgerSetupErrorCodes,
   ledgerSetupErrorMessages,
@@ -252,7 +252,7 @@ describe("LedgerSetupWizardLauncher", () => {
     await waitFor(() =>
       expect(
         within(confirm).getByRole("button", {
-          name: actionPendingMessages.abandon,
+          name: translate("actionPending.abandon"),
         }),
       ).toHaveAttribute("aria-busy", "true"),
     );

@@ -18,7 +18,7 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { categoryCreateMessages } from "config/categoryMessages";
 import { defaultCategoryIcon } from "config/categoryIcons";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
 import {
   type CategoryAction,
@@ -230,7 +230,7 @@ function CategoryFormContent({
           </DialogContent>
           <CategoryDialogActions
             onCancel={guard.requestClose}
-            pendingLabel={actionPendingMessages.create}
+            pendingLabel={translate("actionPending.create")}
             pending={pending}
             submitLabel={categoryCreateMessages.title}
           />

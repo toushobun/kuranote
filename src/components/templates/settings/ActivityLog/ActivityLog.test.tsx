@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { activityLogMessages as m } from "config/activityLogMessages";
-import { expandableGroupText } from "config/expandableGroupText";
+import { translate } from "i18n/translate";
 import type { ActivityDayCount, ActivityLogPage } from "internal/activityLog";
 import {
   activityDayCountsFixture,
@@ -70,28 +70,43 @@ describe("ActivityLogTemplate", () => {
     expect(screen.getByRole("heading", { name: m.title })).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel(m.recentSection, true),
+        name: translate("expandableGroup.toggleLabel", {
+          name: m.recentSection,
+          expanded: String(true),
+        }),
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(m.olderSection)).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel("2026年11月", false),
+        name: translate("expandableGroup.toggleLabel", {
+          name: "2026年11月",
+          expanded: String(false),
+        }),
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel(m.today, true),
+        name: translate("expandableGroup.toggleLabel", {
+          name: m.today,
+          expanded: String(true),
+        }),
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel(m.yesterday, false),
+        name: translate("expandableGroup.toggleLabel", {
+          name: m.yesterday,
+          expanded: String(false),
+        }),
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel("12月20日 周日", false),
+        name: translate("expandableGroup.toggleLabel", {
+          name: "12月20日 周日",
+          expanded: String(false),
+        }),
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(m.groupCount(4))).toBeInTheDocument();
@@ -113,7 +128,10 @@ describe("ActivityLogTemplate", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel(m.yesterday, false),
+        name: translate("expandableGroup.toggleLabel", {
+          name: m.yesterday,
+          expanded: String(false),
+        }),
       }),
     );
 
@@ -132,14 +150,20 @@ describe("ActivityLogTemplate", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel(m.recentSection, true),
+        name: translate("expandableGroup.toggleLabel", {
+          name: m.recentSection,
+          expanded: String(true),
+        }),
       }),
     );
 
     await waitFor(() =>
       expect(
         screen.queryByRole("button", {
-          name: expandableGroupText.toggleLabel(m.yesterday, false),
+          name: translate("expandableGroup.toggleLabel", {
+            name: m.yesterday,
+            expanded: String(false),
+          }),
         }),
       ).not.toBeInTheDocument(),
     );
@@ -236,7 +260,10 @@ describe("ActivityLogTemplate", () => {
     });
     expect(
       screen.queryByRole("button", {
-        name: expandableGroupText.toggleLabel("2026年11月", false),
+        name: translate("expandableGroup.toggleLabel", {
+          name: "2026年11月",
+          expanded: String(false),
+        }),
       }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "小美" })).toBeInTheDocument();
@@ -260,7 +287,10 @@ describe("ActivityLogTemplate", () => {
     renderTemplate();
     await user.click(
       screen.getByRole("button", {
-        name: expandableGroupText.toggleLabel(m.yesterday, false),
+        name: translate("expandableGroup.toggleLabel", {
+          name: m.yesterday,
+          expanded: String(false),
+        }),
       }),
     );
     await user.click(

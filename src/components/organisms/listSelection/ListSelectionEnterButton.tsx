@@ -3,7 +3,7 @@
 import Button from "@mui/material/Button";
 
 import { SoftCard } from "atoms/ui/SoftCard";
-import { listSelectionMessages as m } from "config/listSelectionMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 /** 搜索框右边的「选择」，点了进入多选（#1327，商家管理、分类管理）。 */
@@ -28,7 +28,7 @@ export function ListSelectionEnterButton({ onClick }: { onClick: () => void }) {
           px: 2,
         }}
       >
-        {m.enter}
+        {translate("listSelection.enter")}
       </Button>
     </SoftCard>
   );

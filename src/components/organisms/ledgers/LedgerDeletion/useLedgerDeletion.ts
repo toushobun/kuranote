@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { ledgerDeletionMessages } from "config/ledgerDeletionMessages";
+import { translate } from "i18n/translate";
 import type { ActionState } from "types/actions";
 import type {
   LedgerDeletionImpactState,
@@ -55,7 +55,7 @@ export function useLedgerDeletion({
       void loadImpact(ledgerId)
         .catch(
           (): LedgerDeletionImpactState => ({
-            error: ledgerDeletionMessages.impactUnavailable,
+            error: translate("ledgerDeletion.impactUnavailable"),
           }),
         )
         .then((result) => {

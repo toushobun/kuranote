@@ -10,7 +10,7 @@ import TextField from "@mui/material/TextField";
 import { useId, useState, type FormEvent } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { ledgerSettingsPageMessages as text } from "config/ledgerMessages";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import { ledgerCurrencyOptions } from "types/ledgers";
@@ -112,7 +112,7 @@ export function LedgerBasicInfoDialog({
           <ActionButton
             disabled={!canSave && !pending}
             pending={pending}
-            pendingLabel={actionPendingMessages.save}
+            pendingLabel={translate("actionPending.save")}
             type="submit"
             variant="contained"
           >
