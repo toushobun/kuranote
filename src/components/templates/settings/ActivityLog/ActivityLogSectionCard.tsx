@@ -14,7 +14,7 @@ import { Fragment } from "react";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { InlineLoading } from "atoms/ui/InlineLoading/InlineLoading";
 import { activityLogMessages as m } from "config/activityLogMessages";
-import { expandableGroupText } from "config/expandableGroupText";
+import { translate } from "i18n/translate";
 import type {
   ActivityLogNames,
   ActivityMember,
@@ -205,7 +205,10 @@ function GroupHeader({
     >
       <ButtonBase
         aria-expanded={expanded}
-        aria-label={expandableGroupText.toggleLabel(label, expanded)}
+        aria-label={translate("expandableGroup.toggleLabel", {
+          name: label,
+          expanded: String(expanded),
+        })}
         disableRipple
         onClick={onToggle}
         sx={[

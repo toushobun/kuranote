@@ -7,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
-import { listSelectionMessages } from "config/listSelectionMessages";
+import { translate } from "i18n/translate";
 import { transactionPageMessages } from "config/transactionMessages";
 
 /** 明细页标题与搜索、筛选按钮；加载骨架里也直接显示，不画成骨架。 */
@@ -46,7 +46,7 @@ export function TransactionsPageHeader({
       <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
         {onSelect ? (
           <Button onClick={onSelect} sx={headerTextActionSx}>
-            {listSelectionMessages.enter}
+            {translate("listSelection.enter")}
           </Button>
         ) : null}
         <IconButton

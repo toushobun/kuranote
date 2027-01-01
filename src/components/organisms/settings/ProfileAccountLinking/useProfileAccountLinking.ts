@@ -2,7 +2,7 @@
 
 import { useActionState, useCallback, useState, useTransition } from "react";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { profileAccountLinkingMessages as text } from "config/settingsMessages";
 import { googleIdentityLinkResultParam } from "lib/auth/googleOAuth";
 import type { GoogleIdentityLinkFeedback } from "internal/auth";
@@ -131,7 +131,7 @@ export function useProfileAccountLinking({
       confirmColor: "error" as const,
       confirmLabel: text.unlink,
       description: text.unlinkConfirmDescription(googleEmail),
-      pendingLabel: actionPendingMessages.unlink,
+      pendingLabel: translate("actionPending.unlink"),
       title: text.unlinkConfirmTitle,
     },
   };

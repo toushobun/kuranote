@@ -10,7 +10,7 @@ import {
   EntityAvatar,
   type EntityAvatarKind,
 } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { entityAvatarMessages as m } from "config/entityAvatarMessages";
+import { translate } from "i18n/translate";
 
 import type { WebsiteIconStatus } from "./useWebsiteIconFetch";
 
@@ -42,7 +42,10 @@ export function EntityAvatarEditor({
   toneKey: string;
 }) {
   // 只在失败时补一行原因；已获取时只留状态和「改用文字图标」（用户 2026-12-17）。
-  const helper = status === "error" ? (error ?? m.errorHelper) : null;
+  const helper =
+    status === "error"
+      ? (error ?? translate("entityAvatar.errorHelper"))
+      : null;
 
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
@@ -51,7 +54,7 @@ export function EntityAvatarEditor({
         iconUrl={status === "loading" ? null : iconUrl}
         kind={kind}
         loading={status === "loading"}
-        loadingLabel={m.loading}
+        loadingLabel={translate("entityAvatar.loading")}
         name={name}
         size={56}
         toneKey={toneKey}
@@ -74,7 +77,7 @@ export function EntityAvatarEditor({
               sx={{ fontWeight: 800 }}
               variant="body2"
             >
-              {m[status]}
+              {translate(`entityAvatar.${status}`)}
             </Typography>
           </Stack>
         )}
@@ -96,7 +99,7 @@ export function EntityAvatarEditor({
             }}
             type="button"
           >
-            {m.clear}
+            {translate("entityAvatar.clear")}
           </Button>
         ) : null}
       </Stack>

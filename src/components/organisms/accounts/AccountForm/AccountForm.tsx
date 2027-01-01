@@ -1,7 +1,6 @@
 "use client";
 
 import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
-import { entityAvatarMessages } from "config/entityAvatarMessages";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
@@ -10,12 +9,11 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useEffect, type ReactNode } from "react";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   accountFormMessages,
   accountIconMessages,
 } from "config/accountMessages";
-import { balanceAdjustmentText } from "config/balanceAdjustmentText";
 import { routePaths } from "config/paths";
 import { accountErrorCodes, accountErrorMessages } from "internal/account";
 import { AccountHolderAvatarPicker } from "molecules/accounts/AccountHolderAvatarPicker/AccountHolderAvatarPicker";
@@ -143,7 +141,7 @@ export function AccountForm({
         {fetchIconAction ? (
           <WebsiteIconField
             label={accountIconMessages.websiteLabel}
-            buttonLabel={entityAvatarMessages.fetch}
+            buttonLabel={translate("entityAvatar.fetch")}
             loading={form.icon.status === "loading"}
             onClick={form.icon.fetchIcon}
             onWebsiteUrlChange={form.changeWebsiteUrl}
@@ -232,7 +230,7 @@ export function AccountForm({
           {adjustment && adjustment.delta !== 0 ? (
             <TextField
               fullWidth
-              label={balanceAdjustmentText.noteLabel}
+              label={translate("balanceAdjustment.noteLabel")}
               multiline
               name="balanceAdjustmentNote"
               onChange={(event) =>
@@ -268,7 +266,7 @@ export function AccountForm({
           : { cancelHref: returnTo ?? routePaths.accounts })}
         cancelLabel={accountFormMessages.cancel}
         pending={pending}
-        pendingLabel={actionPendingMessages.save}
+        pendingLabel={translate("actionPending.save")}
         submitDisabled={adjustment ? !adjustment.valid : false}
         submitLabel={
           account ? accountFormMessages.saveChanges : accountFormMessages.save
@@ -291,14 +289,14 @@ function getAmountHelper({
     return {
       color: "error.main",
       emphasized: false,
-      text: balanceAdjustmentText.invalidBalance,
+      text: translate("balanceAdjustment.invalidBalance"),
     };
   }
   if (adjustment && adjustment.delta !== 0) {
     const direction =
       adjustment.delta > 0
-        ? balanceAdjustmentText.increase
-        : balanceAdjustmentText.decrease;
+        ? translate("balanceAdjustment.increase")
+        : translate("balanceAdjustment.decrease");
     return {
       color: adjustment.delta > 0 ? "success.main" : "error.main",
       emphasized: true,

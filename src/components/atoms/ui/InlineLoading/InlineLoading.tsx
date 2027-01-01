@@ -1,7 +1,7 @@
 import CircularProgress from "@mui/material/CircularProgress";
 import Stack from "@mui/material/Stack";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 /**
@@ -9,7 +9,7 @@ import { designTokens } from "theme/theme";
  * 进入新页面才用骨架。
  */
 export function InlineLoading({
-  label = actionPendingMessages.load,
+  label = translate("actionPending.load"),
 }: {
   label?: string;
 }) {

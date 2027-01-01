@@ -10,7 +10,7 @@ import TextField from "@mui/material/TextField";
 import { useActionState, useState } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { defaultMerchantTagIcon } from "config/merchantTagIcons";
 import { merchantText } from "config/merchantText";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
@@ -129,7 +129,7 @@ export function MerchantTagEditor({
             <ActionButton
               form={createFormId}
               pending={createPending}
-              pendingLabel={actionPendingMessages.create}
+              pendingLabel={translate("actionPending.create")}
               type="submit"
               variant="contained"
             >
@@ -143,7 +143,7 @@ export function MerchantTagEditor({
               <ActionButton
                 color="error"
                 pending={archivePending}
-                pendingLabel={actionPendingMessages.remove}
+                pendingLabel={translate("actionPending.remove")}
                 startIcon={<ArchiveRoundedIcon />}
                 type="submit"
               >
@@ -155,7 +155,7 @@ export function MerchantTagEditor({
               <ActionButton
                 form={editFormId}
                 pending={updatePending}
-                pendingLabel={actionPendingMessages.save}
+                pendingLabel={translate("actionPending.save")}
                 type="submit"
                 variant="contained"
               >

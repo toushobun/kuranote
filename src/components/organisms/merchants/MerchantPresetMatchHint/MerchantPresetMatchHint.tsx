@@ -9,7 +9,7 @@ import Typography from "@mui/material/Typography";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import type { MerchantPresetMatch } from "internal/merchant";
 import { designTokens } from "theme/theme";
@@ -95,7 +95,7 @@ export function MerchantPresetMatchHint({
           fullWidth
           name="presetKey"
           pending={adding}
-          pendingLabel={actionPendingMessages.create}
+          pendingLabel={translate("actionPending.create")}
           size="small"
           type="submit"
           value={match.key}

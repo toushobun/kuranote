@@ -12,7 +12,6 @@ import Typography from "@mui/material/Typography";
 import { useId, type FormEvent } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
 import { translate } from "i18n/translate";
 import {
   apiTokenLifetimes,
@@ -158,7 +157,7 @@ export function ApiTokenCreateDialog({
               <ActionButton
                 disabled={!dialog.canSubmit && !dialog.pending}
                 pending={dialog.pending}
-                pendingLabel={actionPendingMessages.generate}
+                pendingLabel={translate("actionPending.generate")}
                 type="submit"
                 variant="contained"
               >

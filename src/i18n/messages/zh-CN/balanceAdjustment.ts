@@ -1,4 +1,4 @@
-export const balanceAdjustmentText = {
+export const balanceAdjustment = {
   title: "余额调整",
   failureTitle: "操作失败",
   noteLabel: "余额调整备注",

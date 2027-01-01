@@ -3,7 +3,7 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import TextField from "@mui/material/TextField";
 import { useActionState } from "react";
 
@@ -64,7 +64,7 @@ export function LoginForm({ action, defaultEmail = "" }: LoginFormProps) {
         variant="contained"
         size="large"
         pending={isPending}
-        pendingLabel={actionPendingMessages.login}
+        pendingLabel={translate("actionPending.login")}
         fullWidth
       >
         登录

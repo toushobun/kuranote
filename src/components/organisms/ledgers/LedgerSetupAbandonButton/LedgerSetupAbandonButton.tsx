@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import {
   ledgerSetupAbandonMessages as messages,
   ledgerSetupEntryMessages,
@@ -31,7 +31,7 @@ export function LedgerSetupAbandonButton(props: {
       color="error"
       disabled={props.disabled}
       pending={flow.pending}
-      pendingLabel={actionPendingMessages.abandon}
+      pendingLabel={translate("actionPending.abandon")}
       onClick={() => void flow.abandon()}
       variant="text"
       sx={props.restart ? restartSx : undefined}

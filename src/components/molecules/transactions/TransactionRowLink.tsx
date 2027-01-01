@@ -6,7 +6,7 @@ import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { listRowSwipeMessages } from "config/listSelectionMessages";
+import { translate } from "i18n/translate";
 import { transactionAttachmentMessages as m } from "config/transactionAttachmentMessages";
 import { loadReceiptPhotos } from "utils/transactionAttachmentClient";
 import {
@@ -61,7 +61,7 @@ export function TransactionRowLink({
       ? [
           {
             key: "copy",
-            label: listRowSwipeMessages.copy,
+            label: translate("listSelection.listRowSwipe.copy"),
             href: copyHref,
             tone: "neutral" as const,
           },

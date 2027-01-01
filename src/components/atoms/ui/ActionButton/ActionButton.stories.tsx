@@ -4,7 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { actionPendingMessages } from "config/actionPendingMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 
 import { ActionButton } from "./ActionButton";
@@ -16,7 +16,7 @@ const meta = {
   component: ActionButton,
   args: {
     children: "保存",
-    pendingLabel: actionPendingMessages.save,
+    pendingLabel: translate("actionPending.save"),
     variant: "contained",
     sx: pillSx,
   },
@@ -61,7 +61,7 @@ export const Variants: Story = {
               variant={variant}
               color={color}
               sx={pillSx}
-              pendingLabel={actionPendingMessages.save}
+              pendingLabel={translate("actionPending.save")}
             >
               保存
             </ActionButton>
@@ -70,7 +70,7 @@ export const Variants: Story = {
               color={color}
               sx={pillSx}
               pending
-              pendingLabel={actionPendingMessages.save}
+              pendingLabel={translate("actionPending.save")}
             >
               保存
             </ActionButton>
@@ -79,7 +79,7 @@ export const Variants: Story = {
               color={color}
               sx={pillSx}
               disabled
-              pendingLabel={actionPendingMessages.save}
+              pendingLabel={translate("actionPending.save")}
             >
               保存
             </ActionButton>
@@ -99,7 +99,7 @@ export const WithIcons: Story = {
         <Stack direction="row" spacing={1}>
           <ActionButton
             startIcon={<AddRoundedIcon />}
-            pendingLabel={actionPendingMessages.add}
+            pendingLabel={translate("actionPending.add")}
             variant="contained"
           >
             添加别名
@@ -107,7 +107,7 @@ export const WithIcons: Story = {
           <ActionButton
             startIcon={<AddRoundedIcon />}
             pending
-            pendingLabel={actionPendingMessages.add}
+            pendingLabel={translate("actionPending.add")}
             variant="contained"
           >
             添加别名
@@ -119,7 +119,7 @@ export const WithIcons: Story = {
         <Stack direction="row" spacing={1}>
           <ActionButton
             endIcon={<ChevronRightRoundedIcon />}
-            pendingLabel={actionPendingMessages.continue}
+            pendingLabel={translate("actionPending.continue")}
             variant="outlined"
           >
             继续创建
@@ -127,7 +127,7 @@ export const WithIcons: Story = {
           <ActionButton
             endIcon={<ChevronRightRoundedIcon />}
             pending
-            pendingLabel={actionPendingMessages.continue}
+            pendingLabel={translate("actionPending.continue")}
             variant="outlined"
           >
             继续创建

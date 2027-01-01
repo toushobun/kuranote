@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { unsavedChangesMessages } from "config/unsavedChangesMessages";
+import { translate } from "i18n/translate";
 import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { createUnsavedChangesCoordinator } from "./unsavedChangesCoordinator";
@@ -72,7 +72,7 @@ export function UnsavedChangesGuardProvider({
           setSaveFeedback((current) => ({ ...current, open: false }))
         }
         open={saveFeedback.open}
-        title={unsavedChangesMessages.saveSuccess}
+        title={translate("unsavedChanges.saveSuccess")}
       />
     </UnsavedChangesGuardContext.Provider>
   );
