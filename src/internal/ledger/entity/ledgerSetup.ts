@@ -28,7 +28,7 @@ export const ledgerSetupLimits = {
   maxMerchantAliases: 20,
   maxMerchantTagKeys: 20,
   maxMerchantTags: 50,
-  maxMerchants: 300,
+  maxMerchants: 600,
   merchantNameMaxLength: 100,
   merchantTagIconMaxLength: 32,
   merchantTagNameMaxLength: 100,

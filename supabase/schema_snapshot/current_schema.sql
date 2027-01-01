@@ -6743,7 +6743,7 @@ with filter_flags as (
             or p_record_type = 'refundableExpense'
         ) as has_other_item_filters,
         (p_account_id is not null or p_holder_id is not null) as has_account_scope,
-        -- #1251：时间分组与商家 / 成员一样按记录级净额汇总（只在没有账户集合筛选时由 TS 调用）。
+        -- #1251：时间分组与商家 / 成员一样按记录级汇总；有账户集合筛选时也由这里汇总。
         p_group_by in ('year', 'quarter', 'month', 'week', 'day') as is_time_group
 ),
 account_holders as (
@@ -6937,7 +6937,7 @@ share_records as (
     select rp.record_id, rp.account_share_delta
     from record_payments rp
     cross join filter_flags ff
-    where p_group_by in ('merchant', 'member')
+    where (p_group_by in ('merchant', 'member') or ff.is_time_group)
       and not ff.has_other_item_filters
       and (
           rp.record_id in (select sr.record_id from shared_records sr)
@@ -7013,7 +7013,8 @@ group_rows as (
     select
         case p_group_by
             when 'merchant' then coalesce(mr.merchant_id::text, 'unknown')
-            else coalesce(mr.created_by::text, 'unknown')
+            when 'member' then coalesce(mr.created_by::text, 'unknown')
+            else public.transaction_time_group_key(p_group_by, mr.transaction_at)
         end,
         mr.record_id,
         null::uuid,
@@ -7037,8 +7038,8 @@ group_rows as (
         sum(mi.signed_amount)
     from matched_items mi
     cross join filter_flags ff
-    where (p_group_by in ('merchant', 'member') or ff.is_time_group)
-      and not ff.has_account_scope
+    -- 有账户集合筛选时，商家 / 成员沿用下面的逐明细统计；时间分组仍按记录净额（与 TS 汇总一致）。
+    where (ff.is_time_group or (p_group_by in ('merchant', 'member') and not ff.has_account_scope))
       and not exists (
           select 1 from share_records sr where sr.record_id = mi.record_id
       )
@@ -10231,41 +10232,66 @@ CREATE OR REPLACE FUNCTION "public"."transaction_search_matched_records"("p_ledg
     LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-with args as (
+with args as materialized (
     select
         lower(left(trim(coalesce(p_query, '')), 80)) as term,
         regexp_replace(left(trim(coalesce(p_query, '')), 80), '[[:space:],，¥￥円]', '', 'g') as amount_term
 )
-, alias_merchants as materialized (
-    select array(
-        select ma.merchant_id
-        from public.merchant_alias ma
-        join public.merchant am
-          on am.id = ma.merchant_id
-        cross join args
-        where am.ledger_id = p_ledger_id
-          and args.term <> ''
-          and not ma.is_archived
-          and strpos(lower(btrim(ma.alias, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
-    ) as ids
+, records as materialized (
+    select tr.id, tr.type, tr.transaction_at, tr.created_at, tr.merchant_id, tr.note, tr.created_by
+    from public.transaction_record tr
+    where tr.ledger_id = p_ledger_id
+      and tr.status = 'active'
+      and tr.type in ('normal', 'transfer', 'balance_adjustment')
+      and (select public.current_user_is_active_ledger_member(p_ledger_id))
 )
-select
-    tr.id as record_id,
-    tr.transaction_at,
-    tr.created_at,
-    tr.merchant_id
-from public.transaction_record tr
-left join public.merchant m
-  on m.id = tr.merchant_id and m.ledger_id = tr.ledger_id
-left join public.app_user au on au.id = tr.created_by
-left join public.ledger_member_display_setting setting
-  on setting.ledger_id = tr.ledger_id and setting.user_id = tr.created_by
-left join lateral (
+, matched_merchants as materialized (
+    select m.id
+    from public.merchant m
+    cross join args
+    where m.ledger_id = p_ledger_id
+      and args.term <> ''
+      and strpos(lower(btrim(coalesce(m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
+    union
+    select ma.merchant_id
+    from public.merchant_alias ma
+    join public.merchant am
+      on am.id = ma.merchant_id
+    cross join args
+    where am.ledger_id = p_ledger_id
+      and args.term <> ''
+      and not ma.is_archived
+      and strpos(lower(btrim(ma.alias, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
+)
+, matched_categories as materialized (
+    select c.id
+    from public.category c
+    left join public.category pc
+      on pc.id = c.parent_id and pc.ledger_id = c.ledger_id
+    cross join args
+    where c.ledger_id = p_ledger_id
+      and args.term <> ''
+      and (
+          strpos(lower(c.name), args.term) > 0
+          or strpos(lower(coalesce(pc.name, '')), args.term) > 0
+      )
+)
+, item_text_hits as materialized (
+    select distinct ti.transaction_record_id as record_id
+    from public.transaction_item ti
+    cross join args
+    where ti.ledger_id = p_ledger_id
+      and args.term <> ''
+      and (
+          ti.category_id in (select id from matched_categories)
+          or strpos(lower(coalesce(ti.note, '')), args.term) > 0
+      )
+)
+, amounts as materialized (
     select
-        (array_agg(ti.note order by ti.sort_order, ti.id))[1] as first_note,
+        ti.transaction_record_id as record_id,
         coalesce(bool_or(
             ti.category_id is null
-            and (select amount_term from args) ~ '[0-9]'
             and strpos(trim_scale(ti.amount)::text, (select amount_term from args)) > 0
         ), false) as has_transfer_amount,
         (array_agg(ti.balance_delta order by ti.sort_order, ti.id))[1] as first_delta,
@@ -10277,43 +10303,41 @@ left join lateral (
             end
         ), 0::numeric) as net_amount,
         coalesce(bool_or(
-            (select amount_term from args) ~ '[0-9]'
-            and ti.category_id is not null
+            ti.category_id is not null
             and strpos(trim_scale(ti.amount)::text, (select amount_term from args)) > 0
         ), false) as has_item_amount
     from public.transaction_item_with_refund ti
     left join public.category c
       on c.id = ti.category_id and c.ledger_id = ti.ledger_id
-    where ti.ledger_id = tr.ledger_id
-      and ti.transaction_record_id = tr.id
-) amounts on true
+    where ti.ledger_id = p_ledger_id
+      and regexp_replace(left(trim(coalesce(p_query, '')), 80), '[[:space:],，¥￥円]', '', 'g') ~ '[0-9]'
+    group by ti.transaction_record_id
+)
+select
+    r.id as record_id,
+    r.transaction_at,
+    r.created_at,
+    r.merchant_id
+from records r
 cross join args
-cross join alias_merchants
-where tr.ledger_id = p_ledger_id
-  and tr.status = 'active'
-  and tr.type in ('normal', 'transfer', 'balance_adjustment')
-  and (select public.current_user_is_active_ledger_member(p_ledger_id))
-  and (
-      args.term = ''
-      or (
-          tr.type = 'normal'
-          and (
-              strpos(lower(btrim(coalesce(m.name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF')), args.term) > 0
-              or tr.merchant_id = any(alias_merchants.ids)
-          )
-      )
-      or strpos(lower(left(btrim(coalesce(case when tr.type = 'normal' then coalesce(tr.note, amounts.first_note) else tr.note end, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
-      or strpos(lower(left(btrim(coalesce(nullif(btrim(setting.display_name, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), ''), au.display_name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
-      or (
-          args.amount_term ~ '[0-9]'
-          and (
-              (tr.type = 'normal' and strpos(abs(trim_scale(amounts.net_amount))::text, args.amount_term) > 0)
-              or (tr.type = 'transfer' and amounts.has_transfer_amount)
-              or (tr.type = 'balance_adjustment' and strpos(coalesce(trim_scale(amounts.first_delta)::text, ''), args.amount_term) > 0)
-              or (tr.type = 'normal' and amounts.has_item_amount)
-          )
-      )
-  );
+left join public.app_user au on au.id = r.created_by
+left join public.ledger_member_display_setting setting
+  on setting.ledger_id = p_ledger_id and setting.user_id = r.created_by
+left join amounts on amounts.record_id = r.id
+where args.term = ''
+   or (r.type = 'normal' and r.merchant_id in (select id from matched_merchants))
+   or r.id in (select record_id from item_text_hits)
+   or strpos(lower(left(btrim(coalesce(r.note, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
+   or strpos(lower(left(btrim(coalesce(nullif(btrim(setting.display_name, U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), ''), au.display_name, ''), U&'\0009\000A\000B\000C\000D\0020\00A0\1680\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\2028\2029\202F\205F\3000\FEFF'), 80)), args.term) > 0
+   or (
+       args.amount_term ~ '[0-9]'
+       and (
+           (r.type = 'normal' and strpos(abs(trim_scale(coalesce(amounts.net_amount, 0::numeric)))::text, args.amount_term) > 0)
+           or (r.type = 'transfer' and coalesce(amounts.has_transfer_amount, false))
+           or (r.type = 'balance_adjustment' and strpos(coalesce(trim_scale(amounts.first_delta)::text, ''), args.amount_term) > 0)
+           or (r.type = 'normal' and coalesce(amounts.has_item_amount, false))
+       )
+   );
 $$;
 
 
@@ -13015,7 +13039,7 @@ begin
        or jsonb_typeof(p_payload -> 'multiAccountPaymentEnabled') is distinct from 'boolean'
        or jsonb_array_length(p_payload -> 'accounts') > 50
        or jsonb_array_length(p_payload -> 'merchantTags') > 50
-       or jsonb_array_length(p_payload -> 'merchants') > 300 then
+       or jsonb_array_length(p_payload -> 'merchants') > 600 then
         raise exception 'ledger_setup_payload_invalid'
             using errcode = '22023', detail = 'ledger_setup_payload_invalid';
     end if;

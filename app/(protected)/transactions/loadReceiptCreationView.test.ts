@@ -20,6 +20,7 @@ vi.mock("internal/account/adapter/next/actions", () => ({
 vi.mock("internal/merchant/adapter/next/actions", () => ({
   createMerchant: vi.fn(),
   fetchMerchantIcon: vi.fn(),
+  matchMerchantPreset: vi.fn(),
 }));
 import { loadReceiptCreationView } from "./loadReceiptCreationView";
 
@@ -55,6 +56,7 @@ describe("loadReceiptCreationView", () => {
           tags: [],
           createMerchantAction: expect.any(Function),
           fetchIconAction: expect.any(Function),
+          matchPresetAction: expect.any(Function),
         },
       });
       expect(mocks.account).toHaveBeenCalledOnce();

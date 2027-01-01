@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
+import { rememberTransactionListHref } from "lib/navigation/lastTransactionListHref";
 import { useBackgroundTask } from "lib/react/useBackgroundTask";
+import { useTransactionSaveQueue } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 
 import type {
   TransactionFilterOptions,
@@ -108,12 +110,33 @@ export function useTransactions({
   const hasActiveFilters = hasActiveTransactionFilters(appliedFilters);
   const hasCustomGroup = groupView.groupBy !== "month";
   const hasActiveDisplaySettings = hasActiveFilters || hasCustomGroup;
-  // 后台上传完成后服务器刷新出新的列表数据（#1270）：没有筛选、自定义分组时换成新数据。
+  // 后台上传完成后服务器刷新出新的列表数据（#1270）：按网址读出的筛选、分组与当前显示的
+  // 一致时换成新数据（筛选结果也跟着更新）；不一致的是改筛选前的旧数据，不用。
   const [syncedTimeGroupView, setSyncedTimeGroupView] = useState(timeGroupView);
   if (syncedTimeGroupView !== timeGroupView) {
     setSyncedTimeGroupView(timeGroupView);
-    if (!hasActiveDisplaySettings) setGroupView(timeGroupView);
+    if (
+      timeGroupView.groupBy === groupView.groupBy &&
+      serializeTransactionFilters(initialFilters) === appliedFilterKey
+    ) {
+      setGroupView(timeGroupView);
+    }
   }
+  // 切到别的页面再点底部导航「明细」回来时，照旧显示现在的筛选与分组（#1279）。
+  // 从统计页带来的返回目标不记：从导航进来时不该再有回统计的返回键。
+  const ledgerId = useTransactionSaveQueue()?.ledgerId ?? null;
+  useEffect(() => {
+    if (!ledgerId) return;
+    rememberTransactionListHref(
+      ledgerId,
+      transactionsListHref({
+        filters: appliedFilters,
+        groupBy: groupView.groupBy,
+      }),
+    );
+    // appliedFilterKey 代表 appliedFilters 的内容。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [appliedFilterKey, groupView.groupBy, ledgerId]);
   const activeFilterChips = useMemo(
     () =>
       buildActiveFilterChips(appliedFilters, filterOptions, groupView.groupBy),

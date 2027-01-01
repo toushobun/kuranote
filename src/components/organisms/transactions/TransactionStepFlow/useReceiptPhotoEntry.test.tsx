@@ -22,7 +22,11 @@ setupGuardHistoryMock();
 
 const mocks = vi.hoisted(() => ({
   recognizeReceipt: vi.fn(),
+  recognizeReceiptWithAi: vi.fn(),
   uploadReceiptPhoto: vi.fn(),
+}));
+vi.mock("utils/receiptAiClient", () => ({
+  recognizeReceiptWithAi: mocks.recognizeReceiptWithAi,
 }));
 vi.mock("lib/receiptOcr/receiptOcrEngine", () => ({
   recognizeReceipt: mocks.recognizeReceipt,
@@ -56,6 +60,8 @@ beforeEach(() => {
     revokeObjectURL: vi.fn(),
   });
   mocks.uploadReceiptPhoto.mockReturnValue(new Promise(() => {}));
+  // 默认没配置 AI，走本地识别。
+  mocks.recognizeReceiptWithAi.mockResolvedValue(null);
   fetchMock.mockResolvedValue(
     new Response(
       JSON.stringify({
@@ -123,6 +129,75 @@ describe("拍照记账（#1420）", () => {
         }),
       }),
     );
+  });
+
+  it("AI 识别成功时用 AI 的中文备注和分类，不再本地识别（#1517）", async () => {
+    mocks.recognizeReceiptWithAi.mockResolvedValue({
+      storeName: "ライフ 新宿店",
+      registrationNumber: null,
+      date: "2026-12-20",
+      time: "18:05",
+      total: 1650,
+      items: [
+        {
+          name: "商品A",
+          note: "收纳盒",
+          amount: 1000,
+          quantity: 2,
+          categoryId: "storage",
+        },
+        {
+          name: "商品B",
+          note: "",
+          amount: 500,
+          quantity: null,
+          categoryId: null,
+        },
+      ],
+      tax: 150,
+      paymentMethod: null,
+    });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect(await screen.findByText("收纳盒 ×2")).toBeInTheDocument();
+    expect(screen.getByText("日用品")).toBeInTheDocument();
+    expect(mocks.recognizeReceiptWithAi).toHaveBeenCalledWith(
+      photoRequest.file,
+      "ledger-1",
+      expect.arrayContaining([{ id: "lunch", name: "餐饮›午餐" }]),
+    );
+    // 系统分类（税费）和收入分类不交给 AI 选。
+    const categories = mocks.recognizeReceiptWithAi.mock.calls[0]![2];
+    expect(categories.map((category: { id: string }) => category.id)).toEqual([
+      "lunch",
+      "coffee",
+      "storage",
+    ]);
+    expect(mocks.recognizeReceipt).not.toHaveBeenCalled();
+  });
+
+  it("AI 的明细对不上合计时只填一条合计", async () => {
+    mocks.recognizeReceiptWithAi.mockResolvedValue({
+      storeName: null,
+      registrationNumber: null,
+      date: null,
+      time: null,
+      total: 1650,
+      items: [
+        {
+          name: "A",
+          note: "便当",
+          amount: 1000,
+          quantity: null,
+          categoryId: null,
+        },
+      ],
+      tax: 0,
+      paymentMethod: null,
+    });
+    renderTransactionFlow({ itemsOptions, photoRequest });
+    expect((await screen.findAllByText("¥1,650")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("便当")).toBeNull();
+    expect(mocks.recognizeReceipt).not.toHaveBeenCalled();
   });
 
   it("没记过的商品先按关键词词典猜分类，猜不出才用商家常用分类", async () => {
@@ -282,4 +357,37 @@ describe("拍照记账（#1420）", () => {
       }
     },
   );
+
+  it("没记过支付方式时，非现金小票用这个商家用过的第一个非现金账户", async () => {
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: { items: [], tax: 0, matchesTotal: false },
+      text: "QUICPay支払 ¥1,650",
+    });
+    const { props, rerender } = renderTransactionFlow({
+      itemsOptions,
+      photoRequest,
+    });
+    await waitFor(() =>
+      expect(props.onMerchantSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "life" }),
+      ),
+    );
+    rerender(
+      <TransactionStepFlow
+        {...props}
+        suggestionsMerchantId="life"
+        suggestions={{
+          recommendedAccountIds: ["cash", "bank"],
+          automaticCategoryIds: [],
+          quickAmounts: [],
+        }}
+      />,
+    );
+    await waitFor(() =>
+      expect(props.onAccountSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "bank" }),
+      ),
+    );
+  });
 });

@@ -113,9 +113,10 @@ export function useTransferReceipt({
   const target = accountOptions.find((account) => account.id === targetId);
   const currency = source?.currency ?? target?.currency ?? "";
   const targetCurrency = target?.currency ?? "";
-  // 定期记账的内容：转账金额可以是 0，每次记账时再填。
+  // 定期记账的内容：转账金额可以空着或是 0，每次记账时再填。
   const isValidAmount = useReceiptTemplateMode()
-    ? isValidMoneyText
+    ? (value: string, options: { currency: string }) =>
+        value.trim() === "" || isValidMoneyText(value, options)
     : isValidPositiveMoneyText;
   const crossCurrency =
     !!source && !!target && source.currency !== target.currency;

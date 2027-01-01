@@ -39,6 +39,7 @@ export default function NewReceipt({
           createMerchantAction: createMerchant,
           fetchIconAction: fetchMerchantIcon,
           ledgerId: "ledger-1",
+          matchPresetAction: async () => null,
           tags: [],
         },
         account: {

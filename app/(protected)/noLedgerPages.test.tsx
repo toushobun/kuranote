@@ -15,7 +15,7 @@ import { SettingsPreferencesTemplate } from "templates/settings/SettingsPreferen
 import AccountsPage from "./accounts/(index)/page";
 import AccountEditPage from "./accounts/[accountId]/edit/page";
 import AccountCreatePage from "./accounts/new/page";
-import CategoriesRoute from "./categories/page";
+import CategoriesRoute from "./categories/(index)/page";
 import LedgersRoute from "./ledgers/(index)/page";
 import LedgerSettingsRoute from "./ledgers/[ledgerId]/settings/page";
 import MerchantsPage from "./merchants/(index)/page";
@@ -143,7 +143,11 @@ const pages = [
   ["accountNew", () => AccountCreatePage({ searchParams })],
   [
     "accountEdit",
-    () => AccountEditPage({ params: Promise.resolve({ accountId: id }) }),
+    () =>
+      AccountEditPage({
+        params: Promise.resolve({ accountId: id }),
+        searchParams: Promise.resolve({}),
+      }),
   ],
   ["merchants", () => MerchantsPage({ searchParams })],
   ["merchantNew", () => MerchantCreatePage({ searchParams })],
@@ -155,7 +159,7 @@ const pages = [
         searchParams: Promise.resolve({}),
       }),
   ],
-  ["categories", CategoriesRoute],
+  ["categories", () => CategoriesRoute({ searchParams })],
   ["data", SettingsDataRoute],
   ["dataImport", SettingsDataImportRoute],
   ["dataImportSuishouji", SettingsDataImportSuishoujiRoute],

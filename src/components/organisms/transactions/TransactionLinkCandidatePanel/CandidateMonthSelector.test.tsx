@@ -69,8 +69,15 @@ function mockPickerGeometry() {
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(200);
 }
 
+// 今天所在年份的 8 月在 1～7 月时还不能选，需要选 8 月的用例把今天固定在 12 月。
+function useDecemberToday() {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-15T03:00:00Z"));
+}
+
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   guardContext.coordinator = null;
 });
@@ -134,9 +141,11 @@ describe("CandidateMonthSelector", () => {
   });
 
   it("滑动结束事件尚未触发时，确定读取滚轮中间显示的月份", async () => {
+    useDecemberToday();
     mockPickerGeometry();
-    const current = currentTokyoCandidateMonth();
-    render(<MonthHarness initialMonth={current} />);
+    // 用去年 12 月：本年只显示到本月，1～7 月时本年没有 8 月。
+    const lastYear = Number(currentTokyoCandidateMonth().slice(0, 4)) - 1;
+    render(<MonthHarness initialMonth={`${lastYear}-12`} />);
     fireEvent.click(screen.getByRole("button", { name: "选择月份" }));
 
     const monthColumn = screen.getByRole("button", {
@@ -149,13 +158,15 @@ describe("CandidateMonthSelector", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(screen.getByRole("button", { name: "选择月份" })).toHaveTextContent(
-      `${Number(current.slice(0, 4))}年8月`,
+      `${lastYear}年8月`,
     );
   });
 
   it("点击月份不发起平滑滚动，避免紧接滑动受到滚动锁影响", () => {
+    useDecemberToday();
     mockPickerGeometry();
-    render(<MonthHarness initialMonth={currentTokyoCandidateMonth()} />);
+    const lastYear = Number(currentTokyoCandidateMonth().slice(0, 4)) - 1;
+    render(<MonthHarness initialMonth={`${lastYear}-12`} />);
     fireEvent.click(screen.getByRole("button", { name: "选择月份" }));
 
     const monthColumn = screen.getByRole("button", {

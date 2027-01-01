@@ -13,7 +13,7 @@ export function getLedgerSetupTemplate(
   if (!isLedgerSetupRegion(region)) return null;
   return {
     region,
-    version: 5,
+    version: 6,
     accountCandidatesByRegion: ledgerSetupAccountCandidates,
     merchantTags: ledgerSetupMerchantTags,
     merchants: ledgerSetupMerchants,

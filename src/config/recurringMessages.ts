@@ -49,6 +49,7 @@ export const recurringMessages = {
   close: "关闭",
   confirm: "确定",
   contentRequired: "请先设置记账内容。",
+  autoIncomplete: "自动记下要把金额和明细都填好。",
   fixedDay: "固定日期",
   holidayShiftLabel: "遇休息日",
   monthEnd: "月末",

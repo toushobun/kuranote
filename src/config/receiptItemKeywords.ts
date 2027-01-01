@@ -1,4 +1,8 @@
 import type { KuraItemIconName } from "./kuraItemIcons";
+import {
+  receiptProductTerms,
+  type ReceiptProductRuleKey,
+} from "./receiptProductTerms";
 
 /**
  * 拍照记账：小票商品名关键词 → 分类的内置词典。
@@ -11,8 +15,14 @@ import type { KuraItemIconName } from "./kuraItemIcons";
  * 容易误中别的商品名的 1～2 个假名短词不收。
  */
 export type ReceiptItemKeywordRule = {
+  /** receiptProductTerms 里的商品按这个 key 归到这条规则。 */
+  key?: ReceiptProductRuleKey;
   icons: readonly KuraItemIconName[];
   names: readonly string[];
+  /** 名称对不上时再按这些名称找（奶粉没有「奶粉」分类时记到「宝宝用品」）。 */
+  fallbackNames?: readonly string[];
+  /** 图标、名称都对不上时再按这些图标找（面包没有面包/主食分类时记成食材）。 */
+  fallbackIcons?: readonly KuraItemIconName[];
   keywords: readonly string[];
 };
 
@@ -20,8 +30,11 @@ function words(text: string) {
   return text.split(/\s+/).filter(Boolean);
 }
 
-export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
+const BABY_NAMES = ["宝宝", "婴儿", "育儿", "母婴", "ベビー", "子供"];
+
+const baseRules: readonly ReceiptItemKeywordRule[] = [
   {
+    key: "groceries",
     // 做饭用的食材、调料（超市）
     icons: ["groceries", "food"],
     names: ["食材", "调料", "调味", "蔬菜", "食料", "食品", "买菜"],
@@ -50,6 +63,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "bento",
     // 便当、熟食（惣菜、便利店热食）
     icons: ["bento", "food", "dining"],
     names: ["便当", "弁当", "惣菜", "熟食", "午餐"],
@@ -64,8 +78,10 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
-    icons: ["bread", "groceries", "food"],
-    names: ["面包", "パン", "早餐"],
+    key: "bread",
+    icons: ["bread"],
+    names: ["面包", "パン", "早餐", "主食"],
+    fallbackIcons: ["groceries", "food"],
     keywords: words(`
       パン 食パン ロールパン メロンパン あんパン カレーパン クリームパン ランチパック 菓子パン 惣菜パン
       クロワッサン ベーグル バゲット デニッシュ マフィン 面包 吐司
@@ -73,6 +89,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "fruit",
     icons: ["fruit"],
     names: ["水果", "果物", "フルーツ"],
     keywords: words(`
@@ -83,6 +100,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "snack",
     // 零食、甜品、冰淇淋
     icons: ["snack", "dessert"],
     names: ["零食", "おやつ", "菓子", "甜品", "点心", "スイーツ"],
@@ -99,6 +117,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "drink",
     // 饮料（含酒、咖啡、茶）
     icons: ["juice", "coffee"],
     names: ["饮料", "飲料", "饮品", "ドリンク", "飲み物", "酒水"],
@@ -130,22 +149,24 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     keywords: words("デリバリー 出前 配達料 配送费 外卖"),
   },
   {
+    key: "daily",
     // 日用品、厨房用品、清洁用品（超市、药妆、百元店）
     icons: ["toiletries", "cleaning", "supermarket"],
     names: ["日常用品", "日用", "生活用品", "消耗品", "杂货"],
     keywords: words(`
-      レジ袋 ポリ袋 ゴミ袋 ごみ袋 ティッシュ ボックスティッシュ トイレットペーパー キッチンペーパー
+      レジ袋 手提げ袋 手さげ袋 紙袋 エコ袋 有料袋 ショッピングバッグ ポリ袋 ゴミ袋 ごみ袋 ティッシュ ボックスティッシュ トイレットペーパー キッチンペーパー
       ウェットティッシュ ラップ アルミホイル クッキングシート ジップロック 保存袋 保存容器 タッパー
       紙皿 紙コップ 割り箸 ストロー 洗剤 食器用洗剤 衣料用洗剤 柔軟剤 漂白剤 ハイター 消臭 ファブリーズ
       芳香剤 掃除 クイックルワイパー コロコロ スポンジ たわし ゴム手袋 排水口 防虫 殺虫 ゴキブリ
       蚊取り カイロ 電池 乾電池 ハンガー 洗濯ネット シャンプー リンス コンディショナー ボディソープ
-      ハンドソープ 石鹸 せっけん 入浴剤 歯ブラシ 歯磨 ハミガキ 歯間ブラシ フロス マウスウォッシュ
+      ハンドソープ 石鹸 せっけん 入浴剤 歯ブラシ 歯磨 ハミガキ 歯間ブラシ デンタルフロス マウスウォッシュ
       マスク 綿棒 コットン カミソリ 剃刀 爪切り 生理用品 ナプキン タンポン フライパン 片手鍋 両手鍋
       包丁 まな板 食器 茶碗 マグカップ グラス 菜箸 おたま
       塑料袋 购物袋 纸巾 卫生纸 湿巾 洗衣液 洗洁精 牙膏 牙刷 洗发水 沐浴露 垃圾袋
     `),
   },
   {
+    key: "cosmetics",
     // 化妆品
     icons: ["cosmetics"],
     names: ["化妆", "化粧", "美妆", "コスメ"],
@@ -156,6 +177,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "skincare",
     // 护肤品（默认分类图标与日用品相同，靠分类名区分）
     icons: ["cosmetics", "toiletries"],
     names: ["护肤", "スキンケア", "保湿"],
@@ -166,6 +188,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "medicine",
     icons: ["medicine"],
     names: ["药", "薬", "医药"],
     keywords: words(`
@@ -176,6 +199,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "wellness",
     icons: ["wellness"],
     names: ["保健", "サプリ"],
     keywords: words(`
@@ -183,24 +207,59 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
       保健品 维生素 蛋白粉
     `),
   },
+  // 母婴：默认分类里的 👶 是「子育支援金」（金融），所以 👶 图标不单独作数，
+  // 先找名称对得上的（奶粉/尿不湿/玩具 → 宝宝用品），都没有时记日用品。
   {
-    // 默认分类里的 👶 是「子育支援金」（金融），所以先找日用品，只有分类名也对得上才用 👶 分类
-    icons: ["toiletries", "baby"],
-    names: ["宝宝", "婴儿", "育儿", "母婴", "ベビー", "子供"],
-    keywords: words(`
-      おむつ オムツ おしりふき 粉ミルク 液体ミルク 離乳食 ベビー パンパース メリーズ ムーニー
-      尿不湿 纸尿裤 奶粉
-    `),
+    key: "babyFormula",
+    icons: [],
+    names: ["奶粉", "ミルク"],
+    fallbackNames: BABY_NAMES,
+    fallbackIcons: ["pacifier", "toiletries"],
+    keywords: words("粉ミルク 液体ミルク 奶粉"),
   },
   {
+    key: "babyDiaper",
+    icons: [],
+    names: ["尿不湿", "纸尿裤", "尿布", "おむつ", "オムツ"],
+    fallbackNames: BABY_NAMES,
+    fallbackIcons: ["pacifier", "toiletries"],
+    keywords: words("おむつ オムツ パンパース メリーズ ムーニー 尿不湿 纸尿裤"),
+  },
+  {
+    key: "toy",
+    icons: ["toy-blocks"],
+    names: ["玩具", "おもちゃ"],
+    fallbackNames: BABY_NAMES,
+    fallbackIcons: ["pacifier"],
+    keywords: words("おもちゃ オモチャ 玩具"),
+  },
+  {
+    key: "baby",
+    icons: ["pacifier"],
+    names: BABY_NAMES,
+    fallbackIcons: ["toiletries"],
+    keywords: words("おしりふき 離乳食 ベビー"),
+  },
+  {
+    key: "pet",
     icons: ["pet"],
-    names: ["宠物", "ペット", "猫", "狗", "犬"],
+    names: ["宠物", "ペット", "猫", "狗", "犬", "粮"],
     keywords: words(`
-      ペット ペットフード キャットフード ドッグフード 猫砂 ねこ砂 ペットシーツ ちゅーる 猫用 犬用
+      ペット ペットフード キャットフード ドッグフード ちゅーる 猫用 犬用
       宠物 猫粮 狗粮
     `),
   },
   {
+    // 宠物用品（猫砂、尿垫）：有「宠物用品」分类时记那里，否则同宠物粮
+    key: "petSupplies",
+    icons: [],
+    names: ["宠物用品", "ペット用品"],
+    fallbackNames: ["宠物", "ペット"],
+    fallbackIcons: ["pet"],
+    keywords: words("猫砂 ねこ砂 ペットシーツ"),
+  },
+  {
+    key: "tops",
     icons: ["shirt", "dress"],
     names: ["上衣", "衣服", "穿衣", "服装"],
     keywords: words(`
@@ -210,6 +269,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "bottoms",
     icons: ["pants", "dress"],
     names: ["下裤", "裤", "ボトムス", "穿衣", "服装"],
     keywords: words(`
@@ -218,6 +278,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "shoes",
     icons: ["shoes", "dress"],
     names: ["鞋", "靴", "穿衣", "服装"],
     keywords: words(
@@ -225,6 +286,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     ),
   },
   {
+    key: "underwear",
     icons: ["underwear", "dress"],
     names: ["内衣", "下着", "穿衣", "服装"],
     keywords: words(`
@@ -233,6 +295,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "accessory",
     icons: ["jewelry", "dress"],
     names: ["饰品", "配饰", "アクセサリー", "穿衣"],
     keywords: words(`
@@ -248,6 +311,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     ),
   },
   {
+    key: "home",
     icons: ["furniture"],
     names: ["家具", "家居", "インテリア"],
     keywords: words(`
@@ -266,6 +330,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     `),
   },
   {
+    key: "electronics",
     icons: ["electronics", "electronics-store", "appliance"],
     names: ["数码", "电子", "デジタル", "ガジェット"],
     keywords: words(`
@@ -282,6 +347,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
   },
   {
     // 书、文具
+    key: "stationery",
     icons: ["books", "reading", "education"],
     names: ["书", "書", "資料", "资料", "文具", "教育"],
     keywords: words(`
@@ -297,6 +363,7 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
     keywords: words("コピー プリント 印刷 証明写真 打印 复印"),
   },
   {
+    key: "parcel",
     icons: ["parcel"],
     names: ["快递", "邮费", "郵便", "送料"],
     keywords: words(
@@ -378,8 +445,24 @@ export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] = [
   },
   {
     // 默认分类里没有烟，只按分类名找
+    key: "tobacco",
     icons: [],
     names: ["烟", "タバコ", "たばこ"],
     keywords: words("タバコ たばこ 煙草 アイコス 香烟"),
   },
 ];
+
+export const receiptItemKeywordRules: readonly ReceiptItemKeywordRule[] =
+  baseRules.map((rule) =>
+    rule.key
+      ? {
+          ...rule,
+          keywords: [
+            ...rule.keywords,
+            ...receiptProductTerms.flatMap((term) =>
+              term.rule === rule.key ? term.names : [],
+            ),
+          ],
+        }
+      : rule,
+  );

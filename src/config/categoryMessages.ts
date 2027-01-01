@@ -1,6 +1,7 @@
 export const categoryPageMessages = {
   title: "分类管理",
   backToSettings: "返回设置",
+  backToCategories: "返回分类管理",
   loading: "分类数据加载中",
   typeTabsLabel: "分类类型",
   editLabel: (name: string) => `编辑${name}`,

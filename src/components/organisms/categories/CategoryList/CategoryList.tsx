@@ -8,13 +8,16 @@ import {
 } from "@dnd-kit/sortable";
 import ArchiveRoundedIcon from "@mui/icons-material/ArchiveRounded";
 import EditRoundedIcon from "@mui/icons-material/EditRounded";
+import InsertChartOutlinedRoundedIcon from "@mui/icons-material/InsertChartOutlinedRounded";
 import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import Link from "next/link";
 
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
@@ -27,6 +30,8 @@ import {
   categorySystemMessages,
 } from "config/categoryMessages";
 import { actionPendingMessages } from "config/actionPendingMessages";
+import { categoryDetailHref } from "config/paths";
+import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { transactionFlowLabels } from "config/transactionMessages";
 import { DestructiveSubmitButton } from "molecules/ui/DestructiveSubmitButton/DestructiveSubmitButton";
 import { EmptyState } from "molecules/ui/EmptyState";
@@ -60,8 +65,15 @@ import { CategoryMergeSection } from "../CategoryMergeSection/CategoryMergeSecti
 import { CategoryRow } from "../CategoryRow/CategoryRow";
 import { useCategoryActionSuccess } from "../useCategoryActionSuccess";
 import { CategoryParentDropZone, CategoryTreeDnd } from "./CategoryTreeDnd";
-import type { CategoryListFilters } from "./CategoryListToolbar";
+import {
+  getCategoryListHref,
+  type CategoryListFilters,
+} from "./CategoryListToolbar";
 import { useCategoryList } from "./useCategoryList";
+import {
+  useCategoryEditFromUrl,
+  type CategoryEditRequest,
+} from "./useCategoryEditFromUrl";
 
 type CategoryListProps = {
   archiveCategoryAction: CategoryAction;
@@ -69,6 +81,8 @@ type CategoryListProps = {
   archiveState?: CategoryActionState;
   canManageCategories?: boolean;
   categories: CategoryTreeItem[];
+  /** 从分类详情页的铅笔进来时要打开的编辑（#1528）。 */
+  editRequest?: CategoryEditRequest;
   /** 顶部的支出/收入与搜索词（CategoryListToolbar 在页面顶部固定的一排里）。 */
   filters: Pick<CategoryListFilters, "searchQuery" | "selectedType">;
   /** 展开状态按账本记在本次浏览里。 */
@@ -89,8 +103,45 @@ type CategoryListProps = {
 // 未传入归档、合并结果时共用同一个对象，才能判断提交后是否有新结果。
 const initialArchiveState: CategoryActionState = {};
 
-/** 大分类标题行右侧的编辑与拖动；多选时藏起来（#1327）。 */
+/**
+ * 大分类标题行右侧：进分类详情（#1528）、编辑与拖动；编辑与拖动只给能管理的人。
+ * 多选时都藏起来（#1327）。
+ */
 function CategoryGroupActions({
+  canManage,
+  category,
+  detailHref,
+  handleProps,
+  onEdit,
+}: {
+  canManage: boolean;
+  category: Category;
+  detailHref: string;
+  handleProps: SortableHandleProps;
+  onEdit: (category: Category) => void;
+}) {
+  return (
+    <>
+      <IconButton
+        aria-label={spendingDetailMessages.statisticsLabel(category.name)}
+        component={Link}
+        href={detailHref}
+        size="small"
+      >
+        <InsertChartOutlinedRoundedIcon fontSize="small" />
+      </IconButton>
+      {canManage ? (
+        <CategoryGroupEditActions
+          category={category}
+          handleProps={handleProps}
+          onEdit={onEdit}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function CategoryGroupEditActions({
   category,
   handleProps,
   onEdit,
@@ -169,6 +220,7 @@ export function CategoryList({
   archiveState = initialArchiveState,
   canManageCategories = true,
   categories,
+  editRequest,
   filters,
   loadRecordCountsAction,
   mergeCategoryAction,
@@ -185,6 +237,9 @@ export function CategoryList({
 }: CategoryListProps) {
   const selecting = useListSelectionActive();
   const { selectedType } = filters;
+  const listHref = getCategoryListHref(filters);
+  const detailHrefOf = (category: Category) =>
+    categoryDetailHref(category.id, listHref);
   const {
     closeEditor,
     editingCategory,
@@ -218,17 +273,24 @@ export function CategoryList({
     ),
   );
 
+  const editFromUrl = useCategoryEditFromUrl({
+    categories,
+    closeEditor,
+    editRequest,
+    openEditor,
+  });
+
   const guard = useUnsavedChangesGuard({
     isDirty: editorDirty,
     saveFormId: "category-edit-form",
     layer: 0,
     active: isEditorOpen,
-    onClose: closeEditor,
+    onClose: editFromUrl.closeAndReturn,
   });
   const requestCloseEditor = guard.requestClose;
-  useCategoryActionSuccess(updateState, closeEditor);
-  useCategoryActionSuccess(archiveState, closeEditor);
-  useCategoryActionSuccess(mergeState, closeEditor);
+  useCategoryActionSuccess(updateState, editFromUrl.closeAndReturn);
+  useCategoryActionSuccess(archiveState, editFromUrl.closeAndStay);
+  useCategoryActionSuccess(mergeState, editFromUrl.closeAndStay);
 
   if (categories.length === 0) {
     return <EmptyState title="还没有分类" />;
@@ -250,6 +312,7 @@ export function CategoryList({
                 canManageCategories={canManageCategories}
                 caption={parent.name}
                 category={child}
+                detailHref={detailHrefOf(child)}
                 key={child.id}
                 onEdit={openEditor}
               />
@@ -277,6 +340,7 @@ export function CategoryList({
                 <CategoryRow
                   canManageCategories={canManageCategories}
                   category={child}
+                  detailHref={detailHrefOf(child)}
                   handleProps={{}}
                   onEdit={() => {}}
                 />
@@ -303,13 +367,15 @@ export function CategoryList({
                       >
                         <ExpandableGroupCard
                           actions={
-                            canEdit ? (
+                            selecting ? null : (
                               <CategoryGroupActions
+                                canManage={canEdit}
                                 category={category}
+                                detailHref={detailHrefOf(category)}
                                 handleProps={handleProps}
                                 onEdit={openEditor}
                               />
-                            ) : null
+                            )
                           }
                           caption={
                             <CategoryGroupCaption
@@ -355,6 +421,7 @@ export function CategoryList({
                                           canManageCategories
                                         }
                                         category={child}
+                                        detailHref={detailHrefOf(child)}
                                         handleProps={childHandleProps}
                                         onEdit={openEditor}
                                       />

@@ -7,13 +7,12 @@ import type { ReactNode } from "react";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { placeholderMemberText } from "config/placeholderMemberText";
 import { themeColorTokens } from "theme/themeColorTokens";
 
 import type { AccountHolder, AccountType } from "types/accounts";
 import {
+  formatAccountHolderChipLabel,
   formatAmount,
-  getAccountHolderLabel,
   getAccountTypeLabel,
 } from "utils/accounts";
 
@@ -83,13 +82,7 @@ export function AccountCard({
                 holders.map((holder) => (
                   <Chip
                     key={holder.id}
-                    label={
-                      holder.kind === "placeholder"
-                        ? placeholderMemberText.accountHolderOptionLabel(
-                            holder.display_name,
-                          )
-                        : getAccountHolderLabel(holder)
-                    }
+                    label={formatAccountHolderChipLabel(holder)}
                     size="small"
                     sx={holderChipSx(holder)}
                     variant="outlined"

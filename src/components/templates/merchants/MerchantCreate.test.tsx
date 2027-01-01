@@ -77,6 +77,7 @@ function renderMerchantCreate(
       createMerchantAction={vi.fn(async () => ({}))}
       fetchIconAction={vi.fn(async () => ({}))}
       ledgerId="ledger-1"
+      matchPresetAction={vi.fn(async () => null)}
       tags={[]}
       {...props}
     />,

@@ -14,6 +14,7 @@ import { sameOriginMiddleware } from "internal/shared/middleware/sameOriginMiddl
 import {
   frequentMerchantsHandler,
   itemNoteCategoriesHandler,
+  receiptAiRecognitionHandler,
   merchantEntrySuggestionsHandler,
 } from "internal/transaction/controller/merchantEntryController";
 import {
@@ -29,7 +30,8 @@ import {
 } from "internal/transaction/controller/transactionController";
 import {
   batchVoidTransactionsHandler,
-  getMerchantSpendingHandler,
+  getSpendingRankingHandler,
+  getSpendingSummaryHandler,
   getTransactionDetailHandler,
   listTransactionGroupItemsHandler,
   listTransactionGroupsHandler,
@@ -37,8 +39,10 @@ import {
   searchTransactionGroupsHandler,
 } from "internal/transaction/controller/transactionQueryController";
 import {
-  merchantSpendingQuerySchema,
-  merchantSpendingResponseSchema,
+  spendingRankingQuerySchema,
+  spendingRankingResponseSchema,
+  spendingSummaryQuerySchema,
+  spendingSummaryResponseSchema,
   attachmentIdParamsSchema,
   transactionBatchVoidRequestSchema,
   transactionBatchVoidResponseSchema,
@@ -54,6 +58,8 @@ import {
   merchantEntrySuggestionsSchema,
   itemNoteCategoriesInputSchema,
   itemNoteCategoriesSchema,
+  receiptAiRecognitionInputSchema,
+  receiptAiRecognitionSchema,
   frequentMerchantsSchema,
   createTransactionRequestSchema,
   errorResponseSchema,
@@ -201,6 +207,32 @@ export const itemNoteCategoriesRoute = createRoute({
   },
 });
 
+export const receiptAiRecognitionRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "AI 识别小票照片",
+  description:
+    "拍照记账用（#1517）：照片交给 Gemini，返回店名、日期、合计、每件商品（中文备注、从传入分类里选的分类）、外税与支付方式。没配置 AI 或识别失败时返回 503，网页会退回本地识别。",
+  method: "post",
+  path: "/receipt-ai-recognitions",
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: receiptAiRecognitionInputSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: receiptAiRecognitionSchema },
+      },
+      description: "识别结果",
+    },
+    503: { description: "AI 识别没配置或失败" },
+    ...errorResponses,
+  },
+});
+
 /** #1120：签名上传、确认、撤销草稿及记录照片只读签名。 */
 export const attachmentUploadRoute = createRoute({
   tags: [openApiTags.transaction],
@@ -316,21 +348,33 @@ export const listTransactionGroupItemsRoute = createRoute({
   responses: transactionQueryResponse(transactionItemPageResponseSchema),
 });
 
-export const merchantSpendingRoute = createRoute({
+export const spendingSummaryRoute = createRoute({
   tags: [openApiTags.transaction],
-  summary: "商家消费汇总",
+  summary: "商家 / 分类 / 账户消费汇总",
   description:
-    "某个商家的累计收支、笔数、最近一笔，以及 year 这一年每月的收支（不传 year 时为最近有记录的一年）。金额与明细分组合计同一口径。",
+    "某个商家、大分类、小分类或账户的累计收支、笔数、最近一笔，以及 year 这一年每月的收支（不传 year 时为最近有记录的一年）。金额与明细分组合计同一口径（账本币种）。",
   method: "get",
-  path: "/merchant-spending",
-  request: { query: merchantSpendingQuerySchema },
-  responses: transactionQueryResponse(merchantSpendingResponseSchema),
+  path: "/spending-summary",
+  request: { query: spendingSummaryQuerySchema },
+  responses: transactionQueryResponse(spendingSummaryResponseSchema),
+});
+
+export const spendingRankingRoute = createRoute({
+  tags: [openApiTags.transaction],
+  summary: "商家 / 分类 / 账户消费排行",
+  description:
+    "某个商家、大分类、小分类或账户名下，累计按小分类、按商家的收支（不含无商家的记录）。",
+  method: "get",
+  path: "/spending-ranking",
+  request: { query: spendingRankingQuerySchema },
+  responses: transactionQueryResponse(spendingRankingResponseSchema),
 });
 
 export const searchTransactionGroupsRoute = createRoute({
   tags: [openApiTags.transaction],
   summary: "搜索明细（按月份分组）",
-  description: "与明细页搜索一致：匹配商家（含别名）、分类、备注等。",
+  description:
+    "与明细页搜索一致：匹配商家（含别名）、记录备注、任一明细的分类（含大分类）与明细备注、记录人、金额。",
   method: "get",
   path: "/search/groups",
   request: { query: transactionSearchQuerySchema },
@@ -437,7 +481,12 @@ transactionRouter.openapi(
   merchantEntrySuggestionsHandler,
 );
 transactionRouter.openapi(itemNoteCategoriesRoute, itemNoteCategoriesHandler);
-transactionRouter.openapi(merchantSpendingRoute, getMerchantSpendingHandler);
+transactionRouter.openapi(
+  receiptAiRecognitionRoute,
+  receiptAiRecognitionHandler,
+);
+transactionRouter.openapi(spendingSummaryRoute, getSpendingSummaryHandler);
+transactionRouter.openapi(spendingRankingRoute, getSpendingRankingHandler);
 // 放在最后：/{transactionRecordId} 会匹配任意单段路径。
 transactionRouter.openapi(
   getTransactionDetailRoute,

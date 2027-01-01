@@ -19,11 +19,12 @@ import type { NavigationDirection } from "./NavigationTransitionProvider";
 const navigation = vi.hoisted(() => ({
   pathname: "/settings",
   push: vi.fn(),
+  replace: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
-  useRouter: () => ({ push: navigation.push }),
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
 }));
 
 const { maxWait } = designTokens.motion.navigationPush;
@@ -368,6 +369,35 @@ describe("useNavigationReturnClick", () => {
       "data-navigation-direction",
       "back",
     );
+  });
+});
+
+describe("替换历史", () => {
+  it("replace 时用 router.replace 跳转", () => {
+    function Replace() {
+      const start = useNavigationTransition();
+      return (
+        <button
+          onClick={() =>
+            start?.("/categories/1/edit", "forward", undefined, {
+              replace: true,
+            })
+          }
+          type="button"
+        >
+          编辑
+        </button>
+      );
+    }
+    render(
+      <NavigationTransitionProvider>
+        <Replace />
+      </NavigationTransitionProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "编辑" }));
+    void transitions[0].update();
+    expect(navigation.replace).toHaveBeenCalledWith("/categories/1/edit");
+    expect(navigation.push).not.toHaveBeenCalled();
   });
 });
 

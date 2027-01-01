@@ -82,9 +82,10 @@ function createService(
   ledgerAccessService: LedgerAccessService = createLedgerAccessService(),
   currentUserId: string | null = userId,
   merchantIconService: Pick<WebsiteIconService, "fetchIcon"> = {
-    fetchIcon: vi.fn().mockResolvedValue({
+    fetchIcon: vi.fn(async (websiteUrl: string) => ({
       url: "https://t2.gstatic.com/faviconV2?url=https://example.com",
-    }),
+      websiteUrl,
+    })),
   },
   logger: Logger = {
     error: vi.fn(),
@@ -170,9 +171,10 @@ describe("createMerchantService", () => {
 
   it("管理员创建商家时由 Service 注入当前用户 ID", async () => {
     const repository = createRepository();
-    const fetchIcon = vi.fn().mockResolvedValue({
+    const fetchIcon = vi.fn(async (websiteUrl: string) => ({
       url: "https://t2.gstatic.com/faviconV2?url=https://example.com",
-    });
+      websiteUrl,
+    }));
     const service = createService(
       repository,
       createLedgerAccessService(),
@@ -284,9 +286,10 @@ describe("createMerchantService", () => {
         website_url: "https://old.example.com",
       }),
     });
-    const fetchIcon = vi.fn().mockResolvedValue({
+    const fetchIcon = vi.fn(async (websiteUrl: string) => ({
       url: "https://t2.gstatic.com/faviconV2?url=https://new.example.com",
-    });
+      websiteUrl,
+    }));
     const service = createService(
       repository,
       createLedgerAccessService(),
@@ -402,9 +405,10 @@ describe("createMerchantService", () => {
         website_url: "https://example.com",
       }),
     });
-    const fetchIcon = vi.fn().mockResolvedValue({
+    const fetchIcon = vi.fn(async (websiteUrl: string) => ({
       url: "https://project.supabase.co/storage/v1/object/public/website-icons/example.com",
-    });
+      websiteUrl,
+    }));
     const service = createService(
       repository,
       createLedgerAccessService(),

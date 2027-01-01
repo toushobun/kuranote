@@ -42,6 +42,7 @@ export const merchantErrorCodes = {
   merchantPresetInvalid: "merchant_preset_invalid",
   merchantPresetAddFailed: "merchant_preset_add_failed",
   merchantPresetLoadFailed: "merchant_preset_load_failed",
+  nameDuplicate: "name_duplicate",
   nameRequired: "name_required",
   nameTooLong: "name_too_long",
   noteTooLong: "note_too_long",
@@ -127,6 +128,7 @@ const merchantActionErrorCodeSet = new Set<string>([
   merchantErrorCodes.merchantSetInvalid,
   merchantErrorCodes.merchantTagSetInvalid,
   merchantErrorCodes.merchantTagUpdateFailed,
+  merchantErrorCodes.nameDuplicate,
   merchantErrorCodes.nameRequired,
   merchantErrorCodes.nameTooLong,
   merchantErrorCodes.noteTooLong,
@@ -188,6 +190,7 @@ export const merchantErrorMessages: Record<MerchantErrorCode, string> = {
     "分类列表已发生变化，请刷新页面后重试。",
   [merchantErrorCodes.merchantTagUpdateFailed]:
     "分类更新失败。请确认分类名称是否重复，或稍后重试。",
+  [merchantErrorCodes.nameDuplicate]: "账本里已经有同名的商家，请换个名称。",
   [merchantErrorCodes.nameRequired]: "请输入商家名称。",
   [merchantErrorCodes.nameTooLong]: "商家名称不能超过 100 个字符。",
   [merchantErrorCodes.noteTooLong]: `备注不能超过 ${merchantNoteMaxLength} 个字。`,

@@ -1,6 +1,7 @@
 import type {
   MerchantEntryOptions,
   MerchantMergeOptions,
+  MerchantNameCheck,
   MerchantPresetOptions,
 } from "internal/merchant";
 import type { ActionState } from "types/actions";
@@ -16,6 +17,8 @@ export type MerchantStateAction = (
 
 export type MerchantIconActionState = MerchantActionState & {
   iconUrl?: string;
+  /** 实际取到图标的官网写法（补全 https:// / www. 后），表单网址改成它。 */
+  websiteUrl?: string;
 };
 
 export type MerchantIconStateAction = (
@@ -74,6 +77,11 @@ export type MerchantPresetLoadState = MerchantActionState & {
   options?: MerchantPresetOptions;
 };
 export type MerchantPresetLoadAction = () => Promise<MerchantPresetLoadState>;
+
+/** 读不到时返回 null，不打扰填写。 */
+export type MerchantPresetMatchAction = (
+  name: string,
+) => Promise<MerchantNameCheck | null>;
 
 export type MerchantMergeOptionsLoadState = MerchantActionState & {
   mergeOptions?: MerchantMergeOptions;

@@ -190,6 +190,7 @@ export function ActivityLogTemplate({
         names={log.names}
         now={now}
         onClose={log.closeDetail}
+        onOpenRecord={log.rememberView}
         onUndo={(activity) => void log.undo(activity)}
       />
       <SuccessFeedbackDialog

@@ -4,6 +4,7 @@ import type {
   RecurringEntry,
   RecurringEntryInput,
   RecurringEntryView,
+  RecurringTemplate,
 } from "internal/recurring/entity/recurringEntry";
 import type {
   RecurringHolidayCountry,
@@ -26,6 +27,7 @@ import {
 import {
   AuthorizationError,
   NotFoundError,
+  ValidationError,
 } from "internal/shared/errors/appError";
 
 /** 某国家某天是否休息日（节假日数据只在服务端，由组合根注入）。 */
@@ -97,6 +99,22 @@ export function buildRecurringEntryView(
   return { ...entry, canEdit, nextDueDate, pendingDates };
 }
 
+/** 内容用到的分类、账户、商家。 */
+export function recurringTemplateReferences(template: RecurringTemplate) {
+  if (template.type === "transfer") {
+    return {
+      accountIds: [template.accountId, template.transferTargetAccountId],
+      categoryIds: [],
+      merchantIds: [],
+    };
+  }
+  return {
+    accountIds: template.payments.map((payment) => payment.accountId),
+    categoryIds: template.items.flatMap((item) => item.categoryId ?? []),
+    merchantIds: template.merchantId ? [template.merchantId] : [],
+  };
+}
+
 function scheduleKey(
   entry: Pick<RecurringEntry, "dueAction" | "enabled" | "schedule">,
 ) {
@@ -123,6 +141,21 @@ export function createRecurringEntryService({
       throw new AuthorizationError(
         recurringErrorCodes.forbidden,
         recurringErrorMessages.forbidden,
+      );
+    }
+  }
+
+  /** 自动记下到期时没人确认，保存时就要确认分类、账户、商家都还能用。 */
+  async function requireAvailableReferences(input: RecurringEntryInput) {
+    if (input.dueAction !== "auto" || !input.enabled) return;
+    const available = await repository.referencesAvailable(
+      ledgerId,
+      recurringTemplateReferences(input.template),
+    );
+    if (!available) {
+      throw new ValidationError(
+        recurringErrorCodes.autoUnavailable,
+        recurringErrorMessages.autoUnavailable,
       );
     }
   }
@@ -179,6 +212,7 @@ export function createRecurringEntryService({
 
     async create(input) {
       requireWrite();
+      await requireAvailableReferences(input);
       return repository.create(
         ledgerId,
         userId,
@@ -196,6 +230,7 @@ export function createRecurringEntryService({
           recurringErrorMessages.forbidden,
         );
       }
+      await requireAvailableReferences(input);
       // 改了日期规则、到期时的处理或开关：之前的日期不再补记、也不再算待记账。
       const generateFrom =
         scheduleKey(entry) === scheduleKey(input)

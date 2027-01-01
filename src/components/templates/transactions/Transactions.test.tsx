@@ -397,6 +397,42 @@ describe("TransactionsTemplate", () => {
     expect(chip("支出")).toBeInTheDocument();
   });
 
+  it("有筛选时服务器刷新出同一筛选的新数据也换上（后台上传完成后）", () => {
+    const filters: TransactionFilters = { recordType: "expense" };
+    const { rerender } = render(
+      <TransactionsTemplate
+        errorMessage={null}
+        filterOptions={filterOptions}
+        initialFilters={filters}
+        timeGroupView={timeGroupView}
+      />,
+    );
+
+    rerender(
+      <TransactionsTemplate
+        errorMessage={null}
+        filterOptions={filterOptions}
+        initialFilters={{ ...filters }}
+        timeGroupView={buildGroupView("month", "刷新后的月份")}
+      />,
+    );
+    expect(screen.getByTestId("transaction-month-list")).toHaveTextContent(
+      "刷新后的月份",
+    );
+
+    rerender(
+      <TransactionsTemplate
+        errorMessage={null}
+        filterOptions={filterOptions}
+        initialFilters={{ recordType: "income" }}
+        timeGroupView={buildGroupView("month", "别的筛选的数据")}
+      />,
+    );
+    expect(screen.getByTestId("transaction-month-list")).toHaveTextContent(
+      "刷新后的月份",
+    );
+  });
+
   it("从统计页点进来时显示返回统计，改筛选后网址仍保留返回目标（#1337）", async () => {
     const loadGroupViewAction = createLoadGroupViewAction();
     render(

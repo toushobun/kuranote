@@ -3,8 +3,10 @@ setupGuardHistoryMock();
 
 import Button from "@mui/material/Button";
 import { saveAndLeaveField } from "config/unsavedChanges";
+import { ReceiptTemplateModeProvider } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { themeColorTokens } from "theme/themeColorTokens";
 import type { TransactionStepFlowProps } from "../TransactionStepFlow/TransactionStepFlow.types";
 import {
   expectAutomaticNotice,
@@ -455,6 +457,25 @@ describe("TransactionConfirmStep", () => {
     expect(line("编辑明细 1")).toHaveAttribute("data-invalid", "true");
   });
 
+  it("定期记账的内容：明细分类、金额空着也能保存", async () => {
+    const action = vi.fn(async () => ({}));
+    await renderConfirmFlow(
+      {
+        action,
+        itemsOptions: {
+          ...receiptItemsOptions,
+          initialItems: [{ categoryId: "", amount: "" }],
+        },
+      },
+      (ui) => <ReceiptTemplateModeProvider>{ui}</ReceiptTemplateModeProvider>,
+    );
+    const submitted = vi.fn((event: Event) => event.defaultPrevented);
+    transactionForm().addEventListener("submit", (event) => submitted(event));
+    click("保存记账");
+    expect(line("编辑明细 1")).not.toHaveAttribute("data-invalid");
+    expect(submitted).toHaveReturnedWith(false);
+  });
+
   it("只读小票也按大分类显示小计", () => {
     renderReadOnlyReceipt({
       ...receiptItemsOptions,
@@ -599,6 +620,16 @@ describe("TransactionConfirmStep", () => {
     expect(
       screen.getByRole("button", { name: "收纳", pressed: true }),
     ).toBeInTheDocument();
+  });
+
+  it("付款行的账户名按持有人个性色显示", async () => {
+    await renderConfirmFlow();
+    expect(
+      within(line("更换支付账户 1")).getByText("PayPay", { selector: "p" }),
+    ).toHaveStyle({
+      color: themeColorTokens.jade.accountText,
+      fontWeight: "700",
+    });
   });
 
   it("点击付款账户行打开账户选择抽屉并换账户，图标显示账户名的文字", async () => {

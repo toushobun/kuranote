@@ -174,6 +174,7 @@ export const transactionEntryApiPaths = {
       merchantId,
     })}`,
   itemNoteCategories: "/api/transactions/item-note-categories",
+  receiptAiRecognitions: "/api/transactions/receipt-ai-recognitions",
 };
 
 /** 记账后台上传（#1270）。 */
@@ -198,6 +199,11 @@ export function transactionEditHref(
   return `${editPath}?${searchParams.toString()}`;
 }
 
+/** 「待上传」页（#1270）；从列表点进来时带上返回目标（#1279）。 */
+export function pendingUploadsHref(returnTo?: string | null) {
+  return routeWithQuery(routePaths.settingsPendingUploads, { returnTo });
+}
+
 export function ledgersResultHref(result: LedgerSwitchResultValue) {
   return routeWithQuery(routePaths.ledgers, { result });
 }
@@ -220,12 +226,47 @@ export function accountsNewHref(returnTo?: string | null) {
   return routeWithQuery(routePaths.accountsNew, { returnTo });
 }
 
-export function accountEditHref(accountId: string) {
-  return `${routePaths.accounts}/${encodeURIComponent(accountId)}/edit`;
+export function accountEditHref(accountId: string, returnTo?: string | null) {
+  return withReturnTo(
+    `${routePaths.accounts}/${encodeURIComponent(accountId)}/edit`,
+    returnTo,
+  );
 }
 
 export function accountsResultHref(result: AccountResultValue) {
   return routeWithQuery(routePaths.accounts, { result });
+}
+
+/** 管理列表页写进网址的搜索词 / 筛选（点进下一页再返回时恢复）。 */
+export const listViewParams = { query: "q", type: "type" } as const;
+
+/** 商家管理列表（带搜索词）。 */
+export function merchantsListHref(query?: string | null) {
+  return routeWithQuery(routePaths.merchants, {
+    [listViewParams.query]: query?.trim(),
+  });
+}
+
+/**
+ * 保存后回到的网址：带搜索词 / 筛选的列表页（returnTo）时在它后面加上保存结果，
+ * 照常显示「已保存」；没有 returnTo 时用 fallback。
+ */
+export function returnToWithResult(
+  returnTo: string | null,
+  listPath: AppRoutePath,
+  result: string,
+  fallback: string,
+) {
+  if (!returnTo) return fallback;
+  const url = new URL(returnTo, "https://kuranote.invalid");
+  if (url.pathname !== listPath) return returnTo;
+  url.searchParams.set("result", result);
+  return `${url.pathname}${url.search}`;
+}
+
+/** 账户管理列表（带账户类型筛选）。 */
+export function accountsListHref(type?: string | null) {
+  return routeWithQuery(routePaths.accounts, { [listViewParams.type]: type });
 }
 
 export function merchantsResultHref(
@@ -264,6 +305,55 @@ export function merchantDetailHref(
 
 /** 商家消费详情页的路由模式，用于记录增删改后让各商家详情页重新读取。 */
 export const merchantDetailPagePath = `${routePaths.merchants}/[merchantId]`;
+
+/** 分类管理列表（带支出 / 收入与搜索词）。 */
+export function categoriesListHref(
+  type?: string | null,
+  query?: string | null,
+) {
+  return routeWithQuery(routePaths.categories, {
+    [listViewParams.type]: type,
+    [listViewParams.query]: query?.trim(),
+  });
+}
+
+/** 分类管理打开某个分类的编辑弹窗（#1528，从分类详情页的铅笔进入）。 */
+export const categoryEditParam = "edit";
+
+export function categoryEditHref(
+  categoryId: string,
+  type: string,
+  returnTo?: string | null,
+) {
+  return routeWithQuery(routePaths.categories, {
+    [categoryEditParam]: categoryId,
+    [listViewParams.type]: type,
+    returnTo,
+  });
+}
+
+/** 分类详情页（#1528）：大分类、小分类共用。 */
+export function categoryDetailHref(
+  categoryId: string,
+  returnTo?: string | null,
+) {
+  return withReturnTo(
+    `${routePaths.categories}/${encodeURIComponent(categoryId)}`,
+    returnTo,
+  );
+}
+
+export const categoryDetailPagePath = `${routePaths.categories}/[categoryId]`;
+
+/** 账户详情页（#1528）。 */
+export function accountDetailHref(accountId: string, returnTo?: string | null) {
+  return withReturnTo(
+    `${routePaths.accounts}/${encodeURIComponent(accountId)}`,
+    returnTo,
+  );
+}
+
+export const accountDetailPagePath = `${routePaths.accounts}/[accountId]`;
 
 export function recurringEditHref(recurringEntryId: string) {
   return `${routePaths.recurring}/${recurringEntryId}`;

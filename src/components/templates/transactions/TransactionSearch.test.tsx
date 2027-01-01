@@ -20,7 +20,11 @@ import type {
   TransactionSearchView,
 } from "types/transactions";
 
-import { createMerchantSpendingTotal } from "test/mocks/merchantSpending";
+import {
+  createStoryQueueEntry,
+  StoryTransactionSaveQueue,
+} from "organisms/transactions/TransactionSaveQueue/transactionSaveQueue.storyUtils";
+import { createMerchantSpendingTotal } from "test/mocks/spending";
 
 import { TransactionSearchTemplate } from "./TransactionSearch";
 import { transactionSearchDebounceMs } from "./useTransactionSearch";
@@ -208,6 +212,31 @@ describe("TransactionSearchTemplate", () => {
 
     expect(screen.getByRole("link", { name: "复制" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "删除" })).toBeInTheDocument();
+  });
+
+  it("改过还没上传完的结果行先显示改后的内容，新增的记录不加进结果", async () => {
+    render(
+      <StoryTransactionSaveQueue
+        entries={[
+          createStoryQueueEntry({ id: "request-new" }),
+          createStoryQueueEntry({
+            id: "request-edit",
+            operation: "saveEdit",
+            previewItem: { ...firstItem, merchant_name: "超市" },
+            targetRecordId: firstItem.id,
+          }),
+        ]}
+      >
+        <TransactionSearchTemplate
+          errorMessage={null}
+          initialQuery="便利店"
+          searchView={createSearchView()}
+        />
+      </StoryTransactionSaveQueue>,
+    );
+
+    expect(await screen.findByText("超市")).toBeInTheDocument();
+    expect(screen.getAllByTestId("transaction-row")).toHaveLength(1);
   });
 
   it("结果与明细列表一样按月份分组，第一个月默认展开", () => {

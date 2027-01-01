@@ -12,8 +12,10 @@ import { createRequestContainer } from "internal/container";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
 import type {
   FrequentMerchant,
-  MerchantSpendingSummary,
   MerchantSpendingTotal,
+  SpendingRanking,
+  SpendingSubject,
+  SpendingSummary,
   TransactionSearchMerchantHit,
   TransactionLinkCandidatePageInput,
   TransactionFilters,
@@ -23,7 +25,9 @@ import type {
 } from "internal/transaction";
 import {
   defaultTransactionFilters,
+  getSpendingSubjectFilters,
   normalizeTransactionSearchQuery,
+  spendingSubjectKinds,
 } from "internal/transaction";
 import { normalizeSearchText } from "utils/merchants";
 
@@ -196,18 +200,38 @@ export async function loadReimbursementPickerPage(
   return loadLinkPickerPage("reimbursement", input);
 }
 
-/** 商家消费详情页（#1502）；切换年份时也用它重新读取。 */
-export async function loadMerchantSpendingSummary(
-  merchantId: string,
+/** 消费详情页的对象来自网址 / 客户端，读取前确认种类与 ID 格式。 */
+function requireSpendingSubject(subject: SpendingSubject): SpendingSubject {
+  if (
+    !spendingSubjectKinds.includes(subject.kind) ||
+    !uuidPattern.test(subject.id)
+  ) {
+    notFound();
+  }
+  return { id: subject.id, kind: subject.kind };
+}
+
+/** 消费详情页（#1502 商家、#1528 分类 / 账户）；切换年份时也用它重新读取。 */
+export async function loadSpendingSummary(
+  subject: SpendingSubject,
   year?: number,
-): Promise<MerchantSpendingSummary> {
-  if (!uuidPattern.test(merchantId)) notFound();
+): Promise<SpendingSummary> {
+  const validSubject = requireSpendingSubject(subject);
   const { currentLedger, service } = await getContext();
-  return service.getMerchantSpendingSummary(
+  return service.getSpendingSummary(
     currentLedger,
-    merchantId,
+    validSubject,
     year !== undefined && Number.isInteger(year) ? year : undefined,
   );
+}
+
+/** 消费详情页排行（#1528）：累计按小分类、按商家的收支。 */
+export async function loadSpendingRanking(
+  subject: SpendingSubject,
+): Promise<SpendingRanking> {
+  const validSubject = requireSpendingSubject(subject);
+  const { currentLedger, service } = await getContext();
+  return service.getSpendingRanking(currentLedger, validSubject);
 }
 
 /** 明细筛选了某个商家时，筛选结果里这家商家的合计（#1502）。 */
@@ -280,23 +304,24 @@ export async function loadTransactionSearchMerchantHits(
     .slice(0, searchMerchantHitLimit);
 }
 
-/** 商家消费详情页（#1502）的明细：按月分组，只看这家商家。 */
-function merchantFilters(merchantId: string): TransactionFilters {
-  if (!uuidPattern.test(merchantId)) notFound();
-  return { merchantId, recordType: "all" };
+/** 消费详情页的明细：按月分组，只看这个对象。 */
+function spendingSubjectFilters(subject: SpendingSubject): TransactionFilters {
+  return getSpendingSubjectFilters(requireSpendingSubject(subject));
 }
 
-export async function loadMerchantTransactionGroupView(merchantId: string) {
+export async function loadSpendingTransactionGroupView(
+  subject: SpendingSubject,
+) {
   const { currentLedger, service } = await getContext();
   return service.getGroupView(
     currentLedger,
     "month",
-    merchantFilters(merchantId),
+    spendingSubjectFilters(subject),
   );
 }
 
-export async function loadMerchantTransactionGroupPage(
-  merchantId: string,
+export async function loadSpendingTransactionGroupPage(
+  subject: SpendingSubject,
   offset: number,
 ): Promise<TransactionGroupPage> {
   const { currentLedger, service } = await getContext();
@@ -304,12 +329,12 @@ export async function loadMerchantTransactionGroupPage(
     currentLedger,
     "month",
     offset,
-    merchantFilters(merchantId),
+    spendingSubjectFilters(subject),
   );
 }
 
-export async function loadMerchantTransactionGroupItems(
-  merchantId: string,
+export async function loadSpendingTransactionGroupItems(
+  subject: SpendingSubject,
   groupKey: string,
   offset: number,
 ): Promise<TransactionMonthPage> {
@@ -319,6 +344,6 @@ export async function loadMerchantTransactionGroupItems(
     "month",
     groupKey,
     offset,
-    merchantFilters(merchantId),
+    spendingSubjectFilters(subject),
   );
 }

@@ -8,6 +8,7 @@ const icon = (host: string) =>
 const merchants = [
   { id: "seven", name: "711", icon_url: icon("www.sej.co.jp") },
   { id: "lawson", name: "ローソン", icon_url: null },
+  { id: "life", name: "ライフ", icon_url: icon("www.lifecorp.jp") },
   { id: "custom", name: "家附近的店", icon_url: "https://example.com/a.png" },
 ];
 
@@ -28,6 +29,19 @@ describe("matchReceiptChainMerchant", () => {
     expect(matchReceiptChainMerchant("ローソン 大阪店", null, merchants)).toBe(
       "lawson",
     );
+  });
+
+  it("LIFE 的セントラルスクエア店牌、登録番号都对应到 ライフ", () => {
+    expect(
+      matchReceiptChainMerchant(
+        "CENTRAL セントラルスクエア\nSQUARE 森/宮店",
+        null,
+        merchants,
+      ),
+    ).toBe("life");
+    expect(
+      matchReceiptChainMerchant("認不出店名", "T9010001060208", merchants),
+    ).toBe("life");
   });
 
   it("没有连锁店名或账本里没有这家商家时返回 null", () => {

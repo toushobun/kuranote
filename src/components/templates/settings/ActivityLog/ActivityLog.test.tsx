@@ -21,7 +21,10 @@ import type {
   UndoLedgerActivityAction,
 } from "types/activityLog";
 
+import { recentActivitySectionKey } from "utils/activityLogDisplay";
+
 import { ActivityLogTemplate } from "./ActivityLog";
+import { saveActivityLogViewSnapshot } from "./activityLogViewSnapshot";
 
 function renderTemplate({
   canUndo = true,
@@ -250,6 +253,53 @@ describe("ActivityLogTemplate", () => {
     expect(
       await screen.findByRole("link", { name: m.viewRecord }),
     ).toBeInTheDocument();
+  });
+
+  it("点「查看记录」前记下筛选与展开的日子", async () => {
+    const user = userEvent.setup();
+    renderTemplate();
+    await user.click(
+      screen.getByRole("button", {
+        name: expandableGroupText.toggleLabel(m.yesterday, false),
+      }),
+    );
+    await user.click(
+      screen.getAllByRole("button", { name: /鄧 修改了记录 全家/ })[0],
+    );
+    const link = await screen.findByRole("link", { name: m.viewRecord });
+    link.addEventListener("click", (event) => event.preventDefault());
+    await user.click(link);
+
+    expect(
+      JSON.parse(sessionStorage.getItem("kuranote:activity-log-view") ?? "{}"),
+    ).toMatchObject({
+      days: expect.arrayContaining(["2026-12-23", "2026-12-22"]),
+      filters: { actorUserId: null, targetType: null },
+    });
+  });
+
+  it("返回操作记录时按记下的筛选重新读取，展开原来的日子，只恢复一次", async () => {
+    saveActivityLogViewSnapshot({
+      days: ["2026-12-22"],
+      filters: { actorUserId: null, targetType: "merchant" },
+      scrollY: 0,
+      sections: [recentActivitySectionKey],
+    });
+    const { loadDayCountsAction, loadPageAction } = renderTemplate();
+
+    await waitFor(() =>
+      expect(loadPageAction).toHaveBeenCalledWith({
+        actorUserId: null,
+        before: null,
+        day: "2026-12-22",
+        targetType: "merchant",
+      }),
+    );
+    expect(loadDayCountsAction).toHaveBeenCalledWith({
+      actorUserId: null,
+      targetType: "merchant",
+    });
+    expect(sessionStorage.getItem("kuranote:activity-log-view")).toBeNull();
   });
 
   it("只读成员没有撤回按钮", () => {

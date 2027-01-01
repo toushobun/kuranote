@@ -13,6 +13,12 @@ export const merchantPresetMessages = {
   failureTitle: "添加失败",
   loading: "正在读取预设商家…",
   loadFailureTitle: "读取失败",
+  nameMatch: {
+    title: (name: string) => `预设里有「${name}」`,
+    fill: "填进表单",
+    add: "直接添加",
+    dismiss: "不用预设",
+  },
   checklist: {
     alsoIn: regionPresetMessages.alsoIn,
     added: "已添加",

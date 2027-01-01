@@ -8,13 +8,14 @@ import { DataItemCard } from "atoms/ui/DataItemCard";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { merchantDetailMessages } from "config/merchantText";
+import { spendingDetailMessages } from "config/spendingDetailMessages";
 import { merchantDetailHref } from "config/paths";
 import { useCurrentPageReturnTo } from "lib/navigation/useCurrentPageReturnTo";
 import { designTokens } from "theme/theme";
 import { transactionFlowColors } from "theme/transactionColors";
 import type { MerchantSpendingTotal } from "types/transactions";
 import { formatAmount } from "utils/accounts";
-import { getMerchantSpendingFlow } from "utils/merchantSpending";
+import { getSpendingFlow } from "utils/spendingSummary";
 
 type MerchantSpendingTotalCardProps = {
   merchant: { iconUrl: string | null; id: string; name: string };
@@ -27,7 +28,7 @@ export function MerchantSpendingTotalCard({
   total,
 }: MerchantSpendingTotalCardProps) {
   const returnTo = useCurrentPageReturnTo();
-  const flow = getMerchantSpendingFlow(total);
+  const flow = getSpendingFlow(total);
 
   return (
     <DataItemCard disablePadding sx={cardSx}>
@@ -48,7 +49,7 @@ export function MerchantSpendingTotalCard({
             {merchant.name}
           </Typography>
           <Typography sx={countSx}>
-            {merchantDetailMessages.countValue(total.transactionCount)}
+            {spendingDetailMessages.countValue(total.transactionCount)}
           </Typography>
         </Stack>
         <Typography

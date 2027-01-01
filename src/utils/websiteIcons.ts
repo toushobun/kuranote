@@ -1,3 +1,7 @@
+/**
+ * 解析用户输入的官网网址。没写 http:// 或 https:// 时自动补 https://（如 boc.cn → https://boc.cn），
+ * 协议统一小写。空值返回 null，无效返回 undefined。
+ */
 export function parseWebsiteUrl(value: unknown): string | null | undefined {
   if (value === null || value === undefined) {
     return null;
@@ -12,17 +16,27 @@ export function parseWebsiteUrl(value: unknown): string | null | undefined {
     return null;
   }
 
+  const scheme = /^https?:\/\//i.exec(trimmedValue)?.[0];
+  if (!scheme && (trimmedValue.includes("://") || /\s/.test(trimmedValue))) {
+    return undefined;
+  }
   // 与数据库的 HTTP(S) 前缀约束一致。
-  if (!/^https?:\/\//.test(trimmedValue)) return undefined;
+  const websiteUrl = scheme
+    ? `${scheme.toLowerCase()}${trimmedValue.slice(scheme.length)}`
+    : `https://${trimmedValue}`;
 
   try {
-    const url = new URL(trimmedValue);
+    const url = new URL(websiteUrl);
 
     if (!["http:", "https:"].includes(url.protocol) || !url.hostname) {
       return undefined;
     }
+    // 自动补协议时至少要像个域名，避免把随手输入的文字当成网址。
+    if (!scheme && !url.hostname.includes(".") && !url.hostname.includes(":")) {
+      return undefined;
+    }
 
-    return trimmedValue;
+    return websiteUrl;
   } catch {
     return undefined;
   }

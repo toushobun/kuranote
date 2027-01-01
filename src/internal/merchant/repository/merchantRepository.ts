@@ -438,6 +438,8 @@ function applyPreferredNames<T extends MerchantSummary>(
   }));
 }
 
+const merchantActiveNameUniqueConstraint = "merchant_active_name_unique";
+
 export function createSupabaseMerchantRepository(
   supabase: AuthenticatedSupabaseClient,
   logger: Logger,
@@ -482,6 +484,16 @@ export function createSupabaseMerchantRepository(
       throw new AuthorizationError(
         merchantErrorCodes.permissionDenied,
         getMerchantErrorMessage(merchantErrorCodes.permissionDenied),
+      );
+    }
+    // 同一账本里正式名重复（含大小写），新增和修改都告诉用户是重名。
+    if (
+      error.code === "23505" &&
+      error.message?.includes(merchantActiveNameUniqueConstraint)
+    ) {
+      throw new ConflictError(
+        merchantErrorCodes.nameDuplicate,
+        getMerchantErrorMessage(merchantErrorCodes.nameDuplicate),
       );
     }
     if (error.code === "23505" && conflictCode) {

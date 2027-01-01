@@ -24,6 +24,8 @@ type EditIconButtonProps = {
   icon?: ReactNode;
   /** 在当前页里打开编辑框。 */
   onClick?: () => void;
+  /** 进编辑页时替换当前历史（同 Link 的 replace）。 */
+  replace?: boolean;
   size?: "small" | "medium";
   sx?: SxProps<Theme>;
 };
@@ -36,12 +38,13 @@ export function EditIconButton({
   href,
   icon,
   onClick,
+  replace = false,
   size,
   sx,
   ...props
 }: EditIconButtonProps) {
   const { pressed, hold, release, handlers } = useNavigationPress();
-  const push = useNavigationTransitionClick(href ?? "", "forward");
+  const push = useNavigationTransitionClick(href ?? "", "forward", replace);
   const content = icon ?? (
     <EditOutlinedIcon fontSize={size === "small" ? "small" : undefined} />
   );
@@ -60,6 +63,7 @@ export function EditIconButton({
         {...common}
         component={Link}
         href={href}
+        replace={replace}
         onClick={(event: MouseEvent) => {
           // 未保存守卫等拦下点击时不跳转，恢复原样。
           if (!isPlainLeftClick(event)) return release();

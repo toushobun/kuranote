@@ -104,8 +104,19 @@ function toOccurrences(
   }));
 }
 
+export type RecurringTemplateReferences = {
+  accountIds: readonly string[];
+  categoryIds: readonly string[];
+  merchantIds: readonly string[];
+};
+
 export interface RecurringEntryRepository {
   list(ledgerId: string): Promise<RecurringEntry[]>;
+  /** 分类、账户、商家都在这个账本里且没删除（归档）。 */
+  referencesAvailable(
+    ledgerId: string,
+    references: RecurringTemplateReferences,
+  ): Promise<boolean>;
   find(ledgerId: string, id: string): Promise<RecurringEntry | null>;
   listOccurrences(
     entryIds: readonly string[],
@@ -151,7 +162,33 @@ export function createSupabaseRecurringEntryRepository(
     throw toRepositoryError(code, message);
   }
 
+  async function countActive(
+    table: "account" | "category" | "merchant",
+    ledgerId: string,
+    ids: readonly string[],
+  ) {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return true;
+    const { count, error } = await supabase
+      .from(table)
+      .select("id", { count: "exact", head: true })
+      .eq("ledger_id", ledgerId)
+      .eq("is_archived", false)
+      .in("id", unique);
+    if (error) fail("referencesAvailable", error);
+    return count === unique.length;
+  }
+
   return {
+    async referencesAvailable(ledgerId, references) {
+      const results = await Promise.all([
+        countActive("account", ledgerId, references.accountIds),
+        countActive("category", ledgerId, references.categoryIds),
+        countActive("merchant", ledgerId, references.merchantIds),
+      ]);
+      return results.every(Boolean);
+    },
+
     async list(ledgerId) {
       const { data, error } = await supabase
         .from("recurring_entry")

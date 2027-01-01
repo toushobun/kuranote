@@ -25,3 +25,5 @@ export class NotFoundError extends AppError {}
 export class ConflictError extends AppError {}
 export class RateLimitError extends AppError {}
 export class RepositoryError extends AppError {}
+/** 依赖的外部服务没配置或暂时不能用（503）。 */
+export class ServiceUnavailableError extends AppError {}

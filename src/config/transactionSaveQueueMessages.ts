@@ -11,6 +11,7 @@ export const transactionSaveQueueMessages = {
   pageTitle: "待上传",
   pageEmpty: "所有记录都已上传。",
   backToSettings: "返回我的",
+  back: "返回",
   needsActionSection: "需要你处理",
   waitingSection: "等待上传",
   operationLabels: {

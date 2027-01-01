@@ -29,6 +29,7 @@ export function receiptCreationData(
 ): NonNullable<ReceiptCreationData> {
   return {
     merchant: {
+      matchPresetAction: async () => null,
       createMerchantAction: async (_state, data) => ({
         createdMerchant: {
           ...createdMerchant,

@@ -1,6 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { formatAmount, getAccountCurrencyOptions } from "utils/accounts";
+import {
+  accountHolderOptionsFixture,
+  createMemberAccountHolder,
+  createPlaceholderAccountHolder,
+} from "test/mocks/accountHolders";
+import {
+  formatAccountHolderChipLabel,
+  formatAmount,
+  getAccountCurrencyOptions,
+} from "utils/accounts";
+
+describe("formatAccountHolderChipLabel", () => {
+  it("成员显示名称，待邀请成员带「（待邀请）」", () => {
+    const member = createMemberAccountHolder(accountHolderOptionsFixture[0]!);
+    expect(formatAccountHolderChipLabel(member)).toBe(member.display_name);
+    expect(formatAccountHolderChipLabel(createPlaceholderAccountHolder())).toBe(
+      "奶奶（待邀请）",
+    );
+  });
+});
 
 describe("formatAmount", () => {
   it("可以按指定货币格式化 number 输入", () => {

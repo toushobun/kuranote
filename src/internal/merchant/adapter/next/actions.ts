@@ -4,12 +4,18 @@ import { parseMerchantPresetForm } from "internal/merchant/schema/merchantPreset
 import type {
   MerchantMergeOptionsLoadAction,
   MerchantPresetLoadAction,
+  MerchantPresetMatchAction,
   MerchantPresetStateAction,
 } from "types/merchants";
 
 import { redirect } from "next/navigation";
 
-import { merchantResultValues, merchantsResultHref } from "config/paths";
+import {
+  merchantResultValues,
+  merchantsResultHref,
+  returnToWithResult,
+  routePaths,
+} from "config/paths";
 import { merchantText } from "config/merchantText";
 import { merchantPresetMessages } from "config/merchantPresetMessages";
 import { createRequestContainer } from "internal/container";
@@ -34,6 +40,7 @@ import {
   validateReorderMerchantsForm,
   validateUpdateMerchantForm,
   validateUpdateMerchantTagForm,
+  parseMerchantPresetKey,
 } from "internal/merchant/schema";
 import {
   createErrorState,
@@ -87,16 +94,28 @@ function actionErrorState(
 export const createMerchant: MerchantStateAction =
   async function createMerchant(_previousState, formData) {
     const { currentLedger } = await requireCurrentUserAndLedger();
+    // 「直接添加」（#1505）：按预设添加，忽略表单里填的其他资料。
+    const presetKey = parseMerchantPresetKey(formData);
     const validation = validateCreateMerchantForm(formData);
-    if (!validation.ok) return validationErrorState(validation.error);
+    if (!presetKey && !validation.ok)
+      return validationErrorState(validation.error);
 
     let merchantId: string;
     try {
       const service = await getMerchantService();
-      merchantId = await service.createMerchant({
-        ledgerId: currentLedger.id,
-        ...validation.value,
-      });
+      if (presetKey) {
+        const dependencies = await createServerRequestDependencies();
+        merchantId = await createRequestContainer(
+          dependencies,
+        ).merchant.presetService.addByKey(currentLedger.id, presetKey);
+      } else if (validation.ok) {
+        merchantId = await service.createMerchant({
+          ledgerId: currentLedger.id,
+          ...validation.value,
+        });
+      } else {
+        return validationErrorState(validation.error);
+      }
       revalidateMerchantMutation();
       if (formData.get("presentation") === "dialog") {
         const merchant = await service.getMerchant({
@@ -138,7 +157,7 @@ export const fetchMerchantIcon: MerchantIconStateAction =
         ledgerId: currentLedger.id,
         websiteUrl: validation.value.websiteUrl,
       });
-      return { iconUrl: icon.url };
+      return { iconUrl: icon.url, websiteUrl: icon.websiteUrl };
     } catch (error) {
       return actionErrorState(
         error,
@@ -170,11 +189,15 @@ export const updateMerchant: MerchantStateAction =
       return createSuccessState(merchantText.saveSuccess);
     }
     revalidateMerchantMutation(validation.value.merchantId);
-    // 从商家详情页进来时（#1502）保存后回到详情页。
+    // 从商家详情页进来时（#1502）保存后回到详情页；从搜索结果进来时回到搜索结果。
     return redirectAfterGuardedSave(
       formData,
-      getSafeNextPath(formData.get("returnTo")) ??
+      returnToWithResult(
+        getSafeNextPath(formData.get("returnTo")),
+        routePaths.merchants,
+        merchantResultValues.updated,
         merchantsResultHref(merchantResultValues.updated),
+      ),
     );
   };
 
@@ -451,5 +474,20 @@ export const loadMerchantPresets: MerchantPresetLoadAction =
         merchantErrorCodes.merchantPresetLoadFailed,
         "load presets",
       );
+    }
+  };
+
+/** 新增商家页边输入边检查名称：是否已存在、是否对上还没添加的预设商家（#1505）。 */
+export const matchMerchantPreset: MerchantPresetMatchAction =
+  async function matchMerchantPreset(name) {
+    const { currentLedger } = await requireCurrentUserAndLedger();
+    try {
+      const dependencies = await createServerRequestDependencies();
+      return await createRequestContainer(
+        dependencies,
+      ).merchant.presetService.matchByName(currentLedger.id, name);
+    } catch {
+      // 只是提醒，读不到时不打扰填写。
+      return null;
     }
   };

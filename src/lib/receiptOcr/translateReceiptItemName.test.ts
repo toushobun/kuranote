@@ -60,4 +60,55 @@ describe("translateReceiptItemName（#1464）", () => {
       "麒麟一番榨啤酒罐装350ml",
     );
   });
+
+  it("LIFE 2026-12-29 小票：厂家名和商品分开，牛奶面包卷不当牛奶", () => {
+    expect(translateReceiptItemName("パルテノプレーン２８０")).toBe("希腊酸奶");
+    expect(translateReceiptItemName("パスコ　牛乳ロール　４コ")).toBe(
+      "Pasco牛奶面包卷",
+    );
+    expect(translateReceiptItemName("ロッテカスタードケーキ６")).toBe(
+      "乐天卡仕达蛋糕",
+    );
+    expect(translateReceiptItemName("森永チョイス")).toBe("黄油饼干");
+    expect(translateReceiptItemName("明治ブルガリアフローズン")).toBe(
+      "明治冷冻酸奶",
+    );
+    expect(translateReceiptItemName("オハヨージャージーカフェ")).toBe(
+      "OHAYO咖啡牛奶",
+    );
+    expect(translateReceiptItemName("トマト")).toBe("番茄");
+  });
+
+  it("只认出厂家名时不写备注", () => {
+    expect(translateReceiptItemName("森永チョス")).toBe("");
+    expect(translateReceiptItemName("森永")).toBe("");
+    expect(translateReceiptItemName("カルビー 120g")).toBe("");
+    expect(translateReceiptItemName("明治ホゲホゲ")).toBe("");
+  });
+
+  it("OCR 认丢一个字的长商品词也能对上", () => {
+    expect(translateReceiptItemName("ロテカスタードケー6")).toBe("卡仕达蛋糕");
+    // 8 个字以上的长词认丢两个字也算
+    expect(translateReceiptItemName("明治ルガリアフローン")).toBe(
+      "明治冷冻酸奶",
+    );
+    expect(translateReceiptItemName("パルテプレーン280")).toBe("希腊酸奶");
+    // 5 个字的词去掉头尾容易变成别的词，不算
+    expect(translateReceiptItemName("フライドポテト")).toBe("薯条");
+  });
+
+  it("7-Eleven 2026-12-30 小票：「丼」认成「井」、购物袋尺寸写法", () => {
+    expect(translateReceiptItemName("ロ一スかつ井")).toBe("里脊猪排盖饭");
+    expect(translateReceiptItemName("炙り鶏の親子井")).toBe("炙烤鸡亲子盖饭");
+    expect(translateReceiptItemName("バ30ジ袋 弁当1枚")).toBe("购物袋");
+    expect(translateReceiptItemName("ゴミ袋 大1枚")).toBe("垃圾袋");
+    expect(translateReceiptItemName("井村屋あずきバー")).toBe("冰棒");
+  });
+
+  it("各种盖饭", () => {
+    expect(translateReceiptItemName("豚丼")).toBe("猪肉盖饭");
+    expect(translateReceiptItemName("うな丼")).toBe("鳗鱼饭");
+    expect(translateReceiptItemName("鶏そぼろ丼")).toBe("鸡肉松盖饭");
+    expect(translateReceiptItemName("ローストビーフ丼")).toBe("烤牛肉盖饭");
+  });
 });

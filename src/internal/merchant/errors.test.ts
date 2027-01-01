@@ -18,7 +18,7 @@ describe("merchantErrorMessages", () => {
       "商家别名已存在，请修改后重试。",
     );
     expect(merchantErrorMessages[merchantErrorCodes.websiteUrlInvalid]).toBe(
-      "网址必须以 http:// 或 https:// 开头。",
+      "网址格式不正确。",
     );
   });
 });

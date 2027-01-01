@@ -2,8 +2,16 @@ import {
   receiptItemZhModifiers,
   receiptItemZhTerms,
 } from "config/receiptItemZhTerms";
+import {
+  receiptItemBrands,
+  receiptProductTerms,
+} from "config/receiptProductTerms";
 
-import { normalizeReceiptItemText } from "./receiptItemKeywordCategory";
+import {
+  fixReceiptItemMisreads,
+  fuzzyVariants,
+  normalizeReceiptItemText,
+} from "./receiptItemKeywordCategory";
 
 const KANA =
   /[\u3041-\u3096\u309d-\u309f\u30a1-\u30fa\u30fc-\u30ff\uff66-\uff9f]/;
@@ -17,31 +25,46 @@ const KANA_READING = /\([\u3041-\u3096\u30a1-\u30fa\u30fc]+\)/g;
 // 两个假名以内的词（なし、いか、たい…）容易是别的词的一部分，只在前后不是假名时才替换。
 const SHORT_KANA_TERM = 2;
 
-type Term = { zh: string; modifier: boolean; shortKana: boolean };
+type TermKind = "product" | "brand" | "modifier";
+type Term = { zh: string; kind: TermKind; shortKana: boolean };
+
+// 同一个写法先放的优先：厂家名 > 逐词对照（写法更具体，如「超爽」）> 商品种类（「啤酒」）> 修饰词。
+const entries: (readonly [ja: string, zh: string, kind: TermKind])[] = [
+  ...receiptItemBrands.map(([ja, zh]) => [ja, zh, "brand"] as const),
+  ...receiptItemZhTerms.map(([ja, zh]) => [ja, zh, "product"] as const),
+  ...receiptProductTerms.flatMap(({ zh, names }) =>
+    names.map((ja) => [ja, zh, "product"] as const),
+  ),
+  ...receiptItemZhModifiers.map(([ja, zh]) => [ja, zh, "modifier"] as const),
+];
 
 const terms = new Map<string, Term>();
-for (const [list, modifier] of [
-  [receiptItemZhTerms, false],
-  [receiptItemZhModifiers, true],
-] as const)
-  for (const [ja, zh] of list) {
-    const key = normalizeReceiptItemText(ja);
-    if (!key || terms.has(key)) continue;
-    terms.set(key, {
-      zh,
-      modifier,
-      shortKana:
-        [...ja].every((char) => KANA.test(char)) &&
-        key.length <= SHORT_KANA_TERM,
-    });
-  }
+for (const [ja, zh, kind] of entries) {
+  const key = normalizeReceiptItemText(ja);
+  if (!key || terms.has(key)) continue;
+  terms.set(key, {
+    zh,
+    kind,
+    shortKana:
+      [...ja].every((char) => KANA.test(char)) && key.length <= SHORT_KANA_TERM,
+  });
+}
 // 长音等比较时会去掉，原文可能比词条长一点。
 const maxTermLength =
-  Math.max(
-    ...[...receiptItemZhTerms, ...receiptItemZhModifiers].map(
-      ([ja]) => ja.normalize("NFKC").length,
-    ),
-  ) + 2;
+  Math.max(...entries.map(([ja]) => ja.normalize("NFKC").length)) + 2;
+
+// OCR 认丢一个字时也能对上的商品词（「ブルガリア」认成「ルガリア」）：只收 5 个字以上的商品词。
+const fuzzyTerms = new Map<string, Term>();
+for (const [key, term] of terms) {
+  if (term.kind !== "product") continue;
+  for (const variant of fuzzyVariants(key))
+    if (!terms.has(variant) && !fuzzyTerms.has(variant))
+      fuzzyTerms.set(variant, term);
+}
+const maxFuzzyLength = Math.max(
+  0,
+  ...[...fuzzyTerms.keys()].map((key) => key.length),
+);
 
 type Segment = { text: string; term: Term | null };
 
@@ -54,22 +77,56 @@ type Segment = { text: string; term: Term | null };
  */
 export function translateReceiptItemName(name: string) {
   const segments = splitTerms(
-    name.normalize("NFKC").replace(KANA_READING, "").replace(STRAY_MARKS, ""),
+    fixReceiptItemMisreads(name)
+      .replace(KANA_READING, "")
+      .replace(STRAY_MARKS, ""),
   );
   const complete = segments.every(
     (segment) => segment.term || !MEANINGFUL.test(segment.text),
   );
-  if (complete)
+  if (complete) {
+    // 只认出厂家名（「森永」「明治」）不算，不写备注。
+    const named = segments.flatMap((segment) =>
+      segment.term && segment.term.kind !== "modifier" ? [segment.term] : [],
+    );
+    if (named.length > 0 && named.every((term) => term.kind === "brand"))
+      return "";
     return segments
       .map((segment) => segment.term?.zh ?? segment.text)
       .join("")
       .trim()
       .replace(TRAILING_COUNT, "");
-  return segments
-    .flatMap((segment) =>
-      segment.term && !segment.term.modifier ? [segment.term.zh] : [],
-    )
-    .join("");
+  }
+  // 认不全时只写认出的商品词；只认出厂家名也不写。
+  const found = segments.flatMap((segment) => {
+    if (segment.term)
+      return segment.term.kind === "modifier" ? [] : [segment.term];
+    return fuzzyTermsIn(segment.text);
+  });
+  if (found.every((term) => term.kind === "brand")) return "";
+  return [...new Set(found.map((term) => term.zh))].join("");
+}
+
+/** 没对上词条的一段里，认丢一个字的商品词（从长到短、不重叠）。 */
+function fuzzyTermsIn(text: string): Term[] {
+  const normalized = normalizeReceiptItemText(text);
+  const found: Term[] = [];
+  for (let start = 0; start < normalized.length; ) {
+    let matched = 0;
+    for (
+      let length = Math.min(maxFuzzyLength, normalized.length - start);
+      length >= 4;
+      length -= 1
+    ) {
+      const term = fuzzyTerms.get(normalized.slice(start, start + length));
+      if (!term) continue;
+      found.push(term);
+      matched = length;
+      break;
+    }
+    start += matched || 1;
+  }
+  return found;
 }
 
 function splitTerms(text: string): Segment[] {

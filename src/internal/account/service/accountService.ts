@@ -50,6 +50,7 @@ import {
   accountTypes,
   type AccountType,
 } from "internal/account/entity/accountType";
+import { parseWebsiteUrl } from "utils/websiteIcons";
 
 export type AccountsView = Awaited<ReturnType<typeof buildAccountsView>>;
 
@@ -356,8 +357,9 @@ export function createAccountService({
   }
 
   /**
-   * 网址与保存的图标：预览里已获取的本网址图标直接沿用；
-   * 新增账户或改了网址却没点「获取图标」时，保存时自动获取（失败则用文字图标，不影响保存）。
+   * 网址与保存的图标：网址没写 https:// 时补上；预览里已获取的本网址图标直接沿用；
+   * 新增账户或改了网址却没点「获取图标」时，保存时自动获取（失败则用文字图标，不影响保存），
+   * 取到时保存实际取到图标的写法（能用时补 www.）。
    * 网址没变且预览里没有图标（例如点了「改用文字图标」）时不再获取。
    */
   async function normalizeWebsiteFields(
@@ -370,7 +372,7 @@ export function createAccountService({
       const code = accountErrorCodes.websiteUrlInvalid;
       throw new ValidationError(code, accountErrorMessages[code]);
     }
-    const websiteUrl = input.websiteUrl.trim();
+    const websiteUrl = parseWebsiteUrl(input.websiteUrl) ?? "";
     const reusableIconUrl = getReusableWebsiteIconUrl(
       websiteUrl,
       input.previewIconUrl,
@@ -379,17 +381,17 @@ export function createAccountService({
       websiteUrl !== "" &&
       reusableIconUrl === null &&
       websiteUrl !== currentWebsiteUrl;
-    return {
-      websiteUrl,
-      iconUrl: shouldFetch
-        ? await fetchIconUrlOrNull(websiteUrl)
-        : reusableIconUrl,
-    };
+    if (!shouldFetch) return { websiteUrl, iconUrl: reusableIconUrl };
+
+    const icon = await fetchIconOrNull(websiteUrl);
+    return icon
+      ? { websiteUrl: icon.websiteUrl, iconUrl: icon.url }
+      : { websiteUrl, iconUrl: null };
   }
 
-  async function fetchIconUrlOrNull(websiteUrl: string) {
+  async function fetchIconOrNull(websiteUrl: string) {
     try {
-      return (await websiteIconService.fetchIcon(websiteUrl)).url;
+      return await websiteIconService.fetchIcon(websiteUrl);
     } catch {
       // 获取失败只是没有图标，账户照常保存；用户仍可在编辑页手动重新获取。
       return null;

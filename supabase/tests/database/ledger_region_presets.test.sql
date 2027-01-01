@@ -23,8 +23,8 @@ create function pg_temp.region_payload(n integer) returns jsonb language sql as 
   );
 $$;
 
-select lives_ok($$select public.validate_ledger_setup_completion_payload(pg_temp.region_payload(300))$$, '300家处于完成写入上限内');
-select throws_ok($$select public.validate_ledger_setup_completion_payload(pg_temp.region_payload(301))$$, '22023', 'ledger_setup_payload_invalid', '301家超限拒绝');
+select lives_ok($$select public.validate_ledger_setup_completion_payload(pg_temp.region_payload(600))$$, '600家处于完成写入上限内');
+select throws_ok($$select public.validate_ledger_setup_completion_payload(pg_temp.region_payload(601))$$, '22023', 'ledger_setup_payload_invalid', '601家超限拒绝');
 select throws_ok($$select public.validate_ledger_setup_completion_payload(jsonb_set(pg_temp.region_payload(1), '{accounts,0,currency}', '"cny"'))$$, '22023', 'ledger_setup_payload_invalid', '账户货币不是合法货币代码时拒绝');
 select throws_ok($$select public.validate_ledger_setup_completion_payload(pg_temp.region_payload(1) #- '{accounts,1,currency}')$$, '22023', 'ledger_setup_payload_invalid', '账户缺少货币时拒绝');
 

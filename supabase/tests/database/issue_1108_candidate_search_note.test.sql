@@ -1,4 +1,4 @@
--- #1108：候选搜索新增付款账户、大小分类及单条明细备注；不改变 records 模式。
+-- #1108：候选搜索新增付款账户、大小分类及单条明细备注；records 模式的明细备注与分类搜索见 #1283。
 begin;
 set local search_path = public, extensions;
 select plan(16);
@@ -108,9 +108,9 @@ select is((
     where entry->>'itemId' = '11081000-0000-4000-8000-000000000002'
 ), '1108记录备注乙', '明细备注为空时响应回退到记录备注');
 
-select ok(not (pg_temp.fetch_1108('1108明细备注甲', 'records')->'entries')
+select ok((pg_temp.fetch_1108('1108明细备注甲', 'records')->'entries')
     @> '[{"recordId":"11080000-0000-4000-8000-000000000001"}]'::jsonb,
-    'records 模式仍以记录备注优先，不搜索被记录备注覆盖的明细备注');
+    'records 模式在记录有备注时也搜索明细备注');
 
 select ok(not (pg_temp.fetch_1108('📘 Debit', 'records')->'entries')
     @> '[{"recordId":"11080000-0000-4000-8000-000000000001"}]'::jsonb,

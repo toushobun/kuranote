@@ -15,6 +15,7 @@ import {
   merchantErrorMessages,
 } from "internal/merchant/errors";
 import { merchantRouter } from "internal/merchant/router";
+import type { MerchantPresetService } from "internal/merchant/service/merchantPresetService";
 import type { MerchantService } from "internal/merchant/service/merchantService";
 import type { RequestDependencies } from "internal/shared/context/requestDependencies";
 import {
@@ -73,9 +74,25 @@ function createService(
   };
 }
 
+function createPresetService(
+  overrides: Partial<MerchantPresetService> = {},
+): MerchantPresetService {
+  return {
+    load: vi.fn(),
+    add: vi.fn(),
+    addByKey: vi.fn(),
+    addByName: vi.fn(),
+    loadMergeOptions: vi.fn(),
+    matchByName: vi.fn().mockResolvedValue({ exists: false, preset: null }),
+    mergeIntoPreset: vi.fn(),
+    ...overrides,
+  };
+}
+
 function createApp(
   service: MerchantService,
   auth: RequestDependencies["auth"] = authenticated,
+  presetService: MerchantPresetService = createPresetService(),
 ) {
   const app = new OpenAPIHono<AppEnv>({
     defaultHook: openApiValidationErrorHook,
@@ -94,13 +111,7 @@ function createApp(
       ledger: {} as RequestContainer["ledger"],
       merchant: {
         service,
-        presetService: {
-          load: vi.fn(),
-          add: vi.fn(),
-          addByName: vi.fn(),
-          loadMergeOptions: vi.fn(),
-          mergeIntoPreset: vi.fn(),
-        },
+        presetService,
       },
       statistics: {} as RequestContainer["statistics"],
       transaction: {} as RequestContainer["transaction"],
@@ -490,5 +501,83 @@ describe("merchantRouter 批量删除", () => {
 
     expect(response.status).toBe(400);
     expect(archiveMerchants).not.toHaveBeenCalled();
+  });
+
+  it("检查商家名称返回 200，不触发缓存失效", async () => {
+    const preset = {
+      aliases: ["罗森", "LAWSON"],
+      iconUrl: null,
+      key: "lawson",
+      name: "ローソン",
+      tagNames: ["便利店"],
+      websiteUrl: "https://www.lawson.co.jp/",
+    };
+    const matchByName = vi.fn().mockResolvedValue({ exists: false, preset });
+    const app = createApp(
+      createService(),
+      authenticated,
+      createPresetService({ matchByName }),
+    );
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchant-presets/match?name=%E7%BD%97%E6%A3%AE`,
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ exists: false, preset });
+    expect(matchByName).toHaveBeenCalledWith(ledgerId, "罗森");
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("查找预设商家时名称为空返回 400", async () => {
+    const matchByName = vi.fn();
+    const app = createApp(
+      createService(),
+      authenticated,
+      createPresetService({ matchByName }),
+    );
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchant-presets/match?name=%20`,
+    );
+
+    expect(response.status).toBe(400);
+    expect(matchByName).not.toHaveBeenCalled();
+  });
+
+  it("按预设新增商家返回 201 与商家 ID，并刷新商家页面", async () => {
+    const addByKey = vi.fn().mockResolvedValue(merchantId);
+    const app = createApp(
+      createService(),
+      authenticated,
+      createPresetService({ addByKey }),
+    );
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchant-presets/lawson`,
+      { headers: writeHeaders, method: "POST" },
+    );
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toEqual({ merchantId });
+    expect(addByKey).toHaveBeenCalledWith(ledgerId, "lawson");
+    expect(revalidatePath).toHaveBeenCalledWith(routePaths.merchants);
+  });
+
+  it("预设 key 格式不对时返回 400", async () => {
+    const addByKey = vi.fn();
+    const app = createApp(
+      createService(),
+      authenticated,
+      createPresetService({ addByKey }),
+    );
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/merchant-presets/Lawson-JP`,
+      { headers: writeHeaders, method: "POST" },
+    );
+
+    expect(response.status).toBe(400);
+    expect(addByKey).not.toHaveBeenCalled();
   });
 });

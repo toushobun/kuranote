@@ -40,7 +40,10 @@ const storableIconContentTypes = new Set([
 type LookupAddress = { address: string; family: number };
 
 export type WebsiteIcon = {
+  /** 本项目 Storage 中的头像公开地址。 */
   url: string;
+  /** 实际取到图标的官网写法（已补 https://，能用时补 www.），保存时用它。 */
+  websiteUrl: string;
 };
 
 /** 只取官网 origin 向 Google favicon 服务请求头像（仅服务端抓取时使用）。 */
@@ -138,6 +141,31 @@ function isBlockedHostname(hostname: string): boolean {
   );
 }
 
+const wwwPrefix = /^www\./i;
+
+/**
+ * https://example.com/a ⇄ https://www.example.com/a（其余部分保持用户写法）。
+ * IP 地址或去掉 www 后不像域名时返回 null。参数须是 parseWebsiteUrl 的结果。
+ */
+function toggleWwwWebsiteUrl(websiteUrl: string): string | null {
+  const { hostname } = new URL(websiteUrl);
+  if (isIP(hostname.replace(/^\[|\]$/g, ""))) return null;
+
+  const match = /^(https?:\/\/)([^/?#:]+)(.*)$/.exec(websiteUrl);
+  if (!match) return null;
+  const [, scheme, host, rest] = match as unknown as [
+    string,
+    string,
+    string,
+    string,
+  ];
+  const alternateHost = wwwPrefix.test(host)
+    ? host.slice("www.".length)
+    : `www.${host}`;
+  if (!alternateHost.includes(".")) return null;
+  return `${scheme}${alternateHost}${rest}`;
+}
+
 export function createWebsiteIconService({
   fetchImpl = fetch,
   lookup = async (hostname) =>
@@ -192,14 +220,20 @@ export function createWebsiteIconService({
         websiteIconErrorMessages.fetchFailed,
       );
     }
-    return { objectKey, storedUrl, website };
+    return { objectKey, storedUrl, website, websiteUrl: parsedWebsiteUrl };
   }
 
-  async function downloadIcon(website: URL): Promise<StoredIconBytes> {
+  /**
+   * 向 Google 请求一个官网的图标。Google 明确答复「没有图标」（404、类型不对、空内容等）时
+   * 返回 null，交给调用方换网址再试；网络失败、超时、跳转异常照常抛错。
+   */
+  async function downloadIconFrom(
+    website: URL,
+    signal: AbortSignal,
+  ): Promise<StoredIconBytes | null> {
     await requirePublicHostname(website.hostname);
 
     let requestUrl = buildGoogleFaviconUrl(website.toString());
-    const signal = AbortSignal.timeout(timeoutMs);
 
     for (
       let redirectCount = 0;
@@ -219,6 +253,7 @@ export function createWebsiteIconService({
 
       let response: Response;
       try {
+        signal.throwIfAborted();
         response = await fetchImpl(requestUrl, {
           headers: { Accept: "image/*" },
           redirect: "manual",
@@ -287,6 +322,27 @@ export function createWebsiteIconService({
       return { bytes, contentType };
     }
 
+    return null;
+  }
+
+  /**
+   * 有的网站 Google 只认带 www 的主机（或只认不带的），
+   * 用户输入的那个取不到时，再用加上 / 去掉「www.」的主机名试一次。
+   */
+  async function downloadIcon(website: URL): Promise<StoredIconBytes> {
+    const signal = AbortSignal.timeout(timeoutMs);
+    const icon = await downloadIconFrom(website, signal);
+    if (icon) return icon;
+
+    const alternateWebsiteUrl = toggleWwwWebsiteUrl(website.toString());
+    if (alternateWebsiteUrl) {
+      const alternateIcon = await downloadIconFrom(
+        new URL(alternateWebsiteUrl),
+        signal,
+      ).catch(() => null);
+      if (alternateIcon) return alternateIcon;
+    }
+
     throw new RepositoryError(
       websiteIconErrorCodes.fetchFailed,
       websiteIconErrorMessages.fetchFailed,
@@ -295,20 +351,51 @@ export function createWebsiteIconService({
 
   async function storeIcon(
     target: ReturnType<typeof requireStorableWebsite>,
-  ): Promise<WebsiteIcon> {
+  ): Promise<void> {
     await storage.upload(target.objectKey, await downloadIcon(target.website));
-    return { url: target.storedUrl };
   }
 
   /**
-   * 确保官网头像已存进本项目 Storage，返回公开地址。
-   * 已存在时直接返回（不访问 Google）；否则经 Google favicon 服务抓取一次后写入。
+   * 确保官网头像已存进本项目 Storage，返回公开地址与实际能用的官网写法。
+   * 用户可以不写 www：优先用带 www 的写法，取不到再用另一种（有的子域名加了 www 反而不存在）。
+   * 已存在时直接返回（不访问 Google）；否则经 Google favicon 服务抓取后写入。
    */
   async function fetchIcon(websiteUrl: string): Promise<WebsiteIcon> {
     const target = requireStorableWebsite(websiteUrl);
-    if (await storage.exists(target.objectKey))
-      return { url: target.storedUrl };
-    return storeIcon(target);
+    const alternateWebsiteUrl = toggleWwwWebsiteUrl(target.websiteUrl);
+    const alternate = alternateWebsiteUrl
+      ? requireStorableWebsite(alternateWebsiteUrl)
+      : null;
+    const candidates = !alternate
+      ? [target]
+      : wwwPrefix.test(target.website.hostname)
+        ? [target, alternate]
+        : [alternate, target];
+    const toIcon = (candidate: typeof target): WebsiteIcon => ({
+      url: candidate.storedUrl,
+      websiteUrl: candidate.websiteUrl,
+    });
+
+    for (const candidate of candidates) {
+      if (await storage.exists(candidate.objectKey)) return toIcon(candidate);
+    }
+    // 两种写法共用一个超时，最多等 timeoutMs。
+    const signal = AbortSignal.timeout(timeoutMs);
+    for (const candidate of candidates) {
+      // 用户原写法的错误（内网地址、超时等）照常报出；另一种写法失败只换下一个。
+      const icon =
+        candidate === target
+          ? await downloadIconFrom(candidate.website, signal)
+          : await downloadIconFrom(candidate.website, signal).catch(() => null);
+      if (icon) {
+        await storage.upload(candidate.objectKey, icon);
+        return toIcon(candidate);
+      }
+    }
+    throw new RepositoryError(
+      websiteIconErrorCodes.fetchFailed,
+      websiteIconErrorMessages.fetchFailed,
+    );
   }
 
   /**

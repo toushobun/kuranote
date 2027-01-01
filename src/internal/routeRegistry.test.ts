@@ -161,6 +161,14 @@ const routeSpecs: RouteSpec[] = [
         path: "/{ledgerId}/merchants/{merchantId}",
       },
       createMerchantRoute: { method: "post", path: "/{ledgerId}/merchants" },
+      createMerchantFromPresetRoute: {
+        method: "post",
+        path: "/{ledgerId}/merchant-presets/{presetKey}",
+      },
+      matchMerchantPresetRoute: {
+        method: "get",
+        path: "/{ledgerId}/merchant-presets/match",
+      },
       listMerchantOptionsRoute: {
         method: "get",
         path: "/{ledgerId}/merchants/options",
@@ -272,13 +280,21 @@ const routeSpecs: RouteSpec[] = [
         method: "get",
         path: "/merchant-entry-suggestions",
       },
-      merchantSpendingRoute: {
+      spendingRankingRoute: {
         method: "get",
-        path: "/merchant-spending",
+        path: "/spending-ranking",
+      },
+      spendingSummaryRoute: {
+        method: "get",
+        path: "/spending-summary",
       },
       itemNoteCategoriesRoute: {
         method: "post",
         path: "/item-note-categories",
+      },
+      receiptAiRecognitionRoute: {
+        method: "post",
+        path: "/receipt-ai-recognitions",
       },
       transactionAttachmentsRoute: {
         method: "get",

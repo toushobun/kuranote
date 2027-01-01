@@ -2,7 +2,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildStoredWebsiteIconUrl,
   getWebsiteIconObjectKey,
+  parseWebsiteUrl,
 } from "./websiteIcons";
+
+describe("parseWebsiteUrl", () => {
+  it("没写协议时自动补 https://，协议统一小写", () => {
+    expect(parseWebsiteUrl("boc.cn")).toBe("https://boc.cn");
+    expect(parseWebsiteUrl(" www.boc.cn/zh ")).toBe("https://www.boc.cn/zh");
+    expect(parseWebsiteUrl("HTTPS://Example.com")).toBe("https://Example.com");
+    expect(parseWebsiteUrl("http://example.com")).toBe("http://example.com");
+  });
+
+  it("空值返回 null，不像网址的输入返回 undefined", () => {
+    expect(parseWebsiteUrl("")).toBeNull();
+    expect(parseWebsiteUrl(null)).toBeNull();
+    expect(parseWebsiteUrl("ftp://example.com")).toBeUndefined();
+    expect(parseWebsiteUrl("中国银行")).toBeUndefined();
+    expect(parseWebsiteUrl("not a url")).toBeUndefined();
+    expect(parseWebsiteUrl("https:example.com")).toBeUndefined();
+  });
+});
 
 describe("getWebsiteIconObjectKey", () => {
   it("取小写主机名，http 与 https 共用，路径与查询参数不影响", () => {
@@ -29,7 +48,6 @@ describe("getWebsiteIconObjectKey", () => {
     expect(getWebsiteIconObjectKey("")).toBeNull();
     expect(getWebsiteIconObjectKey("ftp://example.com")).toBeNull();
     expect(getWebsiteIconObjectKey("https:example.com")).toBeNull();
-    expect(getWebsiteIconObjectKey("HTTPS://example.com")).toBeNull();
     expect(getWebsiteIconObjectKey("not a url")).toBeNull();
   });
 });

@@ -13,14 +13,8 @@ import type {
   TransactionGroupRepository,
   TransactionGroupSummaryRow,
 } from "internal/transaction/repository/transactionRepository";
-import {
-  buildTransactionGroupSummaryPage,
-  isTransactionTimeGroupBy,
-} from "internal/transaction/util/transactionListGroups";
-import {
-  getTransactionTimeGroupInfo,
-  type TransactionTimeGroupBy,
-} from "internal/transaction/util/transactionListGroupTime";
+import { isTransactionTimeGroupBy } from "internal/transaction/util/transactionListGroups";
+import { getTransactionTimeGroupInfo } from "internal/transaction/util/transactionListGroupTime";
 import type { TransactionTimeGroupViewData } from "internal/transaction/service/read/transactionReadModels";
 import {
   getMonthBounds,
@@ -33,15 +27,11 @@ import {
   loadTransactionGroupLoaderContextForRecords,
   type TransactionReadDependencies,
 } from "internal/transaction/service/read/transactionContext";
-import {
-  hasAccountScopeFilters,
-  resolveAccountScope,
-} from "internal/transaction/util/grouping/accountScope";
+import { resolveAccountScope } from "internal/transaction/util/grouping/accountScope";
 import { getTransactionGroupContextLookups } from "internal/transaction/util/grouping/contextLookups";
 import {
   canFilterByRecordFieldsOnly,
   filterTransactionRecords,
-  filterTransactionItems,
   filterTransactionItemsForDisplay,
   normalizeTransactionFilters,
 } from "internal/transaction/util/grouping/filters";
@@ -54,8 +44,6 @@ import {
 } from "internal/transaction/util/grouping/types";
 
 const transactionRecordScanPageSize = 100;
-// 有账户筛选的时间分组逐批读取明细判断命中，一批多读一些以减少往返（不超过 PostgREST max_rows 1000）。
-const timeGroupRecordScanPageSize = 500;
 // 组内命中只由记录字段（商家、记录人）决定的非时间分组。
 const recordFieldGroupByValues = new Set<string>(["merchant", "member"]);
 const nonTimeTransactionGroupByValues = new Set<string>([
@@ -121,22 +109,7 @@ export async function loadStep4TransactionGroupPage(
   offset: number,
   filters: TransactionFilters = defaultTransactionFilters,
 ): Promise<TransactionGroupPage> {
-  // 有账户 / 持有人筛选的时间分组按账户份额口径在 TS 汇总：按 transaction_at 倒序时
-  // 分组边界严格单调，可以增量分批扫描、只在拿到足够多"已闭合"分组后停止。
-  if (
-    isTransactionTimeGroupBy(groupBy) &&
-    hasAccountScopeFilters(normalizeTransactionFilters(filters))
-  ) {
-    return loadStep4TimeGroupedTransactionGroupPage(
-      dependencies,
-      currentLedger,
-      groupBy,
-      offset,
-      filters,
-    );
-  }
-
-  // 其余分组由 SQL/RPC 聚合完整分组（#1251：时间分组也是），
+  // 全部分组由 SQL/RPC 聚合完整分组（#1251：时间分组也是；含账户 / 持有人筛选），
   // 避免在 loader 中拉取大量交易记录与明细后再做内存聚合。
   return loadStep4SqlGroupedTransactionGroupPage(
     dependencies,
@@ -226,82 +199,6 @@ export async function loadStep4SqlGroupedTransactionGroupPage(
   };
 }
 
-async function loadStep4TimeGroupedTransactionGroupPage(
-  dependencies: TransactionReadDependencies<TransactionGroupRepository>,
-  currentLedger: CurrentLedger,
-  groupBy: TransactionTimeGroupBy,
-  offset: number,
-  filters: TransactionFilters,
-): Promise<TransactionGroupPage> {
-  const safeOffset = Math.max(0, offset);
-  const pageEndGroupIndex = safeOffset + transactionPageSize;
-  const dateBounds = getFilterDateBounds(filters);
-
-  if (dateBounds?.isEmpty) {
-    return { groupBy, groups: [], nextOffset: null };
-  }
-
-  const groupIndexByKey = new Map<string, number>();
-  const pageRecords: TransactionRecordDbRow[] = [];
-  let scanOffset = 0;
-
-  // 按 transaction_at 倒序扫描时，时间分组按出现顺序排列且互不交叉：
-  // 只保留本页分组的记录，多看到 1 个分组即可确定还有下一页。
-  // 每批只判断这一批记录，不对已扫描的全部记录重复读取明细。
-  while (groupIndexByKey.size <= pageEndGroupIndex) {
-    const candidateRecords =
-      await dependencies.transactionRepository.listRecords({
-        dateEnd: dateBounds?.endIso,
-        dateStart: dateBounds?.startIso,
-        ledgerId: currentLedger.id,
-        limit: timeGroupRecordScanPageSize,
-        memberId: filters.memberId,
-        merchantId: filters.merchantId,
-        offset: scanOffset,
-        recordType: filters.recordType,
-      });
-    if (candidateRecords.length === 0) break;
-    scanOffset += candidateRecords.length;
-
-    const candidateContext = await loadTransactionGroupLoaderContextForRecords(
-      dependencies,
-      currentLedger,
-      candidateRecords,
-    );
-    for (const record of filterTransactionRecords(candidateContext, filters)) {
-      const key = getTransactionTimeGroupInfo(
-        groupBy,
-        record.transaction_at,
-      ).key;
-      const groupIndex = groupIndexByKey.get(key) ?? groupIndexByKey.size;
-      groupIndexByKey.set(key, groupIndex);
-      if (groupIndex >= safeOffset && groupIndex < pageEndGroupIndex) {
-        pageRecords.push(record);
-      }
-    }
-
-    if (candidateRecords.length < timeGroupRecordScanPageSize) break;
-  }
-
-  // 合计需要本页分组的全部明细，只为本页分组的记录读取一次。
-  const pageContext = await loadTransactionGroupLoaderContextForRecords(
-    dependencies,
-    currentLedger,
-    pageRecords,
-  );
-  const page = buildStep4TransactionGroupPageFromContext(
-    pageContext,
-    groupBy,
-    filters,
-  );
-
-  return {
-    ...page,
-    nextOffset:
-      groupIndexByKey.size > pageEndGroupIndex ? pageEndGroupIndex : null,
-  };
-}
-
 export async function loadStep4TransactionGroupItems(
   dependencies: TransactionReadDependencies<TransactionGroupRepository>,
   currentLedger: CurrentLedger,
@@ -318,36 +215,6 @@ export async function loadStep4TransactionGroupItems(
     offset,
     filters,
   );
-}
-
-function buildStep4TransactionGroupPageFromContext(
-  context: TransactionGroupLoaderContext,
-  groupBy: TransactionGroupBy,
-  filters: TransactionFilters,
-): TransactionGroupPage {
-  const filteredRecords = filterTransactionRecords(context, filters);
-  const filteredRecordIds = new Set(filteredRecords.map((record) => record.id));
-  const filteredItems = filterTransactionItems(context, filters).filter(
-    (item) => filteredRecordIds.has(item.transaction_record_id),
-  );
-
-  return buildTransactionGroupSummaryPage({
-    accounts: context.accounts,
-    categories: context.categories,
-    currency: context.currentLedger.baseCurrency,
-    filters: normalizeTransactionFilters(filters),
-    groupBy,
-    holderIdsByAccountId: context.holderIdsByAccountId,
-    items: filteredItems,
-    merchants: context.merchants,
-    offset: 0,
-    pageSize: transactionPageSize,
-    payments: context.payments.filter((payment) =>
-      filteredRecordIds.has(payment.transaction_record_id),
-    ),
-    records: filteredRecords,
-    recorders: context.recorders,
-  });
 }
 
 function getSqlGroupLabel(

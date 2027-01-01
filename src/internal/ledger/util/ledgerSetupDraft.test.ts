@@ -96,7 +96,7 @@ describe("地区草稿", () => {
     expect(resolveLedgerSetupDraft(draft, "jp").merchants.selectedKeys).toEqual(
       ["starbucks"],
     );
-    expect(getLedgerSetupTemplate("jp")?.version).toBe(5);
+    expect(getLedgerSetupTemplate("jp")?.version).toBe(6);
   });
   it("未知地区不猜测默认模板，缺失部分独立补全", () => {
     expect(resolveLedgerSetupDraft({}, null)).toEqual(

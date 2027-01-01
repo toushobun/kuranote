@@ -41,6 +41,8 @@ type AccountEditTemplateProps = {
   fetchIconAction?: WebsiteIconStateAction;
   holderOptions: AccountHolderOption[];
   placeholderHolderOptions?: AccountPlaceholderHolderOption[];
+  /** 「返回」/ 保存后回到的网址（带筛选的账户列表）。 */
+  returnTo?: string | null;
   updateAccountAction: AccountStateAction;
 };
 
@@ -55,6 +57,7 @@ export function AccountEditTemplate({
   fetchIconAction,
   holderOptions,
   placeholderHolderOptions = [],
+  returnTo = null,
   updateAccountAction,
 }: AccountEditTemplateProps) {
   const [isDirty, setIsDirty] = useState(false);
@@ -91,7 +94,7 @@ export function AccountEditTemplate({
           </form>
         }
         back={{
-          href: routePaths.accounts,
+          href: returnTo ?? routePaths.accounts,
           label: accountFormMessages.backToAccounts,
         }}
         title={accountFormMessages.editTitle}
@@ -106,6 +109,7 @@ export function AccountEditTemplate({
           onDirtyChange={setIsDirty}
           pending={updatePending}
           placeholderHolderOptions={placeholderHolderOptions}
+          returnTo={returnTo}
         />
         {/* 当前余额输入框沿用记账的金额键盘。 */}
         {canWriteTransactions ? <TransactionAmountKeypadLauncher /> : null}

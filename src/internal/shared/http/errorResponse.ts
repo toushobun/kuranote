@@ -10,6 +10,7 @@ import {
   ConflictError,
   NotFoundError,
   RateLimitError,
+  ServiceUnavailableError,
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
@@ -59,6 +60,7 @@ function statusForError(error: AppError): number {
   if (error instanceof NotFoundError) return 404;
   if (error instanceof ConflictError) return 409;
   if (error instanceof RateLimitError) return 429;
+  if (error instanceof ServiceUnavailableError) return 503;
   if (error instanceof RepositoryError) return 500;
   return 500;
 }

@@ -34,6 +34,11 @@ function setup(
         name: "西松屋1",
       }),
     ),
+    listActiveOptions: vi
+      .fn()
+      .mockResolvedValue([
+        { icon_url: null, id: "created-lawson", name: "ローソン" },
+      ]),
     listMergeOptions: vi.fn().mockResolvedValue({
       options: [],
       sourceRecordCount: 12,
@@ -201,7 +206,7 @@ describe("merchantPresetService", () => {
   it("历史地区未知时提供完整目录并要求先选择地区", async () => {
     const options = await setup(null).service.load("ledger");
     expect(options.region).toBeNull();
-    expect(options.items).toHaveLength(194);
+    expect(options.items).toHaveLength(428);
     expect(options.templateVersion).toBe(template.version);
   });
 
@@ -244,6 +249,82 @@ describe("merchantPresetService", () => {
       );
       expect(repository.getRegion).not.toHaveBeenCalled();
       expect(repository.add).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("新增商家时名称对上预设 #1505", () => {
+    it("中文别名对上日本预设时返回日文正式名、别名、分类与图标", async () => {
+      const check = await setup().service.matchByName("ledger", " 罗森 ");
+      const match = check.preset;
+
+      expect(check.exists).toBe(false);
+      expect(match).toMatchObject({
+        key: "lawson",
+        name: "ローソン",
+        tagNames: ["便利店"],
+        websiteUrl: "https://www.lawson.co.jp/",
+      });
+      expect(match?.aliases).toContain("罗森");
+      expect(match?.iconUrl).toContain("lawson.co.jp");
+    });
+
+    it("中国地区账本对上同一品牌时优先中国版", async () => {
+      expect(
+        (await setup("cn").service.matchByName("ledger", "罗森")).preset?.key,
+      ).toBe("lawson_cn");
+    });
+
+    it("账本里已有这家预设商家、或没对上时 preset 为 null", async () => {
+      expect(
+        await setup("jp", ["ローソン"]).service.matchByName("ledger", "罗森"),
+      ).toEqual({ exists: false, preset: null });
+      expect(
+        await setup().service.matchByName("ledger", "街角的无名小店"),
+      ).toEqual({ exists: false, preset: null });
+    });
+
+    it("账本里已有同名商家（正式名或别名，不区分大小写）时 exists 为 true", async () => {
+      const { service, repository } = setup();
+      repository.listExistingNames.mockResolvedValue({
+        names: ["罗森"],
+        aliases: ["LAWSON"],
+      });
+
+      expect(await service.matchByName("ledger", " 罗森 ")).toEqual({
+        exists: true,
+        preset: null,
+      });
+      expect(await service.matchByName("ledger", "lawson")).toEqual({
+        exists: true,
+        preset: null,
+      });
+    });
+
+    it("直接添加按预设写入并返回新商家 ID", async () => {
+      const { service, repository } = setup();
+
+      await expect(service.addByKey("ledger", "lawson")).resolves.toBe(
+        "created-lawson",
+      );
+      expect(repository.add).toHaveBeenCalledWith({
+        ledgerId: "ledger",
+        payload: expect.objectContaining({
+          merchants: [expect.objectContaining({ name: "ローソン" })],
+        }),
+      });
+    });
+
+    it("已添加或不存在的预设拒绝写入", async () => {
+      const added = setup("jp", ["ローソン"]);
+      await expect(
+        added.service.addByKey("ledger", "lawson"),
+      ).rejects.toBeInstanceOf(ValidationError);
+      const unknown = setup();
+      await expect(
+        unknown.service.addByKey("ledger", "no_such_preset"),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(added.repository.add).not.toHaveBeenCalled();
+      expect(unknown.repository.add).not.toHaveBeenCalled();
     });
   });
 

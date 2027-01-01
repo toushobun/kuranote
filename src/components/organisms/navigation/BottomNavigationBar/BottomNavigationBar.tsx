@@ -17,10 +17,12 @@ import {
   routePaths,
   transactionsNewEntryHref,
 } from "config/paths";
+import { useLastTransactionListHref } from "lib/navigation/lastTransactionListHref";
 import { getTransactionReturnTo } from "lib/navigation/transactionReturnTo";
 import { BottomNavButton } from "molecules/navigation/BottomNavButton";
 import { BottomNavigationIndicator } from "organisms/navigation/BottomNavigationIndicator/BottomNavigationIndicator";
 import { QuickRecordPawBurst } from "organisms/navigation/QuickRecordPawBurst/QuickRecordPawBurst";
+import { useTransactionSaveQueue } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import {
   duringNavigationRevealSelector,
   elementCenter,
@@ -141,6 +143,13 @@ export function BottomNavigationBar({
   // 每点一次记账按钮迸一圈爪印；飞完后移除。
   const [pawBurstId, setPawBurstId] = useState<number | null>(null);
   const startNavigation = useNavigationTransition();
+  // 「明细」回到上次的筛选与分组（#1279）。
+  const transactionListHref = useLastTransactionListHref(
+    useTransactionSaveQueue()?.ledgerId ?? null,
+    routePaths.transactions,
+  );
+  const tabHref = (href: string) =>
+    href === routePaths.transactions ? transactionListHref : href;
   const quickRecordHref = transactionsNewEntryHref({
     method: "merchant",
     // 关闭记一笔后回到当前页面（#1373）。
@@ -215,7 +224,7 @@ export function BottomNavigationBar({
           <BottomNavigationIndicator selectedHref={selectedHref} />
           {bottomNavigationRouteGroups.left.map((route) => (
             <BottomNavButton
-              href={route.href}
+              href={tabHref(route.href)}
               icon={
                 <KuraIcon
                   decorative
@@ -228,7 +237,7 @@ export function BottomNavigationBar({
               onClick={(event) =>
                 navigateWithTransition(
                   event,
-                  route.href,
+                  tabHref(route.href),
                   route.href,
                   tabSlideDirection(currentPathname, route.href),
                 )
@@ -307,7 +316,7 @@ export function BottomNavigationBar({
           )}
           {bottomNavigationRouteGroups.right.map((route) => (
             <BottomNavButton
-              href={route.href}
+              href={tabHref(route.href)}
               icon={
                 <KuraIcon
                   decorative
@@ -320,7 +329,7 @@ export function BottomNavigationBar({
               onClick={(event) =>
                 navigateWithTransition(
                   event,
-                  route.href,
+                  tabHref(route.href),
                   route.href,
                   tabSlideDirection(currentPathname, route.href),
                 )

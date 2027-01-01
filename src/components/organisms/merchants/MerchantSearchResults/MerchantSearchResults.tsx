@@ -12,6 +12,8 @@ type MerchantSearchResultsProps = {
   canManageMerchants: boolean;
   keyword: string;
   merchants: Merchant[];
+  /** 点进商家后「返回」回到的网址（带搜索词的列表）。 */
+  returnTo?: string;
 };
 
 /** 搜索商家时不分组，平铺命中的商家；小字写分类和命中的别名 / 备注。 */
@@ -19,6 +21,7 @@ export function MerchantSearchResults({
   canManageMerchants,
   keyword,
   merchants,
+  returnTo,
 }: MerchantSearchResultsProps) {
   const results = merchants.flatMap((merchant) => {
     const match = matchMerchantKeyword(
@@ -55,6 +58,7 @@ export function MerchantSearchResults({
           caption={caption}
           key={merchant.id}
           merchant={merchant}
+          returnTo={returnTo}
         />
       ))}
     </DataItemCard>

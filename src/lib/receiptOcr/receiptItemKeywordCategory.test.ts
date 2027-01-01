@@ -130,6 +130,39 @@ describe("guessReceiptItemCategory", () => {
     });
   });
 
+  it("7-Eleven 2026-12-30 小票：「丼」认成「井」也是便当，按尺寸卖的袋子是日常用品", () => {
+    expectGuesses({
+      ロ一スかつ井: "🍱 便当",
+      炙り鶏の親子井: "🍱 便当",
+      "バ30ジ袋 弁当1枚": "🧴 日常用品",
+      "ﾊﾞｲｵ30ﾚｼﾞ袋 弁当1枚": "🧴 日常用品",
+      "レジ袋 大1枚": "🧴 日常用品",
+      紙袋: "🧴 日常用品",
+      福井県産コシヒカリ: "🥬 做饭食材/调料",
+    });
+  });
+
+  it("LIFE 2026-12-29 小票：厂家名不影响分类，牛奶面包卷是面包", () => {
+    expectGuesses({
+      パルテノプレーン２８０: "🥬 做饭食材/调料",
+      "パスコ　牛乳ロール　４コ": "🥬 做饭食材/调料",
+      ロッテカスタードケーキ６: "🍿 零食",
+      森永チョイス: "🍿 零食",
+      明治ブルガリアフローズン: "🍿 零食",
+      オハヨージャージーカフェ: "🧃 饮料",
+      トマト: "🥬 做饭食材/调料",
+      // OCR 认丢一个字
+      ロテカスタードケー6: "🍿 零食",
+    });
+  });
+
+  it("有面包/主食分类时面包记到那里", () => {
+    const withBread = [...defaults, category("主食", "🍚 主食", "rice")];
+    expect(
+      guessReceiptItemCategory("パスコ　牛乳ロール　４コ", withBread),
+    ).toBe("主食");
+  });
+
   it("超市（KOHYO 实拍小票）", () => {
     expectGuesses({
       PARMチョコレートバ: "🍿 零食",
@@ -259,6 +292,31 @@ describe("guessReceiptItemCategory", () => {
     expect(guess("おむつ")).toBe("🧴 日常用品");
     const withBaby = [...defaults, category("baby", "宝宝用品", "baby")];
     expect(guessReceiptItemCategory("おむつ", withBaby)).toBe("baby");
+  });
+
+  it("宝宝分类拆成奶粉/尿不湿/玩具/宝宝用品时各归各的，不落到子育支援金", () => {
+    const ledger = [
+      ...defaults,
+      category("formula", "奶粉", "baby", "宝宝"),
+      category("diaper", "尿不湿", "baby", "宝宝"),
+      category("goods", "宝宝用品", "pacifier", "宝宝"),
+      category("toy", "玩具", "toy-blocks", "宝宝"),
+    ];
+    const pick = (name: string) => guessReceiptItemCategory(name, ledger);
+    expect(pick("明治ほほえみ らくらくキューブ")).toBe("formula");
+    expect(pick("メリーズパンツ Lサイズ")).toBe("diaper");
+    expect(pick("ピジョン 母乳実感 哺乳びん")).toBe("goods");
+    expect(pick("トミカ")).toBe("toy");
+  });
+
+  it("有「宠物用品」分类时猫砂记那里，猫粮记宠物图标的分类", () => {
+    const ledger = [
+      ...defaults,
+      category("food", "粮", "pet", "宠物"),
+      category("supplies", "宠物用品", "hair-salon", "宠物"),
+    ];
+    expect(guessReceiptItemCategory("固まる猫砂", ledger)).toBe("supplies");
+    expect(guessReceiptItemCategory("キャットフード", ledger)).toBe("food");
   });
 
   it("图标改过时按分类名找", () => {
