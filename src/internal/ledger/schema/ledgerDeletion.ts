@@ -6,10 +6,11 @@ import {
 
 export const ledgerDeletionSchema = z.object({
   ledgerId: z.uuid({
-    error: ledgerSettingsErrorMessages[ledgerSettingsErrorCodes.ledgerInvalid],
+    error: () =>
+      ledgerSettingsErrorMessages[ledgerSettingsErrorCodes.ledgerInvalid],
   }),
   confirmationName: z.string({
-    error:
+    error: () =>
       ledgerSettingsErrorMessages[ledgerSettingsErrorCodes.deleteNameMismatch],
   }),
 });

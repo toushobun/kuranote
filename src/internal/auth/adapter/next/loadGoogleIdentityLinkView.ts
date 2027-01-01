@@ -20,9 +20,15 @@ const linkFailureMessages: Record<
   Exclude<GoogleIdentityLinkResult, typeof googleIdentityLinkResults.linked>,
   string
 > = {
-  cancelled: googleIdentityLinkMessages.cancelled,
-  failed: googleIdentityLinkMessages.callbackFailed,
-  identity_already_exists: googleIdentityLinkMessages.identityAlreadyExists,
+  get cancelled() {
+    return googleIdentityLinkMessages.cancelled;
+  },
+  get failed() {
+    return googleIdentityLinkMessages.callbackFailed;
+  },
+  get identity_already_exists() {
+    return googleIdentityLinkMessages.identityAlreadyExists;
+  },
 };
 
 function toLinkFeedback(

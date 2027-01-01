@@ -45,9 +45,9 @@ type LoadedFile = {
   recognition: ReturnType<typeof recognizeNoteMerchants>;
 };
 
-const targetAmountColumn = translate(
-  "settingsUi.useSuishoujiImport.targetAmountColumn",
-);
+function getTargetAmountColumn(): string {
+  return translate("settingsUi.useSuishoujiImport.targetAmountColumn");
+}
 
 function similarGroupsOf(
   file: LoadedFile,
@@ -358,7 +358,7 @@ export function useSuishoujiImport({
       !(
         issue.kind === "row" &&
         issue.sheet === "transfer" &&
-        issue.column === targetAmountColumn
+        issue.column === getTargetAmountColumn()
       ),
   );
 

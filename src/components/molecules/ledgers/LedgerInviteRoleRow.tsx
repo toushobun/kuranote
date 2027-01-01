@@ -21,12 +21,21 @@ const roleContent: Record<
 > = {
   admin: {
     icon: <AdminPanelSettingsRoundedIcon />,
-    label: ledgerInviteRoleLabels.admin,
+    get label() {
+      return ledgerInviteRoleLabels.admin;
+    },
   },
-  member: { icon: <PersonRoundedIcon />, label: ledgerInviteRoleLabels.member },
+  member: {
+    icon: <PersonRoundedIcon />,
+    get label() {
+      return ledgerInviteRoleLabels.member;
+    },
+  },
   viewer: {
     icon: <VisibilityRoundedIcon />,
-    label: ledgerInviteRoleLabels.viewer,
+    get label() {
+      return ledgerInviteRoleLabels.viewer;
+    },
   },
 };
 

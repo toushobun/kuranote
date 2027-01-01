@@ -437,7 +437,7 @@ const optionalWebsiteUrlSchema = z
   .string()
   .trim()
   .refine((value) => typeof parseWebsiteUrl(value) === "string", {
-    message: merchantErrorMessages[merchantErrorCodes.websiteUrlInvalid],
+    error: () => merchantErrorMessages[merchantErrorCodes.websiteUrlInvalid],
   })
   // 没写 https:// 时补上。
   .transform((value) => parseWebsiteUrl(value) ?? value)
@@ -484,7 +484,7 @@ const preferredAliasRequestSchema = z
 const aliasesDifferFromNameRefinement = [
   (value: { addedAliases: string[]; name: string }) =>
     aliasesDifferFromName(value.addedAliases, value.name),
-  { message: merchantErrorMessages[merchantErrorCodes.aliasInvalid] },
+  { error: () => merchantErrorMessages[merchantErrorCodes.aliasInvalid] },
 ] as const;
 
 export const createMerchantRequestSchema = merchantRequestBaseSchema

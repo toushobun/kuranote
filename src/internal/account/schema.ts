@@ -16,13 +16,16 @@ export const accountBalanceAdjustmentSchema = z.object({
     .number()
     .finite()
     .refine(isValidTargetBalance, {
-      message: accountErrorMessages[accountErrorCodes.balanceInvalid],
+      error: () => accountErrorMessages[accountErrorCodes.balanceInvalid],
     })
     .optional(),
   balanceAdjustmentNote: z
     .string()
     .trim()
-    .max(2000, accountErrorMessages[accountErrorCodes.adjustmentNoteInvalid])
+    .max(2000, {
+      error: () =>
+        accountErrorMessages[accountErrorCodes.adjustmentNoteInvalid],
+    })
     .nullable()
     .optional(),
 });
@@ -55,7 +58,7 @@ export const accountWebsiteFieldsSchema = z.object({
     .string()
     .trim()
     .refine((url) => parseWebsiteUrl(url) !== undefined, {
-      message: accountErrorMessages[accountErrorCodes.websiteUrlInvalid],
+      error: () => accountErrorMessages[accountErrorCodes.websiteUrlInvalid],
     })
     .optional()
     .openapi({

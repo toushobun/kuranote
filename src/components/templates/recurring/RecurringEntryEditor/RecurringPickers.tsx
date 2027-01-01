@@ -128,13 +128,20 @@ export const dayOptions: GridOption[] = [
 ];
 
 export const weekdayOptions: GridOption[] = [1, 2, 3, 4, 5, 6, 0].map(
-  (value) => ({ label: weekdayLabel(value), value }),
+  (value) => ({
+    get label() {
+      return weekdayLabel(value);
+    },
+    value,
+  }),
 );
 
 export const monthOptions: GridOption[] = Array.from(
   { length: 12 },
   (_, index) => ({
-    label: translate("recurring.monthLabel", { month: String(index + 1) }),
+    get label() {
+      return translate("recurring.monthLabel", { month: String(index + 1) });
+    },
     value: index + 1,
   }),
 );
