@@ -474,6 +474,9 @@ jobs:
 
       - name: Run build
         run: npm run build
+        env:
+          # 与 deploy.yml 相同：类型检查超过 Node 默认堆上限（约 2GB）。
+          NODE_OPTIONS: --max-old-space-size=4096
 
   storybook-build:
     name: Storybook build
