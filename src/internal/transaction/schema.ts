@@ -571,6 +571,11 @@ const transactionItemRequestSchema = z.object({
     .optional(),
 });
 
+// 修改时已有的派生状态（已报销 / 报销结余）须原样回传，服务端会拒绝任何改动。
+const updateTransactionItemRequestSchema = transactionItemRequestSchema.extend({
+  specialStatus: z.enum(transactionSpecialStatuses).nullable().optional(),
+});
+
 const normalTransactionRequestSchema = z.object({
   attachmentIds: z
     .array(z.string().uuid())
@@ -630,6 +635,7 @@ export const createTransactionRequestSchema = z
 export const updateTransactionRequestSchema = z
   .discriminatedUnion("type", [
     normalTransactionRequestSchema.extend({
+      items: z.array(updateTransactionItemRequestSchema).min(1),
       expectedUpdatedAtByItemId: z
         .record(z.string().uuid(), z.string().datetime({ offset: true }))
         .optional()

@@ -195,6 +195,33 @@ describe("transactionRouter", () => {
     expect(mocks.revalidateTransactionMutation).toHaveBeenCalledOnce();
   });
 
+  it("修改已报销记录时可以原样回传已报销状态", async () => {
+    const { app, linkedTransactionEditService } = createApp();
+    const items = [
+      {
+        amount: 1200,
+        categoryId,
+        id: "00000000-0000-4000-8000-000000009998",
+        manuallySettled: true,
+        specialStatus: "reimbursed",
+      },
+    ];
+    const response = await app.request(`/transactions/${transactionRecordId}`, {
+      body: JSON.stringify({ ...body, items }),
+      headers: {
+        "content-type": "application/json",
+        origin: "http://localhost",
+      },
+      method: "PATCH",
+    });
+
+    expect(response.status).toBe(200);
+    expect(linkedTransactionEditService.updateNormal).toHaveBeenCalledWith(
+      currentLedger,
+      expect.objectContaining({ items }),
+    );
+  });
+
   it("作废交易后返回 200 并刷新缓存", async () => {
     const { app, linkedTransactionEditService, service } = createApp({
       void: vi.fn(),
