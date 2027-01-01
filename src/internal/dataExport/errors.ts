@@ -2,17 +2,15 @@ import {
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
-export const dataExportErrorMessages = {
-  accountSeparator: translate(
-    "dataExportErrors.dataExportError.accountSeparator",
-  ),
-  incompleteData: translate("dataExportErrors.dataExportError.incompleteData"),
-  invalidScope: translate("dataExportErrors.dataExportError.invalidScope"),
-  exportFailed: translate("dataExportErrors.dataExportError.exportFailed"),
-  downloadFailed: translate("dataExportErrors.dataExportError.downloadFailed"),
-} as const;
+export const dataExportErrorMessages = translatedMessages({
+  accountSeparator: "dataExportErrors.dataExportError.accountSeparator",
+  incompleteData: "dataExportErrors.dataExportError.incompleteData",
+  invalidScope: "dataExportErrors.dataExportError.invalidScope",
+  exportFailed: "dataExportErrors.dataExportError.exportFailed",
+  downloadFailed: "dataExportErrors.dataExportError.downloadFailed",
+});
 
 export class IncompleteDataExportError extends RepositoryError {
   constructor() {

@@ -14,7 +14,7 @@ import { TransactionSharedPaymentNote } from "atoms/transactions/TransactionShar
 import { translate } from "i18n/translate";
 import { serverFallbackTimeZone } from "config/dateTime";
 import {
-  noMerchantLabel,
+  getNoMerchantLabel,
   type TransactionBusinessStatus,
 } from "internal/transaction";
 import { accountColorTextSx } from "theme/accountColorTextSx";
@@ -68,7 +68,7 @@ export function TransactionRow({
     : isTransfer
       ? translate("transactionUi.TransactionRow.accountTransfer")
       : // 商家名为空即没有商家的记录（#1143）。
-        (item.merchant_name ?? noMerchantLabel);
+        (item.merchant_name ?? getNoMerchantLabel());
   const amountColor = isAdjustment
     ? Number(item.amount) > 0
       ? incomeColor

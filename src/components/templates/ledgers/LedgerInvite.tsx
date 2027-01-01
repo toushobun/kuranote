@@ -6,6 +6,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -34,15 +35,18 @@ import { defaultUserThemeKey } from "theme/userThemeTokens";
 import type { LedgerInviteRole } from "types/ledgers";
 
 const joinedIllustration = {
-  alt: translate("ledgerUi.LedgerInvite.joinedAlt"),
+  get alt() {
+    return translate("ledgerUi.LedgerInvite.joinedAlt");
+  },
   src: "/assets/ledger-invite/invite-joined.png",
 };
 
-const inviteRoleDescriptions: Record<LedgerInviteRole, string> = {
-  admin: translate("ledgerUi.LedgerInvite.roleAdmin"),
-  member: translate("ledgerUi.LedgerInvite.roleMember"),
-  viewer: translate("ledgerUi.LedgerInvite.roleViewer"),
-};
+const inviteRoleDescriptions: Record<LedgerInviteRole, string> =
+  translatedMessages({
+    admin: "ledgerUi.LedgerInvite.roleAdmin",
+    member: "ledgerUi.LedgerInvite.roleMember",
+    viewer: "ledgerUi.LedgerInvite.roleViewer",
+  });
 
 type LedgerInviteTemplateProps = {
   exitHref?: string;

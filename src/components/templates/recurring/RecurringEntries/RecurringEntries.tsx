@@ -20,6 +20,7 @@ import {
   routePaths,
 } from "config/paths";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import {
   recurringDueActions,
   recurringOccurrenceFields,
@@ -70,10 +71,10 @@ function useQueuedOccurrenceKeys() {
   }, [items]);
 }
 
-const doneTitles: Record<RecurringDone, string> = {
-  deleted: translate("recurring.deleteSuccess"),
-  saved: translate("recurring.saveSuccess"),
-};
+const doneTitles: Record<RecurringDone, string> = translatedMessages({
+  deleted: "recurring.deleteSuccess",
+  saved: "recurring.saveSuccess",
+});
 
 /** 从编辑页保存 / 删除回来时提示结果，并从网址去掉标记（刷新不再提示）。 */
 function useDoneFeedback() {

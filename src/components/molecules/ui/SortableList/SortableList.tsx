@@ -18,6 +18,7 @@ import {
 import { createContext, useId, useState, type ReactNode } from "react";
 
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const SortableListContext = createContext<{
   disabled: boolean;
@@ -61,7 +62,9 @@ export function useSortableSensors() {
 }
 
 export const sortableAccessibility = {
-  screenReaderInstructions: { draggable: translate("sortable.instructions") },
+  screenReaderInstructions: translatedMessages({
+    draggable: "sortable.instructions",
+  }),
   announcements: {
     onDragStart: () => translate("sortable.announcements.onDragStart"),
     onDragOver: () => translate("sortable.announcements.onDragOver"),

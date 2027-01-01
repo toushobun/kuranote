@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  currentLedgerAccessErrorMessage,
+  getCurrentLedgerAccessErrorMessage,
   currentLedgerErrorCodes,
 } from "internal/ledger/errors/currentLedger";
 import type { CurrentLedgerContextRepository } from "internal/ledger/repository/currentLedgerRepository";
@@ -100,7 +100,7 @@ describe("createCurrentLedgerService.getAccessibleLedger", () => {
     expect(error).toBeInstanceOf(NotFoundError);
     expect(error).toMatchObject({
       code: currentLedgerErrorCodes.ledgerInvalid,
-      message: currentLedgerAccessErrorMessage,
+      message: getCurrentLedgerAccessErrorMessage(),
     });
   });
 });

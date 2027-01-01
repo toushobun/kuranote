@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 
-import { appName, appWordmarkPawSrc, appWordmarkSrc } from "config/appName";
+import { getAppName, appWordmarkPawSrc, appWordmarkSrc } from "config/appName";
 
 import { dashboardHeroLayout as heroLayout } from "./dashboardLayout";
 
@@ -20,7 +20,7 @@ function themedMaskSx(src: string) {
 export function DashboardWordmark() {
   return (
     <Box
-      aria-label={appName}
+      aria-label={getAppName()}
       role="img"
       sx={{
         alignItems: "flex-start",

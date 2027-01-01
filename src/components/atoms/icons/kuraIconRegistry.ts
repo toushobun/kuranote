@@ -25,43 +25,61 @@ export type KuraIconName = (typeof KURA_ICON_NAMES)[number];
 
 export const kuraIconRegistry: Record<KuraIconName, KuraIconEntry> = {
   account: {
-    label: translate("kuraIcon.kuraIconRegistry.account.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.account.label");
+    },
     src: "/assets/kura-icons/account.png",
   },
   category: {
-    label: translate("kuraIcon.kuraIconRegistry.category.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.category.label");
+    },
     src: "/assets/kura-icons/category.png",
   },
   home: {
-    label: translate("kuraIcon.kuraIconRegistry.home.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.home.label");
+    },
     src: "/assets/kura-icons/home",
     themed: true,
   },
   merchant: {
-    label: translate("kuraIcon.kuraIconRegistry.merchant.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.merchant.label");
+    },
     src: "/assets/kura-icons/merchant.png",
   },
   profile: {
-    label: translate("kuraIcon.kuraIconRegistry.profile.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.profile.label");
+    },
     src: "/assets/kura-icons/profile",
     themed: true,
   },
   quickRecord: {
-    label: translate("kuraIcon.kuraIconRegistry.quickRecord.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.quickRecord.label");
+    },
     src: "/assets/kura-icons/quick-record",
     themed: true,
   },
   settings: {
-    label: translate("kuraIcon.kuraIconRegistry.settings.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.settings.label");
+    },
     src: "/assets/kura-icons/settings.png",
   },
   statistics: {
-    label: translate("kuraIcon.kuraIconRegistry.statistics.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.statistics.label");
+    },
     src: "/assets/kura-icons/statistics",
     themed: true,
   },
   transactions: {
-    label: translate("kuraIcon.kuraIconRegistry.transactions.label"),
+    get label() {
+      return translate("kuraIcon.kuraIconRegistry.transactions.label");
+    },
     src: "/assets/kura-icons/transactions",
     themed: true,
   },

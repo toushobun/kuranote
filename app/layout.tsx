@@ -4,16 +4,16 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { RootLayoutShell } from "templates/root/RootLayoutShell";
-import { appDescription, appName } from "config/appName";
+import { getAppDescription, getAppName } from "config/appName";
 
 export const metadata: Metadata = {
-  applicationName: appName,
+  applicationName: getAppName(),
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: appName,
+    title: getAppName(),
   },
-  description: appDescription,
+  description: getAppDescription(),
   formatDetection: {
     telephone: false,
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
-  title: appName,
+  title: getAppName(),
 };
 
 export const viewport: Viewport = {

@@ -14,12 +14,16 @@ const refundPreviewChips = [
   {
     backgroundColor: "var(--user-theme-business-refund-bg)",
     color: "var(--user-theme-business-refund-text)",
-    label: translate("ledgerUi.LedgerSpecialStatusBadges.pendingRefund"),
+    get label() {
+      return translate("ledgerUi.LedgerSpecialStatusBadges.pendingRefund");
+    },
   },
   {
     backgroundColor: "var(--user-theme-business-completed-bg)",
     color: "var(--user-theme-business-completed-text)",
-    label: translate("ledgerUi.LedgerSpecialStatusBadges.refunded"),
+    get label() {
+      return translate("ledgerUi.LedgerSpecialStatusBadges.refunded");
+    },
   },
 ] as const;
 

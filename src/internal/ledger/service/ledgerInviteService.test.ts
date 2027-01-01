@@ -21,7 +21,7 @@ import {
 } from "internal/shared/errors/appError";
 import {
   concurrentModificationErrorCode,
-  concurrentModificationErrorMessage,
+  getConcurrentModificationErrorMessage,
 } from "internal/shared/errors/concurrentModification";
 import type { CurrentLedgerRole } from "internal/ledger/entity/currentLedger";
 
@@ -445,7 +445,7 @@ describe("createLedgerInviteService 并发冲突（#816）", () => {
     expect(failure).toBeInstanceOf(ConflictError);
     expect(failure).toMatchObject({
       code: concurrentModificationErrorCode,
-      message: concurrentModificationErrorMessage,
+      message: getConcurrentModificationErrorMessage(),
     });
     expect(appErrorToResponseBody(failure as AppError).status).toBe(409);
   });

@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import { useActionConfirmDialog } from "molecules/ui/useActionConfirmDialog/useActionConfirmDialog";
 import type {
@@ -25,10 +26,11 @@ const initialState: LedgerPlaceholderMemberActionState = {};
 const readOnlyAction: LedgerPlaceholderMemberStateAction = async (state) =>
   state;
 
-const successTitles: Record<LedgerPlaceholderMemberActionOperation, string> = {
-  delete: translate("placeholderMember.deletedTitle"),
-  rename: translate("placeholderMember.renamedTitle"),
-};
+const successTitles: Record<LedgerPlaceholderMemberActionOperation, string> =
+  translatedMessages({
+    delete: "placeholderMember.deletedTitle",
+    rename: "placeholderMember.renamedTitle",
+  });
 
 /**
  * 待邀请成员弹框的状态：改名、删除两个 Server Action 的结果转换为一次性反馈，

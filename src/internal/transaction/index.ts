@@ -80,7 +80,7 @@ export {
   toSignedBusinessNetMinorUnits,
 } from "internal/transaction/util/refundAllocation";
 export {
-  noMerchantLabel,
+  getNoMerchantLabel,
   transactionFallbackLabels,
 } from "internal/transaction/util/transactionFallbackLabels";
 export {

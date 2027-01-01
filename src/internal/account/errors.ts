@@ -4,6 +4,7 @@ import {
 } from "internal/shared/websiteIcon/errors";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const accountErrorCodes = {
   websiteUrlInvalid: websiteIconErrorCodes.websiteInvalid,
@@ -37,105 +38,94 @@ export type AccountErrorCode =
   (typeof accountErrorCodes)[keyof typeof accountErrorCodes];
 
 export const accountErrorMessages: Record<AccountErrorCode, string> = {
-  [accountErrorCodes.balanceInvalid]: translate(
-    "accountErrors.accountError.balanceInvalid",
-  ),
-  [accountErrorCodes.adjustmentNoteInvalid]: translate(
-    "accountErrors.accountError.adjustmentNoteInvalid",
-  ),
-  [accountErrorCodes.accountInvalid]: translate(
-    "accountErrors.accountError.accountInvalid",
-  ),
-  [accountErrorCodes.accountNotFound]: translate(
-    "accountErrors.accountError.accountNotFound",
-  ),
-  [accountErrorCodes.archiveFailed]: translate(
-    "accountErrors.accountError.archiveFailed",
-  ),
-  [accountErrorCodes.authRequired]: sharedErrorMessages.authRequired,
-  [accountErrorCodes.createFailed]: translate(
-    "accountErrors.accountError.createFailed",
-  ),
-  [accountErrorCodes.currencyInvalid]: translate(
-    "accountErrors.accountError.currencyInvalid",
-  ),
-  [accountErrorCodes.currencyLocked]: translate(
-    "accountErrors.accountError.currencyLocked",
-  ),
-  [accountErrorCodes.holderChanged]: translate(
-    "accountErrors.accountError.holderChanged",
-  ),
-  [accountErrorCodes.holderIdentityInvalid]: translate(
-    "accountErrors.accountError.holderIdentityInvalid",
-  ),
-  [accountErrorCodes.holderInvalid]: translate(
-    "accountErrors.accountError.holderInvalid",
-  ),
-  [accountErrorCodes.holderTooMany]: translate(
-    "accountErrors.accountError.holderTooMany",
-  ),
-  [accountErrorCodes.initialBalanceInvalid]: translate(
-    "accountErrors.accountError.initialBalanceInvalid",
-  ),
-  [accountErrorCodes.ledgerInvalid]: translate(
-    "accountErrors.accountError.ledgerInvalid",
-  ),
-  [accountErrorCodes.nameDuplicate]: translate(
-    "accountErrors.accountError.nameDuplicate",
-  ),
-  [accountErrorCodes.websiteUrlInvalid]:
-    websiteIconErrorMessages.websiteInvalid,
-  [accountErrorCodes.nameRequired]: translate(
-    "accountErrors.accountError.nameRequired",
-  ),
-  [accountErrorCodes.permissionDenied]: translate(
-    "accountErrors.accountError.permissionDenied",
-  ),
-  [accountErrorCodes.placeholderAlreadyClaimed]: translate(
-    "accountErrors.accountError.placeholderAlreadyClaimed",
-  ),
-  [accountErrorCodes.placeholderNotFound]: translate(
-    "accountErrors.accountError.placeholderNotFound",
-  ),
-  [accountErrorCodes.placeholderUnavailable]: translate(
-    "accountErrors.accountError.placeholderUnavailable",
-  ),
-  [accountErrorCodes.rateLoadFailed]: translate(
-    "accountErrors.accountError.rateLoadFailed",
-  ),
-  [accountErrorCodes.typeInvalid]: translate(
-    "accountErrors.accountError.typeInvalid",
-  ),
-  [accountErrorCodes.updateFailed]: translate(
-    "accountErrors.accountError.updateFailed",
-  ),
+  get [accountErrorCodes.balanceInvalid]() {
+    return translate("accountErrors.accountError.balanceInvalid");
+  },
+  get [accountErrorCodes.adjustmentNoteInvalid]() {
+    return translate("accountErrors.accountError.adjustmentNoteInvalid");
+  },
+  get [accountErrorCodes.accountInvalid]() {
+    return translate("accountErrors.accountError.accountInvalid");
+  },
+  get [accountErrorCodes.accountNotFound]() {
+    return translate("accountErrors.accountError.accountNotFound");
+  },
+  get [accountErrorCodes.archiveFailed]() {
+    return translate("accountErrors.accountError.archiveFailed");
+  },
+  get [accountErrorCodes.authRequired]() {
+    return sharedErrorMessages.authRequired;
+  },
+  get [accountErrorCodes.createFailed]() {
+    return translate("accountErrors.accountError.createFailed");
+  },
+  get [accountErrorCodes.currencyInvalid]() {
+    return translate("accountErrors.accountError.currencyInvalid");
+  },
+  get [accountErrorCodes.currencyLocked]() {
+    return translate("accountErrors.accountError.currencyLocked");
+  },
+  get [accountErrorCodes.holderChanged]() {
+    return translate("accountErrors.accountError.holderChanged");
+  },
+  get [accountErrorCodes.holderIdentityInvalid]() {
+    return translate("accountErrors.accountError.holderIdentityInvalid");
+  },
+  get [accountErrorCodes.holderInvalid]() {
+    return translate("accountErrors.accountError.holderInvalid");
+  },
+  get [accountErrorCodes.holderTooMany]() {
+    return translate("accountErrors.accountError.holderTooMany");
+  },
+  get [accountErrorCodes.initialBalanceInvalid]() {
+    return translate("accountErrors.accountError.initialBalanceInvalid");
+  },
+  get [accountErrorCodes.ledgerInvalid]() {
+    return translate("accountErrors.accountError.ledgerInvalid");
+  },
+  get [accountErrorCodes.nameDuplicate]() {
+    return translate("accountErrors.accountError.nameDuplicate");
+  },
+  get [accountErrorCodes.websiteUrlInvalid]() {
+    return websiteIconErrorMessages.websiteInvalid;
+  },
+  get [accountErrorCodes.nameRequired]() {
+    return translate("accountErrors.accountError.nameRequired");
+  },
+  get [accountErrorCodes.permissionDenied]() {
+    return translate("accountErrors.accountError.permissionDenied");
+  },
+  get [accountErrorCodes.placeholderAlreadyClaimed]() {
+    return translate("accountErrors.accountError.placeholderAlreadyClaimed");
+  },
+  get [accountErrorCodes.placeholderNotFound]() {
+    return translate("accountErrors.accountError.placeholderNotFound");
+  },
+  get [accountErrorCodes.placeholderUnavailable]() {
+    return translate("accountErrors.accountError.placeholderUnavailable");
+  },
+  get [accountErrorCodes.rateLoadFailed]() {
+    return translate("accountErrors.accountError.rateLoadFailed");
+  },
+  get [accountErrorCodes.typeInvalid]() {
+    return translate("accountErrors.accountError.typeInvalid");
+  },
+  get [accountErrorCodes.updateFailed]() {
+    return translate("accountErrors.accountError.updateFailed");
+  },
 };
 
-export const accountLoadErrorMessages = {
-  holderUsersLoadFailed: translate(
-    "accountErrors.accountLoadError.holderUsersLoadFailed",
-  ),
-  holdersLoadFailed: translate(
-    "accountErrors.accountLoadError.holdersLoadFailed",
-  ),
-  ledgerLoadFailed: translate(
-    "accountErrors.accountLoadError.ledgerLoadFailed",
-  ),
-  listLoadFailed: translate("accountErrors.accountLoadError.listLoadFailed"),
-  lookupFailed: translate("accountErrors.accountLoadError.lookupFailed"),
-  memberDisplaySettingsLoadFailed: translate(
+export const accountLoadErrorMessages = translatedMessages({
+  holderUsersLoadFailed: "accountErrors.accountLoadError.holderUsersLoadFailed",
+  holdersLoadFailed: "accountErrors.accountLoadError.holdersLoadFailed",
+  ledgerLoadFailed: "accountErrors.accountLoadError.ledgerLoadFailed",
+  listLoadFailed: "accountErrors.accountLoadError.listLoadFailed",
+  lookupFailed: "accountErrors.accountLoadError.lookupFailed",
+  memberDisplaySettingsLoadFailed:
     "accountErrors.accountLoadError.memberDisplaySettingsLoadFailed",
-  ),
-  memberRoleInvalid: translate(
-    "accountErrors.accountLoadError.memberRoleInvalid",
-  ),
-  membersLoadFailed: translate(
-    "accountErrors.accountLoadError.membersLoadFailed",
-  ),
-  summariesLoadFailed: translate(
-    "accountErrors.accountLoadError.summariesLoadFailed",
-  ),
-  transactionUsageLoadFailed: translate(
+  memberRoleInvalid: "accountErrors.accountLoadError.memberRoleInvalid",
+  membersLoadFailed: "accountErrors.accountLoadError.membersLoadFailed",
+  summariesLoadFailed: "accountErrors.accountLoadError.summariesLoadFailed",
+  transactionUsageLoadFailed:
     "accountErrors.accountLoadError.transactionUsageLoadFailed",
-  ),
-} as const;
+});

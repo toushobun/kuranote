@@ -36,21 +36,28 @@ type HomeGreetingMessages = AppMessages["homeGreeting"];
 export type HolidayKey = keyof HomeGreetingMessages["holidays"];
 
 /** 平日按时间段：大标题固定，小标题 5 句轮换。 */
-export const timeSlotGreetings: readonly {
+export function getTimeSlotGreetings(): readonly {
   emoji: string;
   subtitles: readonly string[];
   title: string;
-}[] = translate.raw("homeGreeting.timeSlots");
+}[] {
+  return translate.raw("homeGreeting.timeSlots");
+}
 
-export const holidayGreetingCopy: Record<HolidayKey, HolidayGreetingCopy> =
-  translate.raw("homeGreeting.holidays");
-
-const entryAnniversarySubtitles: TimeSlotSubtitles<readonly [string, string]> =
-  translate.raw("homeGreeting.entryAnniversary.subtitles");
+export function getHolidayGreetingCopy(): Record<
+  HolidayKey,
+  HolidayGreetingCopy
+> {
+  return translate.raw("homeGreeting.holidays");
+}
 
 export const entryAnniversaryGreeting = {
-  emoji: translate("homeGreeting.entryAnniversary.emoji"),
-  subtitles: entryAnniversarySubtitles,
+  get emoji() {
+    return translate("homeGreeting.entryAnniversary.emoji");
+  },
+  get subtitles(): TimeSlotSubtitles<readonly [string, string]> {
+    return translate.raw("homeGreeting.entryAnniversary.subtitles");
+  },
   title: (years: number) =>
     translate("homeGreeting.entryAnniversary.title", { years: String(years) }),
 };
@@ -96,6 +103,6 @@ export function formatHolidayCountdownTitle(
   });
 }
 
-export const longAbsenceGreetings: readonly HomeGreetingText[] = translate.raw(
-  "homeGreeting.longAbsence",
-);
+export function getLongAbsenceGreetings(): readonly HomeGreetingText[] {
+  return translate.raw("homeGreeting.longAbsence");
+}

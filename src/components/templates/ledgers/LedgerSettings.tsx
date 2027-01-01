@@ -33,6 +33,7 @@ import {
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import { routePaths } from "config/paths";
 import { LedgerMemberAvatar } from "molecules/ledgers/LedgerMemberAvatar/LedgerMemberAvatar";
 import { LedgerSpecialStatusBadges } from "molecules/ledgers/LedgerSpecialStatusBadges/LedgerSpecialStatusBadges";
@@ -151,10 +152,10 @@ function useSettingsForm({
 
 export type LedgerSettingsSaveResult = "updated";
 
-const saveSuccessToast = {
-  description: translate("ledger.settingsPage.saved"),
-  title: translate("ledgerUi.LedgerSettings.saved"),
-};
+const saveSuccessToast = translatedMessages({
+  description: "ledger.settingsPage.saved",
+  title: "ledgerUi.LedgerSettings.saved",
+});
 
 type LedgerSettingsTemplateProps = LedgerSettingsView & {
   deleteLedgerAction?: DeleteLedgerAction;

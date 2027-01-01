@@ -1,4 +1,4 @@
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const activityLogErrorCodes = {
   loadFailed: "activity_log_load_failed",
@@ -13,14 +13,12 @@ export const activityLogErrorCodes = {
 export type ActivityLogErrorCode =
   (typeof activityLogErrorCodes)[keyof typeof activityLogErrorCodes];
 
-export const activityLogErrorMessages = {
-  loadFailed: translate("activityLogErrors.activityLogError.loadFailed"),
-  notFound: translate("activityLogErrors.activityLogError.notFound"),
-  undoDone: translate("activityLogErrors.activityLogError.undoDone"),
-  undoExpired: translate("activityLogErrors.activityLogError.undoExpired"),
-  undoFailed: translate("activityLogErrors.activityLogError.undoFailed"),
-  undoForbidden: translate("activityLogErrors.activityLogError.undoForbidden"),
-  undoUnavailable: translate(
-    "activityLogErrors.activityLogError.undoUnavailable",
-  ),
-} as const;
+export const activityLogErrorMessages = translatedMessages({
+  loadFailed: "activityLogErrors.activityLogError.loadFailed",
+  notFound: "activityLogErrors.activityLogError.notFound",
+  undoDone: "activityLogErrors.activityLogError.undoDone",
+  undoExpired: "activityLogErrors.activityLogError.undoExpired",
+  undoFailed: "activityLogErrors.activityLogError.undoFailed",
+  undoForbidden: "activityLogErrors.activityLogError.undoForbidden",
+  undoUnavailable: "activityLogErrors.activityLogError.undoUnavailable",
+});

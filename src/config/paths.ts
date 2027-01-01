@@ -84,21 +84,29 @@ export const bottomNavigationRouteGroups = {
   left: [
     {
       href: routePaths.dashboard,
-      label: translate("navigation.dashboard"),
+      get label() {
+        return translate("navigation.dashboard");
+      },
     },
     {
       href: routePaths.transactions,
-      label: translate("navigation.transactions"),
+      get label() {
+        return translate("navigation.transactions");
+      },
     },
   ],
   right: [
     {
       href: routePaths.statistics,
-      label: translate("navigation.statistics"),
+      get label() {
+        return translate("navigation.statistics");
+      },
     },
     {
       href: routePaths.settings,
-      label: translate("navigation.settings"),
+      get label() {
+        return translate("navigation.settings");
+      },
     },
   ],
 } as const;

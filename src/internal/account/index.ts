@@ -4,7 +4,7 @@ export {
   type AccountErrorCode,
 } from "internal/account/errors";
 export {
-  accountTypeLabelsText,
+  getAccountTypeLabelsText,
   accountTypeOptions,
   accountTypes,
   type AccountType,

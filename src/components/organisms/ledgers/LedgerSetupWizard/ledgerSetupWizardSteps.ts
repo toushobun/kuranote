@@ -18,32 +18,44 @@ export const ledgerSetupWizardSteps: readonly LedgerSetupWizardStepDefinition[] 
     {
       Component: LedgerSetupBasicInfoStep,
       key: "basicInfo",
-      label: translate("ledgerSetup.wizard.steps.basicInfo"),
+      get label() {
+        return translate("ledgerSetup.wizard.steps.basicInfo");
+      },
     },
     {
       Component: LedgerSetupAccountsStep,
       key: "accounts",
-      label: translate("ledgerSetup.wizard.steps.accounts"),
+      get label() {
+        return translate("ledgerSetup.wizard.steps.accounts");
+      },
     },
     {
       Component: LedgerSetupMerchantsStep,
       key: "merchants",
-      label: translate("ledgerSetup.wizard.steps.merchants"),
+      get label() {
+        return translate("ledgerSetup.wizard.steps.merchants");
+      },
     },
     {
       Component: LedgerSetupFeaturesStep,
       key: "features",
-      label: translate("ledgerSetup.wizard.steps.features"),
+      get label() {
+        return translate("ledgerSetup.wizard.steps.features");
+      },
     },
     {
       Component: LedgerSetupConfirmStep,
       key: "confirm",
-      label: translate("ledgerSetup.wizard.steps.confirm"),
+      get label() {
+        return translate("ledgerSetup.wizard.steps.confirm");
+      },
     },
     {
       Component: LedgerSetupInviteStep,
       key: "invite",
-      label: translate("ledgerSetup.wizard.steps.invite"),
+      get label() {
+        return translate("ledgerSetup.wizard.steps.invite");
+      },
     },
   ];
 

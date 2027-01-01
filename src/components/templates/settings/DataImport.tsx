@@ -14,7 +14,7 @@ import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import {
-  accountTypeLabelsText,
+  getAccountTypeLabelsText,
   type AccountImportHolder,
 } from "internal/account";
 import type { LedgerPlaceholderMemberSummary } from "internal/ledger";
@@ -262,7 +262,7 @@ export function DataImportFormatDescriptionCard() {
               ),
               translate(
                 "dataImportExport.dataImportFormatDescription.accountTypeColumnHint",
-                { accountTypes: accountTypeLabelsText },
+                { accountTypes: getAccountTypeLabelsText() },
               ),
               translate(
                 "dataImportExport.dataImportFormatDescription.recorderColumnHint",

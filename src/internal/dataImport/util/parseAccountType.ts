@@ -1,6 +1,6 @@
 import { translate } from "i18n/translate";
 import {
-  accountTypeLabelsText,
+  getAccountTypeLabelsText,
   accountTypeOptions,
   type AccountType,
 } from "internal/account";
@@ -22,7 +22,7 @@ export function parseAccountType(
     return {
       message: translate("dataImportExport.dataImportAccountType.required", {
         column,
-        accountTypes: accountTypeLabelsText,
+        accountTypes: getAccountTypeLabelsText(),
       }),
       ok: false,
     };
@@ -36,7 +36,7 @@ export function parseAccountType(
         message: translate("dataImportExport.dataImportAccountType.invalid", {
           column,
           value: label,
-          accountTypes: accountTypeLabelsText,
+          accountTypes: getAccountTypeLabelsText(),
         }),
         ok: false,
       };

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ConflictError } from "internal/shared/errors/appError";
 import {
   concurrentModificationErrorCode,
-  concurrentModificationErrorMessage,
+  getConcurrentModificationErrorMessage,
 } from "internal/shared/errors/concurrentModification";
 import type { Logger } from "internal/shared/logging/logger";
 
@@ -146,7 +146,7 @@ describe("toConcurrentModificationError", () => {
     expect(error).toBeInstanceOf(ConflictError);
     expect(error).toMatchObject({
       code: concurrentModificationErrorCode,
-      message: concurrentModificationErrorMessage,
+      message: getConcurrentModificationErrorMessage(),
     });
     expect(logger.warn).toHaveBeenCalledWith(expect.any(String), {
       code: "40P01",

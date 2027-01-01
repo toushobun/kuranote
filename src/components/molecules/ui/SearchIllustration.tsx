@@ -5,7 +5,7 @@ import Image from "next/image";
 
 import { useUserTheme } from "theme/UserThemeProvider";
 import { userThemeTokens } from "theme/userThemeTokens";
-import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export type SearchIllustrationVariant = "guide" | "empty";
 
@@ -18,10 +18,11 @@ const illustrationPrefixByVariant: Record<SearchIllustrationVariant, string> = {
   guide: "search_illustration",
 };
 
-const illustrationAltByVariant: Record<SearchIllustrationVariant, string> = {
-  empty: translate("sharedUi.SearchIllustration.empty"),
-  guide: translate("sharedUi.SearchIllustration.guide"),
-};
+const illustrationAltByVariant: Record<SearchIllustrationVariant, string> =
+  translatedMessages({
+    empty: "sharedUi.SearchIllustration.empty",
+    guide: "sharedUi.SearchIllustration.guide",
+  });
 
 export function SearchIllustration({ variant }: SearchIllustrationProps) {
   const { themeKey } = useUserTheme();

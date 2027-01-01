@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  holidayGreetingCopy,
-  timeSlotGreetings,
+  getHolidayGreetingCopy,
+  getTimeSlotGreetings,
 } from "lib/homeGreeting/greetingCopy";
 import { translate } from "i18n/translate";
 
@@ -56,7 +56,7 @@ describe("resolveHomeGreeting", () => {
       timeZone,
     );
 
-    expect(morning).toBe(timeSlotGreetings[2]);
+    expect(morning).toBe(getTimeSlotGreetings()[2]);
     expect(morning.title).toBe("早上好");
     expect(morning.subtitles).toHaveLength(5);
     expect(lateNight.title).toBe("夜猫子你好");
@@ -69,9 +69,9 @@ describe("resolveHomeGreeting", () => {
       timeZone,
     );
 
-    expect(greeting.title).toBe(holidayGreetingCopy.springFestival.title);
+    expect(greeting.title).toBe(getHolidayGreetingCopy().springFestival.title);
     expect(greeting.subtitles).toEqual(
-      holidayGreetingCopy.springFestival.subtitles[6],
+      getHolidayGreetingCopy().springFestival.subtitles[6],
     );
   });
 
@@ -89,7 +89,7 @@ describe("resolveHomeGreeting", () => {
     expect(
       resolveHomeGreeting(context(), tokyo("2027-05-04T10:00:00"), timeZone)
         .title,
-    ).toBe(holidayGreetingCopy.goldenWeek.title);
+    ).toBe(getHolidayGreetingCopy().goldenWeek.title);
   });
 
   it("记账满一年的那天显示周年", () => {
@@ -182,6 +182,6 @@ describe("resolveHomeGreeting", () => {
         tokyo("2027-02-06T01:00:00"),
         "America/New_York",
       ).title,
-    ).toBe(holidayGreetingCopy.chineseNewYearEve.title);
+    ).toBe(getHolidayGreetingCopy().chineseNewYearEve.title);
   });
 });

@@ -4,11 +4,15 @@ import { translate } from "i18n/translate";
 
 export const categoryTypeOptions = [
   {
-    label: translate("categoryTypes.categoryTypeOptions.expense.label"),
+    get label() {
+      return translate("categoryTypes.categoryTypeOptions.expense.label");
+    },
     value: "expense",
   },
   {
-    label: translate("categoryTypes.categoryTypeOptions.income.label"),
+    get label() {
+      return translate("categoryTypes.categoryTypeOptions.income.label");
+    },
     value: "income",
   },
 ] as const satisfies ReadonlyArray<{

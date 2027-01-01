@@ -23,6 +23,7 @@ import { useFormStatus } from "react-dom";
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { CreateButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
@@ -447,12 +448,12 @@ function LedgerMetaItem({
   );
 }
 
-const roleLabelMap: Record<CurrentLedgerRole, string> = {
-  admin: translate("ledgerUi.Ledgers.admin"),
-  member: translate("ledgerUi.Ledgers.member"),
-  owner: translate("ledgerUi.Ledgers.owner"),
-  viewer: translate("ledgerUi.Ledgers.viewer"),
-};
+const roleLabelMap: Record<CurrentLedgerRole, string> = translatedMessages({
+  admin: "ledgerUi.Ledgers.admin",
+  member: "ledgerUi.Ledgers.member",
+  owner: "ledgerUi.Ledgers.owner",
+  viewer: "ledgerUi.Ledgers.viewer",
+});
 
 const featuredIconBoxSx = {
   alignItems: "center",

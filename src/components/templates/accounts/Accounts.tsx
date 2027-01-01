@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
+import { translatedMessages } from "i18n/translatedMessages";
 import { accountsListHref, listViewParams, routePaths } from "config/paths";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 import { useUrlQueryParam } from "lib/navigation/useUrlQueryParam";
@@ -238,10 +239,14 @@ const accountSaveSuccessDialogTextByResult: Record<
   AccountSaveResult,
   { description?: string; title: string }
 > = {
-  archived: {
-    description: translate("accountUi.Accounts.deletedDescription"),
-    title: translate("accountUi.Accounts.deletedTitle"),
-  },
-  created: { title: translate("accountUi.Accounts.createdTitle") },
-  updated: { title: translate("accountUi.Accounts.savedTitle") },
+  archived: translatedMessages({
+    description: "accountUi.Accounts.deletedDescription",
+    title: "accountUi.Accounts.deletedTitle",
+  }),
+  created: translatedMessages({
+    title: "accountUi.Accounts.createdTitle",
+  }),
+  updated: translatedMessages({
+    title: "accountUi.Accounts.savedTitle",
+  }),
 };
