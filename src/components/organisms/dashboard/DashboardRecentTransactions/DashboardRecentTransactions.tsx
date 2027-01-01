@@ -129,7 +129,9 @@ function DashboardNoLedgerRecentState() {
       <Typography
         sx={{ color: "text.secondary", fontSize: 13, textAlign: "center" }}
       >
-        {translate("dashboardUi.DashboardRecentTransactions.noLedgerDescription")}
+        {translate(
+          "dashboardUi.DashboardRecentTransactions.noLedgerDescription",
+        )}
       </Typography>
       <Stack spacing={0.8} sx={{ width: "72%" }}>
         <DashboardRecentPlaceholderLine />

@@ -171,7 +171,9 @@ function CategoryFormContent({
                 label={translate("categoryUi.CategoryForm.nameLabel")}
                 name="name"
                 onChange={(event) => setCategoryName(event.target.value)}
-                placeholder={translate("categoryUi.CategoryForm.namePlaceholder")}
+                placeholder={translate(
+                  "categoryUi.CategoryForm.namePlaceholder",
+                )}
                 required
                 slotProps={{ htmlInput: { maxLength: 100 } }}
                 value={categoryName}

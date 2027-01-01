@@ -52,7 +52,9 @@ export function TransactionPermissionDenied() {
       />
       <ErrorState
         title={translate("transactionUi.TransactionFormPage.forbiddenTitle")}
-        description={translate("transactionUi.TransactionFormPage.forbiddenDescription")}
+        description={translate(
+          "transactionUi.TransactionFormPage.forbiddenDescription",
+        )}
         action={
           <Button
             component={Link}

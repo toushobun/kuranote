@@ -62,7 +62,9 @@ export function LoginTemplate({
 
           <Typography color="textSecondary" sx={{ mt: 3, textAlign: "center" }}>
             {translate("loginUi.Login.noAccount")}{" "}
-            <Link href={registerHref}>{translate("loginUi.Login.register")}</Link>
+            <Link href={registerHref}>
+              {translate("loginUi.Login.register")}
+            </Link>
           </Typography>
         </Paper>
       </Container>

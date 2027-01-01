@@ -292,7 +292,9 @@ export function CategoryList({
   useCategoryActionSuccess(mergeState, editFromUrl.closeAndStay);
 
   if (categories.length === 0) {
-    return <EmptyState title={translate("categoryUi.CategoryList.emptyTitle")} />;
+    return (
+      <EmptyState title={translate("categoryUi.CategoryList.emptyTitle")} />
+    );
   }
 
   return (
@@ -456,7 +458,9 @@ export function CategoryList({
         open={isEditorOpen}
         slotProps={{ transition: { onExited: resetEditor } }}
       >
-        <DialogTitle>{translate("categoryUi.CategoryList.editTitle")}</DialogTitle>
+        <DialogTitle>
+          {translate("categoryUi.CategoryList.editTitle")}
+        </DialogTitle>
         <DialogContent dividers>
           {editingCategory ? (
             <Stack

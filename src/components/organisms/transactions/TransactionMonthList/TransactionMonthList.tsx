@@ -168,7 +168,9 @@ function TransactionMonthListContent({
         } catch {
           setItemLoadErrorByGroupId((prev) => ({
             ...prev,
-            [group.id]: translate("transactionUi.TransactionMonthList.itemsLoadFailed"),
+            [group.id]: translate(
+              "transactionUi.TransactionMonthList.itemsLoadFailed",
+            ),
           }));
         } finally {
           loadingItemGroupIdsRef.current.delete(group.id);
@@ -436,9 +438,12 @@ function TransactionMonthListContent({
                         fontWeight: 700,
                       }}
                     >
-                      {translate("transactionUi.TransactionMonthList.transactionCount", {
-                        transactionCount: String(group.transactionCount),
-                      })}
+                      {translate(
+                        "transactionUi.TransactionMonthList.transactionCount",
+                        {
+                          transactionCount: String(group.transactionCount),
+                        },
+                      )}
                     </Typography>
                   ) : null}
 

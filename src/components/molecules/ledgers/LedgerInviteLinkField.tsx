@@ -24,9 +24,7 @@ export function LedgerInviteLinkField({
           endAdornment: link ? (
             <InputAdornment position="end">
               <IconButton
-                aria-label={translate(
-                  "ledgerUi.LedgerInviteLinkField.copy",
-                )}
+                aria-label={translate("ledgerUi.LedgerInviteLinkField.copy")}
                 edge="end"
                 onClick={() => onCopy(link)}
                 size="small"

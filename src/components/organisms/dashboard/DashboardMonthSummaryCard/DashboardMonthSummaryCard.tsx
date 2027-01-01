@@ -48,7 +48,9 @@ export function DashboardMonthSummaryCard({
           <Typography sx={{ color: "text.secondary", fontSize: 12 }}>
             {hasLedger
               ? monthLabel
-              : translate("dashboardUi.DashboardMonthSummaryCard.noLedgerBadge")}
+              : translate(
+                  "dashboardUi.DashboardMonthSummaryCard.noLedgerBadge",
+                )}
           </Typography>
         </Stack>
 
@@ -132,7 +134,9 @@ function DashboardNoLedgerAccountState({
         <Typography
           sx={{ color: "text.secondary", fontSize: 13, fontWeight: 700 }}
         >
-          {translate("dashboardUi.DashboardMonthSummaryCard.noLedgerDescription")}
+          {translate(
+            "dashboardUi.DashboardMonthSummaryCard.noLedgerDescription",
+          )}
         </Typography>
         <PrimaryActionButton
           onClick={onCreateLedger}

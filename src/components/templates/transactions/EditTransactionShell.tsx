@@ -160,7 +160,9 @@ export function EditTransactionShell({
         }
         description={
           hasLinkedIncomeItems
-            ? translate("transactionUi.EditTransactionShell.deleteLinkedDescription")
+            ? translate(
+                "transactionUi.EditTransactionShell.deleteLinkedDescription",
+              )
             : translate("transactionUi.EditTransactionShell.deleteDescription")
         }
         title={translate("transactionUi.EditTransactionShell.deleteTitle")}

@@ -193,9 +193,12 @@ export function ItemIconField({
                   const selected = draftValue === option.icon;
                   return (
                     <ButtonBase
-                      aria-label={translate("sharedUi.ItemIconField.selectIcon", {
-                        label: option.label,
-                      })}
+                      aria-label={translate(
+                        "sharedUi.ItemIconField.selectIcon",
+                        {
+                          label: option.label,
+                        },
+                      )}
                       aria-pressed={selected}
                       key={`${option.groupId}-${option.icon}`}
                       onClick={() => setDraftValue(option.icon)}

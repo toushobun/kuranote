@@ -26,9 +26,7 @@ export function EditTransactionSkeleton() {
     <NewTransactionVisualFrame>
       <Box
         role="status"
-        aria-label={translate(
-          "transactionUi.EditTransactionSkeleton.loading",
-        )}
+        aria-label={translate("transactionUi.EditTransactionSkeleton.loading")}
         aria-busy="true"
       >
         <TransactionPageTopBar

@@ -593,7 +593,9 @@ function MemberSettingsDialogContent({
         </Stack>
 
         {!canEditProfile ? (
-          <HelperText>{translate("ledgerUi.LedgerSettings.memberHint")}</HelperText>
+          <HelperText>
+            {translate("ledgerUi.LedgerSettings.memberHint")}
+          </HelperText>
         ) : null}
 
         <SettingsField

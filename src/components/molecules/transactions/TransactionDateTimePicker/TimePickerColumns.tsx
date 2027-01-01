@@ -82,10 +82,9 @@ export function TimePickerColumns({
         {Array.from({ length: 60 }, (_, option) => (
           <Button
             key={option}
-            aria-label={translate(
-              "transactionUi.TimePickerColumns.minute",
-              { option: String(option) },
-            )}
+            aria-label={translate("transactionUi.TimePickerColumns.minute", {
+              option: String(option),
+            })}
             data-picker-value={option}
             onClick={(event) => {
               scrollPickerOptionIntoView(event.currentTarget);
@@ -108,10 +107,9 @@ export function TimePickerColumns({
         {Array.from({ length: 60 }, (_, option) => (
           <Button
             key={option}
-            aria-label={translate(
-              "transactionUi.TimePickerColumns.second",
-              { option: String(option) },
-            )}
+            aria-label={translate("transactionUi.TimePickerColumns.second", {
+              option: String(option),
+            })}
             data-picker-value={option}
             onClick={(event) => {
               scrollPickerOptionIntoView(event.currentTarget);

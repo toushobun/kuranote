@@ -86,9 +86,7 @@ const keyAriaLabels: Record<string, string | undefined> = {
 export function TransactionAmountKeypad({
   allowNegative = false,
   currency,
-  confirmLabel = translate(
-    "transactionUi.TransactionAmountKeypad.confirm",
-  ),
+  confirmLabel = translate("transactionUi.TransactionAmountKeypad.confirm"),
   onChange,
   onConfirm,
   value,
