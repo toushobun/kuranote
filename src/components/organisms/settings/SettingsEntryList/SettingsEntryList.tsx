@@ -16,7 +16,7 @@ import { useId, type ElementType, type ReactNode } from "react";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { designTokens } from "theme/theme";
 import type { AppRoutePath } from "config/paths";
-import { settingsComingSoonMessage } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import { actionHoverInteractionSx } from "theme/actionHoverSx";
@@ -315,7 +315,7 @@ export function SettingsComingSoonToast({
     <Snackbar
       anchorOrigin={{ horizontal: "center", vertical: "bottom" }}
       autoHideDuration={2400}
-      message={settingsComingSoonMessage}
+      message={translate("settings.comingSoonMessage")}
       onClose={onClose}
       open={open}
       sx={settingsToastSx}

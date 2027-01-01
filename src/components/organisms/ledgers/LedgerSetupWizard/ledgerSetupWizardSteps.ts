@@ -1,4 +1,4 @@
-import { ledgerSetupWizardMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { LedgerSetupAccountsStep } from "organisms/ledgers/LedgerSetupAccountsStep/LedgerSetupAccountsStep";
 import { LedgerSetupBasicInfoStep } from "organisms/ledgers/LedgerSetupBasicInfoStep/LedgerSetupBasicInfoStep";
 import { LedgerSetupConfirmStep } from "organisms/ledgers/LedgerSetupConfirmStep/LedgerSetupConfirmStep";
@@ -7,8 +7,6 @@ import { LedgerSetupInviteStep } from "organisms/ledgers/LedgerSetupInviteStep/L
 import { LedgerSetupMerchantsStep } from "organisms/ledgers/LedgerSetupMerchantsStep/LedgerSetupMerchantsStep";
 
 import type { LedgerSetupWizardStepDefinition } from "./ledgerSetupWizardStepTypes";
-
-const stepLabels = ledgerSetupWizardMessages.steps;
 
 /**
  * 向导步骤注册表，顺序即步骤顺序，与进度条一一对应。
@@ -20,32 +18,32 @@ export const ledgerSetupWizardSteps: readonly LedgerSetupWizardStepDefinition[] 
     {
       Component: LedgerSetupBasicInfoStep,
       key: "basicInfo",
-      label: stepLabels.basicInfo,
+      label: translate("ledgerSetup.wizard.steps.basicInfo"),
     },
     {
       Component: LedgerSetupAccountsStep,
       key: "accounts",
-      label: stepLabels.accounts,
+      label: translate("ledgerSetup.wizard.steps.accounts"),
     },
     {
       Component: LedgerSetupMerchantsStep,
       key: "merchants",
-      label: stepLabels.merchants,
+      label: translate("ledgerSetup.wizard.steps.merchants"),
     },
     {
       Component: LedgerSetupFeaturesStep,
       key: "features",
-      label: stepLabels.features,
+      label: translate("ledgerSetup.wizard.steps.features"),
     },
     {
       Component: LedgerSetupConfirmStep,
       key: "confirm",
-      label: stepLabels.confirm,
+      label: translate("ledgerSetup.wizard.steps.confirm"),
     },
     {
       Component: LedgerSetupInviteStep,
       key: "invite",
-      label: stepLabels.invite,
+      label: translate("ledgerSetup.wizard.steps.invite"),
     },
   ];
 

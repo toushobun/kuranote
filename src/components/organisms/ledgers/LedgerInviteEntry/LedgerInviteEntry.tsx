@@ -14,7 +14,6 @@ import Typography from "@mui/material/Typography";
 import { useActionState, useRef, useState } from "react";
 
 import { translate } from "i18n/translate";
-import { placeholderMemberText } from "config/placeholderMemberText";
 import { LedgerInviteIdentityNotice } from "molecules/ledgers/LedgerInviteIdentityNotice";
 import { LedgerInviteLinkField } from "molecules/ledgers/LedgerInviteLinkField";
 import { LedgerInviteQrCode } from "molecules/ledgers/LedgerInviteQrCode";
@@ -154,7 +153,7 @@ export function LedgerInviteEntry({
         <SettingsEntryButton
           icon={AddRoundedIcon}
           isLast
-          label={placeholderMemberText.inviteEntryTitle}
+          label={translate("placeholderMember.inviteEntryTitle")}
           onClick={() => openNewDraft()}
           tone="action"
         />
@@ -185,8 +184,10 @@ export function LedgerInviteEntry({
         <form action={formAction}>
           <DialogTitle sx={dialogTitleSx}>
             {draftPlaceholder
-              ? placeholderMemberText.draftTitle(draftPlaceholder.displayName)
-              : placeholderMemberText.inviteDialogTitle}
+              ? translate("placeholderMember.draftTitle", {
+                  name: draftPlaceholder.displayName,
+                })
+              : translate("placeholderMember.inviteDialogTitle")}
             <IconButton
               aria-label="关闭"
               onClick={closeDraft}
@@ -200,7 +201,7 @@ export function LedgerInviteEntry({
             <Stack spacing={2} sx={{ pt: 0.5 }}>
               {draftToken ? null : (
                 <Typography color="textSecondary" variant="body2">
-                  {placeholderMemberText.inviteDialogDescription}
+                  {translate("placeholderMember.inviteDialogDescription")}
                 </Typography>
               )}
 
@@ -254,7 +255,7 @@ export function LedgerInviteEntry({
               </Button>
             ) : (
               <Button fullWidth type="submit" variant="contained">
-                {placeholderMemberText.inviteSubmit}
+                {translate("placeholderMember.inviteSubmit")}
               </Button>
             )}
           </DialogActions>
@@ -359,10 +360,10 @@ export function LedgerInviteEntry({
       <ConfirmationDialog
         {...revokeConfirmation.dialogProps}
         confirmColor="error"
-        confirmLabel={placeholderMemberText.revokeConfirmLabel}
-        description={placeholderMemberText.revokeConfirmDescription}
+        confirmLabel={translate("placeholderMember.revokeConfirmLabel")}
+        description={translate("placeholderMember.revokeConfirmDescription")}
         pendingLabel={translate("actionPending.revoke")}
-        title={placeholderMemberText.revokeConfirmTitle}
+        title={translate("placeholderMember.revokeConfirmTitle")}
       />
 
       <SuccessFeedbackDialog
@@ -401,9 +402,9 @@ export function LedgerInviteEntry({
         open={managementError !== null}
         title={
           managementError
-            ? placeholderMemberText.inviteFailureTitles[
-                managementError.operation
-              ]
+            ? translate(
+                `placeholderMember.inviteFailureTitles.${managementError.operation}`,
+              )
             : ""
         }
       />

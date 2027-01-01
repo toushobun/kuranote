@@ -9,10 +9,7 @@ import Stack from "@mui/material/Stack";
 import { type ReactNode, useState } from "react";
 
 import { routePaths } from "config/paths";
-import {
-  settingsProfileEntryMessages as entryText,
-  settingsProfilePageMessages as pageText,
-} from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import type {
   GoogleIdentityLinkFeedback,
   GoogleIdentityStatus,
@@ -77,8 +74,11 @@ export function SettingsProfileTemplate({
 
   return (
     <SettingsPageLayout
-      back={{ href: routePaths.settings, label: pageText.backToSettings }}
-      title={pageText.title}
+      back={{
+        href: routePaths.settings,
+        label: translate("settings.profilePage.backToSettings"),
+      }}
+      title={translate("settings.profilePage.title")}
     >
       <Stack spacing={1.25}>
         <ProfileSummaryCard
@@ -104,7 +104,7 @@ export function SettingsProfileTemplate({
           renderLogout={(button) => (
             <LogoutWithPendingUploadsForm
               action={logoutAction}
-              confirmLabel={entryText.logout}
+              confirmLabel={translate("settings.profileEntry.logout")}
             >
               {button}
             </LogoutWithPendingUploadsForm>
@@ -156,47 +156,55 @@ export function SettingsProfileEntryGroups({
 }) {
   return (
     <>
-      <SettingsEntryGroupCard label={pageText.profileGroupLabel}>
+      <SettingsEntryGroupCard
+        label={translate("settings.profilePage.profileGroupLabel")}
+      >
         <SettingsEntryButton
           icon={BadgeOutlinedIcon}
           isLast
-          label={entryText.nickname}
+          label={translate("settings.profileEntry.nickname")}
           onClick={onNicknameClick}
           trailing={displayName}
         />
       </SettingsEntryGroupCard>
 
-      <SettingsEntryGroupCard label={pageText.securityGroupLabel}>
+      <SettingsEntryGroupCard
+        label={translate("settings.profilePage.securityGroupLabel")}
+      >
         <SettingsEntryButton
           icon={LockOutlinedIcon}
           isLast={false}
-          label={entryText.password}
+          label={translate("settings.profileEntry.password")}
           onClick={onPasswordClick}
         />
         {accountLinking}
       </SettingsEntryGroupCard>
 
-      <SettingsEntryGroupCard label={pageText.toolsGroupLabel}>
+      <SettingsEntryGroupCard
+        label={translate("settings.profilePage.toolsGroupLabel")}
+      >
         <SettingsEntryButton
           href={routePaths.settingsTemporaryMemo}
           icon={StickyNote2OutlinedIcon}
           isLast={false}
-          label={entryText.temporaryMemo}
+          label={translate("settings.profileEntry.temporaryMemo")}
         />
         <SettingsEntryButton
           href={routePaths.settingsApiTokens}
           icon={KeyRoundedIcon}
           isLast
-          label={entryText.apiTokens}
+          label={translate("settings.profileEntry.apiTokens")}
         />
       </SettingsEntryGroupCard>
 
-      <SettingsEntryGroupCard label={pageText.accountActionsGroupLabel}>
+      <SettingsEntryGroupCard
+        label={translate("settings.profilePage.accountActionsGroupLabel")}
+      >
         {renderLogout(
           <SettingsEntryButton
             icon={LogoutRoundedIcon}
             isLast
-            label={entryText.logout}
+            label={translate("settings.profileEntry.logout")}
             tone="danger"
             type="submit"
           />,

@@ -27,8 +27,6 @@ import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionB
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
-import { ledgerPageMessages } from "config/ledgerMessages";
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { ledgerSettingsHref, routePaths } from "config/paths";
 import type { CurrentLedgerRole, LedgerWithMemberCount } from "internal/ledger";
 import {
@@ -132,14 +130,14 @@ export function LedgersTemplate({
           size="small"
           sx={settingsPageActionButtonSx}
         >
-          {ledgerPageMessages.create}
+          {translate("ledger.page.create")}
         </CreateButton>
       }
       back={{
         href: routePaths.settings,
-        label: ledgerPageMessages.backToSettings,
+        label: translate("ledger.page.backToSettings"),
       }}
-      title={ledgerPageMessages.title}
+      title={translate("ledger.page.title")}
     >
       <Stack spacing={2.1}>
         {currentLedger ? (
@@ -324,7 +322,7 @@ function LedgerSetupInProgressItem({
 
   return (
     <DataItemCard
-      aria-label={`${setup.name}（${ledgerSetupEntryMessages.inProgressLabel}）`}
+      aria-label={`${setup.name}（${translate("ledgerSetup.entry.inProgressLabel")}）`}
       component="section"
       disablePadding
       sx={inProgressItemCardSx}
@@ -341,7 +339,7 @@ function LedgerSetupInProgressItem({
                 {setup.name}
               </Typography>
               <Chip
-                label={ledgerSetupEntryMessages.inProgressLabel}
+                label={translate("ledgerSetup.entry.inProgressLabel")}
                 size="small"
                 sx={inProgressChipSx}
               />
@@ -356,13 +354,15 @@ function LedgerSetupInProgressItem({
             disabled={busy}
             pending={pending}
             pendingLabel={translate("actionPending.continue")}
-            aria-label={ledgerSetupEntryMessages.continueLedger(setup.name)}
+            aria-label={translate("ledgerSetup.entry.continueLedger", {
+              ledgerName: setup.name,
+            })}
             endIcon={<ChevronRightRoundedIcon />}
             onClick={onContinue}
             size="small"
             sx={continueButtonSx}
           >
-            {ledgerSetupEntryMessages.continue}
+            {translate("ledgerSetup.entry.continue")}
           </ActionButton>
         </Stack>
         <Box sx={{ display: "flex", justifyContent: "flex-end" }}>

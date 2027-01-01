@@ -8,10 +8,7 @@ import { useState } from "react";
 
 import { homeGreetingSettingsMessages } from "config/homeGreetingMessages";
 import { routePaths } from "config/paths";
-import {
-  settingsPreferencesEntryMessages,
-  settingsPreferencesPageMessages,
-} from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import { TransactionColorSchemePicker } from "molecules/theme/TransactionColorSchemePicker/TransactionColorSchemePicker";
 import { UserThemePicker } from "molecules/theme/UserThemePicker";
 import { HomeGreetingSettings } from "organisms/settings/HomeGreetingSettings/HomeGreetingSettings";
@@ -56,18 +53,18 @@ export function SettingsPreferencesTemplate({
     <SettingsPageLayout
       back={{
         href: routePaths.settings,
-        label: settingsPreferencesPageMessages.backToSettings,
+        label: translate("settings.preferencesPage.backToSettings"),
       }}
-      title={settingsPreferencesPageMessages.title}
+      title={translate("settings.preferencesPage.title")}
     >
       <SettingsEntryGroupCard
-        label={settingsPreferencesPageMessages.entriesLabel}
+        label={translate("settings.preferencesPage.entriesLabel")}
       >
         <SettingsExpandableEntry
           expanded={expandedEntry === "theme"}
           icon={PaletteOutlinedIcon}
           isLast={false}
-          label={settingsPreferencesEntryMessages.theme}
+          label={translate("settings.preferencesEntry.theme")}
           onToggle={() => toggleExpandedEntry("theme")}
         >
           <UserThemePicker action={updateThemeKeyAction} />
@@ -76,7 +73,7 @@ export function SettingsPreferencesTemplate({
           expanded={expandedEntry === "transactionColors"}
           icon={SwapVertRoundedIcon}
           isLast={false}
-          label={settingsPreferencesEntryMessages.transactionColors}
+          label={translate("settings.preferencesEntry.transactionColors")}
           onToggle={() => toggleExpandedEntry("transactionColors")}
         >
           <TransactionColorSchemePicker
@@ -98,9 +95,9 @@ export function SettingsPreferencesTemplate({
         <SettingsEntryButton
           icon={LanguageOutlinedIcon}
           isLast
-          label={settingsPreferencesEntryMessages.language}
+          label={translate("settings.preferencesEntry.language")}
           onClick={() => setIsToastOpen(true)}
-          trailing={settingsPreferencesEntryMessages.currentLanguage}
+          trailing={translate("settings.preferencesEntry.currentLanguage")}
         />
       </SettingsEntryGroupCard>
 

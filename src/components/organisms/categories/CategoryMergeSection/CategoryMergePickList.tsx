@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { KuraItemIcon } from "atoms/icons";
-import { categoryMergeMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { PickerSearchField } from "molecules/transactions/PickerSearchField/PickerSearchField";
 import { ListRowButton } from "molecules/ui/ListRowButton";
 import type { Category, CategoryTreeItem } from "types/categories";
@@ -43,7 +43,7 @@ export function CategoryMergePickList({
             id: "similar",
             options: similar,
             showParentName: true,
-            title: categoryMergeMessages.similar,
+            title: translate("category.merge.similar"),
           },
         ]
       : []),
@@ -59,7 +59,7 @@ export function CategoryMergePickList({
     <Stack spacing={1.5}>
       <PickerSearchField
         onChange={setKeyword}
-        placeholder={categoryMergeMessages.searchPlaceholder}
+        placeholder={translate("category.merge.searchPlaceholder")}
         value={keyword}
       />
       {sections.length === 0 ? (
@@ -67,7 +67,7 @@ export function CategoryMergePickList({
           <SearchNoResults />
         ) : (
           <Typography color="textSecondary" sx={{ py: 2 }} variant="body2">
-            {categoryMergeMessages.optionsEmpty}
+            {translate("category.merge.optionsEmpty")}
           </Typography>
         )
       ) : (
@@ -99,9 +99,9 @@ export function CategoryMergePickList({
                   <Typography color="textSecondary" variant="caption">
                     {[
                       section.showParentName ? option.parentName : "",
-                      categoryMergeMessages.recordCount(
-                        recordCounts[option.category.id] ?? 0,
-                      ),
+                      translate("category.merge.recordCount", {
+                        count: String(recordCounts[option.category.id] ?? 0),
+                      }),
                     ]
                       .filter(Boolean)
                       .join(" · ")}

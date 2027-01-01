@@ -1,6 +1,6 @@
 "use server";
 
-import { categorySuccessMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { revalidateCategoryMutation } from "internal/category/adapter/next/revalidate";
 import {
   categoryErrorCodes,
@@ -83,7 +83,7 @@ export async function createCategory(
 
   revalidateCategoryMutation();
   return {
-    success: categorySuccessMessages.create,
+    success: translate("category.success.create"),
     createdCategory: {
       id,
       ...validation.value,
@@ -115,7 +115,7 @@ export async function updateCategory(
   }
 
   revalidateCategoryMutation();
-  return { success: categorySuccessMessages.update };
+  return { success: translate("category.success.update") };
 }
 
 export async function archiveCategory(
@@ -142,7 +142,7 @@ export async function archiveCategory(
   }
 
   revalidateCategoryMutation();
-  return { success: categorySuccessMessages.archive };
+  return { success: translate("category.success.archive") };
 }
 
 /** 分类管理多选删除小分类（#1327）：留在原页面，列表随缓存失效刷新。 */
@@ -256,7 +256,7 @@ export async function mergeCategories(
   }
 
   revalidateCategoryMutation();
-  return { success: categorySuccessMessages.merge };
+  return { success: translate("category.success.merge") };
 }
 
 /** 打开「与哪个小分类合并」抽屉时才读取各小分类的记录笔数。 */

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { ledgerFeatureSettingMessages } from "config/ledgerMessages";
+import { translate } from "i18n/translate";
 
 import { LedgerFeatureSwitchCard } from "./LedgerFeatureSwitchCard";
 
@@ -35,7 +35,7 @@ describe("LedgerFeatureSwitchCard", () => {
     render(<LedgerFeatureSwitchCard {...baseProps} enabled state="loading" />);
 
     expect(screen.getByRole("status")).toHaveTextContent(
-      ledgerFeatureSettingMessages.loading,
+      translate("ledger.featureSetting.loading"),
     );
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
   });
@@ -52,10 +52,12 @@ describe("LedgerFeatureSwitchCard", () => {
     );
 
     expect(
-      screen.getByText(ledgerFeatureSettingMessages.loadFailed),
+      screen.getByText(translate("ledger.featureSetting.loadFailed")),
     ).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: ledgerFeatureSettingMessages.retry }),
+      screen.getByRole("button", {
+        name: translate("ledger.featureSetting.retry"),
+      }),
     );
     expect(onRetry).toHaveBeenCalledOnce();
   });

@@ -22,13 +22,6 @@ import Link from "next/link";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EditIconButton } from "atoms/ui/EditIconButton/EditIconButton";
-import {
-  categoryArchiveConfirmMessages,
-  categoryArchiveMessages,
-  categoryMoveMessages,
-  categoryPageMessages,
-  categorySystemMessages,
-} from "config/categoryMessages";
 import { translate } from "i18n/translate";
 import { categoryDetailHref } from "config/paths";
 import { spendingDetailMessages } from "config/spendingDetailMessages";
@@ -156,7 +149,9 @@ function CategoryGroupEditActions({
     <>
       {!category.system_key ? (
         <EditIconButton
-          aria-label={categoryPageMessages.editLabel(category.name)}
+          aria-label={translate("category.page.editLabel", {
+            name: category.name,
+          })}
           icon={<EditRoundedIcon fontSize="small" />}
           onClick={() => onEdit(category)}
           size="small"
@@ -179,7 +174,7 @@ function CategoryGroupCaption({
     <>
       {category.system_key ? (
         <Typography color="textSecondary" variant="caption">
-          {categorySystemMessages.badge}
+          {translate("category.system.badge")}
         </Typography>
       ) : null}
       {dropHint ? (
@@ -196,7 +191,9 @@ function CategoryGroupCaption({
           sx={{ lineHeight: 1.4 }}
           variant="body2"
         >
-          {categoryPageMessages.childCount(category.children.length)}
+          {translate("category.page.childCount", {
+            count: String(category.children.length),
+          })}
         </Typography>
       )}
     </>
@@ -384,7 +381,9 @@ export function CategoryList({
                               category={category}
                               dropHint={
                                 isDropTarget
-                                  ? categoryMoveMessages.dropHint(category.name)
+                                  ? translate("category.move.dropHint", {
+                                      parentName: category.name,
+                                    })
                                   : undefined
                               }
                             />
@@ -434,7 +433,7 @@ export function CategoryList({
                             </SortableContext>
                           ) : (
                             <ExpandableGroupEmptyText>
-                              {categoryPageMessages.childEmpty}
+                              {translate("category.page.childEmpty")}
                             </ExpandableGroupEmptyText>
                           )}
                         </ExpandableGroupCard>
@@ -515,14 +514,14 @@ export function CategoryList({
                 value={editingCategory.id}
               />
               <DestructiveSubmitButton
-                confirmLabel={categoryArchiveConfirmMessages.confirm}
+                confirmLabel={translate("category.archiveConfirm.confirm")}
                 fullWidth
-                label={categoryArchiveMessages.action}
+                label={translate("category.archive.action")}
                 pending={archivePending}
                 pendingLabel={translate("actionPending.remove")}
                 startIcon={<ArchiveRoundedIcon />}
                 state={archiveState}
-                title={categoryArchiveConfirmMessages.title}
+                title={translate("category.archiveConfirm.title")}
               />
             </Stack>
           ) : null}

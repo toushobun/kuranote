@@ -8,7 +8,7 @@ import { useMemo } from "react";
 
 import { createQrMatrix, qrMatrixToPath } from "lib/qr/qrCode";
 import { designTokens } from "theme/theme";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 
 const qrMargin = 4;
 
@@ -19,7 +19,7 @@ export type LedgerInviteQrCodeProps = {
 };
 
 export function LedgerInviteQrCode({
-  emptyMessage = placeholderMemberText.notGeneratedLabel,
+  emptyMessage = translate("placeholderMember.notGeneratedLabel"),
   ledgerName,
   link,
 }: LedgerInviteQrCodeProps) {

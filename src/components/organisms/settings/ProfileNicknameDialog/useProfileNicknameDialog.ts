@@ -9,7 +9,7 @@ import {
   useTransition,
 } from "react";
 
-import { profileNicknameDialogMessages as text } from "config/settingsMessages";
+import { translate } from "i18n/translate";
 import type { UserLedgerDisplayName } from "internal/user";
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import type { DisplayNameAction, DisplayNameActionState } from "types/user";
@@ -81,10 +81,13 @@ export function useProfileNicknameDialog({
         setFeedback({
           kind: "failure",
           message: nextState.error,
-          title: text.failureTitle,
+          title: translate("settings.profileNicknameDialog.failureTitle"),
         });
       } else if (nextState.success) {
-        setFeedback({ kind: "success", title: text.successTitle });
+        setFeedback({
+          kind: "success",
+          title: translate("settings.profileNicknameDialog.successTitle"),
+        });
         onCloseRef.current();
       }
 

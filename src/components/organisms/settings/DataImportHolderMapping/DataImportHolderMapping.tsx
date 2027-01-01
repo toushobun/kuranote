@@ -9,7 +9,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { dataImportHolderMappingMessages as messages } from "config/dataImportExportMessages";
-import { placeholderMemberText } from "config/placeholderMemberText";
+import { translate } from "i18n/translate";
 import type { AccountImportHolder } from "internal/account";
 import type {
   ImportHolderMapping,
@@ -173,7 +173,7 @@ function renderHolderOptions({
   if (canCreatePlaceholder || placeholders.length > 0) {
     options.push(
       <ListSubheader key="placeholder-group">
-        {placeholderMemberText.accountHolderGroupLabel}
+        {translate("placeholderMember.accountHolderGroupLabel")}
       </ListSubheader>,
     );
   }
@@ -193,9 +193,9 @@ function renderHolderOptions({
         key={placeholder.id}
         value={placeholderOptionValue(placeholder.id)}
       >
-        {placeholderMemberText.accountHolderOptionLabel(
-          placeholder.displayName,
-        )}
+        {translate("placeholderMember.accountHolderOptionLabel", {
+          name: placeholder.displayName,
+        })}
       </MenuItem>
     )),
   );

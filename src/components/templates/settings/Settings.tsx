@@ -15,19 +15,12 @@ import Stack from "@mui/material/Stack";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useMemo, useState, type ElementType } from "react";
 
-import { accountPageMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { activityLogMessages } from "config/activityLogMessages";
-import { categoryPageMessages } from "config/categoryMessages";
 import { dataImportExportPageMessages } from "config/dataImportExportMessages";
-import { ledgerPageMessages } from "config/ledgerMessages";
 import { merchantPageMessages } from "config/merchantText";
 import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths, type AppRoutePath } from "config/paths";
-import {
-  settingsPageMessages,
-  settingsPreferencesPageMessages,
-  settingsProfilePageMessages,
-} from "config/settingsMessages";
 import { transactionSaveQueueMessages } from "config/transactionSaveQueueMessages";
 import {
   SettingsComingSoonToast,
@@ -65,13 +58,13 @@ function createSettingsEntryGroups(
           href: routePaths.settingsProfile,
           icon: PersonOutlineOutlinedIcon,
           kind: "link",
-          label: settingsProfilePageMessages.title,
+          label: translate("settings.profilePage.title"),
         },
         {
           href: routePaths.ledgers,
           icon: MenuBookOutlinedIcon,
           kind: "link",
-          label: ledgerPageMessages.title,
+          label: translate("ledger.page.title"),
           // undefined = 加载画面里还没读到当前账本，先不显示。
           trailing:
             currentLedgerName === undefined
@@ -87,13 +80,13 @@ function createSettingsEntryGroups(
           href: routePaths.accounts,
           icon: AccountBalanceWalletOutlinedIcon,
           kind: "link",
-          label: accountPageMessages.title,
+          label: translate("account.page.title"),
         },
         {
           href: routePaths.categories,
           icon: CategoryOutlinedIcon,
           kind: "link",
-          label: categoryPageMessages.title,
+          label: translate("category.page.title"),
         },
         {
           href: routePaths.merchants,
@@ -132,7 +125,7 @@ function createSettingsEntryGroups(
           href: routePaths.settingsPreferences,
           icon: TuneOutlinedIcon,
           kind: "link",
-          label: settingsPreferencesPageMessages.title,
+          label: translate("settings.preferencesPage.title"),
         },
         {
           icon: HelpOutlineOutlinedIcon,
@@ -169,7 +162,7 @@ export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {
   };
 
   return (
-    <SettingsPageLayout title={settingsPageMessages.title}>
+    <SettingsPageLayout title={translate("settings.page.title")}>
       <Stack spacing={1.25}>
         {settingsEntryGroups.map((group) => (
           <SettingsEntryGroupCard key={group.label} label={group.label}>

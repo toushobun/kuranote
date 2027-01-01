@@ -10,7 +10,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GroupedIconPicker } from "./GroupedIconPicker";
 import { findKuraItemIcon } from "test/kuraItemIcon";
-import { searchNoResultsMessages } from "config/searchMessages";
+import { translate } from "i18n/translate";
 import { UserThemeProvider } from "theme/UserThemeProvider";
 
 const groups = [
@@ -156,7 +156,7 @@ describe("GroupedIconPicker", () => {
     fireEvent.change(search, { target: { value: "不存在" } });
     expect(within(dialog).queryByRole("region")).not.toBeInTheDocument();
     expect(
-      within(dialog).getByText(searchNoResultsMessages.title),
+      within(dialog).getByText(translate("search.noResults.title")),
     ).toBeVisible();
     expect(within(dialog).getByRole("button", { name: "确定" })).toBeEnabled();
   });

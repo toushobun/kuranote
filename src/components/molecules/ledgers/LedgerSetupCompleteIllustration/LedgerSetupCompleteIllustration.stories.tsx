@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import { ledgerSetupCompleteMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { UserThemeProvider } from "theme/UserThemeProvider";
 import {
   type UserThemeKey,
@@ -16,7 +16,7 @@ import { LedgerSetupCompleteIllustration } from "./LedgerSetupCompleteIllustrati
 const meta = {
   title: "Molecules/Ledgers/LedgerSetupCompleteIllustration",
   component: LedgerSetupCompleteIllustration,
-  args: { label: ledgerSetupCompleteMessages.illustrationLabel },
+  args: { label: translate("ledgerSetup.complete.illustrationLabel") },
   decorators: [
     (Story) => (
       <Box sx={storyContainerSx}>

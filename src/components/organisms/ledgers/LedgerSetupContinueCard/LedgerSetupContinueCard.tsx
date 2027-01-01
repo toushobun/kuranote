@@ -11,7 +11,6 @@ import Typography from "@mui/material/Typography";
 import { LedgerSetupAbandonButton } from "organisms/ledgers/LedgerSetupAbandonButton/LedgerSetupAbandonButton";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { SoftCard } from "atoms/ui/SoftCard";
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
 import { translate } from "i18n/translate";
 import { getLedgerSetupProgressSummary } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupProgressSummary";
 import { designTokens } from "theme/theme";
@@ -20,8 +19,6 @@ import type {
   LedgerSetupAbandonAction,
   LedgerSetupInProgressSummary,
 } from "types/ledgers";
-
-const messages = ledgerSetupEntryMessages;
 
 type LedgerSetupContinueCardProps = {
   abandonAction: LedgerSetupAbandonAction;
@@ -41,7 +38,9 @@ export function LedgerSetupContinueCard({
 }: LedgerSetupContinueCardProps) {
   const [busy, setBusy] = useState(false);
   const progress = getLedgerSetupProgressSummary(setup.step);
-  const title = messages.continueCardTitle(setup.name);
+  const title = translate("ledgerSetup.entry.continueCardTitle", {
+    ledgerName: setup.name,
+  });
 
   return (
     <SoftCard aria-label={title} component="section" sx={cardSx}>
@@ -62,7 +61,7 @@ export function LedgerSetupContinueCard({
 
         <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
           <LinearProgress
-            aria-label={messages.progressLabel}
+            aria-label={translate("ledgerSetup.entry.progressLabel")}
             aria-valuetext={progress.stepCountText}
             sx={progressSx}
             value={Math.round(progress.ratio * 100)}
@@ -80,7 +79,7 @@ export function LedgerSetupContinueCard({
           pending={pending}
           pendingLabel={translate("actionPending.continue")}
         >
-          {messages.continue}
+          {translate("ledgerSetup.entry.continue")}
         </PrimaryActionButton>
         <LedgerSetupAbandonButton
           onBusyChange={setBusy}

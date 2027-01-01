@@ -13,10 +13,7 @@ import {
   useFeedbackToasts,
 } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
-import {
-  categoryMergeMessages,
-  categoryMoveMessages,
-} from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import type {
   CategoryActionState,
   CategoryStateAction,
@@ -136,12 +133,12 @@ export function CategoriesActionStateTemplate({
       <ActionFailureFeedback
         aboveModal
         state={mergeState}
-        title={categoryMergeMessages.errorTitle}
+        title={translate("category.merge.errorTitle")}
       />
       <ActionFailureFeedback
         aboveModal
         state={moveFeedback}
-        title={categoryMoveMessages.failureTitle}
+        title={translate("category.move.failureTitle")}
       />
       <ActionFailureFeedback
         aboveModal

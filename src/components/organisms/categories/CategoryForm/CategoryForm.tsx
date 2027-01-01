@@ -16,7 +16,6 @@ import {
 } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedChangesDialog";
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
-import { categoryCreateMessages } from "config/categoryMessages";
 import { defaultCategoryIcon } from "config/categoryIcons";
 import { translate } from "i18n/translate";
 import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
@@ -63,7 +62,7 @@ export function CategoryForm(props: CategoryFormProps) {
         sx={settingsPageActionButtonSx}
         type="button"
       >
-        {categoryCreateMessages.title}
+        {translate("category.create.title")}
       </CreateButton>
       <CategoryCreateDialog
         {...props}
@@ -156,7 +155,7 @@ function CategoryFormContent({
         onClose={guard.requestClose}
         open={open}
       >
-        <DialogTitle>{categoryCreateMessages.title}</DialogTitle>
+        <DialogTitle>{translate("category.create.title")}</DialogTitle>
         <Stack
           component="form"
           action={(data) =>
@@ -232,7 +231,7 @@ function CategoryFormContent({
             onCancel={guard.requestClose}
             pendingLabel={translate("actionPending.create")}
             pending={pending}
-            submitLabel={categoryCreateMessages.title}
+            submitLabel={translate("category.create.title")}
           />
         </Stack>
       </KeyboardAwareDialog>

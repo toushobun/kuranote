@@ -4,10 +4,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { SoftCard } from "atoms/ui/SoftCard";
-import {
-  ledgerSetupBasicInfoMessages,
-  ledgerSetupWizardMessages,
-} from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { WizardActionBar } from "molecules/ui/WizardActionBar/WizardActionBar";
 import { LedgerBasicInfoFields } from "organisms/ledgers/LedgerBasicInfoFields/LedgerBasicInfoFields";
@@ -41,7 +38,7 @@ export function LedgerSetupBasicInfoStep(props: LedgerSetupWizardStepProps) {
         <WizardActionBar
           next={{
             form: formId,
-            label: ledgerSetupWizardMessages.next,
+            label: translate("ledgerSetup.wizard.next"),
             type: "submit",
           }}
         />
@@ -57,7 +54,7 @@ export function LedgerSetupBasicInfoStep(props: LedgerSetupWizardStepProps) {
         <input name="ledgerId" type="hidden" value={ledgerId} />
         <Stack spacing={0.75}>
           <Typography component="h3" sx={titleSx}>
-            {ledgerSetupBasicInfoMessages.title}
+            {translate("ledgerSetup.basicInfo.title")}
           </Typography>
         </Stack>
         <SoftCard sx={cardSx}>
@@ -76,7 +73,7 @@ export function LedgerSetupBasicInfoStep(props: LedgerSetupWizardStepProps) {
 
       <ActionFailureFeedback
         state={actionState}
-        title={ledgerSetupBasicInfoMessages.errorTitle}
+        title={translate("ledgerSetup.basicInfo.errorTitle")}
       />
     </WizardStepLayout>
   );

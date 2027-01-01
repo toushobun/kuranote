@@ -8,7 +8,6 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { translate } from "i18n/translate";
-import { ledgerSetupAbandonMessages as messages } from "config/ledgerSetupMessages";
 import {
   confirmLedgerSetupAbandon,
   openLedgerSetupAbandonConfirm,
@@ -34,9 +33,13 @@ describe("LedgerSetupAbandonButton", () => {
   it("显示危险确认并允许取消", async () => {
     const { action } = setup();
     const dialog = await openLedgerSetupAbandonConfirm("我们家");
-    expect(within(dialog).getByText(messages.description)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(translate("ledgerSetup.abandon.description")),
+    ).toBeInTheDocument();
     fireEvent.click(
-      within(dialog).getByRole("button", { name: messages.cancel }),
+      within(dialog).getByRole("button", {
+        name: translate("ledgerSetup.abandon.cancel"),
+      }),
     );
     expect(action).not.toHaveBeenCalled();
   });

@@ -10,7 +10,7 @@ import { useActionState, useState } from "react";
 
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { ArchiveAccountButton } from "molecules/accounts/ArchiveAccountButton";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
@@ -85,7 +85,7 @@ export function AccountEditTemplate({
             <ArchiveAccountButton
               disabled={archivePending}
               formId={archiveAccountFormId}
-              label={accountFormMessages.archive}
+              label={translate("account.form.archive")}
               pending={archivePending}
               size="small"
               state={archiveState}
@@ -95,9 +95,9 @@ export function AccountEditTemplate({
         }
         back={{
           href: returnTo ?? routePaths.accounts,
-          label: accountFormMessages.backToAccounts,
+          label: translate("account.form.backToAccounts"),
         }}
-        title={accountFormMessages.editTitle}
+        title={translate("account.form.editTitle")}
       >
         <AccountForm
           fetchIconAction={fetchIconAction}
@@ -117,7 +117,7 @@ export function AccountEditTemplate({
           aboveModal
           bottomOffset={bottomNavigationLayout.feedbackBottomOffset}
           state={updateState}
-          title={accountFormMessages.editErrorTitle}
+          title={translate("account.form.editErrorTitle")}
         />
         <UnsavedChangesDialog {...guard.dialogProps} />
       </SettingsPageLayout>

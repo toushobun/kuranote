@@ -16,7 +16,6 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
-import { placeholderMemberText as text } from "config/placeholderMemberText";
 import { LedgerPlaceholderNameField } from "molecules/ledgers/LedgerPlaceholderNameField";
 import {
   DeleteConfirmationDialog,
@@ -83,9 +82,9 @@ export function LedgerPlaceholderMemberDialog({
         open={isOpen}
       >
         <DialogTitle sx={dialogTitleSx}>
-          {text.detailDialogTitle}
+          {translate("placeholderMember.detailDialogTitle")}
           <IconButton
-            aria-label={text.close}
+            aria-label={translate("placeholderMember.close")}
             onClick={onClose}
             sx={dialogCloseSx}
             type="button"
@@ -103,10 +102,10 @@ export function LedgerPlaceholderMemberDialog({
                 <Chip
                   label={
                     !canManage
-                      ? text.pendingLabel
+                      ? translate("placeholderMember.pendingLabel")
                       : invite
-                        ? text.statusLinkPending
-                        : text.statusNoLink
+                        ? translate("placeholderMember.statusLinkPending")
+                        : translate("placeholderMember.statusNoLink")
                   }
                   size="small"
                 />
@@ -128,13 +127,16 @@ export function LedgerPlaceholderMemberDialog({
                   />
                   <LedgerPlaceholderNameField
                     defaultValue={row.placeholder.displayName}
-                    label={text.renameLabel}
+                    label={translate("placeholderMember.renameLabel")}
                   />
-                  <SubmitButton label={text.renameSave} pending={renaming} />
+                  <SubmitButton
+                    label={translate("placeholderMember.renameSave")}
+                    pending={renaming}
+                  />
                 </Stack>
               ) : (
                 <Typography color="textSecondary" variant="body2">
-                  {text.readOnlyNote}
+                  {translate("placeholderMember.readOnlyNote")}
                 </Typography>
               )}
 
@@ -145,12 +147,12 @@ export function LedgerPlaceholderMemberDialog({
                   <Divider />
                   <Stack spacing={1.25}>
                     <Typography sx={sectionTitleSx}>
-                      {text.inviteSectionTitle}
+                      {translate("placeholderMember.inviteSectionTitle")}
                     </Typography>
                     {invite ? (
                       <>
                         <Typography color="textSecondary" variant="body2">
-                          {`${text.statusLinkPending} · ${ledgerInviteRoleLabels[invite.role]} · ${formatInviteCreatedAt(invite.createdAt)}`}
+                          {`${translate("placeholderMember.statusLinkPending")} · ${ledgerInviteRoleLabels[invite.role]} · ${formatInviteCreatedAt(invite.createdAt)}`}
                         </Typography>
                         <Button
                           fullWidth
@@ -159,13 +161,15 @@ export function LedgerPlaceholderMemberDialog({
                           type="button"
                           variant="outlined"
                         >
-                          {text.viewInvite}
+                          {translate("placeholderMember.viewInvite")}
                         </Button>
                       </>
                     ) : (
                       <>
                         <Typography color="textSecondary" variant="body2">
-                          {text.inviteDialogDescription}
+                          {translate(
+                            "placeholderMember.inviteDialogDescription",
+                          )}
                         </Typography>
                         <Button
                           fullWidth
@@ -174,7 +178,7 @@ export function LedgerPlaceholderMemberDialog({
                           type="button"
                           variant="contained"
                         >
-                          {text.generateInvite}
+                          {translate("placeholderMember.generateInvite")}
                         </Button>
                       </>
                     )}
@@ -190,7 +194,7 @@ export function LedgerPlaceholderMemberDialog({
                     type="button"
                     variant="outlined"
                   >
-                    {text.deleteAction}
+                    {translate("placeholderMember.deleteAction")}
                   </ActionButton>
                 </>
               ) : null}
@@ -229,7 +233,7 @@ function NotMemberNote() {
     <Stack direction="row" spacing={0.75} sx={noteSx}>
       <InfoOutlinedIcon fontSize="small" />
       <Typography color="textSecondary" variant="body2">
-        {text.notMemberNote}
+        {translate("placeholderMember.notMemberNote")}
       </Typography>
     </Stack>
   );

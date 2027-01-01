@@ -15,10 +15,6 @@ import {
   getCurrentStepItem,
   ledgerSetupWizardTestDefaults,
 } from "organisms/ledgers/LedgerSetupWizard/ledgerSetupWizardTestUtils";
-import {
-  ledgerSetupAbandonMessages,
-  ledgerSetupEntryMessages,
-} from "config/ledgerSetupMessages";
 import { translate } from "i18n/translate";
 import {
   ledgerSetupErrorCodes,
@@ -198,11 +194,11 @@ describe("LedgerSetupWizardLauncher", () => {
 
     const dialog = await findWizardDialog();
     expect(
-      within(dialog).getByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).getByText(translate("ledgerSetup.entry.draftNotice")),
     ).toBeInTheDocument();
     expect(
       within(dialog).getByRole("button", {
-        name: ledgerSetupEntryMessages.restart,
+        name: translate("ledgerSetup.entry.restart"),
       }),
     ).toBeEnabled();
     expect(getCurrentStepItem()).toHaveTextContent("商家");
@@ -223,7 +219,7 @@ describe("LedgerSetupWizardLauncher", () => {
   function openRestartConfirm() {
     return openLedgerSetupAbandonConfirm(
       "旅行账本",
-      ledgerSetupEntryMessages.restart,
+      translate("ledgerSetup.entry.restart"),
     );
   }
 
@@ -237,7 +233,7 @@ describe("LedgerSetupWizardLauncher", () => {
     });
     const next = within(dialog).getByRole("button", { name: "下一步" });
     const restart = within(dialog).getByRole("button", {
-      name: ledgerSetupEntryMessages.restart,
+      name: translate("ledgerSetup.entry.restart"),
     });
     let finish!: () => void;
     abandonSetup.mockImplementationOnce(
@@ -258,7 +254,7 @@ describe("LedgerSetupWizardLauncher", () => {
     );
     expect(
       within(confirm).getByRole("button", {
-        name: ledgerSetupAbandonMessages.cancel,
+        name: translate("ledgerSetup.abandon.cancel"),
       }),
     ).toBeDisabled();
     expect(restart).toBeDisabled();
@@ -284,14 +280,16 @@ describe("LedgerSetupWizardLauncher", () => {
     const confirm = await openRestartConfirm();
     fireEvent.click(
       within(confirm).getByRole("button", {
-        name: ledgerSetupAbandonMessages.cancel,
+        name: translate("ledgerSetup.abandon.cancel"),
       }),
     );
     await findWizardDialog();
     expect(abandonSetup).not.toHaveBeenCalled();
     expect(getCurrentStepItem()).toHaveTextContent("商家");
     expect(
-      screen.getByRole("button", { name: ledgerSetupEntryMessages.restart }),
+      screen.getByRole("button", {
+        name: translate("ledgerSetup.entry.restart"),
+      }),
     ).toBeEnabled();
   });
 
@@ -312,13 +310,13 @@ describe("LedgerSetupWizardLauncher", () => {
       );
       fireEvent.click(
         within(confirm).getByRole("button", {
-          name: ledgerSetupAbandonMessages.cancel,
+          name: translate("ledgerSetup.abandon.cancel"),
         }),
       );
       await findWizardDialog();
       expect(getCurrentStepItem()).toHaveTextContent("商家");
       expect(
-        screen.getByText(ledgerSetupEntryMessages.draftNotice),
+        screen.getByText(translate("ledgerSetup.entry.draftNotice")),
       ).toBeInTheDocument();
     },
   );
@@ -332,7 +330,7 @@ describe("LedgerSetupWizardLauncher", () => {
     const dialog = await findWizardDialog();
     expect(getCurrentStepItem()).toHaveTextContent("商家");
     expect(
-      within(dialog).queryByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).queryByText(translate("ledgerSetup.entry.draftNotice")),
     ).not.toBeInTheDocument();
   });
 
@@ -350,7 +348,7 @@ describe("LedgerSetupWizardLauncher", () => {
 
     const dialog = await findWizardDialog();
     expect(
-      within(dialog).queryByText(ledgerSetupEntryMessages.draftNotice),
+      within(dialog).queryByText(translate("ledgerSetup.entry.draftNotice")),
     ).not.toBeInTheDocument();
   });
 

@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import { useId } from "react";
 
 import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
-import { accountFormMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 import { visuallyHiddenInputStyle } from "theme/visuallyHiddenInputStyle";
 import { accountTypeOptions, type AccountType } from "types/accounts";
@@ -30,7 +30,7 @@ export function AccountTypePicker({
   return (
     <Stack spacing={1}>
       <Typography id={labelId} sx={labelSx}>
-        {accountFormMessages.typeLabel}
+        {translate("account.form.typeLabel")}
       </Typography>
       <Box aria-labelledby={labelId} role="radiogroup" sx={gridSx}>
         {accountTypeOptions.map((option) => (

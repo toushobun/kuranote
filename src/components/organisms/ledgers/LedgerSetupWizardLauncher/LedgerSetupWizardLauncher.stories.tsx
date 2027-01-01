@@ -2,7 +2,7 @@ import Button from "@mui/material/Button";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { userEvent, within } from "storybook/test";
 
-import { ledgerSetupEntryMessages } from "config/ledgerSetupMessages";
+import { translate } from "i18n/translate";
 import {
   createLedgerSetupWizardLauncherStoryActions,
   ledgerSetupWizardStoryDecorators,
@@ -40,7 +40,7 @@ async function openDraft(canvasElement: HTMLElement) {
     within(canvasElement).getByRole("button", { name: "创建账本" }),
   );
   return within(canvasElement.ownerDocument.body).findByRole("button", {
-    name: ledgerSetupEntryMessages.restart,
+    name: translate("ledgerSetup.entry.restart"),
   });
 }
 

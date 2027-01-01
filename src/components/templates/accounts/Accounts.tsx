@@ -5,7 +5,7 @@ import Stack from "@mui/material/Stack";
 import { useMemo, useState } from "react";
 
 import { CreateButton } from "atoms/ui/CreateButton";
-import { accountPageMessages } from "config/accountMessages";
+import { translate } from "i18n/translate";
 import { accountsListHref, listViewParams, routePaths } from "config/paths";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
 import { useUrlQueryParam } from "lib/navigation/useUrlQueryParam";
@@ -101,9 +101,9 @@ export function AccountsTemplate({
       action={canManageAccounts ? <AccountCreateButton /> : null}
       back={{
         href: routePaths.settings,
-        label: accountPageMessages.backToSettings,
+        label: translate("account.page.backToSettings"),
       }}
-      title={accountPageMessages.title}
+      title={translate("account.page.title")}
     >
       <Stack spacing={1.35}>
         <AccountSummaryCard accounts={accounts} baseCurrency={baseCurrency} />
@@ -143,7 +143,7 @@ export function AccountCreateButton() {
       size="small"
       sx={settingsPageActionButtonSx}
     >
-      {accountPageMessages.create}
+      {translate("account.page.create")}
     </CreateButton>
   );
 }
@@ -159,7 +159,7 @@ export function AccountTypeFilterRow({
   return (
     <Stack direction="row" spacing={0.7} sx={filterRowSx}>
       <AccountTypeFilterChip
-        label={accountPageMessages.allTypes}
+        label={translate("account.page.allTypes")}
         selected={value === "all"}
         onClick={() => onChange?.("all")}
       />

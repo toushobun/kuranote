@@ -7,7 +7,6 @@ import { useState, useTransition } from "react";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { translate } from "i18n/translate";
-import { categoryMergeMessages } from "config/categoryMessages";
 import { BottomEditorDrawer } from "molecules/ui/BottomEditorDrawer/BottomEditorDrawer";
 import { LoadingState } from "molecules/ui/LoadingState";
 import { ActionFailureFeedback } from "molecules/ui/OperationFeedbackDialogs";
@@ -104,17 +103,17 @@ export function CategoryMergeSection({
         type="button"
       >
         <Typography sx={{ flex: 1, fontWeight: 700 }}>
-          {categoryMergeMessages.entry}
+          {translate("category.merge.entry")}
         </Typography>
         <KeyboardArrowRightRoundedIcon color="action" />
       </ButtonBase>
 
       <BottomEditorDrawer
-        closeLabel={categoryMergeMessages.close}
+        closeLabel={translate("category.merge.close")}
         onClose={closeAll}
         open={open}
         suspended={target !== null}
-        title={categoryMergeMessages.pickTitle}
+        title={translate("category.merge.pickTitle")}
         zIndex={dialogDrawerZIndex}
       >
         {loading || !recordCounts ? (
@@ -130,7 +129,7 @@ export function CategoryMergeSection({
       </BottomEditorDrawer>
 
       <BottomEditorDrawer
-        closeLabel={categoryMergeMessages.back}
+        closeLabel={translate("category.merge.back")}
         footer={
           <ActionButton
             color="error"
@@ -143,14 +142,14 @@ export function CategoryMergeSection({
             type="submit"
             variant="contained"
           >
-            {categoryMergeMessages.submit}
+            {translate("category.merge.submit")}
           </ActionButton>
         }
         onClose={() => {
           if (!mergePending) setTarget(null);
         }}
         open={open && target !== null}
-        title={categoryMergeMessages.confirmTitle}
+        title={translate("category.merge.confirmTitle")}
         zIndex={dialogDrawerZIndex}
       >
         {target && recordCounts ? (
@@ -177,7 +176,7 @@ export function CategoryMergeSection({
       <ActionFailureFeedback
         aboveModal
         state={loadState}
-        title={categoryMergeMessages.errorTitle}
+        title={translate("category.merge.errorTitle")}
       />
     </>
   );

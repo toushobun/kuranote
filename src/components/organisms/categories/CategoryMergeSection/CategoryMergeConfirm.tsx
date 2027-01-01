@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 
 import { KuraItemIcon } from "atoms/icons";
 import { IconBadge } from "atoms/ui/IconBadge";
-import { categoryMergeMessages } from "config/categoryMessages";
+import { translate } from "i18n/translate";
 import { MergeConfirmLayout } from "molecules/ui/MergeConfirmLayout/MergeConfirmLayout";
 import type { Category } from "types/categories";
 
@@ -29,10 +29,10 @@ function toConfirmSide(side: CategoryMergeSide) {
         <KuraItemIcon name={side.category.icon_name} />
       </IconBadge>
     ),
-    caption: categoryMergeMessages.sideCaption(
-      side.parentName,
-      side.recordCount,
-    ),
+    caption: translate("category.merge.sideCaption", {
+      parentName: side.parentName,
+      count: String(side.recordCount),
+    }),
     name: side.category.name,
   };
 }
@@ -44,7 +44,10 @@ function KeepOptionLabel({ side }: { side: CategoryMergeSide }) {
       sx={{ alignItems: "center", display: "inline-flex", gap: 0.75 }}
     >
       <KuraItemIcon name={side.category.icon_name} />
-      {categoryMergeMessages.keepOption(side.category.name, side.parentName)}
+      {translate("category.merge.keepOption", {
+        name: side.category.name,
+        parentName: side.parentName,
+      })}
     </Box>
   );
 }
@@ -61,19 +64,19 @@ export function CategoryMergeConfirm({
 
   return (
     <MergeConfirmLayout
-      choiceTitle={categoryMergeMessages.keepTitle}
+      choiceTitle={translate("category.merge.keepTitle")}
       choices={[target, source].map((side) => ({
         label: <KeepOptionLabel side={side} />,
         value: side.category.id,
       }))}
       notes={[
-        categoryMergeMessages.recordsMoved(
-          remove.category.name,
-          keep.category.name,
-          remove.recordCount,
-          remove.recordCount + keep.recordCount,
-        ),
-        categoryMergeMessages.irreversible,
+        translate("category.merge.recordsMoved", {
+          removeName: remove.category.name,
+          moved: String(remove.recordCount),
+          keepName: keep.category.name,
+          total: String(remove.recordCount + keep.recordCount),
+        }),
+        translate("category.merge.irreversible"),
       ]}
       onChoiceChange={onKeepChange}
       source={toConfirmSide(source)}
