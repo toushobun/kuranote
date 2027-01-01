@@ -50,7 +50,10 @@ import { createSupabaseLedgerRepository } from "internal/ledger/repository/ledge
 import { createSupabaseLedgerSettingsRepository } from "internal/ledger/repository/ledgerSettingsRepository";
 import { createSupabaseLedgerSetupRepository } from "internal/ledger/repository/ledgerSetupRepository";
 import { createCurrentLedgerService } from "internal/ledger/service/currentLedgerService";
-import { createLedgerAccessService } from "internal/ledger/service/ledgerAccessService";
+import {
+  createLedgerAccessService,
+  type VerifiedLedgerMember,
+} from "internal/ledger/service/ledgerAccessService";
 import { createLedgerInvitePreviewService } from "internal/ledger/service/ledgerInvitePreviewService";
 import { createLedgerInviteService } from "internal/ledger/service/ledgerInviteService";
 import { createLedgerPlaceholderMemberService } from "internal/ledger/service/ledgerPlaceholderMemberService";
@@ -182,6 +185,10 @@ export type RequestContainer = {
 
 export function createRequestContainer(
   dependencies: RequestDependencies,
+  /** 调用方已确认的当前账本成员身份；传入后同一请求内的权限检查不再重复查库。 */
+  {
+    verifiedLedgerMember,
+  }: { verifiedLedgerMember?: VerifiedLedgerMember } = {},
 ): RequestContainer {
   let exchangeRateContainer: RequestContainer["exchangeRate"] | undefined;
   let accountContainer: RequestContainer["account"] | undefined;
@@ -273,6 +280,7 @@ export function createRequestContainer(
   function getLedgerAccessService() {
     return (ledgerAccessService ??= createLedgerAccessService(
       getLedgerSettingsRepository(),
+      verifiedLedgerMember,
     ));
   }
 

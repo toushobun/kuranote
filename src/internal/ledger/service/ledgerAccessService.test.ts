@@ -50,6 +50,29 @@ describe("createLedgerAccessService", () => {
     ).resolves.toBeNull();
   });
 
+  it("本次请求已确认过的成员身份不再查数据库，其他账本照常查", async () => {
+    const repository = createRepository("member", true);
+    const service = createLedgerAccessService(repository, {
+      ledgerId,
+      role: "owner",
+      userId,
+    });
+
+    await expect(
+      service.getActiveMemberRole({ ledgerId, userId }),
+    ).resolves.toBe("owner");
+    expect(repository.getMemberRole).not.toHaveBeenCalled();
+    expect(repository.isLedgerActive).not.toHaveBeenCalled();
+
+    await expect(
+      service.getActiveMemberRole({
+        ledgerId: "00000000-0000-4000-8000-000000000033",
+        userId,
+      }),
+    ).resolves.toBe("member");
+    expect(repository.getMemberRole).toHaveBeenCalledOnce();
+  });
+
   it("成员或账本无效时由公共访问入口抛出安全的 404 错误", async () => {
     const service = createLedgerAccessService(createRepository(null, true));
     const action = requireActiveLedgerMemberRole(service, { ledgerId, userId });

@@ -6,6 +6,7 @@ import { createTransactionExportQueryService } from "./transactionExportQuerySer
 function setup() {
   const transactionRepository = {
     listRecords: vi.fn().mockResolvedValue([]),
+    loadAttachmentCounts: vi.fn().mockResolvedValue(new Map()),
     listItems: vi.fn().mockResolvedValue([]),
     listPayments: vi.fn().mockResolvedValue([]),
     loadRecordRates: vi.fn().mockResolvedValue([]),

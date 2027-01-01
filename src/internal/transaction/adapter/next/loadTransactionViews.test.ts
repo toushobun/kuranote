@@ -48,6 +48,7 @@ vi.mock("internal/shared/context/createServerRequestDependencies", () => ({
 describe("Transaction SSR adapter", () => {
   const currentLedger = {
     baseCurrency: "JPY",
+    currentUserId: "00000000-0000-4000-8000-000000000031",
     currentUserRole: "member" as const,
     id: "00000000-0000-4000-8000-000000000032",
     name: "家庭账本",
@@ -56,6 +57,7 @@ describe("Transaction SSR adapter", () => {
     vi.clearAllMocks();
     mocks.getCurrentLedgerOrRedirect.mockResolvedValue(currentLedger);
     mocks.createServerRequestDependencies.mockResolvedValue({
+      auth: { isAuthenticated: true, userId: currentLedger.currentUserId },
       logger: { error: mocks.logError },
     });
     mocks.getFrequentMerchants.mockResolvedValue([]);
@@ -154,6 +156,20 @@ describe("Transaction SSR adapter", () => {
       recordType: "all",
     });
   });
+  it("当前账本已确认的成员身份交给 Container，各模块不再重复查权限", async () => {
+    mocks.getGroupView.mockResolvedValue({ groups: [] });
+    await loadStep4TransactionGroupView("month");
+    expect(mocks.createRequestContainer).toHaveBeenCalledWith(
+      expect.anything(),
+      {
+        verifiedLedgerMember: {
+          ledgerId: currentLedger.id,
+          role: "member",
+          userId: currentLedger.currentUserId,
+        },
+      },
+    );
+  });
   it("关联候选首屏和后续页直接调用扁平分页 Service", async () => {
     const page = { items: [], nextOffset: null };
     mocks.getLinkCandidatePage.mockResolvedValue(page);
@@ -244,6 +260,7 @@ describe("Transaction 编辑 SSR 边界", () => {
   const transactionRecordId = "00000000-0000-4000-8000-000000009999";
   const currentLedger = {
     baseCurrency: "JPY",
+    currentUserId: "00000000-0000-4000-8000-000000000031",
     currentUserRole: "member" as const,
     id: "00000000-0000-4000-8000-000000000032",
     name: "家庭账本",
@@ -252,6 +269,7 @@ describe("Transaction 编辑 SSR 边界", () => {
     vi.clearAllMocks();
     mocks.getCurrentLedgerOrRedirect.mockResolvedValue(currentLedger);
     mocks.createServerRequestDependencies.mockResolvedValue({
+      auth: { isAuthenticated: true, userId: currentLedger.currentUserId },
       logger: { error: mocks.logError },
     });
     mocks.getFrequentMerchants.mockResolvedValue([]);
