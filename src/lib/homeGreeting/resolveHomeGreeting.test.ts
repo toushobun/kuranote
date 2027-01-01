@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   holidayGreetingCopy,
   timeSlotGreetings,
-} from "config/homeGreetingMessages";
+} from "lib/homeGreeting/greetingCopy";
 import { translate } from "i18n/translate";
 
 import { listHolidayOccurrences } from "./holidayCalendar";

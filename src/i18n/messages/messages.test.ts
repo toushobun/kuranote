@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import { zhCNMessages } from "./zh-CN";
 
-type MessageTree = { readonly [key: string]: string | MessageTree };
+/** 随机轮换的问候语等「一组文案」用数组存放，数组下标当作 key。 */
+type MessageTree =
+  | readonly MessageValue[]
+  | { readonly [key: string]: MessageValue };
+type MessageValue = string | MessageTree;
 
 function flattenMessages(tree: MessageTree, prefix = ""): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) => {

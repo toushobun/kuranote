@@ -28,6 +28,7 @@ import { spendingDetail } from "./spendingDetail";
 import { statistics } from "./statistics";
 import { transaction } from "./transaction";
 import { transactionAttachment } from "./transactionAttachment";
+import { transactionDateTimePicker } from "./transactionDateTimePicker";
 import { transactionSaveQueue } from "./transactionSaveQueue";
 import { transactionStepFlow } from "./transactionStepFlow";
 import { unsavedChanges } from "./unsavedChanges";
@@ -67,6 +68,7 @@ export const zhCNMessages = {
   statistics,
   transaction,
   transactionAttachment,
+  transactionDateTimePicker,
   transactionSaveQueue,
   transactionStepFlow,
   unsavedChanges,

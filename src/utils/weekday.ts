@@ -1,6 +1,15 @@
 import { translate } from "i18n/translate";
 
-const weekdayKeys = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+/** 星期的 key，下标与 Date#getDay() 一致（0 = 周日）。 */
+export const weekdayKeys = [
+  "sun",
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+] as const;
 
 /** 星期名，day 与 Date#getDay() 一致（0 = 周日）。 */
 export function weekdayLabel(day: number) {

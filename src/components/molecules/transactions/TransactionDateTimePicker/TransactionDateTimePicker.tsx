@@ -14,7 +14,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { keyframes } from "@mui/material/styles";
 
-import { transactionDateTimePickerMessages as messages } from "@/constants/transactions";
+import { translate } from "i18n/translate";
 import { designTokens } from "theme/theme";
 import { amountKeypadZIndex } from "theme/zIndex";
 
@@ -79,10 +79,10 @@ const slideMonthFromRight = keyframes`
 export function TransactionDateTimePicker({
   date,
   editor,
-  fieldLabel = messages.fieldLabel,
+  fieldLabel = translate("transactionDateTimePicker.fieldLabel"),
   onDateChange,
   onTimeChange,
-  openPickerLabel = messages.openPicker,
+  openPickerLabel = translate("transactionDateTimePicker.openPicker"),
   showTime = true,
   time = "00:00:00",
 }: TransactionDateTimePickerProps) {
@@ -395,7 +395,7 @@ export function TransactionDateTimePicker({
       >
         <PickerDrawerHeader
           title={fieldLabel}
-          closeLabel={messages.close}
+          closeLabel={translate("transactionDateTimePicker.close")}
           onClose={closeDrawer}
         />
         <Box sx={{ ...pickerDrawerBodyWithoutFooterSx, px: 0 }}>

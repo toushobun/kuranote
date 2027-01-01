@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { timeSlotGreetings } from "config/homeGreetingMessages";
+import { timeSlotGreetings } from "lib/homeGreeting/greetingCopy";
 import type { HomeGreetingContext } from "lib/homeGreeting/resolveHomeGreeting";
 
 import { selectHomeGreeting, useHomeGreeting } from "./useHomeGreeting";

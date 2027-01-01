@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import type { HomeGreetingText } from "config/homeGreetingMessages";
+import type { HomeGreetingText } from "lib/homeGreeting/greetingCopy";
 import {
   resolveHomeGreeting,
   type HomeGreetingContext,
