@@ -176,7 +176,7 @@ function LocalCacheDemo() {
         </Button>
         <Typography
           variant="caption"
-          color="text.secondary"
+          color="textSecondary"
           sx={{ width: "100%" }}
         >
           读取按 1.2 秒算，重开 App 按 2.2
