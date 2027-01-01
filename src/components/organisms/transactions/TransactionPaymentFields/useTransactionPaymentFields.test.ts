@@ -388,6 +388,20 @@ describe("reconcileTransactionPayments", () => {
     });
   });
 
+  it("优惠抵扣金额从明细合计里减去（#835）", () => {
+    expect(
+      reconcileTransactionPayments({
+        currency: "JPY",
+        itemAmounts: ["1000"],
+        discountAmounts: ["200"],
+        payments: createRows([
+          { accountId: jpyCash.id, amount: "500" },
+          { accountId: jpyCard.id, amount: "300" },
+        ]),
+      }),
+    ).toMatchObject({ isBalanced: true, itemTotal: "800" });
+  });
+
   it("不平衡时给出明细合计减付款合计的差额，空行按 0 计", () => {
     expect(
       reconcileTransactionPayments({

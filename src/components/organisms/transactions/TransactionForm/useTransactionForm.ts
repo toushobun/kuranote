@@ -1,6 +1,9 @@
 "use client";
 import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
-import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
+import {
+  isDiscountSystemKey,
+  isRootExpenseSystemKey,
+} from "utils/categorySystemKeys";
 import {
   adjustLinkCandidate,
   getLinkCandidateDefaultAmount,
@@ -483,9 +486,12 @@ export function useTransactionForm({
   const pickerSpecialStatusLocked = Boolean(
     editingPickerItem?.specialStatusLocked,
   );
+  const isDiscountItem = (item: TransactionFormItem) =>
+    isDiscountSystemKey(categoryById.get(item.categoryId)?.systemKey);
+  // 「优惠抵扣」明细是正数，算支出合计时减去（#835）。
   const expenseTotal = itemsByType.expense.reduce((sum, item) => {
     if (!isValidMoneyText(item.amount, selectedAccount?.currency)) return sum;
-    return sum + Number(item.amount);
+    return sum + (isDiscountItem(item) ? -1 : 1) * Number(item.amount);
   }, 0);
   const incomeTotal = itemsByType.income.reduce((sum, item) => {
     if (!isValidMoneyText(item.amount, selectedAccount?.currency)) return sum;
@@ -493,7 +499,12 @@ export function useTransactionForm({
   }, 0);
   const paymentReconciliation = reconcileTransactionPayments({
     currency: selectedAccount?.currency,
-    itemAmounts: allDisplayItems.map((item) => item.amount),
+    itemAmounts: allDisplayItems
+      .filter((item) => !isDiscountItem(item))
+      .map((item) => item.amount),
+    discountAmounts: allDisplayItems
+      .filter(isDiscountItem)
+      .map((item) => item.amount),
     payments: paymentFields.payments,
   });
   const hasValidItems =
@@ -1174,6 +1185,9 @@ export function useTransactionForm({
         amount: item.amount,
         categoryType: getNormalCategoryType(
           categoryById.get(item.categoryId)?.type,
+        ),
+        isDiscount: isDiscountSystemKey(
+          categoryById.get(item.categoryId)?.systemKey,
         ),
       })),
       payments: paymentFields.submittedPayments,

@@ -8,10 +8,10 @@ import {
   formatStepCurrencyAmount,
   summarizeStepReceiptTotals,
 } from "../transactionStepFlowFormat";
-import { planReceiptTotalChange } from "./receiptTotalTax";
+import { planReceiptTotalChange } from "./receiptTotalAdjustment";
 
 /**
- * 点合计改成小票实付金额（#1414）：差额记在「税费」明细上。
+ * 点合计改成小票实付金额：多出的记在「税费」明细上（#1414），少的记在「优惠抵扣」明细上（#835）。
  * 只在纯支出、没有退款 / 报销抵消的小票上可用。
  */
 export function useReceiptTotalEditor({
@@ -27,9 +27,15 @@ export function useReceiptTotalEditor({
   const [error, setError] = useState<string>();
   const currency = form.selectedAccount?.currency ?? "";
   const items = form.itemSummaries;
-  const taxCategory = categoryOptions.find(
-    (category) => category.systemKey === "consumption_tax",
-  );
+  const categoryBySystemKey = {
+    consumption_tax: categoryOptions.find(
+      (category) => category.systemKey === "consumption_tax",
+    ),
+    discount: categoryOptions.find(
+      (category) => category.systemKey === "discount",
+    ),
+  };
+  const taxCategory = categoryBySystemKey.consumption_tax;
   const totals = summarizeStepReceiptTotals(items);
   const editable =
     !readOnly &&
@@ -45,7 +51,9 @@ export function useReceiptTotalEditor({
   }
 
   function confirm(total: string) {
-    const change = planReceiptTotalChange(items, total, currency);
+    const change = planReceiptTotalChange(items, total, currency, {
+      discountAvailable: !!categoryBySystemKey.discount,
+    });
     if (change.kind === "tooSmall") {
       setError(
         m.receiptTotalTooSmall(
@@ -54,12 +62,15 @@ export function useReceiptTotalEditor({
       );
       return;
     }
-    if (change.kind === "add" && taxCategory) {
-      form.addItem(taxCategory.id, change.amount, null, null, null);
-    } else if (change.kind === "update") {
-      form.updateItem(change.itemId, { amount: change.amount });
-    } else if (change.kind === "remove") {
-      form.removeItem(change.itemId);
+    for (const step of change.steps) {
+      if (step.kind === "add") {
+        const category = categoryBySystemKey[step.systemKey];
+        if (category) form.addItem(category.id, step.amount, null, null, null);
+      } else if (step.kind === "update") {
+        form.updateItem(step.itemId, { amount: step.amount });
+      } else {
+        form.removeItem(step.itemId);
+      }
     }
     close();
   }

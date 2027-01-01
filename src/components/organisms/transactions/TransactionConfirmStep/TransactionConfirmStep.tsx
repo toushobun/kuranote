@@ -106,11 +106,21 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
       totals.linkedRefundTotal -
       totals.linkedReimbursementTotal,
   );
-  const breakdown = [
+  const breakdown: {
+    label: string;
+    amount: number;
+    color?: string;
+    negative?: boolean;
+  }[] = [
     {
       label: m.totalBreakdown.expense,
-      amount: totals.expenseTotal,
+      amount: totals.grossExpenseTotal,
       color: expenseAmountColor,
+    },
+    {
+      label: m.totalBreakdown.discount,
+      amount: totals.discountTotal,
+      negative: true,
     },
     {
       label: m.totalBreakdown.income,
@@ -250,6 +260,7 @@ export function TransactionConfirmStep(props: TransactionConfirmStepProps) {
                           <Box component="span" sx={{ color: part.color }}>
                             {part.label}
                           </Box>{" "}
+                          {part.negative && "−"}
                           {format(part.amount)}
                         </Box>
                       </Fragment>

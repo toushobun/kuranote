@@ -44,6 +44,7 @@ export const KURA_ITEM_ICON_NAMES = [
   "contact-lens",
   "convenience-store",
   "cosmetics",
+  "coupon",
   "credit-card",
   "curry",
   "default",

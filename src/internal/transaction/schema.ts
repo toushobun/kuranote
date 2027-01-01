@@ -551,9 +551,15 @@ function addSameAccountTransferIssue(context: z.RefinementCtx) {
 }
 
 const transactionItemRequestSchema = z.object({
-  amount: z.number().nonnegative().refine(hasValidMoneyPrecision, {
-    message: transactionErrorCodes.amountInvalid,
-  }),
+  amount: z
+    .number()
+    .nonnegative()
+    .refine(hasValidMoneyPrecision, {
+      message: transactionErrorCodes.amountInvalid,
+    })
+    .describe(
+      "明细金额。「优惠抵扣」分类也传正数（抵扣了多少），保存后从支出里减去。",
+    ),
   categoryId: z.string().uuid(),
   id: z.string().uuid().optional(),
   refundedItemId: z.string().uuid().optional(),

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TransactionListItem } from "types/transactions";
 
 import {
+  toEntryItemAmount,
   addTransactionAmount,
   composeTransactionDateTimeLocalValue,
   createTransactionAmountSummary,
@@ -494,5 +495,12 @@ describe("transactions utils", () => {
   it("闰年 2 月 29 日合法，平年 2 月 29 日不合法", () => {
     expect(isDateText("2024-02-29")).toBe(true);
     expect(isDateText("2026-02-29")).toBe(false);
+  });
+});
+
+describe("toEntryItemAmount", () => {
+  it("优惠抵扣在库里的负数转成正数，其他金额不变（#835）", () => {
+    expect(toEntryItemAmount("-2000.00")).toBe("2000.00");
+    expect(toEntryItemAmount("800")).toBe("800");
   });
 });

@@ -45,6 +45,7 @@ export const flowMessages = {
   // 合计下方的小字，各项之间用「 · 」分隔。
   totalBreakdown: {
     expense: "支出",
+    discount: "优惠",
     income: "收入",
     refunded: "已退款",
     reimbursed: "已报销",

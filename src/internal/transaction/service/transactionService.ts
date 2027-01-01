@@ -1,4 +1,7 @@
-import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
+import {
+  isDiscountSystemKey,
+  isRootExpenseSystemKey,
+} from "utils/categorySystemKeys";
 import {
   transactionLinkCandidatePageInputSchema,
   type TransactionLinkCandidatePageInput,
@@ -440,15 +443,18 @@ export function createTransactionService({
       ledgerId: input.ledgerId,
       userId,
     });
-    const categoryTypeById = new Map(
-      categories.map((category) => [category.id, category.type]),
+    const categoryById = new Map(
+      categories.map((category) => [category.id, category]),
     );
 
     const result = validateTransactionPayments({
       accountOptions: input.accountOptions,
       items: input.items.map((item) => ({
         amount: item.amount,
-        categoryType: categoryTypeById.get(item.categoryId) ?? null,
+        categoryType: categoryById.get(item.categoryId)?.type ?? null,
+        isDiscount: isDiscountSystemKey(
+          categoryById.get(item.categoryId)?.system_key,
+        ),
       })),
       payments: input.payments,
     });
