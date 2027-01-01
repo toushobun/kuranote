@@ -12,6 +12,7 @@ import { EditTransactionDirtyProvider } from "organisms/transactions/EditTransac
 import { flowFixture } from "test/mocks/transactionStepFlow";
 import { ReceiptCreationTestProviders } from "test/receiptCreation";
 import { pressItemAmountKey } from "test/transactionAmountDrawer";
+import { themeColorTokens } from "theme/themeColorTokens";
 import type { TransferEditInitialValues } from "types/transactions";
 
 import { TransferReceipt } from "./TransferReceipt";
@@ -101,6 +102,19 @@ describe("TransferReceipt", () => {
     ).toHaveAttribute("data-invalid", "true");
     click("请选择转入账户");
     expect(screen.getByRole("radiogroup", { name: "收支账户" })).toBeVisible();
+  });
+
+  it("已选账户名按持有人个性色显示", () => {
+    setup({ initialValues: editValues });
+    expect(
+      within(screen.getByRole("button", { name: /^更换转出账户：/ })).getByText(
+        "现金",
+        { selector: "p" },
+      ),
+    ).toHaveStyle({
+      color: themeColorTokens.jade.accountText,
+      fontWeight: "700",
+    });
   });
 
   it("跨币种缺少到账金额时点保存才标红，换回同币种后提示消失", async () => {

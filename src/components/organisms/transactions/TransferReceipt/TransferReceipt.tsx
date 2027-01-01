@@ -23,6 +23,7 @@ import { ReceiptSubmitButton } from "organisms/transactions/ReceiptParts/Receipt
 import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import { ReceiptTimeButton } from "organisms/transactions/ReceiptParts/ReceiptTimeButton";
 import { sumAmountTexts } from "organisms/transactions/TransactionForm/TransactionForm.utils";
+import { accountColorTextSx } from "theme/accountColorTextSx";
 import { designTokens } from "theme/theme";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import type {
@@ -452,7 +453,12 @@ function TransferAccountSide({
         variant="body2"
         sx={[
           nameSx,
-          !account && { color: "text.disabled", fontWeight: 600 },
+          account
+            ? accountColorTextSx(account.color)
+            : {
+                color: "text.disabled",
+                fontWeight: 600,
+              },
           error && { color: "error.main" },
         ]}
       >
