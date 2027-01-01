@@ -50,17 +50,21 @@ export const changePasswordRequestSchema = z
     token: z
       .string()
       .trim()
-      .regex(/^\d{6}$/, { error: passwordChangeMessages.otpFormatInvalid }),
+      .regex(/^\d{6}$/, {
+        error: () => passwordChangeMessages.otpFormatInvalid,
+      }),
     password: z
       .string()
-      .max(passwordMaxLength, { error: passwordChangeMessages.passwordTooLong })
+      .max(passwordMaxLength, {
+        error: () => passwordChangeMessages.passwordTooLong,
+      })
       .refine(isValidRegisterPassword, {
-        error: passwordChangeMessages.weakPassword,
+        error: () => passwordChangeMessages.weakPassword,
       }),
     passwordConfirm: z.string(),
   })
   .refine((input) => input.password === input.passwordConfirm, {
-    error: passwordChangeMessages.passwordMismatch,
+    error: () => passwordChangeMessages.passwordMismatch,
     path: ["passwordConfirm"],
   });
 

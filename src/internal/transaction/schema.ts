@@ -692,15 +692,15 @@ export const updateBalanceAdjustmentRequestSchema = z
   .object({
     transactionRecordId: z
       .string()
-      .uuid(balanceAdjustmentErrorMessages.invalid),
+      .uuid({ error: () => balanceAdjustmentErrorMessages.invalid }),
     transactionAt: z.string().datetime({
       offset: true,
-      message: balanceAdjustmentErrorMessages.dateInvalid,
+      error: () => balanceAdjustmentErrorMessages.dateInvalid,
     }),
     note: z
       .string()
       .trim()
-      .max(2000, balanceAdjustmentErrorMessages.noteTooLong)
+      .max(2000, { error: () => balanceAdjustmentErrorMessages.noteTooLong })
       .nullable(),
   })
   .strict();
@@ -723,8 +723,12 @@ export function parseUpdateBalanceAdjustmentForm(formData: FormData) {
 }
 
 export const createBalanceAdjustmentSchema = z.object({
-  ledgerId: z.string().uuid(balanceAdjustmentErrorMessages.invalid),
-  accountId: z.string().uuid(balanceAdjustmentErrorMessages.invalid),
+  ledgerId: z
+    .string()
+    .uuid({ error: () => balanceAdjustmentErrorMessages.invalid }),
+  accountId: z
+    .string()
+    .uuid({ error: () => balanceAdjustmentErrorMessages.invalid }),
   signedDelta: z
     .number()
     .finite()
@@ -733,15 +737,15 @@ export const createBalanceAdjustmentSchema = z.object({
         value !== 0 &&
         Math.abs(value) < 1e12 &&
         /^-?\d+(\.\d{1,2})?$/.test(String(value)),
-      balanceAdjustmentErrorMessages.amountInvalid,
+      { error: () => balanceAdjustmentErrorMessages.amountInvalid },
     ),
   transactionAt: z.string().datetime({
     offset: true,
-    message: balanceAdjustmentErrorMessages.dateInvalid,
+    error: () => balanceAdjustmentErrorMessages.dateInvalid,
   }),
   note: z
     .string()
-    .max(2000, balanceAdjustmentErrorMessages.noteTooLong)
+    .max(2000, { error: () => balanceAdjustmentErrorMessages.noteTooLong })
     .nullable(),
 });
 export type CreateBalanceAdjustmentInput = z.infer<

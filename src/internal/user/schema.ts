@@ -33,25 +33,27 @@ const httpsUrlSchema = z
   .string()
   .trim()
   .url()
-  .refine(isHttpsUrl, { message: userErrorMessages.avatarUrlHttpsRequired });
+  .refine(isHttpsUrl, {
+    error: () => userErrorMessages.avatarUrlHttpsRequired,
+  });
 const transactionColorSchemeSchema = z.enum(transactionColorSchemes, {
-  error: userErrorMessages.transactionColorSchemeInvalid,
+  error: () => userErrorMessages.transactionColorSchemeInvalid,
 });
 const themeKeySchema = z.enum(userThemeKeys, {
-  error: userErrorMessages.themeKeyInvalid,
+  error: () => userErrorMessages.themeKeyInvalid,
 });
 
 const pickerColumnsSchema = z.literal([...pickerColumnOptions], {
-  error: userErrorMessages.pickerColumnsInvalid,
+  error: () => userErrorMessages.pickerColumnsInvalid,
 });
 const pickerFrequentCountSchema = z
-  .number({ error: userErrorMessages.pickerFrequentCountInvalid })
-  .int({ error: userErrorMessages.pickerFrequentCountInvalid })
+  .number({ error: () => userErrorMessages.pickerFrequentCountInvalid })
+  .int({ error: () => userErrorMessages.pickerFrequentCountInvalid })
   .min(pickerFrequentCountRange.min, {
-    error: userErrorMessages.pickerFrequentCountInvalid,
+    error: () => userErrorMessages.pickerFrequentCountInvalid,
   })
   .max(pickerFrequentCountRange.max, {
-    error: userErrorMessages.pickerFrequentCountInvalid,
+    error: () => userErrorMessages.pickerFrequentCountInvalid,
   });
 
 export const updateUserProfileRequestSchema = z
@@ -84,7 +86,7 @@ export const updateUserProfileRequestSchema = z
       input.recommendedAccountCount !== undefined ||
       input.homeGreetingEnabled !== undefined ||
       input.homeGreetingHolidayCountries !== undefined,
-    { message: userErrorMessages.profileUpdateRequired },
+    { error: () => userErrorMessages.profileUpdateRequired },
   );
 
 export const userProfileResponseSchema = z.object({
@@ -204,15 +206,19 @@ export function parseThemeKeyForm(formData: FormData) {
 
 const updateDisplayNameFormSchema = z.object({
   displayName: z
-    .string({ error: userErrorMessages.displayNameRequired })
+    .string({ error: () => userErrorMessages.displayNameRequired })
     .trim()
-    .min(1, { error: userErrorMessages.displayNameRequired })
-    .max(displayNameMaxLength, { error: userErrorMessages.displayNameTooLong }),
+    .min(1, { error: () => userErrorMessages.displayNameRequired })
+    .max(displayNameMaxLength, {
+      error: () => userErrorMessages.displayNameTooLong,
+    }),
   syncLedgerIds: z
     .array(
-      z.string().uuid({ error: userErrorMessages.displayNameLedgerInvalid }),
+      z
+        .string()
+        .uuid({ error: () => userErrorMessages.displayNameLedgerInvalid }),
     )
-    .max(100, { error: userErrorMessages.displayNameLedgerInvalid }),
+    .max(100, { error: () => userErrorMessages.displayNameLedgerInvalid }),
 });
 
 export function parseUpdateDisplayNameForm(formData: FormData) {

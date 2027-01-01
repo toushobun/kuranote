@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 /**
  * 文案要在用到时才取（#1148）：模块加载时就取好的文案，切换语言后不会跟着变。
- * 模块加载期间 translate 的结果都带上标记，加载完后再读一遍各模块导出的对象和数组，
+ * 模块加载期间 translate 的结果都带上标记，加载完后再读一遍各模块导出的对象和数组（组件本身不执行），
  * 读到带标记的文字就是加载时取好的。
  */
 const loadMarker = "⟪load⟫";
@@ -40,10 +40,10 @@ vi.mock("./translate", async (importOriginal) => {
 });
 
 const modules = import.meta.glob<Record<string, unknown>>([
-  "/src/**/*.ts",
-  "/app/**/*.ts",
-  "!/src/**/*.test.ts",
-  "!/src/**/*.stories.ts",
+  "/src/**/*.{ts,tsx}",
+  "/app/**/*.{ts,tsx}",
+  "!/**/*.test.{ts,tsx}",
+  "!/**/*.stories.{ts,tsx}",
   "!/src/**/*.d.ts",
   "!/src/i18n/**",
   "!/src/test/**",

@@ -14,7 +14,7 @@ const inviteRoleSchema = z.enum(ledgerInviteRoles);
 
 export const acceptLedgerInviteRequestSchema = z.object({
   token: z.string().refine(isValidLedgerInviteToken, {
-    message: ledgerInviteSchemaErrorMessages.tokenInvalid,
+    error: () => ledgerInviteSchemaErrorMessages.tokenInvalid,
   }),
 });
 

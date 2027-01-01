@@ -214,10 +214,18 @@ const undoSummaryRowSchema = z.object({
 });
 
 const undoBusinessErrorMessages = {
-  import_job_not_finished: importJobMessages.undoNotFinished,
-  import_job_not_found: importJobMessages.notFound,
-  import_undo_account_archived: importJobMessages.undoAccountArchived,
-  import_undo_expired: importJobMessages.undoExpired,
+  get import_job_not_finished() {
+    return importJobMessages.undoNotFinished;
+  },
+  get import_job_not_found() {
+    return importJobMessages.notFound;
+  },
+  get import_undo_account_archived() {
+    return importJobMessages.undoAccountArchived;
+  },
+  get import_undo_expired() {
+    return importJobMessages.undoExpired;
+  },
 } as const;
 type UndoBusinessErrorCode = keyof typeof undoBusinessErrorMessages;
 const selectPageSize = 1000;
