@@ -10,6 +10,7 @@ const meta = {
   args: {
     fieldLabel: "记录图标",
     inputName: "recordIcon",
+    searchPlaceholder: "例如：咖啡、电车",
     value: "☕",
     onChange: () => {},
     groups: [

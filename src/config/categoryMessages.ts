@@ -87,3 +87,8 @@ export const categoryBatchDeleteMessages = {
   skipped: (count: number) => `${count} 个小分类已经被删除`,
   unit: "个小分类",
 } as const;
+
+/** 分类图标选择。 */
+export const categoryIconFieldMessages = {
+  searchPlaceholder: "例如：啤酒、宠物、房租",
+} as const;

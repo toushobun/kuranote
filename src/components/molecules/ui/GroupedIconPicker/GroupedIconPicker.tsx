@@ -1,21 +1,26 @@
 "use client";
 
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import ButtonBase from "@mui/material/ButtonBase";
-import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
+import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useId, useState } from "react";
 
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
+import { KeyboardAwareDialog } from "molecules/ui/KeyboardAwareDialog/KeyboardAwareDialog";
+import { SearchNoResults } from "molecules/ui/SearchNoResults";
 import { useBackLayer } from "molecules/ui/UnsavedChangesDialog/BackLayerScope";
 import { designTokens } from "theme/theme";
 import {
+  filterItemIconOptionsByQuery,
   getItemIconLabel,
   type ItemIconGroup,
   type ItemIconOption,
@@ -28,6 +33,7 @@ export type GroupedIconPickerProps = {
   inputName: string;
   onChange: (icon: string) => void;
   options: readonly ItemIconOption[];
+  searchPlaceholder: string;
   value: string;
 };
 
@@ -37,17 +43,25 @@ export function GroupedIconPicker({
   inputName,
   onChange,
   options,
+  searchPlaceholder,
   value,
 }: GroupedIconPickerProps) {
   const id = useId();
   const [draftValue, setDraftValue] = useState<string | null>(null);
-  const sections = groups.map((group) => ({
-    ...group,
-    options: options.filter((option) => option.groupId === group.id),
-  }));
-  const canConfirm = sections.some((group) =>
-    group.options.some((option) => option.icon === draftValue),
-  );
+  const [query, setQuery] = useState("");
+  const isSearching = query.trim().length > 0;
+  const matchedOptions = filterItemIconOptionsByQuery(options, query);
+  const sections = groups
+    .map((group) => ({
+      ...group,
+      options: matchedOptions.filter((option) => option.groupId === group.id),
+    }))
+    .filter((group) => !isSearching || group.options.length > 0);
+  const canConfirm = options.some((option) => option.icon === draftValue);
+  const openPicker = () => {
+    setQuery("");
+    setDraftValue(value);
+  };
   const closePicker = () => setDraftValue(null);
   useBackLayer(draftValue !== null, closePicker, 1);
 
@@ -77,7 +91,7 @@ export function GroupedIconPicker({
           </Box>
           <Button
             aria-haspopup="dialog"
-            onClick={() => setDraftValue(value)}
+            onClick={openPicker}
             type="button"
             variant="outlined"
             sx={{ flexShrink: 0 }}
@@ -86,7 +100,7 @@ export function GroupedIconPicker({
           </Button>
         </Stack>
       </Stack>
-      <Dialog
+      <KeyboardAwareDialog
         fullWidth
         maxWidth="sm"
         slotProps={{ paper: { sx: { maxHeight: "70dvh" } } }}
@@ -95,7 +109,28 @@ export function GroupedIconPicker({
         aria-labelledby={`${id}-title`}
       >
         <DialogTitle id={`${id}-title`}>选择图标</DialogTitle>
+        <Box sx={{ px: 3, pb: 2 }}>
+          <TextField
+            fullWidth
+            label="搜索图标"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={searchPlaceholder}
+            size="small"
+            slotProps={{
+              htmlInput: { enterKeyHint: "search" },
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchRoundedIcon />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            value={query}
+          />
+        </Box>
         <DialogContent dividers>
+          {isSearching && sections.length === 0 && <SearchNoResults />}
           <Stack spacing={2.5}>
             {sections.map((group, index) => (
               <Box
@@ -197,7 +232,7 @@ export function GroupedIconPicker({
             </PrimaryActionButton>
           </Stack>
         </DialogActions>
-      </Dialog>
+      </KeyboardAwareDialog>
     </>
   );
 }

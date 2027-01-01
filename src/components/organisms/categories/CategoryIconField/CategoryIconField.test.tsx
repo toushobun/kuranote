@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 const foodGroupIconCount = categoryIconGroups.find(
-  (group) => group.id === "food",
+  (group) => group.id === "foodDrink",
 )?.options.length;
 
 describe("CategoryIconField", () => {
@@ -37,10 +37,9 @@ describe("CategoryIconField", () => {
     expect(
       findKuraItemIcon(screen.getByRole("dialog"), "dining"),
     ).toBeVisible();
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
-        name: `餐饮 ${foodGroupIconCount}个图标`,
+        name: `食物饮料 ${foodGroupIconCount}个图标`,
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "选择咖啡图标" })).toBeVisible();
@@ -51,6 +50,20 @@ describe("CategoryIconField", () => {
     fireEvent.click(screen.getByRole("button", { name: "确定" }));
 
     expect(onChange).toHaveBeenCalledWith("coffee");
+  });
+
+  it("可用关键词搜索分类图标", () => {
+    render(<CategoryIconField onChange={vi.fn()} value="noodles" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "选择图标" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "搜索图标" }), {
+      target: { value: "居酒屋" },
+    });
+
+    expect(screen.getByRole("button", { name: "选择啤酒图标" })).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "选择面条图标" }),
+    ).not.toBeInTheDocument();
   });
 
   it("取消选择时保留原图标", () => {
