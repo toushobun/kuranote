@@ -5,6 +5,7 @@ import CameraAltRoundedIcon from "@mui/icons-material/CameraAltRounded";
 import EventRepeatRoundedIcon from "@mui/icons-material/EventRepeatRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import WbSunnyRoundedIcon from "@mui/icons-material/WbSunnyRounded";
+import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import Stack from "@mui/material/Stack";
@@ -22,6 +23,8 @@ import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
 import { DashboardMonthSummaryCard } from "organisms/dashboard/DashboardMonthSummaryCard/DashboardMonthSummaryCard";
+import { DashboardRecurringReminders } from "organisms/dashboard/DashboardRecurringReminders/DashboardRecurringReminders";
+import { useQueuedRecurringOccurrenceKeys } from "organisms/recurring/useQueuedRecurringOccurrences";
 import { DashboardRecentTransactions } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
 import { ListBatchDeleteControls } from "organisms/listSelection/ListBatchDeleteControls";
 import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteScope";
@@ -43,6 +46,10 @@ import type {
   LedgerSetupWizardLauncherActions,
 } from "types/ledgers";
 import { formatAmount } from "utils/accounts";
+import {
+  recurringOccurrenceKey,
+  type RecurringReminder,
+} from "utils/recurring/recurringPending";
 
 import {
   dashboardContentFrameSx,
@@ -64,6 +71,8 @@ const activeIconBackground = "var(--user-theme-bottom-nav-active-bg)";
 const inactiveIconBackground = "var(--user-theme-segment-bg)";
 
 type QuickAction = {
+  /** 右上角的数字（定期记账的待记笔数）。 */
+  badge?: number;
   href?: string;
   /** 拍照记账（#1420）。 */
   onPhotoSelect?: (file: File) => void;
@@ -82,6 +91,8 @@ type DashboardTemplateProps = {
   /** 没有已完成账本时的创建中账本；有已完成账本时不读取，为 null。 */
   setupInProgress?: LedgerSetupInProgressSummary | null;
   setupWizardActions: LedgerSetupWizardLauncherActions;
+  /** 到期待记的定期记账；没有账本或没有记账权限时为空。 */
+  recurringReminders?: readonly RecurringReminder[];
 };
 
 export function DashboardTemplate({
@@ -90,6 +101,7 @@ export function DashboardTemplate({
   greeting = null,
   setupInProgress = null,
   setupWizardActions,
+  recurringReminders = [],
 }: DashboardTemplateProps) {
   const { accountSummaries, monthLabel, monthSummary, recentTransactions } =
     data;
@@ -98,6 +110,12 @@ export function DashboardTemplate({
   const continueSetup = hasLedger ? null : setupInProgress;
   const setupWizard = useLedgerSetupWizardLauncher(setupWizardActions);
   const router = useRouter();
+  // 本机还在上传的那笔先不算待记账。
+  const queuedKeys = useQueuedRecurringOccurrenceKeys();
+  const reminders = recurringReminders.filter(
+    (item) =>
+      !queuedKeys.has(recurringOccurrenceKey(item.entryId, item.dueDate)),
+  );
   // 删除后重新读取首页。
   const batchDelete = useTransactionBatchDelete({
     deleteAction: deleteTransactionsAction,
@@ -124,6 +142,8 @@ export function DashboardTemplate({
         }
       />
 
+      <DashboardRecurringReminders reminders={reminders} />
+
       <DashboardMonthSummaryCard
         accounts={accountSummaries}
         hasLedger={hasLedger}
@@ -131,7 +151,10 @@ export function DashboardTemplate({
         onCreateLedger={(event) => setupWizard.openWizard("create", event)}
       />
 
-      <DashboardQuickActions hasLedger={hasLedger} />
+      <DashboardQuickActions
+        hasLedger={hasLedger}
+        recurringPendingCount={reminders.length}
+      />
 
       {/* 首页没有多选入口（#1387）。 */}
       <ListBatchDeleteScope batchDelete={batchDelete} selectable={false}>
@@ -491,10 +514,17 @@ function QuickActionLink({
 }
 
 /** 首页的快捷入口（定期记账、拍照记账…）；加载画面里也直接显示。 */
-export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
+export function DashboardQuickActions({
+  hasLedger,
+  recurringPendingCount = 0,
+}: {
+  hasLedger: boolean;
+  recurringPendingCount?: number;
+}) {
   const router = useRouter();
   const actions: QuickAction[] = [
     {
+      badge: recurringPendingCount,
       href: routePaths.recurring,
       icon: <EventRepeatRoundedIcon fontSize="small" />,
       id: "recurring-entry",
@@ -555,19 +585,25 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
             }}
           >
             <Stack spacing={0.5} sx={{ alignItems: "center" }}>
-              <IconBadge
-                size="sm"
-                sx={{
-                  backgroundColor: isActive
-                    ? activeIconBackground
-                    : inactiveIconBackground,
-                  color: isActive ? actionText : secondaryText,
-                  height: 28,
-                  width: 28,
-                }}
+              <Badge
+                badgeContent={action.badge}
+                color="error"
+                sx={quickActionBadgeSx}
               >
-                {action.icon}
-              </IconBadge>
+                <IconBadge
+                  size="sm"
+                  sx={{
+                    backgroundColor: isActive
+                      ? activeIconBackground
+                      : inactiveIconBackground,
+                    color: isActive ? actionText : secondaryText,
+                    height: 28,
+                    width: 28,
+                  }}
+                >
+                  {action.icon}
+                </IconBadge>
+              </Badge>
               <Typography sx={{ ...typographyStyles.button, fontSize: 11 }}>
                 {action.label}
               </Typography>
@@ -598,3 +634,14 @@ export function DashboardQuickActions({ hasLedger }: { hasLedger: boolean }) {
 }
 
 const photoActionSx = { cursor: "pointer", display: "block" };
+
+const quickActionBadgeSx = {
+  "& .MuiBadge-badge": {
+    border: "2px solid var(--user-theme-card-bg)",
+    fontSize: 10,
+    fontWeight: 800,
+    height: 18,
+    minWidth: 18,
+    px: 0.5,
+  },
+} as const;

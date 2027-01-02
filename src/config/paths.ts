@@ -407,14 +407,18 @@ export function recurringPendingEntryHref({
   dueDate,
   method,
   recurringEntryId,
+  returnTo,
 }: {
   dueDate: string;
   method: TransactionEntryMethod;
   recurringEntryId: string;
+  /** 关闭或保存记一笔后回到的页面。 */
+  returnTo?: string | null;
 }) {
   return routeWithQuery(routePaths.transactionsNew, {
     [transactionEntryMethodParam]: method === "merchant" ? null : method,
     [recurringEntryParam]: recurringEntryId,
     [recurringDueDateParam]: dueDate,
+    returnTo,
   });
 }

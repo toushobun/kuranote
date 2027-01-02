@@ -15,6 +15,7 @@ import { getUserThemeCssVariables } from "theme/userThemeCssVariables";
 import type { UserThemeKey } from "theme/userThemeTokens";
 import type { DashboardViewData } from "types/dashboard";
 import type { LedgerSetupInProgressSummary } from "types/ledgers";
+import type { RecurringReminder } from "utils/recurring/recurringPending";
 
 import { DashboardTemplate } from "./Dashboard";
 
@@ -42,10 +43,30 @@ const setupInProgress: LedgerSetupInProgressSummary = {
 };
 const setupWizardActions = createLedgerSetupWizardLauncherStoryActions();
 
+const recurringReminders: RecurringReminder[] = [
+  ["电费", "東京電力", null, "2026-12-27"],
+  ["秋爽保险", "保险", 3000, "2026-12-28"],
+  ["水费", "東京都水道局", null, "2026-12-29"],
+].map(([title, merchant, amount, dueDate], index) => ({
+  amount: amount as number | null,
+  avatar: {
+    iconUrl: null,
+    kind: "merchant",
+    name: merchant as string,
+    toneKey: merchant as string,
+  },
+  currency: "JPY",
+  dueDate: dueDate as string,
+  entryId: `00000000-0000-4000-8000-00000000010${index}`,
+  method: "merchant",
+  title: title as string,
+}));
+
 function renderWithTheme(
   themeKey: UserThemeKey,
   data: DashboardViewData = dashboardData,
   continueSetup: LedgerSetupInProgressSummary | null = null,
+  reminders: RecurringReminder[] = [],
 ) {
   return function ThemedDashboardTemplate() {
     return (
@@ -55,6 +76,7 @@ function renderWithTheme(
       >
         <DashboardTemplate
           data={data}
+          recurringReminders={reminders}
           deleteTransactionsAction={storyDeleteTransactions}
           setupInProgress={continueSetup}
           setupWizardActions={
@@ -103,6 +125,16 @@ export const Default: Story = {
 export const WithRecentTransactions: Story = {
   name: "近期记录 / 可左滑复制、删除",
   render: renderWithTheme("amberWarmth", recentDashboardData),
+};
+
+export const WithRecurringReminders: Story = {
+  name: "定期记账待记账",
+  render: renderWithTheme(
+    "amberWarmth",
+    recentDashboardData,
+    null,
+    recurringReminders,
+  ),
 };
 
 export const LavenderDream: Story = {
