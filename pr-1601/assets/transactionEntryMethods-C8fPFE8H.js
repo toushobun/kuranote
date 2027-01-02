@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";var t,n,r=e((()=>{t=[{id:`merchant`},{id:`transfer`},{id:`template`,disabled:!0},{id:`photo`},{id:`scheduled`,disabled:!0}],n=[`expense`,`income`,`refund`,`reimbursement`]}));export{t as n,n as r,r as t};

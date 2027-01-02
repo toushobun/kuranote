@@ -1,2 +1,0 @@
-import{c as e,i as t}from"./preload-helper-D2yxXLVK.js";import{t as n}from"./react-DAMDAfNa.js";import{t as r}from"./jsx-runtime-Dwpk6tgA.js";import{n as i,t as a}from"./PageRefreshingIndicator-Dl-I6h4N.js";function o(){return(0,c.useContext)(l)?(0,s.jsx)(a,{placement:`inline`}):null}var s,c,l,u=t((()=>{s=r(),c=e(n()),i(),l=(0,c.createContext)(!1),o.__docgenInfo={description:`页面标题旁的「获取最新信息」：右上角已经有按钮的页面（明细、统计）放在标题右边，
-不盖住按钮。只在先显示上次内容时出现。`,methods:[],displayName:`PageRefreshingStatus`}}));export{u as n,o as t};
