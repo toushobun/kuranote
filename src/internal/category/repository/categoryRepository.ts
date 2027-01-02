@@ -20,6 +20,7 @@ import {
   findRpcBusinessError,
   type RpcErrorLike,
 } from "internal/shared/supabase/rpcError";
+import { getCategoryDisplayName } from "utils/categorySystemKeys";
 
 export type CategoryScope = {
   ledgerId: string;
@@ -220,7 +221,7 @@ function toCategoryData(row: CategoryRow): CategoryData {
     created_at: row.created_at,
     icon_name: row.icon_name,
     id: row.id,
-    name: row.name,
+    name: getCategoryDisplayName(row),
     parent_id: row.parent_id,
     sort_order: row.sort_order,
     system_key: row.system_key,
@@ -233,7 +234,7 @@ function toCategorySummary(row: CategorySummaryRow): CategorySummary {
     ...(row.system_key ? { system_key: row.system_key } : {}),
     icon_name: row.icon_name,
     id: row.id,
-    name: row.name,
+    name: getCategoryDisplayName(row),
     parent_id: row.parent_id,
     type: row.type,
   };

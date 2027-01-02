@@ -105,20 +105,20 @@ set local role authenticated;
 select results_eq(
     $$select label, income, expense, transaction_count from pg_temp.group_summaries('category')$$,
     $$values ('午餐', 0::numeric, 1200::numeric, 1),
-             ('未知小分类', 0::numeric, 0::numeric, 1)$$,
-    '无筛选按小分类：转账、余额调整不进入「未知小分类」，普通明细缺分类时该组仍在'
+             (null::text, 0::numeric, 0::numeric, 1)$$,
+    '无筛选按小分类：转账、余额调整不进入「未知小分类」，普通明细缺分类时该组仍在（名称由应用补上）'
 );
 select results_eq(
     $$select label, income, expense, transaction_count from pg_temp.group_summaries('parentCategory')$$,
-    $$values ('未知大分类', 0::numeric, 0::numeric, 1),
-             ('餐饮', 0::numeric, 1200::numeric, 1)$$,
-    '无筛选按大分类：转账、余额调整不进入「未知大分类」，普通明细缺分类时该组仍在'
+    $$values ('餐饮', 0::numeric, 1200::numeric, 1),
+             (null::text, 0::numeric, 0::numeric, 1)$$,
+    '无筛选按大分类：转账、余额调整不进入「未知大分类」，普通明细缺分类时该组仍在（名称由应用补上）'
 );
 
 -- 有筛选
 select results_eq(
     $$select label, expense, transaction_count from pg_temp.group_summaries('category', pg_temp.id(30))$$,
-    $$values ('午餐', 1200::numeric, 1), ('未知小分类', 0::numeric, 1)$$,
+    $$values ('午餐', 1200::numeric, 1), (null::text, 0::numeric, 1)$$,
     '筛选现金按小分类：同一账户的转账与余额调整也不进入分类组'
 );
 select is(
@@ -146,7 +146,7 @@ select results_eq(
 );
 select results_eq(
     $$select label, expense, transaction_count from pg_temp.group_summaries('merchant')$$,
-    $$values ('未知商家', 0::numeric, 2), ('食堂', 1200::numeric, 2)$$,
+    $$values ('食堂', 1200::numeric, 2), (null::text, 0::numeric, 2)$$,
     '按商家分组：转账与余额调整照常归入「未知商家」'
 );
 select is(

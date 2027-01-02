@@ -7289,29 +7289,29 @@ labeled as (
                 from public.merchant m
                 where m.id::text = g.key
                   and m.ledger_id = p_ledger_id
-            ), '未知商家')
+            ), null)
             when 'account' then coalesce((
                 select a.name
                 from public.account a
                 where a.id::text = g.key
                   and a.ledger_id = p_ledger_id
-            ), '未知账户')
+            ), null)
             when 'parentCategory' then coalesce((
                 select c.name
                 from public.category c
                 where c.id::text = g.key
                   and c.ledger_id = p_ledger_id
-            ), '未知大分类')
+            ), null)
             when 'category' then coalesce((
                 select c.name
                 from public.category c
                 where c.id::text = g.key
                   and c.ledger_id = p_ledger_id
-            ), '未知小分类')
-            when 'member' then coalesce(member_label.name, '未知成员')
+            ), null)
+            when 'member' then member_label.name
             -- 占位成员与正式成员一样显示名称。
             when 'holder' then case
-                when g.key = 'none' then '未指定持有人'
+                when g.key = 'none' then null
                 else coalesce(
                     member_label.name,
                     (
@@ -7319,17 +7319,10 @@ labeled as (
                         from public.ledger_placeholder_member p
                         where p.id::text = g.key
                           and p.ledger_id = p_ledger_id
-                    ),
-                    '未知持有人'
+                    )
                 )
             end
-            when 'specialStatus' then case g.key
-                when 'pending_reimbursement' then '待报销'
-                when 'reimbursed' then '已报销'
-                when 'reimbursement_surplus' then '核销结余'
-                else '未知状态'
-            end
-            else '未知分组'
+            else null
         end as label
     from grouped g
     left join lateral (

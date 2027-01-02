@@ -72,4 +72,13 @@ export const category = {
     skipped: "{count} subcategories were already deleted",
     unit: "subcategories",
   },
+  systemNames: {
+    special_income: "Special income",
+    refund: "Refund",
+    reimbursement: "Reimbursement",
+    system_expense: "System",
+    consumption_tax: "Tax",
+    discount: "Discounts & points",
+    transfer_fee: "Fees",
+  },
 } as const satisfies LocaleMessages["category"];

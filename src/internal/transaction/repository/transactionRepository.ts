@@ -48,6 +48,11 @@ import { toTransactionPaymentRpcPayload } from "internal/transaction/util/transa
 import { isThemeColorKey } from "theme/themeColorTokens";
 import { chunkArray } from "utils/collections";
 import { loadTransactionRecordLedgerRates } from "./transactionRecordRateRepository";
+import {
+  fillGroupSummaryLabels,
+  isCategoryGroupBy,
+} from "internal/transaction/util/groupSummaryLabels";
+import { isUuid } from "utils/formData";
 
 /** 单次 `in.(...)` 查询最多携带的记录 id 数：36 位 uuid × 100 ≈ 4KB，远低于网关 URL 上限。 */
 const itemQueryRecordIdChunkSize = 100;
@@ -158,6 +163,14 @@ export type TransactionRecordQuery = {
   recordIds?: string[];
   recordType: TransactionFilterRecordType | "normal";
   recordTypes?: ("normal" | "transfer" | "balance_adjustment")[];
+};
+
+/** 数据库返回的分组汇总：兜底名称、特殊状态名为 null，由 fillGroupSummaryLabels 补上（#1148）。 */
+type RawTransactionGroupSummaryRow = Omit<
+  TransactionGroupSummaryRow,
+  "group_label"
+> & {
+  group_label: string | null;
 };
 
 export type TransactionGroupSummaryRow = {
@@ -413,6 +426,37 @@ export function createSupabaseTransactionRepository(
   supabase: AuthenticatedSupabaseClient,
   logger: Logger,
 ): SupabaseTransactionRepository {
+  /** 分组里的系统分类（id → system_key），名称按界面语言显示（#1148）。 */
+  async function loadSystemCategoryKeys(
+    ledgerId: string,
+    categoryIds: string[],
+  ) {
+    const keys = new Map<string, string>();
+    // 缺分类的组键不是 uuid，不能拿去查。
+    const ids = categoryIds.filter(isUuid);
+    if (ids.length === 0) return keys;
+    const { data, error } = await supabase
+      .from("category")
+      .select("id, system_key")
+      .eq("ledger_id", ledgerId)
+      .in("id", ids)
+      .not("system_key", "is", null);
+    if (error) {
+      logger.error("[transaction] failed to load group system categories", {
+        databaseCode: error.code,
+        ledgerId,
+      });
+      throw toRepositoryError(
+        "transaction_group_summaries_load_failed",
+        transactionLoadErrorMessages.groupSummariesLoadFailed,
+      );
+    }
+    for (const row of data ?? []) {
+      if (row.system_key) keys.set(row.id, row.system_key);
+    }
+    return keys;
+  }
+
   /** 读取账本功能开关（特殊状态 / 多账户付款），账本不存在时视为未开启。 */
   async function loadLedgerFeatureEnabled(input: {
     column:
@@ -1303,7 +1347,17 @@ export function createSupabaseTransactionRepository(
           transactionLoadErrorMessages.groupSummariesLoadFailed,
         );
       }
-      return (data ?? []) as TransactionGroupSummaryRow[];
+      const rows = (data ?? []) as RawTransactionGroupSummaryRow[];
+      return fillGroupSummaryLabels(
+        input.groupBy,
+        rows,
+        isCategoryGroupBy(input.groupBy)
+          ? await loadSystemCategoryKeys(
+              input.ledgerId,
+              rows.map((row) => row.group_key),
+            )
+          : undefined,
+      );
     },
 
     async updateNormal(input) {

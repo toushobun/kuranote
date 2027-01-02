@@ -292,7 +292,7 @@ select is(
 select results_eq(
     $$select label, expense
       from pg_temp.group_summaries('holder', '2099-04-19', '2099-04-21')$$,
-    $$values ('奶奶', 600::numeric), ('未指定持有人', 800::numeric)$$,
+    $$values ('奶奶', 600::numeric), (null::text, 800::numeric)$$,
     '无持有人账户进入「未指定持有人」组；占位成员持有的账户正常分组并显示名称'
 );
 select results_eq(
@@ -320,7 +320,7 @@ select results_eq(
     $$values ('奶奶', 0::numeric, 600::numeric, -600::numeric),
              ('妻子', 0::numeric, 70000::numeric, -70000::numeric),
              ('我', 10000::numeric, 53000::numeric, -43000::numeric),
-             ('未指定持有人', 0::numeric, 800::numeric, -800::numeric)$$,
+             (null::text, 0::numeric, 800::numeric, -800::numeric)$$,
     '全月按持有人分组：每个持有人为名下账户的实际收付合计'
 );
 
