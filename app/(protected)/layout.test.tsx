@@ -31,6 +31,7 @@ vi.mock("internal/user/adapter/next/actions", () => ({
 }));
 
 import { defaultPickerPreferences } from "internal/user";
+import { LocaleCookieSync } from "organisms/settings/LocaleSettings/LocaleCookieSync";
 import ProtectedLayout from "./layout";
 
 function getShell(result: ReactElement<Record<string, unknown>>) {
@@ -95,5 +96,42 @@ describe("ProtectedLayout", () => {
     expect(shell.props.themeKey).toBe("amberWarmth");
     expect(shell.props.transactionColorScheme).toBe("expense_green_income_red");
     expect(shell.props.pickerPreferences).toEqual(defaultPickerPreferences);
+  });
+
+  function findLocaleSync(shell: ReactElement<Record<string, unknown>>) {
+    const children = shell.props.children as unknown[];
+    return children.find(
+      (child) => (child as ReactElement | null)?.type === LocaleCookieSync,
+    ) as ReactElement<{ locale: string }> | undefined;
+  }
+
+  it("账号里的语言和这次渲染的语言不同时同步 cookie", async () => {
+    mocks.getCurrentLedgerContext.mockResolvedValue({
+      currentLedger: null,
+      email: "user@example.com",
+      locale: "ja",
+    });
+
+    const result = (await ProtectedLayout({
+      children: <div>内容</div>,
+    })) as ReactElement<Record<string, unknown>>;
+
+    expect(findLocaleSync(getShell(result))?.props.locale).toBe("ja");
+  });
+
+  it("语言一致或账号没选过语言时不同步", async () => {
+    for (const locale of ["zh-CN", undefined]) {
+      mocks.getCurrentLedgerContext.mockResolvedValue({
+        currentLedger: null,
+        email: "user@example.com",
+        locale,
+      });
+
+      const result = (await ProtectedLayout({
+        children: <div>内容</div>,
+      })) as ReactElement<Record<string, unknown>>;
+
+      expect(findLocaleSync(getShell(result))).toBeUndefined();
+    }
   });
 });

@@ -22,9 +22,13 @@ vi.mock(
 vi.mock("organisms/settings/HomeGreetingSettings/HomeGreetingSettings", () => ({
   HomeGreetingSettings: () => <div>问候语设置</div>,
 }));
+vi.mock("organisms/settings/LocaleSettings/LocaleSettings", () => ({
+  LocaleSettings: () => <div>语言选择</div>,
+}));
 
 const updateThemeKeyAction = vi.fn();
 const updateHomeGreetingSettingsAction = vi.fn();
+const updateLocaleAction = vi.fn();
 const updateTransactionColorSchemeAction = vi.fn();
 
 afterEach(() => {
@@ -38,6 +42,7 @@ function renderSettingsPreferencesTemplate() {
     <SettingsPreferencesTemplate
       homeGreetingSettings={{ enabled: true, holidayCountries: ["CN"] }}
       updateHomeGreetingSettingsAction={updateHomeGreetingSettingsAction}
+      updateLocaleAction={updateLocaleAction}
       updateThemeKeyAction={updateThemeKeyAction}
       updateTransactionColorSchemeAction={updateTransactionColorSchemeAction}
     />,
@@ -63,7 +68,12 @@ describe("SettingsPreferencesTemplate", () => {
       within(container)
         .getAllByRole("button")
         .map((entry) => entry.textContent),
-    ).toEqual(["主题换装", "收支颜色", "首页问候语", "语言设置简体中文"]);
+    ).toEqual([
+      "主题换装",
+      "收支颜色",
+      "首页问候语",
+      "语言 / Language简体中文",
+    ]);
   });
 
   it("点击主题换装时展开主题选择器，再次点击时收起", () => {
@@ -119,14 +129,16 @@ describe("SettingsPreferencesTemplate", () => {
     expect(colorEntry).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("点击语言设置时显示准备中提示", () => {
+  it("点击语言时展开语言选择，右侧显示当前语言", () => {
     const { container } = renderSettingsPreferencesTemplate();
+    const languageEntry = within(container).getByRole("button", {
+      name: /Language/,
+    });
 
-    fireEvent.click(
-      within(container).getByRole("button", { name: /语言设置/ }),
-    );
+    expect(languageEntry).toHaveTextContent("简体中文");
+    fireEvent.click(languageEntry);
 
-    expect(screen.getByText("正在准备中")).toBeInTheDocument();
-    expect(screen.queryByText("主题选择器")).not.toBeInTheDocument();
+    expect(languageEntry).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("语言选择")).toBeInTheDocument();
   });
 });

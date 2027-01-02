@@ -16,6 +16,7 @@ const meta = {
   args: {
     homeGreetingSettings: { enabled: true, holidayCountries: ["CN"] },
     updateHomeGreetingSettingsAction: echoHomeGreetingSettingsAction,
+    updateLocaleAction: async () => ({}),
     updateThemeKeyAction: async (
       _state: ThemeKeyActionState,
       formData: FormData,

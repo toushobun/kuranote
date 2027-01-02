@@ -1,3 +1,5 @@
+import { appLocales, isEnabledLocale, type AppLocale } from "i18n/locales";
+
 /** 选择抽屉每行显示数量；数据库 app_user.*_picker_columns 的 check 约束与此保持一致。 */
 export const pickerColumnOptions = [3, 4, 5, 6] as const;
 export type PickerColumns = (typeof pickerColumnOptions)[number];
@@ -147,6 +149,11 @@ export function resolveUserThemeKey(value: unknown): {
     : { isFallback: true, value: defaultUserThemeKey };
 }
 
+/** 没选过语言（null）时跟随浏览器语言；脏值也按没选过处理。 */
+export function resolveUserLocale(value: unknown): AppLocale | null {
+  return isEnabledLocale(value, appLocales) ? value : null;
+}
+
 export type UserProfile = PickerPreferences & {
   avatarUrl: string | null;
   displayName: string;
@@ -155,6 +162,7 @@ export type UserProfile = PickerPreferences & {
   status: UserStatus;
   themeKey: UserThemeKey;
   transactionColorScheme: TransactionColorScheme;
+  locale: AppLocale | null;
   homeGreetingEnabled: boolean;
   homeGreetingHolidayCountries: HomeGreetingHolidayCountry[];
 };

@@ -14,8 +14,7 @@ export const settings = {
   preferencesEntry: {
     theme: "テーマ",
     transactionColors: "収支の色",
-    language: "言語",
-    currentLanguage: "日本語",
+    language: "言語 / Language",
   },
   profilePage: {
     title: "プロフィール",

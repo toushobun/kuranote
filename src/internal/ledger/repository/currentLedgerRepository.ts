@@ -19,6 +19,7 @@ import {
   pickerPreferenceColumns,
   resolvePickerPreferences,
   resolveTransactionColorScheme,
+  resolveUserLocale,
   resolveUserThemeKey,
   type TransactionColorScheme,
   type UserThemeKey,
@@ -58,7 +59,7 @@ export function createSupabaseCurrentLedgerRepository(
       const appUserQuery = supabase
         .from("app_user")
         .select(
-          `current_ledger_id, transaction_color_scheme, theme_key, ${pickerPreferenceColumns}` as const,
+          `current_ledger_id, transaction_color_scheme, theme_key, locale, ${pickerPreferenceColumns}` as const,
         )
         .eq("id", userId);
       type AppUserRows = QueryData<typeof appUserQuery>;
@@ -148,6 +149,8 @@ export function createSupabaseCurrentLedgerRepository(
         }
       }
 
+      const locale = resolveUserLocale(preferenceRow?.locale);
+
       if (memberError) {
         logger.error("[ledger] failed to read current ledger members", {
           message: memberError.message,
@@ -190,6 +193,7 @@ export function createSupabaseCurrentLedgerRepository(
         ...(transactionColorScheme ? { transactionColorScheme } : {}),
         ...(themeKey ? { themeKey } : {}),
         ...(pickerPreferences ? { pickerPreferences } : {}),
+        ...(locale ? { locale } : {}),
       };
     },
 

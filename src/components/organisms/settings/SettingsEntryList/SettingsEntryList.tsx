@@ -278,6 +278,7 @@ type SettingsExpandableEntryProps = {
   isLast: boolean;
   label: string;
   onToggle: () => void;
+  trailing?: string;
 };
 
 export function SettingsExpandableEntry({
@@ -287,6 +288,7 @@ export function SettingsExpandableEntry({
   isLast,
   label,
   onToggle,
+  trailing,
 }: SettingsExpandableEntryProps) {
   return (
     <Box>
@@ -296,6 +298,7 @@ export function SettingsExpandableEntry({
         isLast={isLast && !expanded}
         label={label}
         onClick={onToggle}
+        trailing={trailing}
       />
       <Collapse
         in={expanded}

@@ -21,6 +21,7 @@ const profileRow = {
   status: "active",
   theme_key: "amberWarmth",
   transaction_color_scheme: "expense_green_income_red",
+  locale: "ja",
   merchant_picker_columns: 4,
   category_picker_columns: 4,
   account_picker_columns: 4,
@@ -52,6 +53,7 @@ describe("createSupabaseUserRepository.findById", () => {
       status: "active",
       themeKey: "amberWarmth",
       transactionColorScheme: "expense_green_income_red",
+      locale: "ja",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
@@ -126,6 +128,7 @@ describe("createSupabaseUserRepository.findById", () => {
 
     await expect(repository.findById(userId)).resolves.toMatchObject({
       transactionColorScheme: "expense_green_income_red",
+      locale: "ja",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
@@ -185,6 +188,7 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       status: "active",
       themeKey: "amberWarmth",
       transactionColorScheme: "expense_green_income_red",
+      locale: "ja",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,
@@ -233,6 +237,44 @@ describe("createSupabaseUserRepository.updateProfile", () => {
         },
       ],
       method: "update",
+    });
+  });
+
+  it("更新界面语言字段", async () => {
+    const supabase = createSupabaseMock({
+      queryResponses: [{ data: { ...profileRow, locale: "en" } }],
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(
+      repository.updateProfile({ locale: "en", updatedBy: userId, userId }),
+    ).resolves.toMatchObject({ locale: "en" });
+    expect(supabase.queries[0].calls).toContainEqual({
+      args: [{ locale: "en", updated_by: userId }],
+      method: "update",
+    });
+  });
+
+  it("没选过语言或存了未知语言时按未选择（跟随浏览器）处理", async () => {
+    const supabase = createSupabaseMock({
+      queryResponses: [
+        { data: { ...profileRow, locale: null } },
+        { data: { ...profileRow, locale: "fr" } },
+      ],
+    });
+    const repository = createSupabaseUserRepository(
+      supabase.client as never,
+      createLogger(),
+    );
+
+    await expect(repository.findById(userId)).resolves.toMatchObject({
+      locale: null,
+    });
+    await expect(repository.findById(userId)).resolves.toMatchObject({
+      locale: null,
     });
   });
 
@@ -357,6 +399,7 @@ describe("createSupabaseUserRepository.updateProfile", () => {
       }),
     ).resolves.toMatchObject({
       transactionColorScheme: "expense_green_income_red",
+      locale: "ja",
       merchantPickerColumns: 4,
       categoryPickerColumns: 4,
       accountPickerColumns: 4,

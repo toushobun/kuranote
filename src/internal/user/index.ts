@@ -19,6 +19,7 @@ export {
   isTransactionColorScheme,
   isUserThemeKey,
   resolveTransactionColorScheme,
+  resolveUserLocale,
   resolveUserThemeKey,
   transactionColorSchemes,
   userThemeKeys,

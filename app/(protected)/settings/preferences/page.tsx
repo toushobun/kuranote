@@ -1,5 +1,6 @@
 import {
   updateHomeGreetingSettings,
+  updateLocale,
   updateThemeKey,
   updateTransactionColorScheme,
 } from "internal/user/adapter/next/actions";
@@ -13,6 +14,7 @@ export default async function SettingsPreferencesRoute() {
     <SettingsPreferencesTemplate
       homeGreetingSettings={homeGreetingSettings}
       updateHomeGreetingSettingsAction={updateHomeGreetingSettings}
+      updateLocaleAction={updateLocale}
       updateThemeKeyAction={updateThemeKey}
       updateTransactionColorSchemeAction={updateTransactionColorScheme}
     />

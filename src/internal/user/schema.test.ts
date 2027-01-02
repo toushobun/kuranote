@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { userErrorMessages } from "internal/user/errors";
 import {
   parsePickerColumnsForm,
+  parseLocaleForm,
   parseThemeKeyForm,
   parseTransactionColorSchemeForm,
   parseUpdateAvatarForm,
@@ -134,6 +135,33 @@ describe("user schema", () => {
       error: userErrorMessages.themeKeyInvalid,
       ok: false,
     });
+  });
+
+  it.each(["zh-CN", "ja", "en"])("接受界面语言 %s", (locale) => {
+    const formData = new FormData();
+    formData.set("locale", locale);
+    expect(parseLocaleForm(formData)).toEqual({ ok: true, value: { locale } });
+  });
+
+  it.each([["zh-TW"], ["fr"], [null]])(
+    "不支持的界面语言 %s 返回语言校验错误",
+    (locale) => {
+      const formData = new FormData();
+      if (locale) formData.set("locale", locale);
+      expect(parseLocaleForm(formData)).toEqual({
+        error: userErrorMessages.localeInvalid,
+        ok: false,
+      });
+    },
+  );
+
+  it("API 更新资料可以只传界面语言", () => {
+    expect(
+      updateUserProfileRequestSchema.safeParse({ locale: "ja" }).success,
+    ).toBe(true);
+    expect(
+      updateUserProfileRequestSchema.safeParse({ locale: "fr" }).success,
+    ).toBe(false);
   });
 
   it("缺少主题 key 时返回主题校验错误", () => {

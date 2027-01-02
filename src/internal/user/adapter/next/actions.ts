@@ -15,6 +15,7 @@ import {
 import { userErrorMessages } from "internal/user/errors";
 import {
   parseHomeGreetingSettingsForm,
+  parseLocaleForm,
   parsePickerColumnsForm,
   parseThemeKeyForm,
   parseTransactionColorSchemeForm,
@@ -25,6 +26,7 @@ import type {
   AvatarActionState,
   DisplayNameActionState,
   HomeGreetingSettingsActionState,
+  LocaleActionState,
   PickerColumnsActionState,
   ThemeKeyActionState,
   TransactionColorSchemeActionState,
@@ -60,6 +62,32 @@ export async function updateThemeKey(
       errorName: error instanceof Error ? error.name : "unknown",
     });
     return createErrorState(userErrorMessages.themeKeyUpdateFailed);
+  }
+}
+
+/**
+ * 语言写进账号后，由客户端写 cookie 并整页重新加载（#1148），
+ * 这里不 revalidate：重新加载会用新语言重新渲染所有页面。
+ */
+export async function updateLocale(
+  _previousState: LocaleActionState,
+  formData: FormData,
+): Promise<LocaleActionState> {
+  const parsed = parseLocaleForm(formData);
+  if (!parsed.ok) return createErrorState(parsed.error);
+
+  try {
+    const dependencies = await createServerRequestDependencies();
+    const profile = await createRequestContainer(
+      dependencies,
+    ).user.service.updateCurrentProfile(parsed.value);
+    return profile.locale ? { locale: profile.locale } : {};
+  } catch (error) {
+    if (error instanceof AppError) return createErrorState(error.message);
+    console.error("[user] locale action failed unexpectedly", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    return createErrorState(userErrorMessages.localeUpdateFailed);
   }
 }
 

@@ -6,14 +6,18 @@ export type AppLocale = (typeof appLocales)[number];
 /** 基准语言：其他语言的字典必须和它的 key、占位符完全一致。 */
 export const defaultLocale = "zh-CN" satisfies AppLocale;
 
-/**
- * 现在可以切换到的语言。日语、英语字典补齐前只有简体中文，
- * 这时不论 cookie、浏览器语言是什么都按简体中文显示。
- */
-export const enabledLocales: readonly AppLocale[] = [defaultLocale];
+/** 现在可以切换到的语言。 */
+export const enabledLocales: readonly AppLocale[] = appLocales;
 
 /** 当前语言的 cookie；语言设置以数据库为准，cookie 是渲染时用的缓存。 */
 export const localeCookieName = "kuranote-locale";
+
+/** 各语言用自己的文字写的名称，任何界面语言下都这样显示，方便看不懂当前语言的人找到自己的语言。 */
+export const localeNativeNames: Record<AppLocale, string> = {
+  "zh-CN": "简体中文",
+  ja: "日本語",
+  en: "English",
+};
 
 export function isEnabledLocale(
   value: unknown,
