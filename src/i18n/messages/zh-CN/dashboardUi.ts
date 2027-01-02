@@ -13,6 +13,12 @@ export const dashboardUi = {
     noLedgerDescription: "还没有账本，暂时无法显示账户余额",
     createLedger: "创建第一个账本",
   },
+  DashboardRecurringReminders: {
+    title: "待记账",
+    manage: "定期记账",
+    more: "还有 {count} 笔",
+    pendingAmount: "待输入",
+  },
   PeriodExpenseCard: {
     recordCount: "共 {recordCount} 笔记录",
   },

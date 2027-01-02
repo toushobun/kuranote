@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   loadDashboardView: vi.fn(),
   loadHomeGreetingContext: vi.fn(),
   loadLedgerSetupInProgressSummary: vi.fn(),
+  loadRecurringReminders: vi.fn(),
   voidTransactions: vi.fn(),
 }));
 
@@ -15,6 +16,9 @@ vi.mock("internal/statistics/adapter/next/loadStatisticsViews", () => ({
 }));
 vi.mock("internal/user/adapter/next/loadHomeGreetingContext", () => ({
   loadHomeGreetingContext: mocks.loadHomeGreetingContext,
+}));
+vi.mock("internal/recurring/adapter/next/loadRecurringReminders", () => ({
+  loadRecurringReminders: mocks.loadRecurringReminders,
 }));
 vi.mock("internal/ledger/adapter/next/loadLedgerSetupWizard", () => ({
   loadLedgerSetupInProgressSummary: mocks.loadLedgerSetupInProgressSummary,
@@ -45,6 +49,7 @@ describe("DashboardPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.loadHomeGreetingContext.mockResolvedValue(greeting);
+    mocks.loadRecurringReminders.mockResolvedValue([]);
     mocks.loadLedgerSetupInProgressSummary.mockResolvedValue({
       name: "我们家",
       step: 2,
@@ -66,6 +71,7 @@ describe("DashboardPage", () => {
       data,
       deleteTransactionsAction: mocks.voidTransactions,
       greeting,
+      recurringReminders: [],
       setupInProgress: { name: "我们家", step: 2 },
       setupWizardActions: mocks.launcherActions,
     });
@@ -81,5 +87,17 @@ describe("DashboardPage", () => {
 
     expect(mocks.loadLedgerSetupInProgressSummary).not.toHaveBeenCalled();
     expect(element.props.setupInProgress).toBeNull();
+  });
+
+  it("把到期待记的定期记账传给首页", async () => {
+    const reminders = [{ entryId: "a", dueDate: "2026-12-27" }];
+    mocks.loadDashboardView.mockResolvedValue({ hasLedger: true });
+    mocks.loadRecurringReminders.mockResolvedValue(reminders);
+
+    const element = (await DashboardPage()) as ReactElement<{
+      recurringReminders: unknown;
+    }>;
+
+    expect(element.props.recurringReminders).toBe(reminders);
   });
 });

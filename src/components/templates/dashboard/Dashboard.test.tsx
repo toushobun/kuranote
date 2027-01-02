@@ -47,11 +47,53 @@ function renderDashboard(
 }
 
 describe("DashboardTemplate", () => {
+  it("有待记账的定期记账时，本月汇总下方显示待记账，定期记账入口显示笔数", () => {
+    renderDashboard({
+      recurringReminders: [
+        {
+          amount: null,
+          avatar: {
+            iconUrl: null,
+            kind: "merchant",
+            name: "電力",
+            toneKey: "e",
+          },
+          currency: "JPY",
+          dueDate: "2026-12-27",
+          entryId: "00000000-0000-4000-8000-000000000001",
+          method: "merchant",
+          title: "电费",
+        },
+      ],
+    });
+    const reminders = screen.getByRole("region", { name: "待记账" });
+    expect(reminders).toHaveTextContent("电费");
+    const [headerLink, recurringLink] = screen.getAllByRole("link", {
+      name: "定期记账",
+    });
+    expect(headerLink).toHaveAttribute("href", "/recurring");
+    expect(within(recurringLink).getByText("1")).toBeVisible();
+    expect(
+      recurringLink.compareDocumentPosition(reminders) &
+        Node.DOCUMENT_POSITION_PRECEDING,
+    ).toBeTruthy();
+  });
+
+  it("没有待记账时不显示待记账，也没有笔数", () => {
+    renderDashboard();
+    expect(screen.queryByRole("region", { name: "待记账" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /^定期记账$/ }),
+    ).toBeInTheDocument();
+  });
+
   it("首页账户显示账户类型图标，快捷操作图标使用共通小圆角", () => {
     renderDashboard();
 
     const accountIcon = screen.getByText("现金钱包").previousElementSibling;
-    const quickActionIcon = screen.getByText("定期记账").previousElementSibling;
+    // 图标外面包着待记账笔数的角标。
+    const quickActionIcon =
+      screen.getByText("定期记账").previousElementSibling?.firstElementChild;
 
     expect(accountIcon).toHaveAttribute("data-account-type", "cash");
     expect(getComputedStyle(quickActionIcon as Element).borderRadius).toBe(
