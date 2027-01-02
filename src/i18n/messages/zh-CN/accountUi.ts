@@ -28,6 +28,5 @@ export const accountUi = {
   },
   AccountCard: {
     noHolder: "未设置持有人",
-    inUse: "使用中",
   },
 } as const;

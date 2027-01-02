@@ -67,11 +67,9 @@ export function AccountCard({
               >
                 {name}
               </Typography>
-              <Chip
-                label={getAccountTypeLabel(type)}
-                size="small"
-                sx={accountTypeChipSx}
-              />
+              <Typography component="span" sx={accountTypeTextSx}>
+                {getAccountTypeLabel(type)}
+              </Typography>
             </Stack>
 
             <Stack
@@ -97,17 +95,15 @@ export function AccountCard({
             </Stack>
           </Stack>
 
-          <Stack spacing={0.6} sx={{ alignItems: "flex-end", flexShrink: 0 }}>
-            <Typography sx={{ fontSize: { xs: 16, sm: 17 }, fontWeight: 900 }}>
-              {formatAmount(currentBalance, currency)}
-            </Typography>
-            <Chip
-              color="success"
-              label={translate("accountUi.AccountCard.inUse")}
-              size="small"
-              sx={accountStatusChipSx}
-            />
-          </Stack>
+          <Typography
+            sx={{
+              flexShrink: 0,
+              fontSize: { xs: 16, sm: 17 },
+              fontWeight: 800,
+            }}
+          >
+            {formatAmount(currentBalance, currency)}
+          </Typography>
         </Stack>
 
         {actions}
@@ -133,16 +129,9 @@ export function AccountCard({
   );
 }
 
-const accountTypeChipSx = {
-  bgcolor: "action.hover",
-  height: 24,
-};
-
-const accountStatusChipSx = {
-  bgcolor: "var(--user-theme-business-completed-bg)",
-  color: "var(--user-theme-business-completed-text)",
-  height: 24,
-  fontWeight: 700,
+const accountTypeTextSx = {
+  color: "text.secondary",
+  fontSize: 13,
 };
 
 const cardButtonSx = {

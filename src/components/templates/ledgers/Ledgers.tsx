@@ -24,7 +24,6 @@ import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
 import { CreateIconButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
 import { translatedMessages } from "i18n/translatedMessages";
-import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
@@ -402,16 +401,18 @@ function SwitchLedgerButton({ ledgerName }: { ledgerName: string }) {
   const { pending } = useFormStatus();
 
   return (
-    <PrimaryActionButton
+    <ActionButton
       aria-label={translate("ledgerUi.Ledgers.switchTo", { ledgerName })}
+      color="inherit"
       pending={pending}
       pendingLabel={translate("actionPending.switchLedger")}
       size="small"
       sx={switchButtonSx}
       type="submit"
+      variant="outlined"
     >
       {translate("ledgerUi.Ledgers.switchButton")}
-    </PrimaryActionButton>
+    </ActionButton>
   );
 }
 
@@ -568,10 +569,9 @@ const switchButtonSx = {
   minWidth: 82,
   px: 1.35,
   whiteSpace: "nowrap",
-  "&.Mui-disabled": {
-    background: "var(--user-theme-fab-bg)",
-    backgroundColor: "action.disabledBackground",
-  },
+  // 极简质感：描边次要按钮，不用主色填充（#269）。
+  borderColor: "var(--user-theme-card-border)",
+  color: "var(--user-theme-action-text)",
 };
 
 const statusChipSx = {

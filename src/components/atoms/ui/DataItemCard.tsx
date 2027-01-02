@@ -29,6 +29,8 @@ export function DataItemCard({
       sx={[
         {
           borderRadius: `${designTokens.radius.md}px`,
+          // 极简质感：数据卡片只留细边框，不加阴影（#269）。
+          boxShadow: "none",
           p: disablePadding ? 0 : dataItemCardPadding,
         },
         ...(Array.isArray(sx) ? sx : [sx]),
