@@ -1,5 +1,7 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Fade from "@mui/material/Fade";
 import Stack from "@mui/material/Stack";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
@@ -79,6 +81,7 @@ function LocalCacheDemo() {
     kind: "ready",
     dashboard: buildDashboard(0),
   });
+  const [refreshing, setRefreshing] = useState(false);
   const serverExtra = useRef(0);
   // 「现在」：只在这次打开 App 的内存里留 30 秒；「本地缓存」：存在手机上，重开也在。
   const memoryCache = useRef(new Map<Tab, CacheEntry>());
@@ -95,6 +98,7 @@ function LocalCacheDemo() {
   function clearTimer() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
+    setRefreshing(false);
   }
 
   function fetchFresh(target: Tab, delay: number) {
@@ -107,6 +111,7 @@ function LocalCacheDemo() {
       memoryCache.current.set(target, entry);
       localCache.current.set(target, entry);
       setShown({ kind: "ready", dashboard: entry.dashboard });
+      setRefreshing(false);
     }, delay);
   }
 
@@ -120,6 +125,8 @@ function LocalCacheDemo() {
           : { kind: "loading" },
       );
       fetchFresh(target, delay);
+      // 先显示上次内容时，顶部出现「获取最新信息」，读完就消失。
+      if (cached) setRefreshing(true);
       return;
     }
     const cached = memoryCache.current.get(target);
@@ -183,6 +190,33 @@ function LocalCacheDemo() {
           秒算。点最下面的「首页」「明细」来回切换。
         </Typography>
       </Stack>
+
+      <Fade in={refreshing} timeout={{ enter: 150, exit: 0 }}>
+        <Stack
+          direction="row"
+          role="status"
+          spacing={0.8}
+          sx={{
+            alignItems: "center",
+            bgcolor: "background.paper",
+            border: "1px solid var(--user-theme-card-border)",
+            borderRadius: 999,
+            boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
+            left: "50%",
+            position: "fixed",
+            px: 1.6,
+            py: 0.7,
+            top: 100,
+            transform: "translateX(-50%)",
+            zIndex: 30,
+          }}
+        >
+          <CircularProgress size={14} thickness={5} />
+          <Typography variant="caption" sx={{ fontWeight: 700 }}>
+            获取最新信息
+          </Typography>
+        </Stack>
+      </Fade>
 
       <Box sx={{ px: 1, pt: 1 }}>
         {tab === "dashboard" ? (
