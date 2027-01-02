@@ -197,10 +197,12 @@ export const transactionStepFlow = {
     cancel: "キャンセル",
     remove: "明細を削除",
     confirm: "決定",
+    addItems: "{count} 件追加",
     saveEdit: "変更を保存",
   },
   transactionLinkCandidate: {
     onReceipt: "レシートに追加済み · {amount}",
+    selectedCount: "{count} 件選択中",
     searchPlaceholder: "元の支出を検索（すべてのお店）",
     searchAria: "元の支出を検索",
     settledGroup: "精算完了の支出（{count} 件）",
