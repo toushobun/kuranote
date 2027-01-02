@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{i as t,r as n}from"./translate-DQcEevBV.js";function r(e){let n=a[e];if(n===void 0)throw RangeError(`无效的星期：${e}`);return t(`dateTime.weekdays.${n}`)}function i(){return a.map(e=>t(`dateTime.weekdays.${e}`))}var a,o=e((()=>{n(),a=[`sun`,`mon`,`tue`,`wed`,`thu`,`fri`,`sat`]}));export{i,a as n,r,o as t};
