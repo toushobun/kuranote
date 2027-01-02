@@ -1,8 +1,14 @@
 import Box from "@mui/material/Box";
+import GlobalStyles from "@mui/material/GlobalStyles";
 import Stack from "@mui/material/Stack";
 import type { ReactNode } from "react";
 
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
+import {
+  neutralPageSurfaceAttribute,
+  neutralPageSurfaceGlobalStyles,
+  neutralPageSurfaceSx,
+} from "theme/neutralPageSurface";
 import { statusBarBlurClearance } from "theme/statusBarBlur";
 import { designTokens } from "theme/theme";
 import { embeddedPageSelector } from "utils/embeddedPage";
@@ -56,7 +62,11 @@ export function SettingsPageLayout({
   );
 
   return (
-    <>
+    <Box
+      {...{ [neutralPageSurfaceAttribute]: "neutral" }}
+      sx={neutralPageSurfaceSx}
+    >
+      <GlobalStyles styles={neutralPageSurfaceGlobalStyles} />
       <Box
         aria-hidden="true"
         data-testid="settings-page-background"
@@ -77,7 +87,7 @@ export function SettingsPageLayout({
           {children}
         </Stack>
       </PageShell>
-    </>
+    </Box>
   );
 }
 
