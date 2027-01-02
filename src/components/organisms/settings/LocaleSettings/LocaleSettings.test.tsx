@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -36,7 +37,7 @@ describe("LocaleSettings", () => {
     expect(screen.getByText("English")).toHaveAttribute("lang", "en");
   });
 
-  it("选了别的语言后存进账号，再换成新语言重新加载", async () => {
+  it("选了别的语言后存进账号，幕布盖满再换成新语言重新加载", async () => {
     const action = vi.fn<LocaleAction>(async () => ({ locale: "ja" }));
     render(<LocaleSettings action={action} />);
 
@@ -45,7 +46,13 @@ describe("LocaleSettings", () => {
     });
 
     expect(action.mock.calls[0][1].get("locale")).toBe("ja");
-    expect(mocks.switchPageLocale).toHaveBeenCalledExactlyOnceWith("ja");
+    const curtain = document.querySelector("[data-locale-switch-curtain]");
+    expect(curtain).not.toBeNull();
+    expect(mocks.switchPageLocale).not.toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(mocks.switchPageLocale).toHaveBeenCalledExactlyOnceWith("ja"),
+    );
   });
 
   it("点当前语言不保存", () => {
@@ -57,7 +64,7 @@ describe("LocaleSettings", () => {
     expect(action).not.toHaveBeenCalled();
   });
 
-  it("保存失败时回到原语言并提示，不重新加载", async () => {
+  it("保存失败时收起幕布、回到原语言并提示，不重新加载", async () => {
     const action = vi.fn<LocaleAction>(async () => ({
       error: userErrorMessages.localeUpdateFailed,
     }));
@@ -75,5 +82,6 @@ describe("LocaleSettings", () => {
       await screen.findByText(userErrorMessages.localeUpdateFailed),
     ).toBeInTheDocument();
     expect(mocks.switchPageLocale).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-locale-switch-curtain]")).toBeNull();
   });
 });

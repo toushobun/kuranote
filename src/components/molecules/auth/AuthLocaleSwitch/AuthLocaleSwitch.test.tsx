@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,11 +26,17 @@ describe("AuthLocaleSwitch", () => {
     expect(screen.getByRole("button", { name: "English" })).toBeEnabled();
   });
 
-  it("点其他语言就切换页面语言", async () => {
+  it("点其他语言先展开猫咪幕布，盖满后切换页面语言", async () => {
     render(<AuthLocaleSwitch />);
 
     await userEvent.click(screen.getByRole("button", { name: "English" }));
 
-    expect(mocks.switchPageLocale).toHaveBeenCalledWith("en");
+    const curtain = document.querySelector("[data-locale-switch-curtain]");
+    expect(curtain).not.toBeNull();
+    expect(mocks.switchPageLocale).not.toHaveBeenCalled();
+
+    await waitFor(() =>
+      expect(mocks.switchPageLocale).toHaveBeenCalledWith("en"),
+    );
   });
 });
