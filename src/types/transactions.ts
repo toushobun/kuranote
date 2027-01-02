@@ -178,6 +178,7 @@ export type TransactionCategoryOption = {
     | "refund"
     | "reimbursement"
     | "transfer_fee"
+    | "system_expense"
     | "consumption_tax"
     | "discount";
   id: string;

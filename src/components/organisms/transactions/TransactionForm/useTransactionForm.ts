@@ -2,7 +2,7 @@
 import { useReceiptTemplateMode } from "organisms/transactions/ReceiptParts/ReceiptTemplateMode";
 import {
   isDiscountSystemKey,
-  isRootExpenseSystemKey,
+  isExpenseSystemItemKey,
 } from "utils/categorySystemKeys";
 import {
   adjustLinkCandidate,
@@ -195,7 +195,7 @@ export function useTransactionForm({
     () =>
       categoryOptions.filter(
         (category) =>
-          (!category.systemKey || isRootExpenseSystemKey(category.systemKey)) &&
+          (!category.systemKey || isExpenseSystemItemKey(category.systemKey)) &&
           (category.type === "expense" || category.type === "income"),
       ),
     [categoryOptions],

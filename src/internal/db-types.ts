@@ -70,6 +70,7 @@ export type CategorySummaryDbRow = {
     | "refund"
     | "reimbursement"
     | "transfer_fee"
+    | "system_expense"
     | "consumption_tax"
     | "discount"
     | null;

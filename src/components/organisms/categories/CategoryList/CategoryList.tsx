@@ -208,7 +208,7 @@ const childOverlaySx = {
 } as const;
 
 /**
- * 系统分类（特殊收入、手续费、税费、优惠抵扣等）：只读，固定排在最后，
+ * 系统大分类（支出「系统分类」、收入「特殊收入」）：只读，固定排在最后，
  * 没有编辑和拖动，只能展开看小分类、进分类详情。
  */
 function SystemCategoryGroups({
@@ -227,55 +227,45 @@ function SystemCategoryGroups({
   selecting: boolean;
 }) {
   return (
-    <Stack component="section" spacing={1}>
-      <Typography
-        color="textSecondary"
-        component="h2"
-        sx={{ fontWeight: 700, px: 1 }}
-        variant="body2"
-      >
-        {translate("category.system.sectionTitle")}
-      </Typography>
-      <DataItemCardList>
-        {categories.map((category) => (
-          <ExpandableGroupCard
-            actions={
-              selecting ? null : (
-                <CategoryGroupActions
-                  canManage={canManage}
-                  category={category}
-                  detailHref={detailHrefOf(category)}
-                  onEdit={() => {}}
-                />
-              )
-            }
-            caption={<CategoryGroupCaption category={category} />}
-            expanded={expandedIds.has(category.id)}
-            icon={category.icon_name}
-            iconBackground={transactionFlowColors[category.type].background}
-            key={category.id}
-            name={category.name}
-            onToggle={() => onToggle(category.id)}
-          >
-            {category.children.length > 0 ? (
-              category.children.map((child) => (
-                <CategoryRow
-                  canManageCategories={canManage}
-                  category={child}
-                  detailHref={detailHrefOf(child)}
-                  key={child.id}
-                  onEdit={() => {}}
-                />
-              ))
-            ) : (
-              <ExpandableGroupEmptyText>
-                {translate("category.page.childEmpty")}
-              </ExpandableGroupEmptyText>
-            )}
-          </ExpandableGroupCard>
-        ))}
-      </DataItemCardList>
-    </Stack>
+    <DataItemCardList>
+      {categories.map((category) => (
+        <ExpandableGroupCard
+          actions={
+            selecting ? null : (
+              <CategoryGroupActions
+                canManage={canManage}
+                category={category}
+                detailHref={detailHrefOf(category)}
+                onEdit={() => {}}
+              />
+            )
+          }
+          caption={<CategoryGroupCaption category={category} />}
+          expanded={expandedIds.has(category.id)}
+          icon={category.icon_name}
+          iconBackground={transactionFlowColors[category.type].background}
+          key={category.id}
+          name={category.name}
+          onToggle={() => onToggle(category.id)}
+        >
+          {category.children.length > 0 ? (
+            category.children.map((child) => (
+              <CategoryRow
+                canManageCategories={canManage}
+                category={child}
+                detailHref={detailHrefOf(child)}
+                key={child.id}
+                onEdit={() => {}}
+              />
+            ))
+          ) : (
+            <ExpandableGroupEmptyText>
+              {translate("category.page.childEmpty")}
+            </ExpandableGroupEmptyText>
+          )}
+        </ExpandableGroupCard>
+      ))}
+    </DataItemCardList>
   );
 }
 

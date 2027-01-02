@@ -4438,12 +4438,12 @@ CREATE OR REPLACE FUNCTION "public"."get_or_create_transfer_fee_category"("p_led
     AS $$
 declare v_id uuid;
 begin
-  perform set_config('app.allow_system_category_write','true',true);
-  insert into public.category(ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values(p_ledger_id,null,'expense','手续费','transfer-fee','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
-  select c.id into strict v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
-  perform set_config('app.allow_system_category_write','false',true);
+  select c.id into v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
+  if v_id is null then
+    -- 「手续费」在大分类「系统分类」下，与新账本初始化同一函数建。
+    perform public.initialize_ledger_system_categories(p_ledger_id, p_user_id);
+    select c.id into strict v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
+  end if;
   return v_id;
 end;
 $$;
@@ -4631,8 +4631,13 @@ begin
       from public.category c
      where c.id = new.parent_id
        and c.ledger_id = new.ledger_id;
-    if v_parent_key in ('transfer_fee', 'consumption_tax', 'discount') then
+    if v_parent_key in ('transfer_fee', 'consumption_tax', 'discount', 'refund', 'reimbursement') then
       raise exception 'category_system_parent_locked' using errcode = '22023', detail = 'category_system_parent_locked';
+    end if;
+    if v_parent_key = 'system_expense'
+       and coalesce(new.system_key, '') not in ('transfer_fee', 'consumption_tax', 'discount') then
+      raise exception 'category_system_parent_locked'
+        using errcode = '22023', detail = 'category_system_parent_locked';
     end if;
     if v_parent_key = 'special_income'
        and coalesce(new.system_key, '') not in ('refund', 'reimbursement') then
@@ -4642,9 +4647,11 @@ begin
   end if;
 
   if new.system_key is not null then
-    if (new.system_key in ('transfer_fee', 'consumption_tax', 'discount')
+    if (new.system_key = 'system_expense'
         and (new.type <> 'expense' or new.parent_id is not null))
-       or (new.system_key not in ('transfer_fee', 'consumption_tax', 'discount') and new.type <> 'income')
+       or (new.system_key in ('transfer_fee', 'consumption_tax', 'discount')
+        and (new.type <> 'expense' or v_parent_key is distinct from 'system_expense'))
+       or (new.system_key in ('special_income', 'refund', 'reimbursement') and new.type <> 'income')
        or (new.system_key = 'special_income' and new.parent_id is not null)
        or (new.system_key in ('refund', 'reimbursement')
            and (new.parent_id is null or v_parent_key is distinct from 'special_income')) then
@@ -4653,7 +4660,7 @@ begin
     end if;
   else
     v_normalized_name := btrim(new.name);
-    if v_normalized_name in ('特殊收入', '退款', '报销', '手续费', '税费', '优惠抵扣')
+    if v_normalized_name in ('特殊收入', '退款', '报销', '系统分类', '手续费', '税费', '优惠抵扣')
        and (tg_op = 'INSERT' or v_normalized_name is distinct from btrim(old.name)) then
       raise exception 'category_name_reserved'
         using errcode = '22023', detail = 'category_name_reserved';
@@ -5334,17 +5341,32 @@ begin
      'reimbursement', 20, p_user_id, p_user_id)
   on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
-  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','手续费','transfer-fee','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+  insert into public.category (
+    ledger_id, parent_id, type, name, icon_name, color,
+    system_key, sort_order, created_by, updated_by
+  )
+  values (
+    p_ledger_id, null, 'expense', '系统分类', 'bill', '#FDE68A',
+    'system_expense', 99999, p_user_id, p_user_id
+  )
+  on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
-  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','税费','tax','#FDE68A','consumption_tax',99998,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+  select id into strict v_root_id
+    from public.category
+   where ledger_id = p_ledger_id and system_key = 'system_expense';
 
-  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','优惠抵扣','coupon','#FDE68A','discount',99997,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+  insert into public.category (
+    ledger_id, parent_id, type, name, icon_name, color,
+    system_key, sort_order, created_by, updated_by
+  )
+  values
+    (p_ledger_id, v_root_id, 'expense', '税费', 'tax', '#FDE68A',
+     'consumption_tax', 10, p_user_id, p_user_id),
+    (p_ledger_id, v_root_id, 'expense', '优惠抵扣', 'coupon', '#FDE68A',
+     'discount', 20, p_user_id, p_user_id),
+    (p_ledger_id, v_root_id, 'expense', '手续费', 'transfer-fee', '#FDE68A',
+     'transfer_fee', 30, p_user_id, p_user_id)
+  on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
   perform set_config('app.allow_system_category_write', 'false', true);
 end;
@@ -13504,7 +13526,7 @@ begin
     if (v_record_type = 'balance_adjustment' and new.category_id is not null)
       or (v_record_type = 'transfer' and new.category_id is not null and not exists (
         select 1 from public.category c where c.id=new.category_id and c.ledger_id=new.ledger_id
-          and c.system_key='transfer_fee' and c.type='expense' and c.parent_id is null
+          and c.system_key='transfer_fee' and c.type='expense'
       )) then
         raise exception 'transaction_item_category_invalid' using errcode = '23514';
     end if;
@@ -14569,7 +14591,7 @@ CREATE TABLE IF NOT EXISTS "public"."category" (
     CONSTRAINT "category_icon_name_check" CHECK ((("icon_name" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::"text") AND ("length"("icon_name") <= 100))),
     CONSTRAINT "category_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
     CONSTRAINT "category_parent_not_self_check" CHECK ((("parent_id" IS NULL) OR ("parent_id" <> "id"))),
-    CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'transfer_fee'::"text", 'consumption_tax'::"text", 'discount'::"text"]))),
+    CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'system_expense'::"text", 'transfer_fee'::"text", 'consumption_tax'::"text", 'discount'::"text"]))),
     CONSTRAINT "category_type_check" CHECK (("type" = ANY (ARRAY['expense'::"text", 'income'::"text"])))
 );
 
