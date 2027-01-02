@@ -174,6 +174,8 @@ function scheduleDefaultUserThemeReset() {
   pendingDefaultThemeResetId = window.setTimeout(() => {
     pendingDefaultThemeResetId = null;
 
+    // 页面（或测试环境）已卸载时不再处理。
+    if (typeof window === "undefined") return;
     if (isCurrentPathProtectedRoute()) {
       return;
     }

@@ -1,3 +1,11 @@
+/* 切换语言时整页重新打开，新旧页面交叉淡入淡出（旧页面一侧见 i18n/localeCookie.ts）。
+   旧页面平时不声明，所以其他整页跳转没有过渡。 */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 :root {
   --app-safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
   --app-safe-area-inset-top: env(safe-area-inset-top, 0px);
