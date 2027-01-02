@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{T as t,l as n}from"./paths-ZL41h0xZ.js";function r(e,n){if(!(e.uploadStatus||e.type===`balance_adjustment`))return t({method:e.type===`transfer`?`transfer`:`merchant`,recordId:e.id,returnTo:n})}var i=e((()=>{n()}));export{r as n,i as t};
