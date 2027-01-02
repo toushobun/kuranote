@@ -1,0 +1,26 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const actionPending = {
+  save: "保存中…",
+  remove: "削除中…",
+  login: "ログイン中…",
+  send: "送信中…",
+  submit: "送信中…",
+  add: "追加中…",
+  create: "作成中…",
+  createLedger: "作成中…",
+  join: "参加中…",
+  switchLedger: "切り替え中…",
+  load: "読み込み中…",
+  export: "書き出し中…",
+  link: "連携中…",
+  unlink: "解除中…",
+  revoke: "無効化中…",
+  apply: "適用中…",
+  continue: "処理中…",
+  abandon: "中止中…",
+  connect: "接続中…",
+  confirm: "確認中…",
+  merge: "統合中…",
+  generate: "生成中…",
+} as const satisfies LocaleMessages["actionPending"];
