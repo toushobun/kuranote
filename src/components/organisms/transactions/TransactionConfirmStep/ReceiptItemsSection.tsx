@@ -35,7 +35,7 @@ import {
   ReceiptLine,
 } from "./ReceiptLine";
 import { KuraItemIcon, KuraItemLabel } from "atoms/icons";
-import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
+import { isExpenseSystemItemKey } from "utils/categorySystemKeys";
 import type { ReceiptPhotoEntryStatus } from "../TransactionStepFlow/useReceiptPhotoEntry";
 
 type IndexedItem = { item: TransactionItemSummary; index: number };
@@ -98,10 +98,10 @@ export function ReceiptItemsSection({
   // 税费、手续费等系统明细固定排在最下面（#1459）。
   const groupEntries = [...groups];
   const normalGroups = groupEntries.filter(
-    ([, group]) => !isRootExpenseSystemKey(group.category.systemKey),
+    ([, group]) => !isExpenseSystemItemKey(group.category.systemKey),
   );
   const systemGroups = groupEntries.filter(([, group]) =>
-    isRootExpenseSystemKey(group.category.systemKey),
+    isExpenseSystemItemKey(group.category.systemKey),
   );
   const showSystemDivider =
     systemGroups.length > 0 &&

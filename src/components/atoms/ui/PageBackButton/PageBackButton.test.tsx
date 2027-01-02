@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("PageBackButton", () => {
-  it("用无框箭头渲染可访问的返回链接", () => {
+  it("默认用白色圆形按钮渲染可访问的返回链接", () => {
     render(<PageBackButton aria-label="返回设置" href="/settings" />);
 
     const link = screen.getByRole("link", { name: "返回设置" });
@@ -24,8 +24,18 @@ describe("PageBackButton", () => {
     expect(link.querySelector("svg")).toBeInTheDocument();
     expect(getComputedStyle(link).width).toBe("40px");
     expect(getComputedStyle(link).height).toBe("40px");
-    expect(getComputedStyle(link).boxShadow).not.toContain("14px");
-    expect(getComputedStyle(link).borderTopStyle).not.toBe("solid");
+    expect(getComputedStyle(link).borderRadius).toBe("50%");
+    expect(getComputedStyle(link).boxShadow).not.toBe("");
+  });
+
+  it("plain 用无框箭头（新增 / 编辑记账页顶栏）", () => {
+    render(
+      <PageBackButton aria-label="关闭" href="/transactions" variant="plain" />,
+    );
+
+    const link = screen.getByRole("link", { name: "关闭" });
+    expect(getComputedStyle(link).width).toBe("40px");
+    expect(getComputedStyle(link).boxShadow).toBe("");
   });
 
   it("叠在记账页上时，回「我的」的返回键改为请求关闭叠层", () => {

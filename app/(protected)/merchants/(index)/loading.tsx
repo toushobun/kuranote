@@ -1,14 +1,11 @@
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { ExpandableGroupCardListSkeleton } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCardSkeleton";
 import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
 export default function MerchantsLoading() {
   return (
@@ -17,9 +14,7 @@ export default function MerchantsLoading() {
         action={
           // 已知的按钮与搜索框直接显示（读取完成前不能操作），只有列表用骨架。
           <LoadingInert>
-            <CreateButton size="small" sx={settingsPageActionButtonSx}>
-              {translate("merchant.create")}
-            </CreateButton>
+            <CreateIconButton label={translate("merchant.create")} />
           </LoadingInert>
         }
         back={{

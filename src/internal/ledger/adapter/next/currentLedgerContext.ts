@@ -4,6 +4,7 @@ import { cache } from "react";
 import { routePaths } from "config/paths";
 import { createSupabaseCurrentLedgerRepository } from "internal/ledger/repository/currentLedgerRepository";
 import { createServerRequestDependencies } from "internal/shared/context/createServerRequestDependencies";
+import { translate } from "i18n/translate";
 
 export const getCurrentLedgerContext = cache(async () => {
   // cache() 的缓存范围是单次 server request。
@@ -16,7 +17,7 @@ export const getCurrentLedgerContext = cache(async () => {
 
   return createSupabaseCurrentLedgerRepository(supabase, logger).getContext(
     auth.userId,
-    auth.email ?? "登录用户",
+    auth.email ?? translate("fallbackNames.signedInUser"),
   );
 });
 

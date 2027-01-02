@@ -26,8 +26,16 @@ import {
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
+import { localeMessages } from "i18n/server/localeMessages";
 
-const systemReservedNames = new Set(["特殊收入", "退款", "报销"]);
+/** 收入的系统分类名，任何语言下的写法都不能给用户分类用（#1148）。 */
+const systemReservedNames = new Set(
+  Object.values(localeMessages).flatMap(({ category: { systemNames } }) => [
+    systemNames.special_income,
+    systemNames.refund,
+    systemNames.reimbursement,
+  ]),
+);
 
 function requireOrdinaryCategoryName(name: string) {
   if (systemReservedNames.has(name.trim())) {

@@ -36,6 +36,7 @@ import type {
   StartImportJobAction,
 } from "types/dataImport";
 import { groupValidationIssues } from "utils/groupDataImportIssues";
+import { localizeImportColumn } from "internal/dataImport/entity/importLocalization";
 
 type DataImportTemplateProps = {
   /** 当前用户是否为 owner/admin；只有这时映射步骤才提供「新建待邀请成员」。 */
@@ -210,7 +211,7 @@ function FormatGroup({
       <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
         {columns.map((column) => (
           <Typography component="li" key={column.name} variant="body2">
-            {column.name}
+            {localizeImportColumn(column.name)}
             {column.required ? "*" : ""}
           </Typography>
         ))}

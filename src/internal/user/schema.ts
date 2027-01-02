@@ -1,5 +1,6 @@
 import { z } from "@hono/zod-openapi";
 
+import { appLocales } from "i18n/locales";
 import {
   temporaryMemoFileMimeTypes,
   temporaryMemoLimits,
@@ -39,6 +40,9 @@ const httpsUrlSchema = z
 const transactionColorSchemeSchema = z.enum(transactionColorSchemes, {
   error: () => userErrorMessages.transactionColorSchemeInvalid,
 });
+const localeSchema = z.enum(appLocales, {
+  error: () => userErrorMessages.localeInvalid,
+});
 const themeKeySchema = z.enum(userThemeKeys, {
   error: () => userErrorMessages.themeKeyInvalid,
 });
@@ -62,6 +66,7 @@ export const updateUserProfileRequestSchema = z
     displayName: z.string().trim().min(1).max(100).optional(),
     themeKey: themeKeySchema.optional(),
     transactionColorScheme: transactionColorSchemeSchema.optional(),
+    locale: localeSchema.optional(),
     merchantPickerColumns: pickerColumnsSchema.optional(),
     categoryPickerColumns: pickerColumnsSchema.optional(),
     accountPickerColumns: pickerColumnsSchema.optional(),
@@ -79,6 +84,7 @@ export const updateUserProfileRequestSchema = z
       input.displayName !== undefined ||
       input.themeKey !== undefined ||
       input.transactionColorScheme !== undefined ||
+      input.locale !== undefined ||
       input.merchantPickerColumns !== undefined ||
       input.categoryPickerColumns !== undefined ||
       input.accountPickerColumns !== undefined ||
@@ -97,6 +103,7 @@ export const userProfileResponseSchema = z.object({
   status: z.enum(userStatuses),
   themeKey: themeKeySchema,
   transactionColorScheme: transactionColorSchemeSchema,
+  locale: localeSchema.nullable(),
   merchantPickerColumns: pickerColumnsSchema,
   categoryPickerColumns: pickerColumnsSchema,
   accountPickerColumns: pickerColumnsSchema,
@@ -181,6 +188,21 @@ export function parseTransactionColorSchemeForm(formData: FormData) {
       error:
         result.error.issues[0]?.message ??
         userErrorMessages.transactionColorSchemeInvalid,
+      ok: false as const,
+    };
+  }
+
+  return { ok: true as const, value: result.data };
+}
+
+export function parseLocaleForm(formData: FormData) {
+  const result = z
+    .object({ locale: localeSchema })
+    .safeParse({ locale: formData.get("locale") });
+
+  if (!result.success) {
+    return {
+      error: result.error.issues[0]?.message ?? userErrorMessages.localeInvalid,
       ok: false as const,
     };
   }

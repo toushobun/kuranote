@@ -9,6 +9,7 @@ import { translatedMessages } from "i18n/translatedMessages";
 export const accountErrorCodes = {
   websiteUrlInvalid: websiteIconErrorCodes.websiteInvalid,
   balanceInvalid: "account_balance_invalid",
+  cardLastDigitsInvalid: "account_card_last_digits_invalid",
   adjustmentNoteInvalid: "account_adjustment_note_invalid",
   accountInvalid: "account_invalid",
   accountNotFound: "account_not_found",
@@ -40,6 +41,9 @@ export type AccountErrorCode =
 export const accountErrorMessages: Record<AccountErrorCode, string> = {
   get [accountErrorCodes.balanceInvalid]() {
     return translate("accountErrors.accountError.balanceInvalid");
+  },
+  get [accountErrorCodes.cardLastDigitsInvalid]() {
+    return translate("accountErrors.accountError.cardLastDigitsInvalid");
   },
   get [accountErrorCodes.adjustmentNoteInvalid]() {
     return translate("accountErrors.accountError.adjustmentNoteInvalid");

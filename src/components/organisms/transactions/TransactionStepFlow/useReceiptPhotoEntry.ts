@@ -12,6 +12,7 @@ import {
 } from "lib/receiptOcr/receiptPhotoDraft";
 import type { ReceiptPhotoController } from "organisms/transactions/ReceiptParts/useReceiptPhotos";
 import type { useTransactionForm } from "organisms/transactions/TransactionForm/useTransactionForm";
+import { findAccountByCardLastDigits } from "lib/receiptOcr/receiptCardNumber";
 import type { ReceiptPaymentMethod } from "lib/receiptOcr/receiptPaymentMethod";
 import {
   readRememberedReceiptItemNote,
@@ -144,16 +145,19 @@ export function useReceiptPhotoEntry({
       );
       if (!mounted.current) return;
       paymentMethod.current = draft.paymentMethod;
-      const rememberedAccount = draft.paymentMethod
-        ? props.accounts.find(
-            (account) =>
-              account.id ===
-              readRememberedReceiptPaymentAccount(
-                props.ledgerId,
-                draft.paymentMethod!,
-              ),
-          )
-        : undefined;
+      // 小票上的卡号末尾对上登记的卡号后四位时最优先（#1583）。
+      const rememberedAccount =
+        findAccountByCardLastDigits(draft.cardLastDigits, props.accounts) ??
+        (draft.paymentMethod
+          ? props.accounts.find(
+              (account) =>
+                account.id ===
+                readRememberedReceiptPaymentAccount(
+                  props.ledgerId,
+                  draft.paymentMethod!,
+                ),
+            )
+          : undefined);
       if (merchant && !form.selectedMerchantId) {
         form.handleMerchantChange(merchant.id);
         props.onMerchantSelect(merchant);

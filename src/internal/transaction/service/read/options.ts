@@ -1,10 +1,9 @@
-import { isRootExpenseSystemKey } from "utils/categorySystemKeys";
 import type { CurrentLedger } from "internal/ledger";
 import type { CategorySummaryDbRow } from "internal/db-types";
 import { compareDisplayText } from "utils/collections";
 import {
   unassignedAccountHolderId,
-  unassignedAccountHolderLabel,
+  getUnassignedAccountHolderLabel,
 } from "internal/transaction/entity/transactionGrouping";
 import type {
   TransactionFilterOptionsRepository,
@@ -125,7 +124,10 @@ export async function loadTransactionFilterOptions(
     categories: buildFilterCategoryOptions(categoryRows),
     holders: [
       ...holders,
-      { id: unassignedAccountHolderId, name: unassignedAccountHolderLabel },
+      {
+        id: unassignedAccountHolderId,
+        name: getUnassignedAccountHolderLabel(),
+      },
     ],
     members,
     merchants: merchants.merchants,
@@ -171,19 +173,6 @@ export function buildFormCategoryOptions(
 
   const categoryOptions: TransactionCategoryOption[] = parentRows.flatMap(
     (parentRow) => [
-      ...(isRootExpenseSystemKey(parentRow.system_key)
-        ? [
-            {
-              iconName: parentRow.icon_name ?? null,
-              id: parentRow.id,
-              name: parentRow.name,
-              parentId: null,
-              parentName: null,
-              systemKey: parentRow.system_key,
-              type: parentRow.type,
-            },
-          ]
-        : []),
       ...(childRowsByParentId.get(parentRow.id) ?? []).map((row) => ({
         iconName: row.icon_name ?? null,
         id: row.id,

@@ -19,6 +19,7 @@ import {
   RepositoryError,
   ValidationError,
 } from "internal/shared/errors/appError";
+import { translate } from "i18n/translate";
 
 export type LedgerServiceDependencies = {
   ledgerRepository: LedgerRepository;
@@ -97,8 +98,9 @@ export function createLedgerService({
         defaults: {
           baseCurrency,
           displayColor: "amber",
-          displayName: displayName || emailName || "未命名用户",
-          ledgerName: "家庭账本",
+          displayName:
+            displayName || emailName || translate("fallbackNames.unnamedUser"),
+          ledgerName: translate("fallbackNames.defaultLedgerName"),
         },
       };
     },

@@ -70,10 +70,14 @@ export function useAccountForm({
   const currentBalanceText = account ? String(account.current_balance) : "0";
   const [balance, setBalance] = useState(currentBalanceText);
   const [balanceAdjustmentNote, setBalanceAdjustmentNote] = useState("");
+  const [cardLastDigits, setCardLastDigits] = useState<string[]>(
+    account?.card_last_digits ?? [],
+  );
   const [holderSelection, setHolderSelection] =
     useState<AccountHolderSelection>(editHolders?.selection ?? null);
   const [initialValues] = useState<AccountFormValues>(() => ({
     balance,
+    cardLastDigits,
     currency,
     holderSelection,
     name,
@@ -104,6 +108,7 @@ export function useAccountForm({
       ? getAccountBalanceAdjustment(balance, account.current_balance)
       : null,
     balanceAdjustmentNote,
+    cardLastDigits,
     currency,
     holderSelection,
     isDirty:
@@ -112,6 +117,7 @@ export function useAccountForm({
         { ...initialValues, balance: balanceBaseline },
         {
           balance,
+          cardLastDigits,
           currency,
           holderSelection,
           name,
@@ -123,6 +129,7 @@ export function useAccountForm({
     preservedHolderOptions,
     setBalance,
     setBalanceAdjustmentNote,
+    setCardLastDigits,
     setCurrency,
     setHolderSelection,
     setName,

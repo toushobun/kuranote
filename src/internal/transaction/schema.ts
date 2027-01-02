@@ -758,7 +758,10 @@ export const merchantEntrySuggestionsQuerySchema =
   });
 export const merchantEntrySuggestionsSchema = z.object({
   recommendedAccountIds: z.array(z.string().uuid()),
-  automaticCategoryIds: z.array(z.string().uuid()),
+  automaticCategoryIds: z.array(z.string().uuid()).openapi({
+    description:
+      "自动添加的明细分类，按顺序每个 id 添加一条；同一分类平时一笔记几条就重复几次",
+  }),
   quickAmounts: z.array(
     z.object({
       categoryId: z.string().uuid(),
@@ -825,6 +828,11 @@ export const receiptAiRecognitionSchema = z.object({
   /** 外税合计（税込小票为 0）。 */
   tax: z.number().int(),
   paymentMethod: z.enum(receiptPaymentMethods).nullable(),
+  /** 卡号末尾 4 位（#1583，按它选付款账户）；没印为 null。 */
+  cardLastDigits: z
+    .string()
+    .regex(/^\d{4}$/)
+    .nullable(),
 });
 export type ReceiptAiRecognition = z.infer<typeof receiptAiRecognitionSchema>;
 
@@ -1156,13 +1164,18 @@ export const transactionDetailResponseSchema = z.object({
     .object({
       createdAt: z.string(),
       createdByName: z.string().nullable(),
+      createdViaApiToken: z.boolean(),
       importSource: z.enum(["excel", "suishouji"]).nullable(),
       updated: z
-        .object({ at: z.string(), byName: z.string().nullable() })
+        .object({
+          at: z.string(),
+          byName: z.string().nullable(),
+          viaApiToken: z.boolean(),
+        })
         .nullable(),
     })
     .describe(
-      "记录人与记账时间、最后修改人与修改时间；单人账本名字为 null，没改过时 updated 为 null。",
+      "记录人与记账时间、最后修改人与修改时间；单人账本名字为 null，没改过时 updated 为 null；viaApiToken 表示经 API 令牌（AI）记下或修改。",
     ),
 });
 

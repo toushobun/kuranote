@@ -10,6 +10,7 @@ import type {
   ActivitySettingTarget,
   LedgerActivity,
 } from "internal/activityLog";
+import type { ActivityActor } from "utils/activityLogDisplay";
 
 /** 操作记录（#1324）测试与 Story 共用的数据。基准时间 2026-12-23 12:00（东京）。 */
 export const activityLogNow = new Date("2026-12-23T03:00:00.000Z");
@@ -23,6 +24,11 @@ export const activityMembers: Record<string, ActivityMember> = {
     userId: "user-b",
   },
 };
+
+/** 操作记录行 / 详情里显示的操作人（默认是鄧亲手操作）。 */
+export function activityActor(viaAi = false): ActivityActor {
+  return { ...activityMembers["user-a"], viaAi };
+}
 
 export const activityNames: ActivityLogNames = {
   accounts: {

@@ -601,7 +601,9 @@ CREATE TABLE IF NOT EXISTS "public"."account" (
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "website_url" "text",
     "icon_url" "text",
+    "card_last_digits" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
     CONSTRAINT "account_archive_check" CHECK (((("is_archived" = false) AND ("archived_at" IS NULL) AND ("archived_by" IS NULL)) OR (("is_archived" = true) AND ("archived_at" IS NOT NULL)))),
+    CONSTRAINT "account_card_last_digits_check" CHECK ((("cardinality"("card_last_digits") <= 10) AND ("array_to_string"("card_last_digits", ','::"text") ~ '^([0-9]{4}(,[0-9]{4})*)?$'::"text"))),
     CONSTRAINT "account_closing_day_check" CHECK ((("closing_day" IS NULL) OR (("closing_day" >= 1) AND ("closing_day" <= 31)))),
     CONSTRAINT "account_credit_limit_check" CHECK ((("credit_limit" IS NULL) OR ("credit_limit" > (0)::numeric))),
     CONSTRAINT "account_currency_check" CHECK (("currency" ~ '^[A-Z]{3}$'::"text")),
@@ -2176,7 +2178,7 @@ $$;
 ALTER FUNCTION "public"."convert_ledger_amount"("p_amount" numeric, "p_ledger_rate" numeric) OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[] DEFAULT '{}'::"uuid"[], "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text") RETURNS "uuid"
+CREATE OR REPLACE FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[] DEFAULT '{}'::"uuid"[], "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text", "p_card_last_digits" "text"[] DEFAULT '{}'::"text"[]) RETURNS "uuid"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -2230,6 +2232,7 @@ begin
         currency,
         website_url,
         icon_url,
+        card_last_digits,
         initial_balance,
         sort_order,
         created_by,
@@ -2242,6 +2245,7 @@ begin
         p_currency,
         nullif(p_website_url, ''),
         nullif(p_icon_url, ''),
+        coalesce(p_card_last_digits, '{}'::text[]),
         p_initial_balance,
         0,
         v_user_id,
@@ -2280,7 +2284,7 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[], "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text") OWNER TO "postgres";
+ALTER FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[], "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."create_balance_adjustment_transaction"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_signed_delta" numeric, "p_transaction_at" timestamp with time zone, "p_note" "text" DEFAULT NULL::"text") RETURNS "uuid"
@@ -4148,6 +4152,10 @@ CREATE OR REPLACE FUNCTION "public"."entry_habit_tier"("p_record_id" "uuid", "p_
             select 1 from public.transaction_record_import_source s
             where s.transaction_record_id = p_record_id
         ) then null
+        when exists (
+            select 1 from public.transaction_record r
+            where r.id = p_record_id and r.created_via_api_token
+        ) then null
         when p_created_by is not distinct from (select auth.uid()) then 1
         else 2
     end;
@@ -4438,12 +4446,12 @@ CREATE OR REPLACE FUNCTION "public"."get_or_create_transfer_fee_category"("p_led
     AS $$
 declare v_id uuid;
 begin
-  perform set_config('app.allow_system_category_write','true',true);
-  insert into public.category(ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values(p_ledger_id,null,'expense','手续费','transfer-fee','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
-  select c.id into strict v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
-  perform set_config('app.allow_system_category_write','false',true);
+  select c.id into v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
+  if v_id is null then
+    -- 「手续费」在大分类「系统分类」下，与新账本初始化同一函数建。
+    perform public.initialize_ledger_system_categories(p_ledger_id, p_user_id);
+    select c.id into strict v_id from public.category c where c.ledger_id=p_ledger_id and c.system_key='transfer_fee';
+  end if;
   return v_id;
 end;
 $$;
@@ -4631,8 +4639,13 @@ begin
       from public.category c
      where c.id = new.parent_id
        and c.ledger_id = new.ledger_id;
-    if v_parent_key in ('transfer_fee', 'consumption_tax', 'discount') then
+    if v_parent_key in ('transfer_fee', 'consumption_tax', 'discount', 'refund', 'reimbursement') then
       raise exception 'category_system_parent_locked' using errcode = '22023', detail = 'category_system_parent_locked';
+    end if;
+    if v_parent_key = 'system_expense'
+       and coalesce(new.system_key, '') not in ('transfer_fee', 'consumption_tax', 'discount') then
+      raise exception 'category_system_parent_locked'
+        using errcode = '22023', detail = 'category_system_parent_locked';
     end if;
     if v_parent_key = 'special_income'
        and coalesce(new.system_key, '') not in ('refund', 'reimbursement') then
@@ -4642,9 +4655,11 @@ begin
   end if;
 
   if new.system_key is not null then
-    if (new.system_key in ('transfer_fee', 'consumption_tax', 'discount')
+    if (new.system_key = 'system_expense'
         and (new.type <> 'expense' or new.parent_id is not null))
-       or (new.system_key not in ('transfer_fee', 'consumption_tax', 'discount') and new.type <> 'income')
+       or (new.system_key in ('transfer_fee', 'consumption_tax', 'discount')
+        and (new.type <> 'expense' or v_parent_key is distinct from 'system_expense'))
+       or (new.system_key in ('special_income', 'refund', 'reimbursement') and new.type <> 'income')
        or (new.system_key = 'special_income' and new.parent_id is not null)
        or (new.system_key in ('refund', 'reimbursement')
            and (new.parent_id is null or v_parent_key is distinct from 'special_income')) then
@@ -4653,7 +4668,7 @@ begin
     end if;
   else
     v_normalized_name := btrim(new.name);
-    if v_normalized_name in ('特殊收入', '退款', '报销', '手续费', '税费', '优惠抵扣')
+    if v_normalized_name in ('特殊收入', '退款', '报销', '系统分类', '手续费', '税费', '优惠抵扣')
        and (tg_op = 'INSERT' or v_normalized_name is distinct from btrim(old.name)) then
       raise exception 'category_name_reserved'
         using errcode = '22023', detail = 'category_name_reserved';
@@ -5019,16 +5034,26 @@ begin
     )
     select p_ledger_id, defaults.name, defaults.icon, defaults.sort_order, p_user_id
     from (
-        values
-            ('超市', 'supermarket', 0),
-            ('便利店', 'convenience-store', 1),
-            ('餐饮', 'dining', 2),
-            ('百货店', 'department-store', 3),
-            ('电商', 'parcel', 4),
-            ('旅行', 'airplane', 5),
-            ('通讯', 'telecom', 6),
-            ('生活', 'home', 7)
-    ) defaults(name, icon, sort_order)
+        select
+            case public.request_locale()
+                when 'ja' then t.name_ja
+                when 'en' then t.name_en
+                else t.name_zh
+            end as name,
+            t.icon,
+            t.sort_order
+        from (
+            values
+            ('超市', 'スーパー', 'Supermarkets', 'supermarket', 0),
+            ('便利店', 'コンビニ', 'Convenience stores', 'convenience-store', 1),
+            ('餐饮', '飲食', 'Dining', 'dining', 2),
+            ('百货店', '百貨店', 'Department stores', 'department-store', 3),
+            ('电商', 'ネット通販', 'Online shopping', 'parcel', 4),
+            ('旅行', '旅行', 'Travel', 'airplane', 5),
+            ('通讯', '通信', 'Telecom', 'telecom', 6),
+            ('生活', '生活', 'Living', 'home', 7)
+        ) t(name_zh, name_ja, name_en, icon, sort_order)
+    ) defaults
     where not exists (
         select 1
         from public.merchant_tags mt
@@ -5334,17 +5359,32 @@ begin
      'reimbursement', 20, p_user_id, p_user_id)
   on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
-  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','手续费','transfer-fee','#FDE68A','transfer_fee',99999,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+  insert into public.category (
+    ledger_id, parent_id, type, name, icon_name, color,
+    system_key, sort_order, created_by, updated_by
+  )
+  values (
+    p_ledger_id, null, 'expense', '系统分类', 'bill', '#FDE68A',
+    'system_expense', 99999, p_user_id, p_user_id
+  )
+  on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
-  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','税费','tax','#FDE68A','consumption_tax',99998,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+  select id into strict v_root_id
+    from public.category
+   where ledger_id = p_ledger_id and system_key = 'system_expense';
 
-  insert into public.category (ledger_id,parent_id,type,name,icon_name,color,system_key,sort_order,created_by,updated_by)
-  values (p_ledger_id,null,'expense','优惠抵扣','coupon','#FDE68A','discount',99997,p_user_id,p_user_id)
-  on conflict (ledger_id,system_key) where system_key is not null do nothing;
+  insert into public.category (
+    ledger_id, parent_id, type, name, icon_name, color,
+    system_key, sort_order, created_by, updated_by
+  )
+  values
+    (p_ledger_id, v_root_id, 'expense', '税费', 'tax', '#FDE68A',
+     'consumption_tax', 10, p_user_id, p_user_id),
+    (p_ledger_id, v_root_id, 'expense', '优惠抵扣', 'coupon', '#FDE68A',
+     'discount', 20, p_user_id, p_user_id),
+    (p_ledger_id, v_root_id, 'expense', '手续费', 'transfer-fee', '#FDE68A',
+     'transfer_fee', 30, p_user_id, p_user_id)
+  on conflict (ledger_id, system_key) where system_key is not null do nothing;
 
   perform set_config('app.allow_system_category_write', 'false', true);
 end;
@@ -5595,112 +5635,134 @@ ALTER FUNCTION "public"."ledger_activity_undo_days"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."ledger_default_categories"() RETURNS TABLE("category_type" "text", "parent_name" "text", "name" "text", "icon_name" "text", "color" "text", "sort_order" integer)
-    LANGUAGE "sql" IMMUTABLE
+    LANGUAGE "sql" STABLE
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
-    select *
-    from (
+    with base(category_type, parent_zh, name_zh, name_ja, name_en, icon_name, color, sort_order) as (
         values
-        ('income', null, '工资收入', 'income', '#D1FAE5', 10),
-        ('income', null, '其他收入', 'expense', '#DBEAFE', 20),
-        ('expense', null, '饮食', 'dining', '#FEE2E2', 30),
-        ('expense', null, '住房', 'home', '#FEF3C7', 40),
-        ('expense', null, '出行', 'train', '#A5F3FC', 50),
-        ('expense', null, '穿衣', 'dress', '#E9D5FF', 60),
-        ('expense', null, '玩耍', 'game', '#FCE7F3', 70),
-        ('expense', null, '医疗', 'medicine', '#FED7AA', 80),
-        ('expense', null, '教育', 'books', '#BFDBFE', 90),
-        ('expense', null, '通讯', 'electronics', '#DDD6FE', 100),
-        ('expense', null, '人情', 'social-gift', '#BBF7D0', 110),
-        ('expense', null, '金融', 'cash', '#FDE68A', 120),
-        ('income', '工资收入', '工资', 'cash', '#D1FAE5', 10),
-        ('income', '工资收入', '奖金', 'gift', '#D1FAE5', 20),
-        ('income', '工资收入', '职务手当', 'work', '#D1FAE5', 30),
-        ('income', '工资收入', '资格手当', 'bonus', '#D1FAE5', 50),
-        ('income', '工资收入', '住房手当', 'home', '#D1FAE5', 60),
-        ('income', '工资收入', '通勤手当', 'train', '#D1FAE5', 70),
-        ('income', '工资收入', '结婚手当', 'wedding', '#D1FAE5', 80),
-        ('income', '其他收入', '理财收益', 'investment', '#DBEAFE', 10),
-        ('income', '其他收入', '活动返现', 'work', '#DBEAFE', 20),
-        ('income', '其他收入', '其他收入', 'income', '#DBEAFE', 40),
-        ('income', '其他收入', '退押金', 'deposit', '#DBEAFE', 50),
-        ('income', '其他收入', '現金還元', 'cash', '#DBEAFE', 60),
-        ('income', '其他收入', '利息スーパーフウツ', 'bank', '#DBEAFE', 70),
-        ('income', '其他收入', 'デビットキャンペン', 'gift', '#DBEAFE', 80),
-        ('income', '其他收入', '退税', 'tax', '#DBEAFE', 90),
-        ('expense', '饮食', '做饭食材/调料', 'groceries', '#FEE2E2', 10),
-        ('expense', '饮食', '便当', 'bento', '#FEE2E2', 20),
-        ('expense', '饮食', '外食', 'noodles', '#FEE2E2', 30),
-        ('expense', '饮食', '水果', 'fruit', '#FEE2E2', 40),
-        ('expense', '饮食', '零食', 'snack', '#FEE2E2', 50),
-        ('expense', '饮食', '饮料', 'juice', '#FEE2E2', 60),
-        ('expense', '饮食', '外卖', 'delivery', '#FEE2E2', 70),
-        ('expense', '住房', '房租', 'home', '#FEF3C7', 10),
-        ('expense', '住房', '物业费', 'apartment', '#FEF3C7', 20),
-        ('expense', '住房', '水', 'water', '#FEF3C7', 30),
-        ('expense', '住房', '电', 'electricity', '#FEF3C7', 40),
-        ('expense', '住房', '煤气', 'gas-fire', '#FEF3C7', 50),
-        ('expense', '住房', '日常用品', 'toiletries', '#FEF3C7', 60),
-        ('expense', '住房', '家具', 'furniture', '#FEF3C7', 70),
-        ('expense', '住房', '家电', 'appliance', '#FEF3C7', 80),
-        ('expense', '住房', '人工费', 'home-repair', '#FEF3C7', 90),
-        ('expense', '住房', '宿舍费', 'dormitory', '#FEF3C7', 100),
-        ('expense', '出行', 'JR地铁公交', 'train', '#A5F3FC', 10),
-        ('expense', '出行', '高铁大巴新干线', 'bullet-train', '#A5F3FC', 20),
-        ('expense', '出行', '飞机票', 'airplane', '#A5F3FC', 30),
-        ('expense', '出行', '船票', 'ship', '#A5F3FC', 40),
-        ('expense', '出行', '打车', 'taxi', '#A5F3FC', 50),
-        ('expense', '出行', '租车', 'car', '#A5F3FC', 60),
-        ('expense', '出行', '油费', 'gas', '#A5F3FC', 70),
-        ('expense', '出行', '过路费', 'road', '#A5F3FC', 80),
-        ('expense', '出行', '停车费', 'parking', '#A5F3FC', 90),
-        ('expense', '出行', '保养', 'car-maintenance', '#A5F3FC', 100),
-        ('expense', '出行', '共享单车', 'bicycle', '#A5F3FC', 110),
-        ('expense', '出行', '自行车用品', 'repair-tools', '#A5F3FC', 120),
-        ('expense', '穿衣', '上衣', 'shirt', '#E9D5FF', 10),
-        ('expense', '穿衣', '下裤', 'pants', '#E9D5FF', 20),
-        ('expense', '穿衣', '鞋子', 'shoes', '#E9D5FF', 30),
-        ('expense', '穿衣', '内衣裤', 'underwear', '#E9D5FF', 40),
-        ('expense', '穿衣', '饰品', 'jewelry', '#E9D5FF', 50),
-        ('expense', '穿衣', '美容美发', 'hair-salon', '#E9D5FF', 60),
-        ('expense', '穿衣', '化妆品', 'cosmetics', '#E9D5FF', 70),
-        ('expense', '穿衣', '护肤品', 'toiletries', '#E9D5FF', 80),
-        ('expense', '玩耍', '游戏', 'game', '#FCE7F3', 10),
-        ('expense', '玩耍', '纪念品', 'gift', '#FCE7F3', 20),
-        ('expense', '玩耍', '钓鱼', 'fishing', '#FCE7F3', 30),
-        ('expense', '玩耍', '门票', 'ticket', '#FCE7F3', 40),
-        ('expense', '玩耍', 'KTV', 'karaoke', '#FCE7F3', 50),
-        ('expense', '玩耍', '旅行服务费', 'travel', '#FCE7F3', 60),
-        ('expense', '玩耍', '酒店费', 'hotel', '#FCE7F3', 70),
-        ('expense', '玩耍', '结婚', 'wedding', '#FCE7F3', 80),
-        ('expense', '玩耍', '换汇手续费', 'exchange', '#FCE7F3', 90),
-        ('expense', '医疗', '药费', 'medicine', '#FED7AA', 10),
-        ('expense', '医疗', '检查费', 'hospital', '#FED7AA', 20),
-        ('expense', '医疗', '治疗费', 'treatment', '#FED7AA', 30),
-        ('expense', '医疗', '保健品', 'wellness', '#FED7AA', 40),
-        ('expense', '教育', '网课', 'online-course', '#BFDBFE', 10),
-        ('expense', '教育', '资料费', 'reading', '#BFDBFE', 20),
-        ('expense', '教育', '打印费', 'printing', '#BFDBFE', 30),
-        ('expense', '教育', '学费报名费', 'education', '#BFDBFE', 40),
-        ('expense', '通讯', 'APP订阅费', 'subscription', '#DDD6FE', 10),
-        ('expense', '通讯', '话费', 'phone', '#DDD6FE', 20),
-        ('expense', '通讯', '网费', 'internet', '#DDD6FE', 30),
-        ('expense', '通讯', '快递费', 'parcel', '#DDD6FE', 40),
-        ('expense', '通讯', '电子数码', 'electronics', '#DDD6FE', 50),
-        ('expense', '人情', '份子钱', 'gift', '#BBF7D0', 10),
-        ('expense', '人情', '特产', 'souvenir', '#BBF7D0', 20),
-        ('expense', '人情', '小费', 'coin', '#BBF7D0', 30),
-        ('expense', '金融', '厚生年金', 'cash', '#FDE68A', 10),
-        ('expense', '金融', '国民年金', 'cash', '#FDE68A', 20),
-        ('expense', '金融', '健康保险', 'hospital', '#FDE68A', 30),
-        ('expense', '金融', '雇佣保险', 'insurance', '#FDE68A', 40),
-        ('expense', '金融', '个人所得税', 'tax', '#FDE68A', 50),
-        ('expense', '金融', '子育支援金', 'baby', '#FDE68A', 60),
-        ('expense', '金融', '自行车保险', 'bicycle', '#FDE68A', 70),
-        ('expense', '金融', '罚款', 'fine', '#FDE68A', 80),
-        ('expense', '金融', '故乡纳税', 'furusato-tax', '#FDE68A', 90),
-        ('expense', '金融', '办事手续费', 'bank', '#FDE68A', 100)
-    ) as default_category(category_type, parent_name, name, icon_name, color, sort_order);
+        ('income', null, '工资收入', '給与収入', 'Salary', 'income', '#D1FAE5', 10),
+        ('income', null, '其他收入', 'その他の収入', 'Other income', 'expense', '#DBEAFE', 20),
+        ('expense', null, '饮食', '食費', 'Food', 'dining', '#FEE2E2', 30),
+        ('expense', null, '住房', '住まい', 'Housing', 'home', '#FEF3C7', 40),
+        ('expense', null, '出行', '交通', 'Transport', 'train', '#A5F3FC', 50),
+        ('expense', null, '穿衣', '衣服・美容', 'Clothing & beauty', 'dress', '#E9D5FF', 60),
+        ('expense', null, '玩耍', '娯楽', 'Entertainment', 'game', '#FCE7F3', 70),
+        ('expense', null, '医疗', '医療', 'Medical', 'medicine', '#FED7AA', 80),
+        ('expense', null, '教育', '教育', 'Education', 'books', '#BFDBFE', 90),
+        ('expense', null, '通讯', '通信', 'Communication', 'electronics', '#DDD6FE', 100),
+        ('expense', null, '人情', '交際費', 'Social & gifts', 'social-gift', '#BBF7D0', 110),
+        ('expense', null, '金融', '税・保険', 'Taxes & insurance', 'cash', '#FDE68A', 120),
+        ('income', '工资收入', '工资', '給与', 'Wages', 'cash', '#D1FAE5', 10),
+        ('income', '工资收入', '奖金', '賞与', 'Bonus', 'gift', '#D1FAE5', 20),
+        ('income', '工资收入', '职务手当', '職務手当', 'Position allowance', 'work', '#D1FAE5', 30),
+        ('income', '工资收入', '资格手当', '資格手当', 'Qualification allowance', 'bonus', '#D1FAE5', 50),
+        ('income', '工资收入', '住房手当', '住宅手当', 'Housing allowance', 'home', '#D1FAE5', 60),
+        ('income', '工资收入', '通勤手当', '通勤手当', 'Commuting allowance', 'train', '#D1FAE5', 70),
+        ('income', '工资收入', '结婚手当', '結婚手当', 'Marriage allowance', 'wedding', '#D1FAE5', 80),
+        ('income', '其他收入', '理财收益', '運用益', 'Investment income', 'investment', '#DBEAFE', 10),
+        ('income', '其他收入', '活动返现', 'キャンペーン還元', 'Promotion cashback', 'work', '#DBEAFE', 20),
+        ('income', '其他收入', '其他收入', 'その他の収入', 'Other income', 'income', '#DBEAFE', 40),
+        ('income', '其他收入', '退押金', '敷金返還', 'Deposit refund', 'deposit', '#DBEAFE', 50),
+        ('income', '其他收入', '現金還元', '現金還元', 'Cash rebate', 'cash', '#DBEAFE', 60),
+        ('income', '其他收入', '利息スーパーフウツ', '普通預金利息', 'Savings interest', 'bank', '#DBEAFE', 70),
+        ('income', '其他收入', 'デビットキャンペン', 'デビットキャンペーン', 'Debit card promotion', 'gift', '#DBEAFE', 80),
+        ('income', '其他收入', '退税', '税金還付', 'Tax refund', 'tax', '#DBEAFE', 90),
+        ('expense', '饮食', '做饭食材/调料', '食材・調味料', 'Groceries', 'groceries', '#FEE2E2', 10),
+        ('expense', '饮食', '便当', '弁当', 'Bento', 'bento', '#FEE2E2', 20),
+        ('expense', '饮食', '外食', '外食', 'Eating out', 'noodles', '#FEE2E2', 30),
+        ('expense', '饮食', '水果', '果物', 'Fruit', 'fruit', '#FEE2E2', 40),
+        ('expense', '饮食', '零食', 'お菓子', 'Snacks', 'snack', '#FEE2E2', 50),
+        ('expense', '饮食', '饮料', '飲み物', 'Drinks', 'juice', '#FEE2E2', 60),
+        ('expense', '饮食', '外卖', 'デリバリー', 'Delivery', 'delivery', '#FEE2E2', 70),
+        ('expense', '住房', '房租', '家賃', 'Rent', 'home', '#FEF3C7', 10),
+        ('expense', '住房', '物业费', '管理費', 'Management fee', 'apartment', '#FEF3C7', 20),
+        ('expense', '住房', '水', '水道', 'Water', 'water', '#FEF3C7', 30),
+        ('expense', '住房', '电', '電気', 'Electricity', 'electricity', '#FEF3C7', 40),
+        ('expense', '住房', '煤气', 'ガス', 'Gas', 'gas-fire', '#FEF3C7', 50),
+        ('expense', '住房', '日常用品', '日用品', 'Household goods', 'toiletries', '#FEF3C7', 60),
+        ('expense', '住房', '家具', '家具', 'Furniture', 'furniture', '#FEF3C7', 70),
+        ('expense', '住房', '家电', '家電', 'Appliances', 'appliance', '#FEF3C7', 80),
+        ('expense', '住房', '人工费', '工事・修理費', 'Repairs & labor', 'home-repair', '#FEF3C7', 90),
+        ('expense', '住房', '宿舍费', '寮費', 'Dormitory fee', 'dormitory', '#FEF3C7', 100),
+        ('expense', '出行', 'JR地铁公交', '電車・バス', 'Train & bus', 'train', '#A5F3FC', 10),
+        ('expense', '出行', '高铁大巴新干线', '新幹線・高速バス', 'Bullet train & coach', 'bullet-train', '#A5F3FC', 20),
+        ('expense', '出行', '飞机票', '航空券', 'Flights', 'airplane', '#A5F3FC', 30),
+        ('expense', '出行', '船票', '船', 'Ferry', 'ship', '#A5F3FC', 40),
+        ('expense', '出行', '打车', 'タクシー', 'Taxi', 'taxi', '#A5F3FC', 50),
+        ('expense', '出行', '租车', 'レンタカー', 'Car rental', 'car', '#A5F3FC', 60),
+        ('expense', '出行', '油费', 'ガソリン代', 'Fuel', 'gas', '#A5F3FC', 70),
+        ('expense', '出行', '过路费', '高速料金', 'Tolls', 'road', '#A5F3FC', 80),
+        ('expense', '出行', '停车费', '駐車場代', 'Parking', 'parking', '#A5F3FC', 90),
+        ('expense', '出行', '保养', '車の整備', 'Car maintenance', 'car-maintenance', '#A5F3FC', 100),
+        ('expense', '出行', '共享单车', 'シェアサイクル', 'Bike share', 'bicycle', '#A5F3FC', 110),
+        ('expense', '出行', '自行车用品', '自転車用品', 'Bike supplies', 'repair-tools', '#A5F3FC', 120),
+        ('expense', '穿衣', '上衣', 'トップス', 'Tops', 'shirt', '#E9D5FF', 10),
+        ('expense', '穿衣', '下裤', 'ボトムス', 'Bottoms', 'pants', '#E9D5FF', 20),
+        ('expense', '穿衣', '鞋子', '靴', 'Shoes', 'shoes', '#E9D5FF', 30),
+        ('expense', '穿衣', '内衣裤', '下着', 'Underwear', 'underwear', '#E9D5FF', 40),
+        ('expense', '穿衣', '饰品', 'アクセサリー', 'Accessories', 'jewelry', '#E9D5FF', 50),
+        ('expense', '穿衣', '美容美发', '美容院', 'Hair & beauty salon', 'hair-salon', '#E9D5FF', 60),
+        ('expense', '穿衣', '化妆品', '化粧品', 'Cosmetics', 'cosmetics', '#E9D5FF', 70),
+        ('expense', '穿衣', '护肤品', 'スキンケア', 'Skincare', 'toiletries', '#E9D5FF', 80),
+        ('expense', '玩耍', '游戏', 'ゲーム', 'Games', 'game', '#FCE7F3', 10),
+        ('expense', '玩耍', '纪念品', 'お土産・記念品', 'Souvenirs', 'gift', '#FCE7F3', 20),
+        ('expense', '玩耍', '钓鱼', '釣り', 'Fishing', 'fishing', '#FCE7F3', 30),
+        ('expense', '玩耍', '门票', '入場券', 'Tickets', 'ticket', '#FCE7F3', 40),
+        ('expense', '玩耍', 'KTV', 'カラオケ', 'Karaoke', 'karaoke', '#FCE7F3', 50),
+        ('expense', '玩耍', '旅行服务费', '旅行代金', 'Travel services', 'travel', '#FCE7F3', 60),
+        ('expense', '玩耍', '酒店费', '宿泊費', 'Hotels', 'hotel', '#FCE7F3', 70),
+        ('expense', '玩耍', '结婚', '結婚', 'Wedding', 'wedding', '#FCE7F3', 80),
+        ('expense', '玩耍', '换汇手续费', '両替手数料', 'Currency exchange fees', 'exchange', '#FCE7F3', 90),
+        ('expense', '医疗', '药费', '薬代', 'Medicine', 'medicine', '#FED7AA', 10),
+        ('expense', '医疗', '检查费', '検査費', 'Medical checkups', 'hospital', '#FED7AA', 20),
+        ('expense', '医疗', '治疗费', '治療費', 'Treatment', 'treatment', '#FED7AA', 30),
+        ('expense', '医疗', '保健品', 'サプリメント', 'Supplements', 'wellness', '#FED7AA', 40),
+        ('expense', '教育', '网课', 'オンライン講座', 'Online courses', 'online-course', '#BFDBFE', 10),
+        ('expense', '教育', '资料费', '教材費', 'Study materials', 'reading', '#BFDBFE', 20),
+        ('expense', '教育', '打印费', '印刷代', 'Printing', 'printing', '#BFDBFE', 30),
+        ('expense', '教育', '学费报名费', '学費・受験料', 'Tuition & exam fees', 'education', '#BFDBFE', 40),
+        ('expense', '通讯', 'APP订阅费', 'アプリ・サブスク', 'App subscriptions', 'subscription', '#DDD6FE', 10),
+        ('expense', '通讯', '话费', '携帯料金', 'Phone bill', 'phone', '#DDD6FE', 20),
+        ('expense', '通讯', '网费', 'ネット料金', 'Internet', 'internet', '#DDD6FE', 30),
+        ('expense', '通讯', '快递费', '送料', 'Shipping', 'parcel', '#DDD6FE', 40),
+        ('expense', '通讯', '电子数码', '電子機器', 'Electronics', 'electronics', '#DDD6FE', 50),
+        ('expense', '人情', '份子钱', 'ご祝儀・香典', 'Gift money', 'gift', '#BBF7D0', 10),
+        ('expense', '人情', '特产', '手土産', 'Local specialties', 'souvenir', '#BBF7D0', 20),
+        ('expense', '人情', '小费', 'チップ', 'Tips', 'coin', '#BBF7D0', 30),
+        ('expense', '金融', '厚生年金', '厚生年金', 'Employee pension', 'cash', '#FDE68A', 10),
+        ('expense', '金融', '国民年金', '国民年金', 'National pension', 'cash', '#FDE68A', 20),
+        ('expense', '金融', '健康保险', '健康保険', 'Health insurance', 'hospital', '#FDE68A', 30),
+        ('expense', '金融', '雇佣保险', '雇用保険', 'Employment insurance', 'insurance', '#FDE68A', 40),
+        ('expense', '金融', '个人所得税', '所得税', 'Income tax', 'tax', '#FDE68A', 50),
+        ('expense', '金融', '子育支援金', '子育て支援金', 'Childcare support levy', 'baby', '#FDE68A', 60),
+        ('expense', '金融', '自行车保险', '自転車保険', 'Bicycle insurance', 'bicycle', '#FDE68A', 70),
+        ('expense', '金融', '罚款', '罰金', 'Fines', 'fine', '#FDE68A', 80),
+        ('expense', '金融', '故乡纳税', 'ふるさと納税', 'Furusato tax donation', 'furusato-tax', '#FDE68A', 90),
+        ('expense', '金融', '办事手续费', '各種手数料', 'Service fees', 'bank', '#FDE68A', 100)
+    ),
+    localized as (
+        select
+            b.*,
+            case public.request_locale()
+                when 'ja' then b.name_ja
+                when 'en' then b.name_en
+                else b.name_zh
+            end as localized_name
+        from base b
+    )
+    select
+        child.category_type,
+        parent.localized_name,
+        child.localized_name,
+        child.icon_name,
+        child.color,
+        child.sort_order
+    from localized child
+    left join localized parent
+      on child.parent_zh is not null
+     and parent.parent_zh is null
+     and parent.category_type = child.category_type
+     and parent.name_zh = child.parent_zh;
 $$;
 
 
@@ -7267,29 +7329,29 @@ labeled as (
                 from public.merchant m
                 where m.id::text = g.key
                   and m.ledger_id = p_ledger_id
-            ), '未知商家')
+            ), null)
             when 'account' then coalesce((
                 select a.name
                 from public.account a
                 where a.id::text = g.key
                   and a.ledger_id = p_ledger_id
-            ), '未知账户')
+            ), null)
             when 'parentCategory' then coalesce((
                 select c.name
                 from public.category c
                 where c.id::text = g.key
                   and c.ledger_id = p_ledger_id
-            ), '未知大分类')
+            ), null)
             when 'category' then coalesce((
                 select c.name
                 from public.category c
                 where c.id::text = g.key
                   and c.ledger_id = p_ledger_id
-            ), '未知小分类')
-            when 'member' then coalesce(member_label.name, '未知成员')
+            ), null)
+            when 'member' then member_label.name
             -- 占位成员与正式成员一样显示名称。
             when 'holder' then case
-                when g.key = 'none' then '未指定持有人'
+                when g.key = 'none' then null
                 else coalesce(
                     member_label.name,
                     (
@@ -7297,17 +7359,10 @@ labeled as (
                         from public.ledger_placeholder_member p
                         where p.id::text = g.key
                           and p.ledger_id = p_ledger_id
-                    ),
-                    '未知持有人'
+                    )
                 )
             end
-            when 'specialStatus' then case g.key
-                when 'pending_reimbursement' then '待报销'
-                when 'reimbursed' then '已报销'
-                when 'reimbursement_surplus' then '核销结余'
-                else '未知状态'
-            end
-            else '未知分组'
+            else null
         end as label
     from grouped g
     left join lateral (
@@ -7535,6 +7590,36 @@ $$;
 
 
 ALTER FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."mark_transaction_record_api_token"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_via_token boolean := nullif(auth.jwt() ->> 'api_token_id', '') is not null;
+begin
+    if tg_op = 'INSERT' then
+        new.created_via_api_token := v_via_token;
+        new.updated_via_api_token := v_via_token;
+        return new;
+    end if;
+
+    new.created_via_api_token := old.created_via_api_token;
+    if v_via_token then
+        new.updated_via_api_token := true;
+    elsif auth.uid() is not null and new.updated_by is not distinct from auth.uid() then
+        new.updated_via_api_token := false;
+    else
+        -- 系统任务或不改修改人的派生更新：保持原样。
+        new.updated_via_api_token := old.updated_via_api_token;
+    end if;
+    return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."mark_transaction_record_api_token"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") RETURNS boolean
@@ -9272,6 +9357,24 @@ $$;
 ALTER FUNCTION "public"."replace_transaction_payments"("p_ledger_id" "uuid", "p_transaction_record_id" "uuid", "p_payments" "jsonb", "p_user_id" "uuid") OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."request_locale"() RETURNS "text"
+    LANGUAGE "sql" STABLE
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+    select case v.locale when 'ja' then 'ja' when 'en' then 'en' else 'zh-CN' end
+    from (
+        select nullif(current_setting('request.headers', true), '')::json ->> 'x-app-locale' as locale
+    ) v;
+$$;
+
+
+ALTER FUNCTION "public"."request_locale"() OWNER TO "postgres";
+
+
+COMMENT ON FUNCTION "public"."request_locale"() IS '本次请求的界面语言（zh-CN / ja / en），取自请求头 x-app-locale，没有时为 zh-CN。';
+
+
+
 CREATE OR REPLACE FUNCTION "public"."request_transaction_attachment_upload"("p_ledger_id" "uuid", "p_byte_size" integer, "p_width" integer, "p_height" integer) RETURNS "uuid"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
@@ -10727,7 +10830,7 @@ $$;
 ALTER FUNCTION "public"."undo_ledger_activity"("p_activity_id" "uuid") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric DEFAULT NULL::numeric, "p_adjustment_note" "text" DEFAULT NULL::"text", "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text") RETURNS "uuid"
+CREATE OR REPLACE FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric DEFAULT NULL::numeric, "p_adjustment_note" "text" DEFAULT NULL::"text", "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text", "p_card_last_digits" "text"[] DEFAULT NULL::"text"[]) RETURNS "uuid"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -10756,6 +10859,12 @@ begin
   set website_url = nullif(p_website_url, ''), icon_url = nullif(p_icon_url, '')
   where id = p_account_id and ledger_id = p_ledger_id;
  end if;
+ -- 不传（null）时保留原值，API 等只改其他资料的调用不会清空。
+ if p_card_last_digits is not null then
+  update public.account
+  set card_last_digits = p_card_last_digits
+  where id = p_account_id and ledger_id = p_ledger_id;
+ end if;
  select current_balance into strict v_balance from public.account where id=p_account_id and ledger_id=p_ledger_id for update;
  v_delta := p_target_balance - v_balance;
  if v_delta is not null and v_delta <> 0 then
@@ -10774,7 +10883,7 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text") OWNER TO "postgres";
+ALTER FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."update_account_with_holders"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[] DEFAULT '{}'::"uuid"[], "p_placeholder_id" "uuid" DEFAULT NULL::"uuid") RETURNS "uuid"
@@ -13504,7 +13613,7 @@ begin
     if (v_record_type = 'balance_adjustment' and new.category_id is not null)
       or (v_record_type = 'transfer' and new.category_id is not null and not exists (
         select 1 from public.category c where c.id=new.category_id and c.ledger_id=new.ledger_id
-          and c.system_key='transfer_fee' and c.type='expense' and c.parent_id is null
+          and c.system_key='transfer_fee' and c.type='expense'
       )) then
         raise exception 'transaction_item_category_invalid' using errcode = '23514';
     end if;
@@ -14469,6 +14578,7 @@ CREATE TABLE IF NOT EXISTS "public"."app_user" (
     "account_picker_columns" smallint DEFAULT 4 NOT NULL,
     "frequent_merchant_count" smallint DEFAULT 8 NOT NULL,
     "recommended_account_count" smallint DEFAULT 3 NOT NULL,
+    "locale" "text",
     CONSTRAINT "app_user_account_picker_columns_check" CHECK ((("account_picker_columns" >= 3) AND ("account_picker_columns" <= 6))),
     CONSTRAINT "app_user_avatar_url_check" CHECK ((("avatar_url" IS NULL) OR ("avatar_url" ~ '^https://'::"text"))),
     CONSTRAINT "app_user_category_picker_columns_check" CHECK ((("category_picker_columns" >= 3) AND ("category_picker_columns" <= 6))),
@@ -14476,6 +14586,7 @@ CREATE TABLE IF NOT EXISTS "public"."app_user" (
     CONSTRAINT "app_user_email_length_check" CHECK ((("email" IS NULL) OR ("length"("email") <= 255))),
     CONSTRAINT "app_user_frequent_merchant_count_check" CHECK ((("frequent_merchant_count" >= 3) AND ("frequent_merchant_count" <= 24))),
     CONSTRAINT "app_user_home_greeting_holiday_countries_check" CHECK ((("home_greeting_holiday_countries" <@ ARRAY['CN'::"text", 'JP'::"text", 'US'::"text"]) AND ("cardinality"("home_greeting_holiday_countries") <= 3))),
+    CONSTRAINT "app_user_locale_check" CHECK ((("locale" IS NULL) OR ("locale" = ANY (ARRAY['zh-CN'::"text", 'ja'::"text", 'en'::"text"])))),
     CONSTRAINT "app_user_merchant_picker_columns_check" CHECK ((("merchant_picker_columns" >= 3) AND ("merchant_picker_columns" <= 6))),
     CONSTRAINT "app_user_recommended_account_count_check" CHECK ((("recommended_account_count" >= 3) AND ("recommended_account_count" <= 24))),
     CONSTRAINT "app_user_status_check" CHECK (("status" = ANY (ARRAY['active'::"text", 'disabled'::"text"]))),
@@ -14569,7 +14680,7 @@ CREATE TABLE IF NOT EXISTS "public"."category" (
     CONSTRAINT "category_icon_name_check" CHECK ((("icon_name" ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::"text") AND ("length"("icon_name") <= 100))),
     CONSTRAINT "category_name_check" CHECK ((("length"(TRIM(BOTH FROM "name")) >= 1) AND ("length"(TRIM(BOTH FROM "name")) <= 100))),
     CONSTRAINT "category_parent_not_self_check" CHECK ((("parent_id" IS NULL) OR ("parent_id" <> "id"))),
-    CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'transfer_fee'::"text", 'consumption_tax'::"text", 'discount'::"text"]))),
+    CONSTRAINT "category_system_key_check" CHECK (("system_key" = ANY (ARRAY['special_income'::"text", 'refund'::"text", 'reimbursement'::"text", 'system_expense'::"text", 'transfer_fee'::"text", 'consumption_tax'::"text", 'discount'::"text"]))),
     CONSTRAINT "category_type_check" CHECK (("type" = ANY (ARRAY['expense'::"text", 'income'::"text"])))
 );
 
@@ -14950,6 +15061,8 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_record" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_by" "uuid",
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_via_api_token" boolean DEFAULT false NOT NULL,
+    "updated_via_api_token" boolean DEFAULT false NOT NULL,
     CONSTRAINT "balance_adjustment_no_merchant" CHECK ((("type" <> 'balance_adjustment'::"text") OR ("merchant_id" IS NULL))),
     CONSTRAINT "transaction_record_deleted_check" CHECK (((("status" = 'active'::"text") AND ("deleted_at" IS NULL) AND ("deleted_by" IS NULL)) OR (("status" = 'deleted'::"text") AND ("deleted_at" IS NOT NULL)))),
     CONSTRAINT "transaction_record_discount_allocation_method_check" CHECK (("discount_allocation_method" = ANY (ARRAY['none'::"text", 'proportional'::"text", 'manual'::"text"]))),
@@ -14962,6 +15075,14 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_record" (
 
 
 ALTER TABLE "public"."transaction_record" OWNER TO "postgres";
+
+
+COMMENT ON COLUMN "public"."transaction_record"."created_via_api_token" IS '经 API 令牌新增的记录（用户的 AI 代记）。';
+
+
+
+COMMENT ON COLUMN "public"."transaction_record"."updated_via_api_token" IS '最后一次由用户发起的修改经 API 令牌完成（新增也算一次）。';
+
 
 
 CREATE OR REPLACE VIEW "public"."transaction_account_movement" WITH ("security_invoker"='true') AS
@@ -16197,6 +16318,10 @@ CREATE OR REPLACE TRIGGER "transaction_record_guard_balance_adjustment" BEFORE I
 
 
 
+CREATE OR REPLACE TRIGGER "transaction_record_mark_api_token" BEFORE INSERT OR UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."mark_transaction_record_api_token"();
+
+
+
 CREATE OR REPLACE TRIGGER "transaction_record_normalize_type_for_compat" BEFORE INSERT OR UPDATE OF "type" ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."normalize_transaction_record_type_for_compat"();
 
 
@@ -17342,8 +17467,8 @@ GRANT ALL ON FUNCTION "public"."convert_ledger_amount"("p_amount" numeric, "p_le
 
 
 
-REVOKE ALL ON FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[], "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[], "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text") TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[], "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."create_account_with_holders"("p_ledger_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_initial_balance" numeric, "p_holder_user_ids" "uuid"[], "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) TO "authenticated";
 
 
 
@@ -17935,6 +18060,10 @@ REVOKE ALL ON FUNCTION "public"."replace_transaction_payments"("p_ledger_id" "uu
 
 
 
+REVOKE ALL ON FUNCTION "public"."request_locale"() FROM PUBLIC;
+
+
+
 REVOKE ALL ON FUNCTION "public"."request_transaction_attachment_upload"("p_ledger_id" "uuid", "p_byte_size" integer, "p_width" integer, "p_height" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."request_transaction_attachment_upload"("p_ledger_id" "uuid", "p_byte_size" integer, "p_width" integer, "p_height" integer) TO "authenticated";
 
@@ -18063,8 +18192,8 @@ GRANT ALL ON FUNCTION "public"."undo_ledger_activity"("p_activity_id" "uuid") TO
 
 
 
-REVOKE ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text") TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) TO "authenticated";
 
 
 

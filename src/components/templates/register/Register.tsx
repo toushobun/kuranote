@@ -5,6 +5,7 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 
 import { routePaths } from "config/paths";
+import { AuthLocaleSwitch } from "molecules/auth/AuthLocaleSwitch/AuthLocaleSwitch";
 import { GoogleAuthSection } from "molecules/auth/GoogleAuthSection";
 import { RegisterForm } from "organisms/auth/RegisterForm/RegisterForm";
 import type {
@@ -92,6 +93,7 @@ export function RegisterTemplate({
             </Link>
           </Typography>
         </Paper>
+        <AuthLocaleSwitch />
       </Container>
     </Box>
   );

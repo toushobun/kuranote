@@ -14,6 +14,7 @@ import {
   updateHomeGreetingSettings,
   updatePickerColumns,
   updateDisplayName,
+  updateLocale,
   updateThemeKey,
   updateTransactionColorScheme,
 } from "./actions";
@@ -128,6 +129,48 @@ function createThemeKeyFormData(value = "sakuraStory") {
   formData.set("themeKey", value);
   return formData;
 }
+
+describe("updateLocale", () => {
+  function createLocaleFormData(locale = "ja") {
+    const formData = new FormData();
+    formData.set("locale", locale);
+    return formData;
+  }
+
+  it("保存成功后返回写库后的语言，且不失效页面", async () => {
+    mocks.updateCurrentProfile.mockResolvedValue({ locale: "ja" });
+
+    await expect(updateLocale({}, createLocaleFormData())).resolves.toEqual({
+      locale: "ja",
+    });
+    expect(mocks.updateCurrentProfile).toHaveBeenCalledWith({ locale: "ja" });
+    expect(mocks.revalidate).not.toHaveBeenCalled();
+    expect(mocks.revalidateUserProfile).not.toHaveBeenCalled();
+  });
+
+  it("不支持的语言返回校验文案且不初始化依赖", async () => {
+    await expect(updateLocale({}, createLocaleFormData("fr"))).resolves.toEqual(
+      {
+        error: userErrorMessages.localeInvalid,
+        errorKey: expect.any(String),
+      },
+    );
+    expect(mocks.createDependencies).not.toHaveBeenCalled();
+  });
+
+  it("意外失败时返回安全文案", async () => {
+    mocks.updateCurrentProfile.mockRejectedValue(new Error("db down"));
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    await expect(updateLocale({}, createLocaleFormData())).resolves.toEqual({
+      error: userErrorMessages.localeUpdateFailed,
+      errorKey: expect.any(String),
+    });
+    consoleError.mockRestore();
+  });
+});
 
 describe("updateThemeKey", () => {
   beforeEach(() => {

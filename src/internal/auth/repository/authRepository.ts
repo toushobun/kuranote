@@ -13,6 +13,7 @@ import {
   registerErrorMessages,
   registerOtpMessages,
 } from "internal/auth/errors";
+import { getCurrentLocale } from "i18n/translate";
 import { RepositoryError } from "internal/shared/errors/appError";
 import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
@@ -269,6 +270,16 @@ export function createSupabaseAuthRepository(
 
     async sendPasswordChangeOtp(email) {
       try {
+        // 邮件模板按 user_metadata.locale 选语言；已有账号的 OTP 不会写入 data，先同步当前语言。
+        const { error: localeError } = await supabase.auth.updateUser({
+          data: { locale: getCurrentLocale() },
+        });
+        if (localeError) {
+          logger.warn("[auth] email locale sync failed", {
+            code: getErrorCode(localeError) || undefined,
+          });
+        }
+
         // 只向已存在的账号发送邮箱验证码，不创建新用户。
         const { error } = await supabase.auth.signInWithOtp({
           email,
@@ -334,7 +345,12 @@ export function createSupabaseAuthRepository(
         const { error } = await supabase.auth.signUp({
           email: input.email,
           password: input.password,
-          options: { data: { display_name: input.displayName } },
+          options: {
+            data: {
+              display_name: input.displayName,
+              locale: getCurrentLocale(),
+            },
+          },
         });
 
         return error

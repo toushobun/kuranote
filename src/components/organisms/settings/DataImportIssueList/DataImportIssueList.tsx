@@ -2,7 +2,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import { translate } from "i18n/translate";
-import { importSheetKindLabels } from "internal/dataImport";
+import { localizeImportSheet } from "internal/dataImport/entity/importLocalization";
 import type { GroupedImportIssue } from "utils/groupDataImportIssues";
 
 const issueLimit = 20;
@@ -16,7 +16,7 @@ export function DataImportIssueList({
   for (const issue of issues.slice(0, issueLimit)) {
     const title =
       issue.rows.length && issue.sheet
-        ? (issue.sheetLabel ?? importSheetKindLabels[issue.sheet])
+        ? (issue.sheetLabel ?? localizeImportSheet(issue.sheet))
         : translate("dataImportExport.dataImportResult.structuralTitle");
     const section = sections.get(title) ?? [];
     section.push(issue);

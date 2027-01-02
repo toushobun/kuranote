@@ -7,8 +7,8 @@ select col_type_is('public', 'account', 'icon_url', 'text', '账户图标为文�
 select col_is_null('public', 'account', 'website_url', '账户网址可省略');
 select col_is_null('public', 'account', 'icon_url', '账户图标可省略');
 
-select ok(not has_function_privilege('anon', 'public.create_account_with_holders(uuid,text,text,text,numeric,uuid[],uuid,text,text)', 'execute'), '匿名用户不能调用创建 RPC');
-select ok(not has_function_privilege('anon', 'public.update_account_with_balance_adjustment(uuid,uuid,text,text,text,uuid[],numeric,text,uuid,text,text)', 'execute'), '匿名用户不能调用更新 RPC');
+select ok(not has_function_privilege('anon', 'public.create_account_with_holders(uuid,text,text,text,numeric,uuid[],uuid,text,text,text[])', 'execute'), '匿名用户不能调用创建 RPC');
+select ok(not has_function_privilege('anon', 'public.update_account_with_balance_adjustment(uuid,uuid,text,text,text,uuid[],numeric,text,uuid,text,text,text[])', 'execute'), '匿名用户不能调用更新 RPC');
 
 select set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000031', true);
 set local role authenticated;

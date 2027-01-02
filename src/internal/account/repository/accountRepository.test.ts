@@ -45,6 +45,7 @@ describe("AccountRepository", () => {
     ).resolves.toBe(accountId);
 
     expect(supabase.rpc).toHaveBeenCalledWith("create_account_with_holders", {
+      p_card_last_digits: [],
       p_currency: "JPY",
       p_holder_user_ids: [holderUserId],
       p_initial_balance: 1000,
@@ -252,6 +253,8 @@ it("账户资料和目标余额通过同一 RPC 保存", async () => {
       p_type: "cash",
       p_target_balance: -100,
       p_adjustment_note: "盘点",
+      // 不传卡号后四位时保留原值。
+      p_card_last_digits: null,
     },
   );
 });

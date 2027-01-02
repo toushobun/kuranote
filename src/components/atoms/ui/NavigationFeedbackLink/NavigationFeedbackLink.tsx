@@ -71,6 +71,8 @@ type NavigationFeedbackLinkProps = {
   sx?: SxProps<Theme>;
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  /** 新页进来的方式：默认从右推入；expand = 从点击位置圆形放大（首页快捷入口等）。 */
+  direction?: "forward" | "expand";
   /** 长按时调用（如进入多选，#1327）；长按后的这次点击不跳转。 */
   onLongPress?: () => void;
 };
@@ -93,6 +95,7 @@ export function NavigationFeedbackLink({
   href,
   children,
   sx,
+  direction = "forward",
   onLongPress,
   ...props
 }: NavigationFeedbackLinkProps) {
@@ -105,7 +108,7 @@ export function NavigationFeedbackLink({
         }
       : undefined,
   );
-  const pushForward = useNavigationTransitionClick(href, "forward");
+  const startTransition = useNavigationTransitionClick(href, direction);
 
   function handleClick(event: MouseEvent) {
     if (longPress.consumeClick()) {
@@ -118,7 +121,7 @@ export function NavigationFeedbackLink({
       return;
     }
     hold();
-    pushForward(event);
+    startTransition(event);
   }
 
   return (

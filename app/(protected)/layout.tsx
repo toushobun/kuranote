@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { getCurrentLocale } from "i18n/translate";
 import { getCurrentLedgerContext } from "internal/ledger/adapter/next/currentLedger";
 import { canWriteTransaction } from "internal/ledger";
 import {
@@ -9,6 +10,7 @@ import {
 } from "internal/user";
 import { scheduleRecurringAutoEntries } from "internal/recurring/adapter/next/recurringAutoOnVisit";
 import { updatePickerColumns } from "internal/user/adapter/next/actions";
+import { LocaleCookieSync } from "organisms/settings/LocaleSettings/LocaleCookieSync";
 import { TransactionSaveQueueProvider } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { ProtectedLayoutShell } from "templates/protected/ProtectedLayoutShell";
 
@@ -17,8 +19,13 @@ export default async function ProtectedLayout({
 }: {
   children: ReactNode;
 }) {
-  const { currentLedger, themeKey, transactionColorScheme, pickerPreferences } =
-    await getCurrentLedgerContext();
+  const {
+    currentLedger,
+    locale,
+    themeKey,
+    transactionColorScheme,
+    pickerPreferences,
+  } = await getCurrentLedgerContext();
   if (currentLedger) scheduleRecurringAutoEntries(currentLedger.id);
 
   return (
@@ -37,6 +44,9 @@ export default async function ProtectedLayout({
         }
       >
         {children}
+        {locale && locale !== getCurrentLocale() ? (
+          <LocaleCookieSync locale={locale} />
+        ) : null}
       </ProtectedLayoutShell>
     </TransactionSaveQueueProvider>
   );

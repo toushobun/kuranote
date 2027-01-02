@@ -37,8 +37,31 @@ describe("buildTransactionRecordMeta", () => {
     ).toEqual({
       createdAt: record.created_at,
       createdByName: "鄧淞文",
+      createdViaApiToken: false,
       importSource: null,
-      updated: { at: "2026-12-25T00:12:00.000Z", byName: "小布" },
+      updated: {
+        at: "2026-12-25T00:12:00.000Z",
+        byName: "小布",
+        viaApiToken: false,
+      },
+    });
+  });
+
+  it("标出经 API 令牌（AI）记下与修改的", () => {
+    expect(
+      buildTransactionRecordMeta({
+        importSource: null,
+        record: {
+          ...record,
+          created_via_api_token: true,
+          updated_via_api_token: true,
+        },
+        showNames: true,
+        users,
+      }),
+    ).toMatchObject({
+      createdViaApiToken: true,
+      updated: { viaApiToken: true },
     });
   });
 

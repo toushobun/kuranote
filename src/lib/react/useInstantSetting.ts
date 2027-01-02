@@ -2,11 +2,12 @@ import { useRef, useState } from "react";
 
 import type { OperationFeedbackState } from "molecules/ui/OperationFeedbackDialogs";
 import type { ActionState } from "types/actions";
+import { translatedMessages } from "i18n/translatedMessages";
 
-const feedbackTitles = {
-  failure: "保存失败",
-  success: "保存成功",
-} as const;
+const feedbackTitles = translatedMessages({
+  failure: "sharedUi.useInstantSetting.failure",
+  success: "sharedUi.useInstantSetting.success",
+});
 
 type InstantSettingOptions<T> = {
   /** 当前显示的值（由调用方持有，例如主题 Provider 或组件 state）。 */

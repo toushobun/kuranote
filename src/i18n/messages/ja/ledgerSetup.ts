@@ -1,0 +1,130 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const ledgerSetup = {
+  wizard: {
+    close: "家計簿の作成を閉じる",
+    dismissNotice: "お知らせを閉じる",
+    next: "次へ",
+    previous: "戻る",
+    progressLabel: "作成の進み具合",
+    stepStatus: {
+      completed: "完了",
+      upcoming: "未着手",
+    },
+    steps: {
+      accounts: "口座",
+      basicInfo: "基本情報",
+      confirm: "確認",
+      features: "機能",
+      invite: "招待",
+      merchants: "お店",
+    },
+    saveErrorTitle: "作成の進み具合を保存できませんでした",
+    cleanExitDescription:
+      "家計簿の作成がまだ終わっていません。今の進み具合を保存して閉じますか？",
+    title: "家計簿を作成",
+  },
+  basicInfo: {
+    errorTitle: "家計簿を保存できませんでした",
+    title: "まずは家計簿に名前をつけましょう",
+  },
+  merchants: {
+    nextWithCount: "次へ · {count} 件選択",
+    noTemplate: {
+      description: "そのまま次へ進めます",
+      title: "先に暮らしている地域を選んでください",
+    },
+    title: "よく行くお店を選ぶ",
+  },
+  features: {
+    title: "これらの機能を使いますか？",
+  },
+  confirm: {
+    accounts: {
+      skippedDescription: "記録する前に口座の追加が必要です",
+      title: "口座",
+      titleWithCount: "口座（{count}）",
+    },
+    basicInfo: {
+      colorLabel: "カラー：{colorLabel}",
+      title: "基本情報",
+    },
+    categories: {
+      more: "ほか {count} 件",
+      showAllLabel: "カテゴリ {count} 件をすべて表示",
+      title: "カテゴリ（自動作成）",
+    },
+    complete: "作成を完了",
+    description: "次の内容を「{ledgerName}」に追加します",
+    edit: "変更",
+    editLabel: "{sectionTitle}を変更",
+    features: {
+      disabled: "オフ",
+      enabled: "オン",
+      multiAccountPayment: "複数口座での支払い",
+      specialStatus: "精算と返金の状態",
+      title: "機能",
+    },
+    merchants: {
+      skippedDescription: "記録する前にお店の追加が必要です",
+      tagCountLabel: "{tagName} {count} 件",
+      title: "お店",
+      titleWithCount: "お店（{count} 件）",
+    },
+    skipped: "スキップしました",
+    title: "確認したらすぐ完了です",
+  },
+  invite: {
+    createdNotice: "家計簿を作成しました。記録を始められます",
+    description: "参加すると記録がリアルタイムで同期されます",
+    finish: "完了",
+    loadErrorTitle: "招待メンバーを読み込めませんでした",
+    loading: "招待メンバーを読み込み中",
+    retry: "再試行",
+    title: "家族を誘って一緒に記録",
+  },
+  complete: {
+    description: "「{ledgerName}」の準備ができました",
+    illustrationLabel: "家計簿の準備ができたイラスト",
+    startJourney: "家計簿をはじめる",
+    stats: {
+      accounts: "口座",
+      merchants: "お店",
+      placeholderMembers: "招待待ちメンバー",
+    },
+    summaryLabel: "追加した内容",
+    title: "準備完了！",
+  },
+  entry: {
+    close: "閉じる",
+    continue: "作成を続ける",
+    continueCardTitle: "「{ledgerName}」の作成がまだ終わっていません",
+    continueLedger: "{ledgerName}の作成を続ける",
+    dashboardSubtitle: "作成を終えたらすぐ始められます",
+    dashboardTitle: "家計簿の作成まであと少し",
+    draftNotice: "作成途中の家計簿があります。先に作成を終えてください。または",
+    restart: "最初から作り直す",
+    inProgressLabel: "作成中",
+    loadErrorTitle: "家計簿の作成画面を読み込めませんでした",
+    loading: "家計簿の作成画面を開いています",
+    progress: "ステップ {step} · {stepLabel}",
+    progressLabel: "作成の進み具合",
+    retry: "再試行",
+    stepCount: "ステップ {step} / {stepCount}",
+  },
+  abandon: {
+    abandon: "作成を中止",
+    cancel: "キャンセル",
+    title: "「{name}」の作成を中止しますか？",
+    description: "入力した内容は削除され、元に戻せません。",
+  },
+  accounts: {
+    checklist: {
+      groupCheckboxLabel: "「{name}」の口座をすべて選択",
+      groupSelectedCount: "{selected} / {total}",
+    },
+    limitReached: "口座は {maxAccounts} 件までです。選択を減らしてください",
+    nextWithCount: "次へ · {count} 件選択",
+    title: "ふだんの支払い方法は？",
+  },
+} as const satisfies LocaleMessages["ledgerSetup"];

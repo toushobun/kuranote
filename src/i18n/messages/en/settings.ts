@@ -1,0 +1,92 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const settings = {
+  comingSoonMessage: "Coming soon",
+  page: {
+    title: "Me",
+  },
+  preferencesPage: {
+    title: "App preferences",
+    backToSettings: "Back to settings",
+    entriesLabel: "Preferences",
+    loading: "Loading app preferences",
+  },
+  preferencesEntry: {
+    theme: "Theme",
+    transactionColors: "Income & expense colors",
+    language: "Language",
+  },
+  profilePage: {
+    title: "Profile",
+    backToSettings: "Back to settings",
+    loading: "Loading profile",
+    summaryLabel: "Account info",
+    profileGroupLabel: "Profile",
+    securityGroupLabel: "Security",
+    toolsGroupLabel: "Other",
+    accountActionsGroupLabel: "Account actions",
+  },
+  profileEntry: {
+    nickname: "Change nickname",
+    password: "Change password",
+    accountBinding: "Linked accounts",
+    temporaryMemo: "Temporary memo",
+    apiTokens: "API tokens",
+    logout: "Log out",
+  },
+  profileAvatarUploader: {
+    changeAvatar: "Change picture",
+    uploading: "Uploading picture",
+    successTitle: "Picture changed",
+    failureTitle: "Could not change picture",
+  },
+  profileNicknameDialog: {
+    title: "Change nickname",
+    label: "Nickname",
+    helperText: "Up to 100 characters",
+    cancel: "Cancel",
+    save: "Save",
+    successTitle: "Nickname saved",
+    failureTitle: "Could not save nickname",
+  },
+  ledgerNicknameSyncDialog: {
+    title: "Also change your nickname in these ledgers?",
+    description:
+      'Checked ledgers will use "{displayName}"; unchecked ledgers keep their current nickname.',
+    currentNickname: "Current nickname: {displayName}",
+    listLabel: "Ledgers to update",
+    selectAll: "Select all",
+    selectNone: "Select none",
+    onlyPersonal: "Only change my personal nickname",
+    confirm: "OK",
+  },
+  profilePasswordDialog: {
+    title: "Change password",
+    description:
+      "To confirm it's you, we'll send a 6-digit code to your login email{hasEmail, select, true { \"{email}\"} other {}}.",
+    sendOtp: "Send code",
+    resendOtp: "Resend code",
+    resendCooldown: "You can resend in {seconds} seconds",
+    tokenLabel: "Code",
+    passwordLabel: "New password",
+    passwordConfirmLabel: "Confirm new password",
+    cancel: "Cancel",
+    save: "Save",
+    successTitle: "Password changed",
+    failureTitle: "Could not change password",
+    sendFailureTitle: "Could not send code",
+  },
+  profileAccountLinking: {
+    google: "Google",
+    linkedStatus: "{hasEmail, select, true {Linked ({email})} other {Linked}}",
+    unlinkedStatus: "Not linked",
+    unlinkConfirmDescription:
+      'After unlinking, you can no longer log in to this account with the Google account{hasEmail, select, true { "{email}"} other {}}. You\'ll stay logged in for now.',
+    link: "Link",
+    unlink: "Unlink",
+    unlinkConfirmTitle: "Unlink Google?",
+    linkSuccessTitle: "Google account linked",
+    linkFailureTitle: "Could not link Google account",
+    unlinkSuccessTitle: "Google unlinked",
+  },
+} as const satisfies LocaleMessages["settings"];

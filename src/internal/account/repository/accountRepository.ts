@@ -22,6 +22,7 @@ import { toConcurrentModificationError } from "internal/shared/supabase/rpcError
 import { loadAccountLedgerRates } from "./accountLedgerRateRepository";
 
 export type AccountData = AccountWebsiteDbFields & {
+  card_last_digits: string[];
   created_at: string;
   currency: string;
   current_balance: number | string;
@@ -107,7 +108,12 @@ export type ActiveAccountWebsite = {
   website_url: string | null;
 };
 
-type AccountWebsiteInput = { websiteUrl?: string; iconUrl?: string | null };
+type AccountWebsiteInput = {
+  websiteUrl?: string;
+  iconUrl?: string | null;
+  /** 卡号后四位；编辑时省略表示不改。 */
+  cardLastDigits?: string[];
+};
 
 export type CreateAccountInput = AccountWebsiteInput & {
   currency: string;
@@ -274,6 +280,7 @@ export function createSupabaseAccountRepository(
           p_currency: input.currency,
           p_website_url: input.websiteUrl,
           p_icon_url: input.iconUrl,
+          p_card_last_digits: input.cardLastDigits ?? [],
           p_holder_user_ids: input.holderUserIds,
           p_initial_balance: input.initialBalance,
           p_ledger_id: input.ledgerId,
@@ -395,7 +402,7 @@ export function createSupabaseAccountRepository(
       let query = supabase
         .from("account")
         .select(
-          "id, name, type, currency, initial_balance, current_balance, sort_order, created_at, is_archived, website_url, icon_url",
+          "id, name, type, currency, initial_balance, current_balance, sort_order, created_at, is_archived, website_url, icon_url, card_last_digits",
         )
         .eq("ledger_id", ledgerId)
         .order("sort_order", { ascending: true })
@@ -413,6 +420,7 @@ export function createSupabaseAccountRepository(
       }
 
       return ((data ?? []) as AccountData[]).map((row) => ({
+        card_last_digits: row.card_last_digits,
         created_at: row.created_at,
         currency: row.currency,
         current_balance: row.current_balance,
@@ -577,6 +585,7 @@ export function createSupabaseAccountRepository(
           p_currency: input.currency,
           p_website_url: input.websiteUrl,
           p_icon_url: input.iconUrl,
+          p_card_last_digits: input.cardLastDigits ?? null,
           p_holder_user_ids: input.holderUserIds,
           p_ledger_id: input.ledgerId,
           p_name: input.name,

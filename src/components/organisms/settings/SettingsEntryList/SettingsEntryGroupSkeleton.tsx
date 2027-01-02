@@ -5,6 +5,8 @@ import Stack from "@mui/material/Stack";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 
+import { settingsEntryCardSx } from "./settingsEntryCardSx";
+
 type SettingsEntryGroupSkeletonProps = {
   count: number;
 };
@@ -14,7 +16,7 @@ export function SettingsEntryGroupSkeleton({
   count,
 }: SettingsEntryGroupSkeletonProps) {
   return (
-    <SectionCard sx={settingsLoadingCardSx}>
+    <SectionCard sx={settingsEntryCardSx}>
       {Array.from({ length: count }, (_, index) => (
         <Stack
           direction="row"
@@ -22,7 +24,7 @@ export function SettingsEntryGroupSkeleton({
           spacing={1.5}
           sx={settingsLoadingRowSx(index === count - 1)}
         >
-          <Skeleton variant="circular" width={30} height={30} />
+          <Skeleton variant="circular" width={24} height={24} />
           <Skeleton width="38%" sx={{ fontSize: 16 }} />
           <Box sx={{ flex: 1 }} />
           <Skeleton width={20} sx={{ fontSize: 16 }} />
@@ -31,11 +33,6 @@ export function SettingsEntryGroupSkeleton({
     </SectionCard>
   );
 }
-
-const settingsLoadingCardSx = {
-  overflow: "hidden",
-  p: 0,
-};
 
 function settingsLoadingRowSx(isLast: boolean) {
   return {

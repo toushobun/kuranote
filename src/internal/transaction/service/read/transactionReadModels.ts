@@ -67,6 +67,8 @@ export type TransactionListItem = {
 
 export type TransactionAccountOption = {
   icon_url?: string | null;
+  /** 卡号后四位，拍照记账按小票上的卡号选付款账户（#1583）。 */
+  card_last_digits?: string[];
   currency: string;
   /** 新增记账流程（#943）带账户名个性色（只有一位成员持有人时）；其他表单不读取。 */
   color?: ThemeColorKey | null;
@@ -87,6 +89,7 @@ export type TransactionCategoryOption = {
     | "refund"
     | "reimbursement"
     | "transfer_fee"
+    | "system_expense"
     | "consumption_tax"
     | "discount";
   id: string;

@@ -1,6 +1,6 @@
 import {
   isDiscountSystemKey,
-  isRootExpenseSystemKey,
+  isExpenseSystemItemKey,
 } from "utils/categorySystemKeys";
 import {
   transactionLinkCandidatePageInputSchema,
@@ -396,7 +396,7 @@ export function createTransactionService({
         systemKey !== requiredSystemKey &&
         !(
           requiredSystemKey === null &&
-          isRootExpenseSystemKey(systemKey) &&
+          isExpenseSystemItemKey(systemKey) &&
           categoryType === "expense"
         )
       ) {

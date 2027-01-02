@@ -1,3 +1,4 @@
+import { translate } from "i18n/translate";
 import type {
   LedgerSetupAccountCandidates,
   LedgerSetupRegion,
@@ -8,7 +9,9 @@ export const ledgerSetupAccountCandidates: Record<
   LedgerSetupAccountCandidates
 > = {
   jp: {
-    cash: ["日元现金"],
+    get cash() {
+      return [translate("ledgerSetupTemplate.cashAccount.jp")];
+    },
     bank: [
       "三菱UFJ銀行",
       "三井住友銀行",
@@ -49,7 +52,9 @@ export const ledgerSetupAccountCandidates: Record<
     ],
   },
   cn: {
-    cash: ["人民币现金"],
+    get cash() {
+      return [translate("ledgerSetupTemplate.cashAccount.cn")];
+    },
     bank: [
       "工商银行",
       "建设银行",

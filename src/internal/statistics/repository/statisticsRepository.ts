@@ -12,6 +12,7 @@ import {
   statisticsErrorMessages,
   statisticsErrorCodes,
 } from "internal/statistics/errors";
+import { getCategoryDisplayName } from "utils/categorySystemKeys";
 
 export type StatisticsLedgerSummary = {
   baseCurrency: string;
@@ -253,7 +254,7 @@ export function createSupabaseStatisticsRepository(
         categoryIds.length > 0
           ? await supabase
               .from("category")
-              .select("id, name, icon_name, parent_id, type")
+              .select("id, name, icon_name, parent_id, type, system_key")
               .eq("ledger_id", ledgerId)
               .in("id", categoryIds)
           : { data: [], error: null };
@@ -280,7 +281,7 @@ export function createSupabaseStatisticsRepository(
       if (parentCategoryIds.length > 0) {
         const { data, error } = await supabase
           .from("category")
-          .select("id, name, icon_name, parent_id, type")
+          .select("id, name, icon_name, parent_id, type, system_key")
           .eq("ledger_id", ledgerId)
           .in("id", parentCategoryIds);
 
@@ -298,7 +299,10 @@ export function createSupabaseStatisticsRepository(
       }
 
       return {
-        categories,
+        categories: categories.map((category) => ({
+          ...category,
+          name: getCategoryDisplayName(category),
+        })),
         items,
         records: recordsWithRates,
       };

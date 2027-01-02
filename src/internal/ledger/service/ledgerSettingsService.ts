@@ -26,6 +26,7 @@ import {
   type ThemeColorKey,
 } from "theme/themeColorTokens";
 import type { LedgerSettingsView } from "internal/ledger/service/read/ledgerSettingsView";
+import { translate } from "i18n/translate";
 
 export type LedgerSettingsServiceDependencies = {
   ledgerInviteRepository: Pick<LedgerInviteRepository, "listPending">;
@@ -168,7 +169,9 @@ export function createLedgerSettingsService({
             currentUserMember.displayColor,
             userId,
           ),
-          displayName: currentUserMember.displayName ?? "未命名用户",
+          displayName:
+            currentUserMember.displayName ??
+            translate("fallbackNames.unnamedUser"),
           userId,
         },
         ledger: {
@@ -188,7 +191,8 @@ export function createLedgerSettingsService({
             member.displayColor,
             member.userId,
           ),
-          displayName: member.displayName ?? "未命名用户",
+          displayName:
+            member.displayName ?? translate("fallbackNames.unnamedUser"),
           email: member.email,
           role: member.role,
           userId: member.userId,

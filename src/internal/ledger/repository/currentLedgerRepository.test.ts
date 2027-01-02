@@ -140,7 +140,7 @@ describe("createSupabaseCurrentLedgerRepository", () => {
     ).resolves.toMatchObject({ themeKey: "deepSeaStarlight" });
     expect(supabase.queries[0].calls).toContainEqual({
       args: [
-        "current_ledger_id, transaction_color_scheme, theme_key, merchant_picker_columns, category_picker_columns, account_picker_columns, frequent_merchant_count, recommended_account_count",
+        "current_ledger_id, transaction_color_scheme, theme_key, locale, merchant_picker_columns, category_picker_columns, account_picker_columns, frequent_merchant_count, recommended_account_count",
       ],
       method: "select",
     });

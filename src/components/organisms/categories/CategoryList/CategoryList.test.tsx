@@ -482,33 +482,31 @@ describe("CategoryList", () => {
     expect(screen.queryByRole("button", { name: "完成" })).toBeNull();
   });
 
-  it("系统分类集中放在最后的「系统分类」下，没有编辑和拖动（#835）", () => {
+  it("系统大分类「系统分类」固定在最后，没有编辑和拖动（#835）", () => {
     const systemRoot = {
       children: [],
       created_at: "2026-01-01T00:00:00.000Z",
-      icon_name: "tax",
+      icon_name: "bill",
       id: "00000000-0000-4000-8000-000000000301",
-      name: "税费",
+      name: "系统分类",
       parent_id: null,
       sort_order: 5,
-      system_key: "consumption_tax" as const,
+      system_key: "system_expense" as const,
       type: "expense" as const,
     };
     renderList({ categories: [systemRoot, ...categories] }, false);
 
-    const section = screen.getByRole("heading", { name: "系统分类" });
     const food = screen.getByRole("button", { name: "展开餐饮" });
-    const tax = screen.getByRole("button", { name: "展开税费" });
+    const system = screen.getByRole("button", { name: "展开系统分类" });
     expect(
-      food.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+      food.compareDocumentPosition(system) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "编辑系统分类" })).toBeNull();
     expect(
-      section.compareDocumentPosition(tax) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "编辑税费" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "调整税费排序" })).toBeNull();
+      screen.queryByRole("button", { name: "调整系统分类排序" }),
+    ).toBeNull();
     expect(
-      screen.getByRole("link", { name: "税费的统计" }),
+      screen.getByRole("link", { name: "系统分类的统计" }),
     ).toBeInTheDocument();
   });
 

@@ -30,6 +30,7 @@ const activeProfile: UserProfile = {
   status: "active",
   themeKey: "amberWarmth",
   transactionColorScheme: "expense_green_income_red",
+  locale: "zh-CN",
   merchantPickerColumns: 4,
   categoryPickerColumns: 4,
   accountPickerColumns: 4,

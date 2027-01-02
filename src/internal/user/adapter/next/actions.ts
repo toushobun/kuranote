@@ -15,6 +15,7 @@ import {
 import { userErrorMessages } from "internal/user/errors";
 import {
   parseHomeGreetingSettingsForm,
+  parseLocaleForm,
   parsePickerColumnsForm,
   parseThemeKeyForm,
   parseTransactionColorSchemeForm,
@@ -25,10 +26,12 @@ import type {
   AvatarActionState,
   DisplayNameActionState,
   HomeGreetingSettingsActionState,
+  LocaleActionState,
   PickerColumnsActionState,
   ThemeKeyActionState,
   TransactionColorSchemeActionState,
 } from "types/user";
+import { translate } from "i18n/translate";
 
 /**
  * 主题由客户端乐观更新，界面状态已在 UserThemeProvider 中保持一致，
@@ -63,6 +66,32 @@ export async function updateThemeKey(
   }
 }
 
+/**
+ * 语言写进账号后，由客户端写 cookie 并整页重新加载（#1148），
+ * 这里不 revalidate：重新加载会用新语言重新渲染所有页面。
+ */
+export async function updateLocale(
+  _previousState: LocaleActionState,
+  formData: FormData,
+): Promise<LocaleActionState> {
+  const parsed = parseLocaleForm(formData);
+  if (!parsed.ok) return createErrorState(parsed.error);
+
+  try {
+    const dependencies = await createServerRequestDependencies();
+    const profile = await createRequestContainer(
+      dependencies,
+    ).user.service.updateCurrentProfile(parsed.value);
+    return profile.locale ? { locale: profile.locale } : {};
+  } catch (error) {
+    if (error instanceof AppError) return createErrorState(error.message);
+    console.error("[user] locale action failed unexpectedly", {
+      errorName: error instanceof Error ? error.name : "unknown",
+    });
+    return createErrorState(userErrorMessages.localeUpdateFailed);
+  }
+}
+
 /** 选择器每行数量、常用数量由客户端立即更新，避免刷新布局回灌旧值。 */
 export async function updatePickerColumns(
   _previousState: PickerColumnsActionState,
@@ -76,7 +105,7 @@ export async function updatePickerColumns(
     await createRequestContainer(
       dependencies,
     ).user.service.updateCurrentProfile(parsed.value);
-    return createSuccessState("显示数量已保存。");
+    return createSuccessState(translate("actionSuccess.pickerColumnsSaved"));
   } catch (error) {
     if (error instanceof AppError) return createErrorState(error.message);
     console.error("[user] picker columns action failed unexpectedly", {
@@ -105,7 +134,7 @@ export async function updateTransactionColorScheme(
     revalidateTransactionColorSchemeMutation();
 
     return {
-      success: "收支配色方案已保存。",
+      success: translate("actionSuccess.transactionColorSchemeSaved"),
       transactionColorScheme: profile.transactionColorScheme,
     };
   } catch (error) {
@@ -174,7 +203,7 @@ export async function updateDisplayName(
 
     revalidateUserProfileMutation();
 
-    return createSuccessState("昵称已保存。");
+    return createSuccessState(translate("actionSuccess.displayNameSaved"));
   } catch (error) {
     if (error instanceof AppError) {
       return createErrorState(error.message);
@@ -205,7 +234,7 @@ export async function updateAvatar(
 
     revalidateUserProfileMutation();
 
-    return createSuccessState("头像已更换。");
+    return createSuccessState(translate("actionSuccess.avatarChanged"));
   } catch (error) {
     if (error instanceof AppError) {
       return createErrorState(error.message);

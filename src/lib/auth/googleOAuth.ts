@@ -1,5 +1,6 @@
 import { routePaths, routeWithQuery } from "config/paths";
 import { isSafeNextPath } from "lib/navigation/safeNextPath";
+import { translatedMessages } from "i18n/translatedMessages";
 
 export const googleAuthNextPathMaxLength = 2048;
 
@@ -40,11 +41,12 @@ export type GoogleIdentityLinkResult =
 
 export const googleIdentityLinkResultParam = "linkResult";
 
-const googleAuthErrorMessages: Record<GoogleAuthErrorCode, string> = {
-  callback_failed: "Google 登录未完成，请重新尝试或改用邮箱方式。",
-  cancelled: "已取消 Google 授权，你可以重新尝试或改用邮箱方式。",
-  start_failed: "暂时无法连接 Google，请稍后重试或改用邮箱方式。",
-};
+const googleAuthErrorMessages: Record<GoogleAuthErrorCode, string> =
+  translatedMessages({
+    callback_failed: "authErrors.googleOAuthError.callbackIncomplete",
+    cancelled: "authErrors.googleOAuthError.cancelled",
+    start_failed: "authErrors.googleOAuthError.startFailed",
+  });
 
 export function getGoogleAuthSource(
   value: string | null | undefined,

@@ -293,11 +293,12 @@ describe("getEditTransactionView", () => {
     expect(view.initialValues.items[0]?.businessNetAmount).toBeUndefined();
   });
 
-  it("读出小票底部的记录人、修改人与导入来源（#712）", async () => {
+  it("读出小票底部的记录人、修改人、导入来源与是否 AI 代记（#712）", async () => {
     const repository = createRepository({
       findActiveRecord: vi.fn().mockResolvedValue({
         created_at: "2026-06-04T01:00:00.000Z",
         created_by: otherUserId,
+        created_via_api_token: true,
         id: transactionRecordId,
         merchant_id: merchantId,
         note: null,
@@ -305,6 +306,7 @@ describe("getEditTransactionView", () => {
         type: "normal",
         updated_at: "2026-06-05T02:00:00.000Z",
         updated_by: userId,
+        updated_via_api_token: false,
       }),
       findImportSource: vi.fn().mockResolvedValue("suishouji"),
       findUserSummaries: vi.fn().mockResolvedValue([
@@ -343,8 +345,13 @@ describe("getEditTransactionView", () => {
     expect(view?.recordMeta).toEqual({
       createdAt: "2026-06-04T01:00:00.000Z",
       createdByName: "小布",
+      createdViaApiToken: true,
       importSource: "suishouji",
-      updated: { at: "2026-06-05T02:00:00.000Z", byName: "鄧淞文" },
+      updated: {
+        at: "2026-06-05T02:00:00.000Z",
+        byName: "鄧淞文",
+        viaApiToken: false,
+      },
     });
     expect(repository.findImportSource).toHaveBeenCalledWith(
       ledgerId,

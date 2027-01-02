@@ -21,7 +21,7 @@ import {
 import { useFormStatus } from "react-dom";
 
 import { ActionButton } from "atoms/ui/ActionButton/ActionButton";
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
 import { translatedMessages } from "i18n/translatedMessages";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
@@ -41,10 +41,7 @@ import { getLedgerIcon } from "organisms/ledgers/ledgerIcon/ledgerIcon";
 import { NoLedgerEmptyState } from "organisms/ledgers/NoLedgerEmptyState/NoLedgerEmptyState";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import { designTokens } from "theme/theme";
 import { typographyStyles } from "theme/typographyTokens";
@@ -124,18 +121,14 @@ export function LedgersTemplate({
     <SettingsPageLayout
       stickyHeader
       action={
-        <CreateButton
+        <CreateIconButton
+          label={translate("ledger.page.create")}
           onClick={(event) => setupWizard.openWizard("create", event)}
           pending={
             setupWizard.state.status === "loading" &&
             setupWizard.state.intent === "create"
           }
-          pendingLabel={translate("actionPending.createLedger")}
-          size="small"
-          sx={settingsPageActionButtonSx}
-        >
-          {translate("ledger.page.create")}
-        </CreateButton>
+        />
       }
       back={{
         href: routePaths.settings,

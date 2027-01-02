@@ -12,6 +12,7 @@ import {
   accountTypes,
   type AccountType,
 } from "internal/account/entity/accountType";
+import { parseCardLastDigits } from "utils/cardLastDigits";
 import { getFormText, isUuid } from "utils/formData";
 
 export type AccountFormParseResult<T> =
@@ -19,6 +20,7 @@ export type AccountFormParseResult<T> =
   | { error: AccountErrorCode; ok: false };
 
 type AccountFormFields = {
+  cardLastDigits: string[];
   websiteUrl?: string;
   previewIconUrl?: string;
   currency: string;
@@ -82,6 +84,12 @@ function parseAccountFields(
     return invalid(accountErrorCodes.holderIdentityInvalid);
   }
 
+  // 表单总会带上（没填为空），保存时按表单内容整组替换。
+  const cardLastDigits = parseCardLastDigits(
+    formData.getAll("cardLastDigits").map(String),
+  );
+  if (!cardLastDigits) return invalid(accountErrorCodes.cardLastDigitsInvalid);
+
   const website = accountWebsiteFieldsSchema.safeParse({
     websiteUrl: formData.get("websiteUrl") ?? undefined,
     previewIconUrl: formData.get("previewIconUrl") ?? undefined,
@@ -92,6 +100,7 @@ function parseAccountFields(
     ok: true,
     value: {
       ...(website.data.websiteUrl !== undefined ? website.data : {}),
+      cardLastDigits,
       currency,
       holderPlaceholderId,
       holderUserIds,

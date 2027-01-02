@@ -17,11 +17,9 @@ describe("MerchantCreateTemplate", () => {
     const heading = screen.getByRole("heading", { name: "新增商家" });
     const backLink = screen.getByRole("link", { name: "返回商家管理" });
 
-    expect(heading).toHaveClass("MuiTypography-h5");
-    expect(getComputedStyle(heading).fontWeight).toBe("900");
+    expect(getComputedStyle(heading).textAlign).toBe("center");
     expect(backLink).toHaveAttribute("href", "/merchants");
-    expect(getComputedStyle(backLink).borderTopStyle).not.toBe("solid");
-    expect(getComputedStyle(backLink).boxShadow).not.toContain("14px");
+    expect(getComputedStyle(backLink).borderRadius).toBe("50%");
   });
 
   it("提交新增商家表单", async () => {

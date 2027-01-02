@@ -6,30 +6,38 @@ import SwapVertRoundedIcon from "@mui/icons-material/SwapVertRounded";
 import WavingHandOutlinedIcon from "@mui/icons-material/WavingHandOutlined";
 import { useState } from "react";
 
+import { getCurrentLocale } from "i18n/translate";
+import { localeNativeNames } from "i18n/locales";
+
 import { routePaths } from "config/paths";
 import { translate } from "i18n/translate";
 import { TransactionColorSchemePicker } from "molecules/theme/TransactionColorSchemePicker/TransactionColorSchemePicker";
 import { UserThemePicker } from "molecules/theme/UserThemePicker";
 import { HomeGreetingSettings } from "organisms/settings/HomeGreetingSettings/HomeGreetingSettings";
+import { LocaleSettings } from "organisms/settings/LocaleSettings/LocaleSettings";
 import {
-  SettingsComingSoonToast,
-  SettingsEntryButton,
   SettingsEntryGroupCard,
   SettingsExpandableEntry,
 } from "organisms/settings/SettingsEntryList/SettingsEntryList";
 import type {
   HomeGreetingSettings as HomeGreetingSettingsValue,
   HomeGreetingSettingsAction,
+  LocaleAction,
   ThemeKeyAction,
   TransactionColorSchemeAction,
 } from "types/user";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
-type ExpandablePreferenceEntry = "theme" | "transactionColors" | "homeGreeting";
+type ExpandablePreferenceEntry =
+  | "theme"
+  | "transactionColors"
+  | "homeGreeting"
+  | "language";
 
 type SettingsPreferencesTemplateProps = {
   homeGreetingSettings: HomeGreetingSettingsValue;
   updateHomeGreetingSettingsAction: HomeGreetingSettingsAction;
+  updateLocaleAction: LocaleAction;
   updateThemeKeyAction: ThemeKeyAction;
   updateTransactionColorSchemeAction: TransactionColorSchemeAction;
 };
@@ -37,12 +45,12 @@ type SettingsPreferencesTemplateProps = {
 export function SettingsPreferencesTemplate({
   homeGreetingSettings,
   updateHomeGreetingSettingsAction,
+  updateLocaleAction,
   updateThemeKeyAction,
   updateTransactionColorSchemeAction,
 }: SettingsPreferencesTemplateProps) {
   const [expandedEntry, setExpandedEntry] =
     useState<ExpandablePreferenceEntry | null>(null);
-  const [isToastOpen, setIsToastOpen] = useState(false);
 
   const toggleExpandedEntry = (entry: ExpandablePreferenceEntry) => {
     setExpandedEntry((current) => (current === entry ? null : entry));
@@ -91,19 +99,17 @@ export function SettingsPreferencesTemplate({
             initialSettings={homeGreetingSettings}
           />
         </SettingsExpandableEntry>
-        <SettingsEntryButton
+        <SettingsExpandableEntry
+          expanded={expandedEntry === "language"}
           icon={LanguageOutlinedIcon}
           isLast
           label={translate("settings.preferencesEntry.language")}
-          onClick={() => setIsToastOpen(true)}
-          trailing={translate("settings.preferencesEntry.currentLanguage")}
-        />
+          onToggle={() => toggleExpandedEntry("language")}
+          trailing={localeNativeNames[getCurrentLocale()]}
+        >
+          <LocaleSettings action={updateLocaleAction} />
+        </SettingsExpandableEntry>
       </SettingsEntryGroupCard>
-
-      <SettingsComingSoonToast
-        onClose={() => setIsToastOpen(false)}
-        open={isToastOpen}
-      />
     </SettingsPageLayout>
   );
 }

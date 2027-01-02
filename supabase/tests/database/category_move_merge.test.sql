@@ -76,7 +76,7 @@ select throws_ok(
 select throws_ok(
     $$select public.move_category_to_parent('00000000-0000-4000-8000-000000000032',
         '12570000-0000-4000-8000-000000000013', (select id from public.category
-          where ledger_id = '00000000-0000-4000-8000-000000000032' and system_key = 'transfer_fee'),
+          where ledger_id = '00000000-0000-4000-8000-000000000032' and system_key = 'system_expense'),
         array['12570000-0000-4000-8000-000000000013']::uuid[])$$,
     '22023', 'category_system_parent_locked', '不能移进系统大分类'
 );

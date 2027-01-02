@@ -1,3 +1,4 @@
+import type { AppLocale } from "i18n/locales";
 import { sharedErrorMessages } from "internal/shared/errors/sharedErrorMessages";
 import {
   AuthenticationError,
@@ -32,6 +33,7 @@ export type UpdateCurrentUserProfileInput = Partial<PickerPreferences> & {
   displayName?: string;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
+  locale?: AppLocale;
   homeGreetingEnabled?: boolean;
   homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
 };
@@ -193,6 +195,9 @@ export function createUserService({
     }
     if (input.transactionColorScheme !== undefined) {
       normalizedInput.transactionColorScheme = input.transactionColorScheme;
+    }
+    if (input.locale !== undefined) {
+      normalizedInput.locale = input.locale;
     }
     if (input.merchantPickerColumns !== undefined) {
       normalizedInput.merchantPickerColumns = input.merchantPickerColumns;

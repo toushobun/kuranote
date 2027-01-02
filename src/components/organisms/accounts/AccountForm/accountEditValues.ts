@@ -92,6 +92,7 @@ export function getAccountBalanceAdjustment(
 
 export type AccountFormValues = {
   balance: string;
+  cardLastDigits: readonly string[];
   currency: string;
   holderSelection: AccountHolderSelection;
   name: string;
@@ -110,6 +111,7 @@ export function isAccountFormDirty(
     initial.name !== current.name ||
     initial.type !== current.type ||
     initial.currency !== current.currency ||
+    initial.cardLastDigits.join() !== current.cardLastDigits.join() ||
     !isSameBalanceText(initial.balance, current.balance) ||
     initial.holderSelection?.kind !== current.holderSelection?.kind ||
     initial.holderSelection?.id !== current.holderSelection?.id

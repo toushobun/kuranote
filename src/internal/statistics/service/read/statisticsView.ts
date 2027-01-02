@@ -19,6 +19,7 @@ import {
   formatMonthLabel,
   shiftMonth,
 } from "utils/transactions";
+import { translate } from "i18n/translate";
 
 type StatisticsRecordInput = {
   id: string;
@@ -123,7 +124,7 @@ export function buildStatisticsViewData({
         amount,
         iconUrl: merchant?.icon_url ?? null,
         id: record.merchant_id,
-        name: merchant?.name ?? "未指定商家",
+        name: merchant?.name ?? translate("fallbackNames.unspecifiedMerchant"),
         transactionId: record.id,
       });
     },

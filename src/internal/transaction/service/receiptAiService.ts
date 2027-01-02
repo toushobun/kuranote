@@ -87,6 +87,9 @@ export function normalizeReceiptAiResult(
     ).success
       ? raw.paymentMethod
       : null,
+    cardLastDigits: /^\d{4}$/.test(text(raw.cardLastDigits) ?? "")
+      ? text(raw.cardLastDigits)
+      : null,
   });
 }
 

@@ -1,3 +1,4 @@
+import { maxCardLastDigitsCount } from "utils/cardLastDigits";
 import { parseWebsiteUrl } from "utils/websiteIcons";
 import { isValidTargetBalance } from "./util/accountBalance";
 import { z } from "@hono/zod-openapi";
@@ -82,6 +83,14 @@ const accountFieldsSchema = accountWebsiteFieldsSchema.extend({
    */
   holderPlaceholderId: z.string().uuid().nullable().optional(),
   holderUserIds: z.array(z.string().uuid()).max(1),
+  cardLastDigits: z
+    .array(z.string().regex(/^\d{4}$/))
+    .max(maxCardLastDigitsCount)
+    .optional()
+    .openapi({
+      description:
+        "卡号后四位（可多个，如实体卡与 Apple Pay 号码），拍照记账按小票上的卡号末尾选付款账户；编辑时省略表示不改，空数组表示清除",
+    }),
   name: z.string().trim().min(1),
   type: z.enum(accountTypes),
 });
@@ -119,6 +128,7 @@ const accountHolderSchema = z.discriminatedUnion("kind", [
 ]);
 
 const accountSchema = z.object({
+  card_last_digits: z.array(z.string()),
   created_at: z.string(),
   website_url: z.string().nullable(),
   icon_url: z.string().nullable(),

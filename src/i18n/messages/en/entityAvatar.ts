@@ -1,0 +1,35 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const entityAvatar = {
+  clear: "Use a text icon",
+  error: "Could not get an icon",
+  errorHelper: "Check the URL, or keep using the text icon.",
+  fetch: "Get icon",
+  loading: "Getting the site icon…",
+  success: "Icon found",
+  change: "Change picture",
+  close: "Close picture picker",
+  tabsLabel: "Picture source",
+  tabIcon: "Icon",
+  tabImage: "Image",
+  tabUrl: "URL",
+  searchPlaceholder: "Search icons, e.g. bank, coffee",
+  pickImage: "Choose from photos",
+  pickImagePending: "Processing…",
+  pasteImage: "Paste copied image",
+  pasteImagePending: "Pasting…",
+  pasteEmpty: "There is no image on the clipboard.",
+  pasteUnavailable: "Cannot read the clipboard. Choose from photos instead.",
+  imageUnreadable: "Could not read the image. Choose another one.",
+  imageUrlLabel: "Image URL",
+  imageUrlPlaceholder: "https://…/logo.png",
+  useImageUrl: "Use this image",
+  useImageUrlPending: "Loading…",
+  errors: {
+    imageFetchFailed:
+      "Couldn’t fetch this image. Please check that it’s an image URL.",
+    imageInvalid: "Couldn’t read the image. Please choose another one.",
+    imageUrlInvalid: "The image URL isn’t valid.",
+    storageFailed: "Couldn’t save the image. Please try again later.",
+  },
+} as const satisfies LocaleMessages["entityAvatar"];

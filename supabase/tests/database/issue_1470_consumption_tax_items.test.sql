@@ -65,7 +65,7 @@ select throws_ok(
             'amount', 50,
             'categoryId', (select id from public.category
                            where ledger_id = '00000000-0000-4000-8000-000000000032'
-                             and system_key = 'transfer_fee')
+                             and system_key = 'system_expense')
         )),
         jsonb_build_array(jsonb_build_object(
             'accountId', '00000000-0000-4000-8000-000000000041', 'amount', 50
@@ -73,7 +73,7 @@ select throws_ok(
         null, null
     )$$,
     '22023', 'category_invalid',
-    '其他大分类（手续费）仍不能用在普通记录'
+    '大分类「系统分类」本身不能用在明细（#835 追加）'
 );
 
 select * from finish();

@@ -3,7 +3,7 @@ import { fn } from "storybook/test";
 
 import {
   activityLogNow,
-  activityMembers,
+  activityActor,
   activityNames,
   activityTarget,
   entityTarget,
@@ -19,7 +19,7 @@ const meta = {
   component: ActivityLogDetailDrawer,
   args: {
     activity: ledgerActivity({ targets: [updateTarget] }),
-    actor: activityMembers["user-a"],
+    actor: activityActor(),
     canUndo: true,
     names: activityNames,
     now: activityLogNow,

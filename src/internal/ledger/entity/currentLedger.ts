@@ -22,7 +22,10 @@ export type CurrentLedgerContext = {
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
   pickerPreferences?: PickerPreferences;
+  /** 账号保存的界面语言；没选过时不返回。 */
+  locale?: AppLocale;
 };
+import type { AppLocale } from "i18n/locales";
 import type {
   PickerPreferences,
   TransactionColorScheme,

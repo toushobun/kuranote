@@ -14,6 +14,7 @@ import { OperationFeedback } from "molecules/ui/OperationFeedbackDialogs";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
 import type { AvatarAction } from "types/user";
 
+import { createProfileAvatarSx } from "./profileAvatarSx";
 import { useProfileAvatarUploader } from "./useProfileAvatarUploader";
 
 type ProfileAvatarUploaderProps = {
@@ -83,22 +84,13 @@ export function ProfileAvatarUploader({
   );
 }
 
-const avatarSize = 64;
-
 const buttonSx = {
   borderRadius: "50%",
   flexShrink: 0,
   position: "relative",
 };
 
-const avatarSx = {
-  bgcolor: "var(--user-theme-icon-badge-bg)",
-  color: "var(--user-theme-icon-badge-color)",
-  fontSize: 24,
-  fontWeight: 700,
-  height: avatarSize,
-  width: avatarSize,
-};
+const avatarSx = createProfileAvatarSx(64);
 
 const badgeSx = {
   bgcolor: "background.paper",

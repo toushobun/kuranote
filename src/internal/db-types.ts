@@ -16,8 +16,10 @@ export type TransactionRecordDbRow = {
   note: string | null;
   created_by?: string | null;
   created_at: string;
+  created_via_api_token?: boolean;
   updated_by?: string | null;
   updated_at?: string;
+  updated_via_api_token?: boolean;
 };
 
 // 从本地 Supabase 生成的 transaction_payment 行类型。金额字段与 TransactionItemDbRow 一样用 string。
@@ -70,6 +72,7 @@ export type CategorySummaryDbRow = {
     | "refund"
     | "reimbursement"
     | "transfer_fee"
+    | "system_expense"
     | "consumption_tax"
     | "discount"
     | null;

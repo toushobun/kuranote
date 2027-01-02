@@ -103,6 +103,7 @@ describe("getAccountBalanceAdjustment", () => {
 describe("isAccountFormDirty", () => {
   const initial: AccountFormValues = {
     balance: "85000",
+    cardLastDigits: [],
     currency: "JPY",
     holderSelection: { id: "user-a", kind: "member" },
     name: "三菱UFJ银行",

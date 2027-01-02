@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupGuardHistoryMock } from "test/mockGuardHistory";
 import { receiptTaxItemsOptions } from "test/mocks/transactionReceipt";
+import { flowFixture } from "test/mocks/transactionStepFlow";
 import { TransactionStepFlow } from "organisms/transactions/TransactionStepFlow/TransactionStepFlow";
 import { pressItemAmountKey } from "test/transactionAmountDrawer";
 import {
@@ -311,6 +312,30 @@ describe("拍照记账（#1420）", () => {
     });
     renderTransactionFlow({ itemsOptions, photoRequest });
     expect(await screen.findByText("乐天银行")).toBeInTheDocument();
+  });
+
+  it("小票上的卡号末尾对上账户登记的卡号后四位时优先选它（#1583）", async () => {
+    rememberReceiptPaymentAccount("ledger-1", "credit", "bank");
+    mocks.recognizeReceipt.mockResolvedValue({
+      fields,
+      receiptItems: { items: [], tax: 0, matchesTotal: false },
+      text: "クレジット売上票\nJCB 会員番号 358403XXXXXX6337",
+    });
+    const { props } = renderTransactionFlow({
+      accounts: flowFixture.accounts.map((account) =>
+        account.id === "paypay"
+          ? { ...account, card_last_digits: ["6337"] }
+          : account,
+      ),
+      itemsOptions,
+      photoRequest,
+    });
+    await waitFor(() =>
+      expect(props.onAccountSelect).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "paypay" }),
+      ),
+    );
+    expect(props.onAccountSelect).toHaveBeenCalledTimes(1);
   });
 
   it.each([

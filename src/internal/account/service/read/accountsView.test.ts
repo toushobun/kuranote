@@ -125,6 +125,7 @@ describe("accountsView", () => {
           current_balance: "1200",
           id: accountId,
           is_archived: false,
+          card_last_digits: [],
           website_url: null,
           icon_url: null,
           initial_balance: "1000",

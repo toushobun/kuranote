@@ -1,0 +1,31 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const transactionAttachment = {
+  invalid: "Invalid photo. Please choose again.",
+  imageDecodeFailed: "Cannot read this photo. Choose another image.",
+  sizeExceeded: "The photo is too large. Choose another.",
+  uploadFailed: "Photo upload failed. Please try again.",
+  confirmFailed: "The photo upload did not finish. Please try again.",
+  loadFailed: "Could not load photos. Please try again later.",
+  deleteFailed: "Could not remove the photo. Please try again later.",
+  recordUnavailable: "This record does not exist or was deleted.",
+  noPermission: "You don't have permission to change photos on this record.",
+  maxCount: "Up to {max} photos",
+  photoSection: "Photos",
+  photoAdd: "Add photo",
+  photoAddShort: "Add",
+  photoEmptyHint: "Up to {max}",
+  photoUploading: "Uploading photo…",
+  photoRetry: "Retry",
+  photoRemove: "Remove photo",
+  enterRecord: "Open record",
+  previousPhoto: "Previous photo",
+  nextPhoto: "Next photo",
+  photoPreview: "View photo",
+  photoLoading: "Loading photo…",
+  photoSaveAlbum: "Save to photos",
+  photoShareTitle: "Receipt photo",
+  photoClose: "Close photo preview",
+  photoUploadBlock:
+    "Some photos failed to upload. Retry or remove them before saving.",
+} as const satisfies LocaleMessages["transactionAttachment"];

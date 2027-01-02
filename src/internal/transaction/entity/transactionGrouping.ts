@@ -1,3 +1,4 @@
+import { translate } from "i18n/translate";
 import type { TransactionSpecialStatusFilterValue } from "internal/transaction/entity/transactionSpecialStatus";
 
 export const transactionGroupByValues = [
@@ -51,4 +52,6 @@ export const defaultTransactionFilters = {
  * 数据库分组函数（load_transaction_group_summaries_with_special_status）中写死了同样的值，修改时需要新增 migration。
  */
 export const unassignedAccountHolderId = "none";
-export const unassignedAccountHolderLabel = "未指定持有人";
+export function getUnassignedAccountHolderLabel() {
+  return translate("fallbackNames.unassignedAccountHolder");
+}

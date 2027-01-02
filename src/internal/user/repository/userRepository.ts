@@ -1,3 +1,4 @@
+import type { AppLocale } from "i18n/locales";
 import type { Logger } from "internal/shared/logging/logger";
 import type { AuthenticatedSupabaseClient } from "internal/shared/supabase/authenticatedClient";
 import { toRepositoryError } from "internal/shared/supabase/repositoryError";
@@ -18,6 +19,7 @@ import {
   type UserProfile,
   type UserStatus,
   type UserThemeKey,
+  resolveUserLocale,
 } from "internal/user/entity/userProfile";
 import {
   isLedgerDisplayNameConflictCode,
@@ -30,6 +32,7 @@ export type UpdateUserProfileInput = Partial<PickerPreferences> & {
   displayName?: string;
   themeKey?: UserThemeKey;
   transactionColorScheme?: TransactionColorScheme;
+  locale?: AppLocale;
   homeGreetingEnabled?: boolean;
   homeGreetingHolidayCountries?: HomeGreetingHolidayCountry[];
   updatedBy: string;
@@ -94,6 +97,7 @@ type AppUserRow = {
   status: string;
   theme_key: string;
   transaction_color_scheme: string;
+  locale: string | null;
   merchant_picker_columns: number;
   category_picker_columns: number;
   account_picker_columns: number;
@@ -152,6 +156,7 @@ function toUserProfile(row: AppUserRow, logger: Logger): UserProfile {
     id: row.id,
     status: toUserStatus(row.status),
     themeKey: toUserThemeKey(row.theme_key, logger, row.id),
+    locale: resolveUserLocale(row.locale),
     ...resolvePickerPreferences(row),
     homeGreetingEnabled: row.home_greeting_enabled,
     homeGreetingHolidayCountries: resolveHomeGreetingHolidayCountries(
@@ -214,7 +219,7 @@ function toRows<T>(data: unknown, toRow: (row: unknown) => T | null) {
 }
 
 const userProfileColumns =
-  `id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, ${pickerPreferenceColumns}, home_greeting_enabled, home_greeting_holiday_countries` as const;
+  `id, display_name, email, avatar_url, status, theme_key, transaction_color_scheme, locale, ${pickerPreferenceColumns}, home_greeting_enabled, home_greeting_holiday_countries` as const;
 
 export function createSupabaseUserRepository(
   supabase: AuthenticatedSupabaseClient,
@@ -348,6 +353,7 @@ export function createSupabaseUserRepository(
         display_name?: string;
         theme_key?: UserThemeKey;
         transaction_color_scheme?: TransactionColorScheme;
+        locale?: AppLocale;
         merchant_picker_columns?: PickerPreferences["merchantPickerColumns"];
         category_picker_columns?: PickerPreferences["categoryPickerColumns"];
         account_picker_columns?: PickerPreferences["accountPickerColumns"];
@@ -369,6 +375,9 @@ export function createSupabaseUserRepository(
       }
       if (input.transactionColorScheme !== undefined) {
         updates.transaction_color_scheme = input.transactionColorScheme;
+      }
+      if (input.locale !== undefined) {
+        updates.locale = input.locale;
       }
 
       if (input.merchantPickerColumns !== undefined) {

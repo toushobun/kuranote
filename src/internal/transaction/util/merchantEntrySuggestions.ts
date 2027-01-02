@@ -12,6 +12,8 @@ export function buildMerchantEntrySuggestions(
 ): MerchantEntrySuggestions {
   const accountCounts = new Map<string, number>();
   const categoryCounts = new Map<string, number>();
+  // 每个小分类在各笔记录里出现几条 → 出现过该条数的记录数；Map 按首次出现（最新记录）排序。
+  const categoryItemCounts = new Map<string, Map<number, number>>();
   const amountGroups = new Map<
     string,
     { categoryId: string; currency: string; counts: Map<string, number> }
@@ -22,8 +24,17 @@ export function buildMerchantEntrySuggestions(
     )) {
       accountCounts.set(id, (accountCounts.get(id) ?? 0) + 1);
     }
-    for (const id of new Set(record.items.map((item) => item.categoryId))) {
+    const itemCounts = new Map<string, number>();
+    for (const item of record.items)
+      itemCounts.set(
+        item.categoryId,
+        (itemCounts.get(item.categoryId) ?? 0) + 1,
+      );
+    for (const [id, itemCount] of itemCounts) {
       categoryCounts.set(id, (categoryCounts.get(id) ?? 0) + 1);
+      const counts = categoryItemCounts.get(id) ?? new Map<number, number>();
+      counts.set(itemCount, (counts.get(itemCount) ?? 0) + 1);
+      categoryItemCounts.set(id, counts);
     }
     // 多账户付款只允许同币种；归档状态不影响历史金额的币种。
     const currency = record.payments[0]?.currency;
@@ -53,7 +64,12 @@ export function buildMerchantEntrySuggestions(
     automaticCategoryIds: [...categoryCounts]
       .filter(([, count]) => count >= automaticCategoryThreshold)
       .sort((a, b) => b[1] - a[1])
-      .map(([id]) => id),
+      .flatMap(([id]) =>
+        Array.from(
+          { length: usualItemCount(categoryItemCounts.get(id)) },
+          () => id,
+        ),
+      ),
     quickAmounts: [...amountGroups.values()].map(
       ({ categoryId, currency, counts }) => {
         const [lastAmount] = counts.keys();
@@ -74,4 +90,17 @@ export function buildMerchantEntrySuggestions(
       },
     ),
   };
+}
+
+/** 同一小分类一笔里最常记几条（如去程、回程各一条）；同样多时取最近记录的条数。 */
+function usualItemCount(counts: Map<number, number> | undefined): number {
+  let usual = 1;
+  let usualRecords = 0;
+  for (const [itemCount, records] of counts ?? []) {
+    if (records > usualRecords) {
+      usual = itemCount;
+      usualRecords = records;
+    }
+  }
+  return usual;
 }
