@@ -2,6 +2,8 @@ import { parse, TYPE } from "@formatjs/icu-messageformat-parser";
 import type { MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 import { describe, expect, it } from "vitest";
 
+import { enMessages } from "./en";
+import { jaMessages } from "./ja";
 import { zhCNMessages } from "./zh-CN";
 
 /** 随机轮换的问候语等「一组文案」用数组存放，数组下标当作 key。 */
@@ -65,6 +67,44 @@ describe("zh-CN messages", () => {
       for (const name of collectArguments(parse(message))) {
         expect(name, key).toMatch(/^[A-Za-z][A-Za-z0-9]*$/);
       }
+    }
+  });
+});
+
+describe.each([
+  ["ja", jaMessages],
+  ["en", enMessages],
+])("%s messages", (_locale, messages) => {
+  const baseArguments = new Map(
+    flattenMessages(zhCNMessages).map(([key, message]) => [
+      key,
+      new Set(collectArguments(parse(message))),
+    ]),
+  );
+  // 随机轮换的问候语等数组，各语言句数可以不同，只比较字符串文案。
+  const entries = flattenMessages(messages).filter(([key]) =>
+    baseArguments.has(key),
+  );
+
+  it("每条文案都是合法的 ICU 格式", () => {
+    for (const [key, message] of flattenMessages(messages)) {
+      expect(() => parse(message), key).not.toThrow();
+    }
+  });
+
+  it("占位符和简体中文一致", () => {
+    for (const [key, message] of entries) {
+      expect(new Set(collectArguments(parse(message))), key).toEqual(
+        baseArguments.get(key),
+      );
+    }
+  });
+});
+
+describe("en messages", () => {
+  it("不含汉字", () => {
+    for (const [key, message] of flattenMessages(enMessages)) {
+      expect(message, key).not.toMatch(/\p{Script=Han}/u);
     }
   });
 });

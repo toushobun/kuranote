@@ -1,0 +1,26 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const actionPending = {
+  save: "Saving…",
+  remove: "Deleting…",
+  login: "Logging in…",
+  send: "Sending…",
+  submit: "Submitting…",
+  add: "Adding…",
+  create: "Creating…",
+  createLedger: "Creating…",
+  join: "Joining…",
+  switchLedger: "Switching…",
+  load: "Loading…",
+  export: "Exporting…",
+  link: "Linking…",
+  unlink: "Unlinking…",
+  revoke: "Revoking…",
+  apply: "Applying…",
+  continue: "Continuing…",
+  abandon: "Abandoning…",
+  connect: "Connecting…",
+  confirm: "Confirming…",
+  merge: "Merging…",
+  generate: "Generating…",
+} as const satisfies LocaleMessages["actionPending"];
