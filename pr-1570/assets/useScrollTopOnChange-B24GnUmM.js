@@ -1,1 +1,0 @@
-import{c as e,i as t}from"./preload-helper-D2yxXLVK.js";import{t as n}from"./react-DAMDAfNa.js";function r(e){let t=(0,i.useRef)(e);(0,i.useEffect)(()=>{Object.is(t.current,e)||(t.current=e,globalThis.scrollY>0&&globalThis.scrollTo?.({left:0,top:0,behavior:`instant`}))},[e])}var i,a=t((()=>{i=e(n())}));export{r as n,a as t};
