@@ -71,6 +71,9 @@ export const authErrors = {
     verifyFailureCountFailed: "验证码校验记录读取失败，请稍后重试。",
   },
   googleOAuthError: {
+    cancelled: "已取消 Google 授权，你可以重新尝试或改用邮箱方式。",
+    callbackIncomplete: "Google 登录未完成，请重新尝试或改用邮箱方式。",
+    startFailed: "暂时无法连接 Google，请稍后重试或改用邮箱方式。",
     callbackFailed: "Google 登录回调处理失败，请稍后重试。",
     startUnavailable: "Google 登录暂时不可用，请稍后重试。",
   },

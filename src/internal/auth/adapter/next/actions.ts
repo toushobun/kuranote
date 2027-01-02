@@ -36,6 +36,7 @@ import type {
   RequestRegisterOtpActionState,
   SubmitRegisterOtpActionState,
 } from "types/auth";
+import { translate } from "i18n/translate";
 
 function getSafeNextPath(nextPath: string): string {
   return isSafeNextPath(nextPath) ? nextPath : routePaths.dashboard;
@@ -249,7 +250,7 @@ export async function submitRegisterOtpWithRedirect(
     return {
       redirectTo: safeNextPath,
       status: "success",
-      success: "注册完成。",
+      success: translate("actionSuccess.registered"),
     };
   } catch (error) {
     if (!(error instanceof AppError)) {
@@ -390,7 +391,7 @@ export async function requestPasswordChangeOtp(): Promise<PasswordChangeOtpActio
     const result = await (await getAuthService()).requestPasswordChangeOtp();
 
     return {
-      ...createSuccessState("验证码已发送，请查收邮件。"),
+      ...createSuccessState(translate("actionSuccess.otpSent")),
       retryAfterSeconds: result.retryAfterSeconds,
     };
   } catch (error) {
@@ -422,7 +423,7 @@ export async function changePassword(
       token: String(formData.get("token") ?? ""),
     });
 
-    return createSuccessState("密码已修改。");
+    return createSuccessState(translate("actionSuccess.passwordChanged"));
   } catch (error) {
     if (error instanceof AppError) return createErrorState(error.message);
 
@@ -473,5 +474,5 @@ export async function unlinkGoogleIdentity(): Promise<GoogleIdentityLinkActionSt
 
   // 解除绑定不影响当前会话，只刷新个人主页的绑定状态。
   revalidatePath(routePaths.settingsProfile);
-  return createSuccessState("已解除 Google 绑定。");
+  return createSuccessState(translate("actionSuccess.googleUnlinked"));
 }

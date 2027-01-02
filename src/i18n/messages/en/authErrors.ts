@@ -94,6 +94,12 @@ export const authErrors = {
       "Could not load code verification records. Please try again later.",
   },
   googleOAuthError: {
+    cancelled:
+      "Google authorization was cancelled. You can try again or use email instead.",
+    callbackIncomplete:
+      "Google sign-in didn’t finish. Please try again or use email instead.",
+    startFailed:
+      "Can’t connect to Google right now. Please try again later or use email instead.",
     callbackFailed: "Google login failed to complete. Please try again later.",
     startUnavailable:
       "Google login is temporarily unavailable. Please try again later.",

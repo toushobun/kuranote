@@ -1,3 +1,4 @@
+import { translate } from "i18n/translate";
 import { transactionTimeLocale } from "config/dateTime";
 import type {
   LedgerPlaceholderMemberSummary,
@@ -41,7 +42,8 @@ export function buildLedgerPlaceholderRows({
 
 export function formatInviteCreatedAt(value: string) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "已创建";
+  if (Number.isNaN(date.getTime()))
+    return translate("fallbackNames.inviteCreated");
 
   return new Intl.DateTimeFormat(transactionTimeLocale, {
     day: "numeric",

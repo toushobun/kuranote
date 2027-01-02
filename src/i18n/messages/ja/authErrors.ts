@@ -112,6 +112,12 @@ export const authErrors = {
       "認証コードの確認記録を読み込めませんでした。しばらくしてからもう一度お試しください。",
   },
   googleOAuthError: {
+    cancelled:
+      "Google の認証をキャンセルしました。もう一度お試しいただくか、メールアドレスでログインしてください。",
+    callbackIncomplete:
+      "Google ログインが完了しませんでした。もう一度お試しいただくか、メールアドレスでログインしてください。",
+    startFailed:
+      "Google に接続できません。しばらくしてからもう一度お試しいただくか、メールアドレスでログインしてください。",
     callbackFailed:
       "Google ログインの処理に失敗しました。しばらくしてからもう一度お試しください。",
     startUnavailable:

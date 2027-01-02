@@ -25,4 +25,12 @@ export const entityAvatar = {
   imageUrlPlaceholder: "https://…/logo.png",
   useImageUrl: "この画像を使う",
   useImageUrlPending: "読み込み中…",
+  errors: {
+    imageFetchFailed:
+      "この画像を取得できませんでした。画像の URL か確認してください。",
+    imageInvalid: "画像を読み込めませんでした。別の画像を選んでください。",
+    imageUrlInvalid: "画像の URL の形式が正しくありません。",
+    storageFailed:
+      "画像を保存できませんでした。しばらくしてからもう一度お試しください。",
+  },
 } as const satisfies LocaleMessages["entityAvatar"];

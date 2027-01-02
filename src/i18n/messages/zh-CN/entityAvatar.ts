@@ -24,4 +24,10 @@ export const entityAvatar = {
   imageUrlPlaceholder: "https://…/logo.png",
   useImageUrl: "使用这张图片",
   useImageUrlPending: "读取中…",
+  errors: {
+    imageFetchFailed: "没有取到这张图片，请确认是图片网址。",
+    imageInvalid: "图片读取失败，请换一张图片。",
+    imageUrlInvalid: "图片网址格式不正确。",
+    storageFailed: "图片保存失败，请稍后重试。",
+  },
 } as const;

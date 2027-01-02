@@ -25,4 +25,11 @@ export const entityAvatar = {
   imageUrlPlaceholder: "https://…/logo.png",
   useImageUrl: "Use this image",
   useImageUrlPending: "Loading…",
+  errors: {
+    imageFetchFailed:
+      "Couldn’t fetch this image. Please check that it’s an image URL.",
+    imageInvalid: "Couldn’t read the image. Please choose another one.",
+    imageUrlInvalid: "The image URL isn’t valid.",
+    storageFailed: "Couldn’t save the image. Please try again later.",
+  },
 } as const satisfies LocaleMessages["entityAvatar"];

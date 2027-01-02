@@ -31,6 +31,7 @@ import type {
   ThemeKeyActionState,
   TransactionColorSchemeActionState,
 } from "types/user";
+import { translate } from "i18n/translate";
 
 /**
  * 主题由客户端乐观更新，界面状态已在 UserThemeProvider 中保持一致，
@@ -104,7 +105,7 @@ export async function updatePickerColumns(
     await createRequestContainer(
       dependencies,
     ).user.service.updateCurrentProfile(parsed.value);
-    return createSuccessState("显示数量已保存。");
+    return createSuccessState(translate("actionSuccess.pickerColumnsSaved"));
   } catch (error) {
     if (error instanceof AppError) return createErrorState(error.message);
     console.error("[user] picker columns action failed unexpectedly", {
@@ -133,7 +134,7 @@ export async function updateTransactionColorScheme(
     revalidateTransactionColorSchemeMutation();
 
     return {
-      success: "收支配色方案已保存。",
+      success: translate("actionSuccess.transactionColorSchemeSaved"),
       transactionColorScheme: profile.transactionColorScheme,
     };
   } catch (error) {
@@ -202,7 +203,7 @@ export async function updateDisplayName(
 
     revalidateUserProfileMutation();
 
-    return createSuccessState("昵称已保存。");
+    return createSuccessState(translate("actionSuccess.displayNameSaved"));
   } catch (error) {
     if (error instanceof AppError) {
       return createErrorState(error.message);
@@ -233,7 +234,7 @@ export async function updateAvatar(
 
     revalidateUserProfileMutation();
 
-    return createSuccessState("头像已更换。");
+    return createSuccessState(translate("actionSuccess.avatarChanged"));
   } catch (error) {
     if (error instanceof AppError) {
       return createErrorState(error.message);
