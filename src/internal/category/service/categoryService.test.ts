@@ -505,34 +505,39 @@ describe("Issue #944：系统分类 Service 防线", () => {
     ]);
   });
 
-  it.each(["特殊收入", "退款", "报销"])(
-    "不允许创建或改名为系统保留名称：%s",
-    async (name) => {
-      const repository = createRepository();
-      const service = createService(repository);
-      await expect(
-        service.create({
-          iconName: "dining",
-          ledgerId,
-          name,
-          parentId: null,
-          type: "income",
-          userId,
-        }),
-      ).rejects.toMatchObject({ code: categoryErrorCodes.nameReserved });
-      await expect(
-        service.update({
-          categoryId,
-          iconName: "dining",
-          ledgerId,
-          name,
-          userId,
-        }),
-      ).rejects.toMatchObject({ code: categoryErrorCodes.nameReserved });
-      expect(repository.insert).not.toHaveBeenCalled();
-      expect(repository.updateDetails).not.toHaveBeenCalled();
-    },
-  );
+  it.each([
+    "特殊收入",
+    "退款",
+    "报销",
+    "返金",
+    "精算",
+    "Special income",
+    "Refund",
+  ])("不允许创建或改名为系统保留名称：%s", async (name) => {
+    const repository = createRepository();
+    const service = createService(repository);
+    await expect(
+      service.create({
+        iconName: "dining",
+        ledgerId,
+        name,
+        parentId: null,
+        type: "income",
+        userId,
+      }),
+    ).rejects.toMatchObject({ code: categoryErrorCodes.nameReserved });
+    await expect(
+      service.update({
+        categoryId,
+        iconName: "dining",
+        ledgerId,
+        name,
+        userId,
+      }),
+    ).rejects.toMatchObject({ code: categoryErrorCodes.nameReserved });
+    expect(repository.insert).not.toHaveBeenCalled();
+    expect(repository.updateDetails).not.toHaveBeenCalled();
+  });
 
   it("不允许在系统大分类下新增子分类", async () => {
     const repository = createRepository({

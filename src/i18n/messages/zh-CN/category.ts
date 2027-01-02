@@ -74,4 +74,14 @@ export const category = {
     skipped: "{count} 个小分类已经被删除",
     unit: "个小分类",
   },
+  /** 系统分类的名称（按 system_key 翻译，#1148）。库里存的是简体中文。 */
+  systemNames: {
+    special_income: "特殊收入",
+    refund: "退款",
+    reimbursement: "报销",
+    system_expense: "系统分类",
+    consumption_tax: "税费",
+    discount: "优惠抵扣",
+    transfer_fee: "手续费",
+  },
 } as const;

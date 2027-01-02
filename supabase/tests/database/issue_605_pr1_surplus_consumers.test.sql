@@ -203,7 +203,7 @@ select set_config(
 
 select is(
     (
-        select group_label
+        select group_key
         from public.load_transaction_group_summaries_with_special_status(
             p_ledger_id => '00000000-0000-4000-8000-000000000032',
             p_group_by => 'specialStatus',
@@ -212,7 +212,7 @@ select is(
         where group_key = 'reimbursed'
         limit 1
     ),
-    '已报销'::text,
+    'reimbursed'::text,
     '不再派生旧结余状态，超额支出归入已报销分组'
 );
 
