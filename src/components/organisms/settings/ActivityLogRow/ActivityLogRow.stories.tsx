@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
 
 import { translate } from "i18n/translate";
-import { activityMembers } from "test/activityLogFixtures";
+import { activityActor } from "test/activityLogFixtures";
 
 import { ActivityLogRow } from "./ActivityLogRow";
 
@@ -10,7 +10,7 @@ const meta = {
   title: "Organisms/Settings/ActivityLogRow",
   component: ActivityLogRow,
   args: {
-    actor: activityMembers["user-a"],
+    actor: activityActor(),
     actorUserId: "user-a",
     canUndo: true,
     onOpen: fn(),
@@ -28,3 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = { name: "可撤回" };
 export const Undone: Story = { name: "已撤回", args: { undone: true } };
 export const ReadOnly: Story = { name: "不能撤回", args: { canUndo: false } };
+export const ViaAi: Story = {
+  name: "AI 代为操作",
+  args: { actor: activityActor(true) },
+};

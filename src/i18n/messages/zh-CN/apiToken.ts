@@ -1,5 +1,6 @@
 /** API 令牌设置页（#1341）。 */
 export const apiToken = {
+  aiBadge: "AI",
   backToProfile: "返回个人主页",
   cancel: "取消",
   canWrite: "可记账",

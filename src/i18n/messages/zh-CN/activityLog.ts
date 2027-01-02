@@ -21,7 +21,7 @@ export const activityLog = {
   retry: "重试",
   unknownMember: "已离开的成员",
   recurringActor: "定期记账",
-  apiTokenActor: "{name}（API）",
+  apiTokenActor: "{name}（AI）",
   recordCount: "{count} 笔记录",
   verbs: {
     create: "新增了记录",

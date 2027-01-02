@@ -4,6 +4,11 @@ import type { TransactionRecordMeta } from "internal/transaction";
 export const recordMetaFixture: TransactionRecordMeta = {
   createdAt: "2026-10-29T03:20:00.000Z",
   createdByName: "鄧淞文",
+  createdViaApiToken: false,
   importSource: null,
-  updated: { at: "2026-12-25T00:12:00.000Z", byName: "小布" },
+  updated: {
+    at: "2026-12-25T00:12:00.000Z",
+    byName: "小布",
+    viaApiToken: false,
+  },
 };

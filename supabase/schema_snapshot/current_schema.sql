@@ -4152,6 +4152,10 @@ CREATE OR REPLACE FUNCTION "public"."entry_habit_tier"("p_record_id" "uuid", "p_
             select 1 from public.transaction_record_import_source s
             where s.transaction_record_id = p_record_id
         ) then null
+        when exists (
+            select 1 from public.transaction_record r
+            where r.id = p_record_id and r.created_via_api_token
+        ) then null
         when p_created_by is not distinct from (select auth.uid()) then 1
         else 2
     end;
@@ -7586,6 +7590,36 @@ $$;
 
 
 ALTER FUNCTION "public"."lock_ledger_placeholder_management"("p_ledger_id" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."mark_transaction_record_api_token"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'pg_catalog', 'pg_temp'
+    AS $$
+declare
+    v_via_token boolean := nullif(auth.jwt() ->> 'api_token_id', '') is not null;
+begin
+    if tg_op = 'INSERT' then
+        new.created_via_api_token := v_via_token;
+        new.updated_via_api_token := v_via_token;
+        return new;
+    end if;
+
+    new.created_via_api_token := old.created_via_api_token;
+    if v_via_token then
+        new.updated_via_api_token := true;
+    elsif auth.uid() is not null and new.updated_by is not distinct from auth.uid() then
+        new.updated_via_api_token := false;
+    else
+        -- 系统任务或不改修改人的派生更新：保持原样。
+        new.updated_via_api_token := old.updated_via_api_token;
+    end if;
+    return new;
+end;
+$$;
+
+
+ALTER FUNCTION "public"."mark_transaction_record_api_token"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."merge_categories"("p_ledger_id" "uuid", "p_keep_category_id" "uuid", "p_remove_category_id" "uuid") RETURNS boolean
@@ -15027,6 +15061,8 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_record" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_by" "uuid",
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_via_api_token" boolean DEFAULT false NOT NULL,
+    "updated_via_api_token" boolean DEFAULT false NOT NULL,
     CONSTRAINT "balance_adjustment_no_merchant" CHECK ((("type" <> 'balance_adjustment'::"text") OR ("merchant_id" IS NULL))),
     CONSTRAINT "transaction_record_deleted_check" CHECK (((("status" = 'active'::"text") AND ("deleted_at" IS NULL) AND ("deleted_by" IS NULL)) OR (("status" = 'deleted'::"text") AND ("deleted_at" IS NOT NULL)))),
     CONSTRAINT "transaction_record_discount_allocation_method_check" CHECK (("discount_allocation_method" = ANY (ARRAY['none'::"text", 'proportional'::"text", 'manual'::"text"]))),
@@ -15039,6 +15075,14 @@ CREATE TABLE IF NOT EXISTS "public"."transaction_record" (
 
 
 ALTER TABLE "public"."transaction_record" OWNER TO "postgres";
+
+
+COMMENT ON COLUMN "public"."transaction_record"."created_via_api_token" IS '经 API 令牌新增的记录（用户的 AI 代记）。';
+
+
+
+COMMENT ON COLUMN "public"."transaction_record"."updated_via_api_token" IS '最后一次由用户发起的修改经 API 令牌完成（新增也算一次）。';
+
 
 
 CREATE OR REPLACE VIEW "public"."transaction_account_movement" WITH ("security_invoker"='true') AS
@@ -16271,6 +16315,10 @@ CREATE CONSTRAINT TRIGGER "transaction_record_capture_activity" AFTER INSERT OR 
 
 
 CREATE OR REPLACE TRIGGER "transaction_record_guard_balance_adjustment" BEFORE INSERT OR UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."guard_balance_adjustment_record"();
+
+
+
+CREATE OR REPLACE TRIGGER "transaction_record_mark_api_token" BEFORE INSERT OR UPDATE ON "public"."transaction_record" FOR EACH ROW EXECUTE FUNCTION "public"."mark_transaction_record_api_token"();
 
 
 

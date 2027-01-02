@@ -1161,13 +1161,18 @@ export const transactionDetailResponseSchema = z.object({
     .object({
       createdAt: z.string(),
       createdByName: z.string().nullable(),
+      createdViaApiToken: z.boolean(),
       importSource: z.enum(["excel", "suishouji"]).nullable(),
       updated: z
-        .object({ at: z.string(), byName: z.string().nullable() })
+        .object({
+          at: z.string(),
+          byName: z.string().nullable(),
+          viaApiToken: z.boolean(),
+        })
         .nullable(),
     })
     .describe(
-      "记录人与记账时间、最后修改人与修改时间；单人账本名字为 null，没改过时 updated 为 null。",
+      "记录人与记账时间、最后修改人与修改时间；单人账本名字为 null，没改过时 updated 为 null；viaApiToken 表示经 API 令牌（AI）记下或修改。",
     ),
 });
 

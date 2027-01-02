@@ -17,12 +17,13 @@ import { routePaths, transactionEditHref } from "config/paths";
 import {
   isRecordTarget,
   type ActivityLogNames,
-  type ActivityMember,
   type LedgerActivity,
 } from "internal/activityLog";
 import { PickerDrawerHeader } from "molecules/transactions/PickerDrawerHeader/PickerDrawerHeader";
 import { BottomSheetDrawer } from "molecules/ui/BottomSheetDrawer/BottomSheetDrawer";
+import { ActivityActorName } from "organisms/settings/ActivityActorName/ActivityActorName";
 import {
+  type ActivityActor,
   buildTargetDiffRows,
   formatActivityDateTime,
   getActivityBlockedReason,
@@ -34,7 +35,7 @@ import {
 
 export type ActivityLogDetailDrawerProps = {
   activity: LedgerActivity | null;
-  actor: ActivityMember | null;
+  actor: ActivityActor | null;
   canUndo: boolean;
   names: ActivityLogNames;
   now?: Date;
@@ -120,9 +121,7 @@ function ActivityLogDetail({
             size={32}
           />
           <Typography>
-            <Box component="span" sx={{ fontWeight: 700 }}>
-              {actorName}
-            </Box>
+            <ActivityActorName actor={actor} />
             <Box component="span" sx={{ color: "text.secondary", ml: 1 }}>
               {formatActivityDateTime(activity.createdAt, now)}
             </Box>

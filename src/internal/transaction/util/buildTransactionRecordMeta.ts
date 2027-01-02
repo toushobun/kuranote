@@ -21,6 +21,7 @@ export function getRecordMetaUserIds(record: TransactionRecordDbRow) {
 /**
  * 编辑页小票底部的「记录 / 修改」（#712）。
  * 修改时间与记录时间相同（保存后没再改过）时不显示「修改」；单人账本不写名字。
+ * 经 API 令牌记下 / 修改的标出来（画面上名字后加「AI」小标）。
  */
 export function buildTransactionRecordMeta({
   importSource,
@@ -42,10 +43,15 @@ export function buildTransactionRecordMeta({
   return {
     createdAt: record.created_at,
     createdByName: nameOf(record.created_by),
+    createdViaApiToken: record.created_via_api_token === true,
     importSource,
     updated:
       modified && record.updated_at
-        ? { at: record.updated_at, byName: nameOf(record.updated_by) }
+        ? {
+            at: record.updated_at,
+            byName: nameOf(record.updated_by),
+            viaApiToken: record.updated_via_api_token === true,
+          }
         : null,
   };
 }
