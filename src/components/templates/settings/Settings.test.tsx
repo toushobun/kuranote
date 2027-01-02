@@ -14,7 +14,12 @@ afterEach(() => {
 });
 
 function renderSettingsTemplate(currentLedgerName: string | null = "家庭账本") {
-  return render(<SettingsTemplate currentLedgerName={currentLedgerName} />);
+  return render(
+    <SettingsTemplate
+      currentLedgerName={currentLedgerName}
+      profile={{ avatarUrl: null, displayName: "小布" }}
+    />,
+  );
 }
 
 function getEntryLabels(section: HTMLElement) {
@@ -33,12 +38,20 @@ describe("SettingsTemplate", () => {
     ).toBeInTheDocument();
   });
 
+  it("顶部是个人卡片：显示昵称，点进个人主页", () => {
+    const { container } = renderSettingsTemplate();
+
+    expect(
+      within(container).getByRole("link", { name: /小布.*个人主页/ }),
+    ).toHaveAttribute("href", "/settings/profile");
+  });
+
   it("按个人、管理、应用 / 支持分组显示入口", () => {
     const { container } = renderSettingsTemplate();
 
     expect(
       getEntryLabels(within(container).getByRole("region", { name: "个人" })),
-    ).toEqual(["个人主页", "账本管理家庭账本"]);
+    ).toEqual(["账本管理家庭账本"]);
     expect(
       getEntryLabels(within(container).getByRole("region", { name: "管理" })),
     ).toEqual([
@@ -119,6 +132,6 @@ describe("SettingsTemplate", () => {
     const { container } = render(<SettingsTemplate />);
 
     const personal = within(container).getByRole("region", { name: "个人" });
-    expect(getEntryLabels(personal)).toEqual(["个人主页", "账本管理"]);
+    expect(getEntryLabels(personal)).toEqual(["账本管理"]);
   });
 });
