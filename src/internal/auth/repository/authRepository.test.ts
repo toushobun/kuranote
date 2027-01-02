@@ -116,7 +116,7 @@ describe("createSupabaseAuthRepository", () => {
     ).resolves.toEqual({ ok: true });
     expect(auth.signUp).toHaveBeenCalledWith({
       email: "user@example.test",
-      options: { data: { display_name: "山田太郎" } },
+      options: { data: { display_name: "山田太郎", locale: "zh-CN" } },
       password: "password-1234",
     });
 
@@ -246,6 +246,9 @@ describe("createSupabaseAuthRepository", () => {
       await expect(
         repository.sendPasswordChangeOtp("user@example.test"),
       ).resolves.toBe("sent");
+      expect(auth.updateUser).toHaveBeenCalledWith({
+        data: { locale: "zh-CN" },
+      });
       expect(auth.signInWithOtp).toHaveBeenCalledWith({
         email: "user@example.test",
         options: { shouldCreateUser: false },
@@ -257,6 +260,21 @@ describe("createSupabaseAuthRepository", () => {
       await expect(
         repository.sendPasswordChangeOtp("user@example.test"),
       ).resolves.toBe("rate_limited");
+    });
+
+    it("邮件语言同步失败只记警告，仍发送验证码", async () => {
+      const { logger, repository } = createRepository();
+      auth.updateUser.mockResolvedValueOnce({
+        error: { code: "unexpected_failure", message: "raw" },
+      });
+
+      await expect(
+        repository.sendPasswordChangeOtp("user@example.test"),
+      ).resolves.toBe("sent");
+      expect(logger.warn).toHaveBeenCalledWith(
+        "[auth] email locale sync failed",
+        { code: "unexpected_failure" },
+      );
     });
 
     it("以 email 类型校验验证码，并映射错误或过期与校验限流", async () => {
@@ -317,9 +335,12 @@ describe("createSupabaseAuthRepository", () => {
         error: { code: "unexpected_failure", message: "raw send" },
       });
       auth.verifyOtp.mockRejectedValueOnce(new Error("raw verify"));
-      auth.updateUser.mockResolvedValueOnce({
-        error: { code: "unexpected_failure", message: "raw update" },
-      });
+      // 第 1 次是发送验证码前同步邮件语言。
+      auth.updateUser
+        .mockResolvedValueOnce({ error: null })
+        .mockResolvedValueOnce({
+          error: { code: "unexpected_failure", message: "raw update" },
+        });
 
       await expect(
         repository.sendPasswordChangeOtp("user@example.test"),

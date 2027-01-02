@@ -77,10 +77,10 @@ Authentication > Emails / SMTP Settings
 Authentication > Email Templates > Confirm signup
 ```
 
-Subject 建议：
+Subject（与 `supabase/config.toml` 相同，按 `user_metadata.locale` 切换简中 / 日语 / 英语）：
 
 ```text
-KuraNote 注册验证码
+{{ if eq .Data.locale `ja` }}KuraNote 登録用の確認コード{{ else if eq .Data.locale `en` }}Your KuraNote sign-up code{{ else }}KuraNote 注册验证码{{ end }}
 ```
 
 Body 使用 `supabase/templates/confirmation.html` 的内容。
@@ -104,8 +104,10 @@ Authentication > Email Templates > Magic Link
 Subject：
 
 ```text
-KuraNote 账号安全验证码
+{{ if eq .Data.locale `ja` }}KuraNote アカウントの確認コード{{ else if eq .Data.locale `en` }}Your KuraNote security code{{ else }}KuraNote 账号安全验证码{{ end }}
 ```
+
+邮件语言：注册时 `signUp` 把当前语言写进 `user_metadata.locale`；发送修改密码验证码前用 `updateUser` 同步当前语言。未设置时模板显示简体中文。
 
 Body 使用 `supabase/templates/magic_link.html` 的内容。模板只显示 `{{ .Token }}`，不放登录链接（不得出现 `{{ .ConfirmationURL }}`）。
 
