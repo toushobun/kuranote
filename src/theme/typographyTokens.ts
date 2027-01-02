@@ -1,3 +1,15 @@
+// 日语界面优先用日文字体：iPhone 上 PingFang SC 的假名是中文字形、最粗只到 Semibold，
+// 标题 900 会被合成加粗显得发糊；Hiragino Sans 有 W0～W9。由 <html lang> 切换（见 localeFontFamilyCss）。
+const sansCjkFamilies = [
+  '"Noto Sans SC"',
+  '"PingFang SC"',
+  '"Hiragino Sans GB"',
+  '"Microsoft YaHei"',
+].join(",");
+const sansCjk = `var(--locale-sans-cjk-fonts, ${sansCjkFamilies})`;
+
+export const localeFontFamilyCss = `html:lang(ja){--locale-sans-cjk-fonts:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",${sansCjkFamilies};}`;
+
 export const typographyFontFamilies = {
   brand: [
     '"LXGW WenKai"',
@@ -6,21 +18,10 @@ export const typographyFontFamilies = {
     '"Noto Serif SC"',
     "serif",
   ].join(","),
-  body: [
-    '"Noto Sans SC"',
-    '"PingFang SC"',
-    '"Hiragino Sans GB"',
-    '"Microsoft YaHei"',
-    "sans-serif",
-  ].join(","),
+  body: [sansCjk, "sans-serif"].join(","),
   // 首页问候语：站酷快乐体子集（只含问候语用字，见 scripts/greeting-font），缺字回退正文字体。
-  greeting: [
-    '"KuraGreeting"',
-    '"Noto Sans SC"',
-    '"PingFang SC"',
-    "sans-serif",
-  ].join(","),
-  number: ['"Nunito"', '"Noto Sans SC"', "sans-serif"].join(","),
+  greeting: ['"KuraGreeting"', sansCjk, "sans-serif"].join(","),
+  number: ['"Nunito"', sansCjk, "sans-serif"].join(","),
 } as const;
 
 export const typographyStyles = {

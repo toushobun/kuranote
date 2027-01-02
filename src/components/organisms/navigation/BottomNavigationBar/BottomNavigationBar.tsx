@@ -4,7 +4,6 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Container from "@mui/material/Container";
 import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -210,12 +209,14 @@ export function BottomNavigationBar({
       }}
     >
       <Container maxWidth="md">
-        <Stack
+        <Box
           component="nav"
-          direction="row"
           sx={{
             alignItems: "center",
-            justifyContent: "space-around",
+            display: "grid",
+            // 五格等宽：标签文字长短不同（英文等）时记账按钮也保持在正中间。
+            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+            justifyItems: "center",
             minHeight: 64,
             overflow: "visible",
             position: "relative",
@@ -341,7 +342,7 @@ export function BottomNavigationBar({
               selected={route.href === selectedHref}
             />
           ))}
-        </Stack>
+        </Box>
       </Container>
     </Paper>
   );
