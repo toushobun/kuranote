@@ -758,7 +758,10 @@ export const merchantEntrySuggestionsQuerySchema =
   });
 export const merchantEntrySuggestionsSchema = z.object({
   recommendedAccountIds: z.array(z.string().uuid()),
-  automaticCategoryIds: z.array(z.string().uuid()),
+  automaticCategoryIds: z.array(z.string().uuid()).openapi({
+    description:
+      "自动添加的明细分类，按顺序每个 id 添加一条；同一分类平时一笔记几条就重复几次",
+  }),
   quickAmounts: z.array(
     z.object({
       categoryId: z.string().uuid(),

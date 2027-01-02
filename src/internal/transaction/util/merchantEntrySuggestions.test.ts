@@ -33,7 +33,7 @@ describe("merchantEntrySuggestions", () => {
     [3, 2],
     [2, 2],
   ])(
-    "样本 %i 笔时阈值为 %i 笔，少 1 笔不自动添加，重复明细每笔只算一次",
+    "样本 %i 笔时阈值为 %i 笔，少 1 笔不自动添加，重复明细每笔只算一次、按常记条数带出",
     (sampleCount, threshold) => {
       const records = history(sampleCount).map((r, i) => ({
         ...r,
@@ -49,9 +49,22 @@ describe("merchantEntrySuggestions", () => {
       }));
       expect(
         buildMerchantEntrySuggestions(records).automaticCategoryIds,
-      ).toEqual(["food"]);
+      ).toEqual(["food", "food"]);
     },
   );
+  it("同一小分类按一笔里最常记的条数带出，同样多时取最近记录的条数", () => {
+    const trip = { categoryId: "train", amount: "200" };
+    const counts = [2, 1, 2, 3, 1];
+    const records = counts.map((count, i) =>
+      record(i, { items: Array.from({ length: count }, () => trip) }),
+    );
+    expect(buildMerchantEntrySuggestions(records).automaticCategoryIds).toEqual(
+      ["train", "train"],
+    );
+    expect(
+      buildMerchantEntrySuggestions(records.slice(3)).automaticCategoryIds,
+    ).toEqual(["train", "train", "train"]);
+  });
   it("只有 1 笔记录时，该记录里的小分类全部自动加入", () => {
     const [only] = history(1);
     expect(
