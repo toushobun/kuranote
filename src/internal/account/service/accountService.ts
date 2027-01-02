@@ -1,3 +1,4 @@
+import { parseCardLastDigits } from "utils/cardLastDigits";
 import {
   createWebsiteIconService,
   type WebsiteIcon,
@@ -172,6 +173,18 @@ export type AccountServiceDependencies = {
 };
 
 const accountTypeValues = new Set<AccountType>(accountTypes);
+
+function requireValidCardLastDigits(values: string[] | undefined) {
+  if (values === undefined) return undefined;
+  const parsed = parseCardLastDigits(values);
+  if (!parsed) {
+    throw new ValidationError(
+      accountErrorCodes.cardLastDigitsInvalid,
+      accountErrorMessages[accountErrorCodes.cardLastDigitsInvalid],
+    );
+  }
+  return parsed;
+}
 
 function normalizeName(name: string): string {
   const normalized = name.trim();
@@ -467,6 +480,7 @@ export function createAccountService({
 
       const accountId = await accountRepository.create({
         ...(await normalizeWebsiteFields(input)),
+        cardLastDigits: requireValidCardLastDigits(input.cardLastDigits) ?? [],
         currency: normalizeCurrency(input.currency),
         ...(await requireValidHolder(input, members)),
         initialBalance: normalizeInitialBalance(input.initialBalance),
@@ -528,7 +542,8 @@ export function createAccountService({
     async listTransactionOptionsWithHolders({ ledgerId, userId }) {
       await requireActiveMemberRole(ledgerId, userId);
       const accounts = (await accountRepository.listAccounts(ledgerId)).map(
-        ({ currency, icon_url, id, name, type }) => ({
+        ({ card_last_digits, currency, icon_url, id, name, type }) => ({
+          card_last_digits,
           currency,
           icon_url,
           id,
@@ -669,6 +684,9 @@ export function createAccountService({
         ...adjustment.data,
         accountId: input.accountId,
         ...(await normalizeWebsiteFields(input, current.website_url)),
+        ...(input.cardLastDigits !== undefined
+          ? { cardLastDigits: requireValidCardLastDigits(input.cardLastDigits) }
+          : {}),
         currency: normalizeCurrency(input.currency),
         ...(await requireValidHolder(input, members)),
         ledgerId: input.ledgerId,

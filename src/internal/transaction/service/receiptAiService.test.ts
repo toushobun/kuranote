@@ -38,6 +38,7 @@ const raw = {
   ],
   tax: 139,
   paymentMethod: "bitcoin",
+  cardLastDigits: "X6337",
 };
 
 function setup({
@@ -98,6 +99,20 @@ describe("receiptAiService", () => {
       ],
       tax: 139,
       paymentMethod: null,
+      cardLastDigits: null,
+    });
+  });
+
+  it("卡号末尾是 4 位数字时保留", async () => {
+    const { service } = setup({
+      client: {
+        recognize: vi
+          .fn()
+          .mockResolvedValue({ ...raw, cardLastDigits: "6337" }),
+      },
+    });
+    await expect(service.recognize(input)).resolves.toMatchObject({
+      cardLastDigits: "6337",
     });
   });
 

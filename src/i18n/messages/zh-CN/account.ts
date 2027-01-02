@@ -21,6 +21,8 @@ export const account = {
     nameLabel: "账户名称",
     namePlaceholder: "例如：钱包现金",
     typeLabel: "账户类型",
+    cardLastDigitsLabel: "卡号后四位",
+    cardLastDigitsChip: "•••• {digits}",
     amountSection: "金额",
     currencyLabel: "货币",
     initialBalanceLabel: "初始金额",

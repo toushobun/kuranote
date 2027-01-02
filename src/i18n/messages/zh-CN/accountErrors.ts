@@ -22,6 +22,7 @@ export const accountErrors = {
     placeholderNotFound: "所选待邀请成员已被删除，请重新选择持有人。",
     placeholderUnavailable: "所选待邀请成员已被认领或删除，请重新选择持有人。",
     rateLoadFailed: "账户汇率读取失败",
+    cardLastDigitsInvalid: "卡号后四位要填 4 位数字，最多 10 个。",
     typeInvalid: "账户类型不正确。",
     updateFailed: "账户更新失败，请稍后重试。",
   },

@@ -106,3 +106,14 @@ export const AvatarPreset: Story = {
     },
   },
 };
+
+export const CardLastDigits: Story = {
+  name: "卡号后四位：已填两个",
+  args: {
+    account: {
+      ...bankAccountFixture,
+      type: "credit_card",
+      card_last_digits: ["6337", "1024"],
+    },
+  },
+};

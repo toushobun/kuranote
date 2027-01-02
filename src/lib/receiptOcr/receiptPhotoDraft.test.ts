@@ -84,6 +84,7 @@ describe("buildReceiptPhotoDraft", () => {
       ],
       tax: 551,
       paymentMethod: null,
+      cardLastDigits: null,
     });
   });
   it("明细对不上合计时只填一条合计", () => {
@@ -131,6 +132,18 @@ describe("buildReceiptPhotoDraft", () => {
       ],
     );
     expect(draft?.merchantId).toBe("seven711");
+  });
+
+  it("全文里的卡号末尾 4 位带进草稿（#1583）", () => {
+    const draft = buildReceiptPhotoDraft(
+      {
+        text: "JCB\n会員番号 358403XXXXXX6337",
+        fields,
+        receiptItems: { items: [], tax: 0, matchesTotal: false },
+      },
+      merchants,
+    );
+    expect(draft?.cardLastDigits).toBe("6337");
   });
 
   it("认不出商品词的明细不写备注", () => {

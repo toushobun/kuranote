@@ -1,3 +1,4 @@
+import { extractReceiptCardLastDigits } from "./receiptCardNumber";
 import { matchReceiptChainMerchant } from "./receiptChainMerchant";
 import {
   detectReceiptPaymentMethod,
@@ -36,6 +37,8 @@ export type ReceiptPhotoDraft = {
   tax: number;
   /** 小票上印的支付方式；没印为 null。 */
   paymentMethod: ReceiptPaymentMethod | null;
+  /** 小票上印的卡号末尾 4 位；没印为 null。 */
+  cardLastDigits: string | null;
 };
 
 // 店名与商家名比较时去掉空白、横线、中点等，全角半角统一。
@@ -120,6 +123,7 @@ export function buildReceiptPhotoDraft(
       : [{ amount: fields.total! }],
     tax: splitItems ? receiptItems.tax : 0,
     paymentMethod: detectReceiptPaymentMethod(text),
+    cardLastDigits: extractReceiptCardLastDigits(text),
   };
 }
 
@@ -173,6 +177,7 @@ export function buildReceiptPhotoDraftFromAi(
       : [{ amount: result.total! }],
     tax: splitItems ? result.tax : 0,
     paymentMethod: result.paymentMethod,
+    cardLastDigits: result.cardLastDigits,
   };
 }
 

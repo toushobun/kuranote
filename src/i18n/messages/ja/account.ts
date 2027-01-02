@@ -22,6 +22,8 @@ export const account = {
     nameLabel: "口座名",
     namePlaceholder: "例：財布の現金",
     typeLabel: "口座の種類",
+    cardLastDigitsLabel: "カード番号下4桁",
+    cardLastDigitsChip: "•••• {digits}",
     amountSection: "金額",
     currencyLabel: "通貨",
     initialBalanceLabel: "初期残高",

@@ -242,6 +242,29 @@ async function submitEditForm(
 }
 
 describe("AccountForm 编辑", () => {
+  it("卡号后四位随表单提交，改成现金时不显示也不提交（#1583）", async () => {
+    const { action } = renderEditForm({
+      card_last_digits: ["6337"],
+      type: "credit_card",
+    });
+    expect(screen.getByText("•••• 6337")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "现金" }));
+    expect(screen.queryByLabelText("卡号后四位")).toBeNull();
+
+    const formData = await submitEditForm(action);
+    expect(formData.getAll("cardLastDigits")).toEqual([]);
+  });
+
+  it("编辑时填了卡号后四位一起保存", async () => {
+    const { action } = renderEditForm({ type: "credit_card" });
+    fireEvent.change(screen.getByLabelText("卡号后四位"), {
+      target: { value: "1024" },
+    });
+
+    const formData = await submitEditForm(action);
+    expect(formData.getAll("cardLastDigits")).toEqual(["1024"]);
+  });
+
   it("编辑账户时首张卡片没有额外上边距", () => {
     renderEditForm();
 

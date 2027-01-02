@@ -28,6 +28,7 @@ const cashAccountRow = {
   current_balance: "1000",
   id: accountId,
   is_archived: false,
+  card_last_digits: [],
   website_url: null,
   icon_url: null,
   initial_balance: "1000",
@@ -514,6 +515,7 @@ describe("AccountService", () => {
     await expect(service.create(createInput())).resolves.toEqual({ accountId });
 
     expect(repository.create).toHaveBeenCalledWith({
+      cardLastDigits: [],
       currency: "JPY",
       holderPlaceholderId: null,
       holderUserIds: [holderUserId],
@@ -522,6 +524,23 @@ describe("AccountService", () => {
       name: "现金",
       type: "cash",
     });
+  });
+
+  it("卡号后四位去重后保存，格式不对时拒绝", async () => {
+    const repository = createRepository();
+    const service = createService(repository);
+
+    await service.create({
+      ...createInput(),
+      cardLastDigits: ["6337", "6337", "1024"],
+    });
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ cardLastDigits: ["6337", "1024"] }),
+    );
+
+    await expect(
+      service.create({ ...createInput(), cardLastDigits: ["633"] }),
+    ).rejects.toMatchObject({ code: accountErrorCodes.cardLastDigitsInvalid });
   });
 
   it("保留数据库同维度重名冲突，不增加账本全局预判重", async () => {
@@ -693,6 +712,7 @@ describe("AccountService 占位持有人", () => {
         id: accountId,
         initial_balance: "0",
         is_archived: false,
+        card_last_digits: [],
         website_url: null,
         icon_url: null,
         name: "奶奶的钱包",
@@ -801,6 +821,7 @@ describe("AccountService 占位持有人", () => {
       }),
     ]);
     expect(Object.keys(options[0]).sort()).toEqual([
+      "card_last_digits",
       "color",
       "currency",
       "holders",

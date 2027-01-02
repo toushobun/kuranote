@@ -35,6 +35,7 @@ export const accountErrors = {
     placeholderUnavailable:
       "The selected pending member was claimed or deleted. Choose the holder again.",
     rateLoadFailed: "Could not load account exchange rates",
+    cardLastDigitsInvalid: "Card last digits must be 4 numbers, up to 10.",
     typeInvalid: "Invalid account type.",
     updateFailed: "Could not update the account. Please try again later.",
   },

@@ -188,6 +188,7 @@ describe("Account Server Actions", () => {
     );
 
     expect(mocks.create).toHaveBeenCalledWith({
+      cardLastDigits: [],
       currency: "JPY",
       holderPlaceholderId: null,
       holderUserIds: [holderUserId],
