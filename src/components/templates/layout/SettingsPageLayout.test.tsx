@@ -2,7 +2,10 @@ import Button from "@mui/material/Button";
 import { cleanup, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { neutralPageSurfaceColors } from "theme/neutralPageSurface";
+import {
+  neutralPageBackground,
+  neutralPageSurfaceColors,
+} from "theme/neutralPageSurface";
 
 import { SettingsPageLayout } from "./SettingsPageLayout";
 
@@ -71,9 +74,10 @@ describe("SettingsPageLayout", () => {
     const surface = container.querySelector('[data-page-surface="neutral"]');
     expect(surface).not.toBeNull();
     const style = getComputedStyle(surface as Element);
-    expect(style.getPropertyValue("--user-theme-page-bg")).toBe(
-      neutralPageSurfaceColors.page,
-    );
+    // 固定顶栏按 background-image 铺底，纯色会变透明，所以底色写成单色渐变。
+    expect(
+      style.getPropertyValue("--user-theme-page-bg").replaceAll(" ", ""),
+    ).toBe(neutralPageBackground.replaceAll(" ", ""));
     expect(style.getPropertyValue("--user-theme-card-bg")).toBe(
       neutralPageSurfaceColors.card,
     );
