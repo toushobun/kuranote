@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getLinkedIncomeDisplayAmounts } from "./transactionLinkedIncomeDisplay";
+import {
+  formatLinkTargetSummary,
+  getLinkedIncomeDisplayAmounts,
+} from "./transactionLinkedIncomeDisplay";
 
 const target = {
   id: "expense-1",
@@ -99,5 +102,26 @@ describe("getLinkedIncomeDisplayAmounts", () => {
         businessNetAmount: "500",
       }),
     ).toEqual({ kind: null, offsetAmount: 0, surplusAmount: 0 });
+  });
+});
+
+describe("formatLinkTargetSummary", () => {
+  it("显示「分类 · 商家 月/日」", () => {
+    expect(
+      formatLinkTargetSummary({
+        categoryName: "键盘",
+        merchantName: "Amazon",
+        transactionAt: "2027-01-10T10:00:00+09:00",
+      }),
+    ).toBe("键盘 · Amazon 01/10");
+  });
+  it("没有商家时只写日期", () => {
+    expect(
+      formatLinkTargetSummary({
+        categoryName: "交通费",
+        merchantName: null,
+        transactionAt: "2027-01-06T09:00:00+09:00",
+      }),
+    ).toBe("交通费 · 01/06");
   });
 });

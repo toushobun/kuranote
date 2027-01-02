@@ -103,6 +103,14 @@ type TransactionItemPickerDrawerProps = TransactionIncomeLinksContextValue & {
   pickerRateFailed?: boolean;
   pickerRateUnavailable?: boolean;
   onRetryLinkRate?: () => void;
+  /** 新增退款 / 报销时勾选的全部原支出（按勾选顺序，#1591）。 */
+  pickerLinkSelection?: TransactionRefundCandidate[];
+  /** 勾选 2 笔以上时底部显示的合计；汇率未到时为 null。 */
+  pickerLinkSelectionTotal?: string | null;
+  onLinkCandidateToggle?: (
+    kind: "refund" | "reimbursement",
+    item: TransactionRefundCandidate,
+  ) => void;
   selectedCategoryGroup?: CategoryPickerGroup;
   specialStatusEnabled?: boolean;
   specialStatusLocked?: boolean;
@@ -149,6 +157,9 @@ export function TransactionItemPickerDrawer({
   pickerRateFailed = false,
   pickerRateUnavailable = false,
   onRetryLinkRate,
+  pickerLinkSelection = [],
+  pickerLinkSelectionTotal = null,
+  onLinkCandidateToggle,
   selectedCategoryGroup,
   loadRefundPageAction,
   loadReimbursementPageAction,
@@ -196,6 +207,10 @@ export function TransactionItemPickerDrawer({
         : currentTokyoCandidateMonth(),
     );
   }, [open, pickerSessionKey, initialCandidate]);
+  // 只有新增明细时可以多选；点小票上已有的行编辑时仍是单选。
+  const multiSelectable =
+    isLinkedMode && editingItemId === null && !!onLinkCandidateToggle;
+  const multiSelectedCount = multiSelectable ? pickerLinkSelection.length : 0;
   const adjustedSelectedCandidate = selectedCandidate
     ? (resolveLinkCandidate?.(selectedCandidate) ?? selectedCandidate)
     : null;
@@ -395,10 +410,16 @@ export function TransactionItemPickerDrawer({
                 ? loadRefundPageAction
                 : loadReimbursementPageAction
             }
-            onChange={
-              pickerMode === "refund"
-                ? onRefundItemChange
-                : onReimbursementItemChange
+            onChange={(item) => {
+              if (multiSelectable && item && isLinkedMode)
+                onLinkCandidateToggle?.(pickerMode, item);
+              else if (pickerMode === "refund") onRefundItemChange(item);
+              else onReimbursementItemChange(item);
+            }}
+            selectedIds={
+              multiSelectable
+                ? new Set(pickerLinkSelection.map((item) => item.id))
+                : undefined
             }
             value={selectedCandidate}
             resolveLinkCandidate={resolveLinkCandidate}
@@ -493,14 +514,14 @@ export function TransactionItemPickerDrawer({
             ) : null}
           </>
         )}
-        {crossCurrency && pickerRateMissing ? (
+        {(crossCurrency || multiSelectedCount > 1) && pickerRateMissing ? (
           <Alert severity="error" sx={{ mt: 1.5 }}>
             {translate(
               "transactionStepFlow.transactionLinkCandidate.exchangeRateMissing",
             )}
           </Alert>
         ) : null}
-        {crossCurrency && pickerRateFailed ? (
+        {(crossCurrency || multiSelectedCount > 1) && pickerRateFailed ? (
           <Alert
             severity="warning"
             sx={{ mt: 1.5 }}
@@ -520,7 +541,41 @@ export function TransactionItemPickerDrawer({
       </Box>
 
       <Box sx={pickerDrawerFooterSx}>
-        {isLinkedMode ? (
+        {isLinkedMode && multiSelectedCount > 1 ? (
+          <Stack direction="row" sx={multiLinkSummarySx}>
+            <Stack>
+              <Typography sx={{ fontWeight: 800 }}>
+                {pickerMode === "refund"
+                  ? translate(
+                      "transactionStepFlow.transactionLinkCandidate.refundAmount",
+                    )
+                  : translate(
+                      "transactionStepFlow.transactionLinkCandidate.reimbursementAmount",
+                    )}
+              </Typography>
+              <Typography variant="caption" color="textSecondary">
+                {pickerRatePending
+                  ? translate(
+                      "transactionStepFlow.transactionLinkCandidate.exchangeRateLoading",
+                    )
+                  : translate(
+                      "transactionStepFlow.transactionLinkCandidate.selectedCount",
+                      { count: String(multiSelectedCount) },
+                    )}
+              </Typography>
+            </Stack>
+            <Typography sx={multiLinkTotalSx}>
+              {pickerLinkSelectionTotal === null
+                ? translate(
+                    "transactionStepFlow.transactionLinkCandidate.unselectedAmount",
+                  )
+                : formatUnsignedCurrencyAmount(
+                    pickerLinkSelectionTotal,
+                    selectedAccountCurrency ?? amountCurrency,
+                  )}
+            </Typography>
+          </Stack>
+        ) : isLinkedMode ? (
           <ButtonBase
             disabled={!selectedCandidate}
             onClick={() => setAmountOpen(true)}
@@ -669,9 +724,18 @@ export function TransactionItemPickerDrawer({
             type="button"
             sx={pickerDrawerDoneButtonSx}
           >
-            {editingItemId === null || pendingLink
-              ? translate("transactionStepFlow.transactionItemPicker.confirm")
-              : translate("transactionStepFlow.transactionItemPicker.saveEdit")}
+            {multiSelectedCount > 1
+              ? translate(
+                  "transactionStepFlow.transactionItemPicker.addItems",
+                  {
+                    count: String(multiSelectedCount),
+                  },
+                )
+              : editingItemId === null || pendingLink
+                ? translate("transactionStepFlow.transactionItemPicker.confirm")
+                : translate(
+                    "transactionStepFlow.transactionItemPicker.saveEdit",
+                  )}
           </PrimaryActionButton>
         </Stack>
       </Box>
@@ -709,6 +773,20 @@ export function TransactionItemPickerDrawer({
     </BottomSheetDrawer>
   );
 }
+
+const multiLinkSummarySx = {
+  width: "100%",
+  justifyContent: "space-between",
+  alignItems: "center",
+  gap: 1,
+  pb: 2,
+};
+
+const multiLinkTotalSx = {
+  color: "primary.main",
+  fontSize: "1.75rem",
+  fontWeight: 800,
+};
 
 // 显示在记一笔 WizardDialog 之上。
 const itemPickerDrawerSx = {

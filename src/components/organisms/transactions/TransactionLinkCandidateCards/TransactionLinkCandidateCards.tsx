@@ -1,6 +1,7 @@
 "use client";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ButtonBase from "@mui/material/ButtonBase";
+import Checkbox from "@mui/material/Checkbox";
 import Radio from "@mui/material/Radio";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -29,6 +30,7 @@ export function TransactionLinkCandidateCards({
   lockedAmounts,
   selectionKind = "refund",
   showMerchantName = true,
+  selectedIds,
 }: {
   candidates: TransactionRefundCandidate[];
   onSelect: (item: TransactionRefundCandidate) => void;
@@ -39,6 +41,8 @@ export function TransactionLinkCandidateCards({
   lockedAmounts?: ReadonlyMap<string, string>;
   selectionKind?: "refund" | "reimbursement";
   showMerchantName?: boolean;
+  /** 传入时为多选（勾选框），否则按 selectedId 单选（#1591）。 */
+  selectedIds?: ReadonlySet<string>;
 }) {
   return (
     <Stack spacing={1}>
@@ -50,7 +54,9 @@ export function TransactionLinkCandidateCards({
         const settled = isLinkCandidateSettled(candidate);
         const lockedAmount = lockedAmounts?.get(candidate.id);
         const locked = lockedAmount !== undefined;
-        const selected = selectedId === candidate.id;
+        const selected = selectedIds
+          ? selectedIds.has(candidate.id)
+          : selectedId === candidate.id;
         const formattedRefundedAmount = formatNumber(
           candidate.refundedAmount,
           candidate.accountCurrency,
@@ -179,24 +185,33 @@ export function TransactionLinkCandidateCards({
                 </>
               )}
             </Stack>
-            <Radio
-              checked={selected || locked}
-              checkedIcon={
-                locked ? undefined : (
-                  <CheckRoundedIcon
-                    sx={{
-                      bgcolor: "primary.main",
-                      color: "primary.contrastText",
-                      borderRadius: "50%",
-                      p: 0.25,
-                    }}
-                  />
-                )
-              }
-              disabled={locked}
-              tabIndex={-1}
-              sx={{ p: 0, pointerEvents: "none" }}
-            />
+            {selectedIds ? (
+              <Checkbox
+                checked={selected || locked}
+                disabled={locked}
+                tabIndex={-1}
+                sx={{ p: 0, pointerEvents: "none" }}
+              />
+            ) : (
+              <Radio
+                checked={selected || locked}
+                checkedIcon={
+                  locked ? undefined : (
+                    <CheckRoundedIcon
+                      sx={{
+                        bgcolor: "primary.main",
+                        color: "primary.contrastText",
+                        borderRadius: "50%",
+                        p: 0.25,
+                      }}
+                    />
+                  )
+                }
+                disabled={locked}
+                tabIndex={-1}
+                sx={{ p: 0, pointerEvents: "none" }}
+              />
+            )}
           </ButtonBase>
         );
       })}

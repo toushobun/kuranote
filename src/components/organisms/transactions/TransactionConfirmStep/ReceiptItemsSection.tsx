@@ -15,7 +15,10 @@ import {
   getMissingIncomeLinkKind,
   sumAmountTexts,
 } from "../TransactionForm/TransactionForm.utils";
-import { getLinkedIncomeDisplayAmounts } from "../transactionLinkedIncomeDisplay";
+import {
+  formatLinkTargetSummary,
+  getLinkedIncomeDisplayAmounts,
+} from "../transactionLinkedIncomeDisplay";
 import { formatCrossCurrencyRate } from "../TransactionForm/crossCurrencyLinkPreview";
 import { canManuallySettleExpenseItem } from "../TransactionForm/expenseManualSettlement";
 import type { TransactionItemSummary } from "../TransactionForm/TransactionForm.types";
@@ -151,6 +154,7 @@ export function ReceiptItemsSection({
     const { kind, offsetAmount, surplusAmount } =
       getLinkedIncomeDisplayAmounts(item);
     const isLinkedIncome = kind !== null;
+    const linkTarget = item.refundCandidate ?? item.reimbursementCandidate;
     const remainingUnits =
       item.remainingAfterPreviewAmount == null
         ? null
@@ -252,6 +256,15 @@ export function ReceiptItemsSection({
                   {translate(
                     "transactionStepFlow.flow.originalExpenseNotSelected",
                   )}
+                </Typography>
+              )}
+              {linkTarget && (
+                <Typography
+                  variant="caption"
+                  color="textSecondary"
+                  sx={itemNoteSx}
+                >
+                  {formatLinkTargetSummary(linkTarget)}
                 </Typography>
               )}
               {isLinkedIncome &&

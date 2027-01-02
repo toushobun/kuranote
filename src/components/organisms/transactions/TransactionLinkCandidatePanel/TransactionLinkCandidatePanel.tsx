@@ -50,6 +50,8 @@ type TransactionLinkCandidatePanelProps = {
     candidate: TransactionRefundCandidate,
   ) => TransactionRefundCandidate;
   value: TransactionRefundCandidate | null;
+  /** 传入时候选为多选（#1591）。 */
+  selectedIds?: ReadonlySet<string>;
   lockedAmounts?: ReadonlyMap<string, string>;
 };
 
@@ -250,6 +252,7 @@ export function TransactionLinkCandidatePanel(
     onSelect: onChange,
     lockedAmounts: props.lockedAmounts,
     selectedId: value?.id,
+    selectedIds: props.selectedIds,
     selectionKind: kind,
     showMerchantName,
   } as const;

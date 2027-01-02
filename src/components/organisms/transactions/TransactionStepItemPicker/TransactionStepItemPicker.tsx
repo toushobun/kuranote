@@ -58,6 +58,9 @@ export function TransactionStepItemPicker(props: TransactionReceiptProps) {
       onSpecialStatusChange={f.setPickerSpecialStatus}
       onRefundItemChange={f.setPickerRefundCandidate}
       onReimbursementItemChange={f.setPickerReimbursementCandidate}
+      pickerLinkSelection={f.pickerLinkSelection}
+      pickerLinkSelectionTotal={f.pickerLinkSelectionTotal}
+      onLinkCandidateToggle={f.toggleLinkCandidate}
     />
   );
 }

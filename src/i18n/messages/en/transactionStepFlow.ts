@@ -196,10 +196,12 @@ export const transactionStepFlow = {
     cancel: "Cancel",
     remove: "Remove item",
     confirm: "OK",
+    addItems: "Add {count}",
     saveEdit: "Save changes",
   },
   transactionLinkCandidate: {
     onReceipt: "On receipt · {amount}",
+    selectedCount: "{count} selected",
     searchPlaceholder: "Search original expenses (all merchants)",
     searchAria: "Search original expenses",
     settledGroup: "Settled expenses ({count})",

@@ -65,6 +65,7 @@ import type {
 import { useTransactionOffsetEntry } from "../TransactionOffsetEntry/TransactionOffsetEntry";
 import { offsetEntryCandidates } from "../TransactionOffsetEntry/offsetEntryDraft";
 import { shouldFollowLinkedField } from "./linkedFieldAutoFill";
+import { sumLinkAmounts, toggleLinkSelection } from "./linkMultiSelect";
 import { useLinkExchangeRates } from "./useLinkExchangeRates";
 import {
   convertLinkAmountForAccountCurrency,
@@ -168,6 +169,15 @@ export function useTransactionForm({
     useState<TransactionRefundCandidate | null>(
       offsetEntry?.kind === "reimbursement" ? initialOffsetPicker : null,
     );
+  // 新增退款 / 报销时一次多选的第 2 笔以后；第 1 笔仍是 pickerRefundCandidate / pickerReimbursementCandidate（#1591）。
+  // 从旧记录「记录报销到账」进入时，预先勾上这笔记录的全部待报销明细。
+  const [pickerExtraLinkCandidates, setPickerExtraLinkCandidates] = useState<
+    TransactionRefundCandidate[]
+  >(
+    offsetEntry?.kind === "reimbursement" && initialOffsetPicker
+      ? initialOffsetCandidates.slice(1)
+      : [],
+  );
   const [pickerErrors, setPickerErrors] = useState<TransactionPickerErrors>({});
   const [note, setNote] = useState(initialValues.note);
   const [transactionDate, setTransactionDate] = useState("");
@@ -237,6 +247,9 @@ export function useTransactionForm({
       ),
       pickerRefundCandidate?.accountCurrency ?? "",
       pickerReimbursementCandidate?.accountCurrency ?? "",
+      ...pickerExtraLinkCandidates.map(
+        (candidate) => candidate.accountCurrency,
+      ),
     ],
   );
   const incomeCurrency = selectedAccount?.currency;
@@ -253,24 +266,28 @@ export function useTransactionForm({
       (transactionDate && originalDateTime.date !== transactionDate) ||
       (transactionTime && originalDateTime.time !== transactionTime));
   const pickerTarget = pickerRefundCandidate ?? pickerReimbursementCandidate;
-  const pickerLinkIsCrossCurrency = !!(
-    pickerTarget &&
-    incomeCurrency &&
-    pickerTarget.accountCurrency !== incomeCurrency
-  );
   const pickerLinkRate = pickerTarget
     ? linkRates.getRate(pickerTarget.accountCurrency)
     : null;
-  const pickerRateStatus = pickerTarget
-    ? linkRates.getStatus(pickerTarget.accountCurrency)
-    : "available";
-  const pickerRatePending =
-    pickerLinkIsCrossCurrency && pickerRateStatus === "loading";
-  const pickerRateMissing =
-    pickerLinkIsCrossCurrency && pickerRateStatus === "missing";
-  const pickerRateFailed =
-    pickerLinkIsCrossCurrency && pickerRateStatus === "failed";
-  const pickerRateUnavailable = pickerLinkIsCrossCurrency && !pickerLinkRate;
+  const pickerLinkSelection = pickerTarget
+    ? [pickerTarget, ...pickerExtraLinkCandidates]
+    : [];
+  // 多选时任何一笔跨币种原支出的汇率状态都影响能否确定（#1591）。
+  const pickerCrossCurrencyStatuses = pickerLinkSelection
+    .filter(
+      (candidate) =>
+        !!incomeCurrency && candidate.accountCurrency !== incomeCurrency,
+    )
+    .map((candidate) => linkRates.getStatus(candidate.accountCurrency));
+  const pickerRatePending = pickerCrossCurrencyStatuses.includes("loading");
+  const pickerRateMissing = pickerCrossCurrencyStatuses.includes("missing");
+  const pickerRateFailed = pickerCrossCurrencyStatuses.includes("failed");
+  const pickerRateUnavailable = pickerLinkSelection.some(
+    (candidate) =>
+      !!incomeCurrency &&
+      candidate.accountCurrency !== incomeCurrency &&
+      !linkRates.getRate(candidate.accountCurrency),
+  );
 
   const convertForTarget = (amount: string, targetCurrency: string) => {
     if (!incomeCurrency || incomeCurrency === targetCurrency) return amount;
@@ -735,6 +752,7 @@ export function useTransactionForm({
       setPickerSpecialStatus(null);
       setPickerRefundCandidate(null);
       setPickerReimbursementCandidate(null);
+      setPickerExtraLinkCandidates([]);
       setPickerErrors({});
     }
   }
@@ -761,6 +779,7 @@ export function useTransactionForm({
     setPickerSpecialStatus(null);
     setPickerRefundCandidate(null);
     setPickerReimbursementCandidate(null);
+    setPickerExtraLinkCandidates([]);
     setPickerErrors({});
     setSelectedCategoryGroupId(groupId);
     setIsSheetOpen(true);
@@ -791,6 +810,7 @@ export function useTransactionForm({
     setPickerSpecialStatus(item.specialStatus);
     setPickerRefundCandidate(item.refundCandidate ?? null);
     setPickerReimbursementCandidate(item.reimbursementCandidate ?? null);
+    setPickerExtraLinkCandidates([]);
     setPickerErrors({});
     setSelectedCategoryGroupId(
       categoryGroup?.id ?? categoryGroups[0]?.id ?? "",
@@ -812,6 +832,7 @@ export function useTransactionForm({
     } else if (categoryType === "expense") {
       setPickerRefundCandidate(null);
       setPickerReimbursementCandidate(null);
+      setPickerExtraLinkCandidates([]);
     }
   }
 
@@ -871,6 +892,7 @@ export function useTransactionForm({
     setPickerSpecialStatus(null);
     setPickerRefundCandidate(null);
     setPickerReimbursementCandidate(null);
+    setPickerExtraLinkCandidates([]);
     setPickerErrors({});
   }
 
@@ -900,8 +922,17 @@ export function useTransactionForm({
     setPickerErrors({});
     let committedItemId = editingItemId;
     // 退款 / 报销选定目标但未输入金额时，确认即保存 0（待定金额）。
+    // 一次多选时底部不提供改金额，每笔都按各自剩余未核销金额写入（#1591）。
+    const multiLink =
+      editingItemId === null &&
+      selectedTarget !== null &&
+      pickerExtraLinkCandidates.length > 0;
     const amountToSave =
-      selectedTarget && !pickerAmount.trim() ? "0" : pickerAmount;
+      multiLink && selectedTarget
+        ? (getLinkDefaultAmount(selectedTarget) ?? "0")
+        : selectedTarget && !pickerAmount.trim()
+          ? "0"
+          : pickerAmount;
     if (editingItemId === null) {
       const itemId = addItem(
         pickerCategoryId,
@@ -911,6 +942,17 @@ export function useTransactionForm({
         pickerReimbursementCandidate,
       );
       committedItemId = itemId;
+      if (multiLink) {
+        for (const candidate of pickerExtraLinkCandidates) {
+          addItem(
+            pickerCategoryId,
+            getLinkDefaultAmount(candidate) ?? "0",
+            pickerSpecialStatus,
+            pickerMode === "refund" ? candidate : null,
+            pickerMode === "reimbursement" ? candidate : null,
+          );
+        }
+      }
       if (pickerMode !== "refund" && pickerMode !== "reimbursement") {
         onPickerItemCommit?.(itemId);
       }
@@ -992,6 +1034,7 @@ export function useTransactionForm({
     setPickerSpecialStatus(null);
     setPickerRefundCandidate(null);
     setPickerReimbursementCandidate(null);
+    setPickerExtraLinkCandidates([]);
     return true;
   }
 
@@ -1135,6 +1178,24 @@ export function useTransactionForm({
     resolveLinkCandidate,
   ]);
 
+  /** 原支出剩余未核销金额换算成收款币种；跨币种且汇率未到时返回 null。 */
+  function getLinkDefaultAmount(candidate: TransactionRefundCandidate) {
+    const remaining = getLinkCandidateDefaultAmount(
+      resolveLinkCandidate(candidate),
+    );
+    if (!incomeCurrency || candidate.accountCurrency === incomeCurrency)
+      return remaining;
+    const rate = linkRates.getRate(candidate.accountCurrency);
+    return rate
+      ? divideAmountByExchangeRate(
+          remaining,
+          candidate.accountCurrency,
+          incomeCurrency,
+          rate.rate,
+        )
+      : null;
+  }
+
   function selectLinkCandidate(
     kind: TransactionLinkKind,
     candidate: TransactionRefundCandidate | null,
@@ -1148,29 +1209,21 @@ export function useTransactionForm({
     }
     pendingPickerDefaultRef.current = null;
     if (candidate && pickerMode === kind) {
-      const remaining = getLinkCandidateDefaultAmount(
-        resolveLinkCandidate(candidate),
-      );
-      const crossCurrency =
-        !!incomeCurrency && candidate.accountCurrency !== incomeCurrency;
-      const rate = crossCurrency
-        ? linkRates.getRate(candidate.accountCurrency)
-        : null;
-      if (crossCurrency && !rate)
-        pendingPickerDefaultRef.current = candidate.id;
-      setPickerAmount(
-        crossCurrency && rate
-          ? divideAmountByExchangeRate(
-              remaining,
-              candidate.accountCurrency,
-              incomeCurrency,
-              rate.rate,
-            )
-          : crossCurrency
-            ? ""
-            : remaining,
-      );
+      const amount = getLinkDefaultAmount(candidate);
+      if (amount === null) pendingPickerDefaultRef.current = candidate.id;
+      setPickerAmount(amount ?? "");
     }
+  }
+
+  /** 新增退款 / 报销时勾选或取消一笔原支出；编辑已有明细时仍是单选。 */
+  function toggleLinkCandidate(
+    kind: TransactionLinkKind,
+    candidate: TransactionRefundCandidate,
+  ) {
+    const next = toggleLinkSelection(pickerLinkSelection, candidate);
+    if (next[0]?.id !== pickerLinkSelection[0]?.id)
+      selectLinkCandidate(kind, next[0] ?? null);
+    setPickerExtraLinkCandidates(next.slice(1));
   }
 
   // 付款账户的提交前校验与 Service 共用 validateTransactionPayments。
@@ -1282,6 +1335,11 @@ export function useTransactionForm({
     pickerRateMissing,
     pickerRateFailed,
     pickerRateUnavailable,
+    pickerLinkSelectionTotal: sumLinkAmounts(
+      pickerLinkSelection.map(getLinkDefaultAmount),
+    ),
+    pickerLinkSelection,
+    toggleLinkCandidate,
     retryLinkRate: linkRates.retry,
     linkAffectedCandidates: collectLinkAffectedCandidates(
       linkAffectedItems,

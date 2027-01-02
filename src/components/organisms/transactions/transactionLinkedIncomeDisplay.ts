@@ -4,6 +4,8 @@ import {
   toSignedBusinessNetMinorUnits,
 } from "internal/transaction";
 import type { TransactionItemSummary } from "./TransactionForm/TransactionForm.types";
+import type { TransactionRefundCandidate } from "types/transactions";
+import { formatTransactionMonthDay } from "utils/transactions";
 
 type LinkedIncomeDisplayItem = Pick<
   TransactionItemSummary,
@@ -46,4 +48,21 @@ export function getLinkedIncomeDisplayAmounts(item: LinkedIncomeDisplayItem) {
     offsetAmount: Number(formatRefundMinorUnits(amountUnits - surplusUnits)),
     surplusAmount: Number(formatRefundMinorUnits(surplusUnits)),
   };
+}
+
+/** 退款 / 报销明细对应的原支出：「分类 · 商家 月/日」，一张小票有多条时据此区分（#1591）。 */
+export function formatLinkTargetSummary(
+  target: Pick<
+    TransactionRefundCandidate,
+    "categoryName" | "merchantName" | "transactionAt"
+  >,
+) {
+  const hasDate = !Number.isNaN(Date.parse(target.transactionAt));
+  const merchantAndDate = [
+    target.merchantName?.trim(),
+    hasDate ? formatTransactionMonthDay(target.transactionAt) : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return [target.categoryName, merchantAndDate].filter(Boolean).join(" · ");
 }
