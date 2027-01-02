@@ -1,6 +1,6 @@
 import { createTranslator } from "use-intl/core";
 
-import { defaultLocale, type AppLocale } from "./locales";
+import { defaultLocale, intlLocaleTags, type AppLocale } from "./locales";
 import type { LocaleMessages } from "./localeMessagesType";
 import { zhCNMessages } from "./messages/zh-CN";
 
@@ -54,6 +54,11 @@ export function getCurrentLocale(): AppLocale {
   return (
     (globalThis as RuntimeHolder)[runtimeKey]?.getLocale() ?? defaultLocale
   );
+}
+
+/** 当前语言对应的 Intl locale（日期、数字格式用）。 */
+export function getIntlLocale(): string {
+  return intlLocaleTags[getCurrentLocale()];
 }
 
 type LooseTranslate = (...args: unknown[]) => unknown;

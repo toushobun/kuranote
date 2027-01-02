@@ -5,6 +5,7 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 
 import { routePaths } from "config/paths";
+import { AuthLocaleSwitch } from "molecules/auth/AuthLocaleSwitch/AuthLocaleSwitch";
 import { GoogleAuthSection } from "molecules/auth/GoogleAuthSection";
 import { LoginForm } from "organisms/auth/LoginForm/LoginForm";
 import { getAppName } from "config/appName";
@@ -67,6 +68,7 @@ export function LoginTemplate({
             </Link>
           </Typography>
         </Paper>
+        <AuthLocaleSwitch />
       </Container>
     </Box>
   );

@@ -9,7 +9,7 @@ import type {
 import { getCurrencySymbol } from "utils/currency";
 import { getAmountDecimalPlaces } from "utils/transactionAmountInput";
 import { weekdayLabel } from "utils/weekday";
-import { translate } from "i18n/translate";
+import { getIntlLocale, translate } from "i18n/translate";
 
 const minimumDateLabelRefreshDelayMs = 1;
 
@@ -18,7 +18,7 @@ export function formatNumber(amount: string, currency?: string) {
 
   if (!Number.isFinite(value)) return amount;
 
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(getIntlLocale(), {
     maximumFractionDigits: currency ? getAmountDecimalPlaces(currency) : 2,
     minimumFractionDigits: 0,
   }).format(value);
@@ -46,7 +46,7 @@ export function formatSignedNumber(amount: string) {
 
   if (!Number.isFinite(value)) return amount;
 
-  const abs = new Intl.NumberFormat(undefined, {
+  const abs = new Intl.NumberFormat(getIntlLocale(), {
     maximumFractionDigits: 2,
     minimumFractionDigits: 0,
   }).format(Math.abs(value));
@@ -291,10 +291,11 @@ export function groupTransactionItemsByDate(
 }
 
 export function formatTransactionAt(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "2-digit",
     hour: "2-digit",
-    hour12: false,
+    // en-US 用 hour12: false 时零点会显示成 24。
+    hourCycle: "h23",
     minute: "2-digit",
     month: "2-digit",
     second: "2-digit",
@@ -312,14 +313,20 @@ const recordMetaTimeFormat = new Intl.DateTimeFormat("zh-CN", {
   year: "numeric",
 });
 
-/** 编辑页「记录 / 修改」的时间（#712），例：2026/10/29 12:20。 */
+/** 编辑页「记录 / 修改」的时间（#712），例：2026/10/29 12:20（英语 10/29/2026 12:20）。 */
 export function formatRecordMetaTime(value: string) {
   const parts = Object.fromEntries(
     recordMetaTimeFormat
       .formatToParts(new Date(value))
       .map((part) => [part.type, part.value]),
   );
-  return `${parts.year}/${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`;
+  return translate("dateTime.fullDateTime", {
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
+    month: parts.month,
+    year: parts.year,
+  });
 }
 
 export function formatTransactionTime(

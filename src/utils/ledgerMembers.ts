@@ -1,5 +1,4 @@
-import { translate } from "i18n/translate";
-import { transactionTimeLocale } from "config/dateTime";
+import { getIntlLocale, translate } from "i18n/translate";
 import type {
   LedgerPlaceholderMemberSummary,
   PendingLedgerInvite,
@@ -45,7 +44,7 @@ export function formatInviteCreatedAt(value: string) {
   if (Number.isNaN(date.getTime()))
     return translate("fallbackNames.inviteCreated");
 
-  return new Intl.DateTimeFormat(transactionTimeLocale, {
+  return new Intl.DateTimeFormat(getIntlLocale(), {
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
