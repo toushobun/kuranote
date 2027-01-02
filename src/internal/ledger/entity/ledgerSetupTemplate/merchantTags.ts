@@ -1,72 +1,93 @@
+import { translate } from "i18n/translate";
 import type { LedgerSetupMerchantTagTemplate } from "./ledgerSetupTemplate";
 
 export const ledgerSetupMerchantTags = [
   {
     key: "supermarket",
-    name: "超市",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.supermarket");
+    },
     icon: "supermarket",
     sortOrder: 0,
     defaultSelected: true,
   },
   {
     key: "convenience_store",
-    name: "便利店",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.convenience_store");
+    },
     icon: "convenience-store",
     sortOrder: 1,
     defaultSelected: true,
   },
   {
     key: "restaurant",
-    name: "餐饮",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.restaurant");
+    },
     icon: "dining",
     sortOrder: 2,
     defaultSelected: true,
   },
   {
     key: "shopping",
-    name: "购物订阅",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.shopping");
+    },
     icon: "shopping-bag",
     sortOrder: 3,
     defaultSelected: true,
   },
   {
     key: "department_store",
-    name: "百货商场",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.department_store");
+    },
     icon: "department-store",
     sortOrder: 4,
     defaultSelected: false,
   },
   {
     key: "transport",
-    name: "交通",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.transport");
+    },
     icon: "train",
     sortOrder: 5,
     defaultSelected: false,
   },
   {
     key: "travel",
-    name: "旅行住宿",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.travel");
+    },
     icon: "hotel",
     sortOrder: 6,
     defaultSelected: false,
   },
   {
     key: "entertainment",
-    name: "娱乐休闲",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.entertainment");
+    },
     icon: "group-entertainment",
     sortOrder: 7,
     defaultSelected: false,
   },
   {
     key: "living_expenses",
-    name: "生活缴费",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.living_expenses");
+    },
     icon: "bill",
     sortOrder: 8,
     defaultSelected: false,
   },
   {
     key: "public_service",
-    name: "公共服务",
+    get name() {
+      return translate("ledgerSetup.template.merchantTags.public_service");
+    },
     icon: "tax",
     sortOrder: 9,
     defaultSelected: false,
