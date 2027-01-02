@@ -92,6 +92,14 @@ describe.each([
     }
   });
 
+  it("key 和简体中文一致（没有多余的 key）", () => {
+    const keysOf = (tree: MessageTree) =>
+      new Set(
+        flattenMessages(tree).map(([key]) => key.replace(/\.\d+(?=\.|$)/g, "")),
+      );
+    expect(keysOf(messages)).toEqual(keysOf(zhCNMessages));
+  });
+
   it("占位符和简体中文一致", () => {
     for (const [key, message] of entries) {
       expect(new Set(collectArguments(parse(message))), key).toEqual(
