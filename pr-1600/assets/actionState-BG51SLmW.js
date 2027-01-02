@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{r as t}from"./translate-CxOZeKRa.js";function n(e){return{error:e,errorKey:crypto.randomUUID()}}function r(e){return{success:e,successKey:crypto.randomUUID()}}var i=e((()=>{t()}));export{r as n,i as r,n as t};
