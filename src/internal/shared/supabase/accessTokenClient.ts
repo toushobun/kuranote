@@ -2,7 +2,9 @@ import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
+import { getCurrentLocale } from "i18n/translate";
 import {
+  appLocaleHeader,
   clientRequestIdHeader,
   type AuthenticatedSupabaseClient,
 } from "internal/shared/supabase/authenticatedClient";
@@ -34,6 +36,7 @@ export function createAccessTokenSupabaseClient({
     global: {
       headers: {
         Authorization: `Bearer ${accessToken}`,
+        [appLocaleHeader]: getCurrentLocale(),
         ...(clientRequestId
           ? { [clientRequestIdHeader]: clientRequestId }
           : {}),

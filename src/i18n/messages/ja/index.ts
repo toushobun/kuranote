@@ -43,6 +43,7 @@ import { ledgerPlaceholderMemberErrors } from "./ledgerPlaceholderMemberErrors";
 import { ledgerSettingsErrors } from "./ledgerSettingsErrors";
 import { ledgerSetup } from "./ledgerSetup";
 import { ledgerSetupErrors } from "./ledgerSetupErrors";
+import { ledgerSetupTemplate } from "./ledgerSetupTemplate";
 import { ledgerTypes } from "./ledgerTypes";
 import { ledgerUi } from "./ledgerUi";
 import { listSelection } from "./listSelection";
@@ -138,6 +139,7 @@ export const jaMessages = {
   ledgerSettingsErrors,
   ledgerSetup,
   ledgerSetupErrors,
+  ledgerSetupTemplate,
   ledgerTypes,
   ledgerUi,
   listSelection,
