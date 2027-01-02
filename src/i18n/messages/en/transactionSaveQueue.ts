@@ -1,0 +1,45 @@
+import type { LocaleMessages } from "../../localeMessagesType";
+
+export const transactionSaveQueue = {
+  networkFailed: "Network connection failed. It will retry automatically.",
+  savingTitle: "Saving…",
+  savingDescription: "Uploading to the server. You can keep working.",
+  saveFailedTitle: "Not saved",
+  uploadingMark: "Uploading",
+  failedMark: "Not uploaded",
+  bannerTitle: "{count} records not uploaded yet",
+  bannerDescription: "Tap to see why and fix it",
+  pageTitle: "Pending uploads",
+  pageEmpty: "All records are uploaded.",
+  backToSettings: "Back to Me",
+  back: "Back",
+  needsActionSection: "Needs your action",
+  waitingSection: "Waiting to upload",
+  operationLabels: {
+    create: "New",
+    saveEdit: "Edit",
+    updateBalanceAdjustment: "Edit",
+    void: "Delete",
+  },
+  statusRejected: "Upload failed",
+  statusUploading: "Uploading",
+  statusWaitingNetwork: "Waiting for network",
+  statusRetrying: "Retrying later",
+  offlineDescription:
+    "You're offline. It will upload automatically once connected.",
+  retryingDescription: "Upload failed. It will retry automatically.",
+  uploadingDescription: "Uploading to the server.",
+  noPreview: "The details of this record appear after upload.",
+  retryNow: "Retry now",
+  discard: "Discard",
+  openRecord: "Open record",
+  editAndResave: "Edit and save again",
+  discardDialogTitle: "Discard this record?",
+  discardDialogDescription:
+    "This change is not saved to the server yet. Discarding deletes it from your phone and cannot be undone.",
+  settingsMenuLabel: "Pending uploads",
+  settingsMenuTrailing: "{count}",
+  logoutDialogTitle: "Some records are not uploaded",
+  logoutWarning:
+    "{count} records are not uploaded yet. Logging out deletes them from your phone.",
+} as const satisfies LocaleMessages["transactionSaveQueue"];
