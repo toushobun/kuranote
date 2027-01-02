@@ -4,7 +4,6 @@ import { paymentSeparator } from "config/dataImportExportFormat";
 import {
   balanceAdjustmentColumns,
   importFailureReasonColumnName,
-  importSheetKindLabels,
   incomeExpenseColumns,
   incomeExpensePaymentColumnNames,
   incomeExpensePaymentColumns,
@@ -14,6 +13,10 @@ import {
 import type { AccountType } from "internal/account";
 import { getAccountTypeLabel } from "utils/accounts";
 import { addImportFormatSheet } from "utils/dataExportWorkbook";
+import {
+  localizeImportSheet,
+  localizeImportValue,
+} from "internal/dataImport/entity/importLocalization";
 
 const reasonColumn = { name: importFailureReasonColumnName };
 
@@ -51,7 +54,7 @@ export async function buildFailedImportRowsWorkbook(
   );
   const incomeExpense = addImportFormatSheet(
     workbook,
-    importSheetKindLabels.incomeExpense,
+    localizeImportSheet("incomeExpense"),
     [
       ...incomeExpenseColumns.filter(
         (column) =>
@@ -63,12 +66,12 @@ export async function buildFailedImportRowsWorkbook(
   );
   const transfer = addImportFormatSheet(
     workbook,
-    importSheetKindLabels.transfer,
+    localizeImportSheet("transfer"),
     [...transferColumns, reasonColumn],
   );
   const adjustment = addImportFormatSheet(
     workbook,
-    importSheetKindLabels.balanceAdjustment,
+    localizeImportSheet("balanceAdjustment"),
     [...balanceAdjustmentColumns, reasonColumn],
   );
 
@@ -89,11 +92,14 @@ export async function buildFailedImportRowsWorkbook(
         日期: item.transactionAt,
         商家分类: item.merchantTag ?? "",
         商家: item.merchantName ?? "",
-        交易类型: item.transactionType === "income" ? "收入" : "支出",
+        交易类型:
+          item.transactionType === "income"
+            ? localizeImportValue("收入")
+            : localizeImportValue("支出"),
         一级分类: item.parentCategoryName,
         二级分类: item.childCategoryName ?? "",
         金额: item.amount,
-        待报销: item.pendingReimbursement ? "是" : "",
+        待报销: item.pendingReimbursement ? localizeImportValue("是") : "",
         原支出行: item.originalExpenseRow
           ? (newRowByOriginal.get(item.originalExpenseRow) ?? "")
           : "",
@@ -130,7 +136,7 @@ export async function buildFailedImportRowsWorkbook(
     if (unit.kind === "transfer") {
       const { row: item } = unit;
       const row = transfer.addRow({
-        交易类型: "转账",
+        交易类型: localizeImportValue("转账"),
         日期: item.transactionAt,
         金额: item.amount,
         到账金额: item.targetAmount ?? "",
@@ -160,7 +166,7 @@ export async function buildFailedImportRowsWorkbook(
       );
     } else if (unit.kind === "balanceAdjustment") {
       const row = adjustment.addRow({
-        交易类型: "余额变更",
+        交易类型: localizeImportValue("余额变更"),
         日期: unit.row.transactionAt,
         金额: unit.row.amount,
         备注: unit.row.note ?? "",

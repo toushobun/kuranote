@@ -1,7 +1,5 @@
-import {
-  importSheetKindLabels,
-  type ImportSheetKind,
-} from "internal/dataImport/entity/importSheetKind";
+import type { ImportSheetKind } from "internal/dataImport/entity/importSheetKind";
+import { localizeImportSheet } from "internal/dataImport/entity/importLocalization";
 import type { ImportStructuralIssue } from "internal/dataImport/entity/importValidationIssue";
 import type { ParsedTable } from "internal/dataImport/entity/parsedTable";
 import { importStructuralErrorMessages } from "internal/dataImport/errors";
@@ -75,7 +73,7 @@ export function findColumnStructuralIssues(
   const columnIndex = buildColumnIndex(table.headerRow);
   const missingColumns = findMissingRequiredColumns(columnIndex, columns);
   const unknownColumns = findUnknownColumns(table.headerRow, columns);
-  const sheetLabel = importSheetKindLabels[sheetKind];
+  const sheetLabel = localizeImportSheet(sheetKind);
   const issues: ImportStructuralIssue[] = [];
 
   if (missingColumns.length > 0) {
