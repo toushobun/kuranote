@@ -15,10 +15,20 @@ import {
 } from "templates/statistics/statisticsPageLayout";
 import { designTokens } from "theme/theme";
 import { translate } from "i18n/translate";
+import { StatisticsCachedFallback } from "templates/statistics/StatisticsCachedPage";
 
 const cardSx = { borderRadius: `${designTokens.radius.xl}px` };
 
+// 有上次的统计数据就先显示它（#1171 本地缓存），没有才显示骨架。
 export default function StatisticsLoadingPage() {
+  return (
+    <StatisticsCachedFallback staticProps={{}}>
+      <StatisticsLoadingSkeleton />
+    </StatisticsCachedFallback>
+  );
+}
+
+function StatisticsLoadingSkeleton() {
   return (
     <LoadingFade>
       <Box

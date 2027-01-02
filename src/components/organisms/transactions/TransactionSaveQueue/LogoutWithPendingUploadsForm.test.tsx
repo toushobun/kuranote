@@ -21,6 +21,8 @@ vi.mock("./TransactionSaveQueueProvider", () => ({
   useTransactionSaveQueueItems: () => mocks.items,
 }));
 
+import { pageCacheStore } from "lib/pageCache/pageCacheStore";
+
 import { LogoutWithPendingUploadsForm } from "./LogoutWithPendingUploadsForm";
 
 function renderForm() {
@@ -44,10 +46,13 @@ afterEach(() => {
 
 describe("LogoutWithPendingUploadsForm", () => {
   it("没有待上传的记录时清空本机队列后直接退出", async () => {
+    await pageCacheStore.write("u:l", "u:l|dashboard|", { total: 1 });
     const action = renderForm();
     await userEvent.click(screen.getByRole("button", { name: "退出登录" }));
     await waitFor(() => expect(action).toHaveBeenCalledOnce());
     expect(mocks.clear).toHaveBeenCalledOnce();
+    // 页面本地缓存也一起清掉（#1171）。
+    expect(pageCacheStore.read("u:l|dashboard|")).toBeUndefined();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

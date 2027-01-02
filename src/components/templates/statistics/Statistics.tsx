@@ -12,6 +12,7 @@ import { type MouseEvent, type ReactNode, useState } from "react";
 
 import { statisticsMonthHref } from "config/paths";
 import { translate } from "i18n/translate";
+import { PageRefreshingStatus } from "lib/pageCache/PageRefreshing";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { getTransactionListReturnTo } from "lib/navigation/transactionReturnTo";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
@@ -184,9 +185,12 @@ export function StatisticsPageHeader({
       spacing={1}
       sx={{ alignItems: "center", justifyContent: "space-between" }}
     >
-      <Typography component="h1" sx={statisticsTitleSx}>
-        {translate("statistics.page.title")}
-      </Typography>
+      <Stack direction="row" sx={{ alignItems: "center", minWidth: 0 }}>
+        <Typography component="h1" sx={statisticsTitleSx}>
+          {translate("statistics.page.title")}
+        </Typography>
+        <PageRefreshingStatus />
+      </Stack>
       <Stack direction="row" sx={monthSwitcherSx}>
         <MonthSwitchButton
           href={previousHref}

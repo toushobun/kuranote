@@ -13,6 +13,8 @@ import { updatePickerColumns } from "internal/user/adapter/next/actions";
 import { LocaleCookieSync } from "organisms/settings/LocaleSettings/LocaleCookieSync";
 import { TransactionSaveQueueProvider } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { ProtectedLayoutShell } from "templates/protected/ProtectedLayoutShell";
+import { PageCacheScopeProvider } from "lib/pageCache/PageCacheScope";
+import { buildPageCacheScope } from "lib/pageCache/pageCacheStore";
 
 export default async function ProtectedLayout({
   children,
@@ -25,29 +27,34 @@ export default async function ProtectedLayout({
     themeKey,
     transactionColorScheme,
     pickerPreferences,
+    userId,
   } = await getCurrentLedgerContext();
   if (currentLedger) scheduleRecurringAutoEntries(currentLedger.id);
 
   return (
     <TransactionSaveQueueProvider ledgerId={currentLedger?.id ?? null}>
-      <ProtectedLayoutShell
-        canWriteTransactions={
-          currentLedger
-            ? canWriteTransaction(currentLedger.currentUserRole)
-            : false
-        }
-        pickerPreferences={pickerPreferences ?? defaultPickerPreferences}
-        updatePickerColumnsAction={updatePickerColumns}
-        themeKey={themeKey ?? defaultUserThemeKey}
-        transactionColorScheme={
-          transactionColorScheme ?? defaultTransactionColorScheme
-        }
+      <PageCacheScopeProvider
+        scope={buildPageCacheScope(userId, currentLedger?.id ?? null)}
       >
-        {children}
-        {locale && locale !== getCurrentLocale() ? (
-          <LocaleCookieSync locale={locale} />
-        ) : null}
-      </ProtectedLayoutShell>
+        <ProtectedLayoutShell
+          canWriteTransactions={
+            currentLedger
+              ? canWriteTransaction(currentLedger.currentUserRole)
+              : false
+          }
+          pickerPreferences={pickerPreferences ?? defaultPickerPreferences}
+          updatePickerColumnsAction={updatePickerColumns}
+          themeKey={themeKey ?? defaultUserThemeKey}
+          transactionColorScheme={
+            transactionColorScheme ?? defaultTransactionColorScheme
+          }
+        >
+          {children}
+          {locale && locale !== getCurrentLocale() ? (
+            <LocaleCookieSync locale={locale} />
+          ) : null}
+        </ProtectedLayoutShell>
+      </PageCacheScopeProvider>
     </TransactionSaveQueueProvider>
   );
 }

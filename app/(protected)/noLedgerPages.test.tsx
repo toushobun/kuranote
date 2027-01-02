@@ -7,7 +7,7 @@ import { noLedgerMessages } from "config/noLedgerMessages";
 import { routePaths } from "config/paths";
 import { NoLedgerPageTemplate } from "templates/ledgers/NoLedgerPage";
 import { LedgersActionStateTemplate } from "templates/ledgers/LedgersActionState";
-import { SettingsTemplate } from "templates/settings/Settings";
+import { SettingsCachedView } from "templates/settings/SettingsCachedPage";
 import { SettingsPreferencesTemplate } from "templates/settings/SettingsPreferences";
 
 import AccountsPage from "./accounts/(index)/page";
@@ -87,6 +87,7 @@ vi.mock("internal/transaction/adapter/next/loadTransactionViews", () => ({
   loadStep4TransactionGroupPage: mocks.readLedgerData,
   loadStep4TransactionGroupView: mocks.readLedgerData,
   loadTransactionFilterOptions: mocks.readLedgerData,
+  loadTransactionMerchantTotal: mocks.readLedgerData,
   loadTransactionSearchGroupItems: mocks.readLedgerData,
   loadTransactionSearchGroupPage: mocks.readLedgerData,
   loadTransactionSearchView: mocks.readLedgerData,
@@ -239,8 +240,10 @@ describe("无账本页面入口", () => {
   it("我的页面不跳转且当前账本名称为空", async () => {
     const result = await SettingsRoute();
 
-    expect(result.type).toBe(SettingsTemplate);
-    expect(result.props.currentLedgerName).toBeNull();
+    expect(result.type).toBe(SettingsCachedView);
+    // 没有账本时不存本地缓存（#1171）。
+    expect(result.props.cacheable).toBe(false);
+    expect(result.props.data.currentLedgerName).toBeNull();
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 

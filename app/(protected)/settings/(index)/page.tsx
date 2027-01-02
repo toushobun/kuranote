@@ -1,6 +1,6 @@
 import { getCurrentLedgerContext } from "internal/ledger/adapter/next/currentLedger";
 import { loadSettingsMenuProfile } from "internal/user/adapter/next/loadSettingsMenuProfile";
-import { SettingsTemplate } from "templates/settings/Settings";
+import { SettingsCachedView } from "templates/settings/SettingsCachedPage";
 
 export default async function SettingsRoute() {
   const [{ currentLedger }, profile] = await Promise.all([
@@ -9,9 +9,10 @@ export default async function SettingsRoute() {
   ]);
 
   return (
-    <SettingsTemplate
-      currentLedgerName={currentLedger?.name ?? null}
-      profile={profile}
+    <SettingsCachedView
+      cacheable={currentLedger !== null}
+      data={{ currentLedgerName: currentLedger?.name ?? null, profile }}
+      staticProps={{}}
     />
   );
 }

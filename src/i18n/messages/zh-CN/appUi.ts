@@ -34,6 +34,7 @@ export const appUi = {
   newLoading: {
     loading: "新增商家页面准备中，请稍等。",
   },
+  pageRefreshing: "获取最新信息",
   dashboardLoading: {
     loading: "页面数据加载中",
   },

@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { translate } from "i18n/translate";
+import { PageRefreshingStatus } from "lib/pageCache/PageRefreshing";
 
 /** 明细页标题与搜索、筛选按钮；加载骨架里也直接显示，不画成骨架。 */
 export function TransactionsPageHeader({
@@ -43,6 +44,7 @@ export function TransactionsPageHeader({
         <Typography component="h1" sx={{ fontSize: 24, fontWeight: 900 }}>
           {translate("transaction.page.title")}
         </Typography>
+        <PageRefreshingStatus />
       </Stack>
 
       <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
