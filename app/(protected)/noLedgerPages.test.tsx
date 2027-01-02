@@ -59,6 +59,12 @@ vi.mock("internal/user/adapter/next/loadHomeGreetingSettings", () => ({
     holidayCountries: ["CN"],
   })),
 }));
+vi.mock("internal/user/adapter/next/loadSettingsMenuProfile", () => ({
+  loadSettingsMenuProfile: vi.fn(async () => ({
+    avatarUrl: null,
+    displayName: "小布",
+  })),
+}));
 vi.mock("internal/ledger/adapter/next/loadLedgerSetupWizard", () => ({
   loadLedgerSetupInProgressSummary: mocks.loadLedgerSetupInProgressSummary,
 }));
