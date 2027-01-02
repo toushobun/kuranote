@@ -15,7 +15,6 @@ export const settings = {
     theme: "Theme",
     transactionColors: "Income & expense colors",
     language: "Language",
-    currentLanguage: "English",
   },
   profilePage: {
     title: "Profile",

@@ -52,6 +52,9 @@ export const userErrors = {
       "あいさつの設定を保存できませんでした。しばらくしてからもう一度お試しください。",
     ownEntryTimeSpanLoadFailed:
       "記録の履歴を読み込めませんでした。しばらくしてからもう一度お試しください。",
+    localeInvalid: "正しい言語を選んでください。",
+    localeUpdateFailed:
+      "言語の設定を保存できませんでした。しばらくしてからもう一度お試しください。",
     themeKeyInvalid: "正しいテーマを選んでください。",
     themeKeyUpdateFailed:
       "テーマを保存できませんでした。しばらくしてからもう一度お試しください。",

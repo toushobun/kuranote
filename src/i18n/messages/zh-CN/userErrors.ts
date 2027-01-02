@@ -34,6 +34,8 @@ export const userErrors = {
     homeGreetingSettingsInvalid: "请选择有效的问候语设置。",
     homeGreetingSettingsUpdateFailed: "问候语设置保存失败，请稍后重试。",
     ownEntryTimeSpanLoadFailed: "记账记录读取失败，请稍后重试。",
+    localeInvalid: "请选择有效的语言。",
+    localeUpdateFailed: "语言设置保存失败，请稍后重试。",
     themeKeyInvalid: "请选择有效的主题。",
     themeKeyUpdateFailed: "主题保存失败，请稍后重试。",
     userInactive: "当前用户已停用。",

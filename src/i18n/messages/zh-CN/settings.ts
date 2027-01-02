@@ -12,8 +12,7 @@ export const settings = {
   preferencesEntry: {
     theme: "主题换装",
     transactionColors: "收支颜色",
-    language: "语言设置",
-    currentLanguage: "简体中文",
+    language: "语言 / Language",
   },
   profilePage: {
     title: "个人主页",

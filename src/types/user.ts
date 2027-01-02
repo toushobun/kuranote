@@ -3,6 +3,7 @@ import type {
   TransactionColorScheme,
   UserThemeKey,
 } from "internal/user";
+import type { AppLocale } from "i18n/locales";
 import type { ActionState } from "types/actions";
 
 export type PickerColumnsActionState = ActionState;
@@ -19,6 +20,15 @@ export type TransactionColorSchemeAction = (
   previousState: TransactionColorSchemeActionState,
   formData: FormData,
 ) => Promise<TransactionColorSchemeActionState>;
+
+export type LocaleActionState = ActionState & {
+  locale?: AppLocale;
+};
+
+export type LocaleAction = (
+  previousState: LocaleActionState,
+  formData: FormData,
+) => Promise<LocaleActionState>;
 
 export type ThemeKeyActionState = ActionState & {
   themeKey?: UserThemeKey;

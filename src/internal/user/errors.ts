@@ -104,6 +104,12 @@ export const userErrorMessages = {
   get ownEntryTimeSpanLoadFailed() {
     return translate("userErrors.userError.ownEntryTimeSpanLoadFailed");
   },
+  get localeInvalid() {
+    return translate("userErrors.userError.localeInvalid");
+  },
+  get localeUpdateFailed() {
+    return translate("userErrors.userError.localeUpdateFailed");
+  },
   get themeKeyInvalid() {
     return translate("userErrors.userError.themeKeyInvalid");
   },

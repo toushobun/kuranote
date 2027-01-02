@@ -48,6 +48,8 @@ export const userErrors = {
       "Could not save greeting settings. Please try again later.",
     ownEntryTimeSpanLoadFailed:
       "Could not load your entry history. Please try again later.",
+    localeInvalid: "Choose a valid language.",
+    localeUpdateFailed: "Could not save the language. Please try again later.",
     themeKeyInvalid: "Choose a valid theme.",
     themeKeyUpdateFailed: "Could not save the theme. Please try again later.",
     userInactive: "This user is deactivated.",
