@@ -7,6 +7,7 @@ export const dateTime = {
   fullDate: "{month}/{day}/{year}",
   weekOf: "Week of {month}/{day}/{year}",
   monthDay: "{month}/{day}",
+  fullDateTime: "{month}/{day}/{year} {hour}:{minute}",
   monthDayTime: "{month}/{day} {hour}:{minute}",
   dayWithWeekday: "{day} ({weekday})",
   today: "Today",

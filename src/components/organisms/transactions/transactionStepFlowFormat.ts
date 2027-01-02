@@ -14,6 +14,7 @@ import {
   sumTransactionItemBusinessTotals,
 } from "organisms/transactions/TransactionForm/TransactionForm.utils";
 import { isDiscountSystemKey } from "utils/categorySystemKeys";
+import { getIntlLocale } from "i18n/translate";
 
 const plainAmountPattern = /^\d+(\.\d+)?$/;
 
@@ -26,9 +27,12 @@ export function formatStepCurrencyAmount(amount: string, currency: string) {
   const decimals = countDecimals(amount);
   if (decimals <= getAmountDecimalPlaces(currency))
     return formatUnsignedCurrencyAmount(amount, currency);
-  return `${getCurrencySymbol(currency)}${new Intl.NumberFormat(undefined, {
-    maximumFractionDigits: decimals,
-  }).format(Math.abs(Number(amount)))}`;
+  return `${getCurrencySymbol(currency)}${new Intl.NumberFormat(
+    getIntlLocale(),
+    {
+      maximumFractionDigits: decimals,
+    },
+  ).format(Math.abs(Number(amount)))}`;
 }
 
 type ReceiptTotalItem = Pick<

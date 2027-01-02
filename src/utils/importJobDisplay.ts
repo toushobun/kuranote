@@ -74,7 +74,12 @@ function getTimeParts(value: Date) {
 /** 例：12月21日 01:45。 */
 export function formatImportJobTime(value: string) {
   const parts = getTimeParts(new Date(value));
-  return `${parts.month}月${parts.day}日 ${parts.hour}:${parts.minute}`;
+  return translate("dateTime.monthDayTime", {
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
+    month: parts.month,
+  });
 }
 
 /** 导入记录：今天、昨天只写时刻，例：今天 01:45、昨天 21:50、12月18日 10:12。 */

@@ -239,10 +239,10 @@ describe("transactions utils", () => {
 
   it("格式化交易发生时间", () => {
     const value = "2026-06-10T01:02:03.000Z";
-    const expected = new Intl.DateTimeFormat(undefined, {
+    const expected = new Intl.DateTimeFormat("zh-CN", {
       day: "2-digit",
       hour: "2-digit",
-      hour12: false,
+      hourCycle: "h23",
       minute: "2-digit",
       month: "2-digit",
       second: "2-digit",
