@@ -19,6 +19,10 @@ export const sharedUi = {
     cancel: "Cancel",
     confirm: "OK",
   },
+  useInstantSetting: {
+    failure: "Couldn’t save",
+    success: "Saved",
+  },
   OperationFeedbackDialogs: {
     cancel: "Cancel",
     confirm: "Confirm",

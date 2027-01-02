@@ -3,7 +3,7 @@ import type { CategorySummaryDbRow } from "internal/db-types";
 import { compareDisplayText } from "utils/collections";
 import {
   unassignedAccountHolderId,
-  unassignedAccountHolderLabel,
+  getUnassignedAccountHolderLabel,
 } from "internal/transaction/entity/transactionGrouping";
 import type {
   TransactionFilterOptionsRepository,
@@ -124,7 +124,10 @@ export async function loadTransactionFilterOptions(
     categories: buildFilterCategoryOptions(categoryRows),
     holders: [
       ...holders,
-      { id: unassignedAccountHolderId, name: unassignedAccountHolderLabel },
+      {
+        id: unassignedAccountHolderId,
+        name: getUnassignedAccountHolderLabel(),
+      },
     ],
     members,
     merchants: merchants.merchants,

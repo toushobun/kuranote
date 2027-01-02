@@ -19,6 +19,10 @@ export const sharedUi = {
     cancel: "キャンセル",
     confirm: "決定",
   },
+  useInstantSetting: {
+    failure: "保存できませんでした",
+    success: "保存しました",
+  },
   OperationFeedbackDialogs: {
     cancel: "キャンセル",
     confirm: "確認",

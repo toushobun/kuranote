@@ -3,6 +3,7 @@ import { accountErrors } from "./accountErrors";
 import { accountType } from "./accountType";
 import { accountUi } from "./accountUi";
 import { actionPending } from "./actionPending";
+import { actionSuccess } from "./actionSuccess";
 import { activityLog } from "./activityLog";
 import { activityLogErrors } from "./activityLogErrors";
 import { apiToken } from "./apiToken";
@@ -27,6 +28,7 @@ import { entityAvatar } from "./entityAvatar";
 import { exchangeRate } from "./exchangeRate";
 import { exchangeRateErrors } from "./exchangeRateErrors";
 import { expandableGroup } from "./expandableGroup";
+import { fallbackNames } from "./fallbackNames";
 import { format } from "./format";
 import { homeGreeting } from "./homeGreeting";
 import { kuraIcon } from "./kuraIcon";
@@ -99,6 +101,7 @@ export const zhCNMessages = {
   accountType,
   accountUi,
   actionPending,
+  actionSuccess,
   activityLog,
   activityLogErrors,
   apiToken,
@@ -123,6 +126,7 @@ export const zhCNMessages = {
   exchangeRate,
   exchangeRateErrors,
   expandableGroup,
+  fallbackNames,
   format,
   homeGreeting,
   kuraIcon,

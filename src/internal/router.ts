@@ -11,6 +11,7 @@ import {
   openApiValidationErrorHook,
 } from "internal/shared/http/errorResponse";
 import { createRequestContextMiddleware } from "internal/shared/middleware/requestContextMiddleware";
+import { translate } from "i18n/translate";
 
 /**
  * Master Router：挂载全局 middleware、统一异常处理、统一 404，
@@ -37,7 +38,7 @@ apiRouter.notFound((c) =>
     {
       error: {
         code: "not_found",
-        message: "请求的资源不存在。",
+        message: translate("sharedErrors.sharedError.notFound"),
         requestId: c.get("requestId"),
         status: 404,
       },

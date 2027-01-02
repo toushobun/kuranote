@@ -8,7 +8,6 @@ import {
   buildDisplayColorByUserId,
   buildHolderOptions,
   buildPlaceholderHolderOptions,
-  unknownPlaceholderHolderName,
 } from "internal/account/util/accountView";
 import type {
   AccountData,
@@ -170,7 +169,7 @@ describe("Account view builders", () => {
     // 读取竞态导致摘要缺失时仍按占位展示，而不是无持有人。
     expect(accounts[1].holders).toEqual([
       expect.objectContaining({
-        display_name: unknownPlaceholderHolderName,
+        display_name: "待邀请成员",
         kind: "placeholder",
       }),
     ]);

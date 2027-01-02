@@ -1,3 +1,4 @@
+import { translate } from "i18n/translate";
 import {
   getFallbackThemeColorKey,
   getStableFallbackThemeColorKey,
@@ -41,9 +42,6 @@ type AccountHolderView =
       placeholder_id: string;
       user_id: null;
     });
-
-/** 占位摘要暂未读到（例如读取竞态）时的兜底名称，仍按占位展示而不是无持有人。 */
-export const unknownPlaceholderHolderName = "待邀请成员";
 
 type AccountView<T> = T & {
   holders: AccountHolderView[];
@@ -134,7 +132,8 @@ function resolveAccountHolderDisplayName({
   if (holder.user_id === null) {
     return (
       placeholderById.get(holder.placeholder_id)?.displayName ??
-      unknownPlaceholderHolderName
+      // 占位摘要暂未读到（例如读取竞态）时仍按占位展示，而不是无持有人。
+      translate("fallbackNames.unknownPlaceholderHolder")
     );
   }
 
