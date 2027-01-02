@@ -23,6 +23,7 @@ import { dashboardUi } from "./dashboardUi";
 import { dataExportErrors } from "./dataExportErrors";
 import { dataImportErrors } from "./dataImportErrors";
 import { dataImportExport } from "./dataImportExport";
+import { dataImportFormat } from "./dataImportFormat";
 import { dateTime } from "./dateTime";
 import { entityAvatar } from "./entityAvatar";
 import { exchangeRate } from "./exchangeRate";
@@ -121,6 +122,7 @@ export const zhCNMessages = {
   dataExportErrors,
   dataImportErrors,
   dataImportExport,
+  dataImportFormat,
   dateTime,
   entityAvatar,
   exchangeRate,

@@ -6,6 +6,13 @@ import type { ImportRowIssue } from "internal/dataImport/entity/importValidation
 import { readWorksheetPhotos } from "internal/dataImport/util/readWorksheetPhotos";
 import type { ParsedTable } from "internal/dataImport/entity/parsedTable";
 import { cellToText } from "internal/dataImport/util/cellText";
+import {
+  toCanonicalImportColumn,
+  toCanonicalImportValue,
+} from "internal/dataImport/entity/importLocalization";
+
+/** 取值要换成简体中文的列（#1148：三种语言的写法都认）。 */
+const localizedValueColumns = new Set(["交易类型", "待报销"]);
 
 function isBlankRow(cells: string[]) {
   return cells.every((cell) => cell.trim().length === 0);
@@ -41,12 +48,21 @@ export async function parseXlsxWorkbook(
       }
 
       if (!headerRow) {
-        headerRow = cells;
+        // 三种语言的列名都换成简体中文（#1148），之后的解析只看简体中文列名。
+        headerRow = cells.map(toCanonicalImportColumn);
         headerRowNumber = rowNumber;
         return;
       }
 
-      dataRows.push({ cells, rowNumber });
+      const header = headerRow;
+      dataRows.push({
+        cells: cells.map((cell, index) =>
+          localizedValueColumns.has(header[index] ?? "")
+            ? toCanonicalImportValue(cell)
+            : cell,
+        ),
+        rowNumber,
+      });
     });
 
     const kind = detectSheetKind(worksheet.name);

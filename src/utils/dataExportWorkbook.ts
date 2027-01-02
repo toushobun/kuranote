@@ -19,12 +19,16 @@ import {
   incomeExpensePaymentColumns,
   transferColumns,
   balanceAdjustmentColumns,
-  importSheetKindLabels,
   type ImportColumnDef,
 } from "internal/dataImport";
 import { themeColorTokens } from "theme/themeColorTokens";
 import { getAccountTypeLabel } from "utils/accounts";
 import { formatDateTimeLocalInputValue } from "utils/transactions";
+import {
+  localizeImportColumn,
+  localizeImportSheet,
+  localizeImportValue,
+} from "internal/dataImport/entity/importLocalization";
 
 const photoRowHeight = 90;
 const photoColumnWidth = 12;
@@ -48,8 +52,9 @@ export function addImportFormatSheet(
   columns: { name: string }[],
 ) {
   const sheet = workbook.addWorksheet(name);
+  // 表头写当前语言，单元格仍按简体中文列名（key）写入（#1148）。
   sheet.columns = columns.map(({ name }) => ({
-    header: name,
+    header: localizeImportColumn(name),
     key: name,
     width: name === "备注" ? 36 : 22,
   }));
@@ -73,7 +78,7 @@ export async function buildDataExportWorkbook(
   const createSheet = (name: string, columns: ImportColumnDef[]) =>
     addImportFormatSheet(workbook, name, columns);
   const withPhotos = Boolean(data.photos?.length);
-  const incomeExpense = createSheet(importSheetKindLabels.incomeExpense, [
+  const incomeExpense = createSheet(localizeImportSheet("incomeExpense"), [
     ...incomeExpenseColumns.filter(
       (column) =>
         column.name !== incomeExpensePaymentColumnNames.paymentAmount ||
@@ -98,9 +103,12 @@ export async function buildDataExportWorkbook(
     photos.sort((a, b) => a.sortOrder - b.sortOrder);
   }
   const photoTasks: { column: number; row: number; url: string }[] = [];
-  const transfer = createSheet(importSheetKindLabels.transfer, transferColumns);
+  const transfer = createSheet(
+    localizeImportSheet("transfer"),
+    transferColumns,
+  );
   const adjustment = createSheet(
-    importSheetKindLabels.balanceAdjustment,
+    localizeImportSheet("balanceAdjustment"),
     balanceAdjustmentColumns,
   );
   const accounts = new Map(
@@ -192,7 +200,7 @@ export async function buildDataExportWorkbook(
       const toCurrency = accounts.get(to.accountId)?.currency;
       const row = transfer.addRow({
         ...common,
-        交易类型: "转账",
+        交易类型: localizeImportValue("转账"),
         金额: Number(from.amount),
         到账金额: fromCurrency !== toCurrency ? Number(to.amount) : "",
         手续费: fee ? Number(fee.amount) : "",
@@ -203,7 +211,7 @@ export async function buildDataExportWorkbook(
       for (const item of record.items) {
         const row = adjustment.addRow({
           ...common,
-          交易类型: "余额变更",
+          交易类型: localizeImportValue("余额变更"),
           金额: Number(item.balanceDelta),
         });
         writeAccount(row, accounts.get(item.accountId));
@@ -229,11 +237,14 @@ export async function buildDataExportWorkbook(
           账单关联: billNumber,
           商家分类: merchant?.tagNames.join("、") ?? "",
           商家: merchant?.name ?? "",
-          交易类型: category.type === "income" ? "收入" : "支出",
+          交易类型:
+            category.type === "income"
+              ? localizeImportValue("收入")
+              : localizeImportValue("支出"),
           一级分类: parent?.name ?? category.name,
           二级分类: category.parent_id ? category.name : "",
           金额: Number(item.amount),
-          待报销: item.pendingReimbursement ? "是" : "",
+          待报销: item.pendingReimbursement ? localizeImportValue("是") : "",
           原支出行: item.originalExpenseItemId
             ? expenseRowById.get(item.originalExpenseItemId)
             : "",
