@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("PageBackButton", () => {
-  it("默认用白色圆形按钮渲染可访问的返回链接", () => {
+  it("默认用 40px 圆形点击范围的图标按钮渲染可访问的返回链接", () => {
     render(<PageBackButton aria-label="返回设置" href="/settings" />);
 
     const link = screen.getByRole("link", { name: "返回设置" });
@@ -25,7 +25,8 @@ describe("PageBackButton", () => {
     expect(getComputedStyle(link).width).toBe("40px");
     expect(getComputedStyle(link).height).toBe("40px");
     expect(getComputedStyle(link).borderRadius).toBe("50%");
-    expect(getComputedStyle(link).boxShadow).not.toBe("");
+    // 中性底色上不加白色圆底和阴影，只留图标（#269）。
+    expect(getComputedStyle(link).boxShadow).toBe("");
   });
 
   it("plain 用无框箭头（新增 / 编辑记账页顶栏）", () => {

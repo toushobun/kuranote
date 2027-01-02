@@ -140,8 +140,6 @@ export const designTokens = {
   shadow: {
     card: "0 12px 32px rgba(61, 46, 34, 0.08)",
     dialog: "0 24px 64px rgba(61, 46, 34, 0.16)",
-    headerButton:
-      "0 1px 2px rgba(61, 46, 34, 0.06), 0 4px 12px rgba(61, 46, 34, 0.06)",
   },
   spacing: {
     page: {

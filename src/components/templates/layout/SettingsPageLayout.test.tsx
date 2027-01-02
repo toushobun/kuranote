@@ -2,6 +2,8 @@ import Button from "@mui/material/Button";
 import { cleanup, render, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { neutralPageSurfaceColors } from "theme/neutralPageSurface";
+
 import { SettingsPageLayout } from "./SettingsPageLayout";
 
 afterEach(() => {
@@ -57,6 +59,25 @@ describe("SettingsPageLayout", () => {
     expect(
       within(container).getByRole("button", { name: "新增账户" }),
     ).toBeInTheDocument();
+  });
+
+  it("用中性浅灰底和白色卡片覆盖主题底色（#269）", () => {
+    const { container } = render(
+      <SettingsPageLayout title="账户管理">
+        <p>页面内容</p>
+      </SettingsPageLayout>,
+    );
+
+    const surface = container.querySelector('[data-page-surface="neutral"]');
+    expect(surface).not.toBeNull();
+    const style = getComputedStyle(surface as Element);
+    expect(style.getPropertyValue("--user-theme-page-bg")).toBe(
+      neutralPageSurfaceColors.page,
+    );
+    expect(style.getPropertyValue("--user-theme-card-bg")).toBe(
+      neutralPageSurfaceColors.card,
+    );
+    expect(style.getPropertyValue("--user-theme-card-shadow")).toBe("none");
   });
 
   it("铺设全屏页面背景并使用统一的内容宽度", () => {
