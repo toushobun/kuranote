@@ -350,3 +350,39 @@ export const SettingsMenu: Story = {
     );
   },
 };
+
+export const ReimbursementMultiSelect1591: Story = {
+  name: "报销 · 一次勾选多笔（#1591）",
+  args: { pickerMode: "reimbursement" },
+  render: function Render(args) {
+    const [selection, setSelection] = useState(candidateItems.slice(0, 2));
+    return (
+      <TransactionItemPickerDrawer
+        {...args}
+        onPickerModeChange={() => undefined}
+        onPickerAmountChange={() => undefined}
+        pickerReimbursementCandidate={selection[0] ?? null}
+        pickerAmount={selection[0]?.remainingRefundableAmount ?? ""}
+        pickerLinkSelection={selection}
+        pickerLinkSelectionTotal={String(
+          selection.reduce(
+            (sum, item) => sum + Number(item.remainingRefundableAmount),
+            0,
+          ),
+        )}
+        onLinkCandidateToggle={(_kind, item) =>
+          setSelection((current) =>
+            current.some((entry) => entry.id === item.id)
+              ? current.filter((entry) => entry.id !== item.id)
+              : [...current, item],
+          )
+        }
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByText("已选 2 笔")).toBeVisible();
+    await expect(body.getByRole("button", { name: "添加 2 条" })).toBeEnabled();
+  },
+};

@@ -1651,16 +1651,34 @@ describe("TransactionStepFlow 关联明细确定后带出", () => {
     expectEmptyReceipt();
   });
 
-  it("同一抽屉改选原支出，确定前不改小票，确定后只用最终候选", async () => {
+  it("同一抽屉改勾原支出，确定前不改小票，确定后只用最终候选", async () => {
     setupLinkedFlow();
     await selectOriginal("refund");
     fireEvent.click(
       screen.getByRole("button", { name: "选择退款明细 原支出 B" }),
     );
+    fireEvent.click(
+      screen.getByRole("button", { name: "选择退款明细 原支出 A" }),
+    );
     expectEmptyReceipt();
     click("确定");
     await screen.findByRole("button", { name: "修改商家：7-Eleven" });
     expect(receiptLine("更换收款账户 1")).toHaveTextContent("PayPay");
+  });
+
+  it("一次勾选多笔原支出，确定后各加一条明细，商家和账户按第 1 笔带出（#1591）", async () => {
+    setupLinkedFlow();
+    await selectOriginal("reimbursement");
+    fireEvent.click(
+      screen.getByRole("button", { name: "选择报销明细 原支出 B" }),
+    );
+    expect(screen.getByText("已选 2 笔")).toBeInTheDocument();
+    expectEmptyReceipt();
+    click("添加 2 条");
+    await screen.findByRole("button", { name: "修改商家：LIFE超市" });
+    expect(screen.getByText("原支出 A · LIFE超市 11/01")).toBeInTheDocument();
+    expect(screen.getByText("原支出 B · 7-Eleven 11/02")).toBeInTheDocument();
+    expect(receiptLine("更换收款账户 1")).toHaveTextContent("现金");
   });
 
   it("小票已有商家和账户时，报销确定后均不覆盖", async () => {
@@ -1835,6 +1853,18 @@ describe("从旧记录发起的草稿", () => {
     click("取消");
     expect(screen.queryByRole("button", { name: "编辑明细 1" })).toBeNull();
     expect(screen.queryByText("正在准备明细…")).toBeNull();
+  });
+  it("记录报销到账预先勾上这笔记录全部待报销明细，一次加入小票（#1591）", async () => {
+    setupOffsetDraft({ ...offsetEntry, kind: "reimbursement" });
+    const lunch = await screen.findByRole("button", { name: /旧午餐/ });
+    const coffee = screen.getByRole("button", { name: /旧咖啡/ });
+    expect(lunch).toHaveAttribute("aria-pressed", "true");
+    expect(coffee).toHaveAttribute("aria-pressed", "true");
+    click("添加 2 条");
+    await screen.findByRole("button", { name: "编辑明细 2" });
+    expect(screen.getAllByRole("button", { name: /编辑明细 \d/ })).toHaveLength(
+      2,
+    );
   });
   it("取消首次商家选择后手动添加明细，不因自动补全商家再次打开初始抽屉", async () => {
     setupOffsetDraft({

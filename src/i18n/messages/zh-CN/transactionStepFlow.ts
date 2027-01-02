@@ -192,11 +192,13 @@ export const transactionStepFlow = {
     cancel: "取消",
     remove: "删除明细",
     confirm: "确定",
+    addItems: "添加 {count} 条",
     saveEdit: "保存修改",
   },
   /** 退款 / 报销的原支出候选列表与金额输入。 */
   transactionLinkCandidate: {
     onReceipt: "已在小票上 · {amount}",
+    selectedCount: "已选 {count} 笔",
     searchPlaceholder: "搜索原支出（全部商家）",
     searchAria: "搜索原支出",
     settledGroup: "已结清的支出（{count} 笔）",
