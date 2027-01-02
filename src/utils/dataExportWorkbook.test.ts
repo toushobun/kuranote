@@ -2,7 +2,9 @@
 import ExcelJS from "exceljs";
 import { execFileSync } from "node:child_process";
 import { dataExportErrorMessages, type DataExport } from "internal/dataExport";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { setI18nRuntime } from "i18n/translate";
+import { enMessages } from "i18n/messages/en";
 import {
   analyzeImportFile,
   importColumnsBySheetKind,
@@ -779,4 +781,35 @@ it("退款报销导出行号与待报销状态可由 Excel 原样解析往返", 
     { group: { items: [{ amount: 40, originalExpenseRow: 5 }] } },
     { group: { items: [{ amount: 200, originalExpenseRow: 5 }] } },
   ]);
+});
+
+describe("英语界面导出（#1148）", () => {
+  afterEach(() => {
+    delete (globalThis as Record<symbol, unknown>)[
+      Symbol.for("kuranote.i18n.runtime")
+    ];
+  });
+
+  it("工作表名、列名、固定取值用英语，文件仍能原样导入", async () => {
+    setI18nRuntime({ getLocale: () => "en", getMessages: () => enMessages });
+    const data = createDataExportFixture();
+    const workbook = await loadWorkbook(data);
+    const sheet = workbook.getWorksheet("Income & Expense")!;
+
+    expect(sheet.getRow(1).values).toContain("Merchant");
+    expect(cell(sheet, 2, "Type").value).toBe("Expense");
+    expect(workbook.getWorksheet("Transfers")).toBeDefined();
+
+    const { result, units } = await analyzeImportFile(
+      new File([await buildDataExportWorkbook(data)], "export.xlsx"),
+    );
+    expect(result.ok).toBe(true);
+    const normal = units.find((unit) => unit.kind === "incomeExpense");
+    if (normal?.kind !== "incomeExpense") throw new Error("意外的单元");
+    expect(normal.group.items.map((item) => item.transactionType)).toEqual([
+      "expense",
+      "expense",
+      "income",
+    ]);
+  });
 });

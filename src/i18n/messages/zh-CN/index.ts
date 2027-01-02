@@ -23,6 +23,7 @@ import { dashboardUi } from "./dashboardUi";
 import { dataExportErrors } from "./dataExportErrors";
 import { dataImportErrors } from "./dataImportErrors";
 import { dataImportExport } from "./dataImportExport";
+import { dataImportFormat } from "./dataImportFormat";
 import { dateTime } from "./dateTime";
 import { entityAvatar } from "./entityAvatar";
 import { exchangeRate } from "./exchangeRate";
@@ -42,6 +43,7 @@ import { ledgerPlaceholderMemberErrors } from "./ledgerPlaceholderMemberErrors";
 import { ledgerSettingsErrors } from "./ledgerSettingsErrors";
 import { ledgerSetup } from "./ledgerSetup";
 import { ledgerSetupErrors } from "./ledgerSetupErrors";
+import { ledgerSetupTemplate } from "./ledgerSetupTemplate";
 import { ledgerTypes } from "./ledgerTypes";
 import { ledgerUi } from "./ledgerUi";
 import { listSelection } from "./listSelection";
@@ -121,6 +123,7 @@ export const zhCNMessages = {
   dataExportErrors,
   dataImportErrors,
   dataImportExport,
+  dataImportFormat,
   dateTime,
   entityAvatar,
   exchangeRate,
@@ -140,6 +143,7 @@ export const zhCNMessages = {
   ledgerSettingsErrors,
   ledgerSetup,
   ledgerSetupErrors,
+  ledgerSetupTemplate,
   ledgerTypes,
   ledgerUi,
   listSelection,

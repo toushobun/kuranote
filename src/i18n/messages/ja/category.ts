@@ -72,4 +72,13 @@ export const category = {
     skipped: "小分類 {count} 件はすでに削除されています",
     unit: "件の小分類",
   },
+  systemNames: {
+    special_income: "特別収入",
+    refund: "返金",
+    reimbursement: "精算",
+    system_expense: "システム",
+    consumption_tax: "税金",
+    discount: "値引き・ポイント",
+    transfer_fee: "手数料",
+  },
 } as const satisfies LocaleMessages["category"];

@@ -2,6 +2,7 @@ import {
   importSheetKindLabels,
   type ImportSheetKind,
 } from "internal/dataImport/entity/importSheetKind";
+import { toCanonicalImportSheetName } from "internal/dataImport/entity/importLocalization";
 
 const sheetKindByLabel = new Map<string, ImportSheetKind>(
   (Object.entries(importSheetKindLabels) as [ImportSheetKind, string][]).map(
@@ -15,5 +16,6 @@ const sheetKindByLabel = new Map<string, ImportSheetKind>(
  * 返回 null，由调用方按「忽略、不算错误」处理。
  */
 export function detectSheetKind(sheetName: string): ImportSheetKind | null {
-  return sheetKindByLabel.get(sheetName.trim()) ?? null;
+  // 三种语言的工作表名都认（#1148）。
+  return sheetKindByLabel.get(toCanonicalImportSheetName(sheetName)) ?? null;
 }

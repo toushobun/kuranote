@@ -4,6 +4,7 @@ import {
 } from "internal/dataImport/schema";
 import { translate } from "i18n/translate";
 import { translatedMessages } from "i18n/translatedMessages";
+import { localizeImportColumn } from "internal/dataImport/entity/importLocalization";
 
 export const dataImportErrorCodes = {
   executionFailed: "execution_failed",
@@ -49,7 +50,7 @@ export const importStructuralErrorMessages = {
   missingRequiredColumns: (sheetLabel: string, columns: string[]) =>
     translate("dataImportErrors.importStructuralError.missingRequiredColumns", {
       sheetLabel,
-      columns: columns.join("、"),
+      columns: columns.map(localizeImportColumn).join("、"),
     }),
   get sheetNotFound() {
     return translate("dataImportErrors.importStructuralError.sheetNotFound");
@@ -57,7 +58,7 @@ export const importStructuralErrorMessages = {
   unknownColumns: (sheetLabel: string, columns: string[]) =>
     translate("dataImportErrors.importStructuralError.unknownColumns", {
       sheetLabel,
-      columns: columns.join("、"),
+      columns: columns.map(localizeImportColumn).join("、"),
     }),
   get workbookEmpty() {
     return translate("dataImportErrors.importStructuralError.workbookEmpty");
@@ -111,7 +112,11 @@ export const incomeExpenseImportErrorMessages = {
   ) =>
     translate(
       "dataImportErrors.incomeExpenseImportError.billRefFirstRowPlaceholder",
-      { billRef, rowNumber: String(rowNumber), columns: columns.join("、") },
+      {
+        billRef,
+        rowNumber: String(rowNumber),
+        columns: columns.map(localizeImportColumn).join("、"),
+      },
     ),
   billRefSharedMismatch: (
     billRef: string,
@@ -125,7 +130,7 @@ export const incomeExpenseImportErrorMessages = {
         billRef,
         firstRowNumber: String(firstRowNumber),
         rowNumber: String(rowNumber),
-        columns: columns.join("、"),
+        columns: columns.map(localizeImportColumn).join("、"),
       },
     ),
   get paymentCountMismatch() {
