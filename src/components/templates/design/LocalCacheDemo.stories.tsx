@@ -74,14 +74,87 @@ type Shown =
   | { kind: "ready"; dashboard: DashboardViewData };
 type CacheEntry = { at: number; dashboard: DashboardViewData };
 
-function LocalCacheDemo() {
+type Placement = "pill" | "corner" | "bottom" | "band";
+
+function RefreshingIndicator({
+  placement,
+  show,
+}: {
+  placement: Placement;
+  show: boolean;
+}) {
+  const content = (
+    <>
+      <CircularProgress size={12} thickness={5} color="inherit" />
+      <Typography variant="caption" sx={{ color: "inherit", fontWeight: 600 }}>
+        获取最新信息
+      </Typography>
+    </>
+  );
+  const placementSx = {
+    pill: {
+      bgcolor: "background.paper",
+      border: "1px solid var(--user-theme-card-border)",
+      borderRadius: 999,
+      boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
+      color: "text.primary",
+      left: "50%",
+      px: 1.6,
+      py: 0.7,
+      top: 12,
+      transform: "translateX(-50%)",
+    },
+    corner: { color: "text.secondary", right: 14, top: 14 },
+    bottom: {
+      bottom: 64,
+      color: "text.secondary",
+      left: "50%",
+      transform: "translateX(-50%)",
+    },
+    band: {
+      backdropFilter: "blur(8px)",
+      bgcolor: "rgba(255,248,238,0.85)",
+      color: "primary.main",
+      justifyContent: "center",
+      left: 0,
+      py: 0.5,
+      right: 0,
+      top: 0,
+    },
+  }[placement];
+  return (
+    <Fade in={show} timeout={{ enter: 150, exit: 0 }}>
+      <Stack
+        direction="row"
+        role="status"
+        spacing={0.6}
+        sx={{
+          alignItems: "center",
+          position: "fixed",
+          zIndex: 30,
+          ...placementSx,
+        }}
+      >
+        {content}
+      </Stack>
+    </Fade>
+  );
+}
+
+function LocalCacheDemo({
+  placement = "pill",
+  preview = false,
+}: {
+  placement?: Placement;
+  preview?: boolean;
+}) {
   const [mode, setMode] = useState<Mode>("cache");
   const [tab, setTab] = useState<Tab>("dashboard");
   const [shown, setShown] = useState<Shown>({
     kind: "ready",
     dashboard: buildDashboard(0),
   });
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(preview);
   const serverExtra = useRef(0);
   // 「现在」：只在这次打开 App 的内存里留 30 秒；「本地缓存」：存在手机上，重开也在。
   const memoryCache = useRef(new Map<Tab, CacheEntry>());
@@ -149,6 +222,7 @@ function LocalCacheDemo() {
       <Stack
         direction="row"
         sx={{
+          display: preview ? "none" : "flex",
           alignItems: "center",
           bgcolor: "background.paper",
           borderBottom: "1px solid var(--user-theme-card-border)",
@@ -191,32 +265,7 @@ function LocalCacheDemo() {
         </Typography>
       </Stack>
 
-      <Fade in={refreshing} timeout={{ enter: 150, exit: 0 }}>
-        <Stack
-          direction="row"
-          role="status"
-          spacing={0.8}
-          sx={{
-            alignItems: "center",
-            bgcolor: "background.paper",
-            border: "1px solid var(--user-theme-card-border)",
-            borderRadius: 999,
-            boxShadow: "0 4px 14px rgba(0,0,0,0.12)",
-            left: "50%",
-            position: "fixed",
-            px: 1.6,
-            py: 0.7,
-            top: 100,
-            transform: "translateX(-50%)",
-            zIndex: 30,
-          }}
-        >
-          <CircularProgress size={14} thickness={5} />
-          <Typography variant="caption" sx={{ fontWeight: 700 }}>
-            获取最新信息
-          </Typography>
-        </Stack>
-      </Fade>
+      <RefreshingIndicator placement={placement} show={refreshing} />
 
       <Box sx={{ px: 1, pt: 1 }}>
         {tab === "dashboard" ? (
@@ -289,3 +338,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Demo: Story = { name: "本地缓存演示" };
+export const Pill: Story = { args: { placement: "pill", preview: true } };
+export const Corner: Story = { args: { placement: "corner", preview: true } };
+export const Bottom: Story = { args: { placement: "bottom", preview: true } };
+export const Band: Story = { args: { placement: "band", preview: true } };
