@@ -1,9 +1,15 @@
 <!doctype html>
-<html lang="zh-CN">
+<html
+  lang="{{ if eq .Data.locale `ja` }}ja{{ else if eq .Data.locale `en` }}en{{ else }}zh-CN{{ end }}"
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>KuraNote 注册验证码</title>
+    <title>
+      {{ if eq .Data.locale `ja` }}KuraNote 登録用の確認コード{{ else if eq
+      .Data.locale `en` }}Your KuraNote sign-up code{{ else }}KuraNote
+      注册验证码{{ end }}
+    </title>
   </head>
   <body
     style="
@@ -47,7 +53,9 @@
                     color: #0f172a;
                   "
                 >
-                  KuraNote 注册验证码
+                  {{ if eq .Data.locale `ja` }}KuraNote 登録用の確認コード{{
+                  else if eq .Data.locale `en` }}Your KuraNote sign-up code{{
+                  else }}KuraNote 注册验证码{{ end }}
                 </h1>
                 <p
                   style="
@@ -57,8 +65,13 @@
                     color: #334155;
                   "
                 >
-                  你正在注册 KuraNote 账号。请在 KuraNote
-                  中输入以下验证码完成注册。
+                  {{ if eq .Data.locale `ja` }}KuraNote
+                  アカウントを登録しています。KuraNote
+                  で以下の確認コードを入力して登録を完了してください。{{ else if
+                  eq .Data.locale `en` }}You are signing up for KuraNote. Enter
+                  the code below in KuraNote to finish signing up.{{ else
+                  }}你正在注册 KuraNote 账号。请在 KuraNote
+                  中输入以下验证码完成注册。{{ end }}
                 </p>
                 <p
                   style="
@@ -84,8 +97,13 @@
                     color: #475569;
                   "
                 >
-                  验证码 10 分钟内有效。过期后请回到 KuraNote
-                  重新获取。请勿将验证码告诉任何人。
+                  {{ if eq .Data.locale `ja` }}確認コードの有効期限は 10
+                  分です。期限が切れたら KuraNote
+                  でもう一度取得してください。このコードは誰にも教えないでください。{{
+                  else if eq .Data.locale `en` }}The code expires in 10 minutes.
+                  If it expires, request a new one in KuraNote. Don’t share this
+                  code with anyone.{{ else }}验证码 10 分钟内有效。过期后请回到
+                  KuraNote 重新获取。请勿将验证码告诉任何人。{{ end }}
                 </p>
                 <p
                   style="
@@ -95,7 +113,11 @@
                     color: #64748b;
                   "
                 >
-                  如果这不是你本人的操作，请忽略此邮件。
+                  {{ if eq .Data.locale `ja`
+                  }}お心当たりがない場合は、このメールを無視してください。{{
+                  else if eq .Data.locale `en` }}If this wasn’t you, you can
+                  ignore this email.{{ else
+                  }}如果这不是你本人的操作，请忽略此邮件。{{ end }}
                 </p>
               </td>
             </tr>

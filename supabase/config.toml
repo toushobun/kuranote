@@ -250,12 +250,12 @@ otp_expiry = 600
 # content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.confirmation]
-subject = "KuraNote 注册验证码"
+subject = "{{ if eq .Data.locale `ja` }}KuraNote 登録用の確認コード{{ else if eq .Data.locale `en` }}Your KuraNote sign-up code{{ else }}KuraNote 注册验证码{{ end }}"
 content_path = "./supabase/templates/confirmation.html"
 
 # 个人主页修改密码时，signInWithOtp 向当前登录邮箱发送的验证码邮件。
 [auth.email.template.magic_link]
-subject = "KuraNote 账号安全验证码"
+subject = "{{ if eq .Data.locale `ja` }}KuraNote アカウントの確認コード{{ else if eq .Data.locale `en` }}Your KuraNote security code{{ else }}KuraNote 账号安全验证码{{ end }}"
 content_path = "./supabase/templates/magic_link.html"
 
 # Uncomment to customize notification email template
