@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./translate-B3NDR_qg.js";function r(){return t(`appName.appName`)}var i,a,o,s=e((()=>{n(),i=`/assets/kura-brand/wordmark.png`,a=`/assets/kura-brand/paw.svg`,o=`/icons/icon-192.png`}));export{s as a,r as i,a as n,i as r,o as t};
