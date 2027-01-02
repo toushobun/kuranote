@@ -9,12 +9,15 @@ export const neutralPageSurfaceColors = {
   page: "#f4f4f6",
 } as const;
 
+// 主题的页面底色是渐变，固定顶栏按 background-image 铺底；纯色写成单色渐变，两种写法都能用。
+export const neutralPageBackground = `linear-gradient(${neutralPageSurfaceColors.page}, ${neutralPageSurfaceColors.page})`;
+
 /** 在页面外层覆盖主题的底色 / 卡片变量，里面的组件不用改。 */
 export const neutralPageSurfaceSx = {
   "--user-theme-card-bg": neutralPageSurfaceColors.card,
   "--user-theme-card-border": neutralPageSurfaceColors.border,
   "--user-theme-card-shadow": "none",
-  "--user-theme-page-bg": neutralPageSurfaceColors.page,
+  "--user-theme-page-bg": neutralPageBackground,
   // 输入框默认是奶油色底，放在白卡 / 浅灰底上显得发黄，这几页统一用白色。
   "& .MuiOutlinedInput-root": {
     backgroundColor: neutralPageSurfaceColors.card,
