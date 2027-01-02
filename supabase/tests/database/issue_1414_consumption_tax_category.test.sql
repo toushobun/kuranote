@@ -6,12 +6,13 @@ set local search_path = public, extensions;
 select plan(5);
 
 select is(
-  (select format('%s/%s/%s', type, name, coalesce(parent_id::text, 'root'))
-     from public.category
-    where ledger_id = '00000000-0000-4000-8000-000000000032'
-      and system_key = 'consumption_tax'),
-  'expense/税费/root',
-  '账本初始化时建好支出大分类「税费」'
+  (select format('%s/%s/%s', c.type, c.name, p.system_key)
+     from public.category c
+     join public.category p on p.id = c.parent_id
+    where c.ledger_id = '00000000-0000-4000-8000-000000000032'
+      and c.system_key = 'consumption_tax'),
+  'expense/税费/system_expense',
+  '账本初始化时建好「系统分类」下的小分类「税费」（#835 追加）'
 );
 
 select throws_ok(

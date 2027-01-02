@@ -258,40 +258,50 @@ export const DialogButtons: Story = {
   },
 };
 
-const systemExpenseRoot = (
+const systemExpenseChild = (
   systemKey: "consumption_tax" | "discount" | "transfer_fee",
   name: string,
   iconName: string,
   index: number,
 ) => ({
-  children: [],
   created_at: "2026-01-01T00:00:00.000Z",
   icon_name: iconName,
-  id: `00000000-0000-4000-8000-00000000030${index}`,
+  id: `00000000-0000-4000-8000-00000000031${index}`,
   name,
-  parent_id: null,
-  sort_order: 99996 + index,
+  parent_id: "00000000-0000-4000-8000-000000000301",
+  sort_order: index * 10,
   system_key: systemKey,
   type: "expense" as const,
 });
 
 export const SystemExpense: Story = {
-  name: "系统分类集中放在最后，只读、不能排序（#835）",
+  name: "系统分类：税费、优惠抵扣、手续费，固定在最后（#835）",
   args: {
     categories: [
-      systemExpenseRoot("discount", "优惠抵扣", "coupon", 1),
       ...categories,
-      systemExpenseRoot("consumption_tax", "税费", "tax", 2),
-      systemExpenseRoot("transfer_fee", "手续费", "transfer-fee", 3),
+      {
+        children: [
+          systemExpenseChild("consumption_tax", "税费", "tax", 1),
+          systemExpenseChild("discount", "优惠抵扣", "coupon", 2),
+          systemExpenseChild("transfer_fee", "手续费", "transfer-fee", 3),
+        ],
+        created_at: "2026-01-01T00:00:00.000Z",
+        icon_name: "bill",
+        id: "00000000-0000-4000-8000-000000000301",
+        name: "系统分类",
+        parent_id: null,
+        sort_order: 99999,
+        system_key: "system_expense" as const,
+        type: "expense" as const,
+      },
     ],
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "展开系统分类" }));
+    await expect(canvas.getByText("优惠抵扣")).toBeVisible();
     await expect(
-      canvas.getByRole("heading", { name: "系统分类" }),
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "调整税费排序" }),
+      canvas.queryByRole("button", { name: "调整系统分类排序" }),
     ).not.toBeInTheDocument();
   },
 };
