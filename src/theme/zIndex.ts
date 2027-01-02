@@ -5,6 +5,8 @@ export const appZIndex = {
   dropdown: 1520,
   snackbar: 1580,
   tooltip: 1600,
+  // 切换语言的幕布盖住一切，直到新语言的页面出来。
+  localeSwitchCurtain: 1700,
 } as const;
 
 // 金额键盘以 Drawer 形式弹出，且可能在账户编辑等 Dialog 场景内触发，

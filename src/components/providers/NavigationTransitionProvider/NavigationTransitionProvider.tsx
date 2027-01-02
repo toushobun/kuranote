@@ -402,7 +402,7 @@ export function elementCenter(element: Element): NavigationOrigin {
 }
 
 /** 圆形展开的圆心：手指 / 鼠标点下的位置；键盘触发等没有位置时用元素中心。 */
-function clickOrigin(event: MouseEvent): NavigationOrigin | undefined {
+export function clickOrigin(event: MouseEvent): NavigationOrigin | undefined {
   if (event.detail > 0 && (event.clientX !== 0 || event.clientY !== 0))
     return { x: event.clientX, y: event.clientY };
   return event.currentTarget instanceof Element
