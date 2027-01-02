@@ -401,6 +401,15 @@ export function elementCenter(element: Element): NavigationOrigin {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
+/** 圆形展开的圆心：手指 / 鼠标点下的位置；键盘触发等没有位置时用元素中心。 */
+function clickOrigin(event: MouseEvent): NavigationOrigin | undefined {
+  if (event.detail > 0 && (event.clientX !== 0 || event.clientY !== 0))
+    return { x: event.clientX, y: event.clientY };
+  return event.currentTarget instanceof Element
+    ? elementCenter(event.currentTarget)
+    : undefined;
+}
+
 /** 未被取消、无修饰键的普通左键点击（含触屏点按）。 */
 export function isPlainLeftClick(event: MouseEvent) {
   return (
@@ -426,10 +435,7 @@ export function useNavigationTransitionClick(
   return useCallback(
     (event: MouseEvent) => {
       if (!start || !isPlainLeftClick(event)) return false;
-      const origin =
-        direction === "expand" && event.currentTarget instanceof Element
-          ? elementCenter(event.currentTarget)
-          : undefined;
+      const origin = direction === "expand" ? clickOrigin(event) : undefined;
       if (!start(href, direction, origin, replace ? { replace } : undefined))
         return false;
       event.preventDefault();

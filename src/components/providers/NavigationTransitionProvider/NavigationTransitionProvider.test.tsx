@@ -468,6 +468,22 @@ describe("useNavigationTransitionClick", () => {
     const event = fireEvent.click(screen.getByRole("link", { name: "目标" }));
     expect(event).toBe(true);
   });
+
+  it("圆形展开从点下的位置开始；没有点击位置（键盘）时用元素中心", () => {
+    renderWithProvider("/recurring", "expand");
+    const link = screen.getByRole("link", { name: "目标" });
+    const root = document.documentElement;
+
+    fireEvent.click(link, { clientX: 120, clientY: 340, detail: 1 });
+    expect(root.style.getPropertyValue("--navigation-origin-x")).toBe("120px");
+    expect(root.style.getPropertyValue("--navigation-origin-y")).toBe("340px");
+
+    link.getBoundingClientRect = () =>
+      ({ height: 20, left: 10, top: 30, width: 40 }) as DOMRect;
+    fireEvent.click(link, { detail: 0 });
+    expect(root.style.getPropertyValue("--navigation-origin-x")).toBe("30px");
+    expect(root.style.getPropertyValue("--navigation-origin-y")).toBe("40px");
+  });
 });
 
 describe("navigationTransitionStyles", () => {
