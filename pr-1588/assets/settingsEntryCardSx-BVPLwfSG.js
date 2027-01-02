@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./theme-DrcbLtFT.js";var r,i=e((()=>{t(),r={borderRadius:`${n.radius.md}px`,boxShadow:`none`,overflow:`hidden`,p:0}}));export{r as n,i as t};
