@@ -21,6 +21,23 @@ describe("DashboardMonthSummaryCard", () => {
     expect(screen.getByText("¥2,580")).toBeTruthy();
   });
 
+  it("点账户整行进入账户详情页，返回回首页", () => {
+    render(
+      <DashboardMonthSummaryCard
+        accounts={[createDashboardAccountSummary()]}
+        hasLedger
+        monthLabel="2026年5月"
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: /现金钱包/ });
+    const href = new URL(link.getAttribute("href") ?? "", "http://localhost");
+    expect(href.pathname).toBe(
+      `/accounts/${createDashboardAccountSummary().id}`,
+    );
+    expect(href.searchParams.get("returnTo")).toBe("/dashboard");
+  });
+
   it("每个账户显示对应的账户类型图标", () => {
     const { container } = render(
       <DashboardMonthSummaryCard

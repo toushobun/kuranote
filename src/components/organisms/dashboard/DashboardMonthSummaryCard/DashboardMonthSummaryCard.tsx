@@ -4,14 +4,21 @@ import Typography from "@mui/material/Typography";
 import type { MouseEvent } from "react";
 
 import { AccountTypeIcon } from "atoms/accounts/AccountTypeIcon/AccountTypeIcon";
+import {
+  NavigationFeedbackLink,
+  navigationPressBleedVar,
+} from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { PrimaryActionButton } from "atoms/ui/PrimaryActionButton/PrimaryActionButton";
 import { primaryActionButtonNoHoverBrightenSx } from "atoms/ui/PrimaryActionButton/primaryActionButtonSx";
+import { accountDetailHref, routePaths } from "config/paths";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 import type { DashboardAccountSummary } from "types/dashboard";
 import { formatAmount } from "utils/accounts";
 import { translate } from "i18n/translate";
+
+const cardPaddingX = 1.5;
 
 type DashboardMonthSummaryCardProps = {
   accounts: DashboardAccountSummary[];
@@ -32,7 +39,9 @@ export function DashboardMonthSummaryCard({
       sx={{
         borderRadius: `${designTokens.radius.lg}px`,
         overflow: "hidden",
-        p: 1.5,
+        p: cardPaddingX,
+        // 账户行按下颜色左右贴到卡片边缘。
+        [navigationPressBleedVar]: `${cardPaddingX * 8}px`,
       }}
     >
       <Stack spacing={1.1}>
@@ -59,15 +68,19 @@ export function DashboardMonthSummaryCard({
         ) : accounts.length > 0 ? (
           <Stack spacing={0}>
             {accounts.map((account) => (
-              <Stack
-                direction="row"
+              <NavigationFeedbackLink
+                href={accountDetailHref(account.id, routePaths.dashboard)}
                 key={account.id}
-                spacing={1.1}
                 sx={{
                   alignItems: "center",
                   borderTop: userThemeCardBorder,
+                  display: "flex",
+                  gap: 1.1,
+                  justifyContent: "flex-start",
                   minHeight: 40,
                   py: 0.75,
+                  textAlign: "left",
+                  width: "100%",
                 }}
               >
                 <AccountTypeIcon fontSize="medium" type={account.type} />
@@ -87,7 +100,7 @@ export function DashboardMonthSummaryCard({
                 >
                   {formatAmount(account.balance, account.currency)}
                 </Typography>
-              </Stack>
+              </NavigationFeedbackLink>
             ))}
           </Stack>
         ) : (
