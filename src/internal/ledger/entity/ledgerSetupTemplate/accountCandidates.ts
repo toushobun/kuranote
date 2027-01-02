@@ -10,7 +10,7 @@ export const ledgerSetupAccountCandidates: Record<
 > = {
   jp: {
     get cash() {
-      return [translate("ledgerSetup.template.cashAccount.jp")];
+      return [translate("ledgerSetupTemplate.cashAccount.jp")];
     },
     bank: [
       "三菱UFJ銀行",
@@ -53,7 +53,7 @@ export const ledgerSetupAccountCandidates: Record<
   },
   cn: {
     get cash() {
-      return [translate("ledgerSetup.template.cashAccount.cn")];
+      return [translate("ledgerSetupTemplate.cashAccount.cn")];
     },
     bank: [
       "工商银行",

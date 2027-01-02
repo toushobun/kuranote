@@ -5,7 +5,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "supermarket",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.supermarket");
+      return translate("ledgerSetupTemplate.merchantTags.supermarket");
     },
     icon: "supermarket",
     sortOrder: 0,
@@ -14,7 +14,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "convenience_store",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.convenience_store");
+      return translate("ledgerSetupTemplate.merchantTags.convenience_store");
     },
     icon: "convenience-store",
     sortOrder: 1,
@@ -23,7 +23,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "restaurant",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.restaurant");
+      return translate("ledgerSetupTemplate.merchantTags.restaurant");
     },
     icon: "dining",
     sortOrder: 2,
@@ -32,7 +32,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "shopping",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.shopping");
+      return translate("ledgerSetupTemplate.merchantTags.shopping");
     },
     icon: "shopping-bag",
     sortOrder: 3,
@@ -41,7 +41,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "department_store",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.department_store");
+      return translate("ledgerSetupTemplate.merchantTags.department_store");
     },
     icon: "department-store",
     sortOrder: 4,
@@ -50,7 +50,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "transport",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.transport");
+      return translate("ledgerSetupTemplate.merchantTags.transport");
     },
     icon: "train",
     sortOrder: 5,
@@ -59,7 +59,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "travel",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.travel");
+      return translate("ledgerSetupTemplate.merchantTags.travel");
     },
     icon: "hotel",
     sortOrder: 6,
@@ -68,7 +68,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "entertainment",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.entertainment");
+      return translate("ledgerSetupTemplate.merchantTags.entertainment");
     },
     icon: "group-entertainment",
     sortOrder: 7,
@@ -77,7 +77,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "living_expenses",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.living_expenses");
+      return translate("ledgerSetupTemplate.merchantTags.living_expenses");
     },
     icon: "bill",
     sortOrder: 8,
@@ -86,7 +86,7 @@ export const ledgerSetupMerchantTags = [
   {
     key: "public_service",
     get name() {
-      return translate("ledgerSetup.template.merchantTags.public_service");
+      return translate("ledgerSetupTemplate.merchantTags.public_service");
     },
     icon: "tax",
     sortOrder: 9,
