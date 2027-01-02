@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./imageCompression-BKszx5xB.js";async function r(e,t=512){let{blob:r}=await n(e,{fallbackMimeType:`image/jpeg`,maxDimension:t,mimeType:`image/webp`,quality:.85});return r}var i=e((()=>{t()}));export{i as n,r as t};
