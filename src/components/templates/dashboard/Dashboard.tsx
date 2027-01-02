@@ -10,15 +10,14 @@ import Box from "@mui/material/Box";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent, ReactNode } from "react";
 
 import { IconBadge } from "atoms/ui/IconBadge";
+import { NavigationFeedbackLink } from "atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink";
 import { routePaths, transactionsNewEntryHref } from "config/paths";
 import { ReceiptPhotoFileInput } from "atoms/ui/ReceiptPhotoFileInput";
 import { setPendingReceiptPhoto } from "utils/pendingReceiptPhoto";
-import { useNavigationTransitionClick } from "providers/NavigationTransitionProvider/NavigationTransitionProvider";
 import { translate } from "i18n/translate";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { MissingExchangeRateNote } from "molecules/transactions/MissingExchangeRateNote/MissingExchangeRateNote";
@@ -31,6 +30,7 @@ import { ListBatchDeleteScope } from "organisms/listSelection/ListBatchDeleteSco
 import { LedgerSetupContinueCard } from "organisms/ledgers/LedgerSetupContinueCard/LedgerSetupContinueCard";
 import { LedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/LedgerSetupWizardLauncher";
 import { useLedgerSetupWizardLauncher } from "organisms/ledgers/LedgerSetupWizardLauncher/useLedgerSetupWizardLauncher";
+import { rowPressColors } from "theme/actionHoverSx";
 import { designTokens } from "theme/theme";
 import { greetingFontFaceStyles } from "theme/greetingFontFace";
 import {
@@ -492,27 +492,6 @@ function DashboardSummaryPill({
   );
 }
 
-/** 首页快捷入口：点进去时有动画（#1444）。 */
-function QuickActionLink({
-  children,
-  href,
-}: {
-  children: ReactNode;
-  href: string;
-}) {
-  const push = useNavigationTransitionClick(href, "forward");
-  return (
-    <Box
-      component={Link}
-      href={href}
-      onClick={push}
-      sx={{ color: "inherit", textDecoration: "none" }}
-    >
-      {children}
-    </Box>
-  );
-}
-
 /** 首页的快捷入口（定期记账、拍照记账…）；加载画面里也直接显示。 */
 export function DashboardQuickActions({
   hasLedger,
@@ -617,9 +596,14 @@ export function DashboardQuickActions({
         );
 
         return action.href ? (
-          <QuickActionLink href={action.href} key={action.id}>
+          <NavigationFeedbackLink
+            direction="expand"
+            href={action.href}
+            key={action.id}
+            sx={quickActionLinkSx}
+          >
             {content}
-          </QuickActionLink>
+          </NavigationFeedbackLink>
         ) : action.onPhotoSelect ? (
           <Box component="label" key={action.id} sx={photoActionSx}>
             {content}
@@ -633,7 +617,23 @@ export function DashboardQuickActions({
   );
 }
 
-const photoActionSx = { cursor: "pointer", display: "block" };
+// 按下颜色叠在卡片上（NavigationFeedbackLink 对纸面子元素的处理），圆角跟卡片一致。
+const quickActionLinkSx = {
+  borderRadius: `${designTokens.radius.lg}px`,
+  color: "inherit",
+  display: "block",
+  textAlign: "center",
+} as const;
+
+// 拍照记账是选照片的 label：按下时同样在卡片上叠按下颜色。
+const photoActionSx = {
+  cursor: "pointer",
+  display: "block",
+  WebkitTapHighlightColor: "transparent",
+  "&:active > .MuiPaper-root": {
+    backgroundImage: `linear-gradient(${rowPressColors.pressed}, ${rowPressColors.pressed})`,
+  },
+};
 
 const quickActionBadgeSx = {
   "& .MuiBadge-badge": {
