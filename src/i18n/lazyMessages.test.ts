@@ -11,8 +11,8 @@ const loadMarker = "⟪load⟫";
 const phase = vi.hoisted(() => ({ loading: true }));
 
 vi.mock("./translate", async (importOriginal) => {
-  const { translate: actual } =
-    await importOriginal<typeof import("./translate")>();
+  const actualModule = await importOriginal<typeof import("./translate")>();
+  const actual = actualModule.translate;
   const mark = (value: unknown): unknown => {
     if (!phase.loading) return value;
     if (typeof value === "string") return `${loadMarker}${value}`;
@@ -30,6 +30,7 @@ vi.mock("./translate", async (importOriginal) => {
       mark(translateFunction(...args));
 
   return {
+    ...actualModule,
     translate: Object.assign(call(actual), {
       has: actual.has,
       markup: call(actual.markup),
