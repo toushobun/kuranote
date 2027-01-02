@@ -70,6 +70,9 @@ describe("RootLayoutShell", () => {
       (scriptNode as ReactElement<ScriptProps>).props.dangerouslySetInnerHTML,
     ).toEqual({ __html: embeddedPageInitScript });
     expect(headStyle.children).toContain(":root {");
+    expect(headStyle.children).toContain(
+      "html:lang(ja){--locale-sans-cjk-fonts:",
+    );
     expect(headStyle.children).toContain("--user-theme-page-bg:");
     expect(body.style?.background).toBeUndefined();
     expect(appRoot.id).toBe("app-root");

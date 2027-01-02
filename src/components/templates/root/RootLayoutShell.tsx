@@ -7,6 +7,7 @@ import { defaultLocale } from "i18n/locales";
 import { localeMessages } from "i18n/server/localeMessages";
 import { getRequestLocale } from "i18n/server/requestLocale";
 import { AppProviders } from "providers/AppProviders";
+import { localeFontFamilyCss } from "theme/typographyTokens";
 import { getUserThemeCssRule } from "theme/userThemeCssVariables";
 import { userThemeCookieName } from "theme/userThemeStorage";
 import { defaultUserThemeKey, isUserThemeKey } from "theme/userThemeTokens";
@@ -34,7 +35,7 @@ export async function RootLayoutShell({ children }: RootLayoutShellProps) {
     >
       <head>
         {/* Cookie 仅作为公开页面的首屏回退；受保护页面由 AppShell 的数据库主题规则覆盖。 */}
-        <style>{cssRule}</style>
+        <style>{cssRule + localeFontFamilyCss}</style>
         {/* 叠在记账页上的管理页（iframe）首屏前就隐藏底部导航。 */}
         <script dangerouslySetInnerHTML={{ __html: embeddedPageInitScript }} />
       </head>
