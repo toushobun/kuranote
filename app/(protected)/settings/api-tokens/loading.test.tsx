@@ -19,7 +19,9 @@ describe("SettingsApiTokensLoading", () => {
     ).toHaveAttribute("href", "/settings/profile");
     // 「生成」按钮直接显示，读取完成前不能点。
     expect(
-      within(container).getByText("生成").closest("[inert]"),
+      within(container)
+        .getByRole("button", { name: "生成", hidden: true })
+        .closest("[inert]"),
     ).not.toBeNull();
   });
 });

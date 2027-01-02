@@ -29,6 +29,7 @@ export function TransactionPageTopBar({
       <PageBackButton
         aria-label={translate("transactionUi.TransactionPageTopBar.close")}
         href={backHref}
+        variant="plain"
       />
       <Typography component="h1" variant="h5" sx={newTransactionTitleSx}>
         {title}

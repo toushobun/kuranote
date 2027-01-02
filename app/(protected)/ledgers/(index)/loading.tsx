@@ -4,14 +4,11 @@ import Stack from "@mui/material/Stack";
 
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { DataItemCard } from "atoms/ui/DataItemCard";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
 const ledgerLoadingRows = 4;
 
@@ -28,9 +25,7 @@ export default function LedgersLoadingPage() {
           action={
             // 新增账本打开向导需要页面就绪：直接显示同一按钮，读取完成前不能点
             <LoadingInert>
-              <CreateButton size="small" sx={settingsPageActionButtonSx}>
-                {translate("ledger.page.create")}
-              </CreateButton>
+              <CreateIconButton label={translate("ledger.page.create")} />
             </LoadingInert>
           }
           back={{

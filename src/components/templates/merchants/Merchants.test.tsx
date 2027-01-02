@@ -132,10 +132,7 @@ describe("MerchantsTemplate", () => {
     });
 
     expect(createLink).not.toHaveAttribute("href");
-    expect(createLink).toHaveClass("MuiButton-sizeSmall");
-    expect(
-      Number.parseFloat(getComputedStyle(createLink).borderRadius),
-    ).toBeGreaterThan(100);
+    expect(getComputedStyle(createLink).borderRadius).toBe("50%");
     expect(
       within(container).getByTestId("settings-page-background"),
     ).toBeInTheDocument();

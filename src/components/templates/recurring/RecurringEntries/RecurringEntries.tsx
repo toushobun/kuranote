@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { DataItemCard, dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { DataItemCardList } from "atoms/ui/DataItemCardList";
 import { EntityAvatar } from "atoms/ui/EntityAvatar/EntityAvatar";
@@ -30,10 +30,7 @@ import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLay
 import { RecurringPendingRow } from "organisms/recurring/RecurringPendingRow";
 import { useQueuedRecurringOccurrenceKeys } from "organisms/recurring/useQueuedRecurringOccurrences";
 import { useConfirmDialog } from "providers/ConfirmDialogProvider/ConfirmDialogProvider";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import type { ActionState } from "types/actions";
 import { formatAmount } from "utils/accounts";
 import {
@@ -298,12 +295,9 @@ const pendingCardSx = {
 /** 定期记账列表右上角的「新增」；加载画面里也直接显示。 */
 export function RecurringCreateButton() {
   return (
-    <CreateButton
+    <CreateIconButton
+      label={translate("recurring.create")}
       href={routePaths.recurringNew}
-      size="small"
-      sx={settingsPageActionButtonSx}
-    >
-      {translate("recurring.create")}
-    </CreateButton>
+    />
   );
 }

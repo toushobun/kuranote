@@ -213,6 +213,7 @@ Review（包括 review 他人 PR、自查 diff、处理 review 意见）的核�
 - 按钮有按下反馈（约 0.97 缩放、轻微加深、约 120ms），动效尊重 `prefers-reduced-motion`。
 - 请求开始立即锁定；持续 150ms 才显示处理中转圈；一旦显示至少保持 400ms。这些值统一放在 `designTokens.motion.actionButton`，不要在业务层复制计时器。
 - 点了立即生效的设置（开关、主题、单选 / 多选选项、选择器列数等）统一用 `src/lib/react/useInstantSetting.ts`：点下立即显示新值，保存中同组选项不变灰、只是不响应，也不在控件上加转圈；每次保存成功弹「保存成功」，失败撤回原值并弹失败原因（hook 返回的 `feedback` 交给 `OperationFeedback`）。不要用 `useActionState` / `startTransition` 提交这类设置。
+- 「我的」及各管理页的顶栏统一用 `SettingsPageLayout`（标题小字居中，两侧白色圆形按钮）：返回用 `PageBackButton`（默认圆形；`variant="plain"` 只给新增 / 编辑记账页顶栏），右侧「新增」用 `CreateIconButton`（加号圆钮，`label` 作为读屏名称），不要在顶栏放带文字的大按钮。
 - 进入下一层页面的列表项 / 卡片统一用 `src/components/atoms/ui/NavigationFeedbackLink/NavigationFeedbackLink.tsx`：按下时整行 / 整张卡片叠与展开行相同的文字色 10% 状态层（`rowPressColors`，不用主题色、灰色波纹或内容变淡；列表有左右内边距时用 `navigationPressBleedVar` 让颜色贴到边缘），点击后新页从右推入、旧页向左退（`NavigationTransitionProvider`，View Transitions）。返回上一层用 `PageBackButton`（同一缓动曲线反向滑出）。底部导航切换、浏览器 / 手势返回不加推入动画；不要故意停顿，骨架照常显示。
 - 展开 / 收起、选择等不跳转的整行按钮：按下颜色要盖满整行（左右贴到卡片边缘，旁边有编辑 / 拖动等操作时连操作区一起），复用 `src/theme/actionHoverSx.ts` 的 `rowPressSx`（按钮本身就是整行）或 `rowPressWithinSx`（颜色画在整行容器上），搭配 `disableRipple`。颜色为文字色 10%（悬停 5%），按下立刻上色、松手淡出，不用灰色波纹、中性灰或主题色。
 - 新增交互时，逐一确认按下、处理中、完成、失败阶段的用户反馈是否明确；成功 / 失败提示仍按现有业务方式处理。

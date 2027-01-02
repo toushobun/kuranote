@@ -32,7 +32,7 @@ import {
   createLedgerSetupConfirmProgressFixture,
   createLedgerSetupProgressFixture,
 } from "test/mocks/ledgerSetup";
-import { designTokens, theme } from "theme/theme";
+import { theme } from "theme/theme";
 
 import { LedgersTemplate } from "./Ledgers";
 
@@ -123,11 +123,9 @@ describe("LedgersTemplate", () => {
       name: /新增账本/,
     });
 
-    expect(getComputedStyle(createButton).borderRadius).toBe(
-      `${designTokens.radius.full}px`,
-    );
-    expect(getComputedStyle(createButton).fontWeight).toBe("700");
-    expect(getComputedStyle(createButton).minHeight).toBe("40px");
+    // 顶栏右侧是白色圆形加号按钮
+    expect(getComputedStyle(createButton).borderRadius).toBe("50%");
+    expect(getComputedStyle(createButton).width).toBe("40px");
   });
 
   it("点击「新增账本」打开创建账本向导", async () => {

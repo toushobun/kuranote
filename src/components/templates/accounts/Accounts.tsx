@@ -4,7 +4,7 @@ import Chip from "@mui/material/Chip";
 import Stack from "@mui/material/Stack";
 import { useMemo, useState } from "react";
 
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
 import { translatedMessages } from "i18n/translatedMessages";
 import { accountsListHref, listViewParams, routePaths } from "config/paths";
@@ -14,10 +14,7 @@ import { SuccessFeedbackDialog } from "molecules/ui/OperationFeedbackDialogs";
 import { AccountList } from "organisms/accounts/AccountList/AccountList";
 import { AccountSummaryCard } from "organisms/accounts/AccountSummaryCard/AccountSummaryCard";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import {
   accountTypeOptions,
@@ -143,13 +140,10 @@ export function AccountsTemplate({
 /** 账户管理页右上角的「新增账户」；加载画面里也直接显示。 */
 export function AccountCreateButton() {
   return (
-    <CreateButton
+    <CreateIconButton
+      label={translate("account.page.create")}
       href={routePaths.accountsNew}
-      size="small"
-      sx={settingsPageActionButtonSx}
-    >
-      {translate("account.page.create")}
-    </CreateButton>
+    />
   );
 }
 

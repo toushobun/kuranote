@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { LoadingInert } from "atoms/ui/LoadingInert/LoadingInert";
 import { translate } from "i18n/translate";
@@ -9,10 +9,7 @@ import { routePaths } from "config/paths";
 import { FlowTypeTabs } from "molecules/transactions/FlowTypeTabs/FlowTypeTabs";
 import { ExpandableGroupCardListSkeleton } from "molecules/ui/ExpandableGroupCard/ExpandableGroupCardSkeleton";
 import { ListSearchField } from "molecules/ui/ListSearchField/ListSearchField";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
 export default function CategoriesLoadingPage() {
   const searchPlaceholder = translate("category.search.placeholder", {
@@ -30,9 +27,7 @@ export default function CategoriesLoadingPage() {
           action={
             // 已知的按钮、切换与搜索框直接显示（读取完成前不能操作），只有列表用骨架。
             <LoadingInert>
-              <CreateButton size="small" sx={settingsPageActionButtonSx}>
-                {translate("category.create.title")}
-              </CreateButton>
+              <CreateIconButton label={translate("category.create.title")} />
             </LoadingInert>
           }
           back={{
