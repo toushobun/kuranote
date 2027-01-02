@@ -2,18 +2,14 @@ import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { unstable_rethrow } from "next/navigation";
 
 import { transactionResultValues } from "config/paths";
-import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import {
-  loadStep4TransactionGroupItems,
-  loadStep4TransactionGroupPage,
   loadStep4TransactionGroupView,
   loadTransactionFilterOptions,
   loadTransactionMerchantTotal,
 } from "internal/transaction/adapter/next/loadTransactionViews";
-import {
-  TransactionsTemplate,
-  type TransactionSaveResult,
-} from "templates/transactions/Transactions";
+import { transactionsPageActions } from "./transactionsPageActions";
+import type { TransactionSaveResult } from "templates/transactions/Transactions";
+import { TransactionsCachedView } from "templates/transactions/TransactionsCachedPage";
 import { parseTransactionListDisplaySettings } from "templates/transactions/transactionListUrl";
 import {
   emptyTransactionFilterOptions,
@@ -67,21 +63,22 @@ export default async function TransactionsPage({
   }
 
   return (
-    <TransactionsTemplate
-      deleteTransactionsAction={voidTransactions}
-      errorMessage={loadErrorMessage}
-      filterOptions={filterOptions}
-      initialFilters={filters}
-      initialMerchantTotal={merchantTotal}
-      loadFilteredGroupItemsAction={loadStep4TransactionGroupItems}
-      loadFilteredGroupsAction={loadStep4TransactionGroupPage}
-      loadGroupViewAction={loadStep4TransactionGroupView}
-      loadMerchantTotalAction={loadTransactionMerchantTotal}
-      returnTo={returnTo}
-      saveResult={getTransactionSaveResult(
-        typeof params.result === "string" ? params.result : undefined,
-      )}
-      timeGroupView={timeGroupView}
+    <TransactionsCachedView
+      cacheable={loadErrorMessage === null}
+      data={{
+        errorMessage: loadErrorMessage,
+        filterOptions,
+        initialFilters: filters,
+        initialMerchantTotal: merchantTotal,
+        returnTo,
+        timeGroupView,
+      }}
+      staticProps={{
+        ...transactionsPageActions,
+        saveResult: getTransactionSaveResult(
+          typeof params.result === "string" ? params.result : undefined,
+        ),
+      }}
     />
   );
 }

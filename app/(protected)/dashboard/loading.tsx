@@ -6,6 +6,9 @@ import { LoadingFade } from "atoms/ui/LoadingFade/LoadingFade";
 import { SectionCard } from "molecules/ui/SectionCard";
 import { DashboardRecentTransactionsHeader } from "organisms/dashboard/DashboardRecentTransactions/DashboardRecentTransactions";
 import { DashboardQuickActions } from "templates/dashboard/Dashboard";
+import { DashboardCachedFallback } from "templates/dashboard/DashboardCachedPage";
+import { ledgerSetupWizardLauncherActions } from "internal/ledger/adapter/next/ledgerSetupWizardLauncherActions";
+import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import { DashboardWordmark } from "templates/dashboard/DashboardWordmark";
 import {
   dashboardContentFrameSx,
@@ -15,7 +18,21 @@ import { designTokens } from "theme/theme";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 import { translate } from "i18n/translate";
 
+// 有上次的首页数据就先显示它（#1171 本地缓存），没有才显示骨架。
 export default function DashboardLoadingPage() {
+  return (
+    <DashboardCachedFallback
+      staticProps={{
+        deleteTransactionsAction: voidTransactions,
+        setupWizardActions: ledgerSetupWizardLauncherActions,
+      }}
+    >
+      <DashboardLoadingSkeleton />
+    </DashboardCachedFallback>
+  );
+}
+
+function DashboardLoadingSkeleton() {
   return (
     <LoadingFade>
       <SectionCard

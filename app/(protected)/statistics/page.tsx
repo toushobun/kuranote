@@ -1,6 +1,6 @@
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { loadStatisticsView } from "internal/statistics/adapter/next/loadStatisticsViews";
-import { StatisticsTemplate } from "templates/statistics/Statistics";
+import { StatisticsCachedView } from "templates/statistics/StatisticsCachedPage";
 import { parseStatisticsViewParams } from "templates/statistics/statisticsUrl";
 
 export default async function StatisticsRoute({
@@ -19,10 +19,9 @@ export default async function StatisticsRoute({
   const { flow, ranking } = parseStatisticsViewParams(params);
 
   return (
-    <StatisticsTemplate
-      {...view}
-      initialFlowType={flow}
-      initialRankingKind={ranking}
+    <StatisticsCachedView
+      data={{ ...view, initialFlowType: flow, initialRankingKind: ranking }}
+      staticProps={{}}
     />
   );
 }

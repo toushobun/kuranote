@@ -4,7 +4,7 @@ import { loadRecurringReminders } from "internal/recurring/adapter/next/loadRecu
 import { loadDashboardView } from "internal/statistics/adapter/next/loadStatisticsViews";
 import { voidTransactions } from "internal/transaction/adapter/next/actions";
 import { loadHomeGreetingContext } from "internal/user/adapter/next/loadHomeGreetingContext";
-import { DashboardTemplate } from "templates/dashboard/Dashboard";
+import { DashboardCachedView } from "templates/dashboard/DashboardCachedPage";
 
 export default async function DashboardPage() {
   const [data, greeting, recurringReminders] = await Promise.all([
@@ -17,13 +17,13 @@ export default async function DashboardPage() {
     data.hasLedger === false ? await loadLedgerSetupInProgressSummary() : null;
 
   return (
-    <DashboardTemplate
-      data={data}
-      deleteTransactionsAction={voidTransactions}
-      greeting={greeting}
-      recurringReminders={recurringReminders}
-      setupInProgress={setupInProgress}
-      setupWizardActions={ledgerSetupWizardLauncherActions}
+    <DashboardCachedView
+      cacheable={data.hasLedger !== false}
+      data={{ data, greeting, recurringReminders, setupInProgress }}
+      staticProps={{
+        deleteTransactionsAction: voidTransactions,
+        setupWizardActions: ledgerSetupWizardLauncherActions,
+      }}
     />
   );
 }

@@ -38,6 +38,7 @@ export const appUi = {
   newLoading: {
     loading: "Preparing the new merchant page, please wait.",
   },
+  pageRefreshing: "Updating",
   dashboardLoading: {
     loading: "Loading",
   },

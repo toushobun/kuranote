@@ -38,6 +38,7 @@ export const appUi = {
   newLoading: {
     loading: "お店の追加ページを準備中です。しばらくお待ちください。",
   },
+  pageRefreshing: "最新の情報を取得中",
   dashboardLoading: {
     loading: "データを読み込み中",
   },

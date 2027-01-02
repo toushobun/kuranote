@@ -8,6 +8,12 @@ const mocks = vi.hoisted(() => ({
   scheduleRecurringAutoEntries: vi.fn(),
   ProtectedLayoutShell: vi.fn(() => null),
   TransactionSaveQueueProvider: vi.fn(() => null),
+  PageCacheScopeProvider: vi.fn(() => null),
+}));
+
+vi.mock("lib/pageCache/PageCacheScope", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lib/pageCache/PageCacheScope")>()),
+  PageCacheScopeProvider: mocks.PageCacheScopeProvider,
 }));
 
 vi.mock("internal/ledger/adapter/next/currentLedger", () => ({
@@ -34,8 +40,14 @@ import { defaultPickerPreferences } from "internal/user";
 import { LocaleCookieSync } from "organisms/settings/LocaleSettings/LocaleCookieSync";
 import ProtectedLayout from "./layout";
 
-function getShell(result: ReactElement<Record<string, unknown>>) {
+function getCacheScope(result: ReactElement<Record<string, unknown>>) {
   return result.props.children as ReactElement<Record<string, unknown>>;
+}
+
+function getShell(result: ReactElement<Record<string, unknown>>) {
+  return getCacheScope(result).props.children as ReactElement<
+    Record<string, unknown>
+  >;
 }
 
 describe("ProtectedLayout", () => {
@@ -45,6 +57,7 @@ describe("ProtectedLayout", () => {
       currentLedger: { currentUserRole: "owner", id: "ledger-1" },
       email: "user@example.com",
       themeKey: "emeraldMorning",
+      userId: "user-1",
       transactionColorScheme: "expense_red_income_green",
       pickerPreferences: {
         merchantPickerColumns: 6,
@@ -65,6 +78,8 @@ describe("ProtectedLayout", () => {
     expect(mocks.scheduleRecurringAutoEntries).toHaveBeenCalledWith("ledger-1");
     expect(result.type).toBe(mocks.TransactionSaveQueueProvider);
     expect(result.props.ledgerId).toBe("ledger-1");
+    // 页面本地缓存按账号 + 账本分开（#1171）。
+    expect(getCacheScope(result).props.scope).toBe("user-1:ledger-1");
     const shell = getShell(result);
     expect(shell.type).toBe(mocks.ProtectedLayoutShell);
     expect(shell.props).toMatchObject({
@@ -92,6 +107,7 @@ describe("ProtectedLayout", () => {
     })) as ReactElement<Record<string, unknown>>;
 
     expect(result.props.ledgerId).toBeNull();
+    expect(getCacheScope(result).props.scope).toBeNull();
     const shell = getShell(result);
     expect(shell.props.themeKey).toBe("amberWarmth");
     expect(shell.props.transactionColorScheme).toBe("expense_green_income_red");

@@ -32,11 +32,17 @@ vi.mock(
 vi.mock("internal/transaction/adapter/next/actions", () => ({
   voidTransactions: mocks.voidTransactions,
 }));
-vi.mock("templates/dashboard/Dashboard", () => ({
-  DashboardTemplate: mocks.DashboardTemplate,
+vi.mock("templates/dashboard/DashboardCachedPage", () => ({
+  DashboardCachedView: mocks.DashboardTemplate,
 }));
 
 import DashboardPage from "./page";
+
+type CachedViewProps = {
+  cacheable: boolean;
+  data: Record<string, unknown>;
+  staticProps: Record<string, unknown>;
+};
 
 const greeting = {
   enabled: true,
@@ -60,20 +66,22 @@ describe("DashboardPage", () => {
     const data = { hasLedger: false };
     mocks.loadDashboardView.mockResolvedValue(data);
 
-    const element = (await DashboardPage()) as ReactElement<{
-      data: unknown;
-      setupInProgress: unknown;
-      setupWizardActions: unknown;
-    }>;
+    const element = (await DashboardPage()) as ReactElement<CachedViewProps>;
 
     expect(mocks.loadLedgerSetupInProgressSummary).toHaveBeenCalledTimes(1);
     expect(element.props).toEqual({
-      data,
-      deleteTransactionsAction: mocks.voidTransactions,
-      greeting,
-      recurringReminders: [],
-      setupInProgress: { name: "我们家", step: 2 },
-      setupWizardActions: mocks.launcherActions,
+      // 没有账本时不存本地缓存（#1171）。
+      cacheable: false,
+      data: {
+        data,
+        greeting,
+        recurringReminders: [],
+        setupInProgress: { name: "我们家", step: 2 },
+      },
+      staticProps: {
+        deleteTransactionsAction: mocks.voidTransactions,
+        setupWizardActions: mocks.launcherActions,
+      },
     });
   });
 
@@ -81,12 +89,11 @@ describe("DashboardPage", () => {
     const data = { hasLedger: true };
     mocks.loadDashboardView.mockResolvedValue(data);
 
-    const element = (await DashboardPage()) as ReactElement<{
-      setupInProgress: unknown;
-    }>;
+    const element = (await DashboardPage()) as ReactElement<CachedViewProps>;
 
     expect(mocks.loadLedgerSetupInProgressSummary).not.toHaveBeenCalled();
-    expect(element.props.setupInProgress).toBeNull();
+    expect(element.props.cacheable).toBe(true);
+    expect(element.props.data.setupInProgress).toBeNull();
   });
 
   it("把到期待记的定期记账传给首页", async () => {
@@ -94,10 +101,8 @@ describe("DashboardPage", () => {
     mocks.loadDashboardView.mockResolvedValue({ hasLedger: true });
     mocks.loadRecurringReminders.mockResolvedValue(reminders);
 
-    const element = (await DashboardPage()) as ReactElement<{
-      recurringReminders: unknown;
-    }>;
+    const element = (await DashboardPage()) as ReactElement<CachedViewProps>;
 
-    expect(element.props.recurringReminders).toBe(reminders);
+    expect(element.props.data.recurringReminders).toBe(reminders);
   });
 });

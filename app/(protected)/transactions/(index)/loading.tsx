@@ -10,8 +10,22 @@ import {
   transactionPageFrameSx,
 } from "templates/transactions/transactionsPageLayout";
 import { translate } from "i18n/translate";
+import { TransactionsCachedFallback } from "templates/transactions/TransactionsCachedPage";
 
+import { transactionsPageActions } from "./transactionsPageActions";
+
+// 有上次的明细数据就先显示它（#1171 本地缓存），没有才显示骨架。
 export default function TransactionsLoadingPage() {
+  return (
+    <TransactionsCachedFallback
+      staticProps={{ ...transactionsPageActions, saveResult: null }}
+    >
+      <TransactionsLoadingSkeleton />
+    </TransactionsCachedFallback>
+  );
+}
+
+function TransactionsLoadingSkeleton() {
   return (
     <LoadingFade>
       <Box
