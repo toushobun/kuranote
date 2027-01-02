@@ -12,6 +12,13 @@ export const enabledLocales: readonly AppLocale[] = appLocales;
 /** 当前语言的 cookie；语言设置以数据库为准，cookie 是渲染时用的缓存。 */
 export const localeCookieName = "kuranote-locale";
 
+/** 格式化日期、数字时传给 Intl 的 locale。 */
+export const intlLocaleTags: Record<AppLocale, string> = {
+  "zh-CN": "zh-CN",
+  ja: "ja-JP",
+  en: "en-US",
+};
+
 /** 各语言用自己的文字写的名称，任何界面语言下都这样显示，方便看不懂当前语言的人找到自己的语言。 */
 export const localeNativeNames: Record<AppLocale, string> = {
   "zh-CN": "简体中文",

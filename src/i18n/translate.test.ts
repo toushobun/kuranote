@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { zhCNMessages } from "./messages/zh-CN";
-import { getCurrentLocale, setI18nRuntime, translate } from "./translate";
+import {
+  getCurrentLocale,
+  getIntlLocale,
+  setI18nRuntime,
+  translate,
+} from "./translate";
 
 describe("translate", () => {
   it("按 key 取简体中文文案", () => {
@@ -38,5 +43,13 @@ describe("按当前语言取字典", () => {
     setI18nRuntime({ getLocale: () => "en", getMessages: () => undefined });
 
     expect(translate("apiToken.title")).toBe("API 令牌");
+  });
+
+  it("日期、数字格式用当前语言对应的 Intl locale", () => {
+    expect(getIntlLocale()).toBe("zh-CN");
+
+    setI18nRuntime({ getLocale: () => "en", getMessages: () => undefined });
+
+    expect(getIntlLocale()).toBe("en-US");
   });
 });

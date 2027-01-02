@@ -1,4 +1,5 @@
 import type { StatisticsRankItem } from "types/statistics";
+import { getIntlLocale } from "i18n/translate";
 
 /** 环形图最多单独显示的分类数，其余合并为「其他」。 */
 export const statisticsShareSliceLimit = 5;
@@ -126,9 +127,9 @@ export function buildShareSlices(
   return slices;
 }
 
-/** 纵轴刻度的简短写法，例如 10000 → 1万。 */
+/** 纵轴刻度的简短写法，例如 10000 → 1万（英语 10K）。 */
 export function formatCompactAxisAmount(value: number) {
-  return new Intl.NumberFormat("zh-CN", {
+  return new Intl.NumberFormat(getIntlLocale(), {
     maximumFractionDigits: 1,
     notation: "compact",
   }).format(value);
