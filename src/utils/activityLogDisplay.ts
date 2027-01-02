@@ -277,31 +277,40 @@ export function groupActivityDays(
   return sections;
 }
 
-/** 操作人：定期记账自动记下的显示为「定期记账」（吉祥物头像）；经 API 令牌写入的名字后面标上「API」。 */
+/** 操作记录里显示的操作人；viaAi = 经 API 令牌（该成员的 AI）完成，名字后加「AI」小标。 */
+export type ActivityActor = ActivityMember & { viaAi: boolean };
+
+/** 操作人：定期记账自动记下的显示为「定期记账」（吉祥物头像）；经 API 令牌写入的标为 AI 代为操作。 */
 export function getActivityActor(
   members: Record<string, ActivityMember>,
   activity: Pick<
     LedgerActivity,
     "actorUserId" | "recurringAuto" | "viaApiToken"
   >,
-): ActivityMember | null {
+): ActivityActor | null {
   if (activity.recurringAuto) {
     return {
       avatarUrl: appMascotAvatarSrc,
       color: null,
       name: translate("activityLog.recurringActor"),
       userId: recurringActorSeed,
+      viaAi: false,
     };
   }
   const member = activity.actorUserId
     ? (members[activity.actorUserId] ?? null)
     : null;
-  return member && activity.viaApiToken
-    ? {
-        ...member,
-        name: translate("activityLog.apiTokenActor", { name: member.name }),
-      }
-    : member;
+  return member ? { ...member, viaAi: activity.viaApiToken } : null;
+}
+
+/** 读屏用的操作人名字（AI 代为操作时带上「AI」）。 */
+export function getActivityActorLabel(actor: ActivityActor | null) {
+  if (!actor) {
+    return translate("activityLog.unknownMember");
+  }
+  return actor.viaAi
+    ? translate("activityLog.apiTokenActor", { name: actor.name })
+    : actor.name;
 }
 
 const recurringActorSeed = "recurring-entry";

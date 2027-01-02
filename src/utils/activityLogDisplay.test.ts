@@ -24,6 +24,7 @@ import {
   formatActivityTime,
   activityTouchesRecords,
   getActivityActor,
+  getActivityActorLabel,
   getActivityBlockedReason,
   getActivityShape,
   getActivityTargetHeading,
@@ -37,21 +38,26 @@ import {
 } from "./activityLogDisplay";
 
 describe("操作记录显示", () => {
-  it("经 API 令牌写入的操作人名字后面标上 API；定期记账优先", () => {
+  it("经 API 令牌写入的操作人标为 AI 代为操作；定期记账优先", () => {
     const members = {
       "user-1": { avatarUrl: null, color: null, name: "鄧", userId: "user-1" },
     };
 
-    expect(
-      getActivityActor(
-        members,
-        ledgerActivity({ actorUserId: "user-1", viaApiToken: true }),
-      )?.name,
-    ).toBe("鄧（API）");
-    expect(
-      getActivityActor(members, ledgerActivity({ actorUserId: "user-1" }))
-        ?.name,
-    ).toBe("鄧");
+    const aiActor = getActivityActor(
+      members,
+      ledgerActivity({ actorUserId: "user-1", viaApiToken: true }),
+    );
+    expect(aiActor).toMatchObject({ name: "鄧", viaAi: true });
+    expect(getActivityActorLabel(aiActor)).toBe("鄧（AI）");
+    const handActor = getActivityActor(
+      members,
+      ledgerActivity({ actorUserId: "user-1" }),
+    );
+    expect(handActor).toMatchObject({ name: "鄧", viaAi: false });
+    expect(getActivityActorLabel(handActor)).toBe("鄧");
+    expect(getActivityActorLabel(null)).toBe(
+      translate("activityLog.unknownMember"),
+    );
     expect(
       getActivityActor(
         members,
@@ -64,6 +70,7 @@ describe("操作记录显示", () => {
     ).toMatchObject({
       avatarUrl: "/icons/icon-192.png",
       name: translate("activityLog.recurringActor"),
+      viaAi: false,
     });
   });
 

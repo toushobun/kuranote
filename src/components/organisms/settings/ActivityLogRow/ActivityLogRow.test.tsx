@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { translate } from "i18n/translate";
-import { activityMembers } from "test/activityLogFixtures";
+import { activityActor } from "test/activityLogFixtures";
 
 import { ActivityLogRow, type ActivityLogRowProps } from "./ActivityLogRow";
 
@@ -12,7 +12,7 @@ function renderRow(props: Partial<ActivityLogRowProps> = {}) {
   const onUndo = vi.fn();
   render(
     <ActivityLogRow
-      actor={activityMembers["user-a"]}
+      actor={activityActor()}
       actorUserId="user-a"
       canUndo
       onOpen={onOpen}
@@ -63,6 +63,15 @@ describe("ActivityLogRow", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByText(translate("activityLog.unknownMember")),
+    ).toBeInTheDocument();
+  });
+
+  it("AI 代为操作时名字后显示 AI 小标，读屏名字也带上 AI", () => {
+    renderRow({ actor: activityActor(true) });
+
+    expect(screen.getByText(translate("apiToken.aiBadge"))).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /鄧（AI） 修改了记录 全家/ }),
     ).toBeInTheDocument();
   });
 });

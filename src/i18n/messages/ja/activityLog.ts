@@ -23,7 +23,7 @@ export const activityLog = {
   retry: "再試行",
   unknownMember: "退出したメンバー",
   recurringActor: "定期記録",
-  apiTokenActor: "{name}（API）",
+  apiTokenActor: "{name}（AI）",
   recordCount: "{count} 件の記録",
   verbs: {
     create: "記録を追加",

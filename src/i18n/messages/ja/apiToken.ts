@@ -1,6 +1,7 @@
 import type { LocaleMessages } from "../../localeMessagesType";
 
 export const apiToken = {
+  aiBadge: "AI",
   backToProfile: "マイページに戻る",
   cancel: "キャンセル",
   canWrite: "記録可",

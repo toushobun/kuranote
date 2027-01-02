@@ -11,11 +11,15 @@ import Typography from "@mui/material/Typography";
 import { dataItemCardPadding } from "atoms/ui/DataItemCard";
 import { MemberAvatar } from "atoms/ui/MemberAvatar/MemberAvatar";
 import { translate } from "i18n/translate";
-import type { ActivityMember } from "internal/activityLog";
+import { ActivityActorName } from "organisms/settings/ActivityActorName/ActivityActorName";
 import { actionHoverInteractionSx } from "theme/actionHoverSx";
+import {
+  type ActivityActor,
+  getActivityActorLabel,
+} from "utils/activityLogDisplay";
 
 export type ActivityLogRowProps = {
-  actor: ActivityMember | null;
+  actor: ActivityActor | null;
   actorUserId: string | null;
   /** 显示「撤回」按钮（可撤回且当前用户能写记录）。 */
   canUndo: boolean;
@@ -39,7 +43,7 @@ export function ActivityLogRow({
   undone,
   verb,
 }: ActivityLogRowProps) {
-  const actorName = actor?.name ?? translate("activityLog.unknownMember");
+  const actorName = getActivityActorLabel(actor);
   return (
     <Stack direction="row" sx={{ alignItems: "center", position: "relative" }}>
       <ButtonBase
@@ -51,7 +55,7 @@ export function ActivityLogRow({
         <MemberAvatar
           avatarUrl={actor?.avatarUrl}
           color={actor?.color ?? null}
-          name={actorName}
+          name={actor?.name ?? actorName}
           seed={actor?.userId ?? actorUserId ?? actorName}
         />
         <Stack
@@ -59,10 +63,7 @@ export function ActivityLogRow({
           sx={{ flex: 1, minWidth: 0, opacity: undone ? 0.55 : 1 }}
         >
           <Typography component="span" noWrap>
-            <Box component="span" sx={{ fontWeight: 700 }}>
-              {actorName}
-            </Box>{" "}
-            {verb}
+            <ActivityActorName actor={actor} /> {verb}
           </Typography>
           <Typography
             component="span"

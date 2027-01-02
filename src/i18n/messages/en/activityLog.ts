@@ -22,7 +22,7 @@ export const activityLog = {
   retry: "Retry",
   unknownMember: "Former member",
   recurringActor: "Recurring",
-  apiTokenActor: "{name} (API)",
+  apiTokenActor: "{name} (AI)",
   recordCount: "{count} records",
   verbs: {
     create: "added a record",

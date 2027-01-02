@@ -38,9 +38,11 @@ export type TransactionImportSource = "excel" | "suishouji";
 export type TransactionRecordMeta = {
   createdAt: string;
   createdByName: string | null;
+  /** 经 API 令牌（成员的 AI）记下：名字后加「AI」小标。 */
+  createdViaApiToken: boolean;
   importSource: TransactionImportSource | null;
   /** 保存后没有再改过时为 null。 */
-  updated: { at: string; byName: string | null } | null;
+  updated: { at: string; byName: string | null; viaApiToken: boolean } | null;
 };
 
 export type TransactionRefundCandidate = {

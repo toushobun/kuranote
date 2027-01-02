@@ -44,7 +44,38 @@ export const SingleMember: Story = {
     meta: {
       ...recordMetaFixture,
       createdByName: null,
-      updated: { at: "2026-12-25T00:12:00.000Z", byName: null },
+      updated: {
+        at: "2026-12-25T00:12:00.000Z",
+        byName: null,
+        viaApiToken: false,
+      },
+    },
+  },
+};
+
+export const ViaAi: Story = {
+  name: "AI 代记，之后自己改过",
+  args: {
+    meta: {
+      ...recordMetaFixture,
+      createdViaApiToken: true,
+      updated: {
+        at: "2026-12-25T00:12:00.000Z",
+        byName: "鄧淞文",
+        viaApiToken: false,
+      },
+    },
+  },
+};
+
+export const ViaAiSingleMember: Story = {
+  name: "单人账本：AI 代记",
+  args: {
+    meta: {
+      ...recordMetaFixture,
+      createdByName: null,
+      createdViaApiToken: true,
+      updated: null,
     },
   },
 };

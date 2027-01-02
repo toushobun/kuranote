@@ -7,7 +7,7 @@ import { routePaths, transactionEditHref } from "config/paths";
 import type { LedgerActivity } from "internal/activityLog";
 import {
   activityLogNow,
-  activityMembers,
+  activityActor,
   activityNames,
   activityTarget,
   entityTarget,
@@ -23,7 +23,7 @@ function renderDrawer(activity: LedgerActivity, canUndo = true) {
   render(
     <ActivityLogDetailDrawer
       activity={activity}
-      actor={activityMembers["user-a"]}
+      actor={activityActor()}
       canUndo={canUndo}
       names={activityNames}
       now={activityLogNow}

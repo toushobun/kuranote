@@ -872,7 +872,7 @@ export function createSupabaseTransactionRepository(
       const { data, error } = await supabase
         .from("transaction_record")
         .select(
-          "id, type, transaction_at, merchant_id, note, created_by, created_at, updated_by, updated_at",
+          "id, type, transaction_at, merchant_id, note, created_by, created_at, created_via_api_token, updated_by, updated_at, updated_via_api_token",
         )
         .eq("id", transactionRecordId)
         .eq("ledger_id", ledgerId)
