@@ -22,6 +22,8 @@ export const account = {
     nameLabel: "Account name",
     namePlaceholder: "e.g. Wallet cash",
     typeLabel: "Account type",
+    cardLastDigitsLabel: "Card last 4 digits",
+    cardLastDigitsChip: "•••• {digits}",
     amountSection: "Amount",
     currencyLabel: "Currency",
     initialBalanceLabel: "Opening balance",

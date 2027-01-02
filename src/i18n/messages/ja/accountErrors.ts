@@ -34,6 +34,8 @@ export const accountErrors = {
     placeholderUnavailable:
       "選んだ招待待ちメンバーは引き継がれたか削除されました。名義人を選び直してください。",
     rateLoadFailed: "口座の為替レートを読み込めませんでした",
+    cardLastDigitsInvalid:
+      "カード番号下4桁は4桁の数字で、10件まで登録できます。",
     typeInvalid: "口座の種類が正しくありません。",
     updateFailed:
       "口座を更新できませんでした。しばらくしてからもう一度お試しください。",

@@ -58,6 +58,8 @@ export type AccountHolderOption = {
 export type Account = {
   icon_url?: string | null;
   website_url?: string | null;
+  /** 卡号后四位，拍照记账按小票上的卡号对应付款账户。 */
+  card_last_digits?: string[];
   id: string;
   name: string;
   type: AccountType;

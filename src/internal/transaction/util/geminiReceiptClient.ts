@@ -24,6 +24,7 @@ export type ReceiptAiRawResult = {
   }[];
   tax: number;
   paymentMethod: string | null;
+  cardLastDigits: string | null;
 };
 
 export type ReceiptAiClient = {
@@ -63,6 +64,7 @@ const responseSchema = {
       nullable: true,
       enum: [...receiptPaymentMethods],
     },
+    cardLastDigits: nullableString,
   },
   required: [
     "storeName",
@@ -73,6 +75,7 @@ const responseSchema = {
     "items",
     "tax",
     "paymentMethod",
+    "cardLastDigits",
   ],
 };
 
@@ -88,7 +91,8 @@ function buildPrompt(categoryNames: readonly string[]) {
 - category：从下面的分类里选最合适的序号，没有合适的写 0
 - tax：外税（「外税」「外8%」「外10%」等）合计，税込小票写 0。items 金额加 tax 应等于 total
 - paymentMethod：支付方式（${receiptPaymentMethods.join("/")}），看不出为 null
-不要输出会员号、卡号等其他信息。
+- cardLastDigits：卡号（会員番号、カード番号等，常印成「XXXX」遮住中间）的最后 4 位数字，没有为 null
+不要输出完整卡号、会员号等其他信息。
 
 分类：
 ${categories}`;

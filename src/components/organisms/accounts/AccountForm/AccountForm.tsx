@@ -14,6 +14,7 @@ import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import { accountErrorCodes, accountErrorMessages } from "internal/account";
 import { AccountHolderAvatarPicker } from "molecules/accounts/AccountHolderAvatarPicker/AccountHolderAvatarPicker";
+import { CardLastDigitsField } from "molecules/accounts/CardLastDigitsField/CardLastDigitsField";
 import { AccountTypePicker } from "molecules/accounts/AccountTypePicker/AccountTypePicker";
 import { PageFormActions } from "molecules/ui/PageFormActions/PageFormActions";
 import { SectionCard } from "molecules/ui/SectionCard";
@@ -154,6 +155,13 @@ export function AccountForm({
           onChange={form.setType}
           value={form.type}
         />
+        {form.type && form.type !== "cash" ? (
+          <CardLastDigitsField
+            name="cardLastDigits"
+            onChange={form.setCardLastDigits}
+            values={form.cardLastDigits}
+          />
+        ) : null}
       </AccountFormSection>
 
       <AccountFormSection title={translate("account.form.amountSection")}>

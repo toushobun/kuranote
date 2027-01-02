@@ -29,6 +29,7 @@ describe("Account form parser", () => {
     expect(parseCreateAccountForm(createFormData())).toEqual({
       ok: true,
       value: {
+        cardLastDigits: [],
         currency: "JPY",
         holderPlaceholderId: null,
         holderUserIds: [holderUserId],
@@ -36,6 +37,23 @@ describe("Account form parser", () => {
         name: "现金",
         type: "cash",
       },
+    });
+  });
+
+  it("卡号后四位去重读取，不是 4 位数字时拒绝", () => {
+    const formData = createFormData();
+    formData.append("cardLastDigits", "6337");
+    formData.append("cardLastDigits", "6337");
+    formData.append("cardLastDigits", "1024");
+    expect(parseCreateAccountForm(formData)).toEqual({
+      ok: true,
+      value: expect.objectContaining({ cardLastDigits: ["6337", "1024"] }),
+    });
+
+    formData.append("cardLastDigits", "12a4");
+    expect(parseCreateAccountForm(formData)).toEqual({
+      error: accountErrorCodes.cardLastDigitsInvalid,
+      ok: false,
     });
   });
 

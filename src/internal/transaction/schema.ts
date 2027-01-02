@@ -825,6 +825,11 @@ export const receiptAiRecognitionSchema = z.object({
   /** 外税合计（税込小票为 0）。 */
   tax: z.number().int(),
   paymentMethod: z.enum(receiptPaymentMethods).nullable(),
+  /** 卡号末尾 4 位（#1583，按它选付款账户）；没印为 null。 */
+  cardLastDigits: z
+    .string()
+    .regex(/^\d{4}$/)
+    .nullable(),
 });
 export type ReceiptAiRecognition = z.infer<typeof receiptAiRecognitionSchema>;
 
