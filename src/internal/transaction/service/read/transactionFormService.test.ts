@@ -960,6 +960,31 @@ describe("getNewTransactionView", () => {
     ).not.toHaveBeenCalled();
   });
 
+  it("停用的账户不在可选账户里，另外带出供定期记账显示名称（#1597）", async () => {
+    const dependencies = createDependencies(createRepository());
+    vi.mocked(
+      dependencies.accountQueryService.listTransactionOptionsWithHolders,
+    ).mockResolvedValue([
+      { currency: "JPY", holders: [], id: accountId, name: "现金" },
+      {
+        currency: "JPY",
+        holders: [],
+        id: targetAccountId,
+        is_disabled: true,
+        name: "旧卡",
+      },
+    ] as never);
+
+    const view = await getNewTransactionView(dependencies, currentLedger);
+
+    expect(view.accountOptions.map((account) => account.id)).toEqual([
+      accountId,
+    ]);
+    expect(view.disabledAccountOptions.map((account) => account.id)).toEqual([
+      targetAccountId,
+    ]);
+  });
+
   it.each([
     [true, true],
     [false, false],
@@ -1036,6 +1061,70 @@ describe("getEditTransactionEntryView", () => {
     expect(
       dependencies.accountQueryService.listTransactionOptions,
     ).not.toHaveBeenCalled();
+  });
+
+  it("记录用到的停用账户照常可选、可编辑，其他停用账户不出现（#1597）", async () => {
+    const dependencies = createDependencies(
+      createRepository({
+        findActiveRecord: vi.fn().mockResolvedValue({
+          created_at: "2026-06-04T01:00:00.000Z",
+          created_by: userId,
+          id: transactionRecordId,
+          merchant_id: merchantId,
+          note: null,
+          transaction_at: "2026-06-04T01:30:05.000Z",
+          type: "normal",
+        }),
+        listItems: vi.fn().mockResolvedValue([
+          {
+            account_id: accountId,
+            amount: "1200.00",
+            balance_delta: "-1200.00",
+            category_id: categoryId,
+            note: null,
+            transaction_record_id: transactionRecordId,
+          },
+        ]),
+        listPayments: vi.fn().mockResolvedValue([
+          {
+            account_id: accountId,
+            amount: "1200.00",
+            balance_delta: "-1200.00",
+            sort_order: 0,
+            transaction_record_id: transactionRecordId,
+          },
+        ]),
+      }),
+    );
+    vi.mocked(
+      dependencies.accountQueryService.listTransactionOptionsWithHolders,
+    ).mockResolvedValue([
+      {
+        currency: "JPY",
+        holders: [],
+        id: accountId,
+        is_disabled: true,
+        name: "现金",
+      },
+      {
+        currency: "JPY",
+        holders: [],
+        id: targetAccountId,
+        is_disabled: true,
+        name: "旧卡",
+      },
+    ] as never);
+
+    const view = await getEditTransactionEntryView(
+      dependencies,
+      currentLedger,
+      transactionRecordId,
+    );
+
+    expect(view?.editRestriction).toBeNull();
+    expect(view?.accountOptions.map((account) => account.id)).toEqual([
+      accountId,
+    ]);
   });
 
   it("记录不存在时返回 null", async () => {

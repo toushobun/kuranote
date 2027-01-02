@@ -6,6 +6,8 @@ export type AccountSummary = {
   card_last_digits?: string[];
   currency: string;
   id: string;
+  /** 停用的账户记账时不出现在账户选择里（#1597）。 */
+  is_disabled?: boolean;
   name: string;
   type?: AccountType;
 };

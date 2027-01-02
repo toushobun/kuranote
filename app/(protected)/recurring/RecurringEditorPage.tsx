@@ -20,6 +20,7 @@ import {
 import { ReceiptCreationProvider } from "organisms/transactions/ReceiptCreationProvider/ReceiptCreationProvider";
 import { TransactionIncomeLinksProvider } from "organisms/transactions/TransactionForm/TransactionIncomeLinksContext";
 import { RecurringEntryEditorTemplate } from "templates/recurring/RecurringEntryEditor/RecurringEntryEditor";
+import { accountOptionsForRecurring } from "utils/recurring/recurringAccountOptions";
 
 import { loadReceiptCreationView } from "../transactions/loadReceiptCreationView";
 
@@ -52,7 +53,7 @@ export async function RecurringEditorPage({
           deleteAction={deleteRecurringEntry}
           entry={entry}
           flow={{
-            accountOptions: view.accountOptions,
+            accountOptions: accountOptionsForRecurring(view, entry?.template),
             addPresetsAction: addMerchantPresets,
             categoryOptions: view.categoryOptions,
             frequentMerchants: view.frequentMerchants,

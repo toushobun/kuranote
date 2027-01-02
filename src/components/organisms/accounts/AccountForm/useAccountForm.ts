@@ -75,11 +75,13 @@ export function useAccountForm({
   );
   const [holderSelection, setHolderSelection] =
     useState<AccountHolderSelection>(editHolders?.selection ?? null);
+  const [isDisabled, setIsDisabled] = useState(account?.is_disabled ?? false);
   const [initialValues] = useState<AccountFormValues>(() => ({
     balance,
     cardLastDigits,
     currency,
     holderSelection,
+    isDisabled,
     name,
     type,
   }));
@@ -120,10 +122,12 @@ export function useAccountForm({
           cardLastDigits,
           currency,
           holderSelection,
+          isDisabled,
           name,
           type,
         },
       ),
+    isDisabled,
     name,
     placeholderOptions,
     preservedHolderOptions,
@@ -132,6 +136,7 @@ export function useAccountForm({
     setCardLastDigits,
     setCurrency,
     setHolderSelection,
+    setIsDisabled,
     setName,
     setType,
     type,

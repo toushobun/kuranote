@@ -9,6 +9,7 @@ export type {
 export {
   isCompleteRecurringTemplate,
   recurringDefaultAutoTime,
+  recurringTemplateReferences,
   recurringNameMaxLength,
 } from "internal/recurring/entity/recurringEntry";
 export {

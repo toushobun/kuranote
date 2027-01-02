@@ -170,3 +170,19 @@ export const MultipleHolders: Story = {
     ],
   },
 };
+
+export const WithDisabledAccount: Story = {
+  name: "含已停用的账户",
+  args: {
+    accounts: [
+      {
+        ...accounts[1]!,
+        id: "00000000-0000-4000-8000-000000000003",
+        is_disabled: true,
+        name: "旧楽天カード",
+        type: "credit_card",
+      },
+      ...accounts,
+    ],
+  },
+};

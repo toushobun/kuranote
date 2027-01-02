@@ -99,9 +99,14 @@ export const createAccountRequestSchema = accountFieldsSchema.extend({
   initialBalance: z.number().finite(),
 });
 
-export const updateAccountRequestSchema = accountFieldsSchema.extend(
-  accountBalanceAdjustmentSchema.shape,
-);
+export const updateAccountRequestSchema = accountFieldsSchema
+  .extend(accountBalanceAdjustmentSchema.shape)
+  .extend({
+    isDisabled: z.boolean().optional().openapi({
+      description:
+        "停用账户（true）或重新启用（false）：停用的账户记账时不出现在账户选择里，记录与余额不受影响；省略表示不改",
+    }),
+  });
 
 const accountHolderBaseSchema = z.object({
   display_name: z.string(),
@@ -137,6 +142,7 @@ const accountSchema = z.object({
   holders: z.array(accountHolderSchema),
   id: z.string().uuid(),
   initial_balance: moneyValueSchema,
+  is_disabled: z.boolean(),
   name: z.string(),
   sort_order: z.number(),
   type: z.enum(accountTypes),

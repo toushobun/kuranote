@@ -29,6 +29,8 @@ export type AccountData = AccountWebsiteDbFields & {
   id: string;
   initial_balance: number | string;
   is_archived: boolean;
+  /** 停用的账户记账时不显示（#1597）。 */
+  is_disabled: boolean;
   name: string;
   sort_order: number;
   type: AccountType;
@@ -127,6 +129,8 @@ export type CreateAccountInput = AccountWebsiteInput & {
 };
 
 export type UpdateAccountInput = AccountWebsiteInput & {
+  /** 停用 / 重新启用；省略表示不改。 */
+  isDisabled?: boolean;
   targetBalance?: number;
   balanceAdjustmentNote?: string | null;
   accountId: string;
@@ -402,7 +406,7 @@ export function createSupabaseAccountRepository(
       let query = supabase
         .from("account")
         .select(
-          "id, name, type, currency, initial_balance, current_balance, sort_order, created_at, is_archived, website_url, icon_url, card_last_digits",
+          "id, name, type, currency, initial_balance, current_balance, sort_order, created_at, is_archived, is_disabled, website_url, icon_url, card_last_digits",
         )
         .eq("ledger_id", ledgerId)
         .order("sort_order", { ascending: true })
@@ -427,6 +431,7 @@ export function createSupabaseAccountRepository(
         id: row.id,
         initial_balance: row.initial_balance,
         is_archived: row.is_archived,
+        is_disabled: row.is_disabled,
         icon_url: row.icon_url,
         website_url: row.website_url,
         name: row.name,
@@ -586,6 +591,7 @@ export function createSupabaseAccountRepository(
           p_website_url: input.websiteUrl,
           p_icon_url: input.iconUrl,
           p_card_last_digits: input.cardLastDigits ?? null,
+          p_is_disabled: input.isDisabled ?? null,
           p_holder_user_ids: input.holderUserIds,
           p_ledger_id: input.ledgerId,
           p_name: input.name,

@@ -36,6 +36,7 @@ export type CreateAccountFormValues = AccountFormFields & {
 
 export type UpdateAccountFormValues = AccountFormFields & {
   accountId: string;
+  isDisabled?: boolean;
   targetBalance?: number;
   balanceAdjustmentNote?: string | null;
 };
@@ -155,7 +156,15 @@ export function parseUpdateAccountForm(
   }
   return {
     ok: true,
-    value: { ...fields.value, accountId, ...adjustment.data },
+    value: {
+      ...fields.value,
+      accountId,
+      // 编辑表单总会带上停用状态；没带时不改。
+      ...(formData.has("isDisabled")
+        ? { isDisabled: getFormText(formData, "isDisabled") === "true" }
+        : {}),
+      ...adjustment.data,
+    },
   };
 }
 

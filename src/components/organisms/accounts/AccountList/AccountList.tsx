@@ -13,7 +13,7 @@ type AccountListProps = {
   returnTo?: string;
 };
 
-/** 账户卡片列表：点卡片进入账户详情页（#1528）。 */
+/** 账户卡片列表：点卡片进入账户详情页（#1528）；停用的账户排在最后（#1597）。 */
 export function AccountList({
   accounts,
   emptyDescription = translate("accountUi.AccountList.emptyDescription"),
@@ -24,9 +24,14 @@ export function AccountList({
     return <EmptyState title={emptyTitle} description={emptyDescription} />;
   }
 
+  const orderedAccounts = [
+    ...accounts.filter((account) => !account.is_disabled),
+    ...accounts.filter((account) => account.is_disabled),
+  ];
+
   return (
     <DataItemCardList>
-      {accounts.map((account) => (
+      {orderedAccounts.map((account) => (
         <AccountCard
           key={account.id}
           id={account.id}
@@ -35,6 +40,7 @@ export function AccountList({
           type={account.type}
           currency={account.currency}
           holders={account.holders}
+          disabled={account.is_disabled}
           currentBalance={account.current_balance}
           href={accountDetailHref(account.id, returnTo)}
         />

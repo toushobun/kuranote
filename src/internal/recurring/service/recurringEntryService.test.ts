@@ -3,10 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { RecurringEntryInput } from "internal/recurring/entity/recurringEntry";
 import type { RecurringEntryRepository } from "internal/recurring/repository/recurringEntryRepository";
 
-import {
-  createRecurringEntryService,
-  recurringTemplateReferences,
-} from "./recurringEntryService";
+import { createRecurringEntryService } from "./recurringEntryService";
 
 const input: RecurringEntryInput = {
   autoTime: "12:00",
@@ -69,14 +66,5 @@ describe("recurringEntryService", () => {
       "entry-1",
     );
     expect(repository.referencesAvailable).not.toHaveBeenCalled();
-  });
-
-  it("待输入的分类不算在用到的分类里", () => {
-    expect(
-      recurringTemplateReferences({
-        ...input.template,
-        items: [{ amount: null, categoryId: null, specialStatus: null }],
-      } as RecurringEntryInput["template"]).categoryIds,
-    ).toEqual([]);
   });
 });

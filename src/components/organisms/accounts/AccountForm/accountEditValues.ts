@@ -95,6 +95,7 @@ export type AccountFormValues = {
   cardLastDigits: readonly string[];
   currency: string;
   holderSelection: AccountHolderSelection;
+  isDisabled: boolean;
   name: string;
   type: string | null;
 };
@@ -112,6 +113,7 @@ export function isAccountFormDirty(
     initial.type !== current.type ||
     initial.currency !== current.currency ||
     initial.cardLastDigits.join() !== current.cardLastDigits.join() ||
+    initial.isDisabled !== current.isDisabled ||
     !isSameBalanceText(initial.balance, current.balance) ||
     initial.holderSelection?.kind !== current.holderSelection?.kind ||
     initial.holderSelection?.id !== current.holderSelection?.id

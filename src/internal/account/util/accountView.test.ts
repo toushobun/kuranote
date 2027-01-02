@@ -27,6 +27,7 @@ function createAccount(id: string): AccountData {
     id,
     is_archived: false,
     card_last_digits: [],
+    is_disabled: false,
     website_url: null,
     icon_url: null,
     initial_balance: "1000",

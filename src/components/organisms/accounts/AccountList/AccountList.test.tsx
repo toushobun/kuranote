@@ -34,6 +34,23 @@ describe("AccountList", () => {
     expect(within(container).getByText("还没有账户")).toBeInTheDocument();
   });
 
+  it("停用的账户排在最后（#1597）", () => {
+    const { container } = render(
+      <AccountList
+        accounts={[
+          { ...baseAccount, id: "a", is_disabled: true, name: "旧卡" },
+          { ...baseAccount, id: "b", name: "现金" },
+        ]}
+      />,
+    );
+
+    expect(
+      within(container)
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(["现金", "旧卡"]);
+  });
+
   it("可自定义空状态提示", () => {
     const { container } = render(
       <AccountList

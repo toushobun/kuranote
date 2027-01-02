@@ -19,6 +19,19 @@ import type {
   TransactionMemberOption,
 } from "internal/transaction/service/read/transactionReadModels";
 
+/**
+ * 停用的账户不出现在记账的账户选择里（#1597）；keepAccountIds（编辑中的记录已用的账户）照常保留。
+ * 服务端保存不看停用状态，定期记账自动记下与 API 写入不受影响。
+ */
+export function excludeDisabledAccounts<
+  Account extends { id: string; is_disabled?: boolean },
+>(accounts: readonly Account[], keepAccountIds: readonly string[] = []) {
+  const keep = new Set(keepAccountIds);
+  return accounts.filter(
+    (account) => !account.is_disabled || keep.has(account.id),
+  );
+}
+
 export async function loadTransactionFormOptions(
   dependencies: TransactionReadDependencies<TransactionFormRepository>,
   currentLedger: CurrentLedger,

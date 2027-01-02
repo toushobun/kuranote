@@ -23,6 +23,7 @@ export const account = {
     namePlaceholder: "e.g. Wallet cash",
     typeLabel: "Account type",
     cardLastDigitsLabel: "Card last 4 digits",
+    disabledLabel: "Disable account",
     cardLastDigitsChip: "•••• {digits}",
     amountSection: "Amount",
     currencyLabel: "Currency",

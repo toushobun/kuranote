@@ -57,6 +57,26 @@ describe("Account form parser", () => {
     });
   });
 
+  it("编辑表单读取停用状态，没带时不改（#1597）", () => {
+    const formData = createFormData();
+    expect(parseUpdateAccountForm(formData)).toEqual({
+      ok: true,
+      value: expect.not.objectContaining({ isDisabled: expect.anything() }),
+    });
+
+    formData.set("isDisabled", "true");
+    expect(parseUpdateAccountForm(formData)).toEqual({
+      ok: true,
+      value: expect.objectContaining({ isDisabled: true }),
+    });
+
+    formData.set("isDisabled", "false");
+    expect(parseUpdateAccountForm(formData)).toEqual({
+      ok: true,
+      value: expect.objectContaining({ isDisabled: false }),
+    });
+  });
+
   it("创建表单的空初始余额默认按 0 处理", () => {
     const formData = createFormData();
     formData.set("initialBalance", "");

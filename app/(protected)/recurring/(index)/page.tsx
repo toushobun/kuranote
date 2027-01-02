@@ -3,6 +3,7 @@ import { loadRecurringEntries } from "internal/recurring/adapter/next/loadRecurr
 import { loadNewTransactionView } from "internal/transaction/adapter/next/loadTransactionViews";
 import { loadNoLedgerPage } from "templates/ledgers/loadNoLedgerPage";
 import { RecurringEntriesTemplate } from "templates/recurring/RecurringEntries/RecurringEntries";
+import { allAccountOptions } from "utils/recurring/recurringAccountOptions";
 
 export default async function RecurringEntriesPage() {
   const noLedgerPage = await loadNoLedgerPage("recurring");
@@ -16,7 +17,7 @@ export default async function RecurringEntriesPage() {
       canWrite={canWrite}
       entries={entries}
       lookups={{
-        accounts: view.accountOptions,
+        accounts: allAccountOptions(view),
         categories: view.categoryOptions,
         merchants: view.merchantOptions,
       }}

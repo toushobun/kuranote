@@ -106,6 +106,7 @@ describe("isAccountFormDirty", () => {
     cardLastDigits: [],
     currency: "JPY",
     holderSelection: { id: "user-a", kind: "member" },
+    isDisabled: false,
     name: "三菱UFJ银行",
     type: "bank",
   };
@@ -127,6 +128,7 @@ describe("isAccountFormDirty", () => {
     ["余额", { balance: "80000" }],
     ["余额输入中途", { balance: "-" }],
     ["持有人", { holderSelection: null }],
+    ["停用状态", { isDisabled: true }],
     [
       "持有人换成占位",
       { holderSelection: { id: "user-a", kind: "placeholder" } },
