@@ -1,0 +1,1 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{d as t,u as n}from"./translate-BbVjQ8dt.js";function r(e){let n=window.location.protocol===`https:`?`; secure`:``;document.cookie=`${t}=${e}; path=/; max-age=${a}; samesite=lax${n}`}function i(e){r(e),window.location.reload()}var a,o=e((()=>{n(),a=3600*24*365}));export{i as n,o as t};

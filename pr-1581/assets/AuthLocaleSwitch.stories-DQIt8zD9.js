@@ -1,0 +1,3 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./AuthLocaleSwitch-C8ist6bS.js";var r,i,a;e((()=>{t(),r={title:`Molecules/Auth/AuthLocaleSwitch`,component:n},i={name:`三种语言（当前语言加粗）`},i.parameters={...i.parameters,docs:{...i.parameters?.docs,source:{originalSource:`{
+  name: "三种语言（当前语言加粗）"
+}`,...i.parameters?.docs?.source}}},a=[`Default`]}))();export{i as Default,a as __namedExportsOrder,r as default};
