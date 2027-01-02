@@ -61,6 +61,8 @@ export type Account = {
   /** 卡号后四位，拍照记账按小票上的卡号对应付款账户。 */
   card_last_digits?: string[];
   id: string;
+  /** 停用的账户记账时不显示，可随时重新启用（#1597）。 */
+  is_disabled?: boolean;
   name: string;
   type: AccountType;
   currency: string;

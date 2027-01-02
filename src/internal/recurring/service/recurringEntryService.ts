@@ -1,10 +1,10 @@
 import type { CurrentLedger } from "internal/ledger";
 import { canModifyTransaction, canWriteTransaction } from "internal/ledger";
-import type {
-  RecurringEntry,
-  RecurringEntryInput,
-  RecurringEntryView,
-  RecurringTemplate,
+import {
+  recurringTemplateReferences,
+  type RecurringEntry,
+  type RecurringEntryInput,
+  type RecurringEntryView,
 } from "internal/recurring/entity/recurringEntry";
 import type {
   RecurringHolidayCountry,
@@ -97,22 +97,6 @@ export function buildRecurringEntryView(
         !pendingDates.includes(date),
     ) ?? null;
   return { ...entry, canEdit, nextDueDate, pendingDates };
-}
-
-/** 内容用到的分类、账户、商家。 */
-export function recurringTemplateReferences(template: RecurringTemplate) {
-  if (template.type === "transfer") {
-    return {
-      accountIds: [template.accountId, template.transferTargetAccountId],
-      categoryIds: [],
-      merchantIds: [],
-    };
-  }
-  return {
-    accountIds: template.payments.map((payment) => payment.accountId),
-    categoryIds: template.items.flatMap((item) => item.categoryId ?? []),
-    merchantIds: template.merchantId ? [template.merchantId] : [],
-  };
 }
 
 function scheduleKey(

@@ -3,9 +3,11 @@
 import type { EntityAvatarImageActions } from "types/actions";
 import { EntityAvatarEditor } from "molecules/ui/EntityAvatarEditor/EntityAvatarEditor";
 import { WebsiteIconField } from "molecules/ui/WebsiteIconField/WebsiteIconField";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import InputAdornment from "@mui/material/InputAdornment";
 import MenuItem from "@mui/material/MenuItem";
 import Stack from "@mui/material/Stack";
+import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useEffect, type ReactNode } from "react";
@@ -161,6 +163,28 @@ export function AccountForm({
             onChange={form.setCardLastDigits}
             values={form.cardLastDigits}
           />
+        ) : null}
+        {account ? (
+          <>
+            {/* 开关关掉时 checkbox 不随表单提交，用隐藏字段总是带上当前状态。 */}
+            <input
+              name="isDisabled"
+              readOnly
+              type="hidden"
+              value={String(form.isDisabled)}
+            />
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={form.isDisabled}
+                  onChange={(event) => form.setIsDisabled(event.target.checked)}
+                />
+              }
+              label={translate("account.form.disabledLabel")}
+              labelPlacement="start"
+              sx={disabledSwitchRowSx}
+            />
+          </>
         ) : null}
       </AccountFormSection>
 
@@ -351,6 +375,12 @@ function AccountFormSection({
     </SectionCard>
   );
 }
+
+const disabledSwitchRowSx = {
+  justifyContent: "space-between",
+  ml: 0,
+  "& .MuiFormControlLabel-label": { fontWeight: 700 },
+};
 
 const sectionTitleSx = {
   fontSize: 18,

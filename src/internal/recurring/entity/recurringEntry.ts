@@ -44,6 +44,22 @@ export function isCompleteRecurringTemplate(template: RecurringTemplate) {
   );
 }
 
+/** 内容用到的分类、账户、商家。 */
+export function recurringTemplateReferences(template: RecurringTemplate) {
+  if (template.type === "transfer") {
+    return {
+      accountIds: [template.accountId, template.transferTargetAccountId],
+      categoryIds: [],
+      merchantIds: [],
+    };
+  }
+  return {
+    accountIds: template.payments.map((payment) => payment.accountId),
+    categoryIds: template.items.flatMap((item) => item.categoryId ?? []),
+    merchantIds: template.merchantId ? [template.merchantId] : [],
+  };
+}
+
 /** 自动记下的时间（当地时间 HH:MM）。 */
 export const recurringDefaultAutoTime = "12:00";
 

@@ -4,6 +4,7 @@ import { canWriteTransaction } from "internal/ledger";
 import { getCurrentLedgerContext } from "internal/ledger/adapter/next/currentLedger";
 import { loadRecurringEntries } from "internal/recurring/adapter/next/loadRecurringViews";
 import { loadNewTransactionView } from "internal/transaction/adapter/next/loadTransactionViews";
+import { allAccountOptions } from "utils/recurring/recurringAccountOptions";
 import {
   toRecurringReminders,
   type RecurringReminder,
@@ -22,7 +23,7 @@ export async function loadRecurringReminders(): Promise<RecurringReminder[]> {
   if (!entries.some((entry) => entry.pendingDates.length > 0)) return [];
   const view = await loadNewTransactionView();
   return toRecurringReminders(entries, {
-    accounts: view.accountOptions,
+    accounts: allAccountOptions(view),
     categories: view.categoryOptions,
     merchants: view.merchantOptions,
   });

@@ -23,6 +23,7 @@ export const account = {
     namePlaceholder: "例：財布の現金",
     typeLabel: "口座の種類",
     cardLastDigitsLabel: "カード番号下4桁",
+    disabledLabel: "この口座を停止",
     cardLastDigitsChip: "•••• {digits}",
     amountSection: "金額",
     currencyLabel: "通貨",

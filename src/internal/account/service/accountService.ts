@@ -530,10 +530,11 @@ export function createAccountService({
     async listTransactionOptions({ ledgerId, userId }) {
       await requireActiveMemberRole(ledgerId, userId);
       return (await accountRepository.listAccounts(ledgerId)).map(
-        ({ currency, icon_url, id, name }) => ({
+        ({ currency, icon_url, id, is_disabled, name }) => ({
           currency,
           icon_url,
           id,
+          is_disabled,
           name,
         }),
       );
@@ -542,11 +543,20 @@ export function createAccountService({
     async listTransactionOptionsWithHolders({ ledgerId, userId }) {
       await requireActiveMemberRole(ledgerId, userId);
       const accounts = (await accountRepository.listAccounts(ledgerId)).map(
-        ({ card_last_digits, currency, icon_url, id, name, type }) => ({
+        ({
           card_last_digits,
           currency,
           icon_url,
           id,
+          is_disabled,
+          name,
+          type,
+        }) => ({
+          card_last_digits,
+          currency,
+          icon_url,
+          id,
+          is_disabled,
           name,
           type,
         }),
@@ -686,6 +696,9 @@ export function createAccountService({
         ...(await normalizeWebsiteFields(input, current.website_url)),
         ...(input.cardLastDigits !== undefined
           ? { cardLastDigits: requireValidCardLastDigits(input.cardLastDigits) }
+          : {}),
+        ...(input.isDisabled !== undefined
+          ? { isDisabled: input.isDisabled }
           : {}),
         currency: normalizeCurrency(input.currency),
         ...(await requireValidHolder(input, members)),

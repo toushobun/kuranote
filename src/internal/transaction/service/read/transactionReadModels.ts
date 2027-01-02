@@ -69,6 +69,8 @@ export type TransactionAccountOption = {
   icon_url?: string | null;
   /** 卡号后四位，拍照记账按小票上的卡号选付款账户（#1583）。 */
   card_last_digits?: string[];
+  /** 停用的账户记账时不出现在账户选择里（#1597）。 */
+  is_disabled?: boolean;
   currency: string;
   /** 新增记账流程（#943）带账户名个性色（只有一位成员持有人时）；其他表单不读取。 */
   color?: ThemeColorKey | null;
@@ -214,6 +216,8 @@ export type TransactionEntryOptions = Omit<
 
 export type NewTransactionView = TransactionEntryOptions & {
   canWriteTransactions: boolean;
+  /** 停用的账户（不在 accountOptions 里）：定期记账等已用到它们时显示名称（#1597）。 */
+  disabledAccountOptions: TransactionAccountOption[];
   /** 浏览器端读取常用商家与商家建议时使用（#948）。 */
   ledgerId: string;
   ledgerName: string;

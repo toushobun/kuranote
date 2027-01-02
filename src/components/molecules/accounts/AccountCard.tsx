@@ -25,6 +25,8 @@ type AccountCardProps = {
   currency: string;
   currentBalance: number | string;
   holders?: AccountHolder[];
+  /** 已停用：状态标签显示「已停用」（#1597）。 */
+  disabled?: boolean;
   actions?: ReactNode;
   footer?: ReactNode;
   /** 有值时整张卡片是链接（例：编辑账户页）。 */
@@ -39,6 +41,7 @@ export function AccountCard({
   currency,
   currentBalance,
   holders = [],
+  disabled = false,
   actions,
   footer,
   href,
@@ -102,10 +105,13 @@ export function AccountCard({
               {formatAmount(currentBalance, currency)}
             </Typography>
             <Chip
-              color="success"
-              label={translate("accountUi.AccountCard.inUse")}
+              label={
+                disabled
+                  ? translate("accountUi.AccountCard.disabled")
+                  : translate("accountUi.AccountCard.inUse")
+              }
               size="small"
-              sx={accountStatusChipSx}
+              sx={disabled ? disabledStatusChipSx : accountStatusChipSx}
             />
           </Stack>
         </Stack>
@@ -141,6 +147,13 @@ const accountTypeChipSx = {
 const accountStatusChipSx = {
   bgcolor: "var(--user-theme-business-completed-bg)",
   color: "var(--user-theme-business-completed-text)",
+  height: 24,
+  fontWeight: 700,
+};
+
+const disabledStatusChipSx = {
+  bgcolor: "action.hover",
+  color: "text.secondary",
   height: 24,
   fontWeight: 700,
 };

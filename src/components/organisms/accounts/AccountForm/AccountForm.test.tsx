@@ -59,6 +59,11 @@ describe("AccountForm", () => {
     );
   });
 
+  it("新增账户时没有停用开关", () => {
+    renderAccountForm();
+    expect(screen.queryByRole("switch", { name: "停用账户" })).toBeNull();
+  });
+
   it("没有独立预览卡，网址位于名称与类型之间", () => {
     renderAccountForm({ fetchIconAction: vi.fn() });
     const name = screen.getByLabelText(/账户名称/);
@@ -242,6 +247,24 @@ async function submitEditForm(
 }
 
 describe("AccountForm 编辑", () => {
+  it("打开停用开关后随表单提交停用状态（#1597）", async () => {
+    const { action } = renderEditForm();
+    const toggle = screen.getByRole("switch", { name: "停用账户" });
+    expect(toggle).not.toBeChecked();
+    fireEvent.click(toggle);
+
+    const formData = await submitEditForm(action);
+    expect(formData.get("isDisabled")).toBe("true");
+  });
+
+  it("已停用的账户关掉开关即重新启用", async () => {
+    const { action } = renderEditForm({ is_disabled: true });
+    fireEvent.click(screen.getByRole("switch", { name: "停用账户" }));
+
+    const formData = await submitEditForm(action);
+    expect(formData.get("isDisabled")).toBe("false");
+  });
+
   it("卡号后四位随表单提交，改成现金时不显示也不提交（#1583）", async () => {
     const { action } = renderEditForm({
       card_last_digits: ["6337"],

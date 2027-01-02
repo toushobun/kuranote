@@ -602,6 +602,7 @@ CREATE TABLE IF NOT EXISTS "public"."account" (
     "website_url" "text",
     "icon_url" "text",
     "card_last_digits" "text"[] DEFAULT '{}'::"text"[] NOT NULL,
+    "is_disabled" boolean DEFAULT false NOT NULL,
     CONSTRAINT "account_archive_check" CHECK (((("is_archived" = false) AND ("archived_at" IS NULL) AND ("archived_by" IS NULL)) OR (("is_archived" = true) AND ("archived_at" IS NOT NULL)))),
     CONSTRAINT "account_card_last_digits_check" CHECK ((("cardinality"("card_last_digits") <= 10) AND ("array_to_string"("card_last_digits", ','::"text") ~ '^([0-9]{4}(,[0-9]{4})*)?$'::"text"))),
     CONSTRAINT "account_closing_day_check" CHECK ((("closing_day" IS NULL) OR (("closing_day" >= 1) AND ("closing_day" <= 31)))),
@@ -10830,7 +10831,7 @@ $$;
 ALTER FUNCTION "public"."undo_ledger_activity"("p_activity_id" "uuid") OWNER TO "postgres";
 
 
-CREATE OR REPLACE FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric DEFAULT NULL::numeric, "p_adjustment_note" "text" DEFAULT NULL::"text", "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text", "p_card_last_digits" "text"[] DEFAULT NULL::"text"[]) RETURNS "uuid"
+CREATE OR REPLACE FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric DEFAULT NULL::numeric, "p_adjustment_note" "text" DEFAULT NULL::"text", "p_placeholder_id" "uuid" DEFAULT NULL::"uuid", "p_website_url" "text" DEFAULT NULL::"text", "p_icon_url" "text" DEFAULT NULL::"text", "p_card_last_digits" "text"[] DEFAULT NULL::"text"[], "p_is_disabled" boolean DEFAULT NULL::boolean) RETURNS "uuid"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'pg_catalog', 'pg_temp'
     AS $$
@@ -10865,6 +10866,12 @@ begin
   set card_last_digits = p_card_last_digits
   where id = p_account_id and ledger_id = p_ledger_id;
  end if;
+ -- 停用状态同样不传（null）时保留原值。
+ if p_is_disabled is not null then
+  update public.account
+  set is_disabled = p_is_disabled
+  where id = p_account_id and ledger_id = p_ledger_id;
+ end if;
  select current_balance into strict v_balance from public.account where id=p_account_id and ledger_id=p_ledger_id for update;
  v_delta := p_target_balance - v_balance;
  if v_delta is not null and v_delta <> 0 then
@@ -10883,7 +10890,7 @@ end;
 $$;
 
 
-ALTER FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) OWNER TO "postgres";
+ALTER FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[], "p_is_disabled" boolean) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."update_account_with_holders"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[] DEFAULT '{}'::"uuid"[], "p_placeholder_id" "uuid" DEFAULT NULL::"uuid") RETURNS "uuid"
@@ -18192,8 +18199,8 @@ GRANT ALL ON FUNCTION "public"."undo_ledger_activity"("p_activity_id" "uuid") TO
 
 
 
-REVOKE ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[]) TO "authenticated";
+REVOKE ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[], "p_is_disabled" boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."update_account_with_balance_adjustment"("p_ledger_id" "uuid", "p_account_id" "uuid", "p_name" "text", "p_type" "text", "p_currency" "text", "p_holder_user_ids" "uuid"[], "p_target_balance" numeric, "p_adjustment_note" "text", "p_placeholder_id" "uuid", "p_website_url" "text", "p_icon_url" "text", "p_card_last_digits" "text"[], "p_is_disabled" boolean) TO "authenticated";
 
 
 

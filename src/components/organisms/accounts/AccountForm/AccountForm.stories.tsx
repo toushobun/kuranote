@@ -117,3 +117,10 @@ export const CardLastDigits: Story = {
     },
   },
 };
+
+export const DisabledAccount: Story = {
+  name: "已停用的账户",
+  args: {
+    account: { ...bankAccountFixture, is_disabled: true },
+  },
+};

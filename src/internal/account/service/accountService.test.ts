@@ -29,6 +29,7 @@ const cashAccountRow = {
   id: accountId,
   is_archived: false,
   card_last_digits: [],
+  is_disabled: false,
   website_url: null,
   icon_url: null,
   initial_balance: "1000",
@@ -666,6 +667,19 @@ describe("余额调整", () => {
       }),
     );
   });
+  it("停用状态交给保存，没传时不改（#1597）", async () => {
+    const repository = createRepository();
+    const service = createService(repository);
+    await service.update({ ...createInput(), accountId, isDisabled: true });
+    expect(repository.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ isDisabled: true }),
+    );
+
+    await service.update({ ...createInput(), accountId });
+    expect(repository.update).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ isDisabled: expect.anything() }),
+    );
+  });
   it.each([NaN, Infinity, 1.001, 1e12])(
     "拒绝无效目标余额 %s",
     async (targetBalance) => {
@@ -713,6 +727,7 @@ describe("AccountService 占位持有人", () => {
         initial_balance: "0",
         is_archived: false,
         card_last_digits: [],
+        is_disabled: false,
         website_url: null,
         icon_url: null,
         name: "奶奶的钱包",
@@ -827,6 +842,7 @@ describe("AccountService 占位持有人", () => {
       "holders",
       "icon_url",
       "id",
+      "is_disabled",
       "name",
       "type",
     ]);

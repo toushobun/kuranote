@@ -237,6 +237,25 @@ describe("account router", () => {
     );
   });
 
+  it("更新账户时可以传停用状态（#1597）", async () => {
+    const update = vi.fn().mockResolvedValue(undefined);
+    const app = createApp(createContainer({ update }));
+
+    const response = await app.request(
+      `https://kuranote.example/ledgers/${ledgerId}/accounts/${accountId}`,
+      {
+        body: JSON.stringify({ ...createUpdateBody(), isDisabled: true }),
+        headers: requestHeaders,
+        method: "PATCH",
+      },
+    );
+
+    expect(response.status).toBe(200);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ isDisabled: true }),
+    );
+  });
+
   it("更新账户成功时传递路径和请求参数并刷新账户页面", async () => {
     const update = vi.fn().mockResolvedValue(undefined);
     const app = createApp(createContainer({ update }));

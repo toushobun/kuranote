@@ -229,3 +229,14 @@ export const PlaceholderHolderAccount: Story = {
     holders: [createPlaceholderAccountHolder()],
   },
 };
+
+export const DisabledAccount: Story = {
+  name: "已停用的账户",
+  args: {
+    name: "旧信用卡",
+    type: "credit_card",
+    currency: "JPY",
+    currentBalance: 0,
+    disabled: true,
+  },
+};

@@ -32,6 +32,7 @@ import { TransactionIncomeLinksProvider } from "organisms/transactions/Transacti
 import { QueuedNewTransactionStepFlow } from "templates/transactions/QueuedTransactionTemplates";
 import { TransactionPermissionDenied } from "templates/transactions/TransactionFormPage";
 import { NewTransactionVisualFrame } from "templates/transactions/NewTransactionVisualFrame";
+import { accountOptionsForRecurring } from "utils/recurring/recurringAccountOptions";
 
 export default async function TransactionsNewPage({
   searchParams,
@@ -97,7 +98,10 @@ export default async function TransactionsNewPage({
         <ReceiptCreationProvider data={receiptCreation}>
           <QueuedNewTransactionStepFlow
             action={createTransaction}
-            accountOptions={view.accountOptions}
+            accountOptions={accountOptionsForRecurring(
+              view,
+              recurring?.entry.template,
+            )}
             addPresetsAction={addMerchantPresets}
             copyDraft={copyDraft}
             categoryOptions={view.categoryOptions}

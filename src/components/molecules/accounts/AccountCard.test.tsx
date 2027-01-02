@@ -33,6 +33,15 @@ describe("AccountCard", () => {
     expect(getComputedStyle(icon).borderRadius).toBe("24%");
   });
 
+  it("停用的账户状态显示「已停用」（#1597）", () => {
+    const { container, rerender } = render(<AccountCard {...baseProps} />);
+    expect(within(container).getByText("使用中")).toBeInTheDocument();
+
+    rerender(<AccountCard {...baseProps} disabled />);
+    expect(within(container).getByText("已停用")).toBeInTheDocument();
+    expect(within(container).queryByText("使用中")).toBeNull();
+  });
+
   it("显示账户名称", () => {
     const { container } = render(<AccountCard {...baseProps} />);
 

@@ -37,6 +37,7 @@ describe("loadRecurringReminders", () => {
     mocks.loadNewTransactionView.mockResolvedValue({
       accountOptions: recurringLookups.accounts,
       categoryOptions: recurringLookups.categories,
+      disabledAccountOptions: [],
       merchantOptions: recurringLookups.merchants,
     });
   });

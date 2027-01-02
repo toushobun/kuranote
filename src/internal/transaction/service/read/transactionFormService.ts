@@ -13,6 +13,7 @@ import type {
 } from "internal/transaction/repository/transactionIncomeLinkRepository";
 import type { TransactionFormRepository } from "internal/transaction/repository/transactionRepository";
 import {
+  excludeDisabledAccounts,
   loadTransactionEntryOptions,
   loadTransactionFormOptions,
 } from "internal/transaction/service/read/options";
@@ -74,6 +75,10 @@ export async function getNewTransactionView(
   );
   return {
     ...options,
+    accountOptions: excludeDisabledAccounts(options.accountOptions),
+    disabledAccountOptions: options.accountOptions.filter(
+      (account) => account.is_disabled,
+    ),
     canWriteTransactions: canWriteTransaction(currentLedger.currentUserRole),
     ledgerId: currentLedger.id,
     ledgerName: currentLedger.name,
@@ -136,7 +141,7 @@ async function buildEditTransactionView<
     currentLedger: CurrentLedger,
   ) => Promise<Options>,
 ): Promise<EditTransactionView<Options> | null> {
-  const [options, record] = await Promise.all([
+  const [loadedOptions, record] = await Promise.all([
     loadOptions(dependencies, currentLedger),
     dependencies.transactionRepository.findActiveRecord(
       currentLedger.id,
@@ -164,6 +169,14 @@ async function buildEditTransactionView<
     record.type === "normal"
       ? payments.map((payment) => payment.account_id)
       : items.map(requireItemAccountId);
+  // 记录已用的停用账户照常可选、可改；其他停用的账户不出现在选择里（#1597）。
+  const options = {
+    ...loadedOptions,
+    accountOptions: excludeDisabledAccounts(
+      loadedOptions.accountOptions,
+      recordAccountIds,
+    ),
+  };
   const hasArchivedAccount = !areAccountIdsAvailable(
     recordAccountIds,
     options.accountOptions,

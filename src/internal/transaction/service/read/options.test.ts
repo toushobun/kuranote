@@ -5,6 +5,7 @@ import { describeAcrossDefaultLocales } from "test/defaultCollationLocale";
 
 import {
   buildFormCategoryOptions,
+  excludeDisabledAccounts,
   loadTransactionFilterOptions,
 } from "./options";
 
@@ -207,5 +208,26 @@ describe("loadTransactionFilterOptions", () => {
       { id: userId, name: "我" },
       { id: "none", name: "未指定持有人" },
     ]);
+  });
+});
+
+describe("excludeDisabledAccounts", () => {
+  const accounts = [
+    { id: "cash" },
+    { id: "old-card", is_disabled: true },
+    { id: "bank", is_disabled: false },
+  ];
+
+  it("去掉停用的账户（#1597）", () => {
+    expect(excludeDisabledAccounts(accounts).map(({ id }) => id)).toEqual([
+      "cash",
+      "bank",
+    ]);
+  });
+
+  it("保留指定的停用账户", () => {
+    expect(
+      excludeDisabledAccounts(accounts, ["old-card"]).map(({ id }) => id),
+    ).toEqual(["cash", "old-card", "bank"]);
   });
 });

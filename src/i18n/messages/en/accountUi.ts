@@ -32,5 +32,6 @@ export const accountUi = {
   AccountCard: {
     noHolder: "No holder",
     inUse: "In use",
+    disabled: "Disabled",
   },
 } as const satisfies LocaleMessages["accountUi"];
