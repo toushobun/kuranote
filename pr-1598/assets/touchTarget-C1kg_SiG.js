@@ -1,1 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{n as t,t as n}from"./theme-BJOLmMwx.js";var r,i,a=e((()=>{t(),r=n.spacing.touchTarget,i={flexShrink:0,height:r,width:r}}));export{i as n,a as t};
