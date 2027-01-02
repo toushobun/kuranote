@@ -1,0 +1,2 @@
+import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";import{n,t as r}from"./Box-CkNDFXJd.js";function i({children:e}){return(0,a.jsx)(n,{"data-loading-inert":``,inert:!0,children:e})}var a,o=e((()=>{a=t(),r(),i.__docgenInfo={description:`加载画面里直接显示的真实按钮、切换、搜索框：样子与读取完成后一致，
+但读取完成前不能操作（inert），只有数据部分画成骨架。`,methods:[],displayName:`LoadingInert`,props:{children:{required:!0,tsType:{name:`ReactNode`},description:``}}}}));export{o as n,i as t};
