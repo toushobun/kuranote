@@ -8,9 +8,9 @@ import HistoryRoundedIcon from "@mui/icons-material/HistoryRounded";
 import ImportExportOutlinedIcon from "@mui/icons-material/ImportExportOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
+import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import type { SvgIconProps } from "@mui/material/SvgIcon";
 import { useMemo, useState, type ElementType } from "react";
@@ -23,6 +23,7 @@ import {
   SettingsEntryButton,
   SettingsEntryGroupCard,
 } from "organisms/settings/SettingsEntryList/SettingsEntryList";
+import { SettingsProfileEntryCard } from "organisms/settings/SettingsProfileEntryCard/SettingsProfileEntryCard";
 import { useTransactionSaveQueueItems } from "organisms/transactions/TransactionSaveQueue/TransactionSaveQueueProvider";
 import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { getUnsyncedQueueItems } from "utils/transactionSaveQueue/queueSelectors";
@@ -50,12 +51,6 @@ function createSettingsEntryGroups(
     {
       label: translate("settingsUi.Settings.personal"),
       entries: [
-        {
-          href: routePaths.settingsProfile,
-          icon: PersonOutlineOutlinedIcon,
-          kind: "link",
-          label: translate("settings.profilePage.title"),
-        },
         {
           href: routePaths.ledgers,
           icon: MenuBookOutlinedIcon,
@@ -145,9 +140,17 @@ function createSettingsEntryGroups(
 type SettingsTemplateProps = {
   /** 不传 = 加载画面：菜单照常显示，账本名还没读到。 */
   currentLedgerName?: string | null;
+  /** 不传 = 加载画面：个人卡片的头像和昵称还没读到。 */
+  profile?: {
+    avatarUrl: string | null;
+    displayName: string;
+  };
 };
 
-export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {
+export function SettingsTemplate({
+  currentLedgerName,
+  profile,
+}: SettingsTemplateProps) {
   const [isToastOpen, setIsToastOpen] = useState(false);
   const unsyncedCount = getUnsyncedQueueItems(
     useTransactionSaveQueueItems(),
@@ -166,7 +169,18 @@ export function SettingsTemplate({ currentLedgerName }: SettingsTemplateProps) {
   };
 
   return (
-    <SettingsPageLayout title={translate("settings.page.title")}>
+    <SettingsPageLayout
+      header={
+        <Box>
+          {/* 顶部由个人卡片当主角，不显示标题，只留给读屏。 */}
+          <Box component="h1" sx={visuallyHiddenSx}>
+            {translate("settings.page.title")}
+          </Box>
+          <SettingsProfileEntryCard profile={profile} />
+        </Box>
+      }
+      title={translate("settings.page.title")}
+    >
       <Stack spacing={1.25}>
         {settingsEntryGroups.map((group) => (
           <SettingsEntryGroupCard key={group.label} label={group.label}>
@@ -225,3 +239,15 @@ function SettingsEntryItem({
     />
   );
 }
+
+const visuallyHiddenSx = {
+  border: 0,
+  clip: "rect(0 0 0 0)",
+  height: "1px",
+  margin: "-1px",
+  overflow: "hidden",
+  p: 0,
+  position: "absolute",
+  whiteSpace: "nowrap",
+  width: "1px",
+} as const;
