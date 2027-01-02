@@ -1,8 +1,0 @@
-import{i as e}from"./preload-helper-D2yxXLVK.js";import{t}from"./jsx-runtime-Dwpk6tgA.js";import{n,r}from"./translate-C6UGWMH3.js";import{n as i,t as a}from"./Typography-B-bBDio_.js";import{n as o,t as s}from"./Box-CkNDFXJd.js";import{p as c}from"./user-z7csT-wh.js";import{n as l,t as u}from"./userThemeTokens-DlGnqBFy.js";import{b as d,y as f}from"./iframe-f9-pBiuJ.js";import{n as p,t as m}from"./Stack-3DUK6jHs.js";import{n as h,t as g}from"./LedgerSetupCompleteIllustration-BerlDZSm.js";function _({label:e,themeKey:t}){return(0,v.jsx)(f,{initialThemeKey:t,children:(0,v.jsxs)(p,{spacing:1,sx:w,children:[(0,v.jsx)(g,{label:e}),(0,v.jsx)(i,{sx:T,children:l[t].name})]})})}var v,y,b,x,S,C,w,T,E;e((()=>{v=t(),s(),m(),a(),n(),d(),u(),h(),y={title:`Molecules/Ledgers/LedgerSetupCompleteIllustration`,component:g,args:{label:r(`ledgerSetup.complete.illustrationLabel`)},decorators:[e=>(0,v.jsx)(o,{sx:S,children:(0,v.jsx)(e,{})})]},b={name:`默认主题`},x={name:`全部主题`,render:e=>(0,v.jsx)(p,{direction:`row`,sx:C,children:c.map(t=>(0,v.jsx)(_,{label:e.label,themeKey:t},t))})},S={bgcolor:`background.paper`,p:3},C={flexWrap:`wrap`,gap:2},w={alignItems:`center`},T={color:`text.secondary`,fontSize:12,fontWeight:800},b.parameters={...b.parameters,docs:{...b.parameters?.docs,source:{originalSource:`{
-  name: "默认主题"
-}`,...b.parameters?.docs?.source}}},x.parameters={...x.parameters,docs:{...x.parameters?.docs,source:{originalSource:`{
-  name: "全部主题",
-  render: args => <Stack direction="row" sx={themeListSx}>
-      {userThemeKeys.map(themeKey => <ThemePreview key={themeKey} label={args.label} themeKey={themeKey} />)}
-    </Stack>
-}`,...x.parameters?.docs?.source}}},E=[`Default`,`AllThemes`]}))();export{x as AllThemes,b as Default,E as __namedExportsOrder,y as default};
