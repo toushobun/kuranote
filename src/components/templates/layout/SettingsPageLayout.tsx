@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { PageBackButton } from "atoms/ui/PageBackButton/PageBackButton";
 import { statusBarBlurClearance } from "theme/statusBarBlur";
 import { designTokens } from "theme/theme";
+import { embeddedPageSelector } from "utils/embeddedPage";
 
 import { mainPageGutterInsetSx, mainPageGutterX } from "./mainPageGutter";
 import { PageHeader } from "./PageHeader";
@@ -80,13 +81,16 @@ export function SettingsPageLayout({
   );
 }
 
-// 手机上至少避开 App 模式状态栏下的模糊带（同明细页）。
+// 手机上顶栏贴近状态栏，只避开 App 模式状态栏下的模糊带（同记账页顶栏）。
 const settingsPagePaddingTop = {
   sm: "32px",
-  xs: `max(16px, ${statusBarBlurClearance})`,
+  xs: `max(8px, ${statusBarBlurClearance})`,
 };
 
 const settingsPageShellSx = {
+  // 手机上抵消 AppShell 主区域的上边距，顶栏位置只由这里决定。
+  mt: { xs: -4, sm: 0 },
+  [`${embeddedPageSelector} &`]: { mt: 0 },
   pb: { xs: 3, sm: 5 },
   pt: settingsPagePaddingTop,
   ...mainPageGutterInsetSx,
