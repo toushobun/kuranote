@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useState } from "react";
 
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
 import { listViewParams, merchantsListHref, routePaths } from "config/paths";
 import { useReturnScrollRestore } from "lib/navigation/useReturnScrollRestore";
@@ -21,10 +21,7 @@ import { MerchantGroupList } from "organisms/merchants/MerchantGroupList/Merchan
 import { MerchantPresetLauncher } from "organisms/merchants/MerchantPresetLauncher/MerchantPresetLauncher";
 import { MerchantSearchResults } from "organisms/merchants/MerchantSearchResults/MerchantSearchResults";
 import { bottomNavigationLayout } from "organisms/navigation/bottomNavigationLayout";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 import { useClearQueryParam } from "templates/useClearQueryParam";
 import type {
   Merchant,
@@ -120,13 +117,10 @@ export function MerchantsTemplate({
       <SettingsPageLayout
         action={
           canManageMerchants ? (
-            <CreateButton
+            <CreateIconButton
+              label={translate("merchant.create")}
               onClick={() => setAddView("sheet")}
-              size="small"
-              sx={settingsPageActionButtonSx}
-            >
-              {translate("merchant.create")}
-            </CreateButton>
+            />
           ) : null
         }
         back={{

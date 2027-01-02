@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import {
   BackLayerScope,
   transactionBackLayerLevels,
@@ -18,7 +18,6 @@ import { UnsavedChangesDialog } from "molecules/ui/UnsavedChangesDialog/UnsavedC
 import { useUnsavedChangesGuard } from "molecules/ui/UnsavedChangesDialog/useUnsavedChangesGuard";
 import { defaultCategoryIcon } from "config/categoryIcons";
 import { translate } from "i18n/translate";
-import { settingsPageActionButtonSx } from "templates/layout/SettingsPageLayout";
 import {
   type CategoryAction,
   type CategoryActionState,
@@ -56,14 +55,10 @@ export function CategoryForm(props: CategoryFormProps) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <CreateButton
+      <CreateIconButton
+        label={translate("category.create.title")}
         onClick={() => setOpen(true)}
-        size="small"
-        sx={settingsPageActionButtonSx}
-        type="button"
-      >
-        {translate("category.create.title")}
-      </CreateButton>
+      />
       <CategoryCreateDialog
         {...props}
         open={open}

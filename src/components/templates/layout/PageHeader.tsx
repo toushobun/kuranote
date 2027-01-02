@@ -3,6 +3,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
+import { pageHeaderTitleSx } from "theme/pageHeaderSx";
+
 type PageHeaderVariant = "default" | "compact";
 
 type PageHeaderProps = {
@@ -20,55 +22,41 @@ export function PageHeader({
   title,
   variant = "default",
 }: PageHeaderProps) {
-  const compact = variant === "compact";
+  if (variant === "compact") {
+    return (
+      <CompactPageHeader
+        action={action}
+        leading={leading}
+        subtitle={subtitle}
+        title={title}
+      />
+    );
+  }
 
   return (
     <Stack
-      direction={compact ? "row" : { xs: "column", sm: "row" }}
-      spacing={compact ? 1.25 : 2}
-      sx={{
-        alignItems: compact
-          ? "flex-start"
-          : { xs: "stretch", sm: "flex-start" },
-      }}
+      direction={{ xs: "column", sm: "row" }}
+      spacing={2}
+      sx={{ alignItems: { xs: "stretch", sm: "flex-start" } }}
     >
       <Stack
         direction="row"
-        spacing={compact ? 1.25 : 1.5}
+        spacing={1.5}
         sx={{ alignItems: "flex-start", flex: 1, minWidth: 0 }}
       >
-        {leading ? (
-          <Box
-            sx={{
-              flexShrink: 0,
-              ...(compact ? { ml: -1, mt: -0.5 } : {}),
-            }}
-          >
-            {leading}
-          </Box>
-        ) : null}
+        {leading ? <Box sx={{ flexShrink: 0 }}>{leading}</Box> : null}
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             component="h1"
-            variant={compact ? "h5" : "h4"}
-            sx={{
-              color: "var(--user-theme-balance-text)",
-              fontWeight: compact ? 900 : 800,
-              ...(compact ? { lineHeight: 1.25 } : {}),
-            }}
+            variant="h4"
+            sx={{ color: "var(--user-theme-balance-text)", fontWeight: 800 }}
           >
             {title}
           </Typography>
           {subtitle ? (
             <Typography
               component="div"
-              variant={compact ? "body2" : undefined}
-              sx={{
-                color: compact
-                  ? "text.secondary"
-                  : "var(--user-theme-subtitle-text)",
-                mt: compact ? 0.25 : 1.5,
-              }}
+              sx={{ color: "var(--user-theme-subtitle-text)", mt: 1.5 }}
             >
               {subtitle}
             </Typography>
@@ -79,3 +67,48 @@ export function PageHeader({
     </Stack>
   );
 }
+
+/**
+ * 「我的」及各管理页的顶栏：左右两侧放白色圆形按钮（返回 / 新增等），标题小字居中。
+ * 两侧列等宽，标题始终在页面正中；标题太长时省略。
+ */
+function CompactPageHeader({
+  action,
+  leading,
+  subtitle,
+  title,
+}: Omit<PageHeaderProps, "variant">) {
+  return (
+    <Box sx={compactHeaderSx}>
+      <Box sx={{ display: "flex", justifyContent: "flex-start", minWidth: 0 }}>
+        {leading}
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography component="h1" noWrap sx={pageHeaderTitleSx}>
+          {title}
+        </Typography>
+        {subtitle ? (
+          <Typography
+            component="div"
+            noWrap
+            variant="body2"
+            sx={{ color: "text.secondary", textAlign: "center" }}
+          >
+            {subtitle}
+          </Typography>
+        ) : null}
+      </Box>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", minWidth: 0 }}>
+        {action}
+      </Box>
+    </Box>
+  );
+}
+
+const compactHeaderSx = {
+  alignItems: "center",
+  columnGap: 1,
+  display: "grid",
+  gridTemplateColumns: "minmax(40px, 1fr) minmax(0, auto) minmax(40px, 1fr)",
+  minHeight: 48,
+} as const;

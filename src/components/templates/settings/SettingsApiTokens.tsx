@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CreateButton } from "atoms/ui/CreateButton";
+import { CreateIconButton } from "atoms/ui/CreateButton";
 import { translate } from "i18n/translate";
 import { routePaths } from "config/paths";
 import type { ApiTokensView } from "internal/apiToken/adapter/next/loadApiTokensView";
@@ -13,10 +13,7 @@ import {
   ApiTokenList,
   type RevokeApiTokenAction,
 } from "organisms/settings/ApiTokenList/ApiTokenList";
-import {
-  SettingsPageLayout,
-  settingsPageActionButtonSx,
-} from "templates/layout/SettingsPageLayout";
+import { SettingsPageLayout } from "templates/layout/SettingsPageLayout";
 
 type SettingsApiTokensTemplateProps = {
   createAction: CreateApiTokenAction;
@@ -72,12 +69,6 @@ export function SettingsApiTokensTemplate({
 /** API 令牌页右上角的「新增」；加载画面里也直接显示。 */
 export function ApiTokenCreateButton({ onClick }: { onClick?: () => void }) {
   return (
-    <CreateButton
-      onClick={onClick}
-      size="small"
-      sx={settingsPageActionButtonSx}
-    >
-      {translate("apiToken.create")}
-    </CreateButton>
+    <CreateIconButton label={translate("apiToken.create")} onClick={onClick} />
   );
 }
