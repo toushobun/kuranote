@@ -23,6 +23,8 @@ import { actionHoverInteractionSx } from "theme/actionHoverSx";
 import { typographyStyles } from "theme/typographyTokens";
 import { userThemeCardBorder } from "theme/userThemeCardSx";
 
+import { settingsEntryCardSx } from "./settingsEntryCardSx";
+
 type SettingsEntryGroupCardProps = {
   children: ReactNode;
   label: string;
@@ -36,7 +38,11 @@ export function SettingsEntryGroupCard({
   showLabel = false,
 }: SettingsEntryGroupCardProps) {
   const card = (
-    <SectionCard component="section" aria-label={label} sx={settingsCardSx}>
+    <SectionCard
+      component="section"
+      aria-label={label}
+      sx={settingsEntryCardSx}
+    >
       {children}
     </SectionCard>
   );
@@ -86,7 +92,7 @@ export function SettingsEntryButton(props: SettingsEntryButtonProps) {
     label,
     tone = "default",
     trailing,
-    trailingTone = "action",
+    trailingTone = "secondary",
   } = props;
   const expanded = "expanded" in props ? props.expanded : undefined;
   const ChevronIcon =
@@ -156,7 +162,7 @@ function SettingsEntryLeading({
 
   return (
     <Box sx={settingsIconBoxSx(tone)}>
-      <Icon fontSize="small" />
+      <Icon sx={{ fontSize: 21 }} />
     </Box>
   );
 }
@@ -323,11 +329,6 @@ export function SettingsComingSoonToast({
   );
 }
 
-const settingsCardSx = {
-  overflow: "hidden",
-  p: 0,
-};
-
 const settingsGroupLabelSx = {
   color: "text.secondary",
   fontSize: 13,
@@ -339,9 +340,27 @@ const settingsGroupLabelSx = {
 
 function expandablePanelSx(isLast: boolean) {
   return {
-    borderBottom: isLast ? 0 : userThemeCardBorder,
+    ...insetDividerSx(isLast),
+    position: "relative",
     px: 2,
     py: 1.25,
+  } as const;
+}
+
+// 分隔线从文字左缘开始（不贯穿图标一列），与 iOS 设置列表一致。
+function insetDividerSx(isLast: boolean) {
+  if (isLast) return {};
+  return {
+    "&::after": {
+      borderBottom: userThemeCardBorder,
+      bottom: 0,
+      content: '""',
+      left: (theme: Theme) =>
+        `calc(${theme.spacing(2)} + ${settingsIconSize}px + ${theme.spacing(settingsIconGap)})`,
+      pointerEvents: "none",
+      position: "absolute",
+      right: 0,
+    },
   } as const;
 }
 
@@ -350,9 +369,10 @@ function settingsEntryRowSx(isLast: boolean) {
     alignItems: "center",
     backgroundColor: "transparent",
     border: 0,
-    borderBottom: isLast ? 0 : userThemeCardBorder,
     color: "text.primary",
     display: "flex",
+    position: "relative",
+    ...insetDividerSx(isLast),
     minHeight: 52,
     px: 2,
     py: 1.25,
@@ -366,8 +386,8 @@ function settingsEntryButtonSx(isLast: boolean) {
   return [settingsEntryRowSx(isLast), actionHoverInteractionSx] as const;
 }
 
-const settingsIconSize = 30;
-const settingsIconGap = 1.4;
+const settingsIconSize = 24;
+const settingsIconGap = 1.5;
 
 const settingsLeadingSx = {
   display: "inline-flex",
@@ -387,13 +407,14 @@ const settingsToneColors: Record<
     label: "var(--user-theme-action-text)",
   },
   danger: {
-    badge: "rgba(211, 47, 47, 0.1)",
+    badge: "transparent",
     icon: "error.main",
     label: "error.main",
   },
+  // 极简质感：图标不加底色，用次要文字色。
   default: {
-    badge: "var(--user-theme-icon-badge-bg)",
-    icon: "var(--user-theme-icon-badge-color)",
+    badge: "transparent",
+    icon: "text.secondary",
     label: "text.primary",
   },
 };
